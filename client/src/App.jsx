@@ -8,6 +8,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CSPage } from './pages/CSPage';
+import { DrillPage } from './pages/DrillPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
           >
             <Route index element={<DashboardPage />} />
             <Route path="cs" element={<CSPage />} />
+            <Route path="drills" element={<DrillPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
