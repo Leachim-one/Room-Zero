@@ -1,0 +1,38 @@
+import dotenv from 'dotenv';
+import { z } from 'zod';
+
+// Load .env before validation
+dotenv.config();
+
+const envSchema = z.object({
+  PORT: z.coerce.number().default(5000),
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long for cryptographic safety'),
+  CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL (e.g. http://localhost:5173)'),
+  GROQ_API_KEY: z.string().min(1, 'GROQ_API_KEY is required (check Groq dashboard)'),
+  GROQ_MODEL: z.string().min(1, 'GROQ_MODEL is required (e.g. llama-3.3-70b-versatile; check Groq docs)'),
+  DEFAULT_TZ: z.string().default('Africa/Lagos'),
+});
+
+const parseEnv = () => {
+  const result = envSchema.safeParse(process.env);
+
+  if (!result.success) {
+    console.error('\n=========================================');
+    console.error('❌ FATAL: Invalid Environment Configuration');
+    console.error('=========================================');
+    const formattedErrors = result.error.format();
+    Object.entries(formattedErrors).forEach(([key, value]) => {
+      if (key !== '_errors' && value?._errors?.length) {
+        console.error(`- ${key}: ${value._errors.join(', ')}`);
+      }
+    });
+    console.error('\nPlease verify your server/.env file against server/.env.example\n');
+    process.exit(1);
+  }
+
+  return result.data;
+};
+
+export const env = parseEnv();

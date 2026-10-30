@@ -1,0 +1,558 @@
+[
+  {
+    "id": "l0",
+    "num": 0,
+    "phase": "Foundations",
+    "track": "cs",
+    "title": "Mental Models & Computer Architecture",
+    "tagline": "How hardware, memory, OS processes, and the CPU execute code",
+    "priority": "Critical",
+    "hours": 15,
+    "employTip": "Interviewers test your knowledge of memory stack vs heap, process boundaries, and CPU caching to separate juniors from real engineers.",
+    "topics": [
+      {
+        "text": "Von Neumann Architecture: CPU registers, ALU, program counter, and cache hierarchy (L1/L2/L3)",
+        "tags": ["hardware", "cpu", "architecture"]
+      },
+      {
+        "text": "Memory hierarchy: Stack frames, Heap allocation, memory fragmentation, and pointers",
+        "tags": ["memory", "systems"]
+      },
+      {
+        "text": "Operating System primitives: Processes, threads, context switching, and system calls (syscalls)",
+        "tags": ["os", "threads"]
+      },
+      {
+        "text": "Number representations: Two's complement, binary arithmetic, bitwise masks, and floating-point IEEE-754",
+        "tags": ["binary", "bitwise", "maths"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 1",
+        "name": "Virtual 8-Bit Stack Machine Simulator",
+        "brief": "Build a CLI instruction evaluator in Node.js executing PUSH, POP, ADD, SUB, and JMP instructions over a fixed byte array buffer.",
+        "reqs": [
+          "Allocates an ArrayBuffer of 256 bytes for RAM",
+          "Maintains Program Counter (PC) and Stack Pointer (SP)",
+          "Implements at least 6 core opcodes with overflow bounds checking"
+        ],
+        "hints": ["Use Node.js Buffer or Uint8Array", "Handle stack underflow gracefully"],
+        "stretch": ["Add conditional branching (JZ / JNZ) and write a Fibonacci test program"]
+      }
+    ]
+  },
+  {
+    "id": "l8",
+    "num": 8,
+    "phase": "Foundations",
+    "track": "cs",
+    "title": "Networking & Protocols",
+    "tagline": "How data moves across the wire from electrical signals to HTTP/3",
+    "priority": "High",
+    "hours": 20,
+    "employTip": "Understanding TCP 3-way handshake, TLS termination, and socket lifecycles prevents catastrophic network bugs in high-load Node services.",
+    "topics": [
+      {
+        "text": "OSI 7-Layer vs TCP/IP 4-Layer models: Encapsulation, packet headers, and MTU",
+        "tags": ["networking", "protocols"]
+      },
+      {
+        "text": "Transport Layer: TCP handshakes, sequence numbers, sliding window flow control vs UDP datagrams",
+        "tags": ["tcp", "udp", "transport"]
+      },
+      {
+        "text": "DNS resolution lifecycle: Recursive resolvers, root servers, authoritative name servers, TTL, and record types (A, CNAME, TXT)",
+        "tags": ["dns", "networking"]
+      },
+      {
+        "text": "HTTP evolution: HTTP/1.1 pipelining & head-of-line blocking, HTTP/2 multiplexing & binary framing, HTTP/3 QUIC over UDP",
+        "tags": ["http", "web"]
+      },
+      {
+        "text": "TLS 1.3 Handshake: Symmetric vs asymmetric encryption, Diffie-Hellman key exchange, certificates and CAs",
+        "tags": ["security", "tls", "cryptography"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 2",
+        "name": "Raw TCP HTTP Server from Scratch",
+        "brief": "Implement a minimal HTTP/1.1 server using Node's net module without express or http modules.",
+        "reqs": [
+          "Listens on a TCP port via net.createServer",
+          "Parses raw incoming buffers for HTTP method, path, headers, and body",
+          "Constructs and writes valid HTTP response status line, Content-Length, and body"
+        ],
+        "hints": ["Split header buffer by \\r\\n\\r\\n to isolate body", "Track connection keep-alive"],
+        "stretch": ["Support chunked transfer encoding and simple static file streaming with streams"]
+      }
+    ]
+  },
+  {
+    "id": "l1",
+    "num": 1,
+    "phase": "Core Path",
+    "track": "cs",
+    "title": "Data Structures I: Linear Structures & Complexities",
+    "tagline": "Mastering asymptotic analysis, continuous vs node-based storage",
+    "priority": "Critical",
+    "hours": 25,
+    "employTip": "Big-O notation and cache-locality trade-offs are the foundation of all technical interview evaluations.",
+    "topics": [
+      {
+        "text": "Asymptotic analysis: Big-O, Big-Omega, Big-Theta, amortized complexity, and space complexity",
+        "tags": ["dsa", "complexity", "big-o"]
+      },
+      {
+        "text": "Dynamic Arrays: Amortized resizing (geometric progression), memory locality, and slice performance",
+        "tags": ["dsa", "arrays"]
+      },
+      {
+        "text": "Singly & Doubly Linked Lists: Pointer traversal, cycle detection (Floyd's algorithm), and sentinel nodes",
+        "tags": ["dsa", "linked-lists"]
+      },
+      {
+        "text": "Stacks & Queues: LIFO vs FIFO patterns, monotonic stack, circular buffer ring queues",
+        "tags": ["dsa", "stacks", "queues"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 1",
+        "name": "High-Throughput Circular Ring Buffer",
+        "brief": "Build a zero-allocation circular buffer queue in ES modules with full unit test coverage.",
+        "reqs": [
+          "Fixed capacity initialized with typed arrays or preallocated arrays",
+          "O(1) enqueue, dequeue, peek, and capacity wrap-around with modulo arithmetic",
+          "Handles empty and full state boundary errors"
+        ],
+        "hints": ["Use head and tail pointer indexes", "Power-of-two capacity allows bitwise masking: index & (capacity - 1)"],
+        "stretch": ["Implement an iterator protocol Symbol.iterator yielding elements in queue order"]
+      }
+    ]
+  },
+  {
+    "id": "l2",
+    "num": 2,
+    "phase": "Core Path",
+    "track": "cs",
+    "title": "Data Structures II: Trees, Graphs & Hash Tables",
+    "tagline": "Non-linear data topologies, collision resolution, and graph traversal",
+    "priority": "Critical",
+    "hours": 30,
+    "employTip": "Hash table bucket distribution and graph traversal algorithms power database indexing and route optimization.",
+    "topics": [
+      {
+        "text": "Hash Tables: Hash functions (Murmur, FNV-1a), collision strategies (separate chaining vs open addressing linear probing), and load factors",
+        "tags": ["dsa", "hashing", "hash-table"]
+      },
+      {
+        "text": "Binary Search Trees (BST): In-order, pre-order, post-order, and level-order traversal, tree height, and balancing concepts (AVL/Red-Black)",
+        "tags": ["dsa", "trees", "bst"]
+      },
+      {
+        "text": "Heaps & Priority Queues: Min-heap and Max-heap array representation, heapify, sift-up and sift-down operations in O(log n)",
+        "tags": ["dsa", "heaps", "priority-queue"]
+      },
+      {
+        "text": "Graphs: Adjacency matrix vs adjacency list, Breadth-First Search (BFS) and Depth-First Search (DFS) with visited tracking",
+        "tags": ["dsa", "graphs", "bfs", "dfs"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 2",
+        "name": "Dependency Resolution DAG Engine",
+        "brief": "Implement a topological sort engine that resolves module build orders and detects cyclic dependencies like npm/yarn.",
+        "reqs": [
+          "Constructs a Directed Acyclic Graph (DAG) from a manifest of package dependencies",
+          "Executes Kahn's algorithm or DFS with 3-color cycle detection (unvisited, visiting, visited)",
+          "Throws descriptive error highlighting exact cycle path on circular dependencies"
+        ],
+        "hints": ["Represent vertices as map of string to array of dependencies", "In-degree array for Kahn's algorithm"],
+        "stretch": ["Support parallel execution waves where non-dependent tasks execute concurrently in Promise.all batches"]
+      }
+    ]
+  },
+  {
+    "id": "l3",
+    "num": 3,
+    "phase": "Core Path",
+    "track": "cs",
+    "title": "Algorithms & Optimization Paradigms",
+    "tagline": "Divide & Conquer, Greedy approaches, and Dynamic Programming",
+    "priority": "High",
+    "hours": 30,
+    "employTip": "DP and greedy thinking demonstrate an engineer's ability to reduce exponential computations to linear or polynomial time.",
+    "topics": [
+      {
+        "text": "Sorting algorithms: QuickSort (Lomuto vs Hoare partitioning), MergeSort (stability, external sorting), and TimSort",
+        "tags": ["algorithms", "sorting"]
+      },
+      {
+        "text": "Binary Search & Search Space Reduction: Finding boundaries, lower/upper bounds, and searching rotated sorted arrays",
+        "tags": ["algorithms", "binary-search"]
+      },
+      {
+        "text": "Two Pointers & Sliding Window: Fixed vs variable size windows, shrink conditions, and fast-slow pointer patterns",
+        "tags": ["algorithms", "sliding-window"]
+      },
+      {
+        "text": "Dynamic Programming: Optimal substructure, overlapping subproblems, memoization (top-down) vs tabulation (bottom-up), and state transitions",
+        "tags": ["algorithms", "dynamic-programming"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 2",
+        "name": "Adaptive Token Bucket Rate Limiter",
+        "brief": "Build an in-memory sliding-window log and token-bucket algorithm engine for API protection.",
+        "reqs": [
+          "Token bucket implementation with steady refill rate and burst capacity",
+          "Sliding window counter tracking millisecond timestamp buckets",
+          "Pure algorithmic functions with zero external dependencies"
+        ],
+        "hints": ["Refill tokens based on elapsed delta time: min(capacity, current + (delta * refillRate))"],
+        "stretch": ["Add Redis-compatible atomic command simulation using Lua script logic"]
+      }
+    ]
+  },
+  {
+    "id": "l8b",
+    "num": "8b",
+    "phase": "Core Path",
+    "track": "cs",
+    "title": "Node.js Internals & Libuv Architecture",
+    "tagline": "The Event Loop, Threadpool, V8 memory heap, and Buffer streams",
+    "priority": "Critical",
+    "hours": 25,
+    "employTip": "Understanding the event loop microtask vs macrotask execution order separates true Node.js specialists from generic JS users.",
+    "topics": [
+      {
+        "text": "Libuv Event Loop phases: Timers, Pending callbacks, Idle/Prepare, Poll (I/O), Check (setImmediate), and Close callbacks",
+        "tags": ["node", "event-loop", "libuv"]
+      },
+      {
+        "text": "Microtask Queue execution order: process.nextTick vs Promise.then priority at each phase transition",
+        "tags": ["node", "microtasks", "promises"]
+      },
+      {
+        "text": "Libuv Threadpool: UV_THREADPOOL_SIZE, which operations use the threadpool (fs, crypto, zlib, dns.lookup) vs async OS sockets",
+        "tags": ["node", "libuv", "threads"]
+      },
+      {
+        "text": "Node.js Streams & Backpressure: Readable, Writable, Transform, Duplex, pipeline() utility, and highWaterMark flow control",
+        "tags": ["node", "streams", "backpressure"]
+      },
+      {
+        "text": "V8 Engine Internals: Ignition bytecode interpreter, TurboFan optimizing compiler, hidden classes, and Garbage Collection (Scavenge vs Mark-Sweep-Compact)",
+        "tags": ["v8", "javascript", "gc"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 3",
+        "name": "High-Performance Stream Transform Pipeline",
+        "brief": "Build a multi-gigabyte log file processing pipeline in Node.js with constant memory consumption under 40MB.",
+        "reqs": [
+          "Reads large dataset using fs.createReadStream with controlled highWaterMark",
+          "Custom Transform stream filtering and aggregating telemetry records",
+          "Demonstrates backpressure handling when write destination slows down"
+        ],
+        "hints": ["Use stream.pipeline with async generators or pipeline callback to properly handle error and cleanup", "Never buffer entire files into memory"],
+        "stretch": ["Expose process.memoryUsage() telemetry before, during, and after processing to prove zero memory leaks"]
+      }
+    ]
+  },
+  {
+    "id": "l5",
+    "num": 5,
+    "phase": "Core Path",
+    "track": "cs",
+    "title": "Database Internals & Storage Engines",
+    "tagline": "B-Trees, LSM-Trees, WAL, indexing mechanics, and query optimization",
+    "priority": "Critical",
+    "hours": 30,
+    "employTip": "Senior backend developers know why an index works, how Write-Ahead Logging guarantees durability, and how ACID transactions operate under the hood.",
+    "topics": [
+      {
+        "text": "Storage engine structures: B+ Tree indexing (page layouts, node splitting, tree depth) vs LSM-Trees (SSTables, MemTable, compaction)",
+        "tags": ["database", "storage-engine", "b-trees"]
+      },
+      {
+        "text": "Write-Ahead Logging (WAL) and ARIES recovery: Durability, checkpointing, and crash recovery mechanics",
+        "tags": ["database", "wal", "durability"]
+      },
+      {
+        "text": "Index strategies in MongoDB & SQL: Compound index prefix rule (ESR: Equality, Sort, Range), sparse indexes, multikey array indexing, and covered queries",
+        "tags": ["mongodb", "indexing", "performance"]
+      },
+      {
+        "text": "ACID properties & Transaction Isolation Levels: Read Uncommitted, Read Committed, Repeatable Read, Serializable, and MVCC (Multi-Version Concurrency Control)",
+        "tags": ["acid", "transactions", "concurrency"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 2",
+        "name": "Single-File Append-Only Key-Value Storage Engine",
+        "brief": "Implement a Bitcask-style append-only storage engine with an in-memory hash index (keydir) in Node.js.",
+        "reqs": [
+          "Appends key-value pairs with timestamps and payload lengths to a disk log file",
+          "Builds an in-memory keydir mapping keys to file offsets for O(1) reads",
+          "Implements compaction / merge routine to reclaim tombstoned and superseded keys"
+        ],
+        "hints": ["Use fs.open, fs.read, and fs.write with explicit byte offsets", "Bitcask format: crc, timestamp, key_sz, value_sz, key, value"],
+        "stretch": ["Add CRC32 checksum validation on every record read to detect disk corruption"]
+      }
+    ]
+  },
+  {
+    "id": "l6",
+    "num": 6,
+    "phase": "Core Path",
+    "track": "cs",
+    "title": "Concurrency & Distributed Systems Fundamentals",
+    "tagline": "Race conditions, deadlocks, CAP theorem, and consistency models",
+    "priority": "High",
+    "hours": 25,
+    "employTip": "Knowing how to prevent race conditions and write idempotent operations is mandatory for distributed microservices.",
+    "topics": [
+      {
+        "text": "Concurrency hazards: Race conditions, critical sections, mutexes, semaphores, and reader-writer locks",
+        "tags": ["concurrency", "locks"]
+      },
+      {
+        "text": "CAP Theorem & PACELC: Consistency, Availability, Partition Tolerance trade-offs in real-world clusters",
+        "tags": ["distributed-systems", "cap-theorem"]
+      },
+      {
+        "text": "Consistency Models: Strong consistency, Eventual consistency, Read-your-writes, and Monotonic reads",
+        "tags": ["consistency", "distributed-systems"]
+      },
+      {
+        "text": "Idempotency & Distributed Locking: Unique idempotency keys, Redis Redlock algorithm, and optimistic vs pessimistic locking",
+        "tags": ["idempotency", "redis", "distributed-locks"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 2",
+        "name": "Distributed Job Queue with Retry & Dead-Letter Support",
+        "brief": "Build a robust background task worker system with atomic job claiming, exponential backoff, and DLQ handling.",
+        "reqs": [
+          "MongoDB or Redis backed queue where workers atomically claim pending jobs without double-processing",
+          "Implements heartbeat / lock expiration for worker failure detection",
+          "Moves repeatedly failing jobs to a dead-letter collection after max retries"
+        ],
+        "hints": ["Use findOneAndUpdate with state: 'pending' -> 'processing' and lockedAt timestamp for atomic acquisition"],
+        "stretch": ["Support delayed execution jobs (scheduled for future timestamps)"]
+      }
+    ]
+  },
+  {
+    "id": "l9",
+    "num": 9,
+    "phase": "Core Path",
+    "track": "cs",
+    "title": "System Design & Scalable Web Architectures",
+    "tagline": "Load balancers, caching strategies, partitioning, and message brokers",
+    "priority": "Critical",
+    "hours": 35,
+    "employTip": "System design interviews evaluate your understanding of bottlenecks, caching invalidation, and data partition strategies.",
+    "topics": [
+      {
+        "text": "Load balancing algorithms: Round-robin, least connections, IP hash, and consistent hashing for server rings",
+        "tags": ["system-design", "load-balancing"]
+      },
+      {
+        "text": "Caching patterns: Cache-aside, read-through, write-through, write-behind, and cache stampede prevention (mutex locking / probabilistic early expiration)",
+        "tags": ["caching", "redis", "performance"]
+      },
+      {
+        "text": "Data partitioning & Sharding: Range-based, hash-based, rebalancing partitions, and handling celebrity/hot keys",
+        "tags": ["sharding", "database", "scaling"]
+      },
+      {
+        "text": "Message Brokers & Streaming: Event-driven architecture, Pub/Sub vs message queues (Kafka partition offsets vs RabbitMQ ACK queues)",
+        "tags": ["kafka", "rabbitmq", "event-driven"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 3",
+        "name": "Consistent Hashing Ring with Virtual Nodes",
+        "brief": "Implement a consistent hash ring in JavaScript to distribute keys evenly across dynamically joining and leaving server nodes.",
+        "reqs": [
+          "Maps servers and keys to a 32-bit hash space ring",
+          "Supports virtual nodes (vnodes) to prevent hot spots and load imbalance",
+          "Determines target node for any arbitrary key in O(log N) using binary search",
+          "Simulates node addition and departure with minimal key migration"
+        ],
+        "hints": ["Use crypto.createHash('md5') or MurmurHash for uniform distribution", "Keep sorted array of ring hash positions"],
+        "stretch": ["Generate a visual distribution variance report showing standard deviation across nodes"]
+      }
+    ]
+  },
+  {
+    "id": "l13",
+    "num": 13,
+    "phase": "Core Path",
+    "track": "cs",
+    "title": "Application Security & Production Hardening",
+    "tagline": "OWASP Top 10, cryptographic standards, authorization models, and API defense",
+    "priority": "Critical",
+    "hours": 20,
+    "employTip": "Security is not an afterthought; demonstrating mastery of CSRF, XSS, timing attacks, and secure headers makes you trustworthy with production systems.",
+    "topics": [
+      {
+        "text": "Web vulnerability mitigation: XSS (Stored/Reflected/DOM), CSRF tokens & SameSite cookies, SQL/NoSQL injection prevention",
+        "tags": ["security", "owasp", "web"]
+      },
+      {
+        "text": "Authentication & Authorization architectures: JWT security (weak secrets, algorithm confusion, revocation strategies), OAuth 2.1 PKCE flow, and RBAC vs ABAC",
+        "tags": ["auth", "jwt", "oauth"]
+      },
+      {
+        "text": "Timing attacks and cryptographic safety: Constant-time comparison (crypto.timingSafeEqual), PBKDF2/Argon2/bcrypt work factors",
+        "tags": ["cryptography", "security"]
+      },
+      {
+        "text": "HTTP Security Headers: Content-Security-Policy (CSP) directives, HSTS, X-Frame-Options, and Referrer-Policy",
+        "tags": ["headers", "security", "csp"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 3",
+        "name": "Zero-Trust Security & Policy Enforcement Gateway",
+        "brief": "Build a secure proxy middleware layer enforcing strict CSP nonces, rate-limit sliding windows, and tamper-proof HMAC signatures on incoming payloads.",
+        "reqs": [
+          "Dynamic cryptographically strong nonce generation for CSP headers on each request",
+          "Webhook / request body HMAC-SHA256 signature verification using crypto.timingSafeEqual",
+          "Replay attack prevention with timestamp drift checks and nonce cache"
+        ],
+        "hints": ["Always compare hashes in constant time to prevent side-channel timing attacks"],
+        "stretch": ["Include automated penetration test script simulating forged signatures and replayed requests"]
+      }
+    ]
+  },
+  {
+    "id": "l-levelup",
+    "num": 14,
+    "phase": "Level Up",
+    "track": "cs",
+    "title": "Advanced Engineering & Production Observability",
+    "tagline": "Metrics, Structured logging, Distributed tracing, and CI/CD pipelines",
+    "priority": "Medium",
+    "hours": 20,
+    "employTip": "Knowing how to debug production outages with OpenTelemetry and structured logs proves you are ready for senior operations.",
+    "topics": [
+      {
+        "text": "Structured Logging & Context Propagation: JSON logs, correlation IDs, Pino/Winston serializers, and log levels",
+        "tags": ["observability", "logging"]
+      },
+      {
+        "text": "The Three Pillars of Observability: Metrics (Prometheus counter/gauge/histogram), Logs, and Distributed Traces (OpenTelemetry)",
+        "tags": ["observability", "metrics", "opentelemetry"]
+      },
+      {
+        "text": "CI/CD & Release engineering: GitHub Actions workflows, automated semantic versioning, blue-green vs canary deployments",
+        "tags": ["devops", "ci-cd"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 2",
+        "name": "Prometheus Metrics & Health Exporter for Express",
+        "brief": "Create a zero-dependency Express middleware that collects request durations, status code distributions, and active event loop latency.",
+        "reqs": [
+          "Exposes standard /metrics endpoint in Prometheus text format",
+          "Collects HTTP request count by method, route, and status code",
+          "Monitors event loop lag using perf_hooks monitorEventLoopDelay"
+        ],
+        "hints": ["Format: metric_name{label=\"val\"} value"],
+        "stretch": ["Add p95 and p99 latency quantile calculations"]
+      }
+    ]
+  },
+  {
+    "id": "l-specialize",
+    "num": 15,
+    "phase": "Specialize",
+    "track": "cs",
+    "title": "High-Scale Full-Stack Architecture",
+    "tagline": "Full-stack optimization, SSR/SSG mechanics, and state management",
+    "priority": "High",
+    "hours": 25,
+    "employTip": "Full-stack specialization requires understanding render waterfalls, bundle optimization, and database connection pooling under load.",
+    "topics": [
+      {
+        "text": "Rendering paradigms: Client-Side Rendering (CSR), Server-Side Rendering (SSR), Static Site Generation (SSG), and Hydration cost",
+        "tags": ["react", "web", "rendering"]
+      },
+      {
+        "text": "Frontend performance optimization: Core Web Vitals (LCP, FID/INP, CLS), code-splitting, tree-shaking, and asset compression (Brotli/Gzip)",
+        "tags": ["performance", "frontend"]
+      },
+      {
+        "text": "Database connection pooling & Mongoose connection tuning: maxPoolSize, socketTimeoutMS, and replica set failover handling",
+        "tags": ["mongodb", "database", "tuning"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 3",
+        "name": "Real-time Collaborative Whiteboard / State Sync",
+        "brief": "Build a real-time state synchronization engine with WebSockets, optimistic UI updates, and conflict resolution.",
+        "reqs": [
+          "WebSocket server handling multiple simultaneous room connections",
+          "Broadcasts delta updates rather than entire state snapshots",
+          "Handles reconnects and resynchronization after packet drops"
+        ],
+        "hints": ["Assign logical timestamps or sequence numbers to client actions"],
+        "stretch": ["Implement Operational Transformation (OT) or CRDT basics for concurrent text edits"]
+      }
+    ]
+  },
+  {
+    "id": "l-career",
+    "num": 16,
+    "phase": "Career",
+    "track": "cs",
+    "title": "Engineering Mastery & Portfolio Capstone",
+    "tagline": "Production deployment, open-source architecture, and interview execution",
+    "priority": "Critical",
+    "hours": 30,
+    "employTip": "This is where your knowledge consolidates into undeniable proof: a living, deployed, high-performance system.",
+    "topics": [
+      {
+        "text": "Technical interview excellence: Communicating tradeoffs, structuring system design diagrams, and writing clean, readable code under pressure",
+        "tags": ["career", "interviews"]
+      },
+      {
+        "text": "Production architecture documentation: Writing RFCs (Request for Comments), ADRs (Architecture Decision Records), and comprehensive READMEs",
+        "tags": ["documentation", "career"]
+      },
+      {
+        "text": "Production infrastructure on budget: Containerization with multi-stage Dockerfiles, reverse proxies, and VPS deployment",
+        "tags": ["docker", "devops", "deployment"]
+      }
+    ],
+    "projects": [
+      {
+        "tier": "Tier 3",
+        "name": "Room Zero Production Deployment & Containerization",
+        "brief": "Containerize Room Zero with multi-stage Dockerfiles, docker-compose, and automated health checks.",
+        "reqs": [
+          "Optimized multi-stage Dockerfile for server (production-only node_modules)",
+          "Multi-stage Dockerfile for client built with Vite and served via Nginx with gzip/brotli",
+          "docker-compose.yml orchestrating server, client, and mongo with persistent volume mounts"
+        ],
+        "hints": ["Use node:alpine or slim images to minimize attack surface and size"],
+        "stretch": ["Add automated CI test workflow in GitHub Actions running tests before build"]
+      }
+    ]
+  }
+]

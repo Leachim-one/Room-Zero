@@ -1,0 +1,20 @@
+{
+  "name": "room-zero",
+  "version": "1.0.0",
+  "description": "Room Zero - Adaptive Self-Training Operating System",
+  "private": true,
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "npm run dev:server",
+    "build:client": "npm --prefix client run build",
+    "test:server": "npm --prefix server test"
+  },
+  "keywords": [
+    "mern",
+    "adaptive-learning",
+    "white-room"
+  ],
+  "author": "",
+  "license": "ISC"
+}

@@ -1,0 +1,120 @@
+import { DayLog } from '../models/DayLog.js';
+import { TrackState } from '../models/TrackState.js';
+import { ApiError } from '../utils/ApiError.js';
+import { getTodayDateString, calculateTraineeDay } from '../utils/dates.js';
+import { ENGINE_CONFIG } from '../config/engine.config.js';
+import { getOrCreateCsTrackState } from './curriculum.service.js';
+
+/**
+ * Pure calculation function for daily CS quota adaptation.
+ * Easily unit tested without database dependencies.
+ */
+export const calculateQuotaAdaptation = ({ done, quota, streak }) => {
+  let newQuota = quota;
+  let newStreak = streak;
+  let outcome = 'hold';
+
+  if (done >= quota) {
+    newStreak += 1;
+    if (newStreak >= ENGINE_CONFIG.CS.STREAK_FOR_INCREASE) {
+      newQuota += ENGINE_CONFIG.CS.QUOTA_INCREASE_STEP;
+      newStreak = 0;
+      outcome = 'quota-up';
+    } else {
+      outcome = 'streak-up';
+    }
+  } else if (done < quota / 2) {
+    newQuota = Math.max(ENGINE_CONFIG.CS.MIN_DAILY_QUOTA, quota - ENGINE_CONFIG.CS.QUOTA_DECREASE_STEP);
+    newStreak = 0;
+    outcome = 'quota-down';
+  } else {
+    newStreak = 0;
+    outcome = 'streak-reset';
+  }
+
+  return {
+    outcome,
+    previousQuota: quota,
+    newQuota,
+    previousStreak: streak,
+    newStreak,
+    topicsDone: done,
+    quotaMet: done >= quota,
+  };
+};
+
+/**
+ * Retrieves or creates today's DayLog based on user's timezone.
+ */
+export const getTodayLog = async (userId, userSignupDate, userTimezone) => {
+  const todayStr = getTodayDateString(userTimezone);
+  const dayNumber = calculateTraineeDay(userSignupDate, userTimezone);
+  const trackState = await getOrCreateCsTrackState(userId);
+
+  let dayLog = await DayLog.findOne({ userId, date: todayStr });
+  if (!dayLog) {
+    dayLog = await DayLog.create({
+      userId,
+      date: todayStr,
+      dayNumber,
+      csQuota: trackState.csQuota,
+      topicsCompleted: [],
+      projectsCompleted: [],
+    });
+  }
+
+  return dayLog;
+};
+
+/**
+ * Toggles a daily checklist item (bodyweight, chess, biology).
+ */
+export const updateChecklistItem = async ({ userId, userSignupDate, userTimezone, item, completed }) => {
+  const validItems = ['bodyweight', 'chess', 'biology'];
+  if (!validItems.includes(item)) {
+    throw ApiError.badRequest(`Invalid checklist item: ${item}. Must be one of: ${validItems.join(', ')}`);
+  }
+
+  const dayLog = await getTodayLog(userId, userSignupDate, userTimezone);
+  dayLog.checklist[item] = Boolean(completed);
+  await dayLog.save();
+
+  return dayLog;
+};
+
+/**
+ * Closes the day for the user, runs the quota debrief, updates CS streak and quota.
+ */
+export const closeDaySession = async ({ userId, userSignupDate, userTimezone }) => {
+  const dayLog = await getTodayLog(userId, userSignupDate, userTimezone);
+
+  if (dayLog.closed) {
+    throw ApiError.badRequest('Today has already been officially closed.');
+  }
+
+  const trackState = await getOrCreateCsTrackState(userId);
+  const topicsDone = dayLog.topicsCompleted.length;
+
+  const adaptation = calculateQuotaAdaptation({
+    done: topicsDone,
+    quota: trackState.csQuota,
+    streak: trackState.csStreak,
+  });
+
+  // Apply adaptations to TrackState
+  trackState.csQuota = adaptation.newQuota;
+  trackState.csStreak = adaptation.newStreak;
+  await trackState.save();
+
+  // Finalize DayLog
+  dayLog.closed = true;
+  dayLog.closedAt = new Date();
+  dayLog.csQuotaMet = adaptation.quotaMet;
+  dayLog.debriefSummary = adaptation;
+  await dayLog.save();
+
+  return {
+    dayLog,
+    adaptation,
+  };
+};
