@@ -12,6 +12,8 @@ import { IgboProgress } from '../models/IgboProgress.js';
 import { WorkoutSession } from '../models/WorkoutSession.js';
 import { BodyweightState } from '../models/BodyweightState.js';
 import { PersonalRecord } from '../models/PersonalRecord.js';
+import { ChessGame } from '../models/ChessGame.js';
+import { ChessProfile } from '../models/ChessProfile.js';
 import { ENGINE_CONFIG } from './engine.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -166,14 +168,22 @@ export const MODULE_REGISTRY = {
     key: 'chess',
     name: 'Tactics / Chess',
     unlockDay: 8,
-    models: [],
+    models: [
+      { model: ChessGame, userField: 'userId' },
+      { model: ChessProfile, userField: 'userId' },
+    ],
     routes: ['/chess'],
     reset: async (userId) => {
-      const dRes = await DayLog.updateMany(
-        { userId },
-        { $set: { 'checklist.chess': false } }
-      );
-      return { 'Habits (Chess)': dRes.modifiedCount };
+      const [gRes, pRes, dRes] = await Promise.all([
+        ChessGame.deleteMany({ userId }),
+        ChessProfile.deleteOne({ userId }),
+        DayLog.updateMany({ userId }, { $set: { 'checklist.chess': false } }),
+      ]);
+      return {
+        'Chess Games': gRes.deletedCount,
+        'Chess Profile': pRes.deletedCount,
+        'Habits (Chess)': dRes.modifiedCount,
+      };
     },
   },
 

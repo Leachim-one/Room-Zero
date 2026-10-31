@@ -7,6 +7,7 @@ import { calculatePressureIndex, calculateTimePressure } from './adaptiveEngine.
 import { getUnlockedTracksForDay } from './state.service.js';
 import { getIgboTelemetry } from './igbo.service.js';
 import { getBodyweightAnalytics } from './bodyweight.service.js';
+import { getChessStats } from './chess.service.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
 
 /**
@@ -272,6 +273,13 @@ export const getUserStats = async ({ userId, userSignupDate, userTimezone }) => 
     console.warn('Failed to aggregate Body Forge analytics for stats:', err.message);
   }
 
+  let chessAnalytics = null;
+  try {
+    chessAnalytics = await getChessStats(userId);
+  } catch (err) {
+    console.warn('Failed to aggregate Chess Lab analytics for stats:', err.message);
+  }
+
   return {
     crucibleMetrics: {
       dayNumber,
@@ -289,6 +297,7 @@ export const getUserStats = async ({ userId, userSignupDate, userTimezone }) => 
       igbo: igboTelemetry,
     },
     bodyweight: bwAnalytics,
+    chess: chessAnalytics,
     csVelocity,
     checklistConsistency,
     recentActivity: formattedRecentAttempts,

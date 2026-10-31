@@ -53,7 +53,7 @@ export const MINI_APPS = [
     tagline: 'Stockfish evaluation, mistake heuristics & adaptive puzzles',
     iconName: 'Crown',
     route: '/chess',
-    status: 'coming_soon',
+    status: 'active',
     unlockDay: 8,
     category: 'Strategy',
     accentColor: 'emerald',

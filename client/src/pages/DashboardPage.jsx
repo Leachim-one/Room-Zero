@@ -413,26 +413,45 @@ export const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* Chess */}
+              {/* Chess (Chess Lab) */}
               <div
-                onClick={() => handleToggleChecklist('chess', checklist.chess)}
-                className={`p-3 rounded-xl border transition-all duration-150 cursor-pointer flex items-center justify-between ${
+                className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
                   checklist.chess
                     ? 'border-emerald-500/40 bg-emerald-500/5'
                     : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <Crown className="w-4 h-4 text-slate-400" />
-                  <span className={checklist.chess ? 'font-semibold' : 'text-slate-600 dark:text-slate-400'}>
-                    Tactics / Chess
-                  </span>
+                <Link
+                  to="/chess"
+                  className="flex items-center gap-2.5 flex-1 hover:text-emerald-500 transition-colors"
+                >
+                  <Crown className="w-4 h-4 text-emerald-500" />
+                  <div>
+                    <span
+                      className={
+                        checklist.chess
+                          ? 'font-semibold block text-xs'
+                          : 'text-slate-600 dark:text-slate-400 block text-xs'
+                      }
+                    >
+                      Chess Lab (Tactics / Chess)
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-sans block">
+                      Auto-completes when you complete a chess game
+                    </span>
+                  </div>
+                </Link>
+                <div
+                  onClick={() => handleToggleChecklist('chess', checklist.chess)}
+                  className="cursor-pointer pl-3"
+                  title="Toggle status"
+                >
+                  {checklist.chess ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Circle className="w-4 h-4 text-slate-400 hover:text-slate-600" />
+                  )}
                 </div>
-                {checklist.chess ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                ) : (
-                  <Circle className="w-4 h-4 text-slate-400" />
-                )}
               </div>
 
               {/* Biology */}

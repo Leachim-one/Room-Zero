@@ -13,6 +13,7 @@ import { DrillPage } from './pages/DrillPage';
 import { LanguagesPage } from './pages/LanguagesPage';
 import { WritingPage } from './pages/WritingPage';
 import { BodyweightPage } from './pages/BodyweightPage';
+import ChessPage from './pages/ChessPage';
 import { StatsPage } from './pages/StatsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -56,6 +57,7 @@ export default function App() {
               <Route path="languages" element={<LanguagesPage />} />
               <Route path="writing" element={<WritingPage />} />
               <Route path="bodyweight" element={<BodyweightPage />} />
+              <Route path="chess" element={<ChessPage />} />
               <Route path="stats" element={<StatsPage />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<NotFoundPage />} />

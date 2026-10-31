@@ -75,6 +75,7 @@ export const StatsPage = () => {
     recentActivity,
     languages,
     bodyweight,
+    chess,
   } = stats;
 
   const trackLabels = {
@@ -426,6 +427,65 @@ export const StatsPage = () => {
               <span>
                 Igbo tones (Á, À, Ā) dictate meaning. Missing accents are tolerated in early typing drills, but native audio shadowing is the crucible standard for spoken pitch.
               </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Chess Lab // Stockfish Crucible & Elo Progression */}
+      {chess?.profile && (
+        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold uppercase tracking-wider flex items-center gap-2">
+              <Crown className="w-4 h-4 text-emerald-500" />
+              <span>Chess Lab // Stockfish Crucible & Elo Progression</span>
+            </h2>
+            <span className="text-xs text-emerald-500 font-bold">
+              Streak: {chess.profile.currentStreak || 0} Wins
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40">
+              <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                Current Elo
+              </span>
+              <span className="text-2xl font-black text-slate-900 dark:text-white mt-1 block">
+                {chess.profile.rating || 1200}
+              </span>
+              <span className="text-[10px] text-slate-400">Peak: {chess.profile.bestRating || 1200}</span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40">
+              <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                Games Played
+              </span>
+              <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 block">
+                {chess.profile.gamesPlayed || 0}
+              </span>
+              <span className="text-[10px] text-slate-400">Recorded Games</span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40">
+              <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                Win Rate
+              </span>
+              <span className="text-2xl font-black text-slate-900 dark:text-white mt-1 block">
+                {chess.profile.winRate || 0}%
+              </span>
+              <span className="text-[10px] text-slate-400">
+                W{chess.profile.wins} / L{chess.profile.losses} / D{chess.profile.draws}
+              </span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40">
+              <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                Habit Discipline
+              </span>
+              <span className="text-2xl font-black text-emerald-500 mt-1 block">
+                {checklistConsistency?.habits?.chess?.completionRatePct || 0}%
+              </span>
+              <span className="text-[10px] text-slate-400">Past 30 Days</span>
             </div>
           </div>
         </div>

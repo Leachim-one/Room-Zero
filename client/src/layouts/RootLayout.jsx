@@ -12,6 +12,7 @@ import {
   BarChart3,
   Languages,
   Dumbbell,
+  Crown,
 } from 'lucide-react';
 
 export const RootLayout = () => {
@@ -77,6 +78,9 @@ export const RootLayout = () => {
               </NavLink>
               <NavLink to="/bodyweight" className={desktopNavClass}>
                 Body Forge
+              </NavLink>
+              <NavLink to="/chess" className={desktopNavClass}>
+                Chess Lab
               </NavLink>
               <NavLink to="/writing" className={desktopNavClass}>
                 Writing
@@ -155,6 +159,10 @@ export const RootLayout = () => {
         <NavLink to="/bodyweight" className={mobileNavClass}>
           <Dumbbell className="w-4 h-4 mb-0.5" />
           <span>Forge</span>
+        </NavLink>
+        <NavLink to="/chess" className={mobileNavClass}>
+          <Crown className="w-4 h-4 mb-0.5" />
+          <span>Chess</span>
         </NavLink>
         <NavLink to="/stats" className={mobileNavClass}>
           <BarChart3 className="w-4 h-4 mb-0.5" />

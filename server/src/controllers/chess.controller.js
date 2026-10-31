@@ -1,0 +1,185 @@
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { ApiError } from '../utils/ApiError.js';
+import { validateGameMoves, recordGame, resignGame, getChessStats, getGameById } from '../services/chess.service.js';
+import { ChessGame } from '../models/ChessGame.js';
+import { z } from 'zod';
+
+// ─── Schemas ─────────────────────────────────────────────────────────────────
+
+const submitGameSchema = z.object({
+  pgn: z.string().min(1),
+  fen: z.string().min(1),
+  moves: z
+    .array(
+      z.object({
+        moveNumber: z.number().int().min(1),
+        san: z.string().min(1),
+        from: z.string().length(2),
+        to: z.string().length(2),
+        piece: z.string().min(1),
+        captured: z.string().nullable().default(null),
+        fen: z.string().min(1),
+        timeSpentMs: z.number().min(0).default(0),
+        clockRemainingMs: z.number().nullable().default(null),
+      })
+    )
+    .min(1),
+  color: z.enum(['white', 'black']),
+  opponentElo: z.number().int().min(400).max(3200),
+  timeControl: z.enum(['3+2', '5+0', '10+0', '15+10', 'unlimited']),
+  result: z.enum(['1-0', '0-1', '1/2-1/2']),
+  outcomeReason: z.enum([
+    'checkmate',
+    'stalemate',
+    'insufficient_material',
+    'threefold_repetition',
+    'fifty_move_rule',
+    'timeout',
+    'resignation',
+    'draw_agreed',
+    'abandoned',
+  ]),
+  opponentType: z.enum(['engine', 'adaptive_engine']).default('engine'),
+});
+
+const resignSchema = z.object({
+  pgn: z.string().default(''),
+  fen: z.string().min(1),
+  moves: z.array(z.any()).default([]),
+  color: z.enum(['white', 'black']),
+  opponentElo: z.number().int().min(400).max(3200),
+  timeControl: z.enum(['3+2', '5+0', '10+0', '15+10', 'unlimited']),
+  opponentType: z.enum(['engine', 'adaptive_engine']).default('engine'),
+});
+
+// ─── Controllers ─────────────────────────────────────────────────────────────
+
+/**
+ * GET /api/v1/chess/profile
+ * Returns the player's Elo rating, record, streak, and last 10 games.
+ */
+export const getProfile = asyncHandler(async (req, res) => {
+  const stats = await getChessStats(req.user._id);
+  res.status(200).json({ success: true, data: stats });
+});
+
+/**
+ * POST /api/v1/chess/game
+ * Submit a completed game. Server re-validates moves then saves it.
+ */
+export const submitGame = asyncHandler(async (req, res) => {
+  const parsed = submitGameSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw ApiError.badRequest('Invalid game payload: ' + parsed.error.message);
+  }
+
+  const { pgn, fen, moves, color, opponentElo, timeControl, result, outcomeReason, opponentType } = parsed.data;
+
+  // Re-validate move list server-side
+  const validation = validateGameMoves(moves.map((m) => ({ from: m.from, to: m.to, promotion: 'q' })));
+  if (!validation.valid) {
+    throw ApiError.badRequest('Move validation failed: ' + validation.error);
+  }
+
+  const savedData = await recordGame({
+    userId: req.user._id,
+    pgn,
+    fen,
+    moves,
+    color,
+    opponentElo,
+    timeControl,
+    result,
+    outcomeReason,
+    opponentType,
+  });
+
+  res.status(201).json({
+    success: true,
+    data: {
+      gameId: savedData.game._id,
+      eloChange: savedData.eloChange,
+      eloAfter: savedData.eloAfter,
+      newRating: savedData.profile.rating,
+    },
+  });
+});
+
+/**
+ * POST /api/v1/chess/resign
+ * Resign mid-game. Partial game is saved as a loss.
+ */
+export const resignHandler = asyncHandler(async (req, res) => {
+  const parsed = resignSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw ApiError.badRequest('Invalid resign payload: ' + parsed.error.message);
+  }
+
+  const { pgn, fen, moves, color, opponentElo, timeControl, opponentType } = parsed.data;
+
+  // Determine result from player's perspective: resignation = player loses
+  const result = color === 'white' ? '0-1' : '1-0';
+
+  const savedData = await resignGame({
+    userId: req.user._id,
+    pgn,
+    fen,
+    moves,
+    color,
+    opponentElo,
+    timeControl,
+    result,
+    outcomeReason: 'resignation',
+    opponentType,
+  });
+
+  res.status(200).json({
+    success: true,
+    data: {
+      gameId: savedData.game._id,
+      eloChange: savedData.eloChange,
+      newRating: savedData.profile.rating,
+    },
+  });
+});
+
+/**
+ * GET /api/v1/chess/games
+ * Paginated game history. ?page=1&limit=20
+ */
+export const getGames = asyncHandler(async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const limit = Math.min(50, parseInt(req.query.limit) || 20);
+  const skip = (page - 1) * limit;
+
+  const [games, total] = await Promise.all([
+    ChessGame.find({ userId: req.user._id })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .select('-moves'), // moves loaded separately for analysis
+    ChessGame.countDocuments({ userId: req.user._id }),
+  ]);
+
+  res.status(200).json({
+    success: true,
+    data: {
+      games,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    },
+  });
+});
+
+/**
+ * GET /api/v1/chess/games/:gameId
+ * Retrieve a single full game (with moves) for analysis.
+ */
+export const getGame = asyncHandler(async (req, res) => {
+  const game = await getGameById(req.params.gameId, req.user._id);
+  res.status(200).json({ success: true, data: game });
+});
