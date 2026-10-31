@@ -77,6 +77,9 @@ export const calculateTimePressure = (timeScale) => {
  * Pressure Index: sum of all track levels + CS quota
  */
 export const calculatePressureIndex = (trackLevels = [], csQuota = 2) => {
-  const levelsSum = trackLevels.reduce((sum, lvl) => sum + (Number(lvl) || 1), 0);
+  const levelsArray = Array.isArray(trackLevels)
+    ? trackLevels
+    : Object.values(trackLevels || {});
+  const levelsSum = levelsArray.reduce((sum, lvl) => sum + (Number(lvl) || 1), 0);
   return levelsSum + (Number(csQuota) || 2);
 };

@@ -1,0 +1,226 @@
+import { TrackState } from '../models/TrackState.js';
+import { Attempt } from '../models/Attempt.js';
+import { Progress } from '../models/Progress.js';
+import { DayLog } from '../models/DayLog.js';
+import { calculateTraineeDay } from '../utils/dates.js';
+import { calculatePressureIndex, calculateTimePressure } from './adaptiveEngine.js';
+import { getUnlockedTracksForDay } from './state.service.js';
+import { ENGINE_CONFIG } from '../config/engine.config.js';
+
+/**
+ * Aggregates complete analytics, cognitive pressure metrics,
+ * track progression, and daily habit consistency for the user.
+ */
+export const getUserStats = async ({ userId, userSignupDate, userTimezone }) => {
+  const dayNumber = calculateTraineeDay(userSignupDate, userTimezone);
+  const unlockedTrackNames = getUnlockedTracksForDay(dayNumber);
+
+  // 1. Fetch all track states
+  const trackStates = await TrackState.find({ userId });
+  const trackStatesMap = {};
+  for (const ts of trackStates) {
+    trackStatesMap[ts.track] = ts;
+  }
+
+  // Ensure CS track state exists for quota calculation
+  const csState = trackStatesMap.cs || {
+    level: 1,
+    currentLevelId: 'l0',
+    csQuota: ENGINE_CONFIG.CS.INITIAL_DAILY_QUOTA,
+    csStreak: 0,
+    completedLevels: [],
+  };
+
+  // Compile levels dictionary for pressure index calculation
+  const trackLevels = {};
+  const tracksList = ['cs', 'maths', 'french_spelling', 'french_writing'];
+  for (const trackName of tracksList) {
+    trackLevels[trackName] = trackStatesMap[trackName]?.level || 1;
+  }
+
+  const pressureIndex = calculatePressureIndex(trackLevels, csState.csQuota);
+
+  // 2. Aggregate Attempt statistics per track
+  const attemptsAggregation = await Attempt.aggregate([
+    { $match: { userId, status: 'completed' } },
+    {
+      $group: {
+        _id: '$track',
+        totalAttempts: { $sum: 1 },
+        avgAccuracy: { $avg: '$accuracy' },
+        avgElapsedMs: { $avg: '$serverElapsedMs' },
+        upCount: {
+          $sum: { $cond: [{ $eq: ['$outcome', 'up'] }, 1, 0] },
+        },
+        holdTightCount: {
+          $sum: { $cond: [{ $eq: ['$outcome', 'hold-tight'] }, 1, 0] },
+        },
+        downCount: {
+          $sum: { $cond: [{ $eq: ['$outcome', 'down'] }, 1, 0] },
+        },
+        holdCount: {
+          $sum: { $cond: [{ $eq: ['$outcome', 'hold'] }, 1, 0] },
+        },
+      },
+    },
+  ]);
+
+  const attemptsStatsMap = {};
+  for (const stat of attemptsAggregation) {
+    attemptsStatsMap[stat._id] = {
+      totalAttempts: stat.totalAttempts,
+      avgAccuracy: Number((stat.avgAccuracy || 0).toFixed(4)),
+      avgElapsedSeconds: Math.round((stat.avgElapsedMs || 0) / 1000),
+      outcomes: {
+        up: stat.upCount,
+        holdTight: stat.holdTightCount,
+        down: stat.downCount,
+        hold: stat.holdCount,
+      },
+    };
+  }
+
+  // 3. Compile full track performance matrix
+  const trackPerformance = tracksList.map((track) => {
+    const ts = trackStatesMap[track];
+    const isUnlocked = unlockedTrackNames.includes(track);
+    const attemptStat = attemptsStatsMap[track] || {
+      totalAttempts: 0,
+      avgAccuracy: 0,
+      avgElapsedSeconds: 0,
+      outcomes: { up: 0, holdTight: 0, down: 0, hold: 0 },
+    };
+
+    const currentLevel = ts?.level || 1;
+    const currentTimeScale = ts?.timeScale || 1.0;
+
+    return {
+      track,
+      isUnlocked,
+      level: currentLevel,
+      timeScale: currentTimeScale,
+      timePressurePct: calculateTimePressure(currentTimeScale),
+      totalAttempts: attemptStat.totalAttempts,
+      avgAccuracyPct: Math.round(attemptStat.avgAccuracy * 100),
+      avgElapsedSeconds: attemptStat.avgElapsedSeconds,
+      outcomes: attemptStat.outcomes,
+    };
+  });
+
+  // 4. CS Track Velocity
+  const totalTopicsCompleted = await Progress.countDocuments({
+    userId,
+    itemType: 'topic',
+    completed: true,
+  });
+
+  const totalProjectsCompleted = await Progress.countDocuments({
+    userId,
+    itemType: 'project',
+    completed: true,
+  });
+
+  const csVelocity = {
+    currentLevelId: csState.currentLevelId || 'l0',
+    completedLevelsCount: (csState.completedLevels || []).length,
+    completedLevels: csState.completedLevels || [],
+    totalTopicsCompleted,
+    totalProjectsCompleted,
+    dailyQuota: csState.csQuota,
+    streak: csState.csStreak,
+  };
+
+  // 5. Checklist & Habit Consistency (Last 30 days)
+  const dayLogs = await DayLog.find({ userId })
+    .sort({ date: -1 })
+    .limit(30);
+
+  const totalDaysLogged = dayLogs.length;
+
+  let bodyweightDone = 0;
+  let chessDone = 0;
+  let biologyDone = 0;
+  let closedDaysCount = 0;
+  let quotaMetDaysCount = 0;
+
+  for (const log of dayLogs) {
+    if (log.checklist?.bodyweight) bodyweightDone++;
+    if (log.checklist?.chess) chessDone++;
+    if (log.checklist?.biology) biologyDone++;
+    if (log.closed) closedDaysCount++;
+    if (log.csQuotaMet) quotaMetDaysCount++;
+  }
+
+  const checklistConsistency = {
+    totalDaysRecorded: totalDaysLogged,
+    closedDaysCount,
+    quotaMetDaysCount,
+    habits: {
+      bodyweight: {
+        completedCount: bodyweightDone,
+        completionRatePct: totalDaysLogged ? Math.round((bodyweightDone / totalDaysLogged) * 100) : 0,
+        isUnlocked: unlockedTrackNames.includes('bodyweight'),
+      },
+      chess: {
+        completedCount: chessDone,
+        completionRatePct: totalDaysLogged ? Math.round((chessDone / totalDaysLogged) * 100) : 0,
+        isUnlocked: unlockedTrackNames.includes('chess'),
+      },
+      biology: {
+        completedCount: biologyDone,
+        completionRatePct: totalDaysLogged ? Math.round((biologyDone / totalDaysLogged) * 100) : 0,
+        isUnlocked: unlockedTrackNames.includes('biology'),
+      },
+    },
+    recentDays: dayLogs.slice(0, 14).map((d) => ({
+      date: d.date,
+      dayNumber: d.dayNumber,
+      csQuota: d.csQuota,
+      topicsDone: d.topicsCompleted?.length || 0,
+      csQuotaMet: d.csQuotaMet,
+      closed: d.closed,
+      checklist: {
+        bodyweight: Boolean(d.checklist?.bodyweight),
+        chess: Boolean(d.checklist?.chess),
+        biology: Boolean(d.checklist?.biology),
+      },
+    })),
+  };
+
+  // 6. Recent Global Activity Log (Last 12 attempts)
+  const recentAttempts = await Attempt.find({ userId, status: 'completed' })
+    .sort({ submittedAt: -1, createdAt: -1 })
+    .limit(12)
+    .select('track level newLevel accuracy outcome serverElapsedMs submittedAt createdAt');
+
+  const formattedRecentAttempts = recentAttempts.map((a) => ({
+    id: a._id,
+    track: a.track,
+    level: a.level,
+    newLevel: a.newLevel,
+    accuracyPct: Math.round((a.accuracy || 0) * 100),
+    outcome: a.outcome,
+    durationSeconds: Math.round((a.serverElapsedMs || 0) / 1000),
+    timestamp: a.submittedAt || a.createdAt,
+  }));
+
+  // Overall totals
+  const totalSessionsCompleted = await Attempt.countDocuments({
+    userId,
+    status: 'completed',
+  });
+
+  return {
+    crucibleMetrics: {
+      dayNumber,
+      pressureIndex,
+      totalSessionsCompleted,
+      totalDaysLogged,
+      activeTracksCount: unlockedTrackNames.length,
+    },
+    trackPerformance,
+    csVelocity,
+    checklistConsistency,
+    recentActivity: formattedRecentAttempts,
+  };
+};

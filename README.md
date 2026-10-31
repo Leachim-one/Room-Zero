@@ -140,4 +140,6 @@ npm run seed:prompts
 - [x] **Sprint 4**: French spelling track and unlock schedule middleware.
 - [x] **Sprint 5**: GroqService and the two instructors (Mentor & Drill Instructor) with resilient fallbacks.
 - [x] **Sprint 6**: French writing with deterministic validation + Groq grading.
-- [ ] **Sprint 7**: Stats, checklist tracks (bodyweight, chess, biology), polish, deployment notes.
+- [x] **Sprint 7**: Stats, checklist tracks (bodyweight, chess, biology), polish, deployment notes.
+
+For complete production architecture, MongoDB Atlas configuration, and hosting walkthroughs, see [DEPLOYMENT.md](DEPLOYMENT.md).

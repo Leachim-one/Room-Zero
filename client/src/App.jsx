@@ -10,6 +10,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { CSPage } from './pages/CSPage';
 import { DrillPage } from './pages/DrillPage';
 import { WritingPage } from './pages/WritingPage';
+import { StatsPage } from './pages/StatsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export default function App() {
@@ -48,6 +49,7 @@ export default function App() {
             <Route path="cs" element={<CSPage />} />
             <Route path="drills" element={<DrillPage />} />
             <Route path="writing" element={<WritingPage />} />
+            <Route path="stats" element={<StatsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
