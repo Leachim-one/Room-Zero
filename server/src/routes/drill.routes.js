@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { startDrill, submitDrill } from '../controllers/drill.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { requireUnlocked } from '../middleware/requireUnlocked.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 
 const router = Router();
@@ -30,7 +31,19 @@ const submitSchema = z.object({
 
 router.use(requireAuth);
 
-router.post('/:track/start', validate(startSchema), startDrill);
-router.post('/:track/submit', validate(submitSchema), submitDrill);
+// Both start and submit are guarded by requireUnlocked
+router.post(
+  '/:track/start',
+  validate(startSchema),
+  requireUnlocked((req) => req.params.track),
+  startDrill
+);
+
+router.post(
+  '/:track/submit',
+  validate(submitSchema),
+  requireUnlocked((req) => req.params.track),
+  submitDrill
+);
 
 export default router;

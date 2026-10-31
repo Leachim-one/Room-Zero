@@ -12,10 +12,15 @@ import {
   TrendingUp,
   TrendingDown,
   AlertCircle,
-  ShieldAlert,
+  Volume2,
+  Lock,
+  Languages,
+  Keyboard,
 } from 'lucide-react';
 
 export const DrillPage = () => {
+  const [activeTrack, setActiveTrack] = useState('maths'); // 'maths' | 'french_spelling'
+  const [systemState, setSystemState] = useState(null);
   const [session, setSession] = useState(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [inputValue, setInputValue] = useState('');
@@ -31,8 +36,27 @@ export const DrillPage = () => {
   const inputRef = useRef(null);
   const timerIntervalRef = useRef(null);
 
-  // Start a new drill session from server
-  const initDrill = async () => {
+  // Accent helper list for Francophone keyboard ease
+  const FRENCH_ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'œ', "'"];
+
+  // Fetch user state to check unlocked tracks
+  const fetchState = async () => {
+    try {
+      const res = await api.get('/state');
+      if (res.data?.data?.state) {
+        setSystemState(res.data.data.state);
+      }
+    } catch (err) {
+      console.warn('Failed to load state for drills:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchState();
+  }, []);
+
+  // Initialize drill session from server
+  const initDrill = async (track = activeTrack) => {
     try {
       setError(null);
       setResult(null);
@@ -41,18 +65,41 @@ export const DrillPage = () => {
       setInputValue('');
       setIsDrillActive(false);
 
-      const res = await api.post('/drills/maths/start');
+      const res = await api.post(`/drills/${track}/start`);
       setSession(res.data.data);
     } catch (err) {
-      setError(err.message || 'Failed to start maths drill.');
+      setError(err.message || `Failed to start ${track} drill.`);
     }
   };
 
   useEffect(() => {
-    initDrill();
-  }, []);
+    initDrill(activeTrack);
+  }, [activeTrack]);
 
-  // When drill becomes active or question advances, reset question timer & auto-focus input
+  // French SpeechSynthesis audio pronouncer
+  const speakFrenchWord = (word) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !word) return;
+
+    try {
+      window.speechSynthesis.cancel(); // Stop any pending utterance
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = 'fr-FR';
+      utterance.rate = 0.9; // Slightly deliberate pronunciation for spelling clarity
+
+      // Attempt to pick a native fr-FR voice if available in browser
+      const voices = window.speechSynthesis.getVoices();
+      const frenchVoice = voices.find((v) => v.lang.startsWith('fr') || v.lang === 'fr-FR');
+      if (frenchVoice) {
+        utterance.voice = frenchVoice;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {
+      console.warn('SpeechSynthesis error:', e);
+    }
+  };
+
+  // When question advances: reset timer, focus input, and speak French word if spelling track
   useEffect(() => {
     if (!isDrillActive || !session || !session.questions[currentIdx]) return;
 
@@ -66,7 +113,11 @@ export const DrillPage = () => {
       inputRef.current?.focus();
     }, 50);
 
-    // High-resolution interval for smooth countdown bar
+    // If French spelling, pronounce the word
+    if (activeTrack === 'french_spelling' && currentQuestion.spokenWord) {
+      speakFrenchWord(currentQuestion.spokenWord);
+    }
+
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
 
     timerIntervalRef.current = setInterval(() => {
@@ -74,7 +125,6 @@ export const DrillPage = () => {
       const remaining = Math.max(0, limitMs - elapsed);
       setTimeRemainingMs(remaining);
 
-      // Auto-submit when time expires
       if (remaining <= 0) {
         clearInterval(timerIntervalRef.current);
         handleAnswerSubmit(true);
@@ -84,7 +134,7 @@ export const DrillPage = () => {
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
-  }, [isDrillActive, currentIdx, session]);
+  }, [isDrillActive, currentIdx, session, activeTrack]);
 
   const handleStartDrill = () => {
     setIsDrillActive(true);
@@ -102,9 +152,14 @@ export const DrillPage = () => {
       ? Math.min(currentQ.questionTimeLimitMs, now - questionStartTimeRef.current)
       : currentQ.questionTimeLimitMs;
 
+    // Automatically normalize curly apostrophes before sending
+    const normalizedInput = inputValue
+      .replace(/[\u2018\u2019\u201A\u201B\u2032\u2035]/g, "'")
+      .trim();
+
     const answerPayload = {
       id: currentQ.id,
-      answer: forcedTimeout && inputValue === '' ? null : inputValue.trim(),
+      answer: forcedTimeout && normalizedInput === '' ? null : normalizedInput,
       clientElapsedMs,
     };
 
@@ -115,7 +170,6 @@ export const DrillPage = () => {
     if (currentIdx + 1 < session.questions.length) {
       setCurrentIdx((prev) => prev + 1);
     } else {
-      // All questions completed; submit to server
       finalizeDrill(nextAnswers);
     }
   };
@@ -124,7 +178,7 @@ export const DrillPage = () => {
     setIsDrillActive(false);
     setIsSubmitting(true);
     try {
-      const res = await api.post('/drills/maths/submit', {
+      const res = await api.post(`/drills/${activeTrack}/submit`, {
         sessionId: session.sessionId,
         answers: finalAnswers,
       });
@@ -140,28 +194,21 @@ export const DrillPage = () => {
     if (e.key === 'Enter') {
       e.preventDefault();
       handleAnswerSubmit(false);
+    } else if (e.ctrlKey && e.code === 'Space' && activeTrack === 'french_spelling') {
+      // Shortcut Ctrl+Space to repeat pronunciation
+      e.preventDefault();
+      const currentQ = session?.questions[currentIdx];
+      if (currentQ?.spokenWord) {
+        speakFrenchWord(currentQ.spokenWord);
+      }
     }
   };
 
-  if (error && !session) {
-    return (
-      <div className="p-6 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 text-rose-800 dark:text-rose-200 font-mono text-xs">
-        <div className="flex items-center gap-2 mb-2 font-bold uppercase">
-          <AlertCircle className="w-4 h-4 text-rose-500" />
-          <span>Drill Engine Initialization Error</span>
-        </div>
-        <p className="mb-4">{error}</p>
-        <button
-          onClick={initDrill}
-          className="px-3 py-1.5 rounded bg-rose-600 text-white font-semibold text-xs uppercase"
-        >
-          Retry Connection
-        </button>
-      </div>
-    );
-  }
+  const insertAccent = (char) => {
+    setInputValue((prev) => prev + char);
+    inputRef.current?.focus();
+  };
 
-  // Outcome banner styles
   const getOutcomeBadge = (outcome) => {
     switch (outcome) {
       case 'up':
@@ -191,16 +238,47 @@ export const DrillPage = () => {
     }
   };
 
+  const isFrenchUnlocked = systemState?.unlockedTracks?.includes('french_spelling');
+  const dayNumber = systemState?.dayNumber || 1;
+
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-fadeIn font-mono">
-      {/* Track Header */}
+      {/* Track Selector Tabs */}
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div>
-          <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-slate-500 mb-1">
+        <div className="flex items-center gap-2">
+          {/* Maths Tab */}
+          <button
+            type="button"
+            disabled={isDrillActive}
+            onClick={() => setActiveTrack('maths')}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+              activeTrack === 'maths'
+                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
+                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
             <Zap className="w-3.5 h-3.5 text-amber-500" />
-            <span>Track 02 // Cognitive Drills</span>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">Mental Arithmetic Crucible</h1>
+            <span>Mental Maths</span>
+          </button>
+
+          {/* French Spelling Tab */}
+          <button
+            type="button"
+            disabled={isDrillActive || !isFrenchUnlocked}
+            onClick={() => setActiveTrack('french_spelling')}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+              activeTrack === 'french_spelling'
+                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
+                : !isFrenchUnlocked
+                ? 'opacity-50 cursor-not-allowed text-slate-400'
+                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+            title={!isFrenchUnlocked ? 'Unlocks on Crucible Day 4' : 'French Spelling Track'}
+          >
+            <Languages className="w-3.5 h-3.5 text-sky-500" />
+            <span>French Spelling</span>
+            {!isFrenchUnlocked && <Lock className="w-3 h-3 text-slate-400" />}
+          </button>
         </div>
 
         {session && (
@@ -217,25 +295,70 @@ export const DrillPage = () => {
         )}
       </div>
 
+      {/* Locked Track Banner if user tried to force navigate */}
+      {!isFrenchUnlocked && activeTrack === 'french_spelling' && (
+        <div className="p-6 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs text-center space-y-3">
+          <Lock className="w-8 h-8 text-amber-500 mx-auto" />
+          <h3 className="font-bold uppercase tracking-wider text-sm">
+            Track Locked Until Crucible Day 4
+          </h3>
+          <p className="max-w-md mx-auto text-slate-600 dark:text-slate-400">
+            Current Clearance: <strong>Day {dayNumber}</strong>. Room Zero unlocks disciplines one at a time to prevent cognitive overload.
+          </p>
+        </div>
+      )}
+
+      {/* General Error Alert */}
+      {error && !session && (
+        <div className="p-6 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 text-rose-800 dark:text-rose-200 text-xs">
+          <div className="flex items-center gap-2 mb-2 font-bold uppercase">
+            <AlertCircle className="w-4 h-4 text-rose-500" />
+            <span>Crucible Error</span>
+          </div>
+          <p className="mb-4">{error}</p>
+          <button
+            onClick={() => initDrill(activeTrack)}
+            className="px-3 py-1.5 rounded bg-rose-600 text-white font-semibold text-xs uppercase"
+          >
+            Retry Connection
+          </button>
+        </div>
+      )}
+
       {/* STATE 1: PRE-DRILL BRIEFING */}
       {!isDrillActive && !result && session && (
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-8 shadow-sm space-y-6 text-center">
           <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto border border-amber-500/20">
-            <Flame className="w-7 h-7" />
+            {activeTrack === 'french_spelling' ? (
+              <Languages className="w-7 h-7 text-sky-500" />
+            ) : (
+              <Flame className="w-7 h-7" />
+            )}
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-xl font-bold">10 Rapid Arithmetic Queries</h2>
+            <h2 className="text-xl font-bold">
+              {activeTrack === 'french_spelling'
+                ? `French Orthography // Level ${session.level}`
+                : `Mental Arithmetic // Level ${session.level}`}
+            </h2>
             <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              Calculations are generated and timed on the server. Fast, accurate execution drives up time pressure; hesitation or mistakes relax it.
+              {activeTrack === 'french_spelling'
+                ? '8 words per session. Listen to native French pronunciation, inspect the English meaning, and type exact French orthography with accents.'
+                : '10 rapid calculations generated on the server. Fast, accurate answers increase time pressure; mistakes ease it.'}
             </p>
+            {session.recycledCount > 0 && (
+              <span className="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-500">
+                ♻️ {session.recycledCount} recent misses recycled into this session
+              </span>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-3 max-w-md mx-auto text-xs py-2">
             <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 block uppercase">Time Limit</span>
-              <span className="font-bold text-sm">{session.timeLimitSeconds}s</span>
-              <span className="text-[10px] text-slate-400 block">/ question</span>
+              <span className="text-[10px] text-slate-400 block uppercase">Session Words</span>
+              <span className="font-bold text-sm">{session.questions.length}</span>
+              <span className="text-[10px] text-slate-400 block">queries</span>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
@@ -265,7 +388,7 @@ export const DrillPage = () => {
       {/* STATE 2: ACTIVE DRILL IN PROGRESS */}
       {isDrillActive && session && (
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-8 shadow-sm space-y-8">
-          {/* Top Drill Telemetry */}
+          {/* Top Telemetry */}
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400">
               Query <strong className="text-slate-900 dark:text-white">{currentIdx + 1}</strong> of{' '}
@@ -293,35 +416,76 @@ export const DrillPage = () => {
             ></div>
           </div>
 
-          {/* Current Arithmetic Prompt */}
-          <div className="text-center py-6">
-            <div className="text-5xl sm:text-6xl font-extrabold tracking-wider select-none text-slate-900 dark:text-white">
-              {session.questions[currentIdx].prompt}
-            </div>
+          {/* Prompt Area */}
+          <div className="text-center py-4 space-y-3">
+            {activeTrack === 'french_spelling' ? (
+              <div className="space-y-4">
+                <button
+                  type="button"
+                  onClick={() => speakFrenchWord(session.questions[currentIdx].spokenWord)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 active:scale-95 transition-all text-xs font-bold uppercase tracking-wider"
+                  title="Replay Audio (or press Ctrl+Space)"
+                >
+                  <Volume2 className="w-4 h-4 animate-pulse" />
+                  <span>Replay Pronunciation [Ctrl+Space]</span>
+                </button>
+
+                <div className="space-y-1">
+                  <span className="text-[11px] text-slate-400 uppercase tracking-widest block">
+                    English Meaning
+                  </span>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                    "{session.questions[currentIdx].englishMeaning}"
+                  </div>
+                  <span className="text-xs text-slate-400 block pt-1">
+                    [{session.questions[currentIdx].letterCount} letters]
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="text-5xl sm:text-6xl font-extrabold tracking-wider select-none text-slate-900 dark:text-white">
+                {session.questions[currentIdx].prompt}
+              </div>
+            )}
           </div>
 
-          {/* Keyboard-First Input */}
-          <div className="max-w-xs mx-auto">
+          {/* Input & Accent Toolbar */}
+          <div className="max-w-md mx-auto space-y-3">
             <input
               ref={inputRef}
               type="text"
-              inputMode="numeric"
-              pattern="[0-9\-]*"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Answer..."
+              placeholder={activeTrack === 'french_spelling' ? 'Tapez en français...' : 'Answer...'}
               autoFocus
               className="w-full text-center py-3 text-2xl font-bold rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-slate-100 transition-all font-mono"
             />
-            <span className="text-[10px] text-slate-400 block text-center mt-2">
+
+            {/* Quick Accent Toolbar for French Orthography */}
+            {activeTrack === 'french_spelling' && (
+              <div className="flex items-center justify-center gap-1.5 flex-wrap pt-1">
+                {FRENCH_ACCENTS.map((char) => (
+                  <button
+                    key={char}
+                    type="button"
+                    onClick={() => insertAccent(char)}
+                    className="w-8 h-8 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-sm transition-colors"
+                  >
+                    {char}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <span className="text-[10px] text-slate-400 block text-center">
               Press [Enter] to submit instantly
             </span>
           </div>
         </div>
       )}
 
-      {/* STATE 3: SUBMITTING / EVALUATION IN FLIGHT */}
+      {/* STATE 3: SUBMISSION IN FLIGHT */}
       {isSubmitting && (
         <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3">
           <div className="w-8 h-8 border-2 border-slate-300 dark:border-slate-700 border-t-slate-900 dark:border-t-slate-100 rounded-full animate-spin"></div>
@@ -388,12 +552,8 @@ export const DrillPage = () => {
 
             <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
               <span className="text-slate-400 block text-[10px] uppercase">Time Scale (ts)</span>
-              <span className="text-xl font-bold mt-1 block">
-                {result.newTimeScale}
-              </span>
-              <span className="text-[10px] text-slate-500">
-                Prev: {result.previousTimeScale}
-              </span>
+              <span className="text-xl font-bold mt-1 block">{result.newTimeScale}</span>
+              <span className="text-[10px] text-slate-500">Prev: {result.previousTimeScale}</span>
             </div>
           </div>
 
@@ -453,7 +613,7 @@ export const DrillPage = () => {
           {/* Next Drill Action */}
           <div className="flex justify-end gap-3 pt-2">
             <button
-              onClick={initDrill}
+              onClick={() => initDrill(activeTrack)}
               className="py-2.5 px-6 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center gap-2"
             >
               <span>Commence Next Session</span>

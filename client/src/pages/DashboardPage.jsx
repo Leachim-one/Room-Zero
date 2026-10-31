@@ -417,6 +417,90 @@ export const DashboardPage = () => {
           </p>
         </div>
       </div>
+
+      {/* Crucible Track Unlock Timeline */}
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-sm">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider">
+            <Zap className="w-4 h-4 text-amber-500" />
+            <span>Crucible Track Unlock Timeline</span>
+          </div>
+          <span className="text-xs font-mono text-slate-400">Day {dayNumber} Active</span>
+        </div>
+
+        <div className="space-y-2.5 font-mono text-xs">
+          {/* Day 1: CS, Maths, Bodyweight */}
+          <div className="flex items-center gap-3 p-2.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div className="flex-1 flex items-center justify-between">
+              <span className="font-semibold">Day 1: CS Rebuild, Mental Maths & Bodyweight</span>
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 font-bold">
+                Unlocked
+              </span>
+            </div>
+          </div>
+
+          {/* Day 4: French Spelling */}
+          <div
+            className={`flex items-center gap-3 p-2.5 rounded border transition-colors ${
+              dayNumber >= 4
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+            }`}
+          >
+            {dayNumber >= 4 ? (
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+            ) : (
+              <Lock className="w-4 h-4 shrink-0 text-amber-500" />
+            )}
+            <div className="flex-1 flex items-center justify-between">
+              <span>Day 4: French Spelling (8 Words, SpeechSynthesis, Recycled Misses)</span>
+              <span
+                className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded font-bold ${
+                  dayNumber >= 4
+                    ? 'bg-emerald-500/20 text-emerald-500'
+                    : 'bg-amber-500/20 text-amber-500'
+                }`}
+              >
+                {dayNumber >= 4 ? 'Unlocked' : 'Unlocks Day 4'}
+              </span>
+            </div>
+          </div>
+
+          {/* Day 8: Chess */}
+          <div className="flex items-center gap-3 p-2.5 rounded bg-slate-50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800/40 text-slate-400">
+            <Lock className="w-4 h-4 shrink-0" />
+            <div className="flex-1 flex items-center justify-between">
+              <span>Day 8: Chess Tactics Self-Logged Discipline</span>
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                Day 8
+              </span>
+            </div>
+          </div>
+
+          {/* Day 11: French Writing */}
+          <div className="flex items-center gap-3 p-2.5 rounded bg-slate-50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800/40 text-slate-400">
+            <Lock className="w-4 h-4 shrink-0" />
+            <div className="flex-1 flex items-center justify-between">
+              <span>Day 11: French Writing (Deterministic + AI Grader)</span>
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                Day 11
+              </span>
+            </div>
+          </div>
+
+          {/* Day 15: Biology */}
+          <div className="flex items-center gap-3 p-2.5 rounded bg-slate-50 dark:bg-slate-900/30 border border-slate-100 dark:border-slate-800/40 text-slate-400">
+            <Lock className="w-4 h-4 shrink-0" />
+            <div className="flex-1 flex items-center justify-between">
+              <span>Day 15: Biology Curriculum Checklists</span>
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                Day 15
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

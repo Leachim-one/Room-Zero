@@ -2,22 +2,29 @@ import { Attempt } from '../models/Attempt.js';
 import { TrackState } from '../models/TrackState.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateMathsDrill } from './drillGenerator.js';
+import { generateSpellingDrill, normalizeSpelling } from './frenchSpellingGenerator.js';
 import { evaluateSessionAdaptation, calculateTimePressure } from './adaptiveEngine.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
 
 /**
  * Ensures a TrackState document exists for the user and track.
+ * French spelling starts at Level 2 per specification.
  */
 export const getOrCreateTrackState = async (userId, track) => {
   let trackState = await TrackState.findOne({ userId, track });
 
   if (!trackState) {
+    const startingLevel =
+      track === 'french_spelling'
+        ? ENGINE_CONFIG.FRENCH_SPELLING.STARTING_LEVEL
+        : ENGINE_CONFIG.ADAPTATION.INITIAL_LEVEL;
+
     trackState = await TrackState.create({
       userId,
       track,
-      level: ENGINE_CONFIG.ADAPTATION.INITIAL_LEVEL,
+      level: startingLevel,
       timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
-      unlocked: true, // Maths is unlocked on Day 1
+      unlocked: true,
     });
   }
 
@@ -25,16 +32,25 @@ export const getOrCreateTrackState = async (userId, track) => {
 };
 
 /**
- * Generates and initiates a new drill session.
- * Stores expected answers in the server Attempt document and returns questions without answers.
+ * Generates and initiates a new drill session for either Maths or French Spelling.
  */
 export const startDrillSession = async ({ userId, track }) => {
-  if (track !== 'maths') {
-    throw ApiError.badRequest(`Unsupported drill track: ${track}. Maths is currently active.`);
+  if (track !== 'maths' && track !== 'french_spelling') {
+    throw ApiError.badRequest(`Unsupported drill track: ${track}. Supported: maths, french_spelling.`);
   }
 
   const trackState = await getOrCreateTrackState(userId, track);
-  const drill = generateMathsDrill(trackState.level, trackState.timeScale);
+  let drill;
+
+  if (track === 'maths') {
+    drill = generateMathsDrill(trackState.level, trackState.timeScale);
+  } else if (track === 'french_spelling') {
+    drill = await generateSpellingDrill({
+      userId,
+      level: trackState.level,
+      timeScale: trackState.timeScale,
+    });
+  }
 
   // Store attempt session with server-side answers and start timestamp
   const attempt = await Attempt.create({
@@ -53,9 +69,10 @@ export const startDrillSession = async ({ userId, track }) => {
     level: trackState.level,
     timeScale: trackState.timeScale,
     timePressurePct: calculateTimePressure(trackState.timeScale),
-    timeLimitSeconds: drill.timeLimitSeconds,
+    timeLimitSeconds: drill.timeLimitSeconds || null,
     targetAvgSeconds: drill.targetAvgSeconds,
     questions: drill.clientQuestions,
+    recycledCount: drill.recycledCount || 0,
   };
 };
 
@@ -77,24 +94,23 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
   const now = Date.now();
   const serverElapsedMs = now - attempt.startedAt.getTime();
 
-  // Timing Integrity Check:
-  // Total client-reported time across all answered questions
+  // Timing Integrity Check
   const totalClientMs = submittedAnswers.reduce(
     (sum, a) => sum + (Math.max(0, Number(a.clientElapsedMs)) || 0),
     0
   );
 
-  // 1. Inhuman speed check: 10 questions completed in under 500ms total
+  // 1. Inhuman speed check: all questions completed in under 500ms total
   if (totalClientMs < 500 && submittedAnswers.length >= attempt.questions.length) {
     throw ApiError.badRequest('Integrity violation: Inhuman response speed detected');
   }
 
-  // 2. Time-warp check: Client reports taking longer than the server-measured duration (+ 3s leeway for latency)
+  // 2. Time-warp check: Client reports taking longer than the server-measured duration (+ 3s leeway)
   if (totalClientMs > serverElapsedMs + 3000) {
     throw ApiError.badRequest('Integrity violation: Reported client duration exceeds server elapsed time');
   }
 
-  // Grade each question against stored expected answers
+  // Grade each question
   let correctCount = 0;
   const breakdown = [];
 
@@ -108,12 +124,21 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
     const submittedVal = userSubmission ? userSubmission.answer : null;
     const clientElapsed = userSubmission ? Math.max(0, Number(userSubmission.clientElapsedMs) || 0) : 0;
 
-    // Numerical comparison for maths
-    const isCorrect =
-      submittedVal !== null &&
-      submittedVal !== undefined &&
-      String(submittedVal).trim() !== '' &&
-      Number(submittedVal) === Number(q.expectedAnswer);
+    let isCorrect = false;
+
+    if (track === 'maths') {
+      isCorrect =
+        submittedVal !== null &&
+        submittedVal !== undefined &&
+        String(submittedVal).trim() !== '' &&
+        Number(submittedVal) === Number(q.expectedAnswer);
+    } else if (track === 'french_spelling') {
+      // Accent-sensitive comparison with curly apostrophe normalization
+      isCorrect =
+        submittedVal !== null &&
+        submittedVal !== undefined &&
+        normalizeSpelling(submittedVal) === normalizeSpelling(q.expectedAnswer);
+    }
 
     if (isCorrect) correctCount++;
 
@@ -134,7 +159,11 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
   const totalQuestions = attempt.questions.length;
   const accuracy = Number((correctCount / totalQuestions).toFixed(4));
   const avgSeconds = totalQuestions > 0 ? Number(((totalClientMs / totalQuestions) / 1000).toFixed(2)) : 0;
-  const targetSeconds = Number(((attempt.questions[0].questionTimeLimitMs / 1000) * 0.6).toFixed(2));
+
+  // Average time limit per question across all questions
+  const totalLimitMs = attempt.questions.reduce((sum, q) => sum + q.questionTimeLimitMs, 0);
+  const avgLimitSeconds = totalQuestions > 0 ? (totalLimitMs / totalQuestions) / 1000 : 6;
+  const targetSeconds = Number((avgLimitSeconds * 0.6).toFixed(2));
 
   // Run pure adaptive engine
   const adaptation = evaluateSessionAdaptation({
