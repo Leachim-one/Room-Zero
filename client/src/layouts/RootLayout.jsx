@@ -11,6 +11,7 @@ import {
   BookOpen,
   BarChart3,
   Languages,
+  Dumbbell,
 } from 'lucide-react';
 
 export const RootLayout = () => {
@@ -73,6 +74,9 @@ export const RootLayout = () => {
               </NavLink>
               <NavLink to="/languages" className={desktopNavClass}>
                 Languages
+              </NavLink>
+              <NavLink to="/bodyweight" className={desktopNavClass}>
+                Body Forge
               </NavLink>
               <NavLink to="/writing" className={desktopNavClass}>
                 Writing
@@ -148,9 +152,9 @@ export const RootLayout = () => {
           <Languages className="w-4 h-4 mb-0.5" />
           <span>Lang</span>
         </NavLink>
-        <NavLink to="/writing" className={mobileNavClass}>
-          <BookOpen className="w-4 h-4 mb-0.5" />
-          <span>Writing</span>
+        <NavLink to="/bodyweight" className={mobileNavClass}>
+          <Dumbbell className="w-4 h-4 mb-0.5" />
+          <span>Forge</span>
         </NavLink>
         <NavLink to="/stats" className={mobileNavClass}>
           <BarChart3 className="w-4 h-4 mb-0.5" />

@@ -6,11 +6,13 @@ import { Word } from './models/Word.js';
 import { WritingPrompt } from './models/WritingPrompt.js';
 import { IgboItem } from './models/IgboItem.js';
 import { FrenchSentence } from './models/FrenchSentence.js';
+import { Exercise } from './models/Exercise.js';
 import { seedCurriculum } from './seeds/seedCurriculum.js';
 import { seedWords } from './seeds/seedWords.js';
 import { seedWritingPrompts } from './seeds/seedPrompts.js';
 import { seedIgbo } from './seeds/seedIgbo.js';
 import { seedFrenchSentences } from './seeds/seedFrenchSentences.js';
+import { seedExercises } from './seeds/seedExercises.js';
 
 const boot = async () => {
   try {
@@ -48,6 +50,12 @@ const boot = async () => {
         if (sentencesCount === 0) {
           console.log('🌱 AUTO_SEED: Seeding French dictation sentences on boot...');
           await seedFrenchSentences();
+        }
+
+        const exercisesCount = await Exercise.countDocuments();
+        if (exercisesCount === 0) {
+          console.log('🌱 AUTO_SEED: Seeding Body Forge calisthenic exercises on boot...');
+          await seedExercises();
         }
       } catch (seedErr) {
         console.warn('⚠️ AUTO_SEED warning:', seedErr.message);

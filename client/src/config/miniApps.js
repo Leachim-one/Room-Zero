@@ -42,7 +42,7 @@ export const MINI_APPS = [
     tagline: 'Zero-equipment progressive calisthenics & muscle-group overload',
     iconName: 'Dumbbell',
     route: '/bodyweight',
-    status: 'coming_soon',
+    status: 'active',
     unlockDay: 1,
     category: 'Physical',
     accentColor: 'orange',

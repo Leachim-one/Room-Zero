@@ -9,6 +9,9 @@ import { TrackState } from '../models/TrackState.js';
 import { User } from '../models/User.js';
 import { IgboItem } from '../models/IgboItem.js';
 import { IgboProgress } from '../models/IgboProgress.js';
+import { WorkoutSession } from '../models/WorkoutSession.js';
+import { BodyweightState } from '../models/BodyweightState.js';
+import { PersonalRecord } from '../models/PersonalRecord.js';
 import { ENGINE_CONFIG } from './engine.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -134,16 +137,28 @@ export const MODULE_REGISTRY = {
 
   bodyweight: {
     key: 'bodyweight',
-    name: 'Bodyweight Training',
+    name: 'Bodyweight Training (Body Forge)',
     unlockDay: 1,
-    models: [],
+    models: [
+      { model: WorkoutSession, userField: 'userId' },
+      { model: BodyweightState, userField: 'userId' },
+      { model: PersonalRecord, userField: 'userId' },
+    ],
     routes: ['/bodyweight'],
     reset: async (userId) => {
+      const sRes = await WorkoutSession.deleteMany({ userId });
+      const bRes = await BodyweightState.deleteMany({ userId });
+      const prRes = await PersonalRecord.deleteMany({ userId });
       const dRes = await DayLog.updateMany(
         { userId },
         { $set: { 'checklist.bodyweight': false } }
       );
-      return { 'Habits (Bodyweight)': dRes.modifiedCount };
+      return {
+        'Workout Sessions': sRes.deletedCount,
+        'Muscle States': bRes.deletedCount,
+        'Personal Records': prRes.deletedCount,
+        'Habits (Bodyweight)': dRes.modifiedCount,
+      };
     },
   },
 

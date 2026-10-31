@@ -67,7 +67,15 @@ export const StatsPage = () => {
     return <ErrorState error={error} onRetry={fetchStats} />;
   }
 
-  const { crucibleMetrics, trackPerformance, csVelocity, checklistConsistency, recentActivity, languages } = stats;
+  const {
+    crucibleMetrics,
+    trackPerformance,
+    csVelocity,
+    checklistConsistency,
+    recentActivity,
+    languages,
+    bodyweight,
+  } = stats;
 
   const trackLabels = {
     cs: 'CS Engineering',
@@ -420,6 +428,88 @@ export const StatsPage = () => {
               </span>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Body Forge // Calisthenic Overload & PRs */}
+      {bodyweight && (
+        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold uppercase tracking-wider flex items-center gap-2">
+              <Dumbbell className="w-4 h-4 text-orange-500" />
+              <span>Body Forge // Zero Equipment Calisthenic Overload</span>
+            </h2>
+            <span className="text-xs text-orange-500 font-bold">
+              Streak: {bodyweight.streak || 0} Days
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40">
+              <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                Total Sessions
+              </span>
+              <span className="text-2xl font-black text-slate-900 dark:text-white mt-1 block">
+                {bodyweight.totalSessionsCompleted || 0}
+              </span>
+              <span className="text-[10px] text-slate-400">Logged Workouts</span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40">
+              <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                Total Reps Accumulated
+              </span>
+              <span className="text-2xl font-black text-orange-600 dark:text-orange-400 mt-1 block">
+                {bodyweight.totalRepsAllTime || 0}
+              </span>
+              <span className="text-[10px] text-orange-500 font-bold">Bodyweight Load</span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40">
+              <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                Active PRs
+              </span>
+              <span className="text-2xl font-black text-emerald-500 mt-1 block">
+                {bodyweight.personalRecords?.length || 0}
+              </span>
+              <span className="text-[10px] text-emerald-500">Personal Bests</span>
+            </div>
+
+            <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40">
+              <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                Weekly Discipline
+              </span>
+              <span className="text-2xl font-black text-sky-500 mt-1 block">
+                {checklistConsistency?.habits?.bodyweight?.completionRatePct || 0}%
+              </span>
+              <span className="text-[10px] text-slate-400">Past 30 Days</span>
+            </div>
+          </div>
+
+          {/* Personal Records Badges */}
+          {bodyweight.personalRecords?.length > 0 && (
+            <div className="pt-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2 font-mono">
+                Recent Calisthenic Bests (PRs):
+              </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                {bodyweight.personalRecords.map((pr) => (
+                  <div
+                    key={pr._id}
+                    className="px-3 py-1.5 rounded-lg border border-orange-500/30 bg-orange-500/10 text-xs flex items-center gap-2"
+                  >
+                    <Award className="w-3.5 h-3.5 text-orange-500" />
+                    <span className="font-bold text-slate-800 dark:text-slate-200">
+                      {pr.exerciseName}:
+                    </span>
+                    <span className="font-black text-orange-600 dark:text-orange-400 font-mono">
+                      {pr.value} {pr.metricType === 'reps' ? 'reps' : 'sec'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -6,6 +6,7 @@ import { calculateTraineeDay } from '../utils/dates.js';
 import { calculatePressureIndex, calculateTimePressure } from './adaptiveEngine.js';
 import { getUnlockedTracksForDay } from './state.service.js';
 import { getIgboTelemetry } from './igbo.service.js';
+import { getBodyweightAnalytics } from './bodyweight.service.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
 
 /**
@@ -256,6 +257,21 @@ export const getUserStats = async ({ userId, userSignupDate, userTimezone }) => 
     console.warn('Failed to aggregate Igbo telemetry for stats:', err.message);
   }
 
+  // 9. Body Forge Analytics
+  let bwAnalytics = {
+    totalSessionsCompleted: 0,
+    streak: 0,
+    totalRepsAllTime: 0,
+    personalRecords: [],
+    muscleVolume: {},
+  };
+
+  try {
+    bwAnalytics = await getBodyweightAnalytics({ userId, userTimezone });
+  } catch (err) {
+    console.warn('Failed to aggregate Body Forge analytics for stats:', err.message);
+  }
+
   return {
     crucibleMetrics: {
       dayNumber,
@@ -272,6 +288,7 @@ export const getUserStats = async ({ userId, userSignupDate, userTimezone }) => 
       },
       igbo: igboTelemetry,
     },
+    bodyweight: bwAnalytics,
     csVelocity,
     checklistConsistency,
     recentActivity: formattedRecentAttempts,

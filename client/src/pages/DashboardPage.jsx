@@ -372,26 +372,45 @@ export const DashboardPage = () => {
             </div>
 
             <div className="space-y-3 text-xs">
-              {/* Bodyweight */}
+              {/* Bodyweight (Body Forge) */}
               <div
-                onClick={() => handleToggleChecklist('bodyweight', checklist.bodyweight)}
-                className={`p-3 rounded-xl border transition-all duration-150 cursor-pointer flex items-center justify-between ${
+                className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
                   checklist.bodyweight
                     ? 'border-emerald-500/40 bg-emerald-500/5'
                     : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
-                  <Dumbbell className="w-4 h-4 text-slate-400" />
-                  <span className={checklist.bodyweight ? 'font-semibold' : 'text-slate-600 dark:text-slate-400'}>
-                    Bodyweight Training
-                  </span>
+                <Link
+                  to="/bodyweight"
+                  className="flex items-center gap-2.5 flex-1 hover:text-orange-500 transition-colors"
+                >
+                  <Dumbbell className="w-4 h-4 text-orange-500" />
+                  <div>
+                    <span
+                      className={
+                        checklist.bodyweight
+                          ? 'font-semibold block text-xs'
+                          : 'text-slate-600 dark:text-slate-400 block text-xs'
+                      }
+                    >
+                      Body Forge (Bodyweight Training)
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-sans block">
+                      Auto-completes when you log a workout session
+                    </span>
+                  </div>
+                </Link>
+                <div
+                  onClick={() => handleToggleChecklist('bodyweight', checklist.bodyweight)}
+                  className="cursor-pointer pl-3"
+                  title="Toggle status"
+                >
+                  {checklist.bodyweight ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Circle className="w-4 h-4 text-slate-400 hover:text-slate-600" />
+                  )}
                 </div>
-                {checklist.bodyweight ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                ) : (
-                  <Circle className="w-4 h-4 text-slate-400" />
-                )}
               </div>
 
               {/* Chess */}
