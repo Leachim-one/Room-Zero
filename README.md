@@ -21,12 +21,14 @@ Room Zero is a rigorous, self-training operating system inspired by the *White R
 - **Auth**: JWT stored in `httpOnly` secure cookies, bcrypt password hashing
 - **Validation**: Zod schema validation (startup env validation + request payloads)
 - **Security & Utilities**: Helmet, CORS (origin bound to `CLIENT_URL`), express-rate-limit, cookie-parser, morgan
+- **AI Integration**: Official `groq-sdk` with JSON schema enforcement, multi-persona instructions, and resilient rule-based fallbacks
 
 ### Client
 - **Tooling**: Vite + React
 - **Styling**: Tailwind CSS (with full Light/Dark mode support)
 - **Routing**: React Router v6+
 - **HTTP Client**: Axios (configured with `withCredentials: true` for secure cookies)
+- **Audio & Accessibility**: SpeechSynthesis API for authentic French phonetic pronunciation (`fr-FR`) and French accent input toolbars
 
 ---
 
@@ -41,19 +43,22 @@ Room Zero is a rigorous, self-training operating system inspired by the *White R
 │   │   ├── context/        # AuthContext and state providers
 │   │   ├── hooks/          # Custom hooks (e.g. useAuth)
 │   │   ├── layouts/        # Application layouts (RootLayout)
-│   │   └── pages/          # Pages (Login, Register, Dashboard)
+│   │   └── pages/          # Pages (Login, Register, Dashboard, CS, Drill, Writing)
 │   └── package.json
 ├── server/                 # Express + Mongoose MVC backend
 │   ├── src/
 │   │   ├── config/         # env.js, db.js, engine.config.js
 │   │   ├── controllers/    # Thin HTTP controllers
-│   │   ├── middleware/     # Auth, validation, error handler, rate limit
-│   │   ├── models/         # Mongoose schemas (User, etc.)
+│   │   ├── middleware/     # Auth, validation, error handler, rate limit, requireUnlocked
+│   │   ├── models/         # Mongoose schemas (User, CurriculumLevel, Progress, TrackState, Attempt, Word, WritingPrompt, InstructorMessage, DayLog)
+│   │   ├── prompts/        # System prompts (mentor.js, drillInstructor.js, writingGrader.js)
 │   │   ├── routes/         # Express routers mounted at /api/v1
-│   │   ├── services/       # Core business logic
+│   │   ├── seeds/          # seedCurriculum.js, seedWords.js, seedPrompts.js
+│   │   ├── services/       # Core business logic (adaptiveEngine, drill, instructor, groq, grading)
 │   │   ├── utils/          # ApiError, asyncHandler, dates
 │   │   ├── app.js          # Express app configuration
 │   │   └── server.js       # Server bootstrapper & DB connection
+│   ├── test/               # Node native test runner test suites
 │   └── package.json
 └── README.md
 ```
@@ -82,6 +87,8 @@ Key variables:
 - `GROQ_API_KEY=your_groq_api_key_here`
 - `GROQ_MODEL=llama-3.3-70b-versatile`
 - `DEFAULT_TZ=Africa/Lagos`
+
+*(Check Groq's official documentation for currently supported model names).*
 
 #### Client
 Copy `client/.env.example` to `client/.env`:
@@ -115,13 +122,22 @@ cd client
 npm run dev
 ```
 
+### 4. Database Seeding
+To populate the database with curriculum, French spelling word bank, and French writing prompts:
+```bash
+cd server
+npm run seed:curriculum
+npm run seed:words
+npm run seed:prompts
+```
+
 ---
 
 ## Roadmap (Sprints)
 - [x] **Sprint 1**: Monorepo skeleton, env validation, Mongo connection, health route, auth in MVC, client shell with AuthContext and light/dark theme.
-- [ ] **Sprint 2**: Curriculum models, seed script, CS endpoints and page, daily quota and day close.
-- [ ] **Sprint 3**: Adaptive engine (with unit tests) and mental maths drills end to end.
-- [ ] **Sprint 4**: French spelling track and unlock schedule middleware.
-- [ ] **Sprint 5**: GroqService and the two instructors (Mentor & Drill Instructor) with resilient fallbacks.
-- [ ] **Sprint 6**: French writing with deterministic validation + Groq grading.
+- [x] **Sprint 2**: Curriculum models, seed script, CS endpoints and page, daily quota and day close.
+- [x] **Sprint 3**: Adaptive engine (with unit tests) and mental maths drills end to end.
+- [x] **Sprint 4**: French spelling track and unlock schedule middleware.
+- [x] **Sprint 5**: GroqService and the two instructors (Mentor & Drill Instructor) with resilient fallbacks.
+- [x] **Sprint 6**: French writing with deterministic validation + Groq grading.
 - [ ] **Sprint 7**: Stats, checklist tracks (bodyweight, chess, biology), polish, deployment notes.

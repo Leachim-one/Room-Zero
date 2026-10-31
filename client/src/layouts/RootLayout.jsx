@@ -52,10 +52,10 @@ export const RootLayout = () => {
               <NavLink to="/drills" className={navItemClass}>
                 Drills
               </NavLink>
-              <span className="text-slate-300 dark:text-slate-700 text-xs select-none">/</span>
-              <span className="px-2 py-1 text-[11px] font-mono text-slate-400 dark:text-slate-500 cursor-not-allowed uppercase" title="Unlocks in Sprint 6">
+              <NavLink to="/writing" className={navItemClass}>
                 Writing
-              </span>
+              </NavLink>
+              <span className="text-slate-300 dark:text-slate-700 text-xs select-none">/</span>
               <span className="px-2 py-1 text-[11px] font-mono text-slate-400 dark:text-slate-500 cursor-not-allowed uppercase" title="Unlocks in Sprint 7">
                 Stats
               </span>

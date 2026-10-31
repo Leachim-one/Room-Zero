@@ -84,6 +84,13 @@ export const ENGINE_CONFIG = {
     },
     DETERMINISTIC_WEIGHT: 0.5,
     AI_WEIGHT: 0.5,
+    TARGET_SECONDS_PER_WORD: 6,
+    CHECK_WEIGHTS: {
+      WORD_COUNT: 0.25,
+      REQUIRED_WORDS: 0.25,
+      CAPITALIZATION: 0.25,
+      PUNCTUATION: 0.25,
+    },
   },
 
   // Track Unlock Schedule (Days since user signup, 1-indexed)

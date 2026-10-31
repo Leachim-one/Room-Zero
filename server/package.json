@@ -9,6 +9,7 @@
     "dev": "nodemon src/server.js",
     "seed:curriculum": "node src/seeds/seedCurriculum.js",
     "seed:words": "node src/seeds/seedWords.js",
+    "seed:prompts": "node src/seeds/seedPrompts.js",
     "test": "node --test"
   },
   "dependencies": {
