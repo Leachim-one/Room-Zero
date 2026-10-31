@@ -15,6 +15,41 @@ const chessMoveSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const analyzedMoveSchema = new mongoose.Schema(
+  {
+    moveIndex: { type: Number, required: true },
+    san: { type: String, required: true },
+    color: { type: String, enum: ['w', 'b'], required: true },
+    eval: { type: Number, required: true }, // Centipawns from White's perspective
+    winProb: { type: Number, required: true }, // 0 to 100
+    centipawnLoss: { type: Number, default: 0 },
+    classification: {
+      type: String,
+      enum: ['best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder', 'book'],
+      required: true,
+    },
+    bestMoveUci: { type: String, default: null },
+    bestMoveSan: { type: String, default: null },
+    pv: [{ type: String }],
+    leakTag: {
+      type: String,
+      enum: [
+        'hung_piece',
+        'missed_capture',
+        'missed_mate',
+        'missed_fork_or_pin',
+        'opening_error',
+        'endgame_error',
+        'time_trouble',
+        null,
+      ],
+      default: null,
+    },
+    explanation: { type: String, default: null },
+  },
+  { _id: false }
+);
+
 const chessGameSchema = new mongoose.Schema(
   {
     userId: {
@@ -82,6 +117,18 @@ const chessGameSchema = new mongoose.Schema(
     eloChange: {
       type: Number,
       required: true,
+    },
+    analysis: {
+      depth: { type: Number, default: 14 },
+      accuracyWhite: { type: Number, default: null },
+      accuracyBlack: { type: Number, default: null },
+      moves: [analyzedMoveSchema],
+      coachDebrief: {
+        mentor: { type: String, default: null },
+        drill: { type: String, default: null },
+      },
+      topLeaks: [{ type: String }],
+      completedAt: { type: Date, default: null },
     },
     createdAt: {
       type: Date,

@@ -1,7 +1,7 @@
 /**
- * ChessPage.jsx  –  WP5A: Chess Lab (Play mode)
+ * ChessPage.jsx  –  WP5A + WP5B: Chess Lab (Play, Analysis & Coach)
  *
- * Features:
+ * WP5A Features:
  *  - Drag-and-drop board via react-chessboard (v4)
  *  - Legal-move highlighting, last-move highlight, promotion dialog
  *  - Stockfish opponent via Web Worker (strength 0–20)
@@ -10,7 +10,15 @@
  *  - Move list (SAN), captured pieces, flip board
  *  - Resign / offer draw / takeback (configurable)
  *  - Save game to server → Elo update
- *  - Profile panel: rating, record, recent games
+ *
+ * WP5B Features:
+ *  - Full post-game Stockfish analysis at depth 14 in Web Worker
+ *  - Move classifications (best, excellent, good, inaccuracy, mistake, blunder)
+ *  - Accuracy % per side, centipawn loss, win-probability delta
+ *  - Interactive review with arrow keys, best-move arrow, and principal variation
+ *  - Groq AI plain-language mistake explanations grounded in engine facts
+ *  - "Your Leaks" profile: top 3 tactical leaks + actionable recommendations
+ *  - Dual Mentor & Drill Instructor game debriefs
  */
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
@@ -19,12 +27,15 @@ import { Chess } from 'chess.js';
 import {
   Crown, RefreshCw, RotateCcw, Flag, Handshake,
   ChevronLeft, BarChart2, Settings2, Volume2, VolumeX,
-  Trophy, TrendingUp, Clock, Swords, User
+  Trophy, TrendingUp, Clock, Swords, User,
+  Bot, ShieldAlert, Sparkles, AlertTriangle, Lightbulb
 } from 'lucide-react';
 import api from '../api/axios';
 import { useStockfish, STRENGTH_MAP, strengthLevelFromElo } from '../hooks/useStockfish.js';
 import { useChessClock, formatClock, parseTimeControl } from '../hooks/useChessClock.js';
 import { useToast } from '../context/ToastContext';
+import { analyzeFullGame } from '../services/chessAnalyzer.js';
+import ChessGameReview from '../components/ChessGameReview.jsx';
 
 // ─── Piece unicode for captured display ───────────────────────────────────────
 const PIECE_SYMBOLS = {
@@ -42,7 +53,7 @@ function computeCaptured(history) {
   for (const move of history) {
     if (move.captured) {
       const sym = move.color === 'w' ? move.captured.toLowerCase() : move.captured.toLowerCase();
-      if (move.color === 'w') captured.white.push(sym); // white captured a black piece
+      if (move.color === 'w') captured.white.push(sym);
       else captured.black.push(sym);
     }
   }
@@ -81,6 +92,7 @@ export default function ChessPage() {
   const [history, setHistory] = useState([]); // verbose move list
   const [gameStatus, setGameStatus] = useState('idle'); // idle | playing | ended
   const [result, setResult] = useState(null); // { result, reason, message }
+  const [lastSavedGame, setLastSavedGame] = useState(null);
 
   // UI state
   const [boardFlipped, setBoardFlipped] = useState(false);
@@ -91,7 +103,12 @@ export default function ChessPage() {
   const [promotionDialog, setPromotionDialog] = useState(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [takebackEnabled, setTakebackEnabled] = useState(true);
-  const [view, setView] = useState('game'); // game | setup | history | profile
+  const [view, setView] = useState('game'); // game | history | leaks | profile
+
+  // Review modal state
+  const [reviewingGame, setReviewingGame] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisProgress, setAnalysisProgress] = useState({ current: 0, total: 0 });
 
   // Engine settings
   const [timeControl, setTimeControl] = useState('10+0');
@@ -99,16 +116,16 @@ export default function ChessPage() {
   const [adaptiveMode, setAdaptiveMode] = useState(false);
   const [engineThinking, setEngineThinking] = useState(false);
 
-  // Profile / stats
+  // Profile / stats / leaks
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Pending promotion move
   const pendingPromoRef = useRef(null);
-  const gameRef = useRef(chess); // stable ref
+  const gameRef = useRef(chess);
 
-  // Stockfish
+  // Stockfish hook for playing
   const stockfish = useStockfish({
     skillLevel: STRENGTH_MAP[strengthIndex].skillLevel,
     uciElo: STRENGTH_MAP[strengthIndex].uciElo,
@@ -124,13 +141,17 @@ export default function ChessPage() {
   });
 
   // ─── Load profile ────────────────────────────────────────────────────────
-  useEffect(() => {
+  const fetchProfile = useCallback(() => {
     setProfileLoading(true);
     api.get('/chess/profile')
       .then((r) => setProfile(r.data.data))
       .catch(() => {})
       .finally(() => setProfileLoading(false));
   }, []);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
 
   // ─── Adaptive opponent: sync strength to player Elo ──────────────────────
   useEffect(() => {
@@ -242,7 +263,6 @@ export default function ChessPage() {
     const movingPiece = g.get(from);
     if (!movingPiece) { setSelectedSquare(null); setHighlightSquares({}); return false; }
 
-    // Detect promotion
     const isPawnPromotion =
       movingPiece.type === 'p' &&
       ((movingPiece.color === 'w' && to[1] === '8') ||
@@ -278,7 +298,6 @@ export default function ChessPage() {
     clock.switchClock(playerColor);
 
     if (!checkGameOver(newFen)) {
-      // Let engine respond
       setTimeout(() => makeEngineMove(newFen), 250);
     }
     return true;
@@ -287,7 +306,7 @@ export default function ChessPage() {
   function handlePromotion(promotionPiece) {
     const pending = pendingPromoRef.current;
     if (!pending) return;
-    const pieceChar = promotionPiece[1].toLowerCase(); // 'Q' -> 'q'
+    const pieceChar = promotionPiece[1].toLowerCase();
     pendingPromoRef.current = null;
     executeMove({ ...pending, promotion: pieceChar });
   }
@@ -298,6 +317,7 @@ export default function ChessPage() {
     setFen(chess.fen());
     setHistory([]);
     setResult(null);
+    setLastSavedGame(null);
     setLastMoveSquares({});
     setHighlightSquares({});
     setSelectedSquare(null);
@@ -305,7 +325,6 @@ export default function ChessPage() {
     clock.reset();
     setGameStatus('playing');
 
-    // If player is black, engine goes first
     if (playerColor === 'black') {
       setTimeout(() => makeEngineMove(chess.fen()), 500);
     }
@@ -319,7 +338,6 @@ export default function ChessPage() {
 
   function handleTakeback() {
     if (!takebackEnabled || history.length < 2 || gameStatus !== 'playing') return;
-    // Undo two half-moves (player + engine)
     chess.undo();
     chess.undo();
     const newFen = chess.fen();
@@ -331,9 +349,8 @@ export default function ChessPage() {
   }
 
   function handleOfferDraw() {
-    // vs engine: engine always declines before move 30, accepts if losing heavily
     if (history.length < 30) {
-        toast.info('The engine declines the draw offer.');
+      toast.info('The engine declines the draw offer.');
       return;
     }
     endGame('1/2-1/2', 'draw_agreed', 'Draw agreed.');
@@ -341,8 +358,8 @@ export default function ChessPage() {
 
   // ─── Save game ────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (gameStatus !== 'ended' || !result || saving) return;
-    if (history.length === 0) return; // no moves — don't save idle resignation
+    if (gameStatus !== 'ended' || !result || saving || lastSavedGame) return;
+    if (history.length === 0) return;
 
     const saveGame = async () => {
       setSaving(true);
@@ -372,14 +389,22 @@ export default function ChessPage() {
           opponentType: adaptiveMode ? 'adaptive_engine' : 'engine',
         });
 
-        const { eloChange, newRating } = res.data.data;
+        const { eloChange, newRating, gameId } = res.data.data;
         const sign = eloChange >= 0 ? '+' : '';
         const msg = `Game saved! Rating: ${newRating} (${sign}${eloChange})`;
         if (eloChange >= 0) toast.success(msg);
         else toast.error(msg);
 
-        // Refresh profile
-        api.get('/chess/profile').then((r) => setProfile(r.data.data)).catch(() => {});
+        setLastSavedGame({
+          _id: gameId,
+          moves,
+          color: playerColor,
+          result: result.result,
+          outcomeReason: result.reason,
+          timeControl,
+        });
+
+        fetchProfile();
       } catch (err) {
         toast.error('Failed to save game: ' + (err.message || 'Server error'));
       } finally {
@@ -388,7 +413,45 @@ export default function ChessPage() {
     };
 
     saveGame();
-  }, [gameStatus, result]);
+  }, [gameStatus, result, lastSavedGame, history, saving, playerColor, strengthIndex, timeControl, adaptiveMode, fetchProfile, toast]);
+
+  // ─── Trigger Game Analysis (WP5B) ─────────────────────────────────────────
+  const handleAnalyzeGame = async (targetGame) => {
+    const gameToAnalyze = targetGame || lastSavedGame;
+    if (!gameToAnalyze) return;
+
+    // If game already has analysis, open review immediately
+    if (gameToAnalyze.analysis && gameToAnalyze.analysis.moves?.length > 0) {
+      setReviewingGame(gameToAnalyze);
+      return;
+    }
+
+    setIsAnalyzing(true);
+    setAnalysisProgress({ current: 0, total: gameToAnalyze.moves?.length || 0 });
+
+    try {
+      toast.info('Running Stockfish analysis at depth 14...');
+      const fullAnalysis = await analyzeFullGame({
+        gameId: gameToAnalyze._id,
+        moves: gameToAnalyze.moves,
+        depth: 14,
+        onProgress: (current, total) => {
+          setAnalysisProgress({ current, total });
+        },
+      });
+
+      toast.success('Game analysis complete! Coach debrief ready.');
+      setReviewingGame({
+        ...gameToAnalyze,
+        analysis: fullAnalysis,
+      });
+      fetchProfile();
+    } catch (err) {
+      toast.error('Analysis failed: ' + (err.message || 'Error running Stockfish'));
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
 
   // ─── Sound ───────────────────────────────────────────────────────────────
   function playSound(type) {
@@ -420,7 +483,7 @@ export default function ChessPage() {
         <div className="module-header-title">
           <Crown size={22} />
           <span>Chess Lab</span>
-          <span className="module-header-sub">Stockfish Engine</span>
+          <span className="module-header-sub">Stockfish Engine & Tactical Coach</span>
         </div>
         <div className="chess-header-actions">
           <button
@@ -436,6 +499,12 @@ export default function ChessPage() {
             <Clock size={15} /> History
           </button>
           <button
+            className={`chess-tab-btn ${view === 'leaks' ? 'active' : ''}`}
+            onClick={() => setView('leaks')}
+          >
+            <ShieldAlert size={15} /> Your Leaks
+          </button>
+          <button
             className={`chess-tab-btn ${view === 'profile' ? 'active' : ''}`}
             onClick={() => setView('profile')}
           >
@@ -444,7 +513,32 @@ export default function ChessPage() {
         </div>
       </header>
 
-      {view === 'game' && (
+      {/* Analysis Running Progress Banner */}
+      {isAnalyzing && (
+        <div className="my-4 p-4 rounded-xl border border-sky-500/40 bg-sky-500/10 flex items-center justify-between font-mono text-xs">
+          <div className="flex items-center gap-3">
+            <span className="spinner-dot" />
+            <span>
+              Analyzing with Stockfish (Depth 14): Move {analysisProgress.current} of {analysisProgress.total}...
+            </span>
+          </div>
+          <span className="font-bold text-sky-500">
+            {analysisProgress.total ? Math.round((analysisProgress.current / analysisProgress.total) * 100) : 0}%
+          </span>
+        </div>
+      )}
+
+      {/* Interactive Review Modal */}
+      {reviewingGame && (
+        <div className="my-6 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card">
+          <ChessGameReview
+            game={reviewingGame}
+            onClose={() => setReviewingGame(null)}
+          />
+        </div>
+      )}
+
+      {view === 'game' && !reviewingGame && (
         <div className="chess-layout">
           {/* ── Left: board + clocks + captured ── */}
           <div className="chess-board-col">
@@ -456,7 +550,7 @@ export default function ChessPage() {
               </span>
             </div>
 
-            {/* Captured pieces (opponent's captures = player lost pieces) */}
+            {/* Captured pieces */}
             <div className="chess-captured">
               {captured[playerColor === 'white' ? 'black' : 'white'].map((p, i) => (
                 <span key={i} className="chess-piece-symbol">{PIECE_SYMBOLS[`${opponentColor[0]}${p.toUpperCase()}`] || p}</span>
@@ -513,10 +607,22 @@ export default function ChessPage() {
             {/* Controls */}
             <div className="chess-controls">
               {gameStatus === 'idle' || gameStatus === 'ended' ? (
-                <button className="btn btn-primary chess-btn-start" onClick={startGame}>
-                  {gameStatus === 'ended' ? <RefreshCw size={16} /> : <Swords size={16} />}
-                  {gameStatus === 'ended' ? 'Play Again' : 'Start Game'}
-                </button>
+                <div className="flex flex-col sm:flex-row gap-2 w-full">
+                  <button className="btn btn-primary flex-1 flex items-center justify-center gap-2" onClick={startGame}>
+                    {gameStatus === 'ended' ? <RefreshCw size={16} /> : <Swords size={16} />}
+                    {gameStatus === 'ended' ? 'Play Again' : 'Start Game'}
+                  </button>
+                  {lastSavedGame && (
+                    <button
+                      className="btn btn-outline flex-1 flex items-center justify-center gap-2 font-mono text-xs"
+                      onClick={() => handleAnalyzeGame(lastSavedGame)}
+                      disabled={isAnalyzing}
+                    >
+                      <Bot size={16} className="text-sky-500" />
+                      <span>Review Game (Coach)</span>
+                    </button>
+                  )}
+                </div>
               ) : (
                 <div className="chess-ingame-controls">
                   <button className="btn btn-ghost chess-ctrl-btn" title="Flip board" onClick={() => setBoardFlipped((f) => !f)}>
@@ -669,14 +775,20 @@ export default function ChessPage() {
         </div>
       )}
 
-      {view === 'history' && <GameHistory profile={profile} />}
+      {view === 'history' && (
+        <GameHistory
+          profile={profile}
+          onReviewGame={(game) => handleAnalyzeGame(game)}
+        />
+      )}
+      {view === 'leaks' && <LeaksPanel />}
       {view === 'profile' && <ProfilePanel profile={profile} loading={profileLoading} />}
     </div>
   );
 }
 
 // ─── Game History Sub-view ────────────────────────────────────────────────────
-function GameHistory({ profile }) {
+function GameHistory({ profile, onReviewGame }) {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -686,6 +798,13 @@ function GameHistory({ profile }) {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  const openGameForReview = async (gameId) => {
+    try {
+      const res = await api.get(`/chess/games/${gameId}`);
+      onReviewGame(res.data.data);
+    } catch {}
+  };
 
   if (loading) return <div className="chess-loading">Loading game history…</div>;
   if (!games.length) return (
@@ -707,7 +826,7 @@ function GameHistory({ profile }) {
             <th>Time</th>
             <th>Reason</th>
             <th>Elo Δ</th>
-            <th>Date</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
@@ -717,6 +836,7 @@ function GameHistory({ profile }) {
             const cls = won ? 'win' : draw ? 'draw' : 'loss';
             const label = won ? 'Win' : draw ? 'Draw' : 'Loss';
             const sign = g.eloChange >= 0 ? '+' : '';
+            const hasAnalysis = Boolean(g.analysis?.completedAt);
             return (
               <tr key={g._id} className={`chess-history-row ${cls}`}>
                 <td><span className={`chess-result-badge ${cls}`}>{label}</span></td>
@@ -727,12 +847,109 @@ function GameHistory({ profile }) {
                 <td className={`chess-elo-delta ${g.eloChange >= 0 ? 'positive' : 'negative'}`}>
                   {sign}{g.eloChange}
                 </td>
-                <td>{new Date(g.createdAt).toLocaleDateString()}</td>
+                <td>
+                  <button
+                    onClick={() => openGameForReview(g._id)}
+                    className="px-2 py-1 rounded text-xs font-mono font-bold bg-sky-500/10 text-sky-500 hover:bg-sky-500/20 border border-sky-500/30"
+                  >
+                    {hasAnalysis ? 'Review' : 'Analyze'}
+                  </button>
+                </td>
               </tr>
             );
           })}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+// ─── Your Leaks Sub-view (WP5B) ──────────────────────────────────────────────
+function LeaksPanel() {
+  const [leaksData, setLeaksData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.get('/chess/leaks')
+      .then((r) => setLeaksData(r.data.data))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <div className="chess-loading">Analyzing recurring tactical leaks…</div>;
+  if (!leaksData || leaksData.totalMistakesAnalyzed === 0) {
+    return (
+      <div className="chess-empty-state">
+        <ShieldAlert size={32} />
+        <p>No mistakes detected yet. Play and review games to build your tactical leaks profile.</p>
+      </div>
+    );
+  }
+
+  const { top3, rankedLeaks, totalMistakesAnalyzed } = leaksData;
+
+  return (
+    <div className="space-y-6">
+      {/* Top 3 Leaks Banner */}
+      <div className="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/5 shadow-sm space-y-4 font-mono">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5 text-rose-500" />
+            <h3 className="text-base font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+              Primary Tactical Leaks // Top 3
+            </h3>
+          </div>
+          <span className="text-xs text-rose-500 font-bold">
+            {totalMistakesAnalyzed} Mistakes Analyzed
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {top3.map((leak, idx) => (
+            <div
+              key={leak.key}
+              className="p-4 rounded-xl border border-rose-500/20 bg-white dark:bg-slate-900/80 space-y-2"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase text-slate-800 dark:text-slate-100">
+                  #{idx + 1} {leak.label}
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/20 text-rose-500 font-bold">
+                  {leak.count}x
+                </span>
+              </div>
+              <p className="text-xs font-sans text-slate-600 dark:text-slate-400 leading-relaxed">
+                {leak.tip}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Full Leak Distribution Table */}
+      <div className="chess-history">
+        <h3 className="chess-section-title">All Tracked Tactical Mistake Patterns</h3>
+        <table className="chess-history-table">
+          <thead>
+            <tr>
+              <th>Pattern Category</th>
+              <th>Frequency</th>
+              <th>Actionable Prescription</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rankedLeaks.map((l) => (
+              <tr key={l.key} className="chess-history-row">
+                <td className="font-bold text-slate-800 dark:text-slate-200">{l.label}</td>
+                <td>
+                  <span className="font-bold text-rose-500">{l.count} occurrences</span>
+                </td>
+                <td className="text-xs font-sans text-slate-600 dark:text-slate-400">{l.tip}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

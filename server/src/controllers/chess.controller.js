@@ -1,6 +1,7 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { validateGameMoves, recordGame, resignGame, getChessStats, getGameById } from '../services/chess.service.js';
+import { processGameAnalysis, getTraineeLeaksProfile } from '../services/chessAnalysis.service.js';
 import { ChessGame } from '../models/ChessGame.js';
 import { z } from 'zod';
 
@@ -182,4 +183,37 @@ export const getGames = asyncHandler(async (req, res) => {
 export const getGame = asyncHandler(async (req, res) => {
   const game = await getGameById(req.params.gameId, req.user._id);
   res.status(200).json({ success: true, data: game });
+});
+
+/**
+ * POST /api/v1/chess/games/:gameId/analyze
+ * Processes client-provided engine evaluations at depth 14, tags leaks,
+ * generates Groq AI explanations, and updates user leak profile.
+ */
+export const analyzeGame = asyncHandler(async (req, res) => {
+  const { evaluations = [], depth = 14 } = req.body;
+
+  const analysis = await processGameAnalysis({
+    gameId: req.params.gameId,
+    userId: req.user._id,
+    evaluations,
+    depth,
+  });
+
+  res.status(200).json({
+    success: true,
+    data: analysis,
+  });
+});
+
+/**
+ * GET /api/v1/chess/leaks
+ * Retrieves the trainee's aggregated "Your Leaks" profile across all games.
+ */
+export const getLeaks = asyncHandler(async (req, res) => {
+  const leaksProfile = await getTraineeLeaksProfile(req.user._id);
+  res.status(200).json({
+    success: true,
+    data: leaksProfile,
+  });
 });

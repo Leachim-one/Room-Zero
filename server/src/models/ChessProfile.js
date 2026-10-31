@@ -39,6 +39,15 @@ const chessProfileSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    leaks: {
+      hung_piece: { type: Number, default: 0 },
+      missed_capture: { type: Number, default: 0 },
+      missed_mate: { type: Number, default: 0 },
+      missed_fork_or_pin: { type: Number, default: 0 },
+      opening_error: { type: Number, default: 0 },
+      endgame_error: { type: Number, default: 0 },
+      time_trouble: { type: Number, default: 0 },
+    },
     lastPlayedAt: {
       type: Date,
       default: null,
