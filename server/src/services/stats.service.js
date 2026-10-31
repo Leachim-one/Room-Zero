@@ -5,6 +5,7 @@ import { DayLog } from '../models/DayLog.js';
 import { calculateTraineeDay } from '../utils/dates.js';
 import { calculatePressureIndex, calculateTimePressure } from './adaptiveEngine.js';
 import { getUnlockedTracksForDay } from './state.service.js';
+import { getIgboTelemetry } from './igbo.service.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
 
 /**
@@ -210,6 +211,51 @@ export const getUserStats = async ({ userId, userSignupDate, userTimezone }) => 
     status: 'completed',
   });
 
+  // 7. French Error Patterns Aggregation
+  const frenchAttempts = await Attempt.find({
+    userId,
+    track: { $in: ['french_spelling', 'french_writing'] },
+    status: 'completed',
+  }).select('errorPatterns');
+
+  const frenchErrorPatterns = {
+    accents: 0,
+    agreement: 0,
+    verb_forms: 0,
+    spelling: 0,
+    double_letter: 0,
+    silent_letter: 0,
+  };
+
+  let totalFrenchErrors = 0;
+  for (const fa of frenchAttempts) {
+    if (fa.errorPatterns) {
+      frenchErrorPatterns.accents += fa.errorPatterns.accents || 0;
+      frenchErrorPatterns.agreement += fa.errorPatterns.agreement || 0;
+      frenchErrorPatterns.verb_forms += fa.errorPatterns.verb_forms || 0;
+      frenchErrorPatterns.spelling += fa.errorPatterns.spelling || 0;
+      frenchErrorPatterns.double_letter += fa.errorPatterns.double_letter || 0;
+      frenchErrorPatterns.silent_letter += fa.errorPatterns.silent_letter || 0;
+    }
+  }
+
+  totalFrenchErrors = Object.values(frenchErrorPatterns).reduce((a, b) => a + b, 0);
+
+  // 8. Igbo Speaking Telemetry
+  let igboTelemetry = {
+    minutesSpoken: 0,
+    phrasesMastered: 0,
+    streak: 0,
+    itemsDueForReview: 0,
+    totalPracticedItems: 0,
+  };
+
+  try {
+    igboTelemetry = await getIgboTelemetry(userId);
+  } catch (err) {
+    console.warn('Failed to aggregate Igbo telemetry for stats:', err.message);
+  }
+
   return {
     crucibleMetrics: {
       dayNumber,
@@ -219,6 +265,13 @@ export const getUserStats = async ({ userId, userSignupDate, userTimezone }) => 
       activeTracksCount: unlockedTrackNames.length,
     },
     trackPerformance,
+    languages: {
+      french: {
+        errorPatterns: frenchErrorPatterns,
+        totalErrors: totalFrenchErrors,
+      },
+      igbo: igboTelemetry,
+    },
     csVelocity,
     checklistConsistency,
     recentActivity: formattedRecentAttempts,

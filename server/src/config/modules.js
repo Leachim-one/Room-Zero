@@ -7,6 +7,8 @@ import { DayLog } from '../models/DayLog.js';
 import { InstructorMessage } from '../models/InstructorMessage.js';
 import { TrackState } from '../models/TrackState.js';
 import { User } from '../models/User.js';
+import { IgboItem } from '../models/IgboItem.js';
+import { IgboProgress } from '../models/IgboProgress.js';
 import { ENGINE_CONFIG } from './engine.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -73,15 +75,26 @@ export const MODULE_REGISTRY = {
       {
         model: Attempt,
         userField: 'userId',
-        filter: { track: { $in: ['french_spelling', 'french_writing'] } },
+        filter: {
+          track: {
+            $in: ['french_spelling', 'french_writing', 'igbo_drill', 'igbo_shadowing'],
+          },
+        },
       },
+      { model: IgboProgress, userField: 'userId' },
+      { model: IgboItem, userField: 'userId' },
     ],
-    routes: ['/drills/french_spelling', '/writing'],
+    routes: ['/drills/french_spelling', '/writing', '/languages'],
     reset: async (userId) => {
       const aRes = await Attempt.deleteMany({
         userId,
-        track: { $in: ['french_spelling', 'french_writing'] },
+        track: {
+          $in: ['french_spelling', 'french_writing', 'igbo_drill', 'igbo_shadowing'],
+        },
       });
+
+      const pRes = await IgboProgress.deleteMany({ userId });
+      const iRes = await IgboItem.deleteMany({ userId }); // Remove user-created items only
 
       await TrackState.findOneAndUpdate(
         { userId, track: 'french_spelling' },
@@ -111,7 +124,11 @@ export const MODULE_REGISTRY = {
         }
       }
 
-      return { 'Attempt (Languages)': aRes.deletedCount };
+      return {
+        'Attempt (Languages)': aRes.deletedCount,
+        'Igbo Progress': pRes.deletedCount,
+        'User Igbo Items': iRes.deletedCount,
+      };
     },
   },
 

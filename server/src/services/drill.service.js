@@ -3,6 +3,8 @@ import { TrackState } from '../models/TrackState.js';
 import { ApiError } from '../utils/ApiError.js';
 import { generateMathsDrill } from './drillGenerator.js';
 import { generateSpellingDrill, normalizeSpelling } from './frenchSpellingGenerator.js';
+import { generateDictationDrill } from './frenchDictationGenerator.js';
+import { analyzeFrenchSpellingMistake } from '../utils/frenchErrorAnalyzer.js';
 import { evaluateSessionAdaptation, calculateTimePressure } from './adaptiveEngine.js';
 import { createInstructorFeedback } from './instructorService.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
@@ -34,8 +36,9 @@ export const getOrCreateTrackState = async (userId, track) => {
 
 /**
  * Generates and initiates a new drill session for either Maths or French Spelling.
+ * Supports mode='dictation' for French sentence dictation practice.
  */
-export const startDrillSession = async ({ userId, track }) => {
+export const startDrillSession = async ({ userId, track, mode = 'word' }) => {
   if (track !== 'maths' && track !== 'french_spelling') {
     throw ApiError.badRequest(`Unsupported drill track: ${track}. Supported: maths, french_spelling.`);
   }
@@ -46,11 +49,18 @@ export const startDrillSession = async ({ userId, track }) => {
   if (track === 'maths') {
     drill = generateMathsDrill(trackState.level, trackState.timeScale);
   } else if (track === 'french_spelling') {
-    drill = await generateSpellingDrill({
-      userId,
-      level: trackState.level,
-      timeScale: trackState.timeScale,
-    });
+    if (mode === 'dictation') {
+      drill = await generateDictationDrill({
+        level: trackState.level,
+        timeScale: trackState.timeScale,
+      });
+    } else {
+      drill = await generateSpellingDrill({
+        userId,
+        level: trackState.level,
+        timeScale: trackState.timeScale,
+      });
+    }
   }
 
   // Store attempt session with server-side answers and start timestamp
@@ -60,6 +70,7 @@ export const startDrillSession = async ({ userId, track }) => {
     level: trackState.level,
     timeScale: trackState.timeScale,
     questions: drill.questionsWithAnswers,
+    dictationMode: Boolean(drill.dictationMode),
     startedAt: new Date(),
     status: 'in-progress',
   });
@@ -68,6 +79,7 @@ export const startDrillSession = async ({ userId, track }) => {
     sessionId: attempt._id,
     track,
     level: trackState.level,
+    dictationMode: Boolean(drill.dictationMode),
     timeScale: trackState.timeScale,
     timePressurePct: calculateTimePressure(trackState.timeScale),
     timeLimitSeconds: drill.timeLimitSeconds || null,
@@ -114,6 +126,14 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
   // Grade each question
   let correctCount = 0;
   const breakdown = [];
+  const errorPatterns = {
+    accents: 0,
+    agreement: 0,
+    verb_forms: 0,
+    spelling: 0,
+    double_letter: 0,
+    silent_letter: 0,
+  };
 
   const submittedMap = new Map();
   submittedAnswers.forEach((ans) => {
@@ -126,6 +146,8 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
     const clientElapsed = userSubmission ? Math.max(0, Number(userSubmission.clientElapsedMs) || 0) : 0;
 
     let isCorrect = false;
+    let why = null;
+    let errorCategory = null;
 
     if (track === 'maths') {
       isCorrect =
@@ -138,6 +160,19 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
         submittedVal !== null &&
         submittedVal !== undefined &&
         normalizeSpelling(submittedVal) === normalizeSpelling(q.expectedAnswer);
+
+      if (!isCorrect) {
+        const diag = analyzeFrenchSpellingMistake(submittedVal, q.expectedAnswer);
+        if (diag) {
+          why = diag.why;
+          errorCategory = diag.category;
+          if (errorPatterns[diag.category] !== undefined) {
+            errorPatterns[diag.category]++;
+          } else {
+            errorPatterns.spelling++;
+          }
+        }
+      }
     }
 
     if (isCorrect) correctCount++;
@@ -145,6 +180,8 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
     q.submittedAnswer = submittedVal;
     q.isCorrect = isCorrect;
     q.clientElapsedMs = clientElapsed;
+    q.why = why;
+    q.errorCategory = errorCategory;
 
     breakdown.push({
       id: q.id,
@@ -152,9 +189,13 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
       expectedAnswer: q.expectedAnswer,
       submittedAnswer: submittedVal,
       isCorrect,
+      why,
+      errorCategory,
       clientElapsedMs: clientElapsed,
     });
   });
+
+  attempt.errorPatterns = errorPatterns;
 
   const totalQuestions = attempt.questions.length;
   const accuracy = Number((correctCount / totalQuestions).toFixed(4));
@@ -236,6 +277,7 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
     newTimeScale: adaptation.newTimeScale,
     timePressurePct: adaptation.timePressurePct,
     breakdown,
+    errorPatterns,
     instructors,
   };
 };

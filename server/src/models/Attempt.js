@@ -9,6 +9,8 @@ const attemptQuestionSchema = new mongoose.Schema(
     isCorrect: { type: Boolean, default: null },
     clientElapsedMs: { type: Number, default: 0 },
     questionTimeLimitMs: { type: Number, required: true },
+    why: { type: String, default: null },
+    errorCategory: { type: String, default: null },
   },
   { _id: false }
 );
@@ -24,7 +26,7 @@ const attemptSchema = new mongoose.Schema(
     track: {
       type: String,
       required: true,
-      enum: ['maths', 'french_spelling', 'french_writing'],
+      enum: ['maths', 'french_spelling', 'french_writing', 'igbo_drill', 'igbo_shadowing'],
       index: true,
     },
     level: {
@@ -79,6 +81,24 @@ const attemptSchema = new mongoose.Schema(
       enum: ['in-progress', 'completed', 'abandoned'],
       default: 'in-progress',
       index: true,
+    },
+    dictationMode: {
+      type: Boolean,
+      default: false,
+    },
+    errorPatterns: {
+      accents: { type: Number, default: 0 },
+      agreement: { type: Number, default: 0 },
+      verb_forms: { type: Number, default: 0 },
+      spelling: { type: Number, default: 0 },
+      double_letter: { type: Number, default: 0 },
+      silent_letter: { type: Number, default: 0 },
+    },
+    shadowingData: {
+      itemId: { type: mongoose.Schema.Types.ObjectId, ref: 'IgboItem' },
+      selfRating: { type: Number, min: 1, max: 5 },
+      audioUrl: { type: String, default: null },
+      secondsSpoken: { type: Number, default: 0 },
     },
   },
   {

@@ -21,6 +21,9 @@ import {
   Award,
   Layers,
   Gauge,
+  Languages,
+  Mic,
+  Volume2,
 } from 'lucide-react';
 import { StatsSkeleton } from '../components/Skeleton';
 import { ErrorState } from '../components/EmptyState';
@@ -64,13 +67,15 @@ export const StatsPage = () => {
     return <ErrorState error={error} onRetry={fetchStats} />;
   }
 
-  const { crucibleMetrics, trackPerformance, csVelocity, checklistConsistency, recentActivity } = stats;
+  const { crucibleMetrics, trackPerformance, csVelocity, checklistConsistency, recentActivity, languages } = stats;
 
   const trackLabels = {
     cs: 'CS Engineering',
     maths: 'Mental Maths',
     french_spelling: 'French Spelling',
     french_writing: 'French Writing',
+    igbo_drill: 'Igbo Crucible Drill',
+    igbo_shadowing: 'Igbo Shadowing',
   };
 
   return (
@@ -268,6 +273,155 @@ export const StatsPage = () => {
           ))}
         </div>
       </div>
+
+      {/* Language Lab // French Orthography & Igbo Speaking Telemetry */}
+      {languages && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* French Orthography Error Patterns */}
+          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold uppercase tracking-wider flex items-center gap-2">
+                <Languages className="w-4 h-4 text-sky-500" />
+                <span>French Orthographic Diagnostics</span>
+              </h2>
+              <span className="text-xs text-slate-400">
+                Total Errors: {languages.french?.totalErrors || 0}
+              </span>
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Granular classification of errors recorded across French spelling and written compositions.
+            </p>
+
+            <div className="space-y-3 pt-2 text-xs">
+              {[
+                {
+                  key: 'accents',
+                  label: 'Accents (é, è, ê, à, ç, etc.)',
+                  count: languages.french?.errorPatterns?.accents || 0,
+                  color: 'bg-sky-500',
+                },
+                {
+                  key: 'double_letter',
+                  label: 'Double Consonants (pp, ll, mm, etc.)',
+                  count: languages.french?.errorPatterns?.double_letter || 0,
+                  color: 'bg-indigo-500',
+                },
+                {
+                  key: 'silent_letter',
+                  label: 'Silent Final Letters (t, s, d, p)',
+                  count: languages.french?.errorPatterns?.silent_letter || 0,
+                  color: 'bg-purple-500',
+                },
+                {
+                  key: 'agreement',
+                  label: 'Grammatical Agreement (e, s, es)',
+                  count: languages.french?.errorPatterns?.agreement || 0,
+                  color: 'bg-amber-500',
+                },
+                {
+                  key: 'verb_forms',
+                  label: 'Verb Conjugations & Endings',
+                  count: languages.french?.errorPatterns?.verb_forms || 0,
+                  color: 'bg-emerald-500',
+                },
+                {
+                  key: 'spelling',
+                  label: 'General Spelling & Typos',
+                  count: languages.french?.errorPatterns?.spelling || 0,
+                  color: 'bg-rose-500',
+                },
+              ].map((pattern) => {
+                const total = Math.max(1, languages.french?.totalErrors || 1);
+                const pct = Math.round((pattern.count / total) * 100);
+                return (
+                  <div key={pattern.key} className="space-y-1">
+                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                      <span>{pattern.label}</span>
+                      <span className="font-bold font-mono">
+                        {pattern.count} ({languages.french?.totalErrors ? `${pct}%` : '0%'})
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full ${pattern.color} transition-all duration-500`}
+                        style={{ width: `${languages.french?.totalErrors ? pct : 0}%` }}
+                      ></div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Igbo Speaking & Tone Telemetry */}
+          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold uppercase tracking-wider flex items-center gap-2">
+                <Mic className="w-4 h-4 text-emerald-500" />
+                <span>Asụsụ Ịgbò // Oral Fluency & Tones</span>
+              </h2>
+              <span className="text-xs text-emerald-500 font-bold">SM-2 Spaced</span>
+            </div>
+
+            <p className="text-xs text-slate-500">
+              Telemetry from browser audio recording, pitch comparison against native references, and self-evaluations.
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40 text-xs">
+                <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                  Total Spoken Time
+                </span>
+                <span className="text-2xl font-black text-slate-900 dark:text-white mt-1 block">
+                  {languages.igbo?.minutesSpoken || 0}m
+                </span>
+                <span className="text-[10px] text-emerald-500">Audio Recorded</span>
+              </div>
+
+              <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40 text-xs">
+                <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                  Phrases Mastered
+                </span>
+                <span className="text-2xl font-black text-slate-900 dark:text-white mt-1 block">
+                  {languages.igbo?.phrasesMastered || 0}
+                </span>
+                <span className="text-[10px] text-slate-400">Rating ≥ 4 across repetitions</span>
+              </div>
+
+              <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40 text-xs">
+                <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                  Speaking Streak
+                </span>
+                <span className="text-2xl font-black text-amber-500 mt-1 block flex items-center gap-1">
+                  <Flame className="w-5 h-5 fill-current" />
+                  <span>{languages.igbo?.streak || 0} Days</span>
+                </span>
+                <span className="text-[10px] text-slate-400">Continuous Practice</span>
+              </div>
+
+              <div className="p-4 rounded-xl border border-slate-100 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40 text-xs">
+                <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+                  SM-2 Queue
+                </span>
+                <span className="text-2xl font-black text-sky-500 mt-1 block">
+                  {languages.igbo?.itemsDueForReview || 0}
+                </span>
+                <span className="text-[10px] text-slate-400">Items Due for Review</span>
+              </div>
+            </div>
+
+            <div className="p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 text-xs text-slate-600 dark:text-slate-300">
+              <span className="font-bold text-emerald-600 dark:text-emerald-400 block mb-0.5">
+                Tone Integrity Principle:
+              </span>
+              <span>
+                Igbo tones (Á, À, Ā) dictate meaning. Missing accents are tolerated in early typing drills, but native audio shadowing is the crucible standard for spoken pitch.
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 14-Day Habit Consistency Trail */}
       <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">

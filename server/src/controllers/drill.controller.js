@@ -3,9 +3,11 @@ import { startDrillSession, submitDrillSession } from '../services/drill.service
 
 export const startDrill = asyncHandler(async (req, res) => {
   const { track } = req.params;
+  const mode = req.query.mode || req.body?.mode || 'word';
   const session = await startDrillSession({
     userId: req.user._id,
     track,
+    mode,
   });
 
   res.status(200).json({

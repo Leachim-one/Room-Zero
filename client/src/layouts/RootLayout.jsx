@@ -10,6 +10,7 @@ import {
   Zap,
   BookOpen,
   BarChart3,
+  Languages,
 } from 'lucide-react';
 
 export const RootLayout = () => {
@@ -69,6 +70,9 @@ export const RootLayout = () => {
               </NavLink>
               <NavLink to="/drills" className={desktopNavClass}>
                 Drills
+              </NavLink>
+              <NavLink to="/languages" className={desktopNavClass}>
+                Languages
               </NavLink>
               <NavLink to="/writing" className={desktopNavClass}>
                 Writing
@@ -139,6 +143,10 @@ export const RootLayout = () => {
         <NavLink to="/drills" className={mobileNavClass}>
           <Zap className="w-4 h-4 mb-0.5" />
           <span>Drills</span>
+        </NavLink>
+        <NavLink to="/languages" className={mobileNavClass}>
+          <Languages className="w-4 h-4 mb-0.5" />
+          <span>Lang</span>
         </NavLink>
         <NavLink to="/writing" className={mobileNavClass}>
           <BookOpen className="w-4 h-4 mb-0.5" />

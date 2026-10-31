@@ -10,6 +10,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CSPage } from './pages/CSPage';
 import { DrillPage } from './pages/DrillPage';
+import { LanguagesPage } from './pages/LanguagesPage';
 import { WritingPage } from './pages/WritingPage';
 import { StatsPage } from './pages/StatsPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -51,6 +52,7 @@ export default function App() {
               <Route index element={<DashboardPage />} />
               <Route path="cs" element={<CSPage />} />
               <Route path="drills" element={<DrillPage />} />
+              <Route path="languages" element={<LanguagesPage />} />
               <Route path="writing" element={<WritingPage />} />
               <Route path="stats" element={<StatsPage />} />
               <Route path="settings" element={<SettingsPage />} />

@@ -4,9 +4,13 @@ import app from './app.js';
 import { CurriculumLevel } from './models/CurriculumLevel.js';
 import { Word } from './models/Word.js';
 import { WritingPrompt } from './models/WritingPrompt.js';
+import { IgboItem } from './models/IgboItem.js';
+import { FrenchSentence } from './models/FrenchSentence.js';
 import { seedCurriculum } from './seeds/seedCurriculum.js';
 import { seedWords } from './seeds/seedWords.js';
 import { seedWritingPrompts } from './seeds/seedPrompts.js';
+import { seedIgbo } from './seeds/seedIgbo.js';
+import { seedFrenchSentences } from './seeds/seedFrenchSentences.js';
 
 const boot = async () => {
   try {
@@ -32,6 +36,18 @@ const boot = async () => {
         if (promptsCount === 0) {
           console.log('🌱 AUTO_SEED: Seeding French writing prompts on boot...');
           await seedWritingPrompts();
+        }
+
+        const igboCount = await IgboItem.countDocuments();
+        if (igboCount === 0) {
+          console.log('🌱 AUTO_SEED: Seeding Igbo curriculum items on boot...');
+          await seedIgbo();
+        }
+
+        const sentencesCount = await FrenchSentence.countDocuments();
+        if (sentencesCount === 0) {
+          console.log('🌱 AUTO_SEED: Seeding French dictation sentences on boot...');
+          await seedFrenchSentences();
         }
       } catch (seedErr) {
         console.warn('⚠️ AUTO_SEED warning:', seedErr.message);

@@ -23,6 +23,7 @@ import {
 export const DrillPage = () => {
   const toast = useToast();
   const [activeTrack, setActiveTrack] = useState('maths'); // 'maths' | 'french_spelling'
+  const [frenchMode, setFrenchMode] = useState('word'); // 'word' | 'dictation'
   const [systemState, setSystemState] = useState(null);
   const [session, setSession] = useState(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -39,8 +40,8 @@ export const DrillPage = () => {
   const inputRef = useRef(null);
   const timerIntervalRef = useRef(null);
 
-  // Accent helper list for Francophone keyboard ease
-  const FRENCH_ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'œ', "'"];
+  // Accent helper list for Francophone keyboard ease (é è ê à â ç ô û ù î ï œ)
+  const FRENCH_ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'û', 'ù', 'î', 'ï', 'œ'];
 
   const handleCancelDrill = () => {
     if (!isDrillActive) return;
@@ -82,7 +83,7 @@ export const DrillPage = () => {
   }, []);
 
   // Initialize drill session from server
-  const initDrill = async (track = activeTrack) => {
+  const initDrill = async (track = activeTrack, mode = frenchMode) => {
     try {
       setError(null);
       setResult(null);
@@ -91,7 +92,9 @@ export const DrillPage = () => {
       setInputValue('');
       setIsDrillActive(false);
 
-      const res = await api.post(`/drills/${track}/start`);
+      const url =
+        track === 'french_spelling' ? `/drills/${track}/start?mode=${mode}` : `/drills/${track}/start`;
+      const res = await api.post(url);
       setSession(res.data.data);
     } catch (err) {
       setError(err.message || `Failed to start ${track} drill.`);
@@ -99,8 +102,8 @@ export const DrillPage = () => {
   };
 
   useEffect(() => {
-    initDrill(activeTrack);
-  }, [activeTrack]);
+    initDrill(activeTrack, frenchMode);
+  }, [activeTrack, frenchMode]);
 
   // French SpeechSynthesis audio pronouncer
   const speakFrenchWord = (word) => {
@@ -140,8 +143,11 @@ export const DrillPage = () => {
     }, 50);
 
     // If French spelling, pronounce the word
-    if (activeTrack === 'french_spelling' && currentQuestion.spokenWord) {
-      speakFrenchWord(currentQuestion.spokenWord);
+    if (activeTrack === 'french_spelling') {
+      const audioToSpeak = currentQuestion.spokenWord || currentQuestion.spokenSentence;
+      if (audioToSpeak) {
+        speakFrenchWord(audioToSpeak);
+      }
     }
 
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
@@ -311,6 +317,33 @@ export const DrillPage = () => {
           </button>
         </div>
 
+        {activeTrack === 'french_spelling' && !isDrillActive && !result && (
+          <div className="flex items-center gap-1.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
+            <button
+              type="button"
+              onClick={() => setFrenchMode('word')}
+              className={`px-3 py-1 rounded-md transition-all font-semibold ${
+                frenchMode === 'word'
+                  ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
+            >
+              Word Orthography
+            </button>
+            <button
+              type="button"
+              onClick={() => setFrenchMode('dictation')}
+              className={`px-3 py-1 rounded-md transition-all font-semibold ${
+                frenchMode === 'dictation'
+                  ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+              }`}
+            >
+              Dictation Mode
+            </button>
+          </div>
+        )}
+
         {session && (
           <div className="flex items-center gap-3 text-xs">
             <div className="px-3 py-1 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
@@ -456,7 +489,12 @@ export const DrillPage = () => {
               <div className="space-y-4">
                 <button
                   type="button"
-                  onClick={() => speakFrenchWord(session.questions[currentIdx].spokenWord)}
+                  onClick={() =>
+                    speakFrenchWord(
+                      session.questions[currentIdx].spokenWord ||
+                        session.questions[currentIdx].spokenSentence
+                    )
+                  }
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 active:scale-95 transition-all text-xs font-bold uppercase tracking-wider"
                   title="Replay Audio (or press Ctrl+Space)"
                 >
@@ -653,44 +691,62 @@ export const DrillPage = () => {
               {result.breakdown.map((item, idx) => (
                 <div
                   key={item.id}
-                  className={`p-3 rounded-lg border text-xs flex items-center justify-between ${
+                  className={`p-3 rounded-lg border text-xs flex flex-col gap-2 ${
                     item.isCorrect
                       ? 'border-emerald-500/20 bg-emerald-500/5'
                       : 'border-rose-500/20 bg-rose-500/5'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    {item.isCorrect ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                    )}
-                    <span className="font-bold text-slate-900 dark:text-white">
-                      #{idx + 1}: {item.prompt}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-4 text-[11px]">
-                    <div>
-                      <span className="text-slate-400">Your: </span>
-                      <span className={item.isCorrect ? 'text-emerald-500' : 'text-rose-500 font-bold'}>
-                        {item.submittedAnswer ?? 'Timeout'}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      {item.isCorrect ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      ) : (
+                        <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                      )}
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        #{idx + 1}: {item.prompt}
                       </span>
                     </div>
 
-                    {!item.isCorrect && (
+                    <div className="flex items-center gap-4 text-[11px]">
                       <div>
-                        <span className="text-slate-400">Correct: </span>
-                        <span className="text-slate-900 dark:text-white font-bold">
-                          {item.expectedAnswer}
+                        <span className="text-slate-400">Your: </span>
+                        <span
+                          className={
+                            item.isCorrect ? 'text-emerald-500' : 'text-rose-500 font-bold'
+                          }
+                        >
+                          {item.submittedAnswer ?? 'Timeout'}
                         </span>
                       </div>
-                    )}
 
-                    <div className="text-slate-400 text-[10px]">
-                      {(item.clientElapsedMs / 1000).toFixed(1)}s
+                      {!item.isCorrect && (
+                        <div>
+                          <span className="text-slate-400">Correct: </span>
+                          <span className="text-slate-900 dark:text-white font-bold">
+                            {item.expectedAnswer}
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="text-slate-400 text-[10px]">
+                        {(item.clientElapsedMs / 1000).toFixed(1)}s
+                      </div>
                     </div>
                   </div>
+
+                  {!item.isCorrect && item.why && (
+                    <div className="pt-2 border-t border-rose-500/20 text-[11px] text-rose-600 dark:text-rose-400 flex items-start gap-1.5 font-sans">
+                      <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-rose-500" />
+                      <span>
+                        <strong className="uppercase tracking-wider text-[10px] font-bold">
+                          Diagnostic:
+                        </strong>{' '}
+                        {item.why}
+                      </span>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

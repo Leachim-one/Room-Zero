@@ -30,7 +30,7 @@ export const MINI_APPS = [
     name: 'Languages (French & Igbo)',
     tagline: 'Orthographic French composition & native Igbo shadowing',
     iconName: 'Languages',
-    route: '/writing',
+    route: '/languages',
     status: 'active',
     unlockDay: 4,
     category: 'Communication',

@@ -9,6 +9,7 @@ import instructorRoutes from './instructor.routes.js';
 import writingRoutes from './writing.routes.js';
 import statsRoutes from './stats.routes.js';
 import accountRoutes from './account.routes.js';
+import languagesRoutes from './languages.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -108,6 +109,7 @@ router.use('/instructors', instructorRoutes);
 router.use('/writing', writingRoutes);
 router.use('/stats', statsRoutes);
 router.use('/account', accountRoutes);
+router.use('/languages', languagesRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);
