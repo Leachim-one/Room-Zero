@@ -1,19 +1,52 @@
 import { env } from './config/env.js';
 import { connectDB } from './config/db.js';
 import app from './app.js';
+import { CurriculumLevel } from './models/CurriculumLevel.js';
+import { Word } from './models/Word.js';
+import { WritingPrompt } from './models/WritingPrompt.js';
+import { seedCurriculum } from './seeds/seedCurriculum.js';
+import { seedWords } from './seeds/seedWords.js';
+import { seedWritingPrompts } from './seeds/seedPrompts.js';
 
 const boot = async () => {
   try {
     // 1. Establish database connection
     await connectDB();
 
-    // 2. Start Express HTTP server
+    // 2. Automated Idempotent Seeding if enabled and collections are empty
+    if (env.AUTO_SEED) {
+      try {
+        const levelsCount = await CurriculumLevel.countDocuments();
+        if (levelsCount === 0) {
+          console.log('🌱 AUTO_SEED: Seeding curriculum levels on boot...');
+          await seedCurriculum();
+        }
+
+        const wordsCount = await Word.countDocuments();
+        if (wordsCount === 0) {
+          console.log('🌱 AUTO_SEED: Seeding French spelling words on boot...');
+          await seedWords();
+        }
+
+        const promptsCount = await WritingPrompt.countDocuments();
+        if (promptsCount === 0) {
+          console.log('🌱 AUTO_SEED: Seeding French writing prompts on boot...');
+          await seedWritingPrompts();
+        }
+      } catch (seedErr) {
+        console.warn('⚠️ AUTO_SEED warning:', seedErr.message);
+      }
+    }
+
+    // 3. Start Express HTTP server
     const server = app.listen(env.PORT, () => {
       console.log(`\n======================================================`);
       console.log(`🏛️  ROOM ZERO SERVER OPERATIONAL`);
       console.log(`📡 Port:        ${env.PORT}`);
       console.log(`🌍 Environment: ${env.NODE_ENV}`);
       console.log(`🕒 Timezone:    ${env.DEFAULT_TZ}`);
+      console.log(`🔓 Unlock All:  ${env.UNLOCK_ALL}`);
+      console.log(`🌱 Auto Seed:   ${env.AUTO_SEED}`);
       console.log(`🔗 Health:      http://localhost:${env.PORT}/api/v1/health`);
       console.log(`======================================================\n`);
     });

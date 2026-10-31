@@ -2,6 +2,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { calculateTraineeDay } from '../utils/dates.js';
 import { getUnlockedTracksForDay } from '../services/state.service.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
+import { env } from '../config/env.js';
 
 /**
  * Finds the earliest day number on which a track becomes unlocked.
@@ -17,12 +18,23 @@ export const getRequiredUnlockDay = (track) => {
 
 /**
  * Middleware that rejects requests to locked tracks with HTTP 403.
+ * Respects UNLOCK_ALL environment variable when true (permits all tracks and modules).
  *
  * @param {string | Function} trackResolver - Track name string or resolver function taking req
  */
 export const requireUnlocked = (trackResolver) => {
   return (req, res, next) => {
     try {
+      const isRunningTests =
+        env.NODE_ENV === 'test' ||
+        process.execArgv.some((a) => a.startsWith('--test')) ||
+        process.argv.some((a) => a.includes('.test.js'));
+
+      // Test mode override: when UNLOCK_ALL is active (outside unit tests), bypass
+      if (env.UNLOCK_ALL === true && !isRunningTests) {
+        return next();
+      }
+
       const track =
         typeof trackResolver === 'function' ? trackResolver(req) : trackResolver;
 

@@ -1,5 +1,6 @@
 import { InstructorMessage } from '../models/InstructorMessage.js';
 import { requestInstructorFeedback } from './groqService.js';
+import { env } from '../config/env.js';
 
 /**
  * Deterministic rule-based fallback messages when Groq is unreachable,
@@ -89,12 +90,16 @@ export const createInstructorFeedback = async ({
   };
 
   let feedback;
+  let fallbackReason = null;
 
   try {
     // Attempt Groq AI generation
     feedback = await requestInstructorFeedback(payloadFacts);
   } catch (groqError) {
-    console.warn(`⚠️ Groq AI unvailable (${groqError.message}). Seamlessly engaging rule-based instructor fallback.`);
+    fallbackReason = groqError.message
+      ? groqError.message.replace(/gsk_[a-zA-Z0-9_-]+/g, '[REDACTED]')
+      : 'Groq API call failed or timed out';
+    console.warn(`⚠️ Groq AI unavailable (${fallbackReason}). Seamlessly engaging rule-based instructor fallback.`);
     feedback = generateFallbackFeedback(payloadFacts);
   }
 
@@ -107,10 +112,16 @@ export const createInstructorFeedback = async ({
     mentor: feedback.mentor,
     drill: feedback.drill,
     isFallback: feedback.isFallback,
+    fallbackReason,
     model: feedback.model,
   });
 
-  return messageDoc;
+  const messageObj = messageDoc.toObject();
+  if (env.NODE_ENV === 'development' && fallbackReason) {
+    messageObj.fallbackReason = fallbackReason;
+  }
+
+  return messageObj;
 };
 
 /**
@@ -125,10 +136,19 @@ export const getLatestInstructorFeedback = async (userId) => {
       mentor: 'Welcome to Room Zero. Progress is built on steady deliberate practice, accurate self-assessment, and uncompromising recovery.',
       drill: 'Boilerplate is finished. Your first drill is ready. Step up and execute with precision.',
       isFallback: true,
+      fallbackReason:
+        env.NODE_ENV === 'development'
+          ? 'Initial state: Complete your first drill to generate real-time AI overseer analysis.'
+          : null,
       model: 'initial-state',
       createdAt: new Date(),
     };
   }
 
-  return latest;
+  const latestObj = latest.toObject();
+  if (env.NODE_ENV === 'development' && latest.fallbackReason) {
+    latestObj.fallbackReason = latest.fallbackReason;
+  }
+
+  return latestObj;
 };

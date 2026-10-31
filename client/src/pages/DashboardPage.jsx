@@ -19,7 +19,9 @@ import {
   Dna,
   Moon,
   AlertTriangle,
+  Layers,
 } from 'lucide-react';
+import { MINI_APPS } from '../config/miniApps';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
@@ -139,6 +141,108 @@ export const DashboardPage = () => {
               <span className="font-semibold">{signupDateFormatted}</span>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Test Mode / Unlock All Banner */}
+      {state?.unlockAll && (
+        <div className="p-4 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-mono text-xs flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <Zap className="w-4 h-4 text-indigo-500 shrink-0" />
+            <div>
+              <span className="font-bold uppercase tracking-wider block">
+                Test Mode: Everything Unlocked
+              </span>
+              <span className="text-[11px] opacity-80">
+                UNLOCK_ALL is active. All tracks, modules, and levels are unlocked for unrestricted testing.
+              </span>
+            </div>
+          </div>
+          <Link
+            to="/settings"
+            className="px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 text-[11px] uppercase font-bold tracking-wider shrink-0 transition-colors"
+          >
+            Settings
+          </Link>
+        </div>
+      )}
+
+      {/* Super-App Mini-App Grid Launcher */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <Layers className="w-4 h-4 text-indigo-500" />
+            <span>Crucible Mini-App Launcher</span>
+          </div>
+          <span className="text-xs font-mono text-slate-400">
+            {state?.unlockAll ? 'All Modules Unlocked' : `Day ${dayNumber} Clearance`}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {MINI_APPS.map((app) => {
+            const isUnlocked = state?.unlockAll || dayNumber >= app.unlockDay;
+            const isAvailable = app.status === 'active';
+
+            const card = (
+              <div
+                className={`p-5 rounded-2xl border transition-all h-full flex flex-col justify-between ${
+                  isAvailable
+                    ? 'bg-white dark:bg-[#0c1220] border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 hover:shadow-md cursor-pointer'
+                    : 'bg-slate-50/50 dark:bg-slate-900/30 border-slate-200/50 dark:border-slate-800/40 opacity-70 cursor-not-allowed'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10px] font-mono uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                      {app.category}
+                    </span>
+                    <span
+                      className={`text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded ${
+                        !isAvailable
+                          ? 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                          : isUnlocked
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                      }`}
+                    >
+                      {!isAvailable
+                        ? 'Coming Soon'
+                        : isUnlocked
+                        ? 'Active'
+                        : `Unlocks Day ${app.unlockDay}`}
+                    </span>
+                  </div>
+
+                  <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100 mb-1">
+                    {app.name}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
+                    {app.tagline}
+                  </p>
+                </div>
+
+                <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between font-mono text-xs">
+                  <span className="text-[11px] text-slate-400">
+                    {isAvailable ? 'Launch Module' : 'In Development'}
+                  </span>
+                  {isAvailable ? (
+                    <ArrowRight className="w-3.5 h-3.5 text-indigo-500" />
+                  ) : (
+                    <Lock className="w-3.5 h-3.5 text-slate-400" />
+                  )}
+                </div>
+              </div>
+            );
+
+            return isAvailable ? (
+              <Link key={app.key} to={app.route}>
+                {card}
+              </Link>
+            ) : (
+              <div key={app.key}>{card}</div>
+            );
+          })}
         </div>
       </div>
 
@@ -401,6 +505,11 @@ export const DashboardPage = () => {
             <p className="text-xs text-slate-700 dark:text-slate-300 font-mono italic leading-relaxed border-l-2 border-sky-400 pl-3 py-1 my-2">
               "{instructorMessage?.mentor || 'Observe your baseline with objectivity. Progress requires patience, discipline, and uncompromising sleep.'}"
             </p>
+            {instructorMessage?.isFallback && instructorMessage?.fallbackReason && (
+              <div className="mt-2 p-2 rounded bg-amber-500/10 border border-amber-500/20 text-[10px] font-mono text-amber-700 dark:text-amber-300">
+                <span className="font-bold">Diagnostics:</span> {instructorMessage.fallbackReason}
+              </div>
+            )}
           </div>
 
           <span className="text-[10px] font-mono text-slate-400 pt-2 block border-t border-slate-100 dark:border-slate-800/60">
@@ -435,6 +544,11 @@ export const DashboardPage = () => {
             <p className="text-xs text-slate-700 dark:text-slate-300 font-mono italic leading-relaxed border-l-2 border-rose-500 pl-3 py-1 my-2">
               "{instructorMessage?.drill || `Your quota is ${csQuota} topics today. Stop browsing and execute with precision.`}"
             </p>
+            {instructorMessage?.isFallback && instructorMessage?.fallbackReason && (
+              <div className="mt-2 p-2 rounded bg-amber-500/10 border border-amber-500/20 text-[10px] font-mono text-amber-700 dark:text-amber-300">
+                <span className="font-bold">Diagnostics:</span> {instructorMessage.fallbackReason}
+              </div>
+            )}
           </div>
 
           <span className="text-[10px] font-mono text-slate-400 pt-2 block border-t border-slate-100 dark:border-slate-800/60">
@@ -454,6 +568,13 @@ export const DashboardPage = () => {
         </div>
 
         <div className="space-y-2.5 font-mono text-xs">
+          {state?.unlockAll && (
+            <div className="p-3 mb-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-mono text-xs flex items-center gap-2">
+              <Zap className="w-4 h-4 shrink-0 text-indigo-500" />
+              <span>Test mode: everything unlocked. All tracks permitted regardless of trainee day.</span>
+            </div>
+          )}
+
           {/* Day 1: CS, Maths, Bodyweight */}
           <div className="flex items-center gap-3 p-2.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="w-4 h-4 shrink-0" />

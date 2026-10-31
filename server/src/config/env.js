@@ -13,6 +13,8 @@ const envSchema = z.object({
   GROQ_API_KEY: z.string().min(1, 'GROQ_API_KEY is required (check Groq dashboard)'),
   GROQ_MODEL: z.string().min(1, 'GROQ_MODEL is required (e.g. llama-3.3-70b-versatile; check Groq docs)'),
   DEFAULT_TZ: z.string().default('Africa/Lagos'),
+  UNLOCK_ALL: z.coerce.boolean().default(true),
+  AUTO_SEED: z.coerce.boolean().default(true),
 });
 
 const parseEnv = () => {

@@ -10,6 +10,8 @@
     "seed:curriculum": "node src/seeds/seedCurriculum.js",
     "seed:words": "node src/seeds/seedWords.js",
     "seed:prompts": "node src/seeds/seedPrompts.js",
+    "reset:user": "node src/scripts/resetUser.js",
+    "reset:db": "node src/scripts/resetDb.js",
     "test": "node --test"
   },
   "dependencies": {

@@ -3,6 +3,20 @@ import {
   getCurrentCurriculumState,
   toggleProgress,
 } from '../services/curriculum.service.js';
+import { seedCurriculum } from '../seeds/seedCurriculum.js';
+
+export const triggerSeed = asyncHandler(async (req, res) => {
+  const result = await seedCurriculum();
+  res.status(200).json({
+    success: true,
+    message: 'Curriculum seeded successfully',
+    data: {
+      upserted: result.upsertedCount,
+      modified: result.modifiedCount,
+      matched: result.matchedCount,
+    },
+  });
+});
 
 export const getCurrent = asyncHandler(async (req, res) => {
   const data = await getCurrentCurriculumState(req.user._id, req.user.timezone);

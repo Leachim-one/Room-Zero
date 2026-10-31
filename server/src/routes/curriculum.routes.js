@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { getCurrent, patchProgress } from '../controllers/curriculum.controller.js';
+import { getCurrent, patchProgress, triggerSeed } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 
@@ -20,6 +20,7 @@ const progressSchema = z.object({
 router.use(requireAuth);
 
 router.get('/current', getCurrent);
+router.post('/seed', triggerSeed);
 router.patch('/progress/:itemId', validate(progressSchema), patchProgress);
 
 export default router;

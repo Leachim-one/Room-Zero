@@ -37,6 +37,10 @@ const instructorMessageSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    fallbackReason: {
+      type: String,
+      default: null,
+    },
     model: {
       type: String,
       default: 'rule-based-fallback',

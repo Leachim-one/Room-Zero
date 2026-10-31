@@ -1,0 +1,61 @@
+/**
+ * Room Zero Super-App Mini-Apps Registry
+ * Drives the dashboard module launcher tiles and system integration.
+ */
+export const MINI_APPS = [
+  {
+    key: 'cs',
+    name: 'CS Track',
+    tagline: 'Deep computer science foundations & portfolio architecture',
+    iconName: 'Terminal',
+    route: '/cs',
+    status: 'active',
+    unlockDay: 1,
+    category: 'Engineering',
+    accentColor: 'indigo',
+  },
+  {
+    key: 'maths',
+    name: 'Mental Maths',
+    tagline: 'High-speed cognitive calculation under dynamic time pressure',
+    iconName: 'Zap',
+    route: '/drills',
+    status: 'active',
+    unlockDay: 1,
+    category: 'Cognitive',
+    accentColor: 'amber',
+  },
+  {
+    key: 'languages',
+    name: 'Languages (French & Igbo)',
+    tagline: 'Orthographic French composition & native Igbo shadowing',
+    iconName: 'Languages',
+    route: '/writing',
+    status: 'active',
+    unlockDay: 4,
+    category: 'Communication',
+    accentColor: 'sky',
+  },
+  {
+    key: 'bodyweight',
+    name: 'Body Forge',
+    tagline: 'Zero-equipment progressive calisthenics & muscle-group overload',
+    iconName: 'Dumbbell',
+    route: '/bodyweight',
+    status: 'coming_soon',
+    unlockDay: 1,
+    category: 'Physical',
+    accentColor: 'orange',
+  },
+  {
+    key: 'chess',
+    name: 'Chess Lab',
+    tagline: 'Stockfish evaluation, mistake heuristics & adaptive puzzles',
+    iconName: 'Crown',
+    route: '/chess',
+    status: 'coming_soon',
+    unlockDay: 8,
+    category: 'Strategy',
+    accentColor: 'emerald',
+  },
+];

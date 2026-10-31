@@ -8,11 +8,13 @@ import drillRoutes from './drill.routes.js';
 import instructorRoutes from './instructor.routes.js';
 import writingRoutes from './writing.routes.js';
 import statsRoutes from './stats.routes.js';
+import accountRoutes from './account.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { z } from 'zod';
 import { env } from '../config/env.js';
+import { getGroqClient } from '../services/groqService.js';
 
 const router = Router();
 
@@ -28,7 +30,61 @@ router.get('/health', (req, res) => {
     uptimeSeconds: Math.floor(process.uptime()),
     database: dbStatus,
     timezone: env.DEFAULT_TZ,
+    unlockAll: env.UNLOCK_ALL,
   });
+});
+
+// AI Diagnostics Health Endpoint (Development Mode Only)
+router.get('/health/ai', async (req, res) => {
+  if (env.NODE_ENV !== 'development') {
+    return res.status(404).json({
+      success: false,
+      message: 'AI diagnostics endpoint is only accessible in development mode.',
+    });
+  }
+
+  const client = getGroqClient();
+  if (!client) {
+    return res.status(200).json({
+      ok: false,
+      model: env.GROQ_MODEL,
+      reason: 'Groq client uninitialized (GROQ_API_KEY is missing or set to placeholder).',
+    });
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+  try {
+    const start = Date.now();
+    const chat = await client.chat.completions.create(
+      {
+        messages: [{ role: 'user', content: 'Say OK' }],
+        model: env.GROQ_MODEL,
+        max_tokens: 10,
+      },
+      { signal: controller.signal }
+    );
+    clearTimeout(timeoutId);
+
+    const latencyMs = Date.now() - start;
+    return res.status(200).json({
+      ok: true,
+      model: env.GROQ_MODEL,
+      latencyMs,
+      response: chat.choices[0]?.message?.content?.trim() || 'OK',
+    });
+  } catch (error) {
+    clearTimeout(timeoutId);
+    const sanitizedReason = error.message
+      ? error.message.replace(/gsk_[a-zA-Z0-9_-]+/g, '[REDACTED]')
+      : 'Groq API request failed or timed out.';
+    return res.status(200).json({
+      ok: false,
+      model: env.GROQ_MODEL,
+      reason: sanitizedReason,
+    });
+  }
 });
 
 const progressSchema = z.object({
@@ -51,6 +107,7 @@ router.use('/drills', drillRoutes);
 router.use('/instructors', instructorRoutes);
 router.use('/writing', writingRoutes);
 router.use('/stats', statsRoutes);
+router.use('/account', accountRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

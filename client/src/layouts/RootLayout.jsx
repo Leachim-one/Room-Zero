@@ -2,7 +2,7 @@ import React from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { LogOut, Terminal, Activity, ShieldCheck, Compass } from 'lucide-react';
+import { LogOut, Terminal, Activity, ShieldCheck, Compass, Settings } from 'lucide-react';
 
 export const RootLayout = () => {
   const { user, logout } = useAuth();
@@ -73,6 +73,21 @@ export const RootLayout = () => {
             )}
 
             <ThemeToggle />
+
+            {user && (
+              <NavLink
+                to="/settings"
+                className={({ isActive }) =>
+                  `p-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors ${
+                    isActive ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white' : ''
+                  }`
+                }
+                title="Room Zero Settings & Diagnostics"
+                aria-label="Settings"
+              >
+                <Settings className="w-4 h-4" />
+              </NavLink>
+            )}
 
             {user && (
               <button
