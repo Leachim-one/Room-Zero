@@ -5,6 +5,7 @@ import curriculumRoutes from './curriculum.routes.js';
 import dayRoutes from './day.routes.js';
 import stateRoutes from './state.routes.js';
 import drillRoutes from './drill.routes.js';
+import instructorRoutes from './instructor.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -45,6 +46,7 @@ router.use('/curriculum', curriculumRoutes);
 router.use('/day', dayRoutes);
 router.use('/state', stateRoutes);
 router.use('/drills', drillRoutes);
+router.use('/instructors', instructorRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

@@ -4,6 +4,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { generateMathsDrill } from './drillGenerator.js';
 import { generateSpellingDrill, normalizeSpelling } from './frenchSpellingGenerator.js';
 import { evaluateSessionAdaptation, calculateTimePressure } from './adaptiveEngine.js';
+import { createInstructorFeedback } from './instructorService.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
 
 /**
@@ -78,7 +79,7 @@ export const startDrillSession = async ({ userId, track }) => {
 
 /**
  * Validates, grades, and computes adaptive progression for a submitted drill.
- * Enforces timing integrity against server clock.
+ * Enforces timing integrity against server clock, then triggers Instructor AI feedback.
  */
 export const submitDrillSession = async ({ userId, track, sessionId, submittedAnswers = [] }) => {
   const attempt = await Attempt.findOne({ _id: sessionId, userId, track });
@@ -133,7 +134,6 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
         String(submittedVal).trim() !== '' &&
         Number(submittedVal) === Number(q.expectedAnswer);
     } else if (track === 'french_spelling') {
-      // Accent-sensitive comparison with curly apostrophe normalization
       isCorrect =
         submittedVal !== null &&
         submittedVal !== undefined &&
@@ -192,6 +192,35 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
   attempt.status = 'completed';
   await attempt.save();
 
+  // Automatically generate AI / Fallback Instructor Feedback
+  let instructors = null;
+  try {
+    const feedbackDoc = await createInstructorFeedback({
+      userId,
+      trigger: 'drill',
+      track,
+      facts: {
+        track,
+        outcome: adaptation.outcome,
+        level: adaptation.newLevel,
+        accuracy,
+        avgSeconds,
+        targetSeconds,
+        previousLevel: adaptation.previousLevel,
+        newLevel: adaptation.newLevel,
+        timePressurePct: adaptation.timePressurePct,
+      },
+    });
+
+    instructors = {
+      mentor: feedbackDoc.mentor,
+      drill: feedbackDoc.drill,
+      isFallback: feedbackDoc.isFallback,
+    };
+  } catch (err) {
+    console.warn('Failed to generate instructor feedback on drill submit:', err);
+  }
+
   return {
     sessionId: attempt._id,
     track,
@@ -207,5 +236,6 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
     newTimeScale: adaptation.newTimeScale,
     timePressurePct: adaptation.timePressurePct,
     breakdown,
+    instructors,
   };
 };

@@ -557,6 +557,29 @@ export const DrillPage = () => {
             </div>
           </div>
 
+          {/* AI Instructor Debrief (if available) */}
+          {result.instructors && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-950/20 text-xs">
+                <span className="font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider block mb-1">
+                  The Mentor // Diagnosis
+                </span>
+                <p className="text-slate-700 dark:text-slate-300 italic leading-relaxed">
+                  "{result.instructors.mentor}"
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 text-xs">
+                <span className="font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block mb-1">
+                  The Drill Instructor // Verdict
+                </span>
+                <p className="text-slate-700 dark:text-slate-300 italic leading-relaxed">
+                  "{result.instructors.drill}"
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Breakdown Table */}
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-sm space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">

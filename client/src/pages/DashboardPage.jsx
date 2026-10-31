@@ -29,17 +29,20 @@ export const DashboardPage = () => {
   const [closingDay, setClosingDay] = useState(false);
   const [debriefResult, setDebriefResult] = useState(null);
   const [showDebriefModal, setShowDebriefModal] = useState(false);
+  const [instructorMessage, setInstructorMessage] = useState(null);
 
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const [healthRes, stateRes] = await Promise.all([
+      const [healthRes, stateRes, instructorRes] = await Promise.all([
         api.get('/health').catch(() => null),
         api.get('/state').catch(() => null),
+        api.get('/instructors/latest').catch(() => null),
       ]);
 
       if (healthRes?.data) setHealth(healthRes.data);
       if (stateRes?.data?.data?.state) setState(stateRes.data.data.state);
+      if (instructorRes?.data?.data?.message) setInstructorMessage(instructorRes.data.data.message);
     } catch (err) {
       console.warn('Dashboard fetch error:', err);
     } finally {
@@ -369,52 +372,74 @@ export const DashboardPage = () => {
         </div>
       )}
 
-      {/* Instructor Standby Panels (Previewing Sprint 5) */}
+      {/* Live AI Overseers Feed */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Mentor Card */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-5 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                <Sparkles className="w-4 h-4" />
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-sky-100 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-mono text-sm font-semibold uppercase tracking-wider">
+                    The Mentor
+                  </h3>
+                  <span className="text-[11px] text-slate-400 font-mono">Socratic • Supportive</span>
+                </div>
               </div>
-              <div>
-                <h3 className="font-mono text-sm font-semibold uppercase tracking-wider">
-                  The Mentor
-                </h3>
-                <span className="text-[11px] text-slate-400 font-mono">Socratic • Supportive</span>
-              </div>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase font-bold ${
+                instructorMessage?.isFallback
+                  ? 'bg-amber-500/10 text-amber-500'
+                  : 'bg-emerald-500/10 text-emerald-500'
+              }`}>
+                {instructorMessage?.isFallback ? 'Engine Fallback' : 'Groq AI Active'}
+              </span>
             </div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-slate-100 dark:bg-slate-800 text-slate-500">
-              Sprint 5 Standby
-            </span>
+
+            <p className="text-xs text-slate-700 dark:text-slate-300 font-mono italic leading-relaxed border-l-2 border-sky-400 pl-3 py-1 my-2">
+              "{instructorMessage?.mentor || 'Observe your baseline with objectivity. Progress requires patience, discipline, and uncompromising sleep.'}"
+            </p>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 font-mono italic leading-relaxed border-l-2 border-sky-400 pl-3 py-1 my-2">
-            "Your CS rebuild has begun. Master the underlying memory architecture before reaching for high-level abstractions."
-          </p>
+
+          <span className="text-[10px] font-mono text-slate-400 pt-2 block border-t border-slate-100 dark:border-slate-800/60">
+            Source: {instructorMessage?.model || 'room-zero-engine'}
+          </span>
         </div>
 
         {/* Drill Instructor Card */}
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-5 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-                <Flame className="w-4 h-4" />
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-5 shadow-sm relative overflow-hidden flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                  <Flame className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-mono text-sm font-semibold uppercase tracking-wider">
+                    The Drill Instructor
+                  </h3>
+                  <span className="text-[11px] text-slate-400 font-mono">Blunt • Demanding</span>
+                </div>
               </div>
-              <div>
-                <h3 className="font-mono text-sm font-semibold uppercase tracking-wider">
-                  The Drill Instructor
-                </h3>
-                <span className="text-[11px] text-slate-400 font-mono">Blunt • Demanding</span>
-              </div>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase font-bold ${
+                instructorMessage?.isFallback
+                  ? 'bg-amber-500/10 text-amber-500'
+                  : 'bg-emerald-500/10 text-emerald-500'
+              }`}>
+                {instructorMessage?.isFallback ? 'Engine Fallback' : 'Groq AI Active'}
+              </span>
             </div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-slate-100 dark:bg-slate-800 text-slate-500">
-              Sprint 5 Standby
-            </span>
+
+            <p className="text-xs text-slate-700 dark:text-slate-300 font-mono italic leading-relaxed border-l-2 border-rose-500 pl-3 py-1 my-2">
+              "{instructorMessage?.drill || `Your quota is ${csQuota} topics today. Stop browsing and execute with precision.`}"
+            </p>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 font-mono italic leading-relaxed border-l-2 border-rose-500 pl-3 py-1 my-2">
-            "Your quota is {csQuota} topics today. Do not close the day until you hit it, or face the quota downgrade."
-          </p>
+
+          <span className="text-[10px] font-mono text-slate-400 pt-2 block border-t border-slate-100 dark:border-slate-800/60">
+            Source: {instructorMessage?.model || 'room-zero-engine'}
+          </span>
         </div>
       </div>
 

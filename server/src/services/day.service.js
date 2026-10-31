@@ -4,6 +4,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { getTodayDateString, calculateTraineeDay } from '../utils/dates.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
 import { getOrCreateCsTrackState } from './curriculum.service.js';
+import { createInstructorFeedback } from './instructorService.js';
 
 /**
  * Pure calculation function for daily CS quota adaptation.
@@ -83,7 +84,8 @@ export const updateChecklistItem = async ({ userId, userSignupDate, userTimezone
 };
 
 /**
- * Closes the day for the user, runs the quota debrief, updates CS streak and quota.
+ * Closes the day for the user, runs the quota debrief, updates CS streak and quota,
+ * and triggers Instructor AI debrief.
  */
 export const closeDaySession = async ({ userId, userSignupDate, userTimezone }) => {
   const dayLog = await getTodayLog(userId, userSignupDate, userTimezone);
@@ -113,8 +115,37 @@ export const closeDaySession = async ({ userId, userSignupDate, userTimezone }) 
   dayLog.debriefSummary = adaptation;
   await dayLog.save();
 
+  // Trigger Instructor AI Debrief
+  let instructors = null;
+  try {
+    const feedbackDoc = await createInstructorFeedback({
+      userId,
+      trigger: 'day_close',
+      track: 'cs',
+      facts: {
+        trigger: 'day_close',
+        quotaMet: adaptation.quotaMet,
+        topicsDone,
+        previousQuota: adaptation.previousQuota,
+        newQuota: adaptation.newQuota,
+        previousStreak: adaptation.previousStreak,
+        newStreak: adaptation.newStreak,
+        dayNumber: dayLog.dayNumber,
+      },
+    });
+
+    instructors = {
+      mentor: feedbackDoc.mentor,
+      drill: feedbackDoc.drill,
+      isFallback: feedbackDoc.isFallback,
+    };
+  } catch (err) {
+    console.warn('Failed to generate instructor feedback on day close:', err);
+  }
+
   return {
     dayLog,
     adaptation,
+    instructors,
   };
 };
