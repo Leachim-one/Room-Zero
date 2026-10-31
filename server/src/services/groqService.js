@@ -180,3 +180,59 @@ Output ONLY a single valid JSON object matching the required schema.
     throw error;
   }
 };
+
+/**
+ * General helper to request and parse JSON from Groq with abort timeout.
+ */
+export const callGroqJson = async ({
+  systemPrompt,
+  userPrompt,
+  temperature = 0.2,
+  maxTokens = 1000,
+  timeoutMs = 7000,
+}) => {
+  const client = getGroqClient();
+
+  if (!client) {
+    throw new Error('Groq client uninitialized or running in offline mode.');
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const chatCompletion = await client.chat.completions.create(
+      {
+        messages: [
+          {
+            role: 'system',
+            content: systemPrompt,
+          },
+          {
+            role: 'user',
+            content: userPrompt,
+          },
+        ],
+        model: env.GROQ_MODEL,
+        response_format: { type: 'json_object' },
+        temperature,
+        max_tokens: maxTokens,
+      },
+      { signal: controller.signal }
+    );
+
+    clearTimeout(timeoutId);
+
+    const rawContent = chatCompletion.choices[0]?.message?.content;
+    if (!rawContent) {
+      throw new Error('Empty response received from Groq JSON completion.');
+    }
+
+    return JSON.parse(rawContent);
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
+  }
+};
+
+

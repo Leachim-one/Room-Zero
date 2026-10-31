@@ -93,7 +93,7 @@ const progressSchema = z.object({
   }),
   body: z.object({
     completed: z.boolean(),
-    itemType: z.enum(['topic', 'project']),
+    itemType: z.enum(['topic', 'project', 'requirement']),
     levelId: z.string().min(1, 'Level ID is required'),
   }),
 });

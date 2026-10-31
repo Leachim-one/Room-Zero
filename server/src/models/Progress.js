@@ -20,7 +20,7 @@ const progressSchema = new mongoose.Schema(
     },
     itemType: {
       type: String,
-      enum: ['topic', 'project'],
+      enum: ['topic', 'project', 'requirement'],
       required: true,
     },
     completed: {
@@ -35,6 +35,10 @@ const progressSchema = new mongoose.Schema(
       type: String, // 'YYYY-MM-DD' in user's timezone for daily quota calculations
       default: null,
       index: true,
+    },
+    hintsUsed: {
+      type: Number,
+      default: 0,
     },
   },
   {

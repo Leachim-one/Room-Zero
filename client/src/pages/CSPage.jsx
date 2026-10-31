@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import api from '../api/axios';
 import {
   CheckCircle2,
@@ -13,29 +13,43 @@ import {
   ChevronDown,
   Terminal,
   BookOpen,
+  Search,
+  ExternalLink,
+  Flame,
+  Calendar,
+  TrendingUp,
+  Target,
+  Lightbulb,
+  Tag,
+  Shield,
+  Star,
+  Zap,
 } from 'lucide-react';
+import SafeHtml from '../components/SafeHtml';
+import ProjectReviewModal from '../components/ProjectReviewModal';
+
+const TRACK_TABS = [
+  { id: 'core', label: 'MERN Core', icon: Layers },
+  { id: 'levelup', label: 'Level Up', icon: TrendingUp },
+  { id: 'specialize', label: 'Specialize', icon: Terminal },
+  { id: 'career', label: 'Career', icon: Briefcase },
+  { id: 'boss', label: 'Final Boss', icon: Star },
+];
 
 export const CSPage = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [activeTab, setActiveTab] = useState('core');
   const [selectedLevelId, setSelectedLevelId] = useState(null);
   const [togglingId, setTogglingId] = useState(null);
   const [celebration, setCelebration] = useState(null);
   const [expandedProjects, setExpandedProjects] = useState({});
+  const [revealedHints, setRevealedHints] = useState({});
   const [seeding, setSeeding] = useState(false);
-
-  const handleSeedNow = async () => {
-    try {
-      setSeeding(true);
-      await api.post('/curriculum/seed');
-      await fetchCurriculum();
-    } catch (err) {
-      alert(err.message || 'Failed to seed curriculum');
-    } finally {
-      setSeeding(false);
-    }
-  };
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTag, setSelectedTag] = useState(null);
+  const [reviewingProject, setReviewingProject] = useState(null);
 
   const fetchCurriculum = async () => {
     try {
@@ -43,7 +57,7 @@ export const CSPage = () => {
       setError(null);
       const res = await api.get('/curriculum/current');
       setData(res.data.data);
-      if (!selectedLevelId) {
+      if (!selectedLevelId && res.data.data.currentLevel) {
         setSelectedLevelId(res.data.data.currentLevel.levelId);
       }
     } catch (err) {
@@ -57,11 +71,23 @@ export const CSPage = () => {
     fetchCurriculum();
   }, []);
 
-  const handleToggle = async (itemId, itemType, levelId) => {
+  const handleSeedNow = async () => {
+    try {
+      setSeeding(true);
+      await api.post('/curriculum/seed');
+      await fetchCurriculum();
+    } catch (err) {
+      alert(err.message || 'Failed to seed curriculum');
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  const handleToggle = async (itemId, itemType, levelId, explicitNextState = null) => {
     if (togglingId) return;
 
-    const isCurrentlyCompleted = Boolean(data.completedItemMap[itemId]);
-    const nextCompleted = !isCurrentlyCompleted;
+    const isCurrentlyCompleted = Boolean(data?.completedItemMap?.[itemId]?.completed);
+    const nextCompleted = explicitNextState !== null ? explicitNextState : !isCurrentlyCompleted;
 
     // Optimistic update
     const prevData = { ...data };
@@ -72,6 +98,7 @@ export const CSPage = () => {
           completed: true,
           completedAt: new Date().toISOString(),
           levelId,
+          itemType,
         };
       } else {
         delete updatedMap[itemId];
@@ -92,14 +119,34 @@ export const CSPage = () => {
           levelId,
           nextLevelId: res.data.data.nextLevelId,
         });
-        await fetchCurriculum();
       }
+      // Re-sync state in background to update missions & pace
+      const syncRes = await api.get('/curriculum/current');
+      setData(syncRes.data.data);
     } catch (err) {
-      // Revert on error
       setData(prevData);
       alert(err.message || 'Failed to update progress');
     } finally {
       setTogglingId(null);
+    }
+  };
+
+  const handleRevealHint = async (projectId, levelId) => {
+    try {
+      setRevealedHints((prev) => ({ ...prev, [projectId]: true }));
+      await api.patch(`/curriculum/projects/${projectId}/hint`, { levelId });
+      // Update local hint count
+      setData((prev) => {
+        const updatedMap = { ...prev.completedItemMap };
+        const currentHints = updatedMap[projectId]?.hintsUsed || 0;
+        updatedMap[projectId] = {
+          ...(updatedMap[projectId] || {}),
+          hintsUsed: currentHints + 1,
+        };
+        return { ...prev, completedItemMap: updatedMap };
+      });
+    } catch (err) {
+      console.error('Failed to register hint reveal:', err);
     }
   };
 
@@ -110,12 +157,73 @@ export const CSPage = () => {
     }));
   };
 
+  // Filter levels for current tab
+  const tabLevels = useMemo(() => {
+    if (!data?.levelsOverview) return [];
+    if (activeTab === 'boss') {
+      return data.levelsOverview.filter((lvl) => lvl.isBoss || lvl.track === 'boss');
+    }
+    return data.levelsOverview.filter((lvl) => lvl.track === activeTab && !lvl.isBoss);
+  }, [data, activeTab]);
+
+  // Extract all unique tags
+  const allTags = useMemo(() => {
+    if (!data?.levelsOverview) return [];
+    const set = new Set();
+    data.levelsOverview.forEach((lvl) => {
+      (lvl.topics || []).forEach((t) => {
+        (t.tags || []).forEach((tag) => set.add(tag));
+      });
+    });
+    return Array.from(set).slice(0, 15);
+  }, [data]);
+
+  // Filtered levels based on search & tag
+  const filteredLevels = useMemo(() => {
+    if (!tabLevels) return [];
+    let list = tabLevels;
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((lvl) => {
+        const inTitle = lvl.title.toLowerCase().includes(q);
+        const inTagline = (lvl.tagline || '').toLowerCase().includes(q);
+        const inTopics = (lvl.topics || []).some(
+          (t) =>
+            t.text.toLowerCase().includes(q) ||
+            (t.tags || []).some((tag) => tag.toLowerCase().includes(q))
+        );
+        const inProjects = (lvl.projects || []).some(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.brief.toLowerCase().includes(q)
+        );
+        return inTitle || inTagline || inTopics || inProjects;
+      });
+    }
+    if (selectedTag) {
+      list = list.filter((lvl) =>
+        (lvl.topics || []).some((t) => (t.tags || []).includes(selectedTag))
+      );
+    }
+    return list;
+  }, [tabLevels, searchQuery, selectedTag]);
+
+  // Ensure selectedLevelId points to a valid level in current tab
+  useEffect(() => {
+    if (filteredLevels.length > 0) {
+      const exists = filteredLevels.some((l) => l.levelId === selectedLevelId);
+      if (!exists) {
+        setSelectedLevelId(filteredLevels[0].levelId);
+      }
+    }
+  }, [filteredLevels, selectedLevelId]);
+
   if (loading && !data) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
         <div className="w-8 h-8 border-2 border-slate-300 dark:border-slate-700 border-t-slate-900 dark:border-t-slate-100 rounded-full animate-spin"></div>
         <span className="text-xs font-mono uppercase tracking-widest text-slate-500">
-          Loading CS Rebuild Curriculum...
+          Loading White Room Rebuild Curriculum...
         </span>
       </div>
     );
@@ -131,7 +239,7 @@ export const CSPage = () => {
           Curriculum Ready to Seed
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          The CS Rebuild track is ready to initialize. Click below to load the curriculum into your database.
+          The 34-level Computer Science rebuild curriculum with 357 topics, 71 projects, and Final Boss is ready to load.
         </p>
         <button
           type="button"
@@ -142,7 +250,7 @@ export const CSPage = () => {
           {seeding ? (
             <>
               <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              <span>Seeding Curriculum...</span>
+              <span>Seeding 34 Levels...</span>
             </>
           ) : (
             <span>Seed Curriculum Now</span>
@@ -152,42 +260,69 @@ export const CSPage = () => {
     );
   }
 
-  const { levelsOverview, completedItemMap, quota } = data;
+  const {
+    levelsOverview,
+    completedItemMap,
+    quota,
+    todaysMission,
+    paceInsights,
+    overallProgress,
+    currentLevel,
+  } = data;
+
   const currentViewLevel =
     levelsOverview.find((lvl) => lvl.levelId === selectedLevelId) ||
+    filteredLevels[0] ||
     levelsOverview[0];
 
-  // Calculate completion percentage for currently selected level
-  const totalItems = currentViewLevel.totalTopics + currentViewLevel.totalProjects;
-  const completedItems = currentViewLevel.completedTopics + currentViewLevel.completedProjects;
-  const pct = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
-
-  // Active level data from currentLevel
-  const activeLevelDoc =
-    data.currentLevel.levelId === currentViewLevel.levelId
-      ? data.currentLevel
-      : null;
+  const totalLevelItems = currentViewLevel.totalTopics + currentViewLevel.totalProjects;
+  const completedLevelItems = currentViewLevel.completedTopics + currentViewLevel.completedProjects;
+  const levelPct = totalLevelItems > 0 ? Math.round((completedLevelItems / totalLevelItems) * 100) : 0;
 
   return (
-    <div className="space-y-8 animate-fadeIn">
-      {/* Top Header & Quota Pulse */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+    <div className="space-y-8 animate-fadeIn pb-16 font-mono">
+      {/* Top Header & Track Telemetry */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-slate-500 mb-1">
-            <Layers className="w-3.5 h-3.5 text-sky-500" />
-            <span>Track 01 // Computer Science & Systems</span>
+          <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-slate-500 mb-1">
+            <Layers className="w-4 h-4 text-sky-500" />
+            <span>Track 01 // Computer Science & Systems · Generation 4 Individuality</span>
           </div>
-          <h1 className="text-2xl font-bold font-mono tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Software Engineering Rebuild
           </h1>
-          <p className="text-xs text-slate-500 font-mono mt-0.5">
-            Core Path: l0 → l8 → l1 → l2 → l3 → l8b → l5 → l6 → l9 → l13 → Level Up
+          <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+            34 Levels · 357 Topics · 71 Projects · 1 Final Boss. Built strictly around your personal skills and pace.
           </p>
         </div>
 
-        {/* CS Daily Quota Widget */}
-        <div className="flex items-center gap-3 font-mono text-xs">
-          <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-sm flex items-center gap-4">
+        {/* Global Progress & CS Quota Card */}
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          {/* Overall Completion */}
+          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-sm flex items-center gap-4">
+            <div>
+              <span className="text-[10px] text-slate-400 block uppercase tracking-wider">
+                Overall Curriculum
+              </span>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="text-base font-bold text-slate-900 dark:text-white">
+                  {overallProgress.percent}%
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  ({overallProgress.completedItems}/{overallProgress.totalItems})
+                </span>
+              </div>
+            </div>
+            <div className="w-16 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-sky-500 transition-all duration-300"
+                style={{ width: `${overallProgress.percent}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Daily Quota Counter */}
+          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-sm flex items-center gap-4">
             <div>
               <span className="text-[10px] text-slate-400 block uppercase tracking-wider">
                 Daily Quota
@@ -197,7 +332,7 @@ export const CSPage = () => {
               </span>
               <span className="text-[10px] text-slate-400 ml-1">topics</span>
             </div>
-            <div className="h-8 w-px bg-slate-200 dark:border-slate-800"></div>
+            <div className="h-8 w-px bg-slate-200 dark:bg-slate-800"></div>
             <div>
               <span className="text-[10px] text-slate-400 block uppercase tracking-wider">
                 Quota Streak
@@ -211,7 +346,157 @@ export const CSPage = () => {
         </div>
       </div>
 
-      {/* Celebration Modal / Notification */}
+      {/* Today's Mission & Pace Insights Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Today's Mission (2 Cols) */}
+        <div className="lg:col-span-2 p-5 rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-500/5 via-transparent to-transparent shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-sky-500/20 pb-3">
+            <div className="flex items-center gap-2">
+              <Target className="w-4 h-4 text-sky-500" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                Today's Mission — {todaysMission.levelTitle}
+              </h3>
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold uppercase">
+              Quota Target: {quota.dailyQuota} Topics
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <span className="text-[10px] text-slate-400 block uppercase font-bold mb-2">
+                Next Unchecked Topics in Current Level
+              </span>
+              {todaysMission.topics.length === 0 ? (
+                <p className="text-xs text-emerald-500 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" />
+                  All topics in current level are completed! Great work.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {todaysMission.topics.map((t) => (
+                    <div
+                      key={t.id}
+                      onClick={() => handleToggle(t.id, 'topic', todaysMission.levelId)}
+                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:border-sky-400 cursor-pointer flex items-start gap-3 transition-all"
+                    >
+                      <button
+                        type="button"
+                        disabled={togglingId === t.id}
+                        className="mt-0.5 text-slate-400"
+                      >
+                        {completedItemMap[t.id]?.completed ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                        ) : (
+                          <Circle className="w-4 h-4 text-slate-400" />
+                        )}
+                      </button>
+                      <div className="flex-1">
+                        <SafeHtml content={t.text} className="text-xs text-slate-800 dark:text-slate-200" />
+                        {t.tags && t.tags.length > 0 && (
+                          <div className="flex items-center gap-1 mt-1">
+                            {t.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-500"
+                              >
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {todaysMission.nextRequirement && (
+              <div className="pt-2 border-t border-sky-500/10">
+                <span className="text-[10px] text-slate-400 block uppercase font-bold mb-2">
+                  Next Project Requirement: {todaysMission.nextRequirement.projectName}
+                </span>
+                <div
+                  onClick={() =>
+                    handleToggle(
+                      todaysMission.nextRequirement.requirementId,
+                      'requirement',
+                      todaysMission.levelId
+                    )
+                  }
+                  className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/5 hover:border-amber-500/60 cursor-pointer flex items-start gap-3 transition-all"
+                >
+                  <button
+                    type="button"
+                    disabled={togglingId === todaysMission.nextRequirement.requirementId}
+                    className="mt-0.5 text-amber-500"
+                  >
+                    {completedItemMap[todaysMission.nextRequirement.requirementId]?.completed ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-amber-500" />
+                    )}
+                  </button>
+                  <SafeHtml
+                    content={todaysMission.nextRequirement.text}
+                    className="text-xs text-slate-800 dark:text-slate-200 flex-1"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Pace Insights Card (1 Col) */}
+        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-sm space-y-4">
+          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <TrendingUp className="w-4 h-4 text-emerald-500" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              Pace Insights
+            </h3>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-slate-400">Velocity:</span>
+              <span className="font-bold text-slate-900 dark:text-white">
+                {paceInsights.topicsPerDayAvg} topics / day
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-400">Core Topics Left:</span>
+              <span className="font-bold text-slate-900 dark:text-white">
+                {paceInsights.coreTopicsRemaining}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-slate-400">Active Days Logged:</span>
+              <span className="font-bold text-slate-900 dark:text-white">
+                {paceInsights.activeDays} days
+              </span>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[10px] text-slate-400 block uppercase font-bold mb-1">
+                Estimated Core Path Finish:
+              </span>
+              <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold text-xs flex items-center gap-2">
+                <Calendar className="w-4 h-4 shrink-0" />
+                <span>
+                  {paceInsights.estimatedFinishDate
+                    ? `${paceInsights.estimatedFinishDate} (${paceInsights.estimatedFinishDays} days)`
+                    : 'Complete daily topics to calibrate'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Level Celebration Notification */}
       {celebration && (
         <div className="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-xs flex items-center justify-between shadow-sm animate-pulse">
           <div className="flex items-center gap-3">
@@ -238,82 +523,158 @@ export const CSPage = () => {
         </div>
       )}
 
-      {/* Level Roadmap Navigation Bar */}
-      <div className="space-y-2">
-        <span className="font-mono text-xs uppercase tracking-wider text-slate-400 block">
-          Curriculum Level Sequence
-        </span>
+      {/* Track Filter Tabs */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-1 scrollbar-thin">
+          {TRACK_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setSelectedTag(null);
+                }}
+                className={`px-4 py-2.5 font-bold text-xs shrink-0 flex items-center gap-2 border-b-2 transition-all ${
+                  isActive
+                    ? 'border-sky-500 text-sky-500 dark:text-sky-400'
+                    : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search & Tag Filter Bar */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search topics, projects, or tags..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 text-xs focus:outline-none focus:ring-1 focus:ring-sky-500"
+            />
+          </div>
+
+          {/* Quick Tag Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+            <span className="text-[10px] text-slate-400 uppercase font-bold flex items-center gap-1 shrink-0 mr-1">
+              <Tag className="w-3 h-3" /> Filter:
+            </span>
+            {selectedTag && (
+              <button
+                type="button"
+                onClick={() => setSelectedTag(null)}
+                className="px-2 py-1 rounded-lg text-[10px] bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 font-bold shrink-0"
+              >
+                Clear #{selectedTag}
+              </button>
+            )}
+            {allTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
+                className={`px-2 py-1 rounded-lg text-[10px] shrink-0 transition-all ${
+                  selectedTag === tag
+                    ? 'bg-sky-500 text-white font-bold'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Level Selector Pills for Current Tab */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin">
-          {levelsOverview.map((lvl) => {
+          {filteredLevels.map((lvl) => {
             const isSelected = lvl.levelId === currentViewLevel.levelId;
             return (
               <button
                 key={lvl.levelId}
                 onClick={() => setSelectedLevelId(lvl.levelId)}
-                className={`px-3 py-2 rounded-lg font-mono text-xs shrink-0 flex items-center gap-2 border transition-all ${
+                className={`px-3 py-2 rounded-lg text-xs shrink-0 flex items-center gap-2 border transition-all ${
                   isSelected
-                    ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-950 font-bold'
+                    ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
                     : lvl.isCompleted
-                    ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 hover:border-emerald-500/50'
+                    ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400'
                     : lvl.isCurrent
-                    ? 'border-amber-500/40 bg-amber-500/5 text-amber-600 dark:text-amber-400 hover:border-amber-500/60'
+                    ? 'border-amber-500/40 bg-amber-500/5 text-amber-600 dark:text-amber-400'
                     : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-500 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <span>{lvl.levelId.toUpperCase()}</span>
-                {lvl.isCompleted && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />}
+                <span>{lvl.num || lvl.levelId.toUpperCase()}</span>
+                <span className="truncate max-w-[120px]">{lvl.title.split('—')[0]}</span>
+                {lvl.isCompleted && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Main Active Level Dossier */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-sm space-y-6">
+      {/* Selected Level Card / Dossier */}
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-sm space-y-6">
         {/* Header Details */}
         <div className="space-y-3 border-b border-slate-100 dark:border-slate-800 pb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-mono text-xs">
-              <span className="px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold uppercase">
-                {currentViewLevel.phase}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="px-2.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase">
+                {currentViewLevel.track?.toUpperCase()} · Level {currentViewLevel.num}
               </span>
               <span className="text-slate-400">•</span>
-              <span className="text-slate-500">Order #{currentViewLevel.order}</span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                Priority: {currentViewLevel.priority}
+              </span>
               <span className="text-slate-400">•</span>
               <span className="flex items-center gap-1 text-slate-500">
-                <Clock className="w-3 h-3" />
+                <Clock className="w-3.5 h-3.5" />
                 {currentViewLevel.hours} hrs
               </span>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-xs">
-              <span className="text-slate-400">Progress:</span>
-              <span className="font-bold">{pct}%</span>
+            <div className="flex items-center gap-3 text-xs">
+              <span className="text-slate-400">Level Progress:</span>
+              <span className="font-bold">{levelPct}%</span>
               <div className="w-24 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div
                   className="h-full bg-emerald-500 transition-all duration-300"
-                  style={{ width: `${pct}%` }}
-                ></div>
+                  style={{ width: `${levelPct}%` }}
+                />
               </div>
             </div>
           </div>
 
-          <h2 className="text-2xl font-bold font-mono tracking-tight">
-            {currentViewLevel.levelId.toUpperCase()}: {currentViewLevel.title}
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {currentViewLevel.title}
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 font-mono">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             {currentViewLevel.tagline}
           </p>
 
-          {/* Employer Tip Box */}
-          {activeLevelDoc?.employTip && (
-            <div className="mt-4 p-3.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50 dark:bg-sky-950/20 text-sky-800 dark:text-sky-300 font-mono text-xs flex items-start gap-3">
+          {currentViewLevel.desc && (
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+              {currentViewLevel.desc}
+            </p>
+          )}
+
+          {/* Employer Tip with Safe HTML Rendering */}
+          {currentViewLevel.employTip && (
+            <div className="mt-4 p-3.5 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/20 text-sky-800 dark:text-sky-300 text-xs flex items-start gap-3">
               <Briefcase className="w-4 h-4 mt-0.5 shrink-0 text-sky-500" />
-              <div>
+              <div className="flex-1">
                 <span className="font-bold uppercase tracking-wider block mb-0.5">
                   Industry / Employment Tip
                 </span>
-                <p className="leading-relaxed text-[11px]">{activeLevelDoc.employTip}</p>
+                <SafeHtml content={currentViewLevel.employTip} className="leading-relaxed text-[11px]" />
               </div>
             </div>
           )}
@@ -322,25 +683,27 @@ export const CSPage = () => {
         {/* Topics Checklist */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-mono text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
               <Terminal className="w-4 h-4 text-slate-400" />
-              <span>Core Topics ({currentViewLevel.completedTopics} / {currentViewLevel.totalTopics})</span>
+              <span>
+                Topics Checklist ({currentViewLevel.completedTopics} / {currentViewLevel.totalTopics})
+              </span>
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">
-              Check off upon mastery
+            <span className="text-[11px] text-slate-400">
+              Checked items persist to database
             </span>
           </div>
 
-          <div className="space-y-2.5">
-            {(activeLevelDoc?.topics || []).map((topic, idx) => {
-              const isChecked = Boolean(completedItemMap[topic.id]);
+          <div className="space-y-2">
+            {(currentViewLevel.topics || []).map((topic, idx) => {
+              const isChecked = Boolean(completedItemMap[topic.id]?.completed);
               const isBusy = togglingId === topic.id;
 
               return (
                 <div
                   key={topic.id || idx}
                   onClick={() => handleToggle(topic.id, 'topic', currentViewLevel.levelId)}
-                  className={`p-3.5 rounded-lg border transition-all cursor-pointer flex items-start gap-3.5 select-none ${
+                  className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3.5 select-none ${
                     isChecked
                       ? 'border-emerald-500/40 bg-emerald-500/5 dark:bg-emerald-950/10'
                       : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/40'
@@ -359,22 +722,21 @@ export const CSPage = () => {
                   </button>
 
                   <div className="flex-1">
-                    <p
-                      className={`text-xs font-mono leading-relaxed ${
+                    <SafeHtml
+                      content={topic.text}
+                      className={`text-xs leading-relaxed ${
                         isChecked
                           ? 'line-through text-slate-400 dark:text-slate-500'
                           : 'text-slate-800 dark:text-slate-200'
                       }`}
-                    >
-                      {topic.text}
-                    </p>
+                    />
 
                     {topic.tags && topic.tags.length > 0 && (
                       <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                         {topic.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                            className="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                           >
                             #{tag}
                           </span>
@@ -389,119 +751,231 @@ export const CSPage = () => {
         </div>
 
         {/* Projects Section */}
-        <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <h3 className="font-mono text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
-              <Award className="w-4 h-4 text-amber-500" />
-              <span>
-                Required Engineering Projects ({currentViewLevel.completedProjects} / {currentViewLevel.totalProjects})
+        {currentViewLevel.projects && currentViewLevel.projects.length > 0 && (
+          <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+                <Award className="w-4 h-4 text-amber-500" />
+                <span>
+                  Engineering Projects ({currentViewLevel.completedProjects} / {currentViewLevel.totalProjects})
+                </span>
+              </h3>
+              <span className="text-[11px] text-slate-400">
+                Grouped by tier with AI code review
               </span>
-            </h3>
-          </div>
+            </div>
 
-          <div className="space-y-3">
-            {(activeLevelDoc?.projects || []).map((project, idx) => {
-              const isChecked = Boolean(completedItemMap[project.id]);
-              const isExpanded = Boolean(expandedProjects[project.id]);
+            <div className="space-y-4">
+              {currentViewLevel.projects.map((project, pIdx) => {
+                const isProjectCompleted = Boolean(completedItemMap[project.id]?.completed);
+                const isExpanded = Boolean(expandedProjects[project.id]);
+                const isHintRevealed = Boolean(revealedHints[project.id]);
+                const hintsCount = completedItemMap[project.id]?.hintsUsed || 0;
 
-              return (
-                <div
-                  key={project.id || idx}
-                  className={`rounded-xl border transition-all ${
-                    isChecked
-                      ? 'border-emerald-500/40 bg-emerald-500/5 dark:bg-emerald-950/10'
-                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40'
-                  }`}
-                >
-                  <div className="p-4 flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 flex-1">
-                      <button
-                        type="button"
-                        onClick={() => handleToggle(project.id, 'project', currentViewLevel.levelId)}
-                        className="mt-0.5 shrink-0"
-                      >
-                        {isChecked ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                        ) : (
-                          <Circle className="w-5 h-5 text-slate-400" />
-                        )}
-                      </button>
+                return (
+                  <div
+                    key={project.id || pIdx}
+                    className={`rounded-2xl border transition-all ${
+                      isProjectCompleted
+                        ? 'border-emerald-500/40 bg-emerald-500/5 dark:bg-emerald-950/10'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40'
+                    }`}
+                  >
+                    <div className="p-4 flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 flex-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleToggle(project.id, 'project', currentViewLevel.levelId)
+                          }
+                          className="mt-0.5 shrink-0"
+                        >
+                          {isProjectCompleted ? (
+                            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                          ) : (
+                            <Circle className="w-5 h-5 text-slate-400" />
+                          )}
+                        </button>
 
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400">
-                            {project.tier}
-                          </span>
-                          <h4 className="font-mono text-xs font-bold text-slate-900 dark:text-white">
-                            {project.name}
-                          </h4>
+                        <div className="flex-1">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400">
+                              {project.tier}
+                            </span>
+                            {project.portfolio && (
+                              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400">
+                                Portfolio Piece
+                              </span>
+                            )}
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                              {project.name}
+                            </h4>
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                            {project.brief}
+                          </p>
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 font-mono leading-relaxed">
-                          {project.brief}
-                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setReviewingProject(project)}
+                          className="px-3 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-bold flex items-center gap-1.5 transition-all"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>AI Review</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => toggleProjectExpand(project.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                        >
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                          />
+                        </button>
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => toggleProjectExpand(project.id)}
-                      className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                    >
-                      <ChevronDown
-                        className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                      />
-                    </button>
+                    {/* Expandable Requirements, Hints, and Stretch Goals */}
+                    {isExpanded && (
+                      <div className="p-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/30 space-y-4 text-xs">
+                        {/* Requirement Checklist */}
+                        {project.reqs && project.reqs.length > 0 && (
+                          <div className="space-y-2">
+                            <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                              Requirement Checklist:
+                            </span>
+                            <div className="space-y-1.5">
+                              {project.reqs.map((req, rIdx) => {
+                                const isReqChecked = Boolean(completedItemMap[req.id]?.completed);
+                                return (
+                                  <div
+                                    key={req.id || rIdx}
+                                    onClick={() =>
+                                      handleToggle(req.id, 'requirement', currentViewLevel.levelId)
+                                    }
+                                    className="flex items-start gap-2.5 cursor-pointer p-1.5 rounded hover:bg-slate-100/60 dark:hover:bg-slate-900/60 select-none"
+                                  >
+                                    <button
+                                      type="button"
+                                      disabled={togglingId === req.id}
+                                      className="mt-0.5 text-slate-400"
+                                    >
+                                      {isReqChecked ? (
+                                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                      ) : (
+                                        <Circle className="w-4 h-4 text-slate-400" />
+                                      )}
+                                    </button>
+                                    <SafeHtml
+                                      content={req.text}
+                                      className={`text-[11px] leading-relaxed flex-1 ${
+                                        isReqChecked
+                                          ? 'line-through text-slate-400 dark:text-slate-500'
+                                          : 'text-slate-700 dark:text-slate-300'
+                                      }`}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Hints with reveal mechanism */}
+                        {project.hints && project.hints.length > 0 && (
+                          <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-[10px] uppercase font-bold text-sky-500 flex items-center gap-1.5">
+                                <Lightbulb className="w-3.5 h-3.5" />
+                                <span>Architectural Hints (Hints Used: {hintsCount})</span>
+                              </span>
+                              {!isHintRevealed && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRevealHint(project.id, currentViewLevel.levelId)}
+                                  className="px-2.5 py-1 rounded bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-[10px] font-bold"
+                                >
+                                  Reveal Hints
+                                </button>
+                              )}
+                            </div>
+
+                            {isHintRevealed ? (
+                              <ul className="list-disc list-inside space-y-1 text-slate-500 dark:text-slate-400 text-[11px]">
+                                {project.hints.map((hint, hIdx) => (
+                                  <li key={hIdx}>
+                                    <SafeHtml content={hint} />
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="text-[11px] text-slate-400 italic">
+                                Hints are hidden. Revealing increments your hintsUsed metric.
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Stretch Goals */}
+                        {project.stretch && (
+                          <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <span className="text-[10px] uppercase font-bold text-violet-500 block mb-1">
+                              Stretch Goals:
+                            </span>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                              <SafeHtml content={project.stretch} />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
-
-                  {/* Expandable Project Specs */}
-                  {isExpanded && (
-                    <div className="p-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/30 space-y-3 font-mono text-xs">
-                      {project.reqs && project.reqs.length > 0 && (
-                        <div>
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
-                            Core Requirements:
-                          </span>
-                          <ul className="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-300 text-[11px]">
-                            {project.reqs.map((req, rIdx) => (
-                              <li key={rIdx}>{req}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-
-                      {project.hints && project.hints.length > 0 && (
-                        <div>
-                          <span className="text-[10px] uppercase font-bold text-sky-500 block mb-1">
-                            Architectural Hints:
-                          </span>
-                          <ul className="list-disc list-inside space-y-1 text-slate-500 dark:text-slate-400 text-[11px]">
-                            {project.hints.map((hint, hIdx) => (
-                              <li key={hIdx}>{hint}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-
-                      {project.stretch && project.stretch.length > 0 && (
-                        <div>
-                          <span className="text-[10px] uppercase font-bold text-violet-500 block mb-1">
-                            Stretch Goals:
-                          </span>
-                          <ul className="list-disc list-inside space-y-1 text-slate-500 dark:text-slate-400 text-[11px]">
-                            {project.stretch.map((str, sIdx) => (
-                              <li key={sIdx}>{str}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Level Resources */}
+        {currentViewLevel.resources && currentViewLevel.resources.length > 0 && (
+          <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">
+              Recommended Reference Material
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {currentViewLevel.resources.map((res, rIdx) => (
+                <a
+                  key={rIdx}
+                  href={res.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-sky-400 hover:text-sky-500 text-slate-700 dark:text-slate-300 text-xs flex items-center gap-1.5 transition-all"
+                >
+                  <span>{res.name}</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* AI Review Modal */}
+      {reviewingProject && (
+        <ProjectReviewModal
+          project={reviewingProject}
+          levelId={currentViewLevel.levelId}
+          isOpen={Boolean(reviewingProject)}
+          onClose={() => setReviewingProject(null)}
+          onRequirementsUpdated={handleToggle}
+        />
+      )}
     </div>
   );
 };
+
+export default CSPage;

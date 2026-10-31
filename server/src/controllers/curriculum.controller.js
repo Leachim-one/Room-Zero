@@ -2,7 +2,9 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import {
   getCurrentCurriculumState,
   toggleProgress,
+  incrementProjectHint,
 } from '../services/curriculum.service.js';
+import { reviewProjectSubmission } from '../services/projectReviewService.js';
 import { seedCurriculum } from '../seeds/seedCurriculum.js';
 
 export const triggerSeed = asyncHandler(async (req, res) => {
@@ -44,5 +46,40 @@ export const patchProgress = asyncHandler(async (req, res) => {
     success: true,
     message: completed ? 'Progress logged' : 'Progress undone',
     data: result,
+  });
+});
+
+export const revealHint = asyncHandler(async (req, res) => {
+  const { projectId } = req.params;
+  const { levelId } = req.body;
+
+  const result = await incrementProjectHint({
+    userId: req.user._id,
+    projectId,
+    levelId,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: 'Hint revealed',
+    data: result,
+  });
+});
+
+export const reviewProject = asyncHandler(async (req, res) => {
+  const { projectId, levelId, repoUrl, notes, codeSnippet } = req.body;
+
+  const review = await reviewProjectSubmission({
+    projectId,
+    levelId,
+    repoUrl,
+    notes,
+    codeSnippet,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: 'Project review generated',
+    data: review,
   });
 });

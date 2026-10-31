@@ -1,14 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import mongoose from 'mongoose';
-import { connectDB } from '../config/db.js';
 import { CurriculumLevel } from '../models/CurriculumLevel.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Explicit Core Path Order as mandated by Room Zero specifications
+// Explicit Core Path Order as mandated by Room Zero specifications (First 10 levels)
 export const CORE_PATH_ORDER = [
   'l0',
   'l8',
@@ -20,9 +18,6 @@ export const CORE_PATH_ORDER = [
   'l6',
   'l9',
   'l13',
-  'l-levelup',
-  'l-specialize',
-  'l-career',
 ];
 
 export const seedCurriculum = async (filePath) => {
@@ -36,50 +31,88 @@ export const seedCurriculum = async (filePath) => {
 
   console.log(`📖 Reading curriculum data from: ${jsonPath}`);
   const rawData = fs.readFileSync(jsonPath, 'utf-8');
-  const levelsData = JSON.parse(rawData);
+  const parsedData = JSON.parse(rawData);
 
-  if (!Array.isArray(levelsData)) {
-    throw new Error('Curriculum JSON must be an array of level objects');
+  let levelsList = [];
+  let bossObj = null;
+
+  if (Array.isArray(parsedData)) {
+    levelsList = parsedData;
+  } else if (parsedData && Array.isArray(parsedData.levels)) {
+    levelsList = parsedData.levels;
+    bossObj = parsedData.boss || null;
+  } else {
+    throw new Error('Curriculum JSON must be an array or an object with { levels, boss }');
   }
 
-  const operations = levelsData.map((lvl, index) => {
+  const allItemsToUpsert = [...levelsList];
+  if (bossObj) {
+    allItemsToUpsert.push(bossObj);
+  }
+
+  const operations = allItemsToUpsert.map((lvl, index) => {
     const levelId = String(lvl.id || `l${lvl.num}`).toLowerCase().trim();
+    const isBoss = lvl.isBoss || levelId === 'boss';
 
     // Determine deterministic order
-    const coreIndex = CORE_PATH_ORDER.indexOf(levelId);
-    const order = coreIndex !== -1 ? coreIndex + 1 : 100 + index;
+    let order = lvl.order;
+    if (order === undefined) {
+      if (isBoss) {
+        order = 999;
+      } else {
+        const coreIndex = CORE_PATH_ORDER.indexOf(levelId);
+        order = coreIndex !== -1 ? coreIndex + 1 : 100 + index;
+      }
+    }
 
     // Normalize topics with durable IDs
+    // stable item ids: topic = `${levelId}:t:${index}`
     const topics = (lvl.topics || []).map((t, tIdx) => ({
-      id: t.id || `${levelId}-t${tIdx + 1}`,
+      id: t.id || `${levelId}:t:${tIdx}`,
       text: typeof t === 'string' ? t : t.text,
       tags: Array.isArray(t.tags) ? t.tags : [],
     }));
 
     // Normalize projects with durable IDs
-    const projects = (lvl.projects || []).map((p, pIdx) => ({
-      id: p.id || `${levelId}-p${pIdx + 1}`,
-      tier: p.tier || 'Tier 1',
-      name: p.name || `Project ${pIdx + 1}`,
-      brief: p.brief || '',
-      reqs: Array.isArray(p.reqs) ? p.reqs : [],
-      hints: Array.isArray(p.hints) ? p.hints : [],
-      stretch: Array.isArray(p.stretch) ? p.stretch : [],
-    }));
+    // project = `${levelId}:p:${index}`
+    // requirement = `${projectId}:r:${index}`
+    const projects = (lvl.projects || []).map((p, pIdx) => {
+      const projectId = p.id || `${levelId}:p:${pIdx}`;
+      const reqs = (p.reqs || []).map((r, rIdx) => ({
+        id: (typeof r === 'object' && r.id) ? r.id : `${projectId}:r:${rIdx}`,
+        text: (typeof r === 'object' && r.text) ? r.text : String(r),
+      }));
+
+      return {
+        id: projectId,
+        tier: p.tier || 'Tier 1',
+        name: p.name || `Project ${pIdx + 1}`,
+        brief: p.brief || '',
+        portfolio: Boolean(p.portfolio),
+        reqs,
+        hints: Array.isArray(p.hints) ? p.hints : [],
+        stretch: p.stretch ? (typeof p.stretch === 'string' ? p.stretch : JSON.stringify(p.stretch)) : null,
+      };
+    });
+
+    const resources = Array.isArray(lvl.resources) ? lvl.resources : [];
 
     const updateDoc = {
       levelId,
       num: lvl.num !== undefined ? lvl.num : levelId.replace(/^l-?/, ''),
       order,
-      phase: lvl.phase || 'Core Path',
-      track: lvl.track || 'cs',
+      phase: lvl.phase !== undefined ? lvl.phase : (lvl.track === 'core' ? 1 : 2),
+      track: lvl.track || (isBoss ? 'boss' : 'core'),
       title: lvl.title || `Level ${levelId}`,
       tagline: lvl.tagline || '',
-      priority: lvl.priority || 'High',
-      hours: Number(lvl.hours) || 20,
+      priority: lvl.priority || 'HIGH',
+      hours: lvl.hours || '20-40',
       employTip: lvl.employTip || '',
+      desc: lvl.desc || '',
+      isBoss,
       topics,
       projects,
+      resources,
     };
 
     return {
@@ -101,20 +134,3 @@ export const seedCurriculum = async (filePath) => {
 
   return result;
 };
-
-// If run directly from terminal: node src/seeds/seedCurriculum.js
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const run = async () => {
-    try {
-      await connectDB();
-      await seedCurriculum();
-      await mongoose.disconnect();
-      console.log('MongoDB connection closed.');
-      process.exit(0);
-    } catch (err) {
-      console.error('❌ Curriculum seeding failed:', err.message);
-      process.exit(1);
-    }
-  };
-  run();
-}

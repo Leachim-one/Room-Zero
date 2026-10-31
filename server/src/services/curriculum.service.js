@@ -5,6 +5,7 @@ import { DayLog } from '../models/DayLog.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getTodayDateString, calculateTraineeDay } from '../utils/dates.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
+import { CORE_PATH_ORDER } from '../seeds/seedCurriculum.js';
 
 /**
  * Ensures a CS TrackState document exists for the user.
@@ -22,7 +23,7 @@ export const getOrCreateCsTrackState = async (userId) => {
       csQuota: ENGINE_CONFIG.CS.INITIAL_DAILY_QUOTA,
       csStreak: 0,
       completedLevels: [],
-      unlocked: true, // CS is unlocked from Day 1
+      unlocked: true,
     });
   }
 
@@ -30,79 +31,215 @@ export const getOrCreateCsTrackState = async (userId) => {
 };
 
 /**
- * Retrieves the current CS level, all level summaries, user's progress map,
- * and today's quota performance.
+ * Retrieves the full curriculum state, current level (first incomplete core level),
+ * all level overviews, completedItemMap, Today's Mission, and Pace Insights.
  */
 export const getCurrentCurriculumState = async (userId, userTimezone) => {
   const trackState = await getOrCreateCsTrackState(userId);
 
   // Fetch all curriculum levels sorted by defined order
-  const allLevels = await CurriculumLevel.find({ track: 'cs' }).sort({ order: 1 });
+  const allLevels = await CurriculumLevel.find().sort({ order: 1 });
 
   if (!allLevels.length) {
     throw ApiError.notFound('No curriculum data found. Please run seedCurriculum.');
   }
 
-  // Find the user's active level; default to first level if not found
-  let currentLevel = allLevels.find((lvl) => lvl.levelId === trackState.currentLevelId);
-  if (!currentLevel) {
-    currentLevel = allLevels[0];
-    trackState.currentLevelId = currentLevel.levelId;
-    await trackState.save();
-  }
-
-  // Fetch all completed progress items for this user
-  const progressRecords = await Progress.find({
-    userId,
-    completed: true,
-  });
+  // Fetch all progress records for this user
+  const progressRecords = await Progress.find({ userId });
 
   const completedItemMap = {};
   progressRecords.forEach((p) => {
     completedItemMap[p.itemId] = {
-      completed: true,
+      completed: p.completed,
       completedAt: p.completedAt,
       completedDate: p.completedDate,
       levelId: p.levelId,
+      itemType: p.itemType,
+      hintsUsed: p.hintsUsed || 0,
     };
   });
 
-  // Calculate today's topics completed for CS quota
+  // Today's topics done for CS quota
   const todayStr = getTodayDateString(userTimezone);
   const topicsDoneToday = progressRecords.filter(
-    (p) => p.itemType === 'topic' && p.completedDate === todayStr
+    (p) => p.completed && p.itemType === 'topic' && p.completedDate === todayStr
   ).length;
 
-  // Build high-level map of all levels with status
-  const levelsOverview = allLevels.map((lvl) => {
-    const isCompleted = trackState.completedLevels.includes(lvl.levelId);
-    const isCurrent = lvl.levelId === trackState.currentLevelId;
+  // Determine which levels are fully completed
+  const completedLevelIds = new Set();
+  allLevels.forEach((lvl) => {
+    const allTopicIds = (lvl.topics || []).map((t) => t.id);
+    const allProjectIds = (lvl.projects || []).map((p) => p.id);
+    const allItemIds = [...allTopicIds, ...allProjectIds];
 
-    const totalTopics = lvl.topics.length;
-    const completedTopics = lvl.topics.filter((t) => completedItemMap[t.id]).length;
-    const totalProjects = lvl.projects.length;
-    const completedProjects = lvl.projects.filter((p) => completedItemMap[p.id]).length;
+    if (allItemIds.length > 0) {
+      const allDone = allItemIds.every((id) => completedItemMap[id]?.completed);
+      if (allDone) {
+        completedLevelIds.add(lvl.levelId);
+      }
+    }
+  });
+
+  // Core Path: first 10 levels
+  // "The current level is the first incomplete core level, and I can open any level."
+  const coreLevels = allLevels.filter((lvl) => CORE_PATH_ORDER.includes(lvl.levelId));
+  let currentCoreLevel = coreLevels.find((lvl) => !completedLevelIds.has(lvl.levelId));
+
+  // If all core levels are done, pick first incomplete level overall or the boss
+  if (!currentCoreLevel) {
+    currentCoreLevel = allLevels.find((lvl) => !completedLevelIds.has(lvl.levelId)) || allLevels[0];
+  }
+
+  // Synchronize trackState.currentLevelId
+  if (trackState.currentLevelId !== currentCoreLevel.levelId) {
+    trackState.currentLevelId = currentCoreLevel.levelId;
+    trackState.completedLevels = Array.from(completedLevelIds);
+    await trackState.save();
+  }
+
+  // Build overview of all levels
+  let totalCurriculumTopics = 0;
+  let totalCurriculumProjects = 0;
+  let completedCurriculumTopics = 0;
+  let completedCurriculumProjects = 0;
+
+  const levelsOverview = allLevels.map((lvl) => {
+    const isCompleted = completedLevelIds.has(lvl.levelId);
+    const isCurrent = lvl.levelId === currentCoreLevel.levelId;
+
+    const totalTopics = (lvl.topics || []).length;
+    const completedTopics = (lvl.topics || []).filter((t) => completedItemMap[t.id]?.completed).length;
+
+    const totalProjects = (lvl.projects || []).length;
+    const completedProjects = (lvl.projects || []).filter((p) => completedItemMap[p.id]?.completed).length;
+
+    totalCurriculumTopics += totalTopics;
+    totalCurriculumProjects += totalProjects;
+    completedCurriculumTopics += completedTopics;
+    completedCurriculumProjects += completedProjects;
 
     return {
       levelId: lvl.levelId,
       num: lvl.num,
       order: lvl.order,
       phase: lvl.phase,
+      track: lvl.track, // core | levelup | specialize | career | boss
       title: lvl.title,
       tagline: lvl.tagline,
       priority: lvl.priority,
       hours: lvl.hours,
+      employTip: lvl.employTip,
+      desc: lvl.desc,
+      isBoss: Boolean(lvl.isBoss),
       totalTopics,
       completedTopics,
       totalProjects,
       completedProjects,
       isCompleted,
       isCurrent,
+      topics: lvl.topics,
+      projects: lvl.projects,
+      resources: lvl.resources || [],
     };
   });
 
+  // Calculate "Today's Mission"
+  // "the next N unchecked topics (N = quota) from the current level, plus the next unfinished project requirement"
+  const uncheckedTopicsInCurrent = (currentCoreLevel.topics || []).filter(
+    (t) => !completedItemMap[t.id]?.completed
+  );
+  const quotaN = Math.max(1, trackState.csQuota || 2);
+  const missionTopics = uncheckedTopicsInCurrent.slice(0, quotaN);
+
+  // Next unfinished project requirement from current level
+  let nextRequirement = null;
+  for (const proj of currentCoreLevel.projects || []) {
+    for (const req of proj.reqs || []) {
+      if (!completedItemMap[req.id]?.completed) {
+        nextRequirement = {
+          projectId: proj.id,
+          projectName: proj.name,
+          requirementId: req.id,
+          text: req.text,
+        };
+        break;
+      }
+    }
+    if (nextRequirement) break;
+  }
+
+  const todaysMission = {
+    levelId: currentCoreLevel.levelId,
+    levelTitle: currentCoreLevel.title,
+    topics: missionTopics,
+    nextRequirement,
+  };
+
+  // Calculate Pace Insights
+  // topics per day average, current streak, estimated finish date for core path
+  const datesSet = new Set(
+    progressRecords
+      .filter((p) => p.completed && p.itemType === 'topic' && p.completedDate)
+      .map((p) => p.completedDate)
+  );
+  const activeDaysCount = Math.max(1, datesSet.size);
+  const totalTopicsEverDone = progressRecords.filter(
+    (p) => p.completed && p.itemType === 'topic'
+  ).length;
+
+  const topicsPerDayAvg = Number((totalTopicsEverDone / activeDaysCount).toFixed(1));
+
+  // Core path remaining topics
+  let coreTopicsRemaining = 0;
+  coreLevels.forEach((lvl) => {
+    (lvl.topics || []).forEach((t) => {
+      if (!completedItemMap[t.id]?.completed) {
+        coreTopicsRemaining++;
+      }
+    });
+  });
+
+  // Estimated core finish date
+  let estimatedFinishDays = null;
+  let estimatedFinishDate = null;
+  if (topicsPerDayAvg > 0 && coreTopicsRemaining > 0) {
+    estimatedFinishDays = Math.ceil(coreTopicsRemaining / topicsPerDayAvg);
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + estimatedFinishDays);
+    estimatedFinishDate = targetDate.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  } else if (coreTopicsRemaining === 0) {
+    estimatedFinishDate = 'Core Path Completed';
+  }
+
+  const paceInsights = {
+    topicsPerDayAvg,
+    currentStreak: trackState.csStreak,
+    activeDays: activeDaysCount,
+    coreTopicsRemaining,
+    estimatedFinishDays,
+    estimatedFinishDate,
+  };
+
+  const overallProgress = {
+    totalTopics: totalCurriculumTopics,
+    completedTopics: completedCurriculumTopics,
+    totalProjects: totalCurriculumProjects,
+    completedProjects: completedCurriculumProjects,
+    totalItems: totalCurriculumTopics + totalCurriculumProjects,
+    completedItems: completedCurriculumTopics + completedCurriculumProjects,
+    percent: Math.round(
+      ((completedCurriculumTopics + completedCurriculumProjects) /
+        Math.max(1, totalCurriculumTopics + totalCurriculumProjects)) *
+        100
+    ),
+  };
+
   return {
-    currentLevel,
+    currentLevel: currentCoreLevel,
     completedItemMap,
     levelsOverview,
     quota: {
@@ -110,12 +247,14 @@ export const getCurrentCurriculumState = async (userId, userTimezone) => {
       csStreak: trackState.csStreak,
       topicsDoneToday,
     },
+    todaysMission,
+    paceInsights,
+    overallProgress,
   };
 };
 
 /**
- * Toggles a topic or project completion status, updating Progress, DayLog,
- * and checking if the entire level is completed to advance to the next level.
+ * Toggles a topic, project, or requirement completion status.
  */
 export const toggleProgress = async ({
   userId,
@@ -180,14 +319,50 @@ export const toggleProgress = async ({
 
   await dayLog.save();
 
-  // 3. Check if current level is now fully completed
+  // 3. If item was a requirement, check if all requirements of parent project are done
+  // itemId format: ${projectId}:r:${rIdx}
+  if (itemType === 'requirement') {
+    const parts = itemId.split(':r:');
+    if (parts.length === 2) {
+      const projectId = parts[0];
+      const levelDoc = await CurriculumLevel.findOne({ levelId });
+      const parentProj = levelDoc?.projects?.find((p) => p.id === projectId);
+      if (parentProj && parentProj.reqs?.length > 0) {
+        const allReqIds = parentProj.reqs.map((r) => r.id);
+        const reqsDone = await Progress.countDocuments({
+          userId,
+          itemId: { $in: allReqIds },
+          completed: true,
+        });
+
+        const shouldMarkProject = reqsDone === allReqIds.length;
+        await Progress.findOneAndUpdate(
+          { userId, itemId: projectId },
+          {
+            $set: {
+              userId,
+              itemId: projectId,
+              itemType: 'project',
+              levelId,
+              completed: shouldMarkProject,
+              completedAt: shouldMarkProject ? new Date() : null,
+              completedDate: shouldMarkProject ? todayStr : null,
+            },
+          },
+          { upsert: true, new: true }
+        );
+      }
+    }
+  }
+
+  // 4. Check if level is now fully completed
   const levelDoc = await CurriculumLevel.findOne({ levelId });
   let levelCompleted = false;
   let nextLevelId = null;
 
   if (levelDoc) {
-    const allTopicIds = levelDoc.topics.map((t) => t.id);
-    const allProjectIds = levelDoc.projects.map((p) => p.id);
+    const allTopicIds = (levelDoc.topics || []).map((t) => t.id);
+    const allProjectIds = (levelDoc.projects || []).map((p) => p.id);
     const allItemIds = [...allTopicIds, ...allProjectIds];
 
     const completedCount = await Progress.countDocuments({
@@ -205,7 +380,7 @@ export const toggleProgress = async ({
       }
 
       // Find next level in sequential order
-      const allLevels = await CurriculumLevel.find({ track: 'cs' }).sort({ order: 1 });
+      const allLevels = await CurriculumLevel.find().sort({ order: 1 });
       const currentIdx = allLevels.findIndex((l) => l.levelId === levelId);
 
       if (currentIdx !== -1 && currentIdx + 1 < allLevels.length) {
@@ -221,5 +396,30 @@ export const toggleProgress = async ({
     progress,
     levelCompleted,
     nextLevelId,
+  };
+};
+
+/**
+ * Increments the hintsUsed counter for a specific project.
+ */
+export const incrementProjectHint = async ({ userId, projectId, levelId }) => {
+  const progress = await Progress.findOneAndUpdate(
+    { userId, itemId: projectId },
+    {
+      $inc: { hintsUsed: 1 },
+      $setOnInsert: {
+        userId,
+        itemId: projectId,
+        itemType: 'project',
+        levelId,
+        completed: false,
+      },
+    },
+    { upsert: true, new: true }
+  );
+
+  return {
+    projectId,
+    hintsUsed: progress.hintsUsed,
   };
 };
