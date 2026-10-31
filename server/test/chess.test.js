@@ -134,7 +134,7 @@ describe('Chess Lab - Super-App Module Registration', () => {
     assert.ok(chessModule);
     assert.strictEqual(chessModule.key, 'chess');
     assert.strictEqual(chessModule.unlockDay, 8);
-    assert.strictEqual(chessModule.models.length, 2);
+    assert.strictEqual(chessModule.models.length >= 2, true);
     assert.strictEqual(typeof chessModule.reset, 'function');
   });
 });

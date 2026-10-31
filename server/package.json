@@ -13,6 +13,7 @@
     "seed:igbo": "node src/seeds/seedIgbo.js",
     "seed:sentences": "node src/seeds/seedFrenchSentences.js",
     "seed:exercises": "node src/seeds/seedExercises.js",
+    "seed:puzzles": "node src/seeds/seedPuzzles.js",
     "reset:user": "node src/scripts/resetUser.js",
     "reset:db": "node src/scripts/resetDb.js",
     "test": "node --test"

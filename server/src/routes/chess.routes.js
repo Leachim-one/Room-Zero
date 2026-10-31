@@ -8,6 +8,10 @@ import {
   getGame,
   analyzeGame,
   getLeaks,
+  getLessons,
+  completeLesson,
+  getNextPuzzle,
+  submitAttempt,
 } from '../controllers/chess.controller.js';
 
 const router = Router();
@@ -17,6 +21,10 @@ router.use(requireAuth);
 
 router.get('/profile', getProfile);
 router.get('/leaks', getLeaks);
+router.get('/lessons', getLessons);
+router.post('/lessons/:lessonId/complete', completeLesson);
+router.get('/puzzles/next', getNextPuzzle);
+router.post('/puzzles/:puzzleId/attempt', submitAttempt);
 router.post('/game', submitGame);
 router.post('/resign', resignHandler);
 router.get('/games', getGames);

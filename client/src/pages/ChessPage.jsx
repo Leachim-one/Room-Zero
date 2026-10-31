@@ -28,7 +28,8 @@ import {
   Crown, RefreshCw, RotateCcw, Flag, Handshake,
   ChevronLeft, BarChart2, Settings2, Volume2, VolumeX,
   Trophy, TrendingUp, Clock, Swords, User,
-  Bot, ShieldAlert, Sparkles, AlertTriangle, Lightbulb
+  Bot, ShieldAlert, Sparkles, AlertTriangle, Lightbulb,
+  Target, BookOpen
 } from 'lucide-react';
 import api from '../api/axios';
 import { useStockfish, STRENGTH_MAP, strengthLevelFromElo } from '../hooks/useStockfish.js';
@@ -36,6 +37,8 @@ import { useChessClock, formatClock, parseTimeControl } from '../hooks/useChessC
 import { useToast } from '../context/ToastContext';
 import { analyzeFullGame } from '../services/chessAnalyzer.js';
 import ChessGameReview from '../components/ChessGameReview.jsx';
+import ChessLessonPlayer from '../components/ChessLessonPlayer.jsx';
+import ChessPuzzleTrainer from '../components/ChessPuzzleTrainer.jsx';
 
 // ─── Piece unicode for captured display ───────────────────────────────────────
 const PIECE_SYMBOLS = {
@@ -493,6 +496,18 @@ export default function ChessPage() {
             <Swords size={15} /> Play
           </button>
           <button
+            className={`chess-tab-btn ${view === 'puzzles' ? 'active' : ''}`}
+            onClick={() => setView('puzzles')}
+          >
+            <Target size={15} /> Puzzles
+          </button>
+          <button
+            className={`chess-tab-btn ${view === 'learn' ? 'active' : ''}`}
+            onClick={() => setView('learn')}
+          >
+            <BookOpen size={15} /> Learn
+          </button>
+          <button
             className={`chess-tab-btn ${view === 'history' ? 'active' : ''}`}
             onClick={() => setView('history')}
           >
@@ -775,6 +790,10 @@ export default function ChessPage() {
         </div>
       )}
 
+      {view === 'puzzles' && (
+        <ChessPuzzleTrainer onRatingUpdate={() => fetchProfile()} />
+      )}
+      {view === 'learn' && <ChessLessonPlayer />}
       {view === 'history' && (
         <GameHistory
           profile={profile}
@@ -964,22 +983,46 @@ function ProfilePanel({ profile, loading }) {
     </div>
   );
 
-  const { rating, bestRating, gamesPlayed, wins, losses, draws, winRate, currentStreak } = profile.profile;
+  const {
+    rating,
+    bestRating,
+    gamesPlayed,
+    wins,
+    losses,
+    draws,
+    winRate,
+    currentStreak,
+    puzzleRating,
+    bestPuzzleRating,
+    puzzlesSolved,
+  } = profile.profile;
 
   return (
     <div className="chess-profile-panel">
       <h3 className="chess-section-title"><Trophy size={18} /> Chess Profile</h3>
       <div className="chess-profile-grid">
         <div className="chess-stat-card">
-          <span className="chess-stat-label">Rating</span>
+          <span className="chess-stat-label">Game Rating</span>
           <span className="chess-stat-value">{rating}</span>
         </div>
         <div className="chess-stat-card">
-          <span className="chess-stat-label">Best</span>
+          <span className="chess-stat-label">Peak Game</span>
           <span className="chess-stat-value">{bestRating}</span>
         </div>
         <div className="chess-stat-card">
-          <span className="chess-stat-label">Games</span>
+          <span className="chess-stat-label">Tactics Rating</span>
+          <span className="chess-stat-value text-amber-500">{puzzleRating || 1200}</span>
+        </div>
+        <div className="chess-stat-card">
+          <span className="chess-stat-label">Peak Tactics</span>
+          <span className="chess-stat-value">{bestPuzzleRating || 1200}</span>
+        </div>
+        <div className="chess-stat-card">
+          <span className="chess-stat-label">Puzzles Solved</span>
+          <span className="chess-stat-value text-emerald-500">{puzzlesSolved || 0}</span>
+        </div>
+        <div className="chess-stat-card">
+          <span className="chess-stat-label">Games Played</span>
           <span className="chess-stat-value">{gamesPlayed}</span>
         </div>
         <div className="chess-stat-card win">

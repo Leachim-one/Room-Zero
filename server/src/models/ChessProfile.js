@@ -9,6 +9,7 @@ const chessProfileSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    // Game Elo
     rating: {
       type: Number,
       default: 1200,
@@ -39,6 +40,7 @@ const chessProfileSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // Tactical Leaks (WP5B)
     leaks: {
       hung_piece: { type: Number, default: 0 },
       missed_capture: { type: Number, default: 0 },
@@ -47,6 +49,35 @@ const chessProfileSchema = new mongoose.Schema(
       opening_error: { type: Number, default: 0 },
       endgame_error: { type: Number, default: 0 },
       time_trouble: { type: Number, default: 0 },
+    },
+    // Puzzle Trainer & Learn (WP5C)
+    puzzleRating: {
+      type: Number,
+      default: 1200,
+      min: 400,
+      max: 3200,
+    },
+    bestPuzzleRating: {
+      type: Number,
+      default: 1200,
+    },
+    puzzlesSolved: {
+      type: Number,
+      default: 0,
+    },
+    puzzlesAttempted: {
+      type: Number,
+      default: 0,
+    },
+    completedLessons: [
+      {
+        type: String,
+      },
+    ],
+    weakThemes: {
+      type: Map,
+      of: Number,
+      default: {},
     },
     lastPlayedAt: {
       type: Date,

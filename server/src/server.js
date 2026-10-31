@@ -7,12 +7,14 @@ import { WritingPrompt } from './models/WritingPrompt.js';
 import { IgboItem } from './models/IgboItem.js';
 import { FrenchSentence } from './models/FrenchSentence.js';
 import { Exercise } from './models/Exercise.js';
+import { ChessPuzzle } from './models/ChessPuzzle.js';
 import { seedCurriculum } from './seeds/seedCurriculum.js';
 import { seedWords } from './seeds/seedWords.js';
 import { seedWritingPrompts } from './seeds/seedPrompts.js';
 import { seedIgbo } from './seeds/seedIgbo.js';
 import { seedFrenchSentences } from './seeds/seedFrenchSentences.js';
 import { seedExercises } from './seeds/seedExercises.js';
+import { seedPuzzles } from './seeds/seedPuzzles.js';
 
 const boot = async () => {
   try {
@@ -56,6 +58,12 @@ const boot = async () => {
         if (exercisesCount === 0) {
           console.log('🌱 AUTO_SEED: Seeding Body Forge calisthenic exercises on boot...');
           await seedExercises();
+        }
+
+        const puzzlesCount = await ChessPuzzle.countDocuments();
+        if (puzzlesCount === 0) {
+          console.log('🌱 AUTO_SEED: Seeding tactical chess puzzles on boot...');
+          await seedPuzzles();
         }
       } catch (seedErr) {
         console.warn('⚠️ AUTO_SEED warning:', seedErr.message);

@@ -2,6 +2,12 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
 import { validateGameMoves, recordGame, resignGame, getChessStats, getGameById } from '../services/chess.service.js';
 import { processGameAnalysis, getTraineeLeaksProfile } from '../services/chessAnalysis.service.js';
+import {
+  getCurriculumLessons,
+  recordLessonCompletion,
+  getAdaptivePuzzle,
+  submitPuzzleAttempt,
+} from '../services/chessLearn.service.js';
 import { ChessGame } from '../models/ChessGame.js';
 import { z } from 'zod';
 
@@ -216,4 +222,47 @@ export const getLeaks = asyncHandler(async (req, res) => {
     success: true,
     data: leaksProfile,
   });
+});
+
+/**
+ * GET /api/v1/chess/lessons
+ * Returns the interactive lesson curriculum annotated with trainee progress.
+ */
+export const getLessons = asyncHandler(async (req, res) => {
+  const data = await getCurriculumLessons(req.user._id);
+  res.status(200).json({ success: true, data });
+});
+
+/**
+ * POST /api/v1/chess/lessons/:lessonId/complete
+ * Marks an interactive lesson completed.
+ */
+export const completeLesson = asyncHandler(async (req, res) => {
+  const data = await recordLessonCompletion(req.user._id, req.params.lessonId);
+  res.status(200).json({ success: true, data });
+});
+
+/**
+ * GET /api/v1/chess/puzzles/next
+ * Retrieves the next adaptive puzzle matched to trainee's rating, spaced repetition, or weak themes.
+ */
+export const getNextPuzzle = asyncHandler(async (req, res) => {
+  const puzzle = await getAdaptivePuzzle(req.user._id);
+  res.status(200).json({ success: true, data: puzzle });
+});
+
+/**
+ * POST /api/v1/chess/puzzles/:puzzleId/attempt
+ * Submits trainee's attempt, updates puzzle Elo, logs SM-2 interval and feeds weak themes.
+ */
+export const submitAttempt = asyncHandler(async (req, res) => {
+  const { solved, timeSpentMs } = req.body;
+  const result = await submitPuzzleAttempt({
+    userId: req.user._id,
+    puzzleId: req.params.puzzleId,
+    solved: Boolean(solved),
+    timeSpentMs: Number(timeSpentMs) || 0,
+  });
+
+  res.status(200).json({ success: true, data: result });
 });
