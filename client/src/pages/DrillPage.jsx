@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
+import { useToast } from '../context/ToastContext';
+import { DrillSkeleton } from '../components/Skeleton';
 import {
   Flame,
   Zap,
@@ -19,6 +21,7 @@ import {
 } from 'lucide-react';
 
 export const DrillPage = () => {
+  const toast = useToast();
   const [activeTrack, setActiveTrack] = useState('maths'); // 'maths' | 'french_spelling'
   const [systemState, setSystemState] = useState(null);
   const [session, setSession] = useState(null);
@@ -38,6 +41,29 @@ export const DrillPage = () => {
 
   // Accent helper list for Francophone keyboard ease
   const FRENCH_ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'œ', "'"];
+
+  const handleCancelDrill = () => {
+    if (!isDrillActive) return;
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+    setIsDrillActive(false);
+    setUserAnswers([]);
+    setCurrentIdx(0);
+    setInputValue('');
+    toast.info('Crucible drill session aborted.');
+  };
+
+  useEffect(() => {
+    const handleGlobalKey = (e) => {
+      if (e.key === 'Escape') {
+        if (isDrillActive) {
+          e.preventDefault();
+          handleCancelDrill();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => window.removeEventListener('keydown', handleGlobalKey);
+  }, [isDrillActive]);
 
   // Fetch user state to check unlocked tracks
   const fetchState = async () => {
@@ -241,6 +267,10 @@ export const DrillPage = () => {
   const isFrenchUnlocked = systemState?.unlockedTracks?.includes('french_spelling');
   const dayNumber = systemState?.dayNumber || 1;
 
+  if (!session && !error) {
+    return <DrillSkeleton />;
+  }
+
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-fadeIn font-mono">
       {/* Track Selector Tabs */}
@@ -402,15 +432,19 @@ export const DrillPage = () => {
           </div>
 
           {/* Countdown Progress Bar */}
-          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden shadow-inner">
             <div
-              className={`h-full transition-all duration-75 ${
-                timeRemainingMs < 2000 ? 'bg-rose-500' : 'bg-amber-500'
+              className={`h-full transition-all duration-100 ease-linear ${
+                timeRemainingMs < 2000
+                  ? 'bg-rose-500 animate-pulse'
+                  : timeRemainingMs < 4000
+                  ? 'bg-amber-500'
+                  : 'bg-emerald-500'
               }`}
               style={{
                 width: `${Math.min(
                   100,
-                  (timeRemainingMs / session.questions[currentIdx].questionTimeLimitMs) * 100
+                  Math.max(0, (timeRemainingMs / session.questions[currentIdx].questionTimeLimitMs) * 100)
                 )}%`,
               }}
             ></div>
@@ -478,9 +512,38 @@ export const DrillPage = () => {
               </div>
             )}
 
-            <span className="text-[10px] text-slate-400 block text-center">
-              Press [Enter] to submit instantly
-            </span>
+            {/* Keyboard Shortcuts Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
+              <div className="flex items-center gap-3">
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[10px]">
+                    Enter ↵
+                  </kbd>
+                  <span>Submit</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[10px]">
+                    Esc
+                  </kbd>
+                  <span>Abort</span>
+                </span>
+                {activeTrack === 'french_spelling' && (
+                  <span className="flex items-center gap-1">
+                    <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[10px]">
+                      Ctrl+Space
+                    </kbd>
+                    <span>Replay Voice</span>
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleCancelDrill}
+                className="text-slate-400 hover:text-rose-500 transition-colors uppercase font-bold text-[10px]"
+              >
+                Cancel Drill [Esc]
+              </button>
+            </div>
           </div>
         </div>
       )}

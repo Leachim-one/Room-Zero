@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import api from '../api/axios';
+import { useToast } from '../context/ToastContext';
+import { CSSkeleton } from '../components/Skeleton';
 import {
   CheckCircle2,
   Circle,
@@ -37,6 +39,7 @@ const TRACK_TABS = [
 ];
 
 export const CSPage = () => {
+  const toast = useToast();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -75,9 +78,10 @@ export const CSPage = () => {
     try {
       setSeeding(true);
       await api.post('/curriculum/seed');
+      toast.success('Curriculum database successfully seeded!');
       await fetchCurriculum();
     } catch (err) {
-      alert(err.message || 'Failed to seed curriculum');
+      toast.error(err.message || 'Failed to seed curriculum');
     } finally {
       setSeeding(false);
     }
@@ -119,13 +123,14 @@ export const CSPage = () => {
           levelId,
           nextLevelId: res.data.data.nextLevelId,
         });
+        toast.success(`Level ${levelId.toUpperCase()} completed!`);
       }
       // Re-sync state in background to update missions & pace
       const syncRes = await api.get('/curriculum/current');
       setData(syncRes.data.data);
     } catch (err) {
       setData(prevData);
-      alert(err.message || 'Failed to update progress');
+      toast.error(err.message || 'Failed to update progress');
     } finally {
       setTogglingId(null);
     }
@@ -135,6 +140,7 @@ export const CSPage = () => {
     try {
       setRevealedHints((prev) => ({ ...prev, [projectId]: true }));
       await api.patch(`/curriculum/projects/${projectId}/hint`, { levelId });
+      toast.info('Hint revealed. hintsUsed counter updated.');
       // Update local hint count
       setData((prev) => {
         const updatedMap = { ...prev.completedItemMap };
@@ -219,14 +225,7 @@ export const CSPage = () => {
   }, [filteredLevels, selectedLevelId]);
 
   if (loading && !data) {
-    return (
-      <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 border-2 border-slate-300 dark:border-slate-700 border-t-slate-900 dark:border-t-slate-100 rounded-full animate-spin"></div>
-        <span className="text-xs font-mono uppercase tracking-widest text-slate-500">
-          Loading White Room Rebuild Curriculum...
-        </span>
-      </div>
-    );
+    return <CSSkeleton />;
   }
 
   if (error || !data || !data.levelsOverview?.length) {

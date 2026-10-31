@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
+import { DrillSkeleton } from '../components/Skeleton';
 import {
   PenTool,
   Sparkles,
@@ -202,14 +203,7 @@ export const WritingPage = () => {
     systemState?.unlocks?.french_writing ?? (systemState?.dayNumber >= 11);
 
   if (isLoadingPrompt) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
-        <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4" />
-        <p className="font-mono text-sm text-slate-500 uppercase tracking-widest">
-          Syncing with Room Zero Writing Chamber...
-        </p>
-      </div>
-    );
+    return <DrillSkeleton />;
   }
 
   // Locked State Screen
