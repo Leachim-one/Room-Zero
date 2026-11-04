@@ -29,16 +29,27 @@ import {
   ChevronLeft, BarChart2, Settings2, Volume2, VolumeX,
   Trophy, TrendingUp, Clock, Swords, User,
   Bot, ShieldAlert, Sparkles, AlertTriangle, Lightbulb,
-  Target, BookOpen
+  Target, BookOpen, X, Compass
 } from 'lucide-react';
 import api from '../api/axios';
-import { useStockfish, STRENGTH_MAP, strengthLevelFromElo } from '../hooks/useStockfish.js';
+import { useStockfish } from '../hooks/useStockfish.js';
+import {
+  ENGINE_LEVELS,
+  getEngineConfig,
+  findLevelByElo,
+} from '../config/chessEngineConfig.js';
 import { useChessClock, formatClock, parseTimeControl } from '../hooks/useChessClock.js';
 import { useToast } from '../context/ToastContext';
 import { analyzeFullGame } from '../services/chessAnalyzer.js';
 import ChessGameReview from '../components/ChessGameReview.jsx';
 import ChessLessonPlayer from '../components/ChessLessonPlayer.jsx';
+import ChessStyleViewer from '../components/ChessStyleViewer.jsx';
 import ChessPuzzleTrainer from '../components/ChessPuzzleTrainer.jsx';
+import {
+  isLegalPromotion,
+  extractPromotionPiece,
+  usePromotionKeyboard,
+} from '../utils/chessPromotion.js';
 
 // ─── Piece unicode for captured display ───────────────────────────────────────
 const PIECE_SYMBOLS = {
@@ -48,7 +59,37 @@ const PIECE_SYMBOLS = {
 
 const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
-const TIME_CONTROLS = ['3+2', '5+0', '10+0', '15+10', 'unlimited'];
+const TIME_CONTROLS = ['1+1', '3+2', '5+0', '10+0', '15+10', 'unlimited'];
+
+export function getCategoryFromTc(tc) {
+  if (tc === 'unlimited') return 'unrated';
+  if (tc === '1+1') return 'bullet';
+  if (tc === '3+2' || tc === '5+0') return 'blitz';
+  return 'rapid';
+}
+
+export function getCategoryRatingInfo(prof, tc) {
+  const cat = getCategoryFromTc(tc);
+  if (!prof) return { rating: 400, rd: 350, isProvisional: true, category: cat };
+  if (cat === 'bullet') {
+    const r = prof.bullet?.rating ?? 400;
+    const rd = prof.bullet?.rd ?? 350;
+    return { rating: r, rd, isProvisional: rd > 110, category: cat };
+  }
+  if (cat === 'blitz') {
+    const r = prof.blitz?.rating ?? 400;
+    const rd = prof.blitz?.rd ?? 350;
+    return { rating: r, rd, isProvisional: rd > 110, category: cat };
+  }
+  if (cat === 'rapid') {
+    const r = prof.rapid?.rating ?? prof.rating ?? 400;
+    const rd = prof.rapid?.rd ?? prof.rd ?? 350;
+    return { rating: r, rd, isProvisional: rd > 110, category: cat };
+  }
+  const r = prof.rating ?? 400;
+  const rd = prof.rd ?? 350;
+  return { rating: r, rd, isProvisional: rd > 110, category: 'unrated' };
+}
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 function computeCaptured(history) {
@@ -97,26 +138,55 @@ export default function ChessPage() {
   const [result, setResult] = useState(null); // { result, reason, message }
   const [lastSavedGame, setLastSavedGame] = useState(null);
 
-  // UI state
+  // UI & Rotation state
   const [boardFlipped, setBoardFlipped] = useState(false);
   const [playerColor, setPlayerColor] = useState('white');
+  const [autoOrient, setAutoOrient] = useState(() => {
+    return localStorage.getItem('room_zero_chess_auto_orient') !== 'false';
+  });
+  const [rotateEveryMove, setRotateEveryMove] = useState(() => {
+    return localStorage.getItem('room_zero_chess_rotate_every_move') === 'true';
+  });
+
+  // Modal & drawer states
+  const [showMovesDrawer, setShowMovesDrawer] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showResignConfirm, setShowResignConfirm] = useState(false);
+
+  // Dynamic layout & board sizing
+  const boardContainerRef = useRef(null);
+  const [boardSizePx, setBoardSizePx] = useState(280);
+  const [isLandscape, setIsLandscape] = useState(() => {
+    return typeof window !== 'undefined'
+      ? window.innerWidth > window.innerHeight && window.innerWidth >= 600
+      : true;
+  });
+
   const [selectedSquare, setSelectedSquare] = useState(null);
+  const selectedSquareRef = useRef(null);
+  selectedSquareRef.current = selectedSquare;
   const [highlightSquares, setHighlightSquares] = useState({});
   const [lastMoveSquares, setLastMoveSquares] = useState({});
   const [promotionDialog, setPromotionDialog] = useState(null);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [takebackEnabled, setTakebackEnabled] = useState(true);
-  const [view, setView] = useState('game'); // game | history | leaks | profile
+  const [view, setView] = useState('game'); // game | puzzles | learn | style | history | leaks | profile
+  const [selectedLessonId, setSelectedLessonId] = useState(null);
 
   // Review modal state
   const [reviewingGame, setReviewingGame] = useState(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisProgress, setAnalysisProgress] = useState({ current: 0, total: 0 });
 
-  // Engine settings
+  // Engine settings (persisted across sessions and saves)
   const [timeControl, setTimeControl] = useState('10+0');
-  const [strengthIndex, setStrengthIndex] = useState(7); // Solid 1500
-  const [adaptiveMode, setAdaptiveMode] = useState(false);
+  const [engineLevel, setEngineLevel] = useState(() => {
+    const saved = localStorage.getItem('room_zero_chess_engine_level');
+    return saved !== null ? Math.min(Math.max(1, Number(saved)), 20) : 1;
+  });
+  const [adaptiveMode, setAdaptiveMode] = useState(() => {
+    return localStorage.getItem('room_zero_chess_adaptive_mode') === 'true';
+  });
   const [engineThinking, setEngineThinking] = useState(false);
 
   // Profile / stats / leaks
@@ -127,11 +197,11 @@ export default function ChessPage() {
   // Pending promotion move
   const pendingPromoRef = useRef(null);
   const gameRef = useRef(chess);
+  const engineLevelTimeoutRef = useRef(null);
 
   // Stockfish hook for playing
   const stockfish = useStockfish({
-    skillLevel: STRENGTH_MAP[strengthIndex].skillLevel,
-    uciElo: STRENGTH_MAP[strengthIndex].uciElo,
+    initialLevel: engineLevel,
   });
 
   // Clock
@@ -147,7 +217,20 @@ export default function ChessPage() {
   const fetchProfile = useCallback(() => {
     setProfileLoading(true);
     api.get('/chess/profile')
-      .then((r) => setProfile(r.data.data))
+      .then((r) => {
+        const data = r.data.data;
+        setProfile(data);
+        const preferredLvl = data?.profile?.savedManualStrength || data?.profile?.engineLevel;
+        if (preferredLvl) {
+          const dbLvl = Math.min(Math.max(1, preferredLvl), 20);
+          setEngineLevel(dbLvl);
+          localStorage.setItem('room_zero_chess_engine_level', String(dbLvl));
+        }
+        if (typeof data?.profile?.adaptiveMode === 'boolean') {
+          setAdaptiveMode(data.profile.adaptiveMode);
+          localStorage.setItem('room_zero_chess_adaptive_mode', String(data.profile.adaptiveMode));
+        }
+      })
       .catch(() => {})
       .finally(() => setProfileLoading(false));
   }, []);
@@ -156,13 +239,122 @@ export default function ChessPage() {
     fetchProfile();
   }, [fetchProfile]);
 
+  // Window resize listener to track landscape vs portrait layout
+  useEffect(() => {
+    const handleResize = () => {
+      setIsLandscape(window.innerWidth > window.innerHeight && window.innerWidth >= 600);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Compute dynamic board size via ResizeObserver
+  useEffect(() => {
+    const target = boardContainerRef.current;
+    if (!target) return;
+
+    const updateFromRect = (width, height) => {
+      if (!width || !height) return;
+      const available = Math.min(width, height);
+      const rounded = Math.floor(available / 8) * 8;
+      // Minimum 280 px
+      const nextSize = Math.max(280, rounded);
+      setBoardSizePx((prev) => (Math.abs(prev - nextSize) >= 8 ? nextSize : prev));
+    };
+
+    if (target.clientWidth && target.clientHeight) {
+      updateFromRect(target.clientWidth, target.clientHeight);
+    }
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        updateFromRect(width, height);
+      }
+    });
+    observer.observe(target);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [gameStatus, view, isLandscape]);
+
+  // Effective board orientation (rotates when playing black, when flipped, or every move)
+  const effectiveOrientation = (() => {
+    let orient = 'white';
+    if (rotateEveryMove) {
+      const turn = gameRef.current ? gameRef.current.turn() : chess.turn();
+      orient = turn === 'w' ? 'white' : 'black';
+    } else if (autoOrient) {
+      orient = playerColor === 'black' ? 'black' : 'white';
+    } else {
+      orient = 'white';
+    }
+
+    if (boardFlipped) {
+      orient = orient === 'white' ? 'black' : 'white';
+    }
+    return orient;
+  })();
+
+  const handleToggleAutoOrient = (checked) => {
+    setAutoOrient(checked);
+    localStorage.setItem('room_zero_chess_auto_orient', String(checked));
+  };
+
+  const handleToggleRotateEveryMove = (checked) => {
+    setRotateEveryMove(checked);
+    localStorage.setItem('room_zero_chess_rotate_every_move', String(checked));
+  };
+
+  const handleEngineLevelChange = (newLevel) => {
+    const lvl = Math.min(Math.max(1, Number(newLevel)), 20);
+    setEngineLevel(lvl);
+    localStorage.setItem('room_zero_chess_engine_level', String(lvl));
+    if (!adaptiveMode) {
+      stockfish.setLevel(lvl);
+    }
+    if (engineLevelTimeoutRef.current) clearTimeout(engineLevelTimeoutRef.current);
+    engineLevelTimeoutRef.current = setTimeout(() => {
+      api.put('/chess/settings', { engineLevel: lvl }).catch(() => {});
+    }, 250);
+  };
+
+  const handleToggleAdaptive = (checked) => {
+    setAdaptiveMode(checked);
+    localStorage.setItem('room_zero_chess_adaptive_mode', String(checked));
+    api.put('/chess/settings', { adaptiveMode: checked }).catch(() => {});
+    if (checked) {
+      const catInfo = getCategoryRatingInfo(profile?.profile, timeControl);
+      const adLvl = findLevelByElo(catInfo.rating);
+      stockfish.setLevel(adLvl);
+    } else {
+      stockfish.setLevel(engineLevel);
+    }
+  };
+
+  const handleTimeControlChange = (tc) => {
+    setTimeControl(tc);
+    if (adaptiveMode && profile?.profile) {
+      const catInfo = getCategoryRatingInfo(profile.profile, tc);
+      const adLvl = findLevelByElo(catInfo.rating);
+      stockfish.setLevel(adLvl);
+    }
+  };
+
+  // ─── Manual opponent: sync strength to engineLevel ─────────────────────────
+  useEffect(() => {
+    if (adaptiveMode) return;
+    stockfish.setLevel(engineLevel);
+  }, [adaptiveMode, engineLevel]);
+
   // ─── Adaptive opponent: sync strength to player Elo ──────────────────────
   useEffect(() => {
-    if (!adaptiveMode || !profile) return;
-    const idx = strengthLevelFromElo(profile.profile.rating);
-    setStrengthIndex(idx);
-    stockfish.updateStrength(STRENGTH_MAP[idx].skillLevel, STRENGTH_MAP[idx].uciElo);
-  }, [adaptiveMode, profile]);
+    if (!adaptiveMode || !profile?.profile) return;
+    const catInfo = getCategoryRatingInfo(profile.profile, timeControl);
+    const adLvl = findLevelByElo(catInfo.rating);
+    stockfish.setLevel(adLvl);
+  }, [adaptiveMode, profile?.profile?.rating, profile?.profile?.bullet?.rating, profile?.profile?.blitz?.rating, profile?.profile?.rapid?.rating, timeControl]);
 
   // ─── Engine move ─────────────────────────────────────────────────────────
   const makeEngineMove = useCallback(async (currentFen) => {
@@ -171,7 +363,7 @@ export default function ChessPage() {
     const movetime = isFinite(baseMs) ? Math.min(3000, baseMs / 20) : 2000;
 
     try {
-      const { bestMove } = await stockfish.getBestMove(currentFen, movetime);
+      const { bestMove } = await stockfish.getBestMove(currentFen, movetime, gameRef.current);
       if (!bestMove || bestMove === '(none)') {
         setEngineThinking(false);
         return;
@@ -235,43 +427,79 @@ export default function ChessPage() {
     setResult({ result: res, reason, message });
   }, [clock]);
 
+  const handleCancelPromotion = useCallback(() => {
+    pendingPromoRef.current = null;
+    selectedSquareRef.current = null;
+    setPromotionDialog(null);
+    setSelectedSquare(null);
+    setHighlightSquares({});
+  }, []);
+
   // ─── Handle player move ──────────────────────────────────────────────────
   const onSquareClick = useCallback((square) => {
     if (gameStatus !== 'playing') return;
     if (gameRef.current.turn() !== playerColor[0]) return;
 
+    if (promotionDialog) {
+      handleCancelPromotion();
+      return;
+    }
+
+    const currentSelected = selectedSquareRef.current;
     const piece = gameRef.current.get(square);
-    if (selectedSquare === square) {
+
+    if (currentSelected === square) {
+      selectedSquareRef.current = null;
       setSelectedSquare(null);
       setHighlightSquares({});
       return;
     }
 
-    if (selectedSquare) {
-      attemptMove(selectedSquare, square);
+    if (currentSelected) {
+      selectedSquareRef.current = null;
+      setSelectedSquare(null);
+      attemptMove(currentSelected, square);
     } else if (piece && piece.color === playerColor[0]) {
+      selectedSquareRef.current = square;
       setSelectedSquare(square);
       setHighlightSquares(getHighlightSquares(gameRef.current, square));
     }
-  }, [gameStatus, playerColor, selectedSquare]);
+  }, [gameStatus, playerColor, promotionDialog, handleCancelPromotion]);
+
+  const handlePromotionCheck = useCallback((sourceSquare, targetSquare, piece) => {
+    if (gameStatus !== 'playing') return false;
+    if (gameRef.current.turn() !== playerColor[0]) return false;
+    if (isLegalPromotion(gameRef.current, sourceSquare, targetSquare)) {
+      pendingPromoRef.current = { from: sourceSquare, to: targetSquare };
+      setPromotionDialog({ from: sourceSquare, to: targetSquare });
+      return true;
+    }
+    return false;
+  }, [gameStatus, playerColor]);
 
   const onPieceDrop = useCallback((sourceSquare, targetSquare, piece) => {
     if (gameStatus !== 'playing') return false;
     if (gameRef.current.turn() !== playerColor[0]) return false;
+
+    // If piece is a promoted piece result from react-chessboard handleSetPosition
+    if (piece && typeof piece === 'string' && piece[0] === playerColor[0] && ['Q', 'R', 'B', 'N'].includes(piece[1])) {
+      return true;
+    }
+
     return attemptMove(sourceSquare, targetSquare, piece);
   }, [gameStatus, playerColor]);
 
   function attemptMove(from, to, piece) {
     const g = gameRef.current;
     const movingPiece = g.get(from);
-    if (!movingPiece) { setSelectedSquare(null); setHighlightSquares({}); return false; }
+    if (!movingPiece) {
+      selectedSquareRef.current = null;
+      setSelectedSquare(null);
+      setHighlightSquares({});
+      return false;
+    }
 
-    const isPawnPromotion =
-      movingPiece.type === 'p' &&
-      ((movingPiece.color === 'w' && to[1] === '8') ||
-        (movingPiece.color === 'b' && to[1] === '1'));
-
-    if (isPawnPromotion) {
+    if (isLegalPromotion(g, from, to)) {
       pendingPromoRef.current = { from, to };
       setPromotionDialog({ from, to });
       return false;
@@ -284,6 +512,7 @@ export default function ChessPage() {
     const g = gameRef.current;
     const move = g.move({ from, to, promotion });
     if (!move) {
+      selectedSquareRef.current = null;
       setSelectedSquare(null);
       setHighlightSquares({});
       return false;
@@ -293,9 +522,11 @@ export default function ChessPage() {
     setFen(newFen);
     setHistory([...g.history({ verbose: true })]);
     setLastMoveSquares({ [from]: { background: 'rgba(255,215,0,0.45)' }, [to]: { background: 'rgba(255,215,0,0.45)' } });
+    selectedSquareRef.current = null;
     setSelectedSquare(null);
     setHighlightSquares({});
     setPromotionDialog(null);
+    pendingPromoRef.current = null;
     playSound(move.captured ? 'capture' : 'move');
 
     clock.switchClock(playerColor);
@@ -306,13 +537,52 @@ export default function ChessPage() {
     return true;
   }
 
-  function handlePromotion(promotionPiece) {
-    const pending = pendingPromoRef.current;
-    if (!pending) return;
-    const pieceChar = promotionPiece[1].toLowerCase();
-    pendingPromoRef.current = null;
-    executeMove({ ...pending, promotion: pieceChar });
-  }
+  const handlePromotion = useCallback((promotionPiece, promoteFromSquare, promoteToSquare) => {
+    if (!promotionPiece) {
+      handleCancelPromotion();
+      return false;
+    }
+
+    const promoChar = extractPromotionPiece(promotionPiece);
+    if (!promoChar) {
+      handleCancelPromotion();
+      return false;
+    }
+
+    const from = promoteFromSquare || pendingPromoRef.current?.from;
+    const to = promoteToSquare || pendingPromoRef.current?.to;
+    if (!from || !to) {
+      handleCancelPromotion();
+      return false;
+    }
+
+    return executeMove({ from, to, promotion: promoChar });
+  }, [handleCancelPromotion]);
+
+  usePromotionKeyboard({
+    isOpen: Boolean(promotionDialog),
+    onSelect: (pieceChar) => {
+      handlePromotion(pieceChar);
+    },
+    onCancel: handleCancelPromotion,
+  });
+
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      window.__chessTest = {
+        setFen: (newFen) => {
+          chess.load(newFen);
+          setFen(chess.fen());
+          setHistory([...chess.history({ verbose: true })]);
+        },
+        getFen: () => chess.fen(),
+        getHistory: () => chess.history({ verbose: true }),
+        getPromotionDialog: () => promotionDialog,
+        selectSquare: (sq) => onSquareClick(sq),
+        dropPiece: (src, tgt) => onPieceDrop(src, tgt),
+      };
+    }
+  });
 
   // ─── Game controls ───────────────────────────────────────────────────────
   function startGame() {
@@ -326,7 +596,16 @@ export default function ChessPage() {
     setSelectedSquare(null);
     setEngineThinking(false);
     clock.reset();
+    setBoardFlipped(false);
+    setShowResignConfirm(false);
+    setShowMovesDrawer(false);
     setGameStatus('playing');
+
+    // Ensure engine strength is steady and calibrated to selected level
+    const targetLvl = adaptiveMode
+      ? findLevelByElo(getCategoryRatingInfo(profile?.profile, timeControl).rating)
+      : engineLevel;
+    stockfish.setLevel(targetLvl);
 
     if (playerColor === 'black') {
       setTimeout(() => makeEngineMove(chess.fen()), 500);
@@ -334,6 +613,7 @@ export default function ChessPage() {
   }
 
   function handleResign() {
+    setShowResignConfirm(false);
     if (gameStatus !== 'playing') return;
     const res = playerColor === 'white' ? '0-1' : '1-0';
     endGame(res, 'resignation', 'You resigned. Better luck next time.');
@@ -367,34 +647,48 @@ export default function ChessPage() {
     const saveGame = async () => {
       setSaving(true);
       try {
-        const moves = history.map((m, i) => ({
-          moveNumber: Math.floor(i / 2) + 1,
-          san: m.san,
-          from: m.from,
-          to: m.to,
-          piece: m.piece,
-          captured: m.captured || null,
-          fen: m.after || chess.fen(),
-          timeSpentMs: 0,
-          clockRemainingMs: null,
-        }));
+        const moves = history.map((m, i) => {
+          let promo = m.promotion;
+          if (!promo && m.san && m.san.includes('=')) {
+            promo = m.san.split('=')[1]?.[0]?.toLowerCase();
+          }
+          return {
+            moveNumber: Math.floor(i / 2) + 1,
+            san: m.san,
+            from: m.from,
+            to: m.to,
+            piece: m.piece,
+            captured: m.captured || null,
+            promotion: promo || null,
+            fen: m.after || chess.fen(),
+            timeSpentMs: 0,
+            clockRemainingMs: null,
+          };
+        });
 
-        const opponentElo = STRENGTH_MAP[strengthIndex].uciElo;
+        const catInfo = getCategoryRatingInfo(profile?.profile, timeControl);
+        const activeCfg = adaptiveMode
+          ? getEngineConfig(findLevelByElo(catInfo.rating))
+          : getEngineConfig(engineLevel);
+
         const res = await api.post('/chess/game', {
           pgn: chess.pgn(),
           fen: chess.fen(),
           moves,
           color: playerColor,
-          opponentElo,
+          opponentElo: activeCfg.approxElo,
           timeControl,
           result: result.result,
           outcomeReason: result.reason,
           opponentType: adaptiveMode ? 'adaptive_engine' : 'engine',
+          engineLevel: !adaptiveMode ? engineLevel : undefined,
         });
 
-        const { eloChange, newRating, gameId } = res.data.data;
+        const { eloChange, eloBefore, eloAfter, newRating, gameId, category, isProvisional } = res.data.data;
         const sign = eloChange >= 0 ? '+' : '';
-        const msg = `Game saved! Rating: ${newRating} (${sign}${eloChange})`;
+        const msg = category === 'unrated'
+          ? 'Game saved! (Unrated match - rating unchanged)'
+          : `Game saved! ${category.toUpperCase()} Rating: ${newRating}${isProvisional ? '?' : ''} (${sign}${eloChange})`;
         if (eloChange >= 0) toast.success(msg);
         else toast.error(msg);
 
@@ -405,6 +699,12 @@ export default function ChessPage() {
           result: result.result,
           outcomeReason: result.reason,
           timeControl,
+          eloChange,
+          eloBefore,
+          eloAfter,
+          newRating,
+          category,
+          isProvisional,
         });
 
         fetchProfile();
@@ -416,7 +716,7 @@ export default function ChessPage() {
     };
 
     saveGame();
-  }, [gameStatus, result, lastSavedGame, history, saving, playerColor, strengthIndex, timeControl, adaptiveMode, fetchProfile, toast]);
+  }, [gameStatus, result, lastSavedGame, history, saving, playerColor, engineLevel, timeControl, adaptiveMode, fetchProfile, toast, profile]);
 
   // ─── Trigger Game Analysis (WP5B) ─────────────────────────────────────────
   const handleAnalyzeGame = async (targetGame) => {
@@ -479,58 +779,137 @@ export default function ChessPage() {
   const isPlayerTurn = gameStatus === 'playing' && gameRef.current.turn() === playerColor[0];
   const opponentColor = playerColor === 'white' ? 'black' : 'white';
 
+  const activeRatingInfo = getCategoryRatingInfo(profile?.profile, timeControl);
+  const activeEngineConfig = adaptiveMode
+    ? getEngineConfig(findLevelByElo(activeRatingInfo.rating))
+    : getEngineConfig(engineLevel);
+
+  const opponentSub = `${activeEngineConfig.label}${adaptiveMode ? ' (Adaptive)' : ''}`;
+  const playerSub = activeRatingInfo.category === 'unrated'
+    ? `${activeRatingInfo.rating}${activeRatingInfo.isProvisional ? '?' : ''} Elo • UNRATED`
+    : `${activeRatingInfo.rating}${activeRatingInfo.isProvisional ? '?' : ''} Elo • ${activeRatingInfo.category.toUpperCase()}`;
+
+  const isGameActive = view === 'game' && gameStatus === 'playing';
+
+  // Scope locked 100dvh layout ONLY to active running match
+  useEffect(() => {
+    if (isGameActive) {
+      document.body.classList.add('chess-game-active');
+      document.documentElement.classList.add('chess-game-active');
+    } else {
+      document.body.classList.remove('chess-game-active');
+      document.documentElement.classList.remove('chess-game-active');
+    }
+    return () => {
+      document.body.classList.remove('chess-game-active');
+      document.documentElement.classList.remove('chess-game-active');
+    };
+  }, [isGameActive]);
+
+  // Reset scroll position to top whenever switching tabs
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+  }, [view]);
+
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="chess-lab">
-      <header className="module-header">
-        <div className="module-header-title">
-          <Crown size={22} />
-          <span>Chess Lab</span>
-          <span className="module-header-sub">Stockfish Engine & Tactical Coach</span>
-        </div>
-        <div className="chess-header-actions">
+    <div className={`chess-lab ${isGameActive ? 'chess-game-active' : ''}`}>
+      {gameStatus === 'playing' ? (
+        <div className="flex items-center justify-between px-3 py-1 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 shrink-0 font-mono text-xs">
+          <div className="flex items-center gap-2">
+            <Crown size={15} className="text-amber-500" />
+            <span className="font-bold tracking-wider uppercase text-slate-800 dark:text-slate-100">Live Match</span>
+            <span className="text-slate-400">·</span>
+            <span className="text-slate-500">{timeControl}</span>
+            <span className="text-slate-400">·</span>
+            <span className="text-slate-500">{opponentSub}</span>
+          </div>
           <button
-            className={`chess-tab-btn ${view === 'game' ? 'active' : ''}`}
-            onClick={() => setView('game')}
+            onClick={() => setShowResignConfirm(true)}
+            className="px-2 py-0.5 rounded text-[11px] font-bold border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
           >
-            <Swords size={15} /> Play
-          </button>
-          <button
-            className={`chess-tab-btn ${view === 'puzzles' ? 'active' : ''}`}
-            onClick={() => setView('puzzles')}
-          >
-            <Target size={15} /> Puzzles
-          </button>
-          <button
-            className={`chess-tab-btn ${view === 'learn' ? 'active' : ''}`}
-            onClick={() => setView('learn')}
-          >
-            <BookOpen size={15} /> Learn
-          </button>
-          <button
-            className={`chess-tab-btn ${view === 'history' ? 'active' : ''}`}
-            onClick={() => setView('history')}
-          >
-            <Clock size={15} /> History
-          </button>
-          <button
-            className={`chess-tab-btn ${view === 'leaks' ? 'active' : ''}`}
-            onClick={() => setView('leaks')}
-          >
-            <ShieldAlert size={15} /> Your Leaks
-          </button>
-          <button
-            className={`chess-tab-btn ${view === 'profile' ? 'active' : ''}`}
-            onClick={() => setView('profile')}
-          >
-            <User size={15} /> Profile
+            Leave Match
           </button>
         </div>
-      </header>
+      ) : (
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 mb-4 shrink-0 font-mono">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20 shadow-xs">
+              <Crown size={22} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  Chess Lab
+                </h1>
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                  Stockfish Engine
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Tactical Coach & Adaptive Crucible
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+            <button
+              type="button"
+              className={`chess-tab-btn ${view === 'game' ? 'active' : ''}`}
+              onClick={() => setView('game')}
+            >
+              <Swords size={15} /> Play
+            </button>
+            <button
+              type="button"
+              className={`chess-tab-btn ${view === 'puzzles' ? 'active' : ''}`}
+              onClick={() => setView('puzzles')}
+            >
+              <Target size={15} /> Puzzles
+            </button>
+            <button
+              type="button"
+              className={`chess-tab-btn ${view === 'learn' ? 'active' : ''}`}
+              onClick={() => setView('learn')}
+            >
+              <BookOpen size={15} /> Learn
+            </button>
+            <button
+              type="button"
+              className={`chess-tab-btn ${view === 'style' ? 'active' : ''}`}
+              onClick={() => setView('style')}
+            >
+              <Compass size={15} /> My Style
+            </button>
+            <button
+              type="button"
+              className={`chess-tab-btn ${view === 'history' ? 'active' : ''}`}
+              onClick={() => setView('history')}
+            >
+              <Clock size={15} /> History
+            </button>
+            <button
+              type="button"
+              className={`chess-tab-btn ${view === 'leaks' ? 'active' : ''}`}
+              onClick={() => setView('leaks')}
+            >
+              <ShieldAlert size={15} /> Your Leaks
+            </button>
+            <button
+              type="button"
+              className={`chess-tab-btn ${view === 'profile' ? 'active' : ''}`}
+              onClick={() => setView('profile')}
+            >
+              <User size={15} /> Profile
+            </button>
+          </div>
+        </header>
+      )}
 
       {/* Analysis Running Progress Banner */}
       {isAnalyzing && (
-        <div className="my-4 p-4 rounded-xl border border-sky-500/40 bg-sky-500/10 flex items-center justify-between font-mono text-xs">
+        <div className="my-2 mx-3 p-3 rounded-xl border border-sky-500/40 bg-sky-500/10 flex items-center justify-between font-mono text-xs shrink-0">
           <div className="flex items-center gap-3">
             <span className="spinner-dot" />
             <span>
@@ -545,7 +924,7 @@ export default function ChessPage() {
 
       {/* Interactive Review Modal */}
       {reviewingGame && (
-        <div className="my-6 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card">
+        <div className="my-4 mx-3 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card flex-1 min-h-0 overflow-y-auto">
           <ChessGameReview
             game={reviewingGame}
             onClose={() => setReviewingGame(null)}
@@ -554,238 +933,654 @@ export default function ChessPage() {
       )}
 
       {view === 'game' && !reviewingGame && (
-        <div className="chess-layout">
-          {/* ── Left: board + clocks + captured ── */}
-          <div className="chess-board-col">
-            {/* Opponent clock */}
-            <div className={`chess-clock ${clock.activeSide === opponentColor ? 'chess-clock--active' : ''}`}>
-              <span className="chess-clock-side">{opponentColor === 'white' ? '⬜' : '⬛'} Engine</span>
-              <span className="chess-clock-time">
-                {formatClock(opponentColor === 'white' ? clock.whiteMs : clock.blackMs)}
-              </span>
-            </div>
+        <>
+          {gameStatus === 'playing' || gameStatus === 'ended' ? (
+            /* ═══════════════════════════════════════════════════════════════
+               FOCUSED GAME LAYOUT (R2: BIG BOARD, ZERO SCROLL, AUTO-ORIENT)
+               ═══════════════════════════════════════════════════════════════ */
+            <div className="chess-focused-container">
+              {isLandscape ? (
+                /* Desktop & Landscape layout */
+                <div className="chess-focused-landscape">
+                  {/* Left: Board column */}
+                  <div className="chess-focused-board-col">
+                    {/* Opponent Bar */}
+                    <PlayerBar
+                      isBot={true}
+                      name="Stockfish"
+                      sub={opponentSub}
+                      color={opponentColor}
+                      clockMs={opponentColor === 'white' ? clock.whiteMs : clock.blackMs}
+                      isActive={gameStatus === 'playing' && clock.activeSide === opponentColor}
+                      isThinking={engineThinking}
+                      capturedPieces={captured[playerColor === 'white' ? 'black' : 'white']}
+                      advantage={advantage[opponentColor]}
+                    />
 
-            {/* Captured pieces */}
-            <div className="chess-captured">
-              {captured[playerColor === 'white' ? 'black' : 'white'].map((p, i) => (
-                <span key={i} className="chess-piece-symbol">{PIECE_SYMBOLS[`${opponentColor[0]}${p.toUpperCase()}`] || p}</span>
-              ))}
-              {advantage[opponentColor] > 0 && (
-                <span className="chess-material-adv">+{advantage[opponentColor]}</span>
-              )}
-            </div>
-
-            {/* Board */}
-            <div className="chess-board-wrap">
-              {engineThinking && (
-                <div className="chess-engine-thinking">
-                  <span className="spinner-dot" />
-                  Engine thinking…
-                </div>
-              )}
-              <Chessboard
-                id="main-board"
-                position={fen}
-                onPieceDrop={onPieceDrop}
-                onSquareClick={onSquareClick}
-                boardOrientation={boardFlipped ? 'black' : 'white'}
-                customSquareStyles={{ ...lastMoveSquares, ...highlightSquares }}
-                promotionDialogVariant="vertical"
-                onPromotionPieceSelect={handlePromotion}
-                showPromotionDialog={!!promotionDialog}
-                arePiecesDraggable={isPlayerTurn}
-                customBoardStyle={{
-                  borderRadius: '6px',
-                  boxShadow: '0 4px 24px rgba(0,0,0,0.18)',
-                }}
-              />
-            </div>
-
-            {/* Player's captured */}
-            <div className="chess-captured">
-              {captured[playerColor].map((p, i) => (
-                <span key={i} className="chess-piece-symbol">{PIECE_SYMBOLS[`${playerColor[0]}${p.toUpperCase()}`] || p}</span>
-              ))}
-              {advantage[playerColor] > 0 && (
-                <span className="chess-material-adv">+{advantage[playerColor]}</span>
-              )}
-            </div>
-
-            {/* Player clock */}
-            <div className={`chess-clock ${clock.activeSide === playerColor ? 'chess-clock--active' : ''}`}>
-              <span className="chess-clock-side">{playerColor === 'white' ? '⬜' : '⬛'} You</span>
-              <span className="chess-clock-time">
-                {formatClock(playerColor === 'white' ? clock.whiteMs : clock.blackMs)}
-              </span>
-            </div>
-
-            {/* Controls */}
-            <div className="chess-controls">
-              {gameStatus === 'idle' || gameStatus === 'ended' ? (
-                <div className="flex flex-col sm:flex-row gap-2 w-full">
-                  <button className="btn btn-primary flex-1 flex items-center justify-center gap-2" onClick={startGame}>
-                    {gameStatus === 'ended' ? <RefreshCw size={16} /> : <Swords size={16} />}
-                    {gameStatus === 'ended' ? 'Play Again' : 'Start Game'}
-                  </button>
-                  {lastSavedGame && (
-                    <button
-                      className="btn btn-outline flex-1 flex items-center justify-center gap-2 font-mono text-xs"
-                      onClick={() => handleAnalyzeGame(lastSavedGame)}
-                      disabled={isAnalyzing}
-                    >
-                      <Bot size={16} className="text-sky-500" />
-                      <span>Review Game (Coach)</span>
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div className="chess-ingame-controls">
-                  <button className="btn btn-ghost chess-ctrl-btn" title="Flip board" onClick={() => setBoardFlipped((f) => !f)}>
-                    <RotateCcw size={16} />
-                  </button>
-                  {takebackEnabled && (
-                    <button
-                      className="btn btn-ghost chess-ctrl-btn"
-                      title="Takeback"
-                      onClick={handleTakeback}
-                      disabled={history.length < 2}
-                    >
-                      <ChevronLeft size={16} />
-                    </button>
-                  )}
-                  <button className="btn btn-ghost chess-ctrl-btn" title="Offer draw" onClick={handleOfferDraw}>
-                    <Handshake size={16} />
-                  </button>
-                  <button className="btn btn-danger chess-ctrl-btn" title="Resign" onClick={handleResign}>
-                    <Flag size={16} />
-                  </button>
-                  <button
-                    className="btn btn-ghost chess-ctrl-btn"
-                    title={soundEnabled ? 'Mute' : 'Unmute'}
-                    onClick={() => setSoundEnabled((s) => !s)}
-                  >
-                    {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Game result banner */}
-            {result && (
-              <div className={`chess-result-banner ${result.result === '1/2-1/2' ? 'draw' : result.result === (playerColor === 'white' ? '1-0' : '0-1') ? 'win' : 'loss'}`}>
-                <Trophy size={18} />
-                <span>{result.message}</span>
-                {saving && <span className="chess-saving">Saving…</span>}
-              </div>
-            )}
-          </div>
-
-          {/* ── Right: setup + move list ── */}
-          <div className="chess-sidebar">
-            {/* Setup panel */}
-            {(gameStatus === 'idle' || gameStatus === 'ended') && (
-              <div className="chess-setup-panel">
-                <h3 className="chess-panel-title"><Settings2 size={15} /> Setup</h3>
-
-                {/* Color */}
-                <label className="chess-label">Play as</label>
-                <div className="chess-color-toggle">
-                  {['white', 'black'].map((c) => (
-                    <button
-                      key={c}
-                      className={`chess-color-btn ${playerColor === c ? 'active' : ''}`}
-                      onClick={() => setPlayerColor(c)}
-                    >
-                      {c === 'white' ? '⬜ White' : '⬛ Black'}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Time control */}
-                <label className="chess-label">Time control</label>
-                <div className="chess-tc-grid">
-                  {TIME_CONTROLS.map((tc) => (
-                    <button
-                      key={tc}
-                      className={`chess-tc-btn ${timeControl === tc ? 'active' : ''}`}
-                      onClick={() => setTimeControl(tc)}
-                    >
-                      {tc}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Opponent strength */}
-                <label className="chess-label">
-                  Engine strength
-                  {adaptiveMode && <span className="chess-adaptive-badge">adaptive</span>}
-                </label>
-                <div className="chess-strength-row">
-                  <input
-                    type="range"
-                    min={0}
-                    max={STRENGTH_MAP.length - 1}
-                    value={strengthIndex}
-                    onChange={(e) => {
-                      setAdaptiveMode(false);
-                      setStrengthIndex(+e.target.value);
-                    }}
-                    className="chess-strength-slider"
-                    disabled={adaptiveMode}
-                  />
-                  <span className="chess-strength-label">{STRENGTH_MAP[strengthIndex].label}</span>
-                </div>
-                <label className="chess-adaptive-row">
-                  <input
-                    type="checkbox"
-                    checked={adaptiveMode}
-                    onChange={(e) => setAdaptiveMode(e.target.checked)}
-                  />
-                  Adaptive mode (matches my rating)
-                </label>
-
-                {/* Options */}
-                <label className="chess-adaptive-row">
-                  <input
-                    type="checkbox"
-                    checked={takebackEnabled}
-                    onChange={(e) => setTakebackEnabled(e.target.checked)}
-                  />
-                  Allow takebacks
-                </label>
-              </div>
-            )}
-
-            {/* Move list */}
-            <div className="chess-movelist-panel">
-              <h3 className="chess-panel-title"><BarChart2 size={15} /> Moves</h3>
-              {history.length === 0 ? (
-                <p className="chess-movelist-empty">No moves yet.</p>
-              ) : (
-                <div className="chess-movelist">
-                  {Array.from({ length: Math.ceil(history.length / 2) }, (_, i) => {
-                    const white = history[i * 2];
-                    const black = history[i * 2 + 1];
-                    return (
-                      <div key={i} className="chess-movelist-row">
-                        <span className="chess-move-num">{i + 1}.</span>
-                        <span className="chess-move-san">{white?.san}</span>
-                        <span className="chess-move-san">{black?.san || ''}</span>
+                    {/* Dynamic Square Board Container */}
+                    <div ref={boardContainerRef} className="flex-1 w-full min-h-0 min-w-0 flex items-center justify-center p-0.5 overflow-visible">
+                      <div
+                        className="chess-board-wrap"
+                        style={{
+                          width: `${boardSizePx}px`,
+                          height: `${boardSizePx}px`,
+                          touchAction: 'none',
+                        }}
+                      >
+                        <Chessboard
+                          id="main-board"
+                          boardWidth={boardSizePx}
+                          position={fen}
+                          onPieceDrop={onPieceDrop}
+                          onSquareClick={onSquareClick}
+                          boardOrientation={effectiveOrientation}
+                          customSquareStyles={{ ...lastMoveSquares, ...highlightSquares }}
+                          promotionDialogVariant="vertical"
+                          promotionToSquare={promotionDialog?.to || null}
+                          onPromotionCheck={handlePromotionCheck}
+                          onPromotionPieceSelect={handlePromotion}
+                          showPromotionDialog={Boolean(promotionDialog)}
+                          arePiecesDraggable={isPlayerTurn}
+                          customBoardStyle={{
+                            borderRadius: '6px',
+                            boxShadow: '0 4px 20px rgba(0,0,0,0.18)',
+                          }}
+                        />
                       </div>
-                    );
-                  })}
+                    </div>
+
+                    {/* Result Banner (when ended) */}
+                    {result && (
+                      <div className={`chess-result-banner w-full my-1 py-1.5 px-3 ${result.result === '1/2-1/2' ? 'draw' : result.result === (playerColor === 'white' ? '1-0' : '0-1') ? 'win' : 'loss'}`}>
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <Trophy size={16} className="shrink-0" />
+                            <span className="font-bold text-xs truncate">{result.message}</span>
+                            {saving && <span className="chess-saving shrink-0 text-[10px]">Saving…</span>}
+                          </div>
+                          {lastSavedGame && (
+                            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                              {lastSavedGame.category === 'unrated' ? (
+                                <span className="text-slate-500 font-semibold">Unrated match • Rating unchanged</span>
+                              ) : (
+                                <span>
+                                  Rating: <span className="font-bold">{lastSavedGame.eloBefore}</span> →{' '}
+                                  <span className="font-bold">{lastSavedGame.eloAfter ?? lastSavedGame.newRating}</span>
+                                  {lastSavedGame.isProvisional && <span className="text-amber-500 font-bold ml-0.5" title="Provisional">?</span>}{' '}
+                                  <span className={`font-bold ${lastSavedGame.eloChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                    ({lastSavedGame.eloChange >= 0 ? `+${lastSavedGame.eloChange}` : lastSavedGame.eloChange})
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            onClick={startGame}
+                            className="px-2.5 py-1 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-xs font-mono font-bold flex items-center gap-1 hover:opacity-90"
+                          >
+                            <RefreshCw size={12} />
+                            <span>Play Again</span>
+                          </button>
+                          <button
+                            onClick={() => setGameStatus('idle')}
+                            className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-slate-100 dark:hover:bg-slate-800"
+                          >
+                            Setup
+                          </button>
+                          {lastSavedGame && (
+                            <button
+                              onClick={() => handleAnalyzeGame(lastSavedGame)}
+                              disabled={isAnalyzing}
+                              className="px-2 py-1 rounded border border-sky-400 bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-mono font-bold flex items-center gap-1"
+                            >
+                              <Bot size={12} />
+                              <span>Review</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Player Bar */}
+                    <PlayerBar
+                      isBot={false}
+                      name="You"
+                      sub={playerSub}
+                      color={playerColor}
+                      clockMs={playerColor === 'white' ? clock.whiteMs : clock.blackMs}
+                      isActive={gameStatus === 'playing' && clock.activeSide === playerColor}
+                      capturedPieces={captured[playerColor]}
+                      advantage={advantage[playerColor]}
+                    />
+                  </div>
+
+                  {/* Right: Sidebar with Moves & Controls */}
+                  <div className="chess-focused-sidebar">
+                    {/* Moves Panel with internal scroll */}
+                    <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                          Moves ({history.length})
+                        </span>
+                        <span className="text-[11px] font-mono text-slate-400">{timeControl}</span>
+                      </div>
+                      <div className="flex-1 min-h-0 overflow-y-auto pr-1">
+                        <MoveList history={history} />
+                      </div>
+                    </div>
+
+                    {/* Controls Row */}
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 shrink-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <button
+                          onClick={() => setBoardFlipped((f) => !f)}
+                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors"
+                          title="Flip Board"
+                        >
+                          <RotateCcw size={16} />
+                        </button>
+                        {takebackEnabled && (
+                          <button
+                            onClick={handleTakeback}
+                            disabled={history.length < 2 || gameStatus !== 'playing'}
+                            className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-30 transition-colors"
+                            title="Takeback"
+                          >
+                            <ChevronLeft size={16} />
+                          </button>
+                        )}
+                        <button
+                          onClick={handleOfferDraw}
+                          disabled={gameStatus !== 'playing'}
+                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-30 transition-colors"
+                          title="Offer Draw"
+                        >
+                          <Handshake size={16} />
+                        </button>
+                        <button
+                          onClick={() => setShowResignConfirm(true)}
+                          disabled={gameStatus !== 'playing'}
+                          className="p-2 rounded-lg border border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 disabled:opacity-30 transition-colors"
+                          title="Resign"
+                        >
+                          <Flag size={16} />
+                        </button>
+                        <button
+                          onClick={() => setSoundEnabled((s) => !s)}
+                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors"
+                          title={soundEnabled ? 'Mute' : 'Unmute'}
+                        >
+                          {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                        </button>
+                        <button
+                          onClick={() => setShowSettingsModal(true)}
+                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors"
+                          title="Rotation & Game Settings"
+                        >
+                          <Settings2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                /* Portrait Mobile layout */
+                <div className="chess-focused-portrait">
+                  {/* Opponent Bar */}
+                  <PlayerBar
+                    isBot={true}
+                    name="Stockfish"
+                    sub={opponentSub}
+                    color={opponentColor}
+                    clockMs={opponentColor === 'white' ? clock.whiteMs : clock.blackMs}
+                    isActive={gameStatus === 'playing' && clock.activeSide === opponentColor}
+                    isThinking={engineThinking}
+                    capturedPieces={captured[playerColor === 'white' ? 'black' : 'white']}
+                    advantage={advantage[opponentColor]}
+                  />
+
+                  {/* Board Container */}
+                  <div ref={boardContainerRef} className="flex-1 w-full min-h-0 min-w-0 flex items-center justify-center p-0.5 overflow-visible">
+                    <div
+                      className="chess-board-wrap"
+                      style={{
+                        width: `${boardSizePx}px`,
+                        height: `${boardSizePx}px`,
+                        touchAction: 'none',
+                      }}
+                    >
+                      <Chessboard
+                        id="main-board"
+                        boardWidth={boardSizePx}
+                        position={fen}
+                        onPieceDrop={onPieceDrop}
+                        onSquareClick={onSquareClick}
+                        boardOrientation={effectiveOrientation}
+                        customSquareStyles={{ ...lastMoveSquares, ...highlightSquares }}
+                        promotionDialogVariant="vertical"
+                        promotionToSquare={promotionDialog?.to || null}
+                        onPromotionCheck={handlePromotionCheck}
+                        onPromotionPieceSelect={handlePromotion}
+                        showPromotionDialog={Boolean(promotionDialog)}
+                        arePiecesDraggable={isPlayerTurn}
+                        customBoardStyle={{
+                          borderRadius: '6px',
+                          boxShadow: '0 4px 20px rgba(0,0,0,0.18)',
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Result Banner (when ended) */}
+                  {result && (
+                    <div className={`chess-result-banner w-full my-1 py-1.5 px-2.5 text-xs ${result.result === '1/2-1/2' ? 'draw' : result.result === (playerColor === 'white' ? '1-0' : '0-1') ? 'win' : 'loss'}`}>
+                      <div className="flex flex-col min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <Trophy size={14} className="shrink-0" />
+                          <span className="font-bold truncate">{result.message}</span>
+                          {saving && <span className="chess-saving shrink-0 text-[10px]">Saving…</span>}
+                        </div>
+                        {lastSavedGame && (
+                          <div className="text-[10px] font-mono text-slate-600 dark:text-slate-300">
+                            {lastSavedGame.category === 'unrated' ? (
+                              <span className="text-slate-500 font-semibold">Unrated match • Rating unchanged</span>
+                            ) : (
+                              <span>
+                                Rating: <span className="font-bold">{lastSavedGame.eloBefore}</span> →{' '}
+                                <span className="font-bold">{lastSavedGame.eloAfter ?? lastSavedGame.newRating}</span>
+                                {lastSavedGame.isProvisional && <span className="text-amber-500 font-bold ml-0.5">?</span>}{' '}
+                                <span className={`font-bold ${lastSavedGame.eloChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                  ({lastSavedGame.eloChange >= 0 ? `+${lastSavedGame.eloChange}` : lastSavedGame.eloChange})
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          onClick={startGame}
+                          className="px-2 py-0.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-[11px] font-mono font-bold"
+                        >
+                          Play Again
+                        </button>
+                        <button
+                          onClick={() => setGameStatus('idle')}
+                          className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[11px] font-mono"
+                        >
+                          Setup
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Player Bar */}
+                  <PlayerBar
+                    isBot={false}
+                    name="You"
+                    sub={playerSub}
+                    color={playerColor}
+                    clockMs={playerColor === 'white' ? clock.whiteMs : clock.blackMs}
+                    isActive={gameStatus === 'playing' && clock.activeSide === playerColor}
+                    capturedPieces={captured[playerColor]}
+                    advantage={advantage[playerColor]}
+                  />
+
+                  {/* Compact Control Row for Portrait Mobile */}
+                  <div className="chess-compact-controls">
+                    <button
+                      onClick={() => setShowMovesDrawer(true)}
+                      className="px-2.5 py-1 rounded text-xs font-mono font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1"
+                    >
+                      <BarChart2 size={13} />
+                      <span>Moves ({history.length})</span>
+                    </button>
+                    <button
+                      onClick={() => setBoardFlipped((f) => !f)}
+                      className="p-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                      title="Flip Board"
+                    >
+                      <RotateCcw size={14} />
+                    </button>
+                    {takebackEnabled && (
+                      <button
+                        onClick={handleTakeback}
+                        disabled={history.length < 2 || gameStatus !== 'playing'}
+                        className="p-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-30"
+                        title="Takeback"
+                      >
+                        <ChevronLeft size={14} />
+                      </button>
+                    )}
+                    <button
+                      onClick={handleOfferDraw}
+                      disabled={gameStatus !== 'playing'}
+                      className="p-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-30"
+                      title="Draw"
+                    >
+                      <Handshake size={14} />
+                    </button>
+                    <button
+                      onClick={() => setShowResignConfirm(true)}
+                      disabled={gameStatus !== 'playing'}
+                      className="p-1.5 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 disabled:opacity-30"
+                      title="Resign"
+                    >
+                      <Flag size={14} />
+                    </button>
+                    <button
+                      onClick={() => setShowSettingsModal(true)}
+                      className="p-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                      title="Settings"
+                    >
+                      <Settings2 size={14} />
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
+          ) : (
+            /* ═══════════════════════════════════════════════════════════════
+               SETUP SCREEN (gameStatus === 'idle')
+               ═══════════════════════════════════════════════════════════════ */
+            <div className="chess-layout w-full max-w-5xl mx-auto p-2 sm:p-4">
+              {/* Left: Preview Board */}
+              <div className="chess-board-col items-center">
+                <div
+                  ref={boardContainerRef}
+                  className="chess-board-wrap"
+                  style={{ width: `${Math.min(480, boardSizePx || 440)}px`, touchAction: 'none' }}
+                >
+                  <Chessboard
+                    id="preview-board"
+                    boardWidth={Math.min(480, boardSizePx || 440)}
+                    position={fen}
+                    boardOrientation={effectiveOrientation}
+                    arePiecesDraggable={false}
+                    customBoardStyle={{
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+                    }}
+                  />
+                </div>
 
-            {/* Quick profile strip */}
-            {profile && (
-              <div className="chess-profile-strip">
-                <TrendingUp size={14} />
-                <span>Rating: <strong>{profile.profile.rating}</strong></span>
-                <span>W{profile.profile.wins} / L{profile.profile.losses} / D{profile.profile.draws}</span>
+                <div className="w-full max-w-[480px] mt-4">
+                  <button className="btn btn-primary w-full py-3 flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider" onClick={startGame}>
+                    <Swords size={18} />
+                    <span>Start Crucible Match</span>
+                  </button>
+                </div>
               </div>
-            )}
+
+              {/* Right: Setup Panel */}
+              <div className="chess-sidebar">
+                <div className="chess-setup-panel">
+                  <h3 className="chess-panel-title"><Settings2 size={15} /> Match Configuration</h3>
+
+                  {/* Color */}
+                  <label className="chess-label">Play as</label>
+                  <div className="chess-color-toggle">
+                    {['white', 'black'].map((c) => (
+                      <button
+                        key={c}
+                        className={`chess-color-btn ${playerColor === c ? 'active' : ''}`}
+                        onClick={() => setPlayerColor(c)}
+                      >
+                        {c === 'white' ? '⬜ White' : '⬛ Black'}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Time control */}
+                  <label className="chess-label">Time Control</label>
+                  <div className="chess-tc-grid">
+                    {TIME_CONTROLS.map((tc) => {
+                      const cat = getCategoryFromTc(tc);
+                      return (
+                        <button
+                          key={tc}
+                          className={`chess-tc-btn ${timeControl === tc ? 'active' : ''}`}
+                          onClick={() => handleTimeControlChange(tc)}
+                        >
+                          <span className="font-bold block">{tc}</span>
+                          <span className="text-[9px] uppercase tracking-wider block opacity-75">{cat}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Opponent strength */}
+                  <div className="flex items-center justify-between">
+                    <label className="chess-label mb-0">
+                      Engine Strength
+                      {adaptiveMode && <span className="chess-adaptive-badge ml-1.5">Adaptive</span>}
+                    </label>
+                    <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
+                      {adaptiveMode
+                        ? `Level ${findLevelByElo(activeRatingInfo.rating)} (~${getEngineConfig(findLevelByElo(activeRatingInfo.rating)).approxElo} Elo)`
+                        : getEngineConfig(engineLevel).label}
+                    </span>
+                  </div>
+                  <div className="chess-strength-row">
+                    <input
+                      type="range"
+                      min={1}
+                      max={20}
+                      value={adaptiveMode ? findLevelByElo(activeRatingInfo.rating) : engineLevel}
+                      onChange={(e) => handleEngineLevelChange(+e.target.value)}
+                      className="chess-strength-slider"
+                      disabled={adaptiveMode}
+                    />
+                  </div>
+
+                  {/* Dev Engine Debug Line */}
+                  <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 font-mono text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <span className="text-emerald-500 font-bold">Engine:</span> Level {stockfish.debugInfo.level}, about {stockfish.debugInfo.approxElo} Elo, options sent: <span className="text-slate-700 dark:text-slate-200">{stockfish.debugInfo.optionsSent}</span>
+                  </div>
+
+                  <label className="chess-adaptive-row">
+                    <input
+                      type="checkbox"
+                      checked={adaptiveMode}
+                      onChange={(e) => handleToggleAdaptive(e.target.checked)}
+                    />
+                    Adaptive mode (matches your {activeRatingInfo.category} rating)
+                  </label>
+
+                  {/* Rotation Settings */}
+                  <label className="chess-adaptive-row">
+                    <input
+                      type="checkbox"
+                      checked={autoOrient}
+                      onChange={(e) => handleToggleAutoOrient(e.target.checked)}
+                    />
+                    Auto-orient to my colour (Black at bottom when playing Black)
+                  </label>
+
+                  <label className="chess-adaptive-row">
+                    <input
+                      type="checkbox"
+                      checked={rotateEveryMove}
+                      onChange={(e) => handleToggleRotateEveryMove(e.target.checked)}
+                    />
+                    Rotate board every move (pass-and-play)
+                  </label>
+
+                  <label className="chess-adaptive-row">
+                    <input
+                      type="checkbox"
+                      checked={takebackEnabled}
+                      onChange={(e) => setTakebackEnabled(e.target.checked)}
+                    />
+                    Allow takebacks
+                  </label>
+                </div>
+
+                {/* Profile Strip */}
+                {profile && (
+                  <div className="chess-profile-strip flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <TrendingUp size={14} className="text-amber-500" />
+                      <span>Bullet: <strong>{profile.profile.bullet?.rating ?? 400}{(profile.profile.bullet?.rd ?? 350) > 110 ? '?' : ''}</strong></span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <TrendingUp size={14} className="text-sky-500" />
+                      <span>Blitz: <strong>{profile.profile.blitz?.rating ?? 400}{(profile.profile.blitz?.rd ?? 350) > 110 ? '?' : ''}</strong></span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <TrendingUp size={14} className="text-emerald-500" />
+                      <span>Rapid: <strong>{profile.profile.rapid?.rating ?? 400}{(profile.profile.rapid?.rd ?? 350) > 110 ? '?' : ''}</strong></span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════════
+         MODALS & DRAWERS (Move List Bottom Sheet, Confirm Resign, Settings)
+         ═══════════════════════════════════════════════════════════════ */}
+
+      {/* Mobile Move List Drawer */}
+      {showMovesDrawer && (
+        <div className="chess-drawer-overlay" onClick={() => setShowMovesDrawer(false)}>
+          <div className="chess-drawer-content" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                Move List ({history.length} moves)
+              </span>
+              <button
+                onClick={() => setShowMovesDrawer(false)}
+                className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-mono text-xs"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto max-h-[45vh]">
+              <MoveList history={history} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Resign Confirmation Popover Modal */}
+      {showResignConfirm && (
+        <div className="chess-drawer-overlay flex items-center justify-center p-4" onClick={() => setShowResignConfirm(false)}>
+          <div
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-w-sm w-full shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 mb-3 text-rose-600 dark:text-rose-400">
+              <AlertTriangle size={24} />
+              <h3 className="font-mono font-bold text-sm uppercase tracking-wider">Confirm Resignation</h3>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mb-5 font-mono">
+              Are you sure you want to resign this game? The engine will be awarded the victory.
+            </p>
+            <div className="flex items-center justify-end gap-2 font-mono text-xs">
+              <button
+                onClick={() => setShowResignConfirm(false)}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleResign}
+                className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold"
+              >
+                Yes, Resign
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Rotation & Game Settings Modal */}
+      {showSettingsModal && (
+        <div className="chess-drawer-overlay flex items-center justify-center p-4" onClick={() => setShowSettingsModal(false)}>
+          <div
+            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-w-sm w-full shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <Settings2 size={16} />
+                <h3 className="font-mono font-bold text-xs uppercase tracking-wider">Board & Rotation Settings</h3>
+              </div>
+              <button
+                onClick={() => setShowSettingsModal(false)}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-mono text-xs"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-3 text-xs font-mono">
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoOrient}
+                  onChange={(e) => handleToggleAutoOrient(e.target.checked)}
+                  className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                />
+                <div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-200">Auto-orient to my colour</div>
+                  <div className="text-[10px] text-slate-500">Board automatically shows your pieces at the bottom (Default: ON)</div>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rotateEveryMove}
+                  onChange={(e) => handleToggleRotateEveryMove(e.target.checked)}
+                  className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                />
+                <div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-200">Rotate board every move</div>
+                  <div className="text-[10px] text-slate-500">Pass-and-play mode: flips board to current turn player (Default: OFF)</div>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={soundEnabled}
+                  onChange={(e) => setSoundEnabled(e.target.checked)}
+                  className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                />
+                <div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-200">Sound effects</div>
+                  <div className="text-[10px] text-slate-500">Play audio clicks on moves and captures</div>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={takebackEnabled}
+                  onChange={(e) => setTakebackEnabled(e.target.checked)}
+                  className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                />
+                <div>
+                  <div className="font-semibold text-slate-800 dark:text-slate-200">Allow takebacks</div>
+                  <div className="text-[10px] text-slate-500">Enable undoing moves against the engine</div>
+                </div>
+              </label>
+            </div>
+
+            <div className="mt-5 flex justify-end">
+              <button
+                onClick={() => setShowSettingsModal(false)}
+                className="px-4 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-xs font-mono font-bold"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -793,7 +1588,15 @@ export default function ChessPage() {
       {view === 'puzzles' && (
         <ChessPuzzleTrainer onRatingUpdate={() => fetchProfile()} />
       )}
-      {view === 'learn' && <ChessLessonPlayer />}
+      {view === 'learn' && <ChessLessonPlayer initialLessonId={selectedLessonId} />}
+      {view === 'style' && (
+        <ChessStyleViewer
+          onSelectLesson={(lessonId) => {
+            setSelectedLessonId(lessonId);
+            setView('learn');
+          }}
+        />
+      )}
       {view === 'history' && (
         <GameHistory
           profile={profile}
@@ -1003,19 +1806,19 @@ function ProfilePanel({ profile, loading }) {
       <div className="chess-profile-grid">
         <div className="chess-stat-card">
           <span className="chess-stat-label">Game Rating</span>
-          <span className="chess-stat-value">{rating}</span>
+          <span className="chess-stat-value">{rating || 400}</span>
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Peak Game</span>
-          <span className="chess-stat-value">{bestRating}</span>
+          <span className="chess-stat-value">{bestRating || 400}</span>
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Tactics Rating</span>
-          <span className="chess-stat-value text-amber-500">{puzzleRating || 1200}</span>
+          <span className="chess-stat-value text-amber-500">{puzzleRating || 400}</span>
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Peak Tactics</span>
-          <span className="chess-stat-value">{bestPuzzleRating || 1200}</span>
+          <span className="chess-stat-value">{bestPuzzleRating || 400}</span>
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Puzzles Solved</span>
@@ -1044,6 +1847,92 @@ function ProfilePanel({ profile, loading }) {
         <div className="chess-stat-card">
           <span className="chess-stat-label">Streak</span>
           <span className="chess-stat-value">{currentStreak} 🔥</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MoveList Helper ──────────────────────────────────────────────────────────
+function MoveList({ history }) {
+  if (!history || history.length === 0) {
+    return <p className="text-xs font-mono text-slate-400 italic py-2">No moves played yet.</p>;
+  }
+  const movePairs = [];
+  for (let i = 0; i < history.length; i += 2) {
+    movePairs.push({
+      num: Math.floor(i / 2) + 1,
+      white: history[i],
+      black: history[i + 1],
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-0.5 text-xs font-mono">
+      {movePairs.map((pair) => (
+        <div
+          key={pair.num}
+          className="grid grid-cols-[2rem_1fr_1fr] gap-1 items-center py-0.5 px-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+        >
+          <span className="text-slate-400 text-[11px]">{pair.num}.</span>
+          <span className="font-semibold text-slate-800 dark:text-slate-200">{pair.white?.san}</span>
+          <span className="font-semibold text-slate-700 dark:text-slate-300">{pair.black?.san || ''}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── PlayerBar Helper ─────────────────────────────────────────────────────────
+function PlayerBar({
+  isBot,
+  name,
+  sub,
+  color,
+  clockMs,
+  isActive,
+  isThinking,
+  capturedPieces = [],
+  advantage = 0,
+}) {
+  return (
+    <div className={`chess-player-bar ${isActive ? 'active-turn' : ''}`}>
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="w-5 h-5 rounded bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0">
+          {isBot ? <Bot size={13} className="text-sky-500" /> : <User size={13} className="text-emerald-500" />}
+        </div>
+        <span className="font-bold truncate text-slate-900 dark:text-slate-100">{name}</span>
+        {sub && <span className="text-[10px] text-slate-500 truncate hidden sm:inline">({sub})</span>}
+        {/* Captured display */}
+        <div className="flex items-center gap-0.5 ml-1">
+          {capturedPieces.map((p, i) => (
+            <span key={i} className="text-xs leading-none opacity-80">
+              {PIECE_SYMBOLS[`${color[0]}${p.toUpperCase()}`] || p}
+            </span>
+          ))}
+          {advantage > 0 && (
+            <span className="text-[10px] font-bold text-emerald-500 ml-1 font-mono">+{advantage}</span>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 shrink-0">
+        {isThinking && (
+          <span className="flex items-center gap-1 text-[10px] text-sky-500 font-mono">
+            <span className="spinner-dot" />
+            <span className="hidden sm:inline">Thinking...</span>
+          </span>
+        )}
+        <div
+          className={`px-2 py-0.5 rounded font-mono font-bold text-xs sm:text-sm tracking-wide transition-colors ${
+            isActive
+              ? isBot
+                ? 'bg-slate-900 text-white dark:bg-sky-400 dark:text-slate-950 ring-2 ring-sky-500/30'
+                : 'bg-slate-900 text-white dark:bg-emerald-400 dark:text-slate-950 ring-2 ring-emerald-500/30'
+              : 'bg-slate-200/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300'
+          }`}
+        >
+          {formatClock(clockMs)}
         </div>
       </div>
     </div>

@@ -8,6 +8,7 @@ const chessMoveSchema = new mongoose.Schema(
     to: { type: String, required: true },
     piece: { type: String, required: true },
     captured: { type: String, default: null },
+    promotion: { type: String, enum: ['q', 'r', 'b', 'n', null], default: null },
     fen: { type: String, required: true },
     timeSpentMs: { type: Number, default: 0 },
     clockRemainingMs: { type: Number, default: null },
@@ -102,8 +103,13 @@ const chessGameSchema = new mongoose.Schema(
     },
     timeControl: {
       type: String,
-      enum: ['3+2', '5+0', '10+0', '15+10', 'unlimited'],
+      enum: ['1+1', '3+2', '5+0', '10+0', '15+10', 'unlimited'],
       required: true,
+    },
+    category: {
+      type: String,
+      enum: ['bullet', 'blitz', 'rapid', 'unrated'],
+      default: 'rapid',
     },
     moves: [chessMoveSchema],
     userEloBefore: {
@@ -117,6 +123,14 @@ const chessGameSchema = new mongoose.Schema(
     eloChange: {
       type: Number,
       required: true,
+    },
+    userRdBefore: {
+      type: Number,
+      default: 350,
+    },
+    userRdAfter: {
+      type: Number,
+      default: 350,
     },
     analysis: {
       depth: { type: Number, default: 14 },
