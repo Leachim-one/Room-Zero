@@ -2,44 +2,60 @@ import { Chess } from 'chess.js';
 import { ChessPuzzle } from '../models/ChessPuzzle.js';
 import { ChessPuzzleAttempt } from '../models/ChessPuzzleAttempt.js';
 import { ChessProfile } from '../models/ChessProfile.js';
-import { CHESS_LESSONS } from '../config/chessLessons.js';
+import { CHESS_MODULES, CHESS_LESSONS } from '../config/chessLessons.js';
 import { DayLog } from '../models/DayLog.js';
 import { getTodayDateString } from '../utils/dates.js';
 import { ApiError } from '../utils/ApiError.js';
 
-// ─── Lessons Service ──────────────────────────────────────────────────────────
+// ─── Lessons Service (WP-R4) ──────────────────────────────────────────────────
 
 export async function getCurriculumLessons(userId) {
   const profile = await ChessProfile.findOne({ userId });
   const completedSet = new Set(profile?.completedLessons || []);
+  const unlockAll = process.env.UNLOCK_ALL === 'true';
 
-  const lessons = CHESS_LESSONS.map((l) => ({
-    ...l,
-    isCompleted: completedSet.has(l.id),
-  }));
+  const modules = CHESS_MODULES.map((mod, modIdx) => {
+    const rawLessons = CHESS_LESSONS.filter((l) => l.module === mod.key);
 
-  const modules = [
-    { key: 'check_mate_patterns', title: 'Check & Mate Patterns' },
-    { key: 'basic_mates', title: 'Basic Checkmates' },
-    { key: 'tactics', title: 'Core Tactical Motifs' },
-    { key: 'opening_principles', title: 'Opening Principles' },
-    { key: 'basic_endgames', title: 'Fundamental Endgames' },
-  ].map((mod) => {
-    const modLessons = lessons.filter((l) => l.module === mod.key);
-    const completedCount = modLessons.filter((l) => l.isCompleted).length;
+    const lessons = rawLessons.map((l, lessonIdx) => {
+      const isCompleted = completedSet.has(l.id);
+
+      let isLocked = false;
+      if (!unlockAll) {
+        if (modIdx === 0 && lessonIdx === 0) {
+          isLocked = false;
+        } else if (lessonIdx > 0) {
+          const prevLesson = rawLessons[lessonIdx - 1];
+          isLocked = !completedSet.has(prevLesson.id);
+        } else {
+          const prevModLessons = CHESS_LESSONS.filter((pl) => pl.module === CHESS_MODULES[modIdx - 1].key);
+          const prevModCompletedCount = prevModLessons.filter((pl) => completedSet.has(pl.id)).length;
+          isLocked = prevModCompletedCount < Math.ceil(prevModLessons.length * 0.5);
+        }
+      }
+
+      return {
+        ...l,
+        isCompleted,
+        isLocked,
+      };
+    });
+
+    const completedCount = lessons.filter((l) => l.isCompleted).length;
     return {
       ...mod,
-      lessons: modLessons,
+      lessons,
       completedCount,
-      totalCount: modLessons.length,
-      progressPct: modLessons.length ? Math.round((completedCount / modLessons.length) * 100) : 0,
+      totalCount: lessons.length,
+      progressPct: lessons.length ? Math.round((completedCount / lessons.length) * 100) : 0,
     };
   });
 
   return {
     modules,
-    totalLessons: lessons.length,
+    totalLessons: CHESS_LESSONS.length,
     completedLessonsCount: completedSet.size,
+    unlockAll,
   };
 }
 
@@ -121,24 +137,42 @@ export function calculateNextReviewInterval(repetition, easinessFactor, quality)
 /**
  * Selects an adaptive puzzle for the trainee.
  * Prioritizes:
- * 1. Spaced-repetition failed puzzles due for review
+ * 1. Spaced-repetition failed puzzles due for review (strictly excluding currently seen puzzles)
  * 2. Puzzles targeting weak tactical themes from "Your Leaks"
- * 3. Rating-matched puzzles within ±150 of user's puzzle rating
+ * 3. Rating-matched puzzles within ±200 of user's puzzle rating
+ * 4. Fallback handling for small pools ensuring the current puzzle is never repeated
+ *
+ * @param {string|mongoose.Types.ObjectId} userId
+ * @param {string[]} clientExcludes - Array of puzzle IDs the client has currently seen or open
  */
-export async function getAdaptivePuzzle(userId) {
+export async function getAdaptivePuzzle(userId, clientExcludes = []) {
   const profile = await ChessProfile.findOne({ userId });
-  const userRating = profile?.puzzleRating || 1200;
+  const userRating = profile?.puzzleRating || 400;
 
-  // 1. Spaced Repetition: due failed attempts
+  const RECENT_EXCLUDE_WINDOW = 20;
+  const recentAttempts = await ChessPuzzleAttempt.find({ userId })
+    .sort({ createdAt: -1 })
+    .limit(RECENT_EXCLUDE_WINDOW)
+    .select('puzzleId');
+  const recentIds = recentAttempts.map((a) => a.puzzleId);
+
+  // Build combined exclusion set
+  const fullExcludeSet = new Set([...clientExcludes, ...recentIds]);
+
+  // 1. Spaced Repetition: due failed attempts that are NOT in the exclusion set
   const now = new Date();
   const dueAttempt = await ChessPuzzleAttempt.findOne({
     userId,
     solved: false,
+    puzzleId: { $nin: Array.from(fullExcludeSet) },
     nextReviewAt: { $lte: now },
   }).sort({ nextReviewAt: 1 });
 
   if (dueAttempt) {
-    const puzzle = await ChessPuzzle.findOne({ puzzleId: dueAttempt.puzzleId });
+    const puzzle = await ChessPuzzle.findOne({
+      puzzleId: dueAttempt.puzzleId,
+      puzzleId: { $nin: Array.from(fullExcludeSet) },
+    });
     if (puzzle) {
       return formatPuzzlePayload(puzzle, userRating, true);
     }
@@ -149,34 +183,69 @@ export async function getAdaptivePuzzle(userId) {
     .sort((a, b) => b[1] - a[1])
     .map(([k]) => k);
 
-  // Exclude puzzles solved recently (last 50)
-  const recentAttempts = await ChessPuzzleAttempt.find({ userId })
-    .sort({ createdAt: -1 })
-    .limit(50)
-    .select('puzzleId');
-  const excludeIds = recentAttempts.map((a) => a.puzzleId);
-
   let candidatePuzzle = null;
 
   if (weakThemeKeys.length > 0) {
-    candidatePuzzle = await ChessPuzzle.findOne({
-      puzzleId: { $nin: excludeIds },
+    const themeCandidates = await ChessPuzzle.find({
+      puzzleId: { $nin: Array.from(fullExcludeSet) },
       themes: { $in: weakThemeKeys },
       rating: { $gte: userRating - 200, $lte: userRating + 200 },
-    });
+    }).limit(10);
+
+    if (themeCandidates.length > 0) {
+      candidatePuzzle = themeCandidates[Math.floor(Math.random() * themeCandidates.length)];
+    }
   }
 
   // 3. Fallback to rating window
   if (!candidatePuzzle) {
-    candidatePuzzle = await ChessPuzzle.findOne({
-      puzzleId: { $nin: excludeIds },
-      rating: { $gte: userRating - 150, $lte: userRating + 150 },
-    });
+    const ratingCandidates = await ChessPuzzle.find({
+      puzzleId: { $nin: Array.from(fullExcludeSet) },
+      rating: { $gte: userRating - 200, $lte: userRating + 200 },
+    }).limit(10);
+
+    if (ratingCandidates.length > 0) {
+      candidatePuzzle = ratingCandidates[Math.floor(Math.random() * ratingCandidates.length)];
+    }
   }
 
-  // 4. Absolute fallback
+  // 4. Broader rating window (within ±400)
   if (!candidatePuzzle) {
-    candidatePuzzle = await ChessPuzzle.findOne().sort({ rating: 1 });
+    const broadCandidates = await ChessPuzzle.find({
+      puzzleId: { $nin: Array.from(fullExcludeSet) },
+      rating: { $gte: userRating - 400, $lte: userRating + 400 },
+    }).limit(15);
+
+    if (broadCandidates.length > 0) {
+      candidatePuzzle = broadCandidates[Math.floor(Math.random() * broadCandidates.length)];
+    }
+  }
+
+  // 5. Fallback across all puzzles with full exclusion set
+  if (!candidatePuzzle) {
+    const anyCandidates = await ChessPuzzle.find({
+      puzzleId: { $nin: Array.from(fullExcludeSet) },
+    }).limit(20);
+
+    if (anyCandidates.length > 0) {
+      candidatePuzzle = anyCandidates[Math.floor(Math.random() * anyCandidates.length)];
+    }
+  }
+
+  // 6. Fallback for small pools or exhausted collections:
+  // Progressively relax exclusion, but strictly NEVER return the current puzzle (clientExcludes[0])
+  if (!candidatePuzzle) {
+    const strictExclude = new Set(clientExcludes.slice(0, 3));
+    const relaxedCandidates = await ChessPuzzle.find({
+      puzzleId: { $nin: Array.from(strictExclude) },
+    }).limit(15);
+
+    if (relaxedCandidates.length > 0) {
+      candidatePuzzle = relaxedCandidates[Math.floor(Math.random() * relaxedCandidates.length)];
+    } else {
+      // Pathological single-puzzle database edge case
+      candidatePuzzle = await ChessPuzzle.findOne();
+    }
   }
 
   if (!candidatePuzzle) {
@@ -219,18 +288,37 @@ function formatPuzzlePayload(puzzle, userRating, isReview) {
 
 /**
  * Submits a puzzle attempt, updates trainee's puzzle Elo, and triggers SM-2 / leak updates.
+ * Idempotent: duplicate calls with the same attemptId return the recorded attempt result.
  */
 export async function submitPuzzleAttempt({
   userId,
   puzzleId,
   solved,
   timeSpentMs = 0,
+  attemptId,
 }) {
   const puzzle = await ChessPuzzle.findOne({ puzzleId });
   if (!puzzle) throw ApiError.notFound('Puzzle not found');
 
+  // Idempotency check: if attemptId was previously recorded for this user, return previous result
+  if (attemptId) {
+    const existing = await ChessPuzzleAttempt.findOne({ userId, attemptId });
+    if (existing) {
+      const currentProfile = await ChessProfile.findOne({ userId });
+      return {
+        solved: existing.solved,
+        ratingChange: existing.ratingChange,
+        newPuzzleRating: existing.userRatingAfter,
+        nextReviewAt: existing.nextReviewAt,
+        puzzlesSolved: currentProfile?.puzzlesSolved || 0,
+        puzzlesAttempted: currentProfile?.puzzlesAttempted || 0,
+        isDuplicate: true,
+      };
+    }
+  }
+
   const profile = await ChessProfile.findOne({ userId });
-  const eloBefore = profile?.puzzleRating || 1200;
+  const eloBefore = profile?.puzzleRating || 400;
   const eloAfter = calculatePuzzleEloChange(eloBefore, puzzle.rating, solved);
   const ratingChange = eloAfter - eloBefore;
 
@@ -242,10 +330,20 @@ export async function submitPuzzleAttempt({
   const quality = solved ? (timeSpentMs < 15000 ? 5 : 4) : 1;
   const sm2 = calculateNextReviewInterval(repetition, ef, quality);
 
+  // For failed attempts, ensure nextReviewAt is at least 1 day in future so it is not immediately served
+  if (!solved) {
+    const minReview = new Date();
+    minReview.setDate(minReview.getDate() + 1);
+    if (!sm2.nextReviewAt || sm2.nextReviewAt <= new Date()) {
+      sm2.nextReviewAt = minReview;
+    }
+  }
+
   // Save attempt
   await ChessPuzzleAttempt.create({
     userId,
     puzzleId,
+    attemptId,
     solved,
     timeSpentMs,
     userRatingBefore: eloBefore,
@@ -266,7 +364,7 @@ export async function submitPuzzleAttempt({
 
   if (solved) {
     updateQuery.$inc.puzzlesSolved = 1;
-    if (eloAfter > (profile?.bestPuzzleRating || 1200)) {
+    if (eloAfter > (profile?.bestPuzzleRating || 400)) {
       updateQuery.$set.bestPuzzleRating = eloAfter;
     }
   } else {

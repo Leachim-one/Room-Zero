@@ -1,6 +1,14 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { ApiError } from '../utils/ApiError.js';
-import { validateGameMoves, recordGame, resignGame, getChessStats, getGameById } from '../services/chess.service.js';
+import {
+  validateGameMoves,
+  recordGame,
+  resignGame,
+  getChessStats,
+  getGameById,
+  updateEngineSettings,
+  resetChessRatingTo400,
+} from '../services/chess.service.js';
 import { processGameAnalysis, getTraineeLeaksProfile } from '../services/chessAnalysis.service.js';
 import {
   getCurriculumLessons,
@@ -8,6 +16,7 @@ import {
   getAdaptivePuzzle,
   submitPuzzleAttempt,
 } from '../services/chessLearn.service.js';
+import { getTraineeChessStyle } from '../services/chessStyle.service.js';
 import { ChessGame } from '../models/ChessGame.js';
 import { z } from 'zod';
 
@@ -25,6 +34,7 @@ const submitGameSchema = z.object({
         to: z.string().length(2),
         piece: z.string().min(1),
         captured: z.string().nullable().default(null),
+        promotion: z.enum(['q', 'r', 'b', 'n']).optional().nullable(),
         fen: z.string().min(1),
         timeSpentMs: z.number().min(0).default(0),
         clockRemainingMs: z.number().nullable().default(null),
@@ -33,7 +43,7 @@ const submitGameSchema = z.object({
     .min(1),
   color: z.enum(['white', 'black']),
   opponentElo: z.number().int().min(400).max(3200),
-  timeControl: z.enum(['3+2', '5+0', '10+0', '15+10', 'unlimited']),
+  timeControl: z.enum(['1+1', '3+2', '5+0', '10+0', '15+10', 'unlimited']),
   result: z.enum(['1-0', '0-1', '1/2-1/2']),
   outcomeReason: z.enum([
     'checkmate',
@@ -47,6 +57,7 @@ const submitGameSchema = z.object({
     'abandoned',
   ]),
   opponentType: z.enum(['engine', 'adaptive_engine']).default('engine'),
+  engineLevel: z.number().int().min(1).max(20).optional(),
 });
 
 const resignSchema = z.object({
@@ -55,8 +66,13 @@ const resignSchema = z.object({
   moves: z.array(z.any()).default([]),
   color: z.enum(['white', 'black']),
   opponentElo: z.number().int().min(400).max(3200),
-  timeControl: z.enum(['3+2', '5+0', '10+0', '15+10', 'unlimited']),
+  timeControl: z.enum(['1+1', '3+2', '5+0', '10+0', '15+10', 'unlimited']),
   opponentType: z.enum(['engine', 'adaptive_engine']).default('engine'),
+});
+
+const updateSettingsSchema = z.object({
+  engineLevel: z.number().int().min(1).max(20).optional(),
+  adaptiveMode: z.boolean().optional(),
 });
 
 // ─── Controllers ─────────────────────────────────────────────────────────────
@@ -71,6 +87,45 @@ export const getProfile = asyncHandler(async (req, res) => {
 });
 
 /**
+ * PUT /api/v1/chess/settings
+ * Update engine strength level and adaptive mode toggle.
+ */
+export const updateSettings = asyncHandler(async (req, res) => {
+  const parsed = updateSettingsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw ApiError.badRequest('Invalid settings payload: ' + parsed.error.message);
+  }
+  const profile = await updateEngineSettings(req.user._id, parsed.data);
+  res.status(200).json({
+    success: true,
+    data: {
+      engineLevel: profile.engineLevel,
+      savedManualStrength: profile.savedManualStrength,
+      adaptiveMode: profile.adaptiveMode,
+    },
+  });
+});
+
+/**
+ * POST /api/v1/chess/reset-rating
+ * One-time rating reset to 400 (Chess.com reset convention).
+ */
+export const resetRating = asyncHandler(async (req, res) => {
+  const profile = await resetChessRatingTo400(req.user._id);
+  res.status(200).json({
+    success: true,
+    data: {
+      rating: profile.rating,
+      rd: profile.rd,
+      bullet: profile.bullet,
+      blitz: profile.blitz,
+      rapid: profile.rapid,
+      oneTimeRatingResetUsed: profile.oneTimeRatingResetUsed,
+    },
+  });
+});
+
+/**
  * POST /api/v1/chess/game
  * Submit a completed game. Server re-validates moves then saves it.
  */
@@ -80,10 +135,22 @@ export const submitGame = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Invalid game payload: ' + parsed.error.message);
   }
 
-  const { pgn, fen, moves, color, opponentElo, timeControl, result, outcomeReason, opponentType } = parsed.data;
+  const { pgn, fen, moves, color, opponentElo, timeControl, result, outcomeReason, opponentType, engineLevel } = parsed.data;
 
   // Re-validate move list server-side
-  const validation = validateGameMoves(moves.map((m) => ({ from: m.from, to: m.to, promotion: 'q' })));
+  const validation = validateGameMoves(
+    moves.map((m) => {
+      let promo = m.promotion;
+      if (!promo && m.san && m.san.includes('=')) {
+        promo = m.san.split('=')[1]?.[0]?.toLowerCase();
+      }
+      return {
+        from: m.from,
+        to: m.to,
+        promotion: promo || undefined,
+      };
+    })
+  );
   if (!validation.valid) {
     throw ApiError.badRequest('Move validation failed: ' + validation.error);
   }
@@ -99,6 +166,7 @@ export const submitGame = asyncHandler(async (req, res) => {
     result,
     outcomeReason,
     opponentType,
+    engineLevel,
   });
 
   res.status(201).json({
@@ -106,8 +174,11 @@ export const submitGame = asyncHandler(async (req, res) => {
     data: {
       gameId: savedData.game._id,
       eloChange: savedData.eloChange,
+      eloBefore: savedData.eloBefore,
       eloAfter: savedData.eloAfter,
       newRating: savedData.profile.rating,
+      category: savedData.category,
+      isProvisional: (savedData.profile.rd || 350) > 110,
     },
   });
 });
@@ -145,7 +216,11 @@ export const resignHandler = asyncHandler(async (req, res) => {
     data: {
       gameId: savedData.game._id,
       eloChange: savedData.eloChange,
+      eloBefore: savedData.eloBefore,
+      eloAfter: savedData.eloAfter,
       newRating: savedData.profile.rating,
+      category: savedData.category,
+      isProvisional: (savedData.profile.rd || 350) > 110,
     },
   });
 });
@@ -245,24 +320,43 @@ export const completeLesson = asyncHandler(async (req, res) => {
 /**
  * GET /api/v1/chess/puzzles/next
  * Retrieves the next adaptive puzzle matched to trainee's rating, spaced repetition, or weak themes.
+ * Accepts ?exclude=id1,id2 to guarantee client-seen puzzles (including current puzzle) are not repeated.
  */
 export const getNextPuzzle = asyncHandler(async (req, res) => {
-  const puzzle = await getAdaptivePuzzle(req.user._id);
+  const excludeParam = req.query.exclude;
+  const clientExcludes = typeof excludeParam === 'string'
+    ? excludeParam.split(',').map((s) => s.trim()).filter(Boolean)
+    : [];
+  const puzzle = await getAdaptivePuzzle(req.user._id, clientExcludes);
   res.status(200).json({ success: true, data: puzzle });
 });
 
 /**
  * POST /api/v1/chess/puzzles/:puzzleId/attempt
  * Submits trainee's attempt, updates puzzle Elo, logs SM-2 interval and feeds weak themes.
+ * Supports idempotent submission via client-supplied attemptId.
  */
 export const submitAttempt = asyncHandler(async (req, res) => {
-  const { solved, timeSpentMs } = req.body;
+  const { solved, timeSpentMs, attemptId } = req.body;
   const result = await submitPuzzleAttempt({
     userId: req.user._id,
     puzzleId: req.params.puzzleId,
     solved: Boolean(solved),
     timeSpentMs: Number(timeSpentMs) || 0,
+    attemptId: attemptId ? String(attemptId).trim() : undefined,
   });
 
   res.status(200).json({ success: true, data: result });
+});
+
+/**
+ * GET /api/v1/chess/style
+ * Retrieves trainee tendencies, openings, trade/aggression metrics, top leaks, recommended study path, and dual commentary (WP-R4).
+ */
+export const getMyStyle = asyncHandler(async (req, res) => {
+  const styleProfile = await getTraineeChessStyle(req.user._id);
+  res.status(200).json({
+    success: true,
+    data: styleProfile,
+  });
 });

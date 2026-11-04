@@ -12,6 +12,11 @@ const api = axios.create({
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    // Preserve cancellation errors cleanly
+    if (axios.isCancel(error) || error.name === 'CanceledError' || error.code === 'ERR_CANCELED') {
+      return Promise.reject(error);
+    }
+
     // Extract formatted message from API error response if present
     const message =
       error.response?.data?.message ||

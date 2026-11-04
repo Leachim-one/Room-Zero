@@ -1,9 +1,10 @@
 import rateLimit from 'express-rate-limit';
+import { env } from '../config/env.js';
 
-// Global API rate limit: 200 requests per 15 minutes per IP
+// Global API rate limit: 200 requests per 15 min in prod (or 50000 in dev/test)
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 200,
+  max: env.NODE_ENV === 'production' ? 200 : 50000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -12,10 +13,10 @@ export const apiLimiter = rateLimit({
   },
 });
 
-// Strict rate limit for authentication routes: 20 attempts per 15 minutes per IP
+// Rate limit for authentication routes
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20,
+  max: env.NODE_ENV === 'production' ? 20 : 5000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

@@ -13,6 +13,11 @@ const chessPuzzleAttemptSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    attemptId: {
+      type: String,
+      sparse: true,
+      index: true,
+    },
     solved: {
       type: Boolean,
       required: true,
@@ -63,6 +68,7 @@ const chessPuzzleAttemptSchema = new mongoose.Schema(
 );
 
 chessPuzzleAttemptSchema.index({ userId: 1, puzzleId: 1 });
+chessPuzzleAttemptSchema.index({ userId: 1, attemptId: 1 }, { sparse: true });
 
 export const ChessPuzzleAttempt = mongoose.model(
   'ChessPuzzleAttempt',

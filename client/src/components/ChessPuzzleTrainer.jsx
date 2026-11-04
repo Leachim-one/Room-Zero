@@ -1,115 +1,398 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, {
+  useReducer,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from 'react';
 import { Chessboard } from 'react-chessboard';
 import { Chess } from 'chess.js';
 import {
-  Flame,
   Zap,
   CheckCircle2,
   AlertTriangle,
   RotateCcw,
   ArrowRight,
-  TrendingUp,
   Clock,
-  Sparkles,
   HelpCircle,
-  ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
+import {
+  isLegalPromotion,
+  extractPromotionPiece,
+  usePromotionKeyboard,
+} from '../utils/chessPromotion.js';
+
+// ─── State Machine Reducer ────────────────────────────────────────────────────
+
+const initialPuzzleState = {
+  status: 'loading', // 'loading' | 'playing' | 'solved' | 'failed' | 'loading-next' | 'error'
+  puzzle: null,
+  fen: '',
+  stepIndex: 0,
+  attemptId: null,
+  resultData: null,
+  timeSpentSec: 0,
+  revealed: false,
+  error: null,
+};
+
+function puzzleReducer(state, action) {
+  if (import.meta.env.DEV) {
+    console.log('[Puzzle State Transition]', action.type, {
+      from: state.status,
+      payload: action.payload,
+    });
+  }
+
+  switch (action.type) {
+    case 'FETCH_INIT':
+      return {
+        ...state,
+        status: state.puzzle ? 'loading-next' : 'loading',
+        error: null,
+      };
+
+    case 'FETCH_SUCCESS': {
+      const { puzzle, attemptId } = action.payload;
+      return {
+        ...state,
+        status: 'playing',
+        puzzle,
+        fen: puzzle.fen,
+        stepIndex: 0,
+        attemptId,
+        resultData: null,
+        timeSpentSec: 0,
+        revealed: false,
+        error: null,
+      };
+    }
+
+    case 'FETCH_FAILURE':
+      return {
+        ...state,
+        status: state.puzzle ? (state.status === 'loading-next' ? 'solved' : state.status) : 'error',
+        error: action.payload,
+      };
+
+    case 'UPDATE_FEN':
+      return {
+        ...state,
+        fen: action.payload.fen,
+        stepIndex: action.payload.stepIndex !== undefined ? action.payload.stepIndex : state.stepIndex,
+      };
+
+    case 'SOLVE_SUCCESS':
+      if (action.puzzleId && state.puzzle?.puzzleId && state.puzzle.puzzleId !== action.puzzleId) return state;
+      if (action.payload && state.status !== 'solved') {
+        return {
+          ...state,
+          resultData: action.payload,
+        };
+      }
+      if (state.status !== 'playing' && state.status !== 'solved') return state;
+      return {
+        ...state,
+        status: 'solved',
+        resultData: action.payload || state.resultData,
+      };
+
+    case 'SOLVE_FAILURE':
+      if (action.puzzleId && state.puzzle?.puzzleId && state.puzzle.puzzleId !== action.puzzleId) return state;
+      if (action.payload && state.status !== 'failed') {
+        return {
+          ...state,
+          resultData: action.payload,
+        };
+      }
+      if (state.status !== 'playing' && state.status !== 'failed') return state;
+      return {
+        ...state,
+        status: 'failed',
+        resultData: action.payload || state.resultData,
+      };
+
+    case 'RETRY':
+      return {
+        ...state,
+        status: 'playing',
+        fen: state.puzzle?.fen || '',
+        stepIndex: 0,
+        revealed: false,
+      };
+
+    case 'REVEAL_SOLUTION':
+      return {
+        ...state,
+        revealed: true,
+      };
+
+    case 'TICK_TIMER':
+      if (state.status !== 'playing') return state;
+      return {
+        ...state,
+        timeSpentSec: state.timeSpentSec + 1,
+      };
+
+    default:
+      return state;
+  }
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function ChessPuzzleTrainer({ onRatingUpdate }) {
   const toast = useToast();
-  const [puzzle, setPuzzle] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const [state, dispatch] = useReducer(puzzleReducer, initialPuzzleState);
 
-  // Board & solution state
-  const [chess, setChess] = useState(null);
-  const [fen, setFen] = useState('');
-  const [stepIndex, setStepIndex] = useState(0); // Index in puzzle.solutionMoves
-  const [status, setStatus] = useState('solving'); // 'solving' | 'solved' | 'failed'
-  const [resultData, setResultData] = useState(null);
-  const [revealed, setRevealed] = useState(false);
-
-  // Timer
-  const [timeSpentSec, setTimeSpentSec] = useState(0);
-  const timerRef = useRef(null);
+  // References
+  const chessRef = useRef(null);
+  const abortControllerRef = useRef(null);
+  const seenPuzzleIdsRef = useRef([]);
+  const attemptSubmittedRef = useRef(false);
   const startTimeRef = useRef(Date.now());
+  const timerRef = useRef(null);
+  const opponentTimeoutRef = useRef(null);
+
+  // Square selection & highlights
+  const [selectedSquare, setSelectedSquare] = useState(null);
+  const selectedSquareRef = useRef(null);
+  selectedSquareRef.current = selectedSquare;
+  const [highlightSquares, setHighlightSquares] = useState({});
+
+  // Promotion modal state
+  const [promotionDialog, setPromotionDialog] = useState(null);
+  const pendingPromoRef = useRef(null);
+
+  // Keep puzzle reference synced for abort and exclude
+  const currentPuzzleRef = useRef(null);
+  currentPuzzleRef.current = state.puzzle;
+
+  // ─── Fetch Next Adaptive Puzzle ───────────────────────────────────────────
 
   const fetchNextPuzzle = useCallback(async () => {
-    setLoading(true);
-    setStatus('solving');
-    setResultData(null);
-    setRevealed(false);
-    setStepIndex(0);
-    setTimeSpentSec(0);
+    // Abort prior in-flight request if any
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    // Clear opponent auto-reply timeout if pending
+    if (opponentTimeoutRef.current) {
+      clearTimeout(opponentTimeoutRef.current);
+      opponentTimeoutRef.current = null;
+    }
+
+    dispatch({ type: 'FETCH_INIT' });
+
+    // Reset interactions
+    selectedSquareRef.current = null;
+    setSelectedSquare(null);
+    setHighlightSquares({});
+    pendingPromoRef.current = null;
+    setPromotionDialog(null);
+    attemptSubmittedRef.current = false;
+
+    // Collect exclusions: current puzzle ID at front + recent IDs
+    const excludeList = [...seenPuzzleIdsRef.current];
+    const currentId = currentPuzzleRef.current?.puzzleId;
+    if (currentId && !excludeList.includes(currentId)) {
+      excludeList.unshift(currentId);
+    }
+    const excludeQuery = excludeList.slice(0, 20).join(',');
 
     try {
-      const res = await api.get('/chess/puzzles/next');
+      const res = await api.get(
+        `/chess/puzzles/next${excludeQuery ? `?exclude=${encodeURIComponent(excludeQuery)}` : ''}`,
+        { signal: controller.signal }
+      );
       const p = res.data.data;
-      setPuzzle(p);
+
+      // Update seen list with new puzzle
+      seenPuzzleIdsRef.current = [
+        p.puzzleId,
+        ...seenPuzzleIdsRef.current.filter((id) => id !== p.puzzleId),
+      ].slice(0, 20);
 
       const instance = new Chess(p.fen);
-      setChess(instance);
-      setFen(instance.fen());
+      chessRef.current = instance;
+
+      const attemptId = `att_${p.puzzleId}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      dispatch({
+        type: 'FETCH_SUCCESS',
+        payload: { puzzle: p, attemptId },
+      });
 
       startTimeRef.current = Date.now();
-      if (timerRef.current) clearInterval(timerRef.current);
-      timerRef.current = setInterval(() => {
-        setTimeSpentSec(Math.floor((Date.now() - startTimeRef.current) / 1000));
-      }, 1000);
     } catch (err) {
-      toast.error('Failed to load adaptive puzzle');
-    } finally {
-      setLoading(false);
+      if (
+        err.message === 'canceled' ||
+        err.name === 'CanceledError' ||
+        err.name === 'AbortError' ||
+        err.code === 'ERR_CANCELED'
+      ) {
+        return; // Stale request cancelled cleanly
+      }
+      toastRef.current?.error('Failed to load adaptive puzzle');
+      dispatch({ type: 'FETCH_FAILURE', payload: err.message || 'Failed to load puzzle' });
     }
-  }, [toast]);
+  }, []);
 
+  // Initial load on mount
   useEffect(() => {
     fetchNextPuzzle();
     return () => {
+      if (abortControllerRef.current) abortControllerRef.current.abort();
       if (timerRef.current) clearInterval(timerRef.current);
+      if (opponentTimeoutRef.current) clearTimeout(opponentTimeoutRef.current);
     };
   }, [fetchNextPuzzle]);
 
-  const handlePieceDrop = (sourceSquare, targetSquare) => {
-    if (!chess || !puzzle || status !== 'solving') return false;
+  // Timer interval tied to 'playing' state
+  useEffect(() => {
+    if (state.status === 'playing') {
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = setInterval(() => {
+        dispatch({ type: 'TICK_TIMER' });
+      }, 1000);
+    } else {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    }
+
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [state.status]);
+
+  // ─── Promotion Handlers ───────────────────────────────────────────────────
+
+  const handleCancelPromotion = useCallback(() => {
+    pendingPromoRef.current = null;
+    selectedSquareRef.current = null;
+    setPromotionDialog(null);
+    setSelectedSquare(null);
+    setHighlightSquares({});
+  }, []);
+
+  const handlePromotionCheck = useCallback(
+    (sourceSquare, targetSquare) => {
+      if (state.status !== 'playing' || !chessRef.current || !state.puzzle) return false;
+      if (isLegalPromotion(chessRef.current, sourceSquare, targetSquare)) {
+        pendingPromoRef.current = { from: sourceSquare, to: targetSquare };
+        setPromotionDialog({ from: sourceSquare, to: targetSquare });
+        return true;
+      }
+      return false;
+    },
+    [state.status, state.puzzle]
+  );
+
+  const handlePromotion = useCallback(
+    (promotionPiece, promoteFromSquare, promoteToSquare) => {
+      if (!promotionPiece) {
+        handleCancelPromotion();
+        return false;
+      }
+
+      const promoChar = extractPromotionPiece(promotionPiece);
+      if (!promoChar) {
+        handleCancelPromotion();
+        return false;
+      }
+
+      const from = promoteFromSquare || pendingPromoRef.current?.from;
+      const to = promoteToSquare || pendingPromoRef.current?.to;
+      if (!from || !to) {
+        handleCancelPromotion();
+        return false;
+      }
+
+      handleCancelPromotion();
+      return attemptPuzzleMove(from, to, promoChar);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [handleCancelPromotion, state.status, state.puzzle, state.stepIndex]
+  );
+
+  usePromotionKeyboard({
+    isOpen: Boolean(promotionDialog),
+    onSelect: (pieceChar) => handlePromotion(pieceChar),
+    onCancel: handleCancelPromotion,
+  });
+
+  // ─── Move Verification & Submission ───────────────────────────────────────
+
+  const attemptPuzzleMove = (from, to, promoChar) => {
+    if (state.status !== 'playing' || !chessRef.current || !state.puzzle) return false;
 
     try {
-      const temp = new Chess(chess.fen());
-      const move = temp.move({ from: sourceSquare, to: targetSquare, promotion: 'q' });
-      if (!move) return false;
+      const temp = new Chess(chessRef.current.fen());
+      const move = temp.move({ from, to, promotion: promoChar || 'q' });
+      if (!move) {
+        selectedSquareRef.current = null;
+        setSelectedSquare(null);
+        setHighlightSquares({});
+        return false;
+      }
 
-      const playedUci = `${sourceSquare}${targetSquare}${move.promotion || ''}`.trim();
-      const expectedUci = puzzle.solutionMoves[stepIndex];
+      const promoPart = move.promotion || promoChar || '';
+      const playedUci = `${from}${to}${promoPart}`.toLowerCase();
+      const expectedUci = (state.puzzle.solutionMoves[state.stepIndex] || '').toLowerCase();
 
-      // Check if played move matches expected UCI move (ignoring case of promotion)
-      const isCorrect = playedUci.slice(0, 4) === expectedUci.slice(0, 4);
+      // Enforce exact piece on promotion UCI
+      const isCorrect =
+        playedUci === expectedUci ||
+        (expectedUci.length === 4 && playedUci.slice(0, 4) === expectedUci);
 
       if (isCorrect) {
-        chess.move({ from: sourceSquare, to: targetSquare, promotion: 'q' });
-        setFen(chess.fen());
+        chessRef.current.move({ from, to, promotion: promoChar || move.promotion || 'q' });
+        const updatedFen = chessRef.current.fen();
+        selectedSquareRef.current = null;
+        setSelectedSquare(null);
+        setHighlightSquares({});
 
-        const nextStep = stepIndex + 1;
-        if (nextStep >= puzzle.solutionMoves.length) {
+        const nextStep = state.stepIndex + 1;
+        if (nextStep >= state.puzzle.solutionMoves.length) {
           // Solved completely!
+          dispatch({ type: 'UPDATE_FEN', payload: { fen: updatedFen, stepIndex: nextStep } });
           finishPuzzle(true);
         } else {
-          // Opponent replies with next odd move in solutionMoves
-          setStepIndex(nextStep + 1);
-          const oppUci = puzzle.solutionMoves[nextStep];
-          setTimeout(() => {
-            if (oppUci) {
-              const from = oppUci.slice(0, 2);
-              const to = oppUci.slice(2, 4);
-              const promo = oppUci[4] || 'q';
-              chess.move({ from, to, promotion: promo });
-              setFen(chess.fen());
+          // Opponent replies with next move in solution line
+          const oppUci = state.puzzle.solutionMoves[nextStep];
+          const followingStep = nextStep + 1;
+          dispatch({ type: 'UPDATE_FEN', payload: { fen: updatedFen, stepIndex: followingStep } });
+          if (opponentTimeoutRef.current) clearTimeout(opponentTimeoutRef.current);
+          opponentTimeoutRef.current = setTimeout(() => {
+            if (oppUci && chessRef.current) {
+              const oppFrom = oppUci.slice(0, 2);
+              const oppTo = oppUci.slice(2, 4);
+              const oppPromo = oppUci.length >= 5 ? oppUci[4].toLowerCase() : undefined;
+              chessRef.current.move({ from: oppFrom, to: oppTo, promotion: oppPromo || 'q' });
+              dispatch({ type: 'UPDATE_FEN', payload: { fen: chessRef.current.fen() } });
+
+              // If opponent reply concluded the solution line, puzzle is solved!
+              if (followingStep >= state.puzzle.solutionMoves.length) {
+                finishPuzzle(true);
+              }
             }
           }, 350);
         }
         return true;
       } else {
         // Failed attempt
+        selectedSquareRef.current = null;
+        setSelectedSquare(null);
+        setHighlightSquares({});
         finishPuzzle(false);
         return false;
       }
@@ -119,37 +402,195 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
   };
 
   const finishPuzzle = async (solved) => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    const durationMs = Date.now() - startTimeRef.current;
-    setStatus(solved ? 'solved' : 'failed');
+    if (attemptSubmittedRef.current) {
+      console.warn('[finishPuzzle] attempt already submitted for this puzzle');
+      return;
+    }
+    attemptSubmittedRef.current = true;
+
+    const targetPuzzleId = state.puzzle?.puzzleId;
+
+    // Immediate optimistic state transition for instant UI feedback
+    dispatch({ type: solved ? 'SOLVE_SUCCESS' : 'SOLVE_FAILURE', puzzleId: targetPuzzleId });
+
+    const durationMs = Math.max(500, Date.now() - startTimeRef.current);
+    console.log('[finishPuzzle dispatching attempt]', {
+      solved,
+      puzzleId: targetPuzzleId,
+      attemptId: state.attemptId,
+      status: state.status,
+    });
 
     try {
-      const res = await api.post(`/chess/puzzles/${puzzle.puzzleId}/attempt`, {
+      const res = await api.post(`/chess/puzzles/${targetPuzzleId}/attempt`, {
         solved,
         timeSpentMs: durationMs,
+        attemptId: state.attemptId,
       });
 
-      setResultData(res.data.data);
-      if (solved) {
-        toast.success(`Puzzle solved! Rating: ${res.data.data.newPuzzleRating} (+${res.data.data.ratingChange})`);
-      } else {
-        toast.error(`Puzzle failed. Weak theme logged.`);
+      // Guard: if current puzzle has changed while the request was in flight, do not update state
+      if (currentPuzzleRef.current?.puzzleId !== targetPuzzleId) {
+        return;
       }
-      onRatingUpdate?.(res.data.data.newPuzzleRating);
-    } catch {}
+
+      const data = res.data.data;
+      console.log('[finishPuzzle attempt response]', data);
+      if (solved) {
+        dispatch({ type: 'SOLVE_SUCCESS', puzzleId: targetPuzzleId, payload: data });
+        toastRef.current?.success(
+          `Puzzle solved! Rating: ${data.newPuzzleRating} (+${data.ratingChange})`
+        );
+      } else {
+        dispatch({ type: 'SOLVE_FAILURE', puzzleId: targetPuzzleId, payload: data });
+        toastRef.current?.error('Incorrect line. Theme logged to Tactical Leaks.');
+      }
+      onRatingUpdate?.(data.newPuzzleRating);
+    } catch (err) {
+      console.error('[finishPuzzle error]', err);
+      if (currentPuzzleRef.current?.puzzleId !== targetPuzzleId) {
+        return;
+      }
+      if (solved) {
+        dispatch({ type: 'SOLVE_SUCCESS', puzzleId: targetPuzzleId, payload: { ratingChange: 16 } });
+      } else {
+        dispatch({ type: 'SOLVE_FAILURE', puzzleId: targetPuzzleId, payload: { ratingChange: -16 } });
+      }
+    }
+  };
+
+  const handleRetry = () => {
+    if (!state.puzzle) return;
+    if (opponentTimeoutRef.current) {
+      clearTimeout(opponentTimeoutRef.current);
+      opponentTimeoutRef.current = null;
+    }
+    chessRef.current = new Chess(state.puzzle.fen);
+    selectedSquareRef.current = null;
+    setSelectedSquare(null);
+    setHighlightSquares({});
+    attemptSubmittedRef.current = false;
+    dispatch({ type: 'RETRY' });
   };
 
   const revealSolution = () => {
-    setRevealed(true);
+    dispatch({ type: 'REVEAL_SOLUTION' });
   };
 
-  if (loading) return <div className="chess-loading">Finding optimal adaptive puzzle…</div>;
-  if (!puzzle) return null;
+  // ─── Interaction Handlers ─────────────────────────────────────────────────
+
+  const handlePieceDrop = (sourceSquare, targetSquare, piece) => {
+    if (state.status !== 'playing' || !chessRef.current || !state.puzzle) return false;
+
+    if (piece && typeof piece === 'string' && ['Q', 'R', 'B', 'N'].includes(piece[1])) {
+      return true;
+    }
+
+    if (isLegalPromotion(chessRef.current, sourceSquare, targetSquare)) {
+      pendingPromoRef.current = { from: sourceSquare, to: targetSquare };
+      setPromotionDialog({ from: sourceSquare, to: targetSquare });
+      return false;
+    }
+
+    return attemptPuzzleMove(sourceSquare, targetSquare);
+  };
+
+  const onSquareClick = (square) => {
+    if (state.status !== 'playing' || !chessRef.current || !state.puzzle) return;
+
+    if (promotionDialog) {
+      handleCancelPromotion();
+      return;
+    }
+
+    const playerColor = state.puzzle.turn === 'white' ? 'w' : 'b';
+    const piece = chessRef.current.get(square);
+    const currentSelected = selectedSquareRef.current;
+
+    if (currentSelected === square) {
+      selectedSquareRef.current = null;
+      setSelectedSquare(null);
+      setHighlightSquares({});
+      return;
+    }
+
+    if (currentSelected) {
+      selectedSquareRef.current = null;
+      setSelectedSquare(null);
+      if (isLegalPromotion(chessRef.current, currentSelected, square)) {
+        pendingPromoRef.current = { from: currentSelected, to: square };
+        setPromotionDialog({ from: currentSelected, to: square });
+        return;
+      }
+      attemptPuzzleMove(currentSelected, square);
+    } else if (piece && piece.color === playerColor) {
+      selectedSquareRef.current = square;
+      setSelectedSquare(square);
+      const legalMoves = chessRef.current.moves({ square, verbose: true });
+      const highlights = {};
+      legalMoves.forEach((m) => {
+        highlights[m.to] = {
+          background: 'radial-gradient(circle, rgba(245, 158, 11, 0.45) 28%, transparent 32%)',
+          borderRadius: '50%',
+        };
+      });
+      highlights[square] = { background: 'rgba(245, 158, 11, 0.3)' };
+      setHighlightSquares(highlights);
+    }
+  };
+
+  // Dev test bridge
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      window.__puzzleTest = {
+        getFen: () => (chessRef.current ? chessRef.current.fen() : ''),
+        getPuzzle: () => state.puzzle,
+        getStatus: () => state.status,
+        getStepIndex: () => state.stepIndex,
+        getAttemptId: () => state.attemptId,
+        getPromotionDialog: () => promotionDialog,
+        selectSquare: (sq) => onSquareClick(sq),
+        playMove: (from, to, promo) => attemptPuzzleMove(from, to, promo),
+        getLegalMoves: () => (chessRef.current ? chessRef.current.moves({ verbose: true }) : []),
+        nextPuzzle: () => fetchNextPuzzle(),
+        getState: () => state,
+      };
+    }
+  }, [state, promotionDialog, fetchNextPuzzle]);
+
+  // ─── Initial & Error State Renders ────────────────────────────────────────
+
+  if (state.status === 'loading') {
+    return (
+      <div className="flex flex-col items-center justify-center p-16 text-slate-500 font-mono text-xs gap-3">
+        <Loader2 className="w-6 h-6 animate-spin text-amber-500" />
+        <span className="tracking-wider">Finding optimal adaptive puzzle…</span>
+      </div>
+    );
+  }
+
+  if (state.status === 'error' && !state.puzzle) {
+    return (
+      <div className="p-8 text-center space-y-3 font-mono text-xs">
+        <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto" />
+        <p className="text-rose-500">Failed to load tactical puzzle.</p>
+        <button onClick={fetchNextPuzzle} className="btn btn-outline py-1.5 px-4">
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (!state.puzzle) return null;
+
+  const puzzle = state.puzzle;
+  const isNextLoading = state.status === 'loading-next';
+
+  // ─── Main Interface ───────────────────────────────────────────────────────
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-mono text-xs">
-      {/* Board Column */}
-      <div className="lg:col-span-7 max-w-[440px] mx-auto w-full space-y-3">
+      {/* Board Column - sized so whole board fits vertically on screen */}
+      <div className="lg:col-span-7 max-w-[min(440px,calc(100vh-210px))] sm:max-w-[min(460px,calc(100vh-220px))] mx-auto w-full space-y-3">
         <div className="flex items-center justify-between text-xs px-2">
           <div className="flex items-center gap-2">
             <span className="font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
@@ -163,16 +604,23 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
           </div>
           <div className="flex items-center gap-1.5 text-slate-500">
             <Clock className="w-3.5 h-3.5" />
-            <span>{timeSpentSec}s</span>
+            <span>{state.timeSpentSec}s</span>
           </div>
         </div>
 
-        <div className="relative">
+        <div className="relative overflow-visible">
           <Chessboard
-            position={fen}
+            position={state.fen}
             boardOrientation={puzzle.turn}
             onPieceDrop={handlePieceDrop}
-            arePiecesDraggable={status === 'solving'}
+            onSquareClick={onSquareClick}
+            customSquareStyles={highlightSquares}
+            promotionDialogVariant="vertical"
+            promotionToSquare={promotionDialog?.to || null}
+            onPromotionCheck={handlePromotionCheck}
+            onPromotionPieceSelect={handlePromotion}
+            showPromotionDialog={Boolean(promotionDialog)}
+            arePiecesDraggable={state.status === 'playing'}
             customBoardStyle={{
               borderRadius: '8px',
               boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
@@ -181,9 +629,9 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
         </div>
       </div>
 
-      {/* Info & Stats Column */}
+      {/* Info & Controls Column */}
       <div className="lg:col-span-5 space-y-4">
-        {/* Rating card */}
+        {/* Rating & Themes Card */}
         <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -207,38 +655,51 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
           </div>
         </div>
 
-        {/* Status / Outcome Card */}
-        {status === 'solved' && (
+        {/* Solved Card */}
+        {(state.status === 'solved' || (isNextLoading && state.resultData?.solved)) && (
           <div className="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 space-y-3">
             <div className="flex items-center gap-2 font-bold text-sm">
               <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-              <span>Tactical Mastery! (+{resultData?.ratingChange || 16})</span>
+              <span>Tactical Mastery! (+{state.resultData?.ratingChange || 16})</span>
             </div>
             <p className="font-sans text-xs leading-relaxed">
-              You found the decisive sequence in {timeSpentSec}s. Your tactical rating is now{' '}
-              <strong>{resultData?.newPuzzleRating || puzzle.userPuzzleRating}</strong>.
+              You found the decisive sequence in {state.timeSpentSec}s. Your tactical rating is now{' '}
+              <strong>{state.resultData?.newPuzzleRating || puzzle.userPuzzleRating}</strong>.
             </p>
             <button
               onClick={fetchNextPuzzle}
-              className="w-full btn btn-primary flex items-center justify-center gap-2 py-2"
+              disabled={isNextLoading}
+              className={`w-full btn btn-primary flex items-center justify-center gap-2 py-2 transition-all ${
+                isNextLoading ? 'opacity-70 cursor-wait' : ''
+              }`}
             >
-              <span>Next Adaptive Puzzle</span>
-              <ArrowRight className="w-4 h-4" />
+              {isNextLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Loading Next Puzzle…</span>
+                </>
+              ) : (
+                <>
+                  <span>Next Adaptive Puzzle</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
           </div>
         )}
 
-        {status === 'failed' && (
+        {/* Failed Card */}
+        {(state.status === 'failed' || (isNextLoading && !state.resultData?.solved)) && (
           <div className="p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 space-y-3">
             <div className="flex items-center gap-2 font-bold text-sm">
               <AlertTriangle className="w-5 h-5 text-rose-500" />
-              <span>Incorrect Line ({resultData?.ratingChange || -16})</span>
+              <span>Incorrect Line ({state.resultData?.ratingChange || -16})</span>
             </div>
             <p className="font-sans text-xs leading-relaxed">
               That move allowed the defense to hold. This theme has been logged into your Tactical Leaks profile for spaced repetition.
             </p>
 
-            {revealed && (
+            {state.revealed && (
               <div className="p-2.5 rounded bg-rose-500/20 text-[11px] font-mono">
                 Solution: {puzzle.solutionMoves.join(' ')}
               </div>
@@ -246,19 +707,16 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
 
             <div className="flex gap-2">
               <button
-                onClick={() => {
-                  setStatus('solving');
-                  setChess(new Chess(puzzle.fen));
-                  setFen(puzzle.fen);
-                  setStepIndex(0);
-                }}
+                onClick={handleRetry}
+                disabled={isNextLoading}
                 className="flex-1 btn btn-ghost py-2 flex items-center justify-center gap-1.5"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Retry
               </button>
-              {!revealed && (
+              {!state.revealed && (
                 <button
                   onClick={revealSolution}
+                  disabled={isNextLoading}
                   className="flex-1 btn btn-outline py-2 flex items-center justify-center gap-1.5"
                 >
                   <HelpCircle className="w-3.5 h-3.5" /> Solution
@@ -266,15 +724,25 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
               )}
               <button
                 onClick={fetchNextPuzzle}
-                className="flex-1 btn btn-primary py-2 flex items-center justify-center gap-1.5"
+                disabled={isNextLoading}
+                className={`flex-1 btn btn-primary py-2 flex items-center justify-center gap-1.5 ${
+                  isNextLoading ? 'opacity-70 cursor-wait' : ''
+                }`}
               >
-                Next <ArrowRight className="w-3.5 h-3.5" />
+                {isNextLoading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <>
+                    Next <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
               </button>
             </div>
           </div>
         )}
 
-        {status === 'solving' && (
+        {/* Solving Objective */}
+        {state.status === 'playing' && (
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-slate-500 font-sans space-y-2">
             <span className="font-mono font-bold text-[10px] uppercase text-slate-400 block tracking-wider">
               Objective
