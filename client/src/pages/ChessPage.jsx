@@ -481,11 +481,6 @@ export default function ChessPage() {
     if (gameStatus !== 'playing') return false;
     if (gameRef.current.turn() !== playerColor[0]) return false;
 
-    // If piece is a promoted piece result from react-chessboard handleSetPosition
-    if (piece && typeof piece === 'string' && piece[0] === playerColor[0] && ['Q', 'R', 'B', 'N'].includes(piece[1])) {
-      return true;
-    }
-
     return attemptMove(sourceSquare, targetSquare, piece);
   }, [gameStatus, playerColor]);
 
@@ -567,6 +562,29 @@ export default function ChessPage() {
     onCancel: handleCancelPromotion,
   });
 
+  const loadPromotionSandbox = useCallback((color) => {
+    const fenToLoad =
+      color === 'white'
+        ? '8/P6k/8/8/8/8/8/K7 w - - 0 1'
+        : 'k7/8/8/8/8/8/p6K/8 b - - 0 1';
+
+    chess.load(fenToLoad);
+    gameRef.current = chess;
+    setFen(chess.fen());
+    setPlayerColor(color);
+    setBoardFlipped(color === 'black');
+    setGameStatus('playing');
+    setResult(null);
+    setHistory([]);
+    setSelectedSquare(null);
+    selectedSquareRef.current = null;
+    setHighlightSquares({});
+    setLastMoveSquares({});
+    setPromotionDialog(null);
+    setEngineThinking(false);
+    toast.info(`Loaded ${color} promotion sandbox (${color === 'white' ? 'a7→a8' : 'a2→a1'}).`);
+  }, [chess, toast]);
+
   useEffect(() => {
     if (import.meta.env.DEV) {
       window.__chessTest = {
@@ -579,7 +597,13 @@ export default function ChessPage() {
         getHistory: () => chess.history({ verbose: true }),
         getPromotionDialog: () => promotionDialog,
         selectSquare: (sq) => onSquareClick(sq),
+        clickPiece: (piece, sq) => onSquareClick(sq),
         dropPiece: (src, tgt) => onPieceDrop(src, tgt),
+        selectPromotionPiece: (pieceChar) => handlePromotion(pieceChar),
+        cancelPromotion: () => handleCancelPromotion(),
+        loadPromotionSandbox: (color) => loadPromotionSandbox(color),
+        setView: (v) => setView(v),
+        setGameStatus: (s) => setGameStatus(s),
       };
     }
   });
@@ -834,7 +858,7 @@ export default function ChessPage() {
           </button>
         </div>
       ) : (
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 mb-4 shrink-0 font-mono">
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pt-3 sm:pt-6 pb-4 mb-4 shrink-0 font-mono">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20 shadow-xs">
               <Crown size={22} />
@@ -972,6 +996,7 @@ export default function ChessPage() {
                           boardWidth={boardSizePx}
                           position={fen}
                           onPieceDrop={onPieceDrop}
+                          onPieceClick={(piece, square) => onSquareClick(square)}
                           onSquareClick={onSquareClick}
                           boardOrientation={effectiveOrientation}
                           customSquareStyles={{ ...lastMoveSquares, ...highlightSquares }}
@@ -1123,6 +1148,40 @@ export default function ChessPage() {
                         </button>
                       </div>
                     </div>
+
+                    {/* Dev Promotion Sandbox */}
+                    {import.meta.env.DEV && (
+                      <div
+                        data-testid="dev-promotion-sandbox"
+                        className="mt-3 p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs font-mono"
+                      >
+                        <div className="font-bold text-amber-500 mb-1 flex items-center justify-between">
+                          <span>Promotion Sandbox (DEV)</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">DEV</span>
+                        </div>
+                        <div className="text-[10px] text-slate-400 mb-1.5">
+                          Load single-pawn promotion positions to verify Queen, Rook, Bishop, Knight.
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            data-testid="sandbox-white-promo"
+                            onClick={() => loadPromotionSandbox('white')}
+                            className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-800 dark:text-slate-200 text-[11px] font-bold border border-slate-300 dark:border-slate-700 transition-colors text-center"
+                          >
+                            White (a7→a8)
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="sandbox-black-promo"
+                            onClick={() => loadPromotionSandbox('black')}
+                            className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-800 dark:text-slate-200 text-[11px] font-bold border border-slate-300 dark:border-slate-700 transition-colors text-center"
+                          >
+                            Black (a2→a1)
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -1156,6 +1215,7 @@ export default function ChessPage() {
                         boardWidth={boardSizePx}
                         position={fen}
                         onPieceDrop={onPieceDrop}
+                        onPieceClick={(piece, square) => onSquareClick(square)}
                         onSquareClick={onSquareClick}
                         boardOrientation={effectiveOrientation}
                         customSquareStyles={{ ...lastMoveSquares, ...highlightSquares }}
@@ -1306,11 +1366,44 @@ export default function ChessPage() {
                   />
                 </div>
 
-                <div className="w-full max-w-[480px] mt-4">
+                <div className="w-full max-w-[480px] mt-4 space-y-2">
                   <button className="btn btn-primary w-full py-3 flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider" onClick={startGame}>
                     <Swords size={18} />
                     <span>Start Crucible Match</span>
                   </button>
+
+                  {import.meta.env.DEV && (
+                    <div
+                      data-testid="dev-promotion-sandbox-setup"
+                      className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs font-mono"
+                    >
+                      <div className="font-bold text-amber-500 mb-1 flex items-center justify-between">
+                        <span>Promotion Sandbox (DEV)</span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">DEV</span>
+                      </div>
+                      <div className="text-[11px] text-slate-400 mb-2">
+                        Load pawn promotion test positions directly:
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          data-testid="sandbox-setup-white-promo"
+                          onClick={() => loadPromotionSandbox('white')}
+                          className="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-800 dark:text-slate-200 font-bold border border-slate-300 dark:border-slate-700 text-center transition-colors"
+                        >
+                          White (a7→a8)
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="sandbox-setup-black-promo"
+                          onClick={() => loadPromotionSandbox('black')}
+                          className="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-800 dark:text-slate-200 font-bold border border-slate-300 dark:border-slate-700 text-center transition-colors"
+                        >
+                          Black (a2→a1)
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 

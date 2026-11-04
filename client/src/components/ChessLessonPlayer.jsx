@@ -209,7 +209,10 @@ export default function ChessLessonPlayer({ initialLessonId = null }) {
         getActiveLesson: () => activeLesson,
         getIsCompleted: () => isCompleted,
         getPromotionDialog: () => promotionDialog,
+        getSelectedSquare: () => selectedSquareRef.current,
         selectSquare: (sq) => onSquareClick(sq),
+        clickPiece: (piece, sq) => onSquareClick(sq),
+        dropPiece: (src, tgt) => handlePieceDrop(src, tgt),
         loadLesson: (l) => loadLesson(l),
       };
     }
@@ -217,11 +220,6 @@ export default function ChessLessonPlayer({ initialLessonId = null }) {
 
   const handlePieceDrop = (sourceSquare, targetSquare, piece) => {
     if (!chess || !activeLesson || isCompleted) return false;
-
-    // If piece is a promoted piece result from react-chessboard handleSetPosition
-    if (piece && typeof piece === 'string' && ['Q', 'R', 'B', 'N'].includes(piece[1])) {
-      return true;
-    }
 
     if (isLegalPromotion(chess, sourceSquare, targetSquare)) {
       pendingPromoRef.current = { from: sourceSquare, to: targetSquare };
@@ -439,6 +437,7 @@ export default function ChessLessonPlayer({ initialLessonId = null }) {
                   position={fen}
                   boardOrientation={activeLesson.turn === 'w' ? 'white' : 'black'}
                   onPieceDrop={handlePieceDrop}
+                  onPieceClick={(piece, square) => onSquareClick(square)}
                   onSquareClick={onSquareClick}
                   customSquareStyles={highlightSquares}
                   promotionDialogVariant="vertical"
