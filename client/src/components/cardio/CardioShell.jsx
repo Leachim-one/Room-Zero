@@ -1,0 +1,1531 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { MapContainer, TileLayer, Marker, Circle, Polyline, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import api from '../../api/axios';
+import CardioLiveScreen from './CardioLiveScreen.jsx';
+import CardioSummaryModal from './CardioSummaryModal.jsx';
+import CardioHistoryAndBests from './CardioHistoryAndBests.jsx';
+import {
+  formatDuration,
+  formatPace,
+} from '../../utils/cardioTrackingUtils.js';
+import {
+  Navigation,
+  Compass,
+  MapPin,
+  ShieldCheck,
+  ShieldAlert,
+  AlertTriangle,
+  Info,
+  X,
+  Play,
+  RotateCcw,
+  Smartphone,
+  Eye,
+  Crosshair,
+  Lock,
+  ChevronDown,
+  ChevronUp,
+  Activity,
+  CheckCircle2,
+  Clock,
+  Flame,
+  Zap,
+  Bookmark,
+  Trash2,
+  RefreshCw,
+  Sparkles,
+  Layers,
+  Award,
+  Trophy,
+  Download,
+} from 'lucide-react';
+
+// Default tile provider from environment with standard OSM fallback
+const TILE_URL =
+  import.meta.env.VITE_MAP_TILE_URL || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_ATTRIBUTION =
+  import.meta.env.VITE_MAP_ATTRIBUTION ||
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+// Lagos default starting coordinates (Victoria Island / Lekki corridor)
+const DEFAULT_LAGOS_COORDS = [6.435, 3.448];
+
+// Custom High-Visibility Pulsing User Marker
+const createUserMarkerIcon = (isSimulated = false) => {
+  const primaryColor = isSimulated ? '#0284c7' : '#f97316';
+  const pulseColor = isSimulated ? 'rgba(2, 132, 199, 0.35)' : 'rgba(249, 115, 22, 0.35)';
+
+  return L.divIcon({
+    className: 'cardio-custom-marker',
+    html: `
+      <div style="position:relative; width:26px; height:26px; display:flex; align-items:center; justify-content:center;">
+        <div style="position:absolute; width:100%; height:100%; border-radius:50%; background:${pulseColor}; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+        <div style="position:relative; width:14px; height:14px; border-radius:50%; background:${primaryColor}; border:2.5px solid #ffffff; box-shadow:0 0 10px rgba(0,0,0,0.5);"></div>
+      </div>
+    `,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+  });
+};
+
+// Internal map controller to animate view transitions smoothly
+function MapController({ center, zoom, bounds }) {
+  const map = useMap();
+  useEffect(() => {
+    if (bounds && bounds.length === 2) {
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+    } else if (center && center[0] && center[1]) {
+      map.flyTo(center, zoom || 15, { duration: 1.2 });
+    }
+  }, [center, zoom, bounds, map]);
+  return null;
+}
+
+export const CardioShell = () => {
+  // Geolocation & telemetry states
+  const [coords, setCoords] = useState(null); // [lat, lng]
+  const [accuracy, setAccuracy] = useState(null); // in meters
+  const [permissionStatus, setPermissionStatus] = useState('prompt'); // 'prompt' | 'granted' | 'denied' | 'unavailable' | 'timeout'
+  const [permissionError, setPermissionError] = useState(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [isSimulated, setIsSimulated] = useState(false);
+
+  // Safety & Platform Guidance states
+  const [safetyCardDismissed, setSafetyCardDismissed] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('cardio_safety_dismissed') === 'true';
+    }
+    return false;
+  });
+  const [showPrivacyNotice, setShowPrivacyNotice] = useState(true);
+  const [showPlatformLimits, setShowPlatformLimits] = useState(true);
+
+  // Cardio Setup & Planning states
+  const [routeMode, setRouteMode] = useState('loop'); // 'loop' | 'out-and-back' | 'custom' | 'free'
+  const [targetDistanceKm, setTargetDistanceKm] = useState(3.0);
+  const [avoidSteps, setAvoidSteps] = useState(true);
+  const [preferGreen, setPreferGreen] = useState(true);
+  const [seed, setSeed] = useState(42);
+
+  // Route Generation API states (T4b)
+  const [routeData, setRouteData] = useState(null);
+  const [isGeneratingRoute, setIsGeneratingRoute] = useState(false);
+  const [routeError, setRouteError] = useState(null);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  // Rate-limit cooldown timer
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = setInterval(() => {
+      setCooldownSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldownSeconds]);
+  const [savedRoutes, setSavedRoutes] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('cardio_saved_routes');
+        return stored ? JSON.parse(stored) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+    return [];
+  });
+  const [savedMessage, setSavedMessage] = useState(null);
+  const [isLiveTracking, setIsLiveTracking] = useState(false);
+  const [completedRun, setCompletedRun] = useState(null);
+  const [cardioTab, setCardioTab] = useState('roadwork'); // 'roadwork' | 'history'
+  const [showSummaryModal, setShowSummaryModal] = useState(false);
+  const [isSavingRun, setIsSavingRun] = useState(false);
+  const [isRunSaved, setIsRunSaved] = useState(false);
+  const [brokenBests, setBrokenBests] = useState([]);
+
+  // Save run to backend database and claim personal bests
+  const handleSaveRunToLog = async () => {
+    if (!completedRun || isSavingRun) return;
+    setIsSavingRun(true);
+    try {
+      const payload = {
+        routeId: completedRun.routeData?._id || null,
+        startedAt: new Date(Date.now() - (completedRun.elapsedSec || 60) * 1000),
+        endedAt: new Date(),
+        movingTimeSec: completedRun.movingSec,
+        elapsedTimeSec: completedRun.elapsedSec,
+        distanceMeters: completedRun.coveredMeters,
+        avgPaceSecPerKm: completedRun.avgPaceSec,
+        splits: completedRun.splits || [],
+        track: completedRun.trackPoints || [],
+        plannedDistanceMeters:
+          completedRun.routeData?.distanceMeters || Math.round(targetDistanceKm * 1000),
+        mode: completedRun.mode || routeMode,
+        completed: completedRun.completed !== false,
+      };
+
+      const res = await api.post('/cardio/runs', payload);
+      if (res.data?.data) {
+        setIsRunSaved(true);
+        if (res.data.data.brokenBests && res.data.data.brokenBests.length > 0) {
+          setBrokenBests(res.data.data.brokenBests);
+        }
+      }
+    } catch (err) {
+      console.error('[CardioShell] Failed to save road work run:', err);
+      alert('Failed to save run to database. Please check server connection.');
+    } finally {
+      setIsSavingRun(false);
+    }
+  };
+
+  // Screen Wake Lock API management
+  const [wakeLockActive, setWakeLockActive] = useState(false);
+  const wakeLockRef = useRef(null);
+
+  const requestWakeLock = useCallback(async () => {
+    if (typeof window !== 'undefined' && 'wakeLock' in navigator) {
+      try {
+        const lock = await navigator.wakeLock.request('screen');
+        wakeLockRef.current = lock;
+        setWakeLockActive(true);
+        lock.addEventListener('release', () => {
+          setWakeLockActive(false);
+        });
+      } catch (err) {
+        console.warn('[CardioShell] Wake lock request error:', err.message);
+        setWakeLockActive(false);
+      }
+    }
+  }, []);
+
+  const releaseWakeLock = useCallback(() => {
+    if (wakeLockRef.current) {
+      wakeLockRef.current.release().catch(() => {});
+      wakeLockRef.current = null;
+      setWakeLockActive(false);
+    }
+  }, []);
+
+  // Request browser geolocation
+  const handleRequestLocation = () => {
+    if (typeof window === 'undefined' || !navigator.geolocation) {
+      setPermissionStatus('unavailable');
+      setPermissionError('Geolocation is not supported by your browser or operating system.');
+      return;
+    }
+
+    setIsLocating(true);
+    setPermissionError(null);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude, accuracy: acc } = position.coords;
+        setCoords([latitude, longitude]);
+        setAccuracy(acc);
+        setPermissionStatus('granted');
+        setIsSimulated(false);
+        setIsLocating(false);
+        requestWakeLock();
+      },
+      (error) => {
+        setIsLocating(false);
+        if (error.code === error.PERMISSION_DENIED) {
+          setPermissionStatus('denied');
+          setPermissionError(
+            'Location access was denied. Please allow location permissions in your browser address bar settings to track outdoor runs, or use the Dev Simulator.'
+          );
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          setPermissionStatus('unavailable');
+          setPermissionError(
+            'GPS positioning is currently unavailable. Ensure your device location services are switched on and you have a clear view of the sky.'
+          );
+        } else if (error.code === error.TIMEOUT) {
+          setPermissionStatus('timeout');
+          setPermissionError(
+            'GPS satellite acquisition timed out. Please check signal strength and try again.'
+          );
+        } else {
+          setPermissionStatus('unavailable');
+          setPermissionError(error.message || 'Unable to determine your GPS location.');
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 0,
+      }
+    );
+  };
+
+  // Dev-friendly Simulated GPS Position (Lagos Lekki / VI Corridor)
+  const handleUseSimulatedLocation = () => {
+    setCoords(DEFAULT_LAGOS_COORDS);
+    setAccuracy(10);
+    setPermissionStatus('granted');
+    setIsSimulated(true);
+    setPermissionError(null);
+    requestWakeLock();
+  };
+
+  // Dismiss practical safety card
+  const handleDismissSafetyCard = () => {
+    setSafetyCardDismissed(true);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('cardio_safety_dismissed', 'true');
+    }
+  };
+
+  // Re-center map on current coordinates
+  const [mapCenterTarget, setMapCenterTarget] = useState(DEFAULT_LAGOS_COORDS);
+  const [mapBoundsTarget, setMapBoundsTarget] = useState(null);
+
+  const handleRecenter = () => {
+    setMapBoundsTarget(null);
+    if (coords) {
+      setMapCenterTarget([...coords]);
+    } else {
+      setMapCenterTarget(DEFAULT_LAGOS_COORDS);
+    }
+  };
+
+  useEffect(() => {
+    if (coords && !routeData) {
+      setMapCenterTarget(coords);
+    }
+  }, [coords, routeData]);
+
+  // Clean up wake lock on unmount
+  useEffect(() => {
+    return () => {
+      releaseWakeLock();
+    };
+  }, [releaseWakeLock]);
+
+  // =========================================================
+  // T4b: GENERATE ROUTE HANDLER (OpenRouteService Backend)
+  // =========================================================
+  const handleGenerateRoute = async (targetSeed = seed) => {
+    const activeCoords = coords || DEFAULT_LAGOS_COORDS;
+    setIsGeneratingRoute(true);
+    setRouteError(null);
+    setSavedMessage(null);
+
+    try {
+      const payload = {
+        start: {
+          lat: activeCoords[0],
+          lng: activeCoords[1],
+        },
+        targetMeters: Math.round(targetDistanceKm * 1000),
+        mode: routeMode === 'free' ? 'loop' : routeMode,
+        preferences: {
+          avoidSteps,
+          green: preferGreen,
+        },
+        seed: targetSeed,
+      };
+
+      const res = await api.post('/cardio/routes/generate', payload);
+      const generated = res.data.data;
+
+      setRouteData(generated);
+
+      // Fit map bounds to generated route geometry
+      if (generated.bbox && generated.bbox.length === 4) {
+        // ORS bbox format: [minLng, minLat, maxLng, maxLat]
+        const southWest = [generated.bbox[1], generated.bbox[0]];
+        const northEast = [generated.bbox[3], generated.bbox[2]];
+        setMapBoundsTarget([southWest, northEast]);
+      } else if (generated.geometry?.coordinates?.length) {
+        const lats = generated.geometry.coordinates.map((c) => c[1]);
+        const lngs = generated.geometry.coordinates.map((c) => c[0]);
+        const southWest = [Math.min(...lats), Math.min(...lngs)];
+        const northEast = [Math.max(...lats), Math.max(...lngs)];
+        setMapBoundsTarget([southWest, northEast]);
+      }
+    } catch (err) {
+      console.error('[CardioShell] Route generation error:', err);
+      if (err.response?.status === 429) {
+        const retrySec = err.response?.data?.retryAfter || 60;
+        setCooldownSeconds(retrySec);
+      }
+      const errMsg =
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to generate route from OpenRouteService.';
+      setRouteError(errMsg);
+    } finally {
+      setIsGeneratingRoute(false);
+    }
+  };
+
+  // Switch between loop alternatives (Phase 1)
+  const handleSelectAlternative = (altIndex) => {
+    if (!routeData || !routeData.alternatives || !routeData.alternatives[altIndex]) return;
+    const chosen = routeData.alternatives[altIndex];
+    setRouteData({
+      ...routeData,
+      seed: chosen.seed,
+      distanceMeters: chosen.distanceMeters,
+      distanceKm: chosen.distanceKm,
+      estimatedDurationSec: chosen.estimatedDurationSec,
+      geometry: chosen.geometry,
+      bbox: chosen.bbox,
+      tolerancePercent: chosen.tolerancePercent,
+      selectedAlternativeIndex: altIndex,
+    });
+    // Fit map bounds to newly selected alternative
+    if (chosen.bbox && chosen.bbox.length === 4) {
+      const southWest = [chosen.bbox[1], chosen.bbox[0]];
+      const northEast = [chosen.bbox[3], chosen.bbox[2]];
+      setMapBoundsTarget([southWest, northEast]);
+    } else if (chosen.geometry?.coordinates?.length) {
+      const lats = chosen.geometry.coordinates.map((c) => c[1]);
+      const lngs = chosen.geometry.coordinates.map((c) => c[0]);
+      setMapBoundsTarget([[Math.min(...lats), Math.min(...lngs)], [Math.max(...lats), Math.max(...lngs)]]);
+    }
+  };
+
+  // Export current route as valid GPX (Phase 1)
+  const handleExportGPX = () => {
+    if (!routeData || !routeData.geometry || !routeData.geometry.coordinates) return;
+    const coords = routeData.geometry.coordinates;
+    const name = `${routeData.distanceKm.toFixed(2)} km ${routeMode.toUpperCase()} Route`;
+    const timeStr = new Date().toISOString();
+
+    const gpxPoints = coords
+      .map(([lng, lat]) => `      <trkpt lat="${lat}" lon="${lng}"></trkpt>`)
+      .join('\n');
+
+    const gpxContent = `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Room Zero Adaptive Crucible" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>${name}</name>
+    <time>${timeStr}</time>
+    <desc>Target: ${routeData.targetMeters}m | Mode: ${routeData.mode} | Engine: Room Zero</desc>
+  </metadata>
+  <trk>
+    <name>${name}</name>
+    <trkseg>
+${gpxPoints}
+    </trkseg>
+  </trk>
+</gpx>`;
+
+    const blob = new Blob([gpxContent], { type: 'application/gpx+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `room_zero_${routeData.mode}_${routeData.distanceKm.toFixed(2)}km.gpx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  // Regenerate with different seed
+  const handleRegenerateRoute = () => {
+    const newSeed = (seed + 19) % 10000;
+    setSeed(newSeed);
+    handleGenerateRoute(newSeed);
+  };
+
+  // Clear current route
+  const handleClearRoute = () => {
+    setRouteData(null);
+    setMapBoundsTarget(null);
+    handleRecenter();
+  };
+
+  // Save Route to local list
+  const handleSaveRoute = () => {
+    if (!routeData) return;
+    const newSaved = [
+      {
+        id: routeData.routeId || `route_${Date.now()}`,
+        name: `${routeData.distanceKm.toFixed(2)} km ${
+          routeMode.charAt(0).toUpperCase() + routeMode.slice(1)
+        } Circuit`,
+        distanceKm: routeData.distanceKm,
+        distanceMeters: routeData.distanceMeters,
+        mode: routeData.mode,
+        savedAt: new Date().toISOString(),
+        geometry: routeData.geometry,
+        bbox: routeData.bbox,
+      },
+      ...savedRoutes.slice(0, 9),
+    ];
+    setSavedRoutes(newSaved);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('cardio_saved_routes', JSON.stringify(newSaved));
+    }
+    setSavedMessage('Route saved to your personal road work collection.');
+    setTimeout(() => setSavedMessage(null), 4000);
+  };
+
+  const handleDeleteSavedRoute = (id) => {
+    const updated = savedRoutes.filter((r) => r.id !== id);
+    setSavedRoutes(updated);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('cardio_saved_routes', JSON.stringify(updated));
+    }
+  };
+
+  const handleLoadSavedRoute = (saved) => {
+    setRouteData(saved);
+    if (saved.bbox) {
+      const southWest = [saved.bbox[1], saved.bbox[0]];
+      const northEast = [saved.bbox[3], saved.bbox[2]];
+      setMapBoundsTarget([southWest, northEast]);
+    }
+  };
+
+  // Active position & accuracy state calculations
+  const activePosition = coords || DEFAULT_LAGOS_COORDS;
+  const isLowAccuracy = accuracy !== null && accuracy > 25;
+
+  // Convert GeoJSON LineString coordinates ([lng, lat]) to Leaflet format ([lat, lng])
+  const polylinePositions =
+    routeData?.geometry?.coordinates?.map((c) => [c[1], c[0]]) || [];
+
+  if (isLiveTracking) {
+    return (
+      <CardioLiveScreen
+        initialCoords={coords || DEFAULT_LAGOS_COORDS}
+        routeData={routeData}
+        targetDistanceMeters={
+          routeData ? routeData.distanceMeters : Math.round(targetDistanceKm * 1000)
+        }
+        mode={routeMode}
+        isSimulated={isSimulated}
+        onFinishRun={(summary) => {
+          setIsLiveTracking(false);
+          setCompletedRun(summary);
+          setShowSummaryModal(true);
+          setIsRunSaved(false);
+          setBrokenBests([]);
+        }}
+        onCancelRun={() => {
+          setIsLiveTracking(false);
+        }}
+      />
+    );
+  }
+
+  // Render History & Personal Bests Tab
+  if (cardioTab === 'history') {
+    return (
+      <div className="space-y-6 max-w-full min-w-0" data-testid="cardio-shell-container">
+        <CardioHistoryAndBests onReturnToPlanner={() => setCardioTab('roadwork')} />
+        {showSummaryModal && completedRun && (
+          <CardioSummaryModal
+            runData={completedRun}
+            brokenBests={brokenBests}
+            onSaveToLog={!isRunSaved ? handleSaveRunToLog : null}
+            isSaving={isSavingRun}
+            onClose={() => setShowSummaryModal(false)}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 max-w-full min-w-0" data-testid="cardio-shell-container">
+      {/* ========================================================= */}
+      {/* HEADER: CARDIO & ROAD WORK                                 */}
+      {/* ========================================================= */}
+      <div className="p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+                Aerobic Conditioning // GPS Telemetry
+              </span>
+              {isSimulated && (
+                <span
+                  data-testid="simulated-badge"
+                  className="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20"
+                >
+                  Dev Simulator Active (Lagos)
+                </span>
+              )}
+              {routeData && (
+                <span
+                  data-testid="route-active-badge"
+                  className="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1"
+                >
+                  <Sparkles className="w-3 h-3" /> Route Snapped (
+                  {routeData.isSynthetic ? 'Dev Synthetic' : 'OpenRouteService'})
+                </span>
+              )}
+              {wakeLockActive && (
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                  <Lock className="w-3 h-3" /> Screen Wake Lock
+                </span>
+              )}
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              Cardio & Road Work
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+              Precision route mapping, outdoor distance pacing, and local telemetry.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            {/* PRs & History View Toggle */}
+            <button
+              type="button"
+              data-testid="toggle-history-view-btn"
+              onClick={() => setCardioTab('history')}
+              className="min-h-[40px] px-3.5 py-2 rounded-xl border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-sm"
+              title="View Personal Bests & Run History"
+            >
+              <Trophy className="w-4 h-4 text-orange-500" />
+              <span>PRs & History</span>
+            </button>
+
+            {safetyCardDismissed && (
+              <button
+                type="button"
+                data-testid="reopen-safety-card-btn"
+                onClick={() => setSafetyCardDismissed(false)}
+                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all flex items-center gap-1.5"
+                title="View Lagos road safety guide"
+              >
+                <ShieldAlert className="w-4 h-4 text-amber-500" />
+                <span>Safety Briefing</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              data-testid="toggle-platform-limits-btn"
+              onClick={() => setShowPlatformLimits((prev) => !prev)}
+              className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all flex items-center gap-1.5"
+            >
+              <Smartphone className="w-4 h-4 text-sky-500" />
+              <span>Platform Limits</span>
+              {showPlatformLimits ? (
+                <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ========================================================= */}
+      {/* COMPLETED RUN CELEBRATION SUMMARY CARD                    */}
+      {/* ========================================================= */}
+      {completedRun && (
+        <div
+          data-testid="completed-run-celebration"
+          className="p-5 sm:p-6 rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent bg-white dark:bg-[#0c1220] shadow-card space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Award className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-black text-slate-900 dark:text-white uppercase font-mono tracking-wider">
+                  Road Work Session Recorded!
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                  GPS telemetry and distance logged successfully.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-testid="dismiss-celebration-btn"
+              onClick={() => setCompletedRun(null)}
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
+              <span className="text-[10px] font-mono uppercase text-slate-400 block">Distance</span>
+              <span
+                className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 block"
+                data-testid="summary-distance"
+              >
+                {(completedRun.coveredMeters / 1000).toFixed(2)} km
+              </span>
+            </div>
+            <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
+              <span className="text-[10px] font-mono uppercase text-slate-400 block">Moving Time</span>
+              <span
+                className="text-xl font-black font-mono text-slate-900 dark:text-white mt-0.5 block"
+                data-testid="summary-time"
+              >
+                {formatDuration(completedRun.movingSec)}
+              </span>
+            </div>
+            <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
+              <span className="text-[10px] font-mono uppercase text-slate-400 block">Average Pace</span>
+              <span
+                className="text-xl font-black font-mono text-slate-900 dark:text-white mt-0.5 block"
+                data-testid="summary-pace"
+              >
+                {formatPace(completedRun.avgPaceSec)}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* PRE-PERMISSION PRIVACY EXPLAINER                          */}
+      {/* ========================================================= */}
+      {permissionStatus !== 'granted' && showPrivacyNotice && (
+        <div
+          data-testid="privacy-explainer-card"
+          className="p-4 sm:p-5 rounded-2xl border border-sky-500/30 bg-sky-500/5 dark:bg-sky-950/20 text-slate-800 dark:text-slate-200 space-y-3"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>Privacy-First Road Work</span>
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                    Local Telemetry
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-sans mt-0.5">
+                  Used only while you run; never sent to AI; deletable on reset.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+            <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-sky-500/20 space-y-1">
+              <span className="font-bold text-slate-900 dark:text-white block font-mono text-[11px]">
+                🛡️ Zero AI Sharing
+              </span>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Your coordinates are processed directly on your device. Telemetry is never passed to
+                Groq or AI models.
+              </p>
+            </div>
+            <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-sky-500/20 space-y-1">
+              <span className="font-bold text-slate-900 dark:text-white block font-mono text-[11px]">
+                ⏱️ Active Run Only
+              </span>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Location requests operate strictly during outdoor sessions. Background polling is
+                never sustained.
+              </p>
+            </div>
+            <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-sky-500/20 space-y-1">
+              <span className="font-bold text-slate-900 dark:text-white block font-mono text-[11px]">
+                🗑️ Total Deletability
+              </span>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Tracks and telemetry can be wiped at any point in Settings or via Bodyweight Reset.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              data-testid="cardio-request-location-btn"
+              onClick={handleRequestLocation}
+              disabled={isLocating}
+              className="min-h-[42px] px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50"
+            >
+              <Navigation className="w-4 h-4" />
+              <span>{isLocating ? 'Acquiring GPS Signal...' : 'Enable Location Tracking'}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="cardio-simulate-btn"
+              onClick={handleUseSimulatedLocation}
+              className="min-h-[42px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all"
+            >
+              <Compass className="w-4 h-4 text-sky-500" />
+              <span>Simulate GPS (Lagos Dev)</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* GEOLOCATION ERROR / WARNING STATES                         */}
+      {/* ========================================================= */}
+      {permissionError && (
+        <div
+          data-testid="cardio-permission-error"
+          className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-3"
+        >
+          <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+          <div className="space-y-1 font-sans flex-1">
+            <span className="font-bold uppercase tracking-wider block font-mono">
+              Location Acquisition Issue ({permissionStatus})
+            </span>
+            <p className="leading-relaxed text-[11px] opacity-90">{permissionError}</p>
+            <div className="pt-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleRequestLocation}
+                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors"
+              >
+                Retry GPS
+              </button>
+              <button
+                type="button"
+                onClick={handleUseSimulatedLocation}
+                className="px-3 py-1 rounded-lg border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-500/20 transition-colors"
+              >
+                Use Lagos Dev Simulator
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Route Generation Error Notice */}
+      {routeError && (
+        <div
+          data-testid="cardio-route-error"
+          className="p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-3"
+        >
+          <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+          <div className="space-y-1 font-sans flex-1">
+            <div className="flex items-center gap-2">
+              <span className="font-bold uppercase tracking-wider font-mono">
+                Routing Engine Advisory
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 font-mono">
+                OpenRouteService
+              </span>
+            </div>
+            <p className="leading-relaxed text-[11px] opacity-90">{routeError}</p>
+            <p className="text-[11px] opacity-80 pt-1">
+              To resolve this in development, ensure <code className="font-mono">ORS_API_KEY</code>{' '}
+              is configured in <code className="font-mono">server/.env</code>. Alternatively, switch
+              to <strong>Free Run</strong> mode to track distance freely without a pre-drawn line.
+            </p>
+            <div className="pt-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setRouteMode('free')}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold font-mono tracking-wider uppercase hover:bg-emerald-700 transition-colors"
+              >
+                Switch to Free Run Mode
+              </button>
+              <button
+                type="button"
+                onClick={() => handleGenerateRoute()}
+                className="px-3 py-1.5 rounded-lg border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold font-mono tracking-wider uppercase hover:bg-rose-500/20 transition-colors"
+              >
+                Retry Route
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Saved Success Notice */}
+      {savedMessage && (
+        <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2 font-mono">
+          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+          <span>{savedMessage}</span>
+        </div>
+      )}
+
+      {/* Low Accuracy Warning Notice */}
+      {isLowAccuracy && permissionStatus === 'granted' && (
+        <div
+          data-testid="cardio-low-accuracy-warning"
+          className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+            <span className="font-sans">
+              <strong>Low GPS Accuracy (±{Math.round(accuracy)}m):</strong> Fixes with uncertainty
+              greater than 25m will be filtered out during live tracking to avoid false distance
+              jumps.
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* PRACTICAL DISMISSIBLE SAFETY CARD (LAGOS-TAILORED)         */}
+      {/* ========================================================= */}
+      {!safetyCardDismissed && (
+        <div
+          data-testid="cardio-safety-card"
+          className="p-4 sm:p-5 rounded-2xl border border-amber-500/40 bg-gradient-to-br from-amber-500/10 via-transparent to-transparent bg-white dark:bg-[#0c1220] shadow-card space-y-3"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider font-mono">
+                  Practical Road Safety // Lagos Road Work
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                  Pragmatic guidelines for outdoor running in urban environments.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-testid="cardio-safety-dismiss-btn"
+              onClick={handleDismissSafetyCard}
+              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-bold font-mono tracking-wider uppercase hover:opacity-90 transition-opacity flex items-center gap-1.5 shrink-0"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Got it, Stay Alert</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1 text-xs">
+            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
+              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
+                1. Daylight & Ground
+              </span>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Run in daylight or well-lit avenues. Lagos curbs and walkways can have sudden
+                drainage openings or uneven slabs.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
+              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
+                2. Traffic & Okadas
+              </span>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Run facing oncoming vehicular flow when off sidewalks. Keep one ear unplugged from
+                headphones for bike awareness.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
+              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
+                3. Share Your Route
+              </span>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Share your intended loop and estimated turnaround time with a trusted contact before
+                leaving.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
+              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
+                4. Enclosed Circuits
+              </span>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Prefer gated residential estates (e.g. Lekki 1, Ikoyi, Ikeja GRA) or protected
+                loops over unseparated expressways.
+              </p>
+            </div>
+
+            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
+              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
+                5. Phone & Emergency ID
+              </span>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                Carry a charged mobile phone with emergency numbers saved, alongside a form of
+                identification.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* PLATFORM LIMITS & MOBILE GUIDANCE (HONEST DISCLOSURE)      */}
+      {/* ========================================================= */}
+      {showPlatformLimits && (
+        <div
+          data-testid="platform-limits-card"
+          className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs space-y-3"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold font-mono text-xs uppercase tracking-wider">
+              <Smartphone className="w-4 h-4 text-sky-500" />
+              <span>Platform Constraints & Technical Advisory</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPlatformLimits(false)}
+              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              title="Hide platform limits"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-slate-600 dark:text-slate-400">
+            <div className="space-y-1">
+              <span className="font-bold text-slate-800 dark:text-slate-200 block font-mono text-[11px]">
+                🔒 Secure Context (HTTPS) for Mobile Testing
+              </span>
+              <p className="leading-relaxed text-[11px]">
+                Modern mobile browsers strictly enforce secure contexts for Geolocation APIs. While{' '}
+                <code className="text-orange-600 dark:text-orange-400 font-mono">http://localhost</code>{' '}
+                operates freely on your PC, testing on your smartphone over local Wi-Fi requires an
+                HTTPS tunnel (such as{' '}
+                <code className="font-mono text-sky-600 dark:text-sky-400">ngrok http 5174</code> or
+                Cloudflare Tunnel) or an SSL deployment.
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <span className="font-bold text-slate-800 dark:text-slate-200 block font-mono text-[11px]">
+                ⚡ Browser Background Throttling
+              </span>
+              <p className="leading-relaxed text-[11px]">
+                Mobile web applications cannot sustain uninhibited GPS polling once the device
+                screen locks or the browser tab is minimized. Room Zero automatically engages the{' '}
+                <strong>Screen Wake Lock API</strong> to keep the screen active during road work. A
+                dedicated native wrapper (PWA or Capacitor) will be introduced in subsequent phases
+                for continuous background running.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* MAIN CARDIO INTERFACE: MAP & CONTROL PANEL                */}
+      {/* ========================================================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px] gap-6 items-start">
+        {/* LEAFLET MAP VIEW */}
+        <div className="space-y-3 min-w-0">
+          <div className="relative w-full h-[460px] sm:h-[540px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-card bg-slate-100 dark:bg-[#070a12]">
+            {/* Map Container */}
+            <div className="cardio-map-container h-full w-full">
+              <MapContainer
+                center={mapCenterTarget}
+                zoom={15}
+                scrollWheelZoom={true}
+                className="w-full h-full"
+                attributionControl={true}
+              >
+                <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
+                <MapController
+                  center={mapCenterTarget}
+                  zoom={15}
+                  bounds={mapBoundsTarget}
+                />
+
+                {/* Snapped Route Polyline */}
+                {polylinePositions.length > 0 && (
+                  <Polyline
+                    positions={polylinePositions}
+                    pathOptions={{
+                      color: '#f97316',
+                      weight: 5,
+                      opacity: 0.9,
+                      lineCap: 'round',
+                      lineJoin: 'round',
+                    }}
+                  />
+                )}
+
+                {/* User Current Position Marker & Accuracy Halo */}
+                {coords && (
+                  <>
+                    <Marker
+                      position={coords}
+                      icon={createUserMarkerIcon(isSimulated)}
+                    />
+                    {accuracy && (
+                      <Circle
+                        center={coords}
+                        radius={accuracy}
+                        pathOptions={{
+                          color: isSimulated ? '#0284c7' : '#f97316',
+                          fillColor: isSimulated ? '#38bdf8' : '#fb923c',
+                          fillOpacity: 0.15,
+                          weight: 1.5,
+                        }}
+                      />
+                    )}
+                  </>
+                )}
+              </MapContainer>
+            </div>
+
+            {/* Floating Map Controls */}
+            <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
+              <button
+                type="button"
+                data-testid="cardio-recenter-btn"
+                onClick={handleRecenter}
+                className="w-10 h-10 rounded-xl bg-white dark:bg-[#0c1220] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-md flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500"
+                title="Recenter on My Position"
+                aria-label="Recenter Map"
+              >
+                <Crosshair className="w-5 h-5 text-orange-500" />
+              </button>
+            </div>
+
+            {/* Floating Route Distance HUD on Map (When route active) */}
+            {routeData && (
+              <div
+                data-testid="route-metrics-hud"
+                className="absolute top-4 left-4 z-20 p-3 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg space-y-1 font-mono text-xs"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] uppercase font-bold text-orange-600 dark:text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">
+                    {routeData.mode.toUpperCase()} CIRCUIT
+                  </span>
+                  {routeData.tolerancePercent !== undefined && (
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      ±{routeData.tolerancePercent}% target
+                    </span>
+                  )}
+                </div>
+                <div className="text-base font-black text-slate-900 dark:text-white" data-testid="hud-total-distance">
+                  {routeData.distanceKm.toFixed(2)} km{' '}
+                  <span className="text-xs font-normal text-slate-500">
+                    ({routeData.distanceMeters.toLocaleString()} m)
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-sans">
+                  <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <span>
+                    Est. Duration: ~{Math.round(routeData.estimatedDurationSec / 60)} min
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Floating Telemetry Pill at Bottom of Map */}
+            <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex justify-center">
+              <div className="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#0c1220]/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-3 text-[11px] font-mono">
+                <div className="flex items-center gap-1.5">
+                  <div
+                    className={`w-2 h-2 rounded-full ${
+                      permissionStatus === 'granted'
+                        ? isLowAccuracy
+                          ? 'bg-amber-500 animate-pulse'
+                          : 'bg-emerald-500'
+                        : 'bg-slate-400'
+                    }`}
+                  />
+                  <span className="font-bold text-slate-900 dark:text-white uppercase">
+                    {permissionStatus === 'granted'
+                      ? isSimulated
+                        ? 'Simulated GPS'
+                        : 'GPS Locked'
+                      : 'GPS Offline'}
+                  </span>
+                </div>
+
+                {coords && (
+                  <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
+                    {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
+                  </span>
+                )}
+
+                {accuracy !== null && (
+                  <span
+                    className={`font-semibold ${
+                      isLowAccuracy
+                        ? 'text-amber-600 dark:text-amber-400'
+                        : 'text-emerald-600 dark:text-emerald-400'
+                    }`}
+                  >
+                    ±{Math.round(accuracy)}m
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="text-[11px] text-slate-400 dark:text-slate-500 font-mono flex items-center justify-between px-1">
+            <span>Engine: OpenRouteService (Foot-Walking) + OSM</span>
+            <span>Terrain: Urban Paved / Flat</span>
+          </div>
+        </div>
+
+        {/* CONTROL PANEL (MOBILE-FIRST) */}
+        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-5">
+          <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wider font-mono">
+                Mission Control
+              </h2>
+              <p className="text-xs text-slate-500 font-sans">
+                Select your road work mode and configure route parameters.
+              </p>
+            </div>
+            {routeData && (
+              <button
+                type="button"
+                data-testid="cardio-clear-route-btn"
+                onClick={handleClearRoute}
+                className="text-xs font-mono text-slate-400 hover:text-rose-500 flex items-center gap-1 transition-colors"
+                title="Clear route"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Clear</span>
+              </button>
+            )}
+          </div>
+
+          {/* Mode Selector Tabs */}
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+              Navigation Mode
+            </label>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Route Mode Selector">
+              {[
+                { key: 'loop', label: 'Loop Circuit', icon: RotateCcw },
+                { key: 'out-and-back', label: 'Out & Back', icon: Compass },
+                { key: 'free', label: 'Free Run', icon: Play },
+                { key: 'custom', label: 'Custom Path', icon: Navigation },
+              ].map((m) => {
+                const isSelected = routeMode === m.key;
+                const Icon = m.icon;
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    data-testid={`mode-btn-${m.key}`}
+                    onClick={() => {
+                      setRouteMode(m.key);
+                      setRouteData(null);
+                    }}
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 border text-left ${
+                      isSelected
+                        ? 'bg-orange-500/10 border-orange-500 text-orange-600 dark:text-orange-400 shadow-sm'
+                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-850'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{m.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Target Distance Selector */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                Target Distance
+              </label>
+              <span className="text-sm font-black font-mono text-orange-600 dark:text-orange-400">
+                {targetDistanceKm.toFixed(1)} km ({(targetDistanceKm * 1000).toLocaleString()} m)
+              </span>
+            </div>
+
+            {/* Quick Pills */}
+            <div className="flex items-center gap-2">
+              {[1.0, 3.0, 5.0, 10.0].map((dist) => (
+                <button
+                  key={dist}
+                  type="button"
+                  data-testid={`quick-dist-${dist}km`}
+                  onClick={() => setTargetDistanceKm(dist)}
+                  className={`flex-1 min-h-[36px] rounded-lg text-xs font-mono font-bold border transition-colors ${
+                    targetDistanceKm === dist
+                      ? 'bg-orange-600 text-white border-orange-600'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {dist}k
+                </button>
+              ))}
+            </div>
+
+            {/* Fine-Tuning Slider */}
+            <input
+              type="range"
+              min="0.5"
+              max="21.1"
+              step="0.5"
+              value={targetDistanceKm}
+              onChange={(e) => setTargetDistanceKm(parseFloat(e.target.value))}
+              className="w-full accent-orange-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none"
+              aria-label="Target Distance Slider"
+            />
+          </div>
+
+          {/* Route Preferences */}
+          {routeMode !== 'free' && (
+            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2 text-xs">
+              <span className="font-mono font-bold uppercase tracking-wider text-[10px] text-slate-400 block">
+                Terrain & Safety Filters
+              </span>
+              <div className="flex items-center justify-between">
+                <label className="text-slate-600 dark:text-slate-300 font-sans cursor-pointer flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={avoidSteps}
+                    onChange={(e) => setAvoidSteps(e.target.checked)}
+                    className="rounded text-orange-600 focus:ring-orange-500"
+                  />
+                  <span>Avoid Pedestrian Steps & Overpasses</span>
+                </label>
+              </div>
+              <div className="flex items-center justify-between">
+                <label className="text-slate-600 dark:text-slate-300 font-sans cursor-pointer flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={preferGreen}
+                    onChange={(e) => setPreferGreen(e.target.checked)}
+                    className="rounded text-orange-600 focus:ring-orange-500"
+                  />
+                  <span>Favor Quiet / Residential Pavements</span>
+                </label>
+              </div>
+            </div>
+          )}
+
+          {/* Active Generated Route Summary Display */}
+          {routeData ? (
+            <div className="p-4 rounded-xl border border-orange-500/40 bg-orange-500/5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold font-mono uppercase text-orange-600 dark:text-orange-400">
+                  Target Snapped
+                </span>
+                <span className="text-[11px] font-mono text-slate-500">Seed: #{routeData.seed}</span>
+              </div>
+
+              <div className="space-y-1">
+                <div className="text-xl font-black font-mono text-slate-900 dark:text-white" data-testid="route-total-distance">
+                  {routeData.distanceKm.toFixed(2)} km{' '}
+                  <span className="text-xs font-normal text-slate-500">
+                    ({routeData.distanceMeters.toLocaleString()} m)
+                  </span>
+                </div>
+                <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2 font-sans">
+                  <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <span>
+                    Est. Duration: ~{Math.round(routeData.estimatedDurationSec / 60)} min (@ 5:30/km)
+                  </span>
+                </div>
+              </div>
+
+              {/* Loop Alternatives Selector (Phase 1) */}
+              {routeData.alternatives && routeData.alternatives.length > 1 && (
+                <div className="pt-1.5 border-t border-orange-500/20">
+                  <div className="text-[10px] font-mono uppercase text-slate-500 mb-1">
+                    Route Variants (HeiGIT Candidates)
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5" data-testid="route-alternatives-container">
+                    {routeData.alternatives.map((alt, idx) => {
+                      const isSelected = (routeData.selectedAlternativeIndex ?? 0) === idx;
+                      return (
+                        <button
+                          key={alt.id || idx}
+                          type="button"
+                          data-testid={`alt-loop-btn-${idx}`}
+                          onClick={() => handleSelectAlternative(idx)}
+                          className={`px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-all text-center border ${
+                            isSelected
+                              ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+                              : 'bg-white/60 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-orange-500/10'
+                          }`}
+                        >
+                          <div>{alt.label || `Loop ${String.fromCharCode(65 + idx)}`}</div>
+                          <div className={`text-[10px] font-normal ${isSelected ? 'text-white/80' : 'text-slate-400'}`}>
+                            {alt.distanceKm.toFixed(2)} km
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  data-testid="cardio-regenerate-route-btn"
+                  onClick={handleRegenerateRoute}
+                  disabled={isGeneratingRoute || cooldownSeconds > 0}
+                  className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                  title="Try a different candidate seed"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingRoute ? 'animate-spin' : ''}`} />
+                  <span>Regenerate</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="cardio-save-route-btn"
+                  onClick={handleSaveRoute}
+                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                  title="Save to your road work routes"
+                >
+                  <Bookmark className="w-3.5 h-3.5 text-sky-500" />
+                  <span>Save</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="cardio-export-gpx-btn"
+                  onClick={handleExportGPX}
+                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                  title="Download route as GPX file"
+                >
+                  <Download className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>GPX</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* Pacing & Duration Estimates prior to generation */
+            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-sans flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-slate-400" /> Est. Duration (5:30/km)
+                </span>
+                <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  ~{Math.round(targetDistanceKm * 5.5)} min
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-sans flex items-center gap-1.5">
+                  <Flame className="w-3.5 h-3.5 text-amber-500" /> Est. Caloric Burn
+                </span>
+                <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  ~{Math.round(targetDistanceKm * 65)} kcal
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-500 font-sans flex items-center gap-1.5">
+                  <Zap className="w-3.5 h-3.5 text-sky-500" /> Surface Rating
+                </span>
+                <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  Urban Flat (Paved)
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Action Launch Buttons */}
+          <div className="space-y-2 pt-2">
+            {routeMode === 'free' ? (
+              <button
+                type="button"
+                data-testid="cardio-start-free-run-btn"
+                disabled={permissionStatus !== 'granted'}
+                onClick={() => setIsLiveTracking(true)}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Play className="w-4 h-4" />
+                <span>Start Free Run Tracking ({targetDistanceKm.toFixed(1)} km)</span>
+              </button>
+            ) : routeData ? (
+              <button
+                type="button"
+                data-testid="cardio-start-run-btn"
+                onClick={() => setIsLiveTracking(true)}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500"
+              >
+                <Play className="w-4 h-4" />
+                <span>Start Road Work Run</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-testid="cardio-generate-route-btn"
+                disabled={isGeneratingRoute || cooldownSeconds > 0}
+                onClick={() => handleGenerateRoute()}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Generate walking route via OpenRouteService"
+              >
+                <Navigation className={`w-4 h-4 ${isGeneratingRoute ? 'animate-spin' : ''}`} />
+                <span>
+                  {cooldownSeconds > 0
+                    ? `Rate Limited (${cooldownSeconds}s cooldown)`
+                    : isGeneratingRoute
+                    ? 'Calculating Best Path...'
+                    : `Generate Route (${routeMode})`}
+                </span>
+              </button>
+            )}
+
+            {routeMode !== 'free' && (
+              <button
+                type="button"
+                data-testid="cardio-switch-free-run-btn"
+                onClick={() => {
+                  setRouteMode('free');
+                  setRouteData(null);
+                }}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+              >
+                <Play className="w-4 h-4 text-emerald-500" />
+                <span>Or Run Free (No Pre-Set Route)</span>
+              </button>
+            )}
+          </div>
+
+          {/* Saved Routes Gallery Drawer */}
+          {savedRoutes.length > 0 && (
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+              <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block">
+                Saved Routes ({savedRoutes.length})
+              </span>
+              <div className="space-y-1.5 max-h-[140px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+                {savedRoutes.map((saved) => (
+                  <div
+                    key={saved.id}
+                    className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex items-center justify-between text-xs font-mono"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleLoadSavedRoute(saved)}
+                      className="font-bold text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 text-left truncate flex-1"
+                    >
+                      {saved.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteSavedRoute(saved.id)}
+                      className="text-slate-400 hover:text-rose-500 p-1 transition-colors"
+                      title="Delete saved route"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Road Work Run Summary & Performance Debrief Modal */}
+      {showSummaryModal && completedRun && (
+        <CardioSummaryModal
+          runData={completedRun}
+          brokenBests={brokenBests}
+          onSaveToLog={!isRunSaved ? handleSaveRunToLog : null}
+          isSaving={isSavingRun}
+          onClose={() => setShowSummaryModal(false)}
+        />
+      )}
+    </div>
+  );
+};
+
+export default CardioShell;

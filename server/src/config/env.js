@@ -1,20 +1,29 @@
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { z } from 'zod';
 
-// Load .env before validation
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load .env from cwd and from server/.env
 dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const envSchema = z.object({
   PORT: z.coerce.number().default(5000),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long for cryptographic safety'),
-  CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL (e.g. http://localhost:5173)'),
+  CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL (e.g. http://localhost:5174)'),
   GROQ_API_KEY: z.string().min(1, 'GROQ_API_KEY is required (check Groq dashboard)'),
   GROQ_MODEL: z.string().min(1, 'GROQ_MODEL is required (e.g. llama-3.3-70b-versatile; check Groq docs)'),
   DEFAULT_TZ: z.string().default('Africa/Lagos'),
   UNLOCK_ALL: z.coerce.boolean().default(true),
   AUTO_SEED: z.coerce.boolean().default(true),
+  ORS_API_KEY: z.string().optional().default(''),
+  ORS_BASE_URL: z.string().url().optional().default('https://api.heigit.org/openrouteservice/v2'),
+  OPEN_ELEVATION_URL: z.string().url().optional().default('https://api.heigit.org/openelevationservice/v0'),
 });
 
 const parseEnv = () => {
