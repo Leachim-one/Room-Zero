@@ -8,6 +8,7 @@ import {
   simplifyRamerDouglasPeucker,
   adaptiveSimplifyPath,
   autoCloseLoopCheck,
+  computeDistanceMarkers,
   formatDuration,
   formatPace,
   computePaceSecPerKm,
@@ -140,5 +141,35 @@ describe('T4c: Cardio Live Tracking Geodesy, Noise Filters & Off-Route Math', ()
     ];
     const openRes = autoCloseLoopCheck(openPoints, 80);
     assert.strictEqual(openRes.isClosed, false);
+  });
+
+  test('Phase 3 Vector Map: computeDistanceMarkers generates accurate GeoJSON milestones', () => {
+    // Construct a ~3.3 km North-South path along lng 3.448
+    // 0.01 deg lat ~ 1113 meters
+    const lineCoords = [
+      [3.448, 6.430], // Start
+      [3.448, 6.460], // End ~3.33 km North
+    ];
+
+    // 1 km step markers for long route
+    const milestones1k = computeDistanceMarkers(lineCoords, 1000);
+    assert.strictEqual(milestones1k.type, 'FeatureCollection');
+    assert.ok(milestones1k.features.length >= 3, `Expected at least 3 markers (1k, 2k, 3k), got ${milestones1k.features.length}`);
+    assert.strictEqual(milestones1k.features[0].properties.label, '1k');
+    assert.strictEqual(milestones1k.features[1].properties.label, '2k');
+    assert.strictEqual(milestones1k.features[2].properties.label, '3k');
+    assert.strictEqual(milestones1k.features[0].geometry.type, 'Point');
+    assert.strictEqual(milestones1k.features[0].geometry.coordinates.length, 2);
+
+    // 500m step markers for short route
+    const milestones500m = computeDistanceMarkers(lineCoords, 500);
+    assert.ok(milestones500m.features.length >= 6, `Expected at least 6 markers for 500m step, got ${milestones500m.features.length}`);
+    assert.strictEqual(milestones500m.features[0].properties.label, '500m');
+    assert.strictEqual(milestones500m.features[1].properties.label, '1k');
+    assert.strictEqual(milestones500m.features[2].properties.label, '1.5k');
+
+    // Edge cases
+    assert.strictEqual(computeDistanceMarkers([]).features.length, 0);
+    assert.strictEqual(computeDistanceMarkers([[3.448, 6.43]]).features.length, 0);
   });
 });

@@ -276,6 +276,73 @@ export const autoCloseLoopCheck = (points, thresholdMeters = 80) => {
   return { isClosed: false, points, closeDistanceMeters: dist };
 };
 
+/**
+ * Computes metric distance markers (e.g. every 500m or 1km) along a route coordinate array.
+ * Returns a GeoJSON FeatureCollection of Point features with milestone labels.
+ */
+export const computeDistanceMarkers = (coordinates, stepMeters = 1000) => {
+  if (!Array.isArray(coordinates) || coordinates.length < 2) {
+    return { type: 'FeatureCollection', features: [] };
+  }
+
+  const features = [];
+  let accumulatedMeters = 0;
+  let nextMilestone = stepMeters;
+
+  // Normalize coordinates to [lng, lat] numbers
+  const points = coordinates.map((c) => {
+    if (Array.isArray(c)) {
+      return [Number(c[0]), Number(c[1])]; // standard [lng, lat]
+    }
+    return [Number(c.lng), Number(c.lat)];
+  });
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const segmentDist = haversineDistanceMeters(
+      { lat: p1[1], lng: p1[0] },
+      { lat: p2[1], lng: p2[0] }
+    );
+
+    if (segmentDist <= 0) continue;
+
+    while (accumulatedMeters + segmentDist >= nextMilestone) {
+      const remainingForMilestone = nextMilestone - accumulatedMeters;
+      const ratio = remainingForMilestone / segmentDist;
+      const interpLng = p1[0] + ratio * (p2[0] - p1[0]);
+      const interpLat = p1[1] + ratio * (p2[1] - p1[1]);
+
+      const kmLabel =
+        nextMilestone >= 1000
+          ? `${(nextMilestone / 1000).toFixed(nextMilestone % 1000 === 0 ? 0 : 1)}k`
+          : `${Math.round(nextMilestone)}m`;
+
+      features.push({
+        type: 'Feature',
+        id: `marker-${nextMilestone}`,
+        geometry: {
+          type: 'Point',
+          coordinates: [interpLng, interpLat],
+        },
+        properties: {
+          distanceMeters: nextMilestone,
+          label: kmLabel,
+        },
+      });
+
+      nextMilestone += stepMeters;
+    }
+
+    accumulatedMeters += segmentDist;
+  }
+
+  return {
+    type: 'FeatureCollection',
+    features,
+  };
+};
+
 export default {
   TRACKING_CONFIG,
   haversineDistanceMeters,
@@ -286,6 +353,7 @@ export default {
   simplifyRamerDouglasPeucker,
   adaptiveSimplifyPath,
   autoCloseLoopCheck,
+  computeDistanceMarkers,
   formatDuration,
   formatPace,
   computePaceSecPerKm,

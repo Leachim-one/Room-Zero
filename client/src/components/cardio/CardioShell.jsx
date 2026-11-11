@@ -1,12 +1,10 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { MapContainer, TileLayer, Marker, Circle, Polyline, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 'react';
 import api from '../../api/axios';
 import CardioLiveScreen from './CardioLiveScreen.jsx';
 import CardioSummaryModal from './CardioSummaryModal.jsx';
 import CardioHistoryAndBests from './CardioHistoryAndBests.jsx';
-import CardioCustomDrawer from './CardioCustomDrawer.jsx';
+import CardioMapSkeleton from './CardioMapSkeleton.jsx';
+const CardioVectorMap = lazy(() => import('./CardioVectorMap.jsx'));
 import {
   formatDuration,
   formatPace,
@@ -49,45 +47,8 @@ import {
 } from 'lucide-react';
 
 // Default tile provider from environment with standard OSM fallback
-const TILE_URL =
-  import.meta.env.VITE_MAP_TILE_URL || 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_ATTRIBUTION =
-  import.meta.env.VITE_MAP_ATTRIBUTION ||
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-
 // Lagos default starting coordinates (Victoria Island / Lekki corridor)
 const DEFAULT_LAGOS_COORDS = [6.435, 3.448];
-
-// Custom High-Visibility Pulsing User Marker
-const createUserMarkerIcon = (isSimulated = false) => {
-  const primaryColor = isSimulated ? '#0284c7' : '#f97316';
-  const pulseColor = isSimulated ? 'rgba(2, 132, 199, 0.35)' : 'rgba(249, 115, 22, 0.35)';
-
-  return L.divIcon({
-    className: 'cardio-custom-marker',
-    html: `
-      <div style="position:relative; width:26px; height:26px; display:flex; align-items:center; justify-content:center;">
-        <div style="position:absolute; width:100%; height:100%; border-radius:50%; background:${pulseColor}; animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-        <div style="position:relative; width:14px; height:14px; border-radius:50%; background:${primaryColor}; border:2.5px solid #ffffff; box-shadow:0 0 10px rgba(0,0,0,0.5);"></div>
-      </div>
-    `,
-    iconSize: [26, 26],
-    iconAnchor: [13, 13],
-  });
-};
-
-// Internal map controller to animate view transitions smoothly
-function MapController({ center, zoom, bounds }) {
-  const map = useMap();
-  useEffect(() => {
-    if (bounds && bounds.length === 2) {
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
-    } else if (center && center[0] && center[1]) {
-      map.flyTo(center, zoom || 15, { duration: 1.2 });
-    }
-  }, [center, zoom, bounds, map]);
-  return null;
-}
 
 export const CardioShell = () => {
   // Geolocation & telemetry states
@@ -618,10 +579,6 @@ ${gpxPoints}
   const activePosition = coords || DEFAULT_LAGOS_COORDS;
   const isLowAccuracy = accuracy !== null && accuracy > 25;
 
-  // Convert GeoJSON LineString coordinates ([lng, lat]) to Leaflet format ([lat, lng])
-  const polylinePositions =
-    routeData?.geometry?.coordinates?.map((c) => [c[1], c[0]]) || [];
-
   if (isLiveTracking) {
     return (
       <CardioLiveScreen
@@ -845,11 +802,10 @@ ${gpxPoints}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
             <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-sky-500/20 space-y-1">
               <span className="font-bold text-slate-900 dark:text-white block font-mono text-[11px]">
-                🛡️ Zero AI Sharing
+                🛡️ Zero AI Sharing & Private Telemetry
               </span>
               <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                Your coordinates are processed directly on your device. Telemetry is never passed to
-                Groq or AI models.
+                Live GPS tracks never leave your device. Route planning sends only planned waypoints through our secure proxy. Coordinates are never sent to Groq or any AI model.
               </p>
             </div>
             <div className="p-3 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-sky-500/20 space-y-1">
@@ -1143,260 +1099,114 @@ ${gpxPoints}
       {/* MAIN CARDIO INTERFACE: MAP & CONTROL PANEL                */}
       {/* ========================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px] gap-6 items-start">
-        {/* LEAFLET MAP VIEW */}
-        <div className="space-y-3 min-w-0">
-          <div className="relative w-full h-[460px] sm:h-[540px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-card bg-slate-100 dark:bg-[#070a12]">
-            {/* Map Container */}
-            <div className="cardio-map-container h-full w-full">
-              <MapContainer
+        {/* VECTOR MAP VIEW - Sticky desktop layout with full height and zero dead space */}
+        <div className="space-y-3 min-w-0 lg:sticky lg:top-20">
+          <div className="relative w-full h-[52dvh] sm:h-[580px] lg:h-[calc(100vh-140px)] min-h-[480px] max-h-[920px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-card bg-slate-100 dark:bg-[#070a12]">
+            <Suspense fallback={<CardioMapSkeleton className="w-full h-full" />}>
+              <CardioVectorMap
                 center={mapCenterTarget}
                 zoom={15}
-                scrollWheelZoom={true}
-                className="w-full h-full"
-                attributionControl={true}
+                routeData={routeData}
+                userCoords={coords}
+                userAccuracy={accuracy}
+                userHeading={null}
+                isSimulated={isSimulated}
+                isDrawingMode={isDrawingMode}
+                setIsDrawingMode={setIsDrawingMode}
+                rawStroke={rawStroke}
+                setRawStroke={setRawStroke}
+                waypoints={customWaypoints}
+                setWaypoints={setCustomWaypoints}
+                onSnapToRoads={handleSnapCustomPath}
+                isSnapping={isSnapping}
+                snapError={snapError}
+                onRetrySnap={() => handleSnapCustomPath(rawStroke)}
+                onAcceptStraightLine={handleAcceptStraightLine}
+                onClearDrawing={handleClearDrawing}
+                onRecenter={handleRecenter}
+                heightClass="h-full w-full"
               >
-                <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
-                <MapController
-                  center={mapCenterTarget}
-                  zoom={15}
-                  bounds={mapBoundsTarget}
-                />
-
-                {/* Snapped Route Polyline */}
-                {polylinePositions.length > 0 && (
-                  <Polyline
-                    positions={polylinePositions}
-                    pathOptions={{
-                      color: '#f97316',
-                      weight: 5,
-                      opacity: 0.9,
-                      lineCap: 'round',
-                      lineJoin: 'round',
-                    }}
-                  />
-                )}
-
-                {/* User Current Position Marker & Accuracy Halo */}
-                {coords && (
-                  <>
-                    <Marker
-                      position={coords}
-                      icon={createUserMarkerIcon(isSimulated)}
-                    />
-                    {accuracy && (
-                      <Circle
-                        center={coords}
-                        radius={accuracy}
-                        pathOptions={{
-                          color: isSimulated ? '#0284c7' : '#f97316',
-                          fillColor: isSimulated ? '#38bdf8' : '#fb923c',
-                          fillOpacity: 0.15,
-                          weight: 1.5,
-                        }}
-                      />
-                    )}
-                  </>
-                )}
-
-                {/* Phase 2: Custom Path Drawing & Waypoint Layer */}
-                <CardioCustomDrawer
-                  isDrawingMode={isDrawingMode}
-                  setIsDrawingMode={setIsDrawingMode}
-                  rawStroke={rawStroke}
-                  setRawStroke={setRawStroke}
-                  waypoints={customWaypoints}
-                  setWaypoints={setCustomWaypoints}
-                  onSnapToRoads={handleSnapCustomPath}
-                  isSnapping={isSnapping}
-                  snapError={snapError}
-                  onRetrySnap={() => handleSnapCustomPath(rawStroke)}
-                  onAcceptStraightLine={handleAcceptStraightLine}
-                  onClearDrawing={handleClearDrawing}
-                />
-              </MapContainer>
-            </div>
-
-            {/* Phase 2: Drawing Mode Floating Overlay Toolbar */}
-            {isDrawingMode && (
-              <div
-                data-testid="drawing-controls-overlay"
-                className="absolute top-4 left-4 right-16 z-20 p-2.5 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-cyan-500/50 shadow-xl flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
-                  <span className="font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider text-[11px]">
-                    Drawing Mode Active
-                  </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold" data-testid="live-stroke-length">
-                    {(computePathDistanceMeters(rawStroke) / 1000).toFixed(2)} km ({Math.round(computePathDistanceMeters(rawStroke))} m)
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    data-testid="draw-undo-btn"
-                    onClick={() => setRawStroke((prev) => (prev.length > 0 ? prev.slice(0, -1) : []))}
-                    disabled={rawStroke.length === 0}
-                    className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold uppercase transition-colors disabled:opacity-40"
-                    title="Undo last stroke point"
-                  >
-                    Undo
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="draw-clear-btn"
-                    onClick={handleClearDrawing}
-                    disabled={rawStroke.length === 0}
-                    className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold uppercase transition-colors disabled:opacity-40"
-                    title="Clear drawn stroke"
-                  >
-                    Clear
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="draw-snap-btn"
-                    onClick={() => handleSnapCustomPath()}
-                    disabled={rawStroke.length < 2 || isSnapping}
-                    className="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm transition-all disabled:opacity-50 flex items-center gap-1"
-                    title="Snap drawn stroke to walkable roads"
-                  >
-                    {isSnapping ? 'Snapping...' : 'Snap to Roads'}
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="draw-cancel-btn"
-                    onClick={() => setIsDrawingMode(false)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-                    title="Exit drawing mode"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Non-modal Snapping Warning with Straight-Line Option */}
-            {snapError && (
-              <div
-                data-testid="snap-error-toast"
-                className="absolute bottom-16 left-4 right-4 z-20 p-3 rounded-xl bg-amber-500/10 dark:bg-amber-950/80 backdrop-blur-md border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-3 shadow-lg"
-              >
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span className="font-mono text-[11px]">{snapError}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    data-testid="snap-retry-btn"
-                    onClick={() => handleSnapCustomPath()}
-                    className="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-mono text-[11px] font-bold uppercase"
-                  >
-                    Retry Snapping
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="snap-straight-line-btn"
-                    onClick={handleAcceptStraightLine}
-                    className="px-2.5 py-1 rounded-lg border border-amber-500/40 text-amber-800 dark:text-amber-300 font-mono text-[11px] font-bold uppercase hover:bg-amber-500/20"
-                  >
-                    Run as Drawn (Straight-line)
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Floating Map Controls */}
-            <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
-              <button
-                type="button"
-                data-testid="cardio-recenter-btn"
-                onClick={handleRecenter}
-                className="w-10 h-10 rounded-xl bg-white dark:bg-[#0c1220] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-md flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500"
-                title="Recenter on My Position"
-                aria-label="Recenter Map"
-              >
-                <Crosshair className="w-5 h-5 text-orange-500" />
-              </button>
-            </div>
-
-            {/* Floating Route Distance HUD on Map (When route active) */}
-            {routeData && (
-              <div
-                data-testid="route-metrics-hud"
-                className="absolute top-4 left-4 z-20 p-3 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg space-y-1 font-mono text-xs"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] uppercase font-bold text-orange-600 dark:text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">
-                    {routeData.mode.toUpperCase()} CIRCUIT
-                  </span>
-                  {routeData.tolerancePercent !== undefined && (
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      ±{routeData.tolerancePercent}% target
-                    </span>
-                  )}
-                </div>
-                <div className="text-base font-black text-slate-900 dark:text-white" data-testid="hud-total-distance">
-                  {routeData.distanceKm.toFixed(2)} km{' '}
-                  <span className="text-xs font-normal text-slate-500">
-                    ({routeData.distanceMeters.toLocaleString()} m)
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-sans">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>
-                    Est. Duration: ~{Math.round(routeData.estimatedDurationSec / 60)} min
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Floating Telemetry Pill at Bottom of Map */}
-            <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex justify-center">
-              <div className="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#0c1220]/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-3 text-[11px] font-mono">
-                <div className="flex items-center gap-1.5">
+                {/* Floating Route Distance HUD on Map (When route active) */}
+                {routeData && (
                   <div
-                    className={`w-2 h-2 rounded-full ${
-                      permissionStatus === 'granted'
-                        ? isLowAccuracy
-                          ? 'bg-amber-500 animate-pulse'
-                          : 'bg-emerald-500'
-                        : 'bg-slate-400'
-                    }`}
-                  />
-                  <span className="font-bold text-slate-900 dark:text-white uppercase">
-                    {permissionStatus === 'granted'
-                      ? isSimulated
-                        ? 'Simulated GPS'
-                        : 'GPS Locked'
-                      : 'GPS Offline'}
-                  </span>
-                </div>
-
-                {coords && (
-                  <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
-                    {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
-                  </span>
-                )}
-
-                {accuracy !== null && (
-                  <span
-                    className={`font-semibold ${
-                      isLowAccuracy
-                        ? 'text-amber-600 dark:text-amber-400'
-                        : 'text-emerald-600 dark:text-emerald-400'
-                    }`}
+                    data-testid="route-metrics-hud"
+                    className="absolute top-4 left-4 z-20 p-3 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg space-y-1 font-mono text-xs pointer-events-auto"
                   >
-                    ±{Math.round(accuracy)}m
-                  </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] uppercase font-bold text-orange-600 dark:text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">
+                        {routeData.mode.toUpperCase()} CIRCUIT
+                      </span>
+                      {routeData.tolerancePercent !== undefined && (
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                          ±{routeData.tolerancePercent}% target
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      className="text-base font-black text-slate-900 dark:text-white"
+                      data-testid="hud-total-distance"
+                    >
+                      {routeData.distanceKm.toFixed(2)} km{' '}
+                      <span className="text-xs font-normal text-slate-500">
+                        ({routeData.distanceMeters.toLocaleString()} m)
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-sans">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <span>
+                        Est. Duration: ~{Math.round(routeData.estimatedDurationSec / 60)} min
+                      </span>
+                    </div>
+                  </div>
                 )}
-              </div>
-            </div>
+
+                {/* Floating Telemetry Pill at Bottom of Map */}
+                <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex justify-center">
+                  <div className="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#0c1220]/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-3 text-[11px] font-mono">
+                    <div className="flex items-center gap-1.5">
+                      <div
+                        className={`w-2 h-2 rounded-full ${
+                          permissionStatus === 'granted'
+                            ? isLowAccuracy
+                              ? 'bg-amber-500 animate-pulse'
+                              : 'bg-emerald-500'
+                            : 'bg-slate-400'
+                        }`}
+                      />
+                      <span className="font-bold text-slate-900 dark:text-white uppercase">
+                        {permissionStatus === 'granted'
+                          ? isSimulated
+                            ? 'Simulated GPS'
+                            : 'GPS Locked'
+                          : 'GPS Offline'}
+                      </span>
+                    </div>
+
+                    {coords && (
+                      <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
+                        {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
+                      </span>
+                    )}
+
+                    {accuracy !== null && (
+                      <span
+                        className={`font-semibold ${
+                          isLowAccuracy
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
+                      >
+                        ±{Math.round(accuracy)}m
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </CardioVectorMap>
+            </Suspense>
           </div>
 
           <div className="text-[11px] text-slate-400 dark:text-slate-500 font-mono flex items-center justify-between px-1">
-            <span>Engine: OpenRouteService (Foot-Walking) + OSM</span>
+            <span>Engine: OpenRouteService (Foot-Walking) + OpenFreeMap</span>
             <span>Terrain: Urban Paved / Flat</span>
           </div>
         </div>
