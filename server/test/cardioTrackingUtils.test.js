@@ -1,0 +1,144 @@
+import { test, describe } from 'node:test';
+import assert from 'node:assert';
+import {
+  haversineDistanceMeters,
+  filterGpsFix,
+  computeDistanceToPolyline,
+  computePathDistanceMeters,
+  simplifyRamerDouglasPeucker,
+  adaptiveSimplifyPath,
+  autoCloseLoopCheck,
+  formatDuration,
+  formatPace,
+  computePaceSecPerKm,
+} from '../../client/src/utils/cardioTrackingUtils.js';
+
+describe('T4c: Cardio Live Tracking Geodesy, Noise Filters & Off-Route Math', () => {
+  const p1 = { lat: 6.435, lng: 3.448 };
+  const p2 = { lat: 6.436, lng: 3.448 }; // ~111 meters North
+
+  test('Haversine Distance: accurately computes local displacement', () => {
+    const dist = haversineDistanceMeters(p1, p2);
+    assert.ok(dist >= 110 && dist <= 112, `Distance should be ~111m, got ${dist}`);
+    assert.strictEqual(haversineDistanceMeters(p1, p1), 0);
+  });
+
+  test('Noise Filter: Discards fixes with accuracy > 25m', () => {
+    const fixLowAcc = { lat: 6.4355, lng: 3.448, accuracy: 35, timestamp: 1000 };
+    const res = filterGpsFix({ prevFix: null, newFix: fixLowAcc });
+    assert.strictEqual(res.valid, false);
+    assert.ok(res.reason.includes('Accuracy uncertainty too high'));
+  });
+
+  test('Noise Filter: Discards jumps exceeding 9 m/s velocity', () => {
+    const prev = { lat: 6.435, lng: 3.448, accuracy: 5, timestamp: 1000 };
+    // Move 111m in 2 seconds -> ~55.5 m/s (> 9 m/s jump)
+    const jumpFix = { lat: 6.436, lng: 3.448, accuracy: 5, timestamp: 3000 };
+    const res = filterGpsFix({ prevFix: prev, newFix: jumpFix });
+    assert.strictEqual(res.valid, false);
+    assert.ok(res.reason.includes('Implausible jump speed'));
+  });
+
+  test('Noise Filter: Discards micro-drift stationary jitter (< 2m)', () => {
+    const prev = { lat: 6.435, lng: 3.448, accuracy: 5, timestamp: 1000 };
+    // Tiny jitter of 0.8m
+    const driftFix = { lat: 6.435005, lng: 3.448002, accuracy: 5, timestamp: 3000 };
+    const res = filterGpsFix({ prevFix: prev, newFix: driftFix });
+    assert.strictEqual(res.valid, false);
+    assert.strictEqual(res.isStationaryDrift, true);
+  });
+
+  test('Noise Filter: Accepts realistic running motion (3.5 m/s, accuracy 8m)', () => {
+    const prev = { lat: 6.435, lng: 3.448, accuracy: 8, timestamp: 1000 };
+    // ~7 meters in 2 seconds -> 3.5 m/s (realistic ~4:45/km running cadence)
+    const validFix = { lat: 6.435063, lng: 3.448, accuracy: 8, timestamp: 3000 };
+    const res = filterGpsFix({ prevFix: prev, newFix: validFix });
+    assert.strictEqual(res.valid, true);
+    assert.ok(res.distanceDelta >= 6 && res.distanceDelta <= 8);
+    assert.ok(res.smoothedFix);
+  });
+
+  test('Polyline Distance: Detects off-route deviations (> 50m)', () => {
+    // Simple straight line path
+    const path = [
+      [3.448, 6.430],
+      [3.448, 6.440],
+    ]; // North-South line along lng 3.448
+
+    // Point right on line
+    const onLinePoint = { lat: 6.435, lng: 3.448 };
+    const distOnLine = computeDistanceToPolyline(onLinePoint, path);
+    assert.ok(distOnLine < 2, `Point on line should be ~0m away, got ${distOnLine}`);
+
+    // Point 100m East (approx 0.0009 deg lng)
+    const offLinePoint = { lat: 6.435, lng: 3.4489 };
+    const distOffLine = computeDistanceToPolyline(offLinePoint, path);
+    assert.ok(distOffLine >= 90 && distOffLine <= 110, `Off line point should be ~100m away, got ${distOffLine}`);
+  });
+
+  test('Pace & Duration Formatting', () => {
+    assert.strictEqual(formatDuration(65), '01:05');
+    assert.strictEqual(formatDuration(3665), '1:01:05');
+
+    // 1000m in 300s -> 300s/km = 5:00 /km
+    const paceSec = computePaceSecPerKm(1000, 300);
+    assert.strictEqual(formatPace(paceSec), '5:00 /km');
+  });
+
+  test('Phase 2 Geometry: computePathDistanceMeters calculates total path metric length', () => {
+    // 3 segments of ~111m each -> total ~333m
+    const pts = [
+      { lat: 6.435, lng: 3.448 },
+      { lat: 6.436, lng: 3.448 },
+      { lat: 6.437, lng: 3.448 },
+      { lat: 6.438, lng: 3.448 },
+    ];
+    const totalDist = computePathDistanceMeters(pts);
+    assert.ok(totalDist >= 330 && totalDist <= 336, `Expected ~333m, got ${totalDist}`);
+  });
+
+  test('Phase 2 Geometry: simplifyRamerDouglasPeucker simplifies colinear points', () => {
+    // A straight line with 10 colinear points
+    const points = [];
+    for (let i = 0; i < 10; i++) {
+      points.push({ lat: 6.435 + i * 0.001, lng: 3.448 });
+    }
+    const simplified = simplifyRamerDouglasPeucker(points, 10);
+    assert.strictEqual(simplified.length, 2, 'Colinear line reduced strictly to start and end points');
+  });
+
+  test('Phase 2 Geometry: adaptiveSimplifyPath strictly bounds waypoint count <= 48 for ORS limits', () => {
+    // Generate an organic 200-point path
+    const points = [];
+    for (let i = 0; i < 200; i++) {
+      points.push({
+        lat: 6.435 + (i * 0.0001) + 0.0002 * Math.sin(i / 5),
+        lng: 3.448 + (i * 0.0001) + 0.0002 * Math.cos(i / 5),
+      });
+    }
+    const simplified = adaptiveSimplifyPath(points, 40);
+    assert.ok(simplified.length <= 48, `Expected <= 48 points for ORS limits, got ${simplified.length}`);
+    assert.ok(simplified.length >= 10, `Expected at least 10 representative points, got ${simplified.length}`);
+  });
+
+  test('Phase 2 Geometry: autoCloseLoopCheck identifies loops within 80m and closes them', () => {
+    const loopPoints = [
+      { lat: 6.435, lng: 3.448 },
+      { lat: 6.438, lng: 3.448 },
+      { lat: 6.438, lng: 3.451 },
+      { lat: 6.435, lng: 3.4482 }, // ~22m away from start
+    ];
+    const res = autoCloseLoopCheck(loopPoints, 80);
+    assert.strictEqual(res.isClosed, true);
+    assert.strictEqual(res.points[res.points.length - 1].lat, loopPoints[0].lat);
+    assert.strictEqual(res.points[res.points.length - 1].lng, loopPoints[0].lng);
+
+    // Open route
+    const openPoints = [
+      { lat: 6.435, lng: 3.448 },
+      { lat: 6.445, lng: 3.448 }, // > 1 km away
+    ];
+    const openRes = autoCloseLoopCheck(openPoints, 80);
+    assert.strictEqual(openRes.isClosed, false);
+  });
+});

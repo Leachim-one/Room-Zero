@@ -6,9 +6,13 @@ import api from '../../api/axios';
 import CardioLiveScreen from './CardioLiveScreen.jsx';
 import CardioSummaryModal from './CardioSummaryModal.jsx';
 import CardioHistoryAndBests from './CardioHistoryAndBests.jsx';
+import CardioCustomDrawer from './CardioCustomDrawer.jsx';
 import {
   formatDuration,
   formatPace,
+  computePathDistanceMeters,
+  adaptiveSimplifyPath,
+  autoCloseLoopCheck,
 } from '../../utils/cardioTrackingUtils.js';
 import {
   Navigation,
@@ -40,6 +44,8 @@ import {
   Award,
   Trophy,
   Download,
+  Pencil,
+  Undo,
 } from 'lucide-react';
 
 // Default tile provider from environment with standard OSM fallback
@@ -114,6 +120,13 @@ export const CardioShell = () => {
   const [isGeneratingRoute, setIsGeneratingRoute] = useState(false);
   const [routeError, setRouteError] = useState(null);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  // Custom Path Drawing & Snapping states (Phase 2)
+  const [isDrawingMode, setIsDrawingMode] = useState(false);
+  const [rawStroke, setRawStroke] = useState([]);
+  const [customWaypoints, setCustomWaypoints] = useState([]);
+  const [isSnapping, setIsSnapping] = useState(false);
+  const [snapError, setSnapError] = useState(null);
 
   // Rate-limit cooldown timer
   useEffect(() => {
@@ -434,8 +447,128 @@ ${gpxPoints}
   // Clear current route
   const handleClearRoute = () => {
     setRouteData(null);
+    setRawStroke([]);
+    setCustomWaypoints([]);
+    setSnapError(null);
+    setIsDrawingMode(false);
     setMapBoundsTarget(null);
     handleRecenter();
+  };
+
+  // Phase 2: Snap custom path to walkable roads
+  const handleSnapCustomPath = async (pointsToSnap = rawStroke, options = {}) => {
+    if (!pointsToSnap || pointsToSnap.length < 2) return;
+    const totalMeters = computePathDistanceMeters(pointsToSnap);
+
+    if (totalMeters < 200) {
+      setSnapError('Drawn route is too short (minimum 200m required for road snapping).');
+      return;
+    }
+    if (totalMeters > 42000) {
+      setSnapError('Drawn route exceeds 42 km marathon limit.');
+      return;
+    }
+
+    setIsSnapping(true);
+    setSnapError(null);
+
+    try {
+      // 1. Auto-close loop if start and end are within 80m
+      const { points: loopChecked } = autoCloseLoopCheck(pointsToSnap, 80);
+
+      // 2. Simplify points with RDP if not already simplified
+      const simplified = options.skipRDP
+        ? loopChecked
+        : adaptiveSimplifyPath(loopChecked, 40);
+
+      const simplifiedCoords = simplified.map((p) => [p.lng, p.lat]);
+
+      // 3. Batch snap through server proxy
+      let snappedCoords = simplifiedCoords;
+      try {
+        const snapRes = await api.post('/cardio/snap', {
+          coordinates: simplifiedCoords,
+          radius: 350,
+        });
+        if (snapRes.data.data?.snappedCoordinates?.length) {
+          snappedCoords = snapRes.data.data.snappedCoordinates;
+        }
+      } catch (snapErr) {
+        console.warn('[CardioShell] Snap proxy error, proceeding with simplified points:', snapErr);
+      }
+
+      // 4. Request pedestrian route through snapped coordinates
+      const startPt = { lat: snappedCoords[0][1], lng: snappedCoords[0][0] };
+      const waypoints = snappedCoords.slice(1).map((c) => ({ lat: c[1], lng: c[0] }));
+
+      const routeRes = await api.post('/cardio/routes/generate', {
+        start: startPt,
+        waypoints,
+        targetMeters: Math.round(totalMeters),
+        mode: 'custom',
+        preferences: {
+          avoidSteps,
+          green: preferGreen,
+        },
+      });
+
+      const generated = routeRes.data.data;
+      setRouteData(generated);
+      setCustomWaypoints(snappedCoords.map((c) => ({ lat: c[1], lng: c[0] })));
+      setIsDrawingMode(false);
+
+      if (generated.bbox && generated.bbox.length === 4) {
+        const southWest = [generated.bbox[1], generated.bbox[0]];
+        const northEast = [generated.bbox[3], generated.bbox[2]];
+        setMapBoundsTarget([southWest, northEast]);
+      }
+    } catch (err) {
+      console.error('[CardioShell] Custom snapping error:', err);
+      const errMsg =
+        err.response?.data?.message ||
+        err.message ||
+        'Failed to snap custom path to walkable roads.';
+      setSnapError(errMsg);
+    } finally {
+      setIsSnapping(false);
+    }
+  };
+
+  // Straight-line fallback when road routing fails or trainee prefers raw line
+  const handleAcceptStraightLine = () => {
+    if (!rawStroke || rawStroke.length < 2) return;
+    const totalMeters = computePathDistanceMeters(rawStroke);
+    const straightLineResult = {
+      routeId: `route_custom_raw_${Date.now()}`,
+      mode: 'custom',
+      distanceMeters: Math.round(totalMeters),
+      distanceKm: Number((totalMeters / 1000).toFixed(2)),
+      targetMeters: Math.round(totalMeters),
+      estimatedDurationSec: Math.round((totalMeters / 1000) * 330),
+      geometry: {
+        type: 'LineString',
+        coordinates: rawStroke.map((p) => [p.lng, p.lat]),
+      },
+      bbox: [
+        Math.min(...rawStroke.map((p) => p.lng)),
+        Math.min(...rawStroke.map((p) => p.lat)),
+        Math.max(...rawStroke.map((p) => p.lng)),
+        Math.max(...rawStroke.map((p) => p.lat)),
+      ],
+      attribution: 'Raw Drawn Stroke | Straight-line road estimate',
+      isStraightLine: true,
+    };
+    setRouteData(straightLineResult);
+    setCustomWaypoints([...rawStroke]);
+    setIsDrawingMode(false);
+    setSnapError(null);
+  };
+
+  const handleClearDrawing = () => {
+    setRawStroke([]);
+    setCustomWaypoints([]);
+    setRouteData(null);
+    setSnapError(null);
   };
 
   // Save Route to local list
@@ -1064,8 +1197,115 @@ ${gpxPoints}
                     )}
                   </>
                 )}
+
+                {/* Phase 2: Custom Path Drawing & Waypoint Layer */}
+                <CardioCustomDrawer
+                  isDrawingMode={isDrawingMode}
+                  setIsDrawingMode={setIsDrawingMode}
+                  rawStroke={rawStroke}
+                  setRawStroke={setRawStroke}
+                  waypoints={customWaypoints}
+                  setWaypoints={setCustomWaypoints}
+                  onSnapToRoads={handleSnapCustomPath}
+                  isSnapping={isSnapping}
+                  snapError={snapError}
+                  onRetrySnap={() => handleSnapCustomPath(rawStroke)}
+                  onAcceptStraightLine={handleAcceptStraightLine}
+                  onClearDrawing={handleClearDrawing}
+                />
               </MapContainer>
             </div>
+
+            {/* Phase 2: Drawing Mode Floating Overlay Toolbar */}
+            {isDrawingMode && (
+              <div
+                data-testid="drawing-controls-overlay"
+                className="absolute top-4 left-4 right-16 z-20 p-2.5 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-cyan-500/50 shadow-xl flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
+                  <span className="font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider text-[11px]">
+                    Drawing Mode Active
+                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold" data-testid="live-stroke-length">
+                    {(computePathDistanceMeters(rawStroke) / 1000).toFixed(2)} km ({Math.round(computePathDistanceMeters(rawStroke))} m)
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-testid="draw-undo-btn"
+                    onClick={() => setRawStroke((prev) => (prev.length > 0 ? prev.slice(0, -1) : []))}
+                    disabled={rawStroke.length === 0}
+                    className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold uppercase transition-colors disabled:opacity-40"
+                    title="Undo last stroke point"
+                  >
+                    Undo
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="draw-clear-btn"
+                    onClick={handleClearDrawing}
+                    disabled={rawStroke.length === 0}
+                    className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold uppercase transition-colors disabled:opacity-40"
+                    title="Clear drawn stroke"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="draw-snap-btn"
+                    onClick={() => handleSnapCustomPath()}
+                    disabled={rawStroke.length < 2 || isSnapping}
+                    className="px-3 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm transition-all disabled:opacity-50 flex items-center gap-1"
+                    title="Snap drawn stroke to walkable roads"
+                  >
+                    {isSnapping ? 'Snapping...' : 'Snap to Roads'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="draw-cancel-btn"
+                    onClick={() => setIsDrawingMode(false)}
+                    className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    title="Exit drawing mode"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Non-modal Snapping Warning with Straight-Line Option */}
+            {snapError && (
+              <div
+                data-testid="snap-error-toast"
+                className="absolute bottom-16 left-4 right-4 z-20 p-3 rounded-xl bg-amber-500/10 dark:bg-amber-950/80 backdrop-blur-md border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-3 shadow-lg"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span className="font-mono text-[11px]">{snapError}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="snap-retry-btn"
+                    onClick={() => handleSnapCustomPath()}
+                    className="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-mono text-[11px] font-bold uppercase"
+                  >
+                    Retry Snapping
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="snap-straight-line-btn"
+                    onClick={handleAcceptStraightLine}
+                    className="px-2.5 py-1 rounded-lg border border-amber-500/40 text-amber-800 dark:text-amber-300 font-mono text-[11px] font-bold uppercase hover:bg-amber-500/20"
+                  >
+                    Run as Drawn (Straight-line)
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Floating Map Controls */}
             <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
@@ -1208,6 +1448,11 @@ ${gpxPoints}
                     onClick={() => {
                       setRouteMode(m.key);
                       setRouteData(null);
+                      if (m.key === 'custom') {
+                        setIsDrawingMode(true);
+                      } else {
+                        setIsDrawingMode(false);
+                      }
                     }}
                     className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 border text-left ${
                       isSelected
@@ -1223,48 +1468,108 @@ ${gpxPoints}
             </div>
           </div>
 
-          {/* Target Distance Selector */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                Target Distance
-              </label>
-              <span className="text-sm font-black font-mono text-orange-600 dark:text-orange-400">
-                {targetDistanceKm.toFixed(1)} km ({(targetDistanceKm * 1000).toLocaleString()} m)
-              </span>
-            </div>
+          {/* Phase 2: Custom Circuit Drawing Mission Control Card */}
+          {routeMode === 'custom' && (
+            <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-500/5 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold font-mono uppercase text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
+                  <Pencil className="w-3.5 h-3.5" />
+                  Custom Circuit Drawing
+                </span>
+                {rawStroke.length > 0 && (
+                  <span className="text-[11px] font-mono text-cyan-500 font-bold" data-testid="custom-measured-distance">
+                    {(computePathDistanceMeters(rawStroke) / 1000).toFixed(2)} km
+                  </span>
+                )}
+              </div>
 
-            {/* Quick Pills */}
-            <div className="flex items-center gap-2">
-              {[1.0, 3.0, 5.0, 10.0].map((dist) => (
-                <button
-                  key={dist}
-                  type="button"
-                  data-testid={`quick-dist-${dist}km`}
-                  onClick={() => setTargetDistanceKm(dist)}
-                  className={`flex-1 min-h-[36px] rounded-lg text-xs font-mono font-bold border transition-colors ${
-                    targetDistanceKm === dist
-                      ? 'bg-orange-600 text-white border-orange-600'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  {dist}k
-                </button>
-              ))}
-            </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
+                Draw a freehand loop on the map or click sequential points. The engine will snap to pedestrian-safe roads and automatically close the loop if within ~80m.
+              </p>
 
-            {/* Fine-Tuning Slider */}
-            <input
-              type="range"
-              min="0.5"
-              max="21.1"
-              step="0.5"
-              value={targetDistanceKm}
-              onChange={(e) => setTargetDistanceKm(parseFloat(e.target.value))}
-              className="w-full accent-orange-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none"
-              aria-label="Target Distance Slider"
-            />
-          </div>
+              <div className="space-y-2 pt-1">
+                {!isDrawingMode && !routeData ? (
+                  <button
+                    type="button"
+                    data-testid="start-drawing-btn"
+                    onClick={() => {
+                      setIsDrawingMode(true);
+                      setRouteData(null);
+                    }}
+                    className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all"
+                  >
+                    <Pencil className="w-4 h-4" />
+                    <span>{rawStroke.length > 0 ? 'Resume Drawing' : 'Start Drawing on Map'}</span>
+                  </button>
+                ) : isDrawingMode ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      data-testid="custom-snap-btn"
+                      onClick={() => handleSnapCustomPath()}
+                      disabled={rawStroke.length < 2 || isSnapping}
+                      className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-all disabled:opacity-50"
+                    >
+                      <Sparkles className={`w-4 h-4 ${isSnapping ? 'animate-spin' : ''}`} />
+                      <span>{isSnapping ? 'Snapping to Roads...' : 'Snap to Roads'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsDrawingMode(false)}
+                      className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase"
+                    >
+                      Done
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          )}
+
+          {/* Target Distance Selector (Only for loop and out-and-back) */}
+          {routeMode !== 'custom' && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                  Target Distance
+                </label>
+                <span className="text-sm font-black font-mono text-orange-600 dark:text-orange-400">
+                  {targetDistanceKm.toFixed(1)} km ({(targetDistanceKm * 1000).toLocaleString()} m)
+                </span>
+              </div>
+
+              {/* Quick Pills */}
+              <div className="flex items-center gap-2">
+                {[1.0, 3.0, 5.0, 10.0].map((dist) => (
+                  <button
+                    key={dist}
+                    type="button"
+                    data-testid={`quick-dist-${dist}km`}
+                    onClick={() => setTargetDistanceKm(dist)}
+                    className={`flex-1 min-h-[36px] rounded-lg text-xs font-mono font-bold border transition-colors ${
+                      targetDistanceKm === dist
+                        ? 'bg-orange-600 text-white border-orange-600'
+                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    {dist}k
+                  </button>
+                ))}
+              </div>
+
+              {/* Fine-Tuning Slider */}
+              <input
+                type="range"
+                min="0.5"
+                max="21.1"
+                step="0.5"
+                value={targetDistanceKm}
+                onChange={(e) => setTargetDistanceKm(parseFloat(e.target.value))}
+                className="w-full accent-orange-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none"
+                aria-label="Target Distance Slider"
+              />
+            </div>
+          )}
 
           {/* Route Preferences */}
           {routeMode !== 'free' && (
@@ -1351,6 +1656,26 @@ ${gpxPoints}
                       );
                     })}
                   </div>
+                </div>
+              )}
+
+              {/* Custom Path Waypoints Summary & Re-draw */}
+              {routeMode === 'custom' && (
+                <div className="pt-1.5 border-t border-orange-500/20 flex items-center justify-between text-xs font-mono">
+                  <span className="text-slate-600 dark:text-slate-400">
+                    {customWaypoints.length > 0 ? `${customWaypoints.length} Road-Snapped Waypoints` : 'Custom Drawn Route'}
+                  </span>
+                  <button
+                    type="button"
+                    data-testid="redraw-custom-btn"
+                    onClick={() => {
+                      setIsDrawingMode(true);
+                      setRouteData(null);
+                    }}
+                    className="text-xs text-orange-600 dark:text-orange-400 font-bold hover:underline"
+                  >
+                    Re-draw
+                  </button>
                 </div>
               )}
 
@@ -1442,6 +1767,19 @@ ${gpxPoints}
               >
                 <Play className="w-4 h-4" />
                 <span>Start Road Work Run</span>
+              </button>
+            ) : routeMode === 'custom' ? (
+              <button
+                type="button"
+                data-testid="cardio-draw-route-btn"
+                onClick={() => {
+                  setIsDrawingMode(true);
+                  setRouteData(null);
+                }}
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500"
+              >
+                <Pencil className="w-4 h-4" />
+                <span>{rawStroke.length > 0 ? 'Resume Drawing' : 'Draw Custom Route on Map'}</span>
               </button>
             ) : (
               <button
