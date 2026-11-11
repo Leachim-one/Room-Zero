@@ -53,11 +53,16 @@ test.describe('Phase 2: Custom Path Freehand Drawing, Snapping, and Waypoint Edi
     await page.goto('/bodyweight/cardio');
     await page.waitForSelector('[data-testid="cardio-shell-container"]', { timeout: 20000 });
 
+    // Wait for vector map and canvas to settle
+    const canvas = page.locator('canvas.maplibregl-canvas');
+    await expect(canvas).toBeVisible({ timeout: 15000 });
+    await page.waitForTimeout(2000);
+
     // 3. Switch to Custom Path Mode
     console.log('[Phase 2 Test] Switching to Custom Path mode...');
     const customModeBtn = page.locator('[data-testid="mode-btn-custom"]');
     await customModeBtn.click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(600);
 
     // Verify drawing controls overlay appears on map
     await expect(page.locator('[data-testid="drawing-controls-overlay"]')).toBeVisible();
@@ -66,8 +71,8 @@ test.describe('Phase 2: Custom Path Freehand Drawing, Snapping, and Waypoint Edi
 
     // 4. Simulate freehand stroke drawing across the map canvas
     console.log('[Phase 2 Test] Simulating freehand stroke drawing...');
-    const mapElement = page.locator('.cardio-map-container');
-    const box = await mapElement.boundingBox();
+    await expect(canvas).toBeVisible({ timeout: 15000 });
+    const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
 
     const startX = box.x + box.width * 0.45;
@@ -84,11 +89,11 @@ test.describe('Phase 2: Custom Path Freehand Drawing, Snapping, and Waypoint Edi
       const angle = (i / steps) * 2 * Math.PI;
       const x = startX + radius * Math.cos(angle);
       const y = startY + radius * Math.sin(angle);
-      await page.mouse.move(x, y, { steps: 2 });
+      await page.mouse.move(x, y, { steps: 3 });
       await page.waitForTimeout(40);
     }
     await page.mouse.up();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(600);
 
     // Verify live stroke distance metric is displayed and > 0 km
     const strokeLengthEl = page.locator('[data-testid="live-stroke-length"]');

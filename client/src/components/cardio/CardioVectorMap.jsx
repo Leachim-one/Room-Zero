@@ -159,6 +159,8 @@ export const CardioVectorMap = ({
   onRecenter,
   className = '',
   heightClass = 'h-full min-h-[460px] sm:min-h-[540px]',
+  breadcrumbTrail = [],
+  autoFollow = false,
   children,
 }) => {
   const mapContainerRef = useRef(null);
@@ -421,6 +423,44 @@ export const CardioVectorMap = ({
             paint: {
               'line-color': '#06b6d4',
               'line-width': 5,
+              'line-opacity': 0.95,
+            },
+          },
+          beforeId
+        );
+      }
+
+      // 3b. LIVE RUNNER COMPLETED TRACK BREADCRUMB SOURCE & LAYER
+      if (!map.getSource('breadcrumb-source')) {
+        const breadcrumbCoords = (breadcrumbTrail || []).map((p) => [
+          p.lng !== undefined ? p.lng : p[1],
+          p.lat !== undefined ? p.lat : p[0],
+        ]);
+        map.addSource('breadcrumb-source', {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            geometry: {
+              type: 'LineString',
+              coordinates: breadcrumbCoords.length >= 2 ? breadcrumbCoords : [],
+            },
+          },
+        });
+      }
+
+      if (!map.getLayer('breadcrumb-line')) {
+        map.addLayer(
+          {
+            id: 'breadcrumb-line',
+            type: 'line',
+            source: 'breadcrumb-source',
+            layout: {
+              'line-cap': 'round',
+              'line-join': 'round',
+            },
+            paint: {
+              'line-color': '#10b981', // emerald green for active run track
+              'line-width': ['interpolate', ['linear'], ['zoom'], 11, 4, 15, 6, 18, 9],
               'line-opacity': 0.95,
             },
           },
@@ -697,6 +737,38 @@ export const CardioVectorMap = ({
   }, [routeData]);
 
   /**
+   * Updates Live Runner Breadcrumb Trail Source and handles camera auto-follow
+   */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+
+    const source = map.getSource('breadcrumb-source');
+    if (source && Array.isArray(breadcrumbTrail)) {
+      const coords = breadcrumbTrail.map((p) => [
+        p.lng !== undefined ? p.lng : p[1],
+        p.lat !== undefined ? p.lat : p[0],
+      ]);
+      source.setData({
+        type: 'Feature',
+        geometry: {
+          type: 'LineString',
+          coordinates: coords.length >= 2 ? coords : [],
+        },
+      });
+    }
+
+    // Auto-follow active runner position if enabled
+    if (autoFollow && userCoords && Array.isArray(userCoords) && userCoords.length >= 2) {
+      map.easeTo({
+        center: [userCoords[1], userCoords[0]],
+        duration: 600,
+        essential: false,
+      });
+    }
+  }, [breadcrumbTrail, autoFollow, userCoords]);
+
+  /**
    * Updates Start and Finish HTML Markers
    */
   useEffect(() => {
@@ -915,14 +987,27 @@ export const CardioVectorMap = ({
       }
     };
 
+    const canvas = map.getCanvas();
+    if (canvas) {
+      canvas.addEventListener('pointerdown', handlePointerDown);
+      canvas.addEventListener('mousedown', handlePointerDown);
+    }
     container.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('mousemove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('mouseup', handlePointerUp);
 
     return () => {
+      if (canvas) {
+        canvas.removeEventListener('pointerdown', handlePointerDown);
+        canvas.removeEventListener('mousedown', handlePointerDown);
+      }
       container.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('mousemove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('mouseup', handlePointerUp);
       if (rafIdRef.current) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;

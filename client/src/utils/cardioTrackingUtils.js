@@ -5,10 +5,11 @@
  */
 
 export const TRACKING_CONFIG = {
-  MAX_ACCURACY_METERS: 25.0, // Discard fixes worse than 25m accuracy
+  MAX_ACCURACY_METERS: 50.0, // Discard fixes worse than 50m accuracy (per Phase 4 spec)
   MAX_SPEED_MPS: 9.0, // 9 m/s (~32.4 km/h) max reasonable sprinting speed
   MIN_DISPLACEMENT_METERS: 2.0, // Ignore tiny drift below 2m
-  OFF_ROUTE_THRESHOLD_METERS: 50.0, // Trigger off-route alert when > 50m from path
+  OFF_ROUTE_THRESHOLD_METERS: 40.0, // Trigger off-route alert when > 40m from path for >= 10s
+  OFF_ROUTE_DURATION_SEC: 10, // Must sustain 40m deviation for 10 seconds before alerting
   SMOOTHING_ALPHA: 0.75, // Weight for newest fix in EMA smoothing
   ROLLING_PACE_WINDOW_SEC: 30, // Rolling window for current pace
 };
@@ -94,8 +95,8 @@ export const filterGpsFix = ({
     }
   }
 
-  // 4. Light EMA smoothing
-  const smoothed = smoothCoordinates(prevFix, newFix);
+  // 4. Light EMA smoothing (bypassed for simulated discrete steps to prevent chord-cutting on large test leaps)
+  const smoothed = newFix?.isSimulated ? newFix : smoothCoordinates(prevFix, newFix);
 
   return {
     valid: true,
@@ -343,6 +344,149 @@ export const computeDistanceMarkers = (coordinates, stepMeters = 1000) => {
   };
 };
 
+/**
+ * Interpolates a coordinate point [lat, lng] along a GeoJSON line coordinate array at distanceMeters.
+ * Used for faithful dev simulation replay directly along the road-snapped active route.
+ */
+export const interpolatePointAlongPolyline = (coordinates, distanceMeters = 0) => {
+  if (!Array.isArray(coordinates) || coordinates.length === 0) {
+    return { lat: 6.435, lng: 3.448 };
+  }
+  if (coordinates.length === 1) {
+    const p = coordinates[0];
+    return {
+      lat: p.lat !== undefined ? p.lat : p[1],
+      lng: p.lng !== undefined ? p.lng : p[0],
+    };
+  }
+
+  // Normalize points to { lat, lng }
+  const points = coordinates.map((c) => ({
+    lat: c.lat !== undefined ? c.lat : c[1],
+    lng: c.lng !== undefined ? c.lng : c[0],
+  }));
+
+  if (distanceMeters <= 0) return points[0];
+
+  let accumulated = 0;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const segDist = haversineDistanceMeters(p1, p2);
+
+    if (segDist <= 0) continue;
+
+    if (accumulated + segDist >= distanceMeters) {
+      const ratio = Math.max(0, Math.min(1, (distanceMeters - accumulated) / segDist));
+      return {
+        lat: p1.lat + ratio * (p2.lat - p1.lat),
+        lng: p1.lng + ratio * (p2.lng - p1.lng),
+      };
+    }
+
+    accumulated += segDist;
+  }
+
+  // If distance exceeds polyline length, return last coordinate
+  return points[points.length - 1];
+};
+
+/**
+ * Computes exact astronomical sunset for Lagos, Nigeria (6.45°N, 3.40°E, WAT UTC+1)
+ * Uses standard solar zenith equation without external network dependencies.
+ */
+export const calculateLagosSunset = (date = new Date()) => {
+  const year = date.getFullYear();
+  const startOfYear = new Date(Date.UTC(year, 0, 1));
+  const dayOfYear = Math.floor((date.getTime() - startOfYear.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+
+  const latRad = (6.4531 * Math.PI) / 180; // Lagos latitude
+  const lng = 3.3958; // Lagos longitude
+
+  // Fractional year in radians
+  const gamma = ((2 * Math.PI) / 365) * (dayOfYear - 1 + (18 - 12) / 24);
+
+  // Equation of time in minutes
+  const eqTime =
+    229.18 *
+    (0.000075 +
+      0.001868 * Math.cos(gamma) -
+      0.032077 * Math.sin(gamma) -
+      0.014615 * Math.cos(2 * gamma) -
+      0.040849 * Math.sin(2 * gamma));
+
+  // Solar declination in radians
+  const decl =
+    0.006918 -
+    0.399912 * Math.cos(gamma) +
+    0.070257 * Math.sin(gamma) -
+    0.006758 * Math.cos(2 * gamma) +
+    0.000907 * Math.sin(2 * gamma);
+
+  // Solar hour angle at sunset (zenith = 90.833 deg for atmospheric refraction)
+  const cosH0 =
+    (Math.cos((90.833 * Math.PI) / 180) - Math.sin(latRad) * Math.sin(decl)) /
+    (Math.cos(latRad) * Math.cos(decl));
+
+  const clampedCosH0 = Math.max(-1, Math.min(1, cosH0));
+  const h0 = (Math.acos(clampedCosH0) * 180) / Math.PI;
+
+  // UTC sunset in minutes from midnight
+  const sunsetUtcMinutes = 720 - 4 * lng - eqTime + h0 * 4;
+  // Lagos is UTC+1 (WAT) year-round
+  const sunsetWatMinutes = sunsetUtcMinutes + 60;
+
+  const hours = Math.floor(sunsetWatMinutes / 60);
+  const minutes = Math.round(sunsetWatMinutes % 60);
+
+  // Build timestamp for today's sunset in UTC
+  const sunsetDate = new Date(date);
+  sunsetDate.setUTCHours(Math.floor(sunsetUtcMinutes / 60), Math.round(sunsetUtcMinutes % 60), 0, 0);
+
+  const timeString = `${hours.toString().padStart(2, '0')}:${minutes
+    .toString()
+    .padStart(2, '0')} WAT`;
+
+  return {
+    hours,
+    minutes,
+    totalMinutesWAT: sunsetWatMinutes,
+    timeString,
+    sunsetTimestamp: sunsetDate.getTime(),
+  };
+};
+
+/**
+ * Checks if a planned run extending for durationMinutes will finish after Lagos sunset.
+ * Returns actionable warning details tying into the "Daylight & Ground" safety protocol.
+ */
+export const checkSunsetWarning = (startTimeMs = Date.now(), durationMinutes = 20) => {
+  const startDate = new Date(startTimeMs);
+  const sunset = calculateLagosSunset(startDate);
+  const projectedFinishMs = startTimeMs + durationMinutes * 60 * 1000;
+
+  // If projected finish is later than sunset timestamp on that date
+  const passesSunset = projectedFinishMs >= sunset.sunsetTimestamp;
+
+  const finishDate = new Date(projectedFinishMs);
+  // Format finish time in WAT (UTC+1)
+  const finishUtcHours = finishDate.getUTCHours();
+  const finishWatHours = (finishUtcHours + 1) % 24;
+  const finishWatMins = finishDate.getUTCMinutes();
+  const finishTimeString = `${finishWatHours.toString().padStart(2, '0')}:${finishWatMins
+    .toString()
+    .padStart(2, '0')} WAT`;
+
+  return {
+    passesSunset,
+    sunsetTimeString: sunset.timeString,
+    estimatedFinishString: finishTimeString,
+    warningMessage: passesSunset
+      ? `⚠️ Low Light / Sunset Warning: Estimated finish at ${finishTimeString} occurs after Lagos sunset (~${sunset.timeString}). Wear reflective gear or choose an enclosed circuit (e.g. Ikoyi Golf or Onikan).`
+      : null,
+  };
+};
+
 export default {
   TRACKING_CONFIG,
   haversineDistanceMeters,
@@ -354,6 +498,9 @@ export default {
   adaptiveSimplifyPath,
   autoCloseLoopCheck,
   computeDistanceMarkers,
+  interpolatePointAlongPolyline,
+  calculateLagosSunset,
+  checkSunsetWarning,
   formatDuration,
   formatPace,
   computePaceSecPerKm,

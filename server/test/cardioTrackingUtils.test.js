@@ -9,6 +9,9 @@ import {
   adaptiveSimplifyPath,
   autoCloseLoopCheck,
   computeDistanceMarkers,
+  interpolatePointAlongPolyline,
+  calculateLagosSunset,
+  checkSunsetWarning,
   formatDuration,
   formatPace,
   computePaceSecPerKm,
@@ -24,11 +27,17 @@ describe('T4c: Cardio Live Tracking Geodesy, Noise Filters & Off-Route Math', ()
     assert.strictEqual(haversineDistanceMeters(p1, p1), 0);
   });
 
-  test('Noise Filter: Discards fixes with accuracy > 25m', () => {
-    const fixLowAcc = { lat: 6.4355, lng: 3.448, accuracy: 35, timestamp: 1000 };
-    const res = filterGpsFix({ prevFix: null, newFix: fixLowAcc });
-    assert.strictEqual(res.valid, false);
-    assert.ok(res.reason.includes('Accuracy uncertainty too high'));
+  test('Noise Filter: Discards fixes with accuracy > 50m (Phase 4 50m threshold)', () => {
+    // 35m accuracy should now be accepted under the 50m threshold
+    const fix35m = { lat: 6.4355, lng: 3.448, accuracy: 35, timestamp: 1000 };
+    const res35 = filterGpsFix({ prevFix: null, newFix: fix35m });
+    assert.strictEqual(res35.valid, true);
+
+    // 55m accuracy should be rejected (> 50m threshold)
+    const fix55m = { lat: 6.4355, lng: 3.448, accuracy: 55, timestamp: 1000 };
+    const res55 = filterGpsFix({ prevFix: null, newFix: fix55m });
+    assert.strictEqual(res55.valid, false);
+    assert.ok(res55.reason.includes('Accuracy uncertainty too high'));
   });
 
   test('Noise Filter: Discards jumps exceeding 9 m/s velocity', () => {
@@ -171,5 +180,56 @@ describe('T4c: Cardio Live Tracking Geodesy, Noise Filters & Off-Route Math', ()
     // Edge cases
     assert.strictEqual(computeDistanceMarkers([]).features.length, 0);
     assert.strictEqual(computeDistanceMarkers([[3.448, 6.43]]).features.length, 0);
+  });
+
+  test('Phase 4: interpolatePointAlongPolyline returns accurate intermediate coords', () => {
+    // 2-point line ~111m long
+    const line = [
+      [3.448, 6.435],
+      [3.448, 6.436],
+    ];
+
+    // Distance 0 -> returns start
+    const pStart = interpolatePointAlongPolyline(line, 0);
+    assert.strictEqual(pStart.lat, 6.435);
+    assert.strictEqual(pStart.lng, 3.448);
+
+    // Distance halfway (~55.5m) -> midpoint
+    const pMid = interpolatePointAlongPolyline(line, 55.5);
+    assert.ok(Math.abs(pMid.lat - 6.4355) < 0.0001);
+    assert.strictEqual(pMid.lng, 3.448);
+
+    // Distance exceeding line length -> returns end point
+    const pEnd = interpolatePointAlongPolyline(line, 200);
+    assert.strictEqual(pEnd.lat, 6.436);
+    assert.strictEqual(pEnd.lng, 3.448);
+  });
+
+  test('Phase 4: calculateLagosSunset returns accurate WAT sunset time', () => {
+    // June 21 summer solstice
+    const solstice = new Date(Date.UTC(2026, 5, 21, 12, 0, 0));
+    const sunsetSolstice = calculateLagosSunset(solstice);
+    assert.ok(sunsetSolstice.hours === 18 || sunsetSolstice.hours === 19);
+    assert.ok(sunsetSolstice.timeString.includes('WAT'));
+
+    // December 21 winter solstice
+    const winter = new Date(Date.UTC(2026, 11, 21, 12, 0, 0));
+    const sunsetWinter = calculateLagosSunset(winter);
+    assert.ok(sunsetWinter.hours === 18 || sunsetWinter.hours === 19);
+    assert.ok(sunsetWinter.timeString.includes('WAT'));
+  });
+
+  test('Phase 4: checkSunsetWarning flags runs finishing after sunset', () => {
+    // Run starting at 18:45 WAT (17:45 UTC) for 30 minutes -> finishes ~19:15 WAT (after ~18:45 sunset)
+    const lateEvening = new Date(Date.UTC(2026, 5, 21, 17, 45, 0)).getTime();
+    const warnLate = checkSunsetWarning(lateEvening, 30);
+    assert.strictEqual(warnLate.passesSunset, true);
+    assert.ok(warnLate.warningMessage.includes('Low Light / Sunset Warning'));
+
+    // Run starting at 07:00 WAT (06:00 UTC) for 30 minutes -> finishes well before sunset
+    const morning = new Date(Date.UTC(2026, 5, 21, 6, 0, 0)).getTime();
+    const warnMorning = checkSunsetWarning(morning, 30);
+    assert.strictEqual(warnMorning.passesSunset, false);
+    assert.strictEqual(warnMorning.warningMessage, null);
   });
 });

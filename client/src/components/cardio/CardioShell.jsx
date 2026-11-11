@@ -11,6 +11,7 @@ import {
   computePathDistanceMeters,
   adaptiveSimplifyPath,
   autoCloseLoopCheck,
+  checkSunsetWarning,
 } from '../../utils/cardioTrackingUtils.js';
 import {
   Navigation,
@@ -29,6 +30,7 @@ import {
   Lock,
   ChevronDown,
   ChevronUp,
+  ChevronRight,
   Activity,
   CheckCircle2,
   Clock,
@@ -58,6 +60,7 @@ export const CardioShell = () => {
   const [permissionError, setPermissionError] = useState(null);
   const [isLocating, setIsLocating] = useState(false);
   const [isSimulated, setIsSimulated] = useState(false);
+  const [showPermissionModal, setShowPermissionModal] = useState(false);
 
   // Safety & Platform Guidance states
   const [safetyCardDismissed, setSafetyCardDismissed] = useState(() => {
@@ -578,6 +581,95 @@ ${gpxPoints}
   // Active position & accuracy state calculations
   const activePosition = coords || DEFAULT_LAGOS_COORDS;
   const isLowAccuracy = accuracy !== null && accuracy > 25;
+
+  // Insecure context detection (HTTP access outside localhost/127.0.0.1)
+  const isInsecureContext =
+    typeof window !== 'undefined' &&
+    window.isSecureContext === false &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1';
+
+  // 6 Typed GPS Status Pill States
+  const getGpsStatus = () => {
+    if (isInsecureContext) {
+      return {
+        key: 'insecure',
+        label: 'INSECURE CONTEXT (HTTP)',
+        dotClass: 'bg-amber-500 animate-pulse',
+        textClass: 'text-amber-600 dark:text-amber-400',
+        clickable: true,
+        action: 'open_platform_limits',
+        title: 'Click to view mobile HTTPS platform constraints',
+      };
+    }
+    if (isLocating) {
+      return {
+        key: 'requesting',
+        label: 'REQUESTING GPS...',
+        dotClass: 'bg-sky-400 animate-ping',
+        textClass: 'text-sky-600 dark:text-sky-400',
+        clickable: false,
+      };
+    }
+    if (permissionStatus === 'denied') {
+      return {
+        key: 'denied',
+        label: 'GPS DENIED (ENABLE IN BROWSER)',
+        dotClass: 'bg-rose-500',
+        textClass: 'text-rose-600 dark:text-rose-400',
+        clickable: true,
+        action: 'open_denied_modal',
+        title: 'Click to view 3-step browser permission fix instructions',
+      };
+    }
+    if (isSimulated) {
+      return {
+        key: 'simulated',
+        label: 'SIMULATED GPS',
+        dotClass: 'bg-sky-500',
+        textClass: 'text-sky-600 dark:text-sky-400',
+        clickable: false,
+      };
+    }
+    if (permissionStatus === 'granted' && coords) {
+      const isAmber = accuracy !== null && accuracy > 25;
+      return {
+        key: 'locked',
+        label: `LOCKED (±${Math.round(accuracy || 10)}m)`,
+        dotClass: isAmber ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500',
+        textClass: isAmber
+          ? 'text-amber-600 dark:text-amber-400'
+          : 'text-emerald-600 dark:text-emerald-400',
+        clickable: false,
+      };
+    }
+    return {
+      key: 'offline',
+      label: 'GPS OFFLINE',
+      dotClass: 'bg-slate-400',
+      textClass: 'text-slate-600 dark:text-slate-400',
+      clickable: false,
+    };
+  };
+
+  const handleStatusPillClick = () => {
+    const status = getGpsStatus();
+    if (status.action === 'open_denied_modal') {
+      setShowPermissionModal(true);
+    } else if (status.action === 'open_platform_limits') {
+      setShowPlatformLimits(true);
+      const el =
+        document.getElementById('platform-limits-card') ||
+        document.querySelector('[data-testid="platform-limits-card"]');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  // Lagos sunset check for planned run duration
+  const estimatedDurationMinutes = routeData
+    ? Math.round(routeData.estimatedDurationSec / 60)
+    : Math.round(targetDistanceKm * 5.5);
+  const sunsetAdvisory = checkSunsetWarning(Date.now(), estimatedDurationMinutes);
 
   if (isLiveTracking) {
     return (
@@ -1162,44 +1254,54 @@ ${gpxPoints}
 
                 {/* Floating Telemetry Pill at Bottom of Map */}
                 <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex justify-center">
-                  <div className="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-[#0c1220]/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-3 text-[11px] font-mono">
-                    <div className="flex items-center gap-1.5">
-                      <div
-                        className={`w-2 h-2 rounded-full ${
-                          permissionStatus === 'granted'
-                            ? isLowAccuracy
-                              ? 'bg-amber-500 animate-pulse'
-                              : 'bg-emerald-500'
-                            : 'bg-slate-400'
-                        }`}
-                      />
-                      <span className="font-bold text-slate-900 dark:text-white uppercase">
-                        {permissionStatus === 'granted'
-                          ? isSimulated
-                            ? 'Simulated GPS'
-                            : 'GPS Locked'
-                          : 'GPS Offline'}
-                      </span>
-                    </div>
-
-                    {coords && (
-                      <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
-                        {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
-                      </span>
-                    )}
-
-                    {accuracy !== null && (
-                      <span
-                        className={`font-semibold ${
-                          isLowAccuracy
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-emerald-600 dark:text-emerald-400'
+                  {(() => {
+                    const status = getGpsStatus();
+                    return (
+                      <button
+                        type="button"
+                        data-testid="gps-status-pill"
+                        onClick={status.clickable ? handleStatusPillClick : undefined}
+                        title={status.title || status.label}
+                        className={`pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-2.5 text-[11px] font-mono transition-all ${
+                          status.clickable
+                            ? 'cursor-pointer hover:border-orange-500/50 hover:shadow-lg'
+                            : 'cursor-default'
                         }`}
                       >
-                        ±{Math.round(accuracy)}m
-                      </span>
-                    )}
-                  </div>
+                        <span className="flex items-center gap-1.5">
+                          <span className={`w-2 h-2 rounded-full ${status.dotClass}`} />
+                          <span
+                            className={`font-bold uppercase tracking-wider ${status.textClass}`}
+                            data-testid="gps-status-label"
+                          >
+                            {status.label}
+                          </span>
+                        </span>
+
+                        {coords && (
+                          <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
+                            {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
+                          </span>
+                        )}
+
+                        {status.key === 'locked' && accuracy !== null && (
+                          <span
+                            className={`font-semibold ${
+                              isLowAccuracy
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-emerald-600 dark:text-emerald-400'
+                            }`}
+                          >
+                            ±{Math.round(accuracy)}m
+                          </span>
+                        )}
+
+                        {status.clickable && (
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                        )}
+                      </button>
+                    );
+                  })()}
                 </div>
               </CardioVectorMap>
             </Suspense>
@@ -1555,6 +1657,24 @@ ${gpxPoints}
             </div>
           )}
 
+          {/* Lagos Sunset Safety Advisory Notice */}
+          {sunsetAdvisory.passesSunset && (
+            <div
+              data-testid="cardio-sunset-warning"
+              className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5 animate-in fade-in"
+            >
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+              <div className="space-y-0.5 flex-1 font-sans">
+                <span className="font-bold font-mono uppercase text-[10px] block text-amber-900 dark:text-amber-300">
+                  Daylight Safety // Lagos Sunset Advisory
+                </span>
+                <p className="text-[11px] leading-relaxed opacity-90">
+                  {sunsetAdvisory.warningMessage}
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Action Launch Buttons */}
           <div className="space-y-2 pt-2">
             {routeMode === 'free' ? (
@@ -1671,6 +1791,111 @@ ${gpxPoints}
           isSaving={isSavingRun}
           onClose={() => setShowSummaryModal(false)}
         />
+      )}
+
+      {/* 3-Step Browser Permission Fix Diagnostic Modal */}
+      {showPermissionModal && (
+        <div
+          data-testid="cardio-permission-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md bg-white dark:bg-[#0c1220] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4 font-sans text-slate-800 dark:text-slate-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+                  <AlertTriangle className="w-4 h-4" />
+                </div>
+                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-slate-900 dark:text-white">
+                  Enable Location Access
+                </h3>
+              </div>
+              <button
+                type="button"
+                data-testid="close-permission-modal-btn"
+                onClick={() => setShowPermissionModal(false)}
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
+              Your browser has denied location access for this site. To track live outdoor road work,
+              restore permissions in 3 steps:
+            </p>
+
+            <ol className="text-xs space-y-2.5 font-sans">
+              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center shrink-0 font-bold font-mono text-[11px] mt-0.5">
+                  1
+                </span>
+                <div className="space-y-0.5">
+                  <strong className="text-slate-900 dark:text-white block font-mono text-xs">
+                    Click the Site Settings Icon
+                  </strong>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed block">
+                    In your browser URL / address bar, click the padlock or site settings control icon.
+                  </span>
+                </div>
+              </li>
+              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center shrink-0 font-bold font-mono text-[11px] mt-0.5">
+                  2
+                </span>
+                <div className="space-y-0.5">
+                  <strong className="text-slate-900 dark:text-white block font-mono text-xs">
+                    Toggle Location to "Allow"
+                  </strong>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed block">
+                    Locate "Location" under Site Permissions and switch permission from "Block" to "Allow".
+                  </span>
+                </div>
+              </li>
+              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center shrink-0 font-bold font-mono text-[11px] mt-0.5">
+                  3
+                </span>
+                <div className="space-y-0.5">
+                  <strong className="text-slate-900 dark:text-white block font-mono text-xs">
+                    Retry GPS Acquisition
+                  </strong>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed block">
+                    Click Retry GPS below or reload the page to acquire satellite telemetry.
+                  </span>
+                </div>
+              </li>
+            </ol>
+
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                data-testid="modal-retry-gps-btn"
+                onClick={() => {
+                  setShowPermissionModal(false);
+                  handleRequestLocation();
+                }}
+                className="flex-1 min-h-[42px] px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-sm"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>Retry GPS</span>
+              </button>
+              <button
+                type="button"
+                data-testid="modal-use-simulator-btn"
+                onClick={() => {
+                  setShowPermissionModal(false);
+                  handleUseSimulatedLocation();
+                }}
+                className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase transition-all"
+              >
+                Dev Simulator
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
