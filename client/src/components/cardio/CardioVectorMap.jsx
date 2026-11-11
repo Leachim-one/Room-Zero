@@ -87,7 +87,7 @@ const createMarkerElement = ({ label, type = 'waypoint', isDraggable = false }) 
  */
 const createUserPuckElement = (isSimulated = false) => {
   const el = document.createElement('div');
-  el.className = 'cardio-user-puck-container';
+  el.className = 'cardio-user-puck-container cardio-custom-marker cardio-runner-marker';
   el.style.position = 'relative';
   el.style.width = '32px';
   el.style.height = '32px';
@@ -809,7 +809,7 @@ export const CardioVectorMap = ({
         finishMarkerRef.current = null;
       }
     }
-  }, [routeData]);
+  }, [routeData, mapLoaded]);
 
   /**
    * Updates Draggable Waypoint Handles (for custom path mode)
@@ -857,7 +857,7 @@ export const CardioVectorMap = ({
       waypointMarkersRef.current.forEach((m) => m.remove());
       waypointMarkersRef.current = [];
     };
-  }, [waypoints, setWaypoints, onSnapToRoads]);
+  }, [waypoints, setWaypoints, onSnapToRoads, mapLoaded]);
 
   /**
    * Updates User Location GPS Puck
@@ -882,7 +882,7 @@ export const CardioVectorMap = ({
     } else {
       userPuckMarkerRef.current.setLngLat(lngLat);
     }
-  }, [userCoords, isSimulated]);
+  }, [userCoords, isSimulated, mapLoaded]);
 
   /**
    * Freehand Drawing Interaction Layer (60fps requestAnimationFrame)

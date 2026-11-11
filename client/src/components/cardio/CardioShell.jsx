@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   ShieldAlert,
   AlertTriangle,
+  AlertCircle,
   Info,
   X,
   Play,
@@ -323,8 +324,8 @@ export const CardioShell = () => {
       }
     } catch (err) {
       console.error('[CardioShell] Route generation error:', err);
-      if (err.response?.status === 429) {
-        const retrySec = err.response?.data?.retryAfter || 60;
+      if (err.response?.status === 429 || err.status === 429 || err.message?.includes('429')) {
+        const retrySec = err.response?.data?.retryAfter || 45;
         setCooldownSeconds(retrySec);
       }
       const errMsg =
@@ -982,6 +983,7 @@ ${gpxPoints}
       {routeError && (
         <div
           data-testid="cardio-route-error"
+          id="routing-engine-advisory"
           className="p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-3"
         >
           <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
@@ -996,8 +998,8 @@ ${gpxPoints}
             </div>
             <p className="leading-relaxed text-[11px] opacity-90">{routeError}</p>
             <p className="text-[11px] opacity-80 pt-1">
-              To resolve this in development, ensure <code className="font-mono">ORS_API_KEY</code>{' '}
-              is configured in <code className="font-mono">server/.env</code>. Alternatively, switch
+              To resolve this in development, ensure routing engine credentials are
+              configured in <code className="font-mono">server/.env</code>. Alternatively, switch
               to <strong>Free Run</strong> mode to track distance freely without a pre-drawn line.
             </p>
             <div className="pt-2 flex items-center gap-2">
@@ -1010,7 +1012,10 @@ ${gpxPoints}
               </button>
               <button
                 type="button"
-                onClick={() => handleGenerateRoute()}
+                onClick={() => {
+                  setCooldownSeconds(0);
+                  handleGenerateRoute();
+                }}
                 className="px-3 py-1.5 rounded-lg border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold font-mono tracking-wider uppercase hover:bg-rose-500/20 transition-colors"
               >
                 Retry Route

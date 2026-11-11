@@ -19,10 +19,10 @@ export const TRACKING_CONFIG = {
  */
 export const haversineDistanceMeters = (p1, p2) => {
   if (!p1 || !p2) return 0;
-  const lat1 = p1.lat !== undefined ? p1.lat : p1[0];
-  const lng1 = p1.lng !== undefined ? p1.lng : p1[1];
-  const lat2 = p2.lat !== undefined ? p2.lat : p2[0];
-  const lng2 = p2.lng !== undefined ? p2.lng : p2[1];
+  const lat1 = Array.isArray(p1) ? p1[1] : (p1.lat !== undefined ? p1.lat : p1[0]);
+  const lng1 = Array.isArray(p1) ? p1[0] : (p1.lng !== undefined ? p1.lng : p1[1]);
+  const lat2 = Array.isArray(p2) ? p2[1] : (p2.lat !== undefined ? p2.lat : p2[0]);
+  const lng2 = Array.isArray(p2) ? p2[0] : (p2.lng !== undefined ? p2.lng : p2[1]);
 
   const R = 6371000; // Radius of Earth in meters
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
