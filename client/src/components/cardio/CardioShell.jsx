@@ -12,6 +12,12 @@ import {
   adaptiveSimplifyPath,
   autoCloseLoopCheck,
   checkSunsetWarning,
+  toLngLat,
+  toLatLng,
+  formatGpsAccuracy,
+  classifyGpsFix,
+  getCameraSettingsForFix,
+  isPlausibleLagosCoords,
 } from '../../utils/cardioTrackingUtils.js';
 import {
   Navigation,
@@ -273,6 +279,18 @@ export const CardioShell = () => {
     }
   }, [coords, routeData]);
 
+  // Dev-only testing harness hook for GPS honesty & accuracy validation
+  useEffect(() => {
+    if (typeof window !== 'undefined' && import.meta.env.DEV) {
+      window.__setTestGpsFix = (newCoords, newAccuracy) => {
+        setIsSimulated(false);
+        setCoords(newCoords);
+        setAccuracy(newAccuracy);
+        setPermissionStatus('granted');
+      };
+    }
+  }, []);
+
   // Clean up wake lock on unmount
   useEffect(() => {
     return () => {
@@ -290,11 +308,9 @@ export const CardioShell = () => {
     setSavedMessage(null);
 
     try {
+      const startPoint = toLatLng(activeCoords);
       const payload = {
-        start: {
-          lat: activeCoords[0],
-          lng: activeCoords[1],
-        },
+        start: startPoint,
         targetMeters: Math.round(targetDistanceKm * 1000),
         mode: routeMode === 'free' ? 'loop' : routeMode,
         preferences: {
@@ -633,15 +649,30 @@ ${gpxPoints}
       };
     }
     if (permissionStatus === 'granted' && coords) {
-      const isAmber = accuracy !== null && accuracy > 25;
+      const fixClass = classifyGpsFix(accuracy);
+      const isCoarse = fixClass === 'approximate';
+      const formattedAcc = formatGpsAccuracy(accuracy || 10);
+      if (isCoarse) {
+        return {
+          key: 'approximate',
+          label: `APPROXIMATE (${formattedAcc})`,
+          dotClass: 'bg-amber-500 animate-pulse',
+          textClass: 'text-amber-600 dark:text-amber-400',
+          clickable: false,
+          isCoarse: true,
+          formattedAcc,
+        };
+      }
+      const isAmber = fixClass === 'moderate';
       return {
         key: 'locked',
-        label: `LOCKED (±${Math.round(accuracy || 10)}m)`,
-        dotClass: isAmber ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500',
+        label: `LOCKED (${formattedAcc})`,
+        dotClass: isAmber ? 'bg-amber-500' : 'bg-emerald-500',
         textClass: isAmber
           ? 'text-amber-600 dark:text-amber-400'
           : 'text-emerald-600 dark:text-emerald-400',
         clickable: false,
+        formattedAcc,
       };
     }
     return {
@@ -1221,13 +1252,18 @@ ${gpxPoints}
                 onAcceptStraightLine={handleAcceptStraightLine}
                 onClearDrawing={handleClearDrawing}
                 onRecenter={handleRecenter}
+                onSelectStartLocation={(newLatLng) => {
+                  setCoords(newLatLng);
+                  setAccuracy(15);
+                  setPermissionStatus('granted');
+                }}
                 heightClass="h-full w-full"
               >
                 {/* Floating Route Distance HUD on Map (When route active) */}
                 {routeData && (
                   <div
                     data-testid="route-metrics-hud"
-                    className="absolute top-4 left-4 z-20 p-3 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg space-y-1 font-mono text-xs pointer-events-auto"
+                    className="absolute top-16 left-4 z-20 p-3 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg space-y-1 font-mono text-xs pointer-events-auto"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] uppercase font-bold text-orange-600 dark:text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">
@@ -1257,54 +1293,57 @@ ${gpxPoints}
                   </div>
                 )}
 
-                {/* Floating Telemetry Pill at Bottom of Map */}
-                <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex justify-center">
+                {/* Floating Telemetry Pill at Bottom of Map (Single accuracy display) */}
+                <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex flex-col items-center gap-1.5">
                   {(() => {
                     const status = getGpsStatus();
                     return (
-                      <button
-                        type="button"
-                        data-testid="gps-status-pill"
-                        onClick={status.clickable ? handleStatusPillClick : undefined}
-                        title={status.title || status.label}
-                        className={`pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-2.5 text-[11px] font-mono transition-all ${
-                          status.clickable
-                            ? 'cursor-pointer hover:border-orange-500/50 hover:shadow-lg'
-                            : 'cursor-default'
-                        }`}
-                      >
-                        <span className="flex items-center gap-1.5">
-                          <span className={`w-2 h-2 rounded-full ${status.dotClass}`} />
-                          <span
-                            className={`font-bold uppercase tracking-wider ${status.textClass}`}
-                            data-testid="gps-status-label"
+                      <>
+                        <button
+                          type="button"
+                          data-testid="gps-status-pill"
+                          onClick={status.clickable ? handleStatusPillClick : undefined}
+                          title={status.title || status.label}
+                          className={`pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-2.5 text-[11px] font-mono transition-all ${
+                            status.clickable
+                              ? 'cursor-pointer hover:border-orange-500/50 hover:shadow-lg'
+                              : 'cursor-default'
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5">
+                            <span className={`w-2 h-2 rounded-full ${status.dotClass}`} />
+                            <span
+                              className={`font-bold uppercase tracking-wider ${status.textClass}`}
+                              data-testid="gps-status-label"
+                            >
+                              {status.label}
+                            </span>
+                          </span>
+
+                          {coords && (
+                            <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
+                              {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
+                            </span>
+                          )}
+
+                          {status.clickable && (
+                            <span className="text-slate-400 dark:text-slate-500 flex items-center gap-0.5 text-[10px]">
+                              <span>Tap to resolve</span>
+                              <ChevronRight className="w-3 h-3" />
+                            </span>
+                          )}
+                        </button>
+
+                        {status.isCoarse && (
+                          <div
+                            data-testid="cardio-coarse-gps-advisory"
+                            className="pointer-events-auto px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[11px] font-sans shadow-sm flex items-center gap-1.5 animate-in fade-in"
                           >
-                            {status.label}
-                          </span>
-                        </span>
-
-                        {coords && (
-                          <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
-                            {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
-                          </span>
+                            <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                            <span>Coarse GPS fix — tap map to set exact start point</span>
+                          </div>
                         )}
-
-                        {status.key === 'locked' && accuracy !== null && (
-                          <span
-                            className={`font-semibold ${
-                              isLowAccuracy
-                                ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-emerald-600 dark:text-emerald-400'
-                            }`}
-                          >
-                            ±{Math.round(accuracy)}m
-                          </span>
-                        )}
-
-                        {status.clickable && (
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                        )}
-                      </button>
+                      </>
                     );
                   })()}
                 </div>
@@ -1519,146 +1558,202 @@ ${gpxPoints}
             </div>
           )}
 
-          {/* Active Generated Route Summary Display */}
-          {routeData ? (
-            <div className="p-4 rounded-xl border border-orange-500/40 bg-orange-500/5 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold font-mono uppercase text-orange-600 dark:text-orange-400">
-                  Target Snapped
-                </span>
-                <span className="text-[11px] font-mono text-slate-500">Seed: #{routeData.seed}</span>
-              </div>
+          {/* Active Generated Route Summary Display (Step 5: Verified Real Geometry Only) */}
+          {(() => {
+            const hasValidRouteGeometry = Boolean(routeData?.geometry?.coordinates?.length >= 2);
+            const measuredRouteMeters = hasValidRouteGeometry
+              ? (routeData.distanceMeters || Math.round(computePathDistanceMeters(routeData.geometry.coordinates)))
+              : 0;
+            const measuredRouteKm = (measuredRouteMeters / 1000).toFixed(2);
 
-              <div className="space-y-1">
-                <div className="text-xl font-black font-mono text-slate-900 dark:text-white" data-testid="route-total-distance">
-                  {routeData.distanceKm.toFixed(2)} km{' '}
-                  <span className="text-xs font-normal text-slate-500">
-                    ({routeData.distanceMeters.toLocaleString()} m)
-                  </span>
-                </div>
-                <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2 font-sans">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" />
-                  <span>
-                    Est. Duration: ~{Math.round(routeData.estimatedDurationSec / 60)} min (@ 5:30/km)
-                  </span>
-                </div>
-              </div>
-
-              {/* Loop Alternatives Selector (Phase 1) */}
-              {routeData.alternatives && routeData.alternatives.length > 1 && (
-                <div className="pt-1.5 border-t border-orange-500/20">
-                  <div className="text-[10px] font-mono uppercase text-slate-500 mb-1">
-                    Route Variants (HeiGIT Candidates)
+            if (hasValidRouteGeometry) {
+              return (
+                <div className="p-4 rounded-xl border border-orange-500/40 bg-orange-500/5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold font-mono uppercase text-orange-600 dark:text-orange-400">
+                      {routeMode === 'custom' && routeData.isStraightLine
+                        ? 'Custom Freehand Route'
+                        : routeMode === 'custom'
+                        ? 'Route Snapped (Custom)'
+                        : routeMode === 'out-and-back'
+                        ? 'Out & Back Route'
+                        : 'Loop Circuit Route'}
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-500" data-testid="route-seed-label">
+                      Seed: #{routeData.seed}
+                    </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5" data-testid="route-alternatives-container">
-                    {routeData.alternatives.map((alt, idx) => {
-                      const isSelected = (routeData.selectedAlternativeIndex ?? 0) === idx;
-                      return (
-                        <button
-                          key={alt.id || idx}
-                          type="button"
-                          data-testid={`alt-loop-btn-${idx}`}
-                          onClick={() => handleSelectAlternative(idx)}
-                          className={`px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-all text-center border ${
-                            isSelected
-                              ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
-                              : 'bg-white/60 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-orange-500/10'
-                          }`}
-                        >
-                          <div>{alt.label || `Loop ${String.fromCharCode(65 + idx)}`}</div>
-                          <div className={`text-[10px] font-normal ${isSelected ? 'text-white/80' : 'text-slate-400'}`}>
-                            {alt.distanceKm.toFixed(2)} km
-                          </div>
-                        </button>
-                      );
-                    })}
+
+                  <div className="space-y-1">
+                    <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                      Target: {targetDistanceKm.toFixed(2)} km | Route:{' '}
+                      <span className="font-bold text-slate-900 dark:text-white">{measuredRouteKm} km</span>
+                    </div>
+                    <div
+                      className="text-xl font-black font-mono text-slate-900 dark:text-white"
+                      data-testid="route-total-distance"
+                    >
+                      {measuredRouteKm} km{' '}
+                      <span className="text-xs font-normal text-slate-500">
+                        ({measuredRouteMeters.toLocaleString()} m)
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2 font-sans">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <span>
+                        Est. Duration: ~{Math.round((routeData.estimatedDurationSec || (measuredRouteMeters / 1000) * 330) / 60)} min (@ 5:30/km)
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Loop Alternatives Selector (Phase 1) */}
+                  {routeData.alternatives && routeData.alternatives.length > 1 && (
+                    <div className="pt-1.5 border-t border-orange-500/20">
+                      <div className="text-[10px] font-mono uppercase text-slate-500 mb-1">
+                        Route Variants (HeiGIT Candidates)
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5" data-testid="route-alternatives-container">
+                        {routeData.alternatives.map((alt, idx) => {
+                          const isSelected = (routeData.selectedAlternativeIndex ?? 0) === idx;
+                          return (
+                            <button
+                              key={alt.id || idx}
+                              type="button"
+                              data-testid={`alt-loop-btn-${idx}`}
+                              onClick={() => handleSelectAlternative(idx)}
+                              className={`px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-all text-center border ${
+                                isSelected
+                                  ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
+                                  : 'bg-white/60 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-orange-500/10'
+                              }`}
+                            >
+                              <div>{alt.label || `Loop ${String.fromCharCode(65 + idx)}`}</div>
+                              <div
+                                className={`text-[10px] font-normal ${
+                                  isSelected ? 'text-white/80' : 'text-slate-400'
+                                }`}
+                              >
+                                {alt.distanceKm.toFixed(2)} km
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Custom Path Waypoints Summary & Re-draw */}
+                  {routeMode === 'custom' && (
+                    <div className="pt-1.5 border-t border-orange-500/20 flex items-center justify-between text-xs font-mono">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        {customWaypoints.length > 0
+                          ? `${customWaypoints.length} Road-Snapped Waypoints`
+                          : 'Custom Drawn Route'}
+                      </span>
+                      <button
+                        type="button"
+                        data-testid="redraw-custom-btn"
+                        onClick={() => {
+                          setIsDrawingMode(true);
+                          setRouteData(null);
+                        }}
+                        className="text-xs text-orange-600 dark:text-orange-400 font-bold hover:underline"
+                      >
+                        Re-draw
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      data-testid="cardio-regenerate-route-btn"
+                      onClick={handleRegenerateRoute}
+                      disabled={isGeneratingRoute || cooldownSeconds > 0}
+                      className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                      title="Try a different candidate seed"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingRoute ? 'animate-spin' : ''}`} />
+                      <span>Regenerate</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="cardio-save-route-btn"
+                      onClick={handleSaveRoute}
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                      title="Save to your road work routes"
+                    >
+                      <Bookmark className="w-3.5 h-3.5 text-sky-500" />
+                      <span>Save</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      data-testid="cardio-export-gpx-btn"
+                      onClick={handleExportGPX}
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                      title="Download route as GPX file"
+                    >
+                      <Download className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>GPX</span>
+                    </button>
                   </div>
                 </div>
-              )}
+              );
+            }
 
-              {/* Custom Path Waypoints Summary & Re-draw */}
-              {routeMode === 'custom' && (
-                <div className="pt-1.5 border-t border-orange-500/20 flex items-center justify-between text-xs font-mono">
-                  <span className="text-slate-600 dark:text-slate-400">
-                    {customWaypoints.length > 0 ? `${customWaypoints.length} Road-Snapped Waypoints` : 'Custom Drawn Route'}
+            return (
+              /* Pacing & Duration Estimates prior to generation */
+              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500 font-sans flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-slate-400" /> Est. Duration (5:30/km)
                   </span>
-                  <button
-                    type="button"
-                    data-testid="redraw-custom-btn"
-                    onClick={() => {
-                      setIsDrawingMode(true);
-                      setRouteData(null);
-                    }}
-                    className="text-xs text-orange-600 dark:text-orange-400 font-bold hover:underline"
-                  >
-                    Re-draw
-                  </button>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                    ~{Math.round(targetDistanceKm * 5.5)} min
+                  </span>
                 </div>
-              )}
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500 font-sans flex items-center gap-1.5">
+                    <Flame className="w-3.5 h-3.5 text-amber-500" /> Est. Caloric Burn
+                  </span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                    ~{Math.round(targetDistanceKm * 65)} kcal
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-slate-500 font-sans flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 text-sky-500" /> Surface Rating
+                  </span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                    Urban Flat (Paved)
+                  </span>
+                </div>
+              </div>
+            );
+          })()}
 
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  data-testid="cardio-regenerate-route-btn"
-                  onClick={handleRegenerateRoute}
-                  disabled={isGeneratingRoute || cooldownSeconds > 0}
-                  className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
-                  title="Try a different candidate seed"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingRoute ? 'animate-spin' : ''}`} />
-                  <span>Regenerate</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="cardio-save-route-btn"
-                  onClick={handleSaveRoute}
-                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
-                  title="Save to your road work routes"
-                >
-                  <Bookmark className="w-3.5 h-3.5 text-sky-500" />
-                  <span>Save</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-testid="cardio-export-gpx-btn"
-                  onClick={handleExportGPX}
-                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
-                  title="Download route as GPX file"
-                >
-                  <Download className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>GPX</span>
-                </button>
+          {/* Route Generation Error Banner with Retry (Step 5) */}
+          {routeError && (
+            <div
+              data-testid="cardio-route-error-banner"
+              className="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200 text-xs space-y-2 animate-in fade-in"
+            >
+              <div className="flex items-center gap-2 font-mono font-bold uppercase text-[11px] text-rose-500">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>Route Generation Failed</span>
               </div>
-            </div>
-          ) : (
-            /* Pacing & Duration Estimates prior to generation */
-            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-500 font-sans flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" /> Est. Duration (5:30/km)
-                </span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">
-                  ~{Math.round(targetDistanceKm * 5.5)} min
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-500 font-sans flex items-center gap-1.5">
-                  <Flame className="w-3.5 h-3.5 text-amber-500" /> Est. Caloric Burn
-                </span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">
-                  ~{Math.round(targetDistanceKm * 65)} kcal
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-500 font-sans flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5 text-sky-500" /> Surface Rating
-                </span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">
-                  Urban Flat (Paved)
-                </span>
-              </div>
+              <p className="font-sans text-[11px] opacity-90">{routeError}</p>
+              <button
+                type="button"
+                data-testid="cardio-retry-route-btn"
+                onClick={() => handleGenerateRoute()}
+                className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-mono text-xs font-bold uppercase flex items-center gap-1.5 transition-colors shadow-sm"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Retry Route Generation</span>
+              </button>
             </div>
           )}
 
@@ -1693,7 +1788,7 @@ ${gpxPoints}
                 <Play className="w-4 h-4" />
                 <span>Start Free Run Tracking ({targetDistanceKm.toFixed(1)} km)</span>
               </button>
-            ) : routeData ? (
+            ) : (routeData?.geometry?.coordinates?.length >= 2) ? (
               <button
                 type="button"
                 data-testid="cardio-start-run-btn"

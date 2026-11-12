@@ -4,18 +4,41 @@
  * safety POIs, and cartographic presets for Room Zero Cardio & Road Work.
  */
 
+export const RASTER_FALLBACK_STYLE = {
+  version: 8,
+  name: 'OSM Raster Fallback',
+  sources: {
+    'osm-raster-tiles': {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      attribution: '© OpenStreetMap contributors',
+    },
+  },
+  layers: [
+    {
+      id: 'osm-raster-layer',
+      type: 'raster',
+      source: 'osm-raster-tiles',
+      minzoom: 0,
+      maxzoom: 19,
+    },
+  ],
+};
+
 export const CARDIO_MAP_CONFIG = {
   // Free, no-key OpenMapTiles-compatible vector tile styles from OpenFreeMap
   STYLES: {
     dark:
-      import.meta.env.VITE_MAP_STYLE_DARK ||
+      (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MAP_STYLE_DARK) ||
       'https://tiles.openfreemap.org/styles/dark',
     light:
-      import.meta.env.VITE_MAP_STYLE_LIGHT ||
+      (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MAP_STYLE_LIGHT) ||
       'https://tiles.openfreemap.org/styles/liberty',
-    // Fallback raster if vector style fails
+    alternateDark: 'https://tiles.openfreemap.org/styles/positron',
+    alternateLight: 'https://tiles.openfreemap.org/styles/positron',
     rasterFallback:
-      import.meta.env.VITE_MAP_TILE_FALLBACK ||
+      (typeof import.meta !== 'undefined' && import.meta.env?.VITE_MAP_TILE_FALLBACK) ||
       'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   },
 

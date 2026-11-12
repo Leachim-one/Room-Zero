@@ -53,29 +53,68 @@ export const getDestinationPoint = (start, distanceMeters, bearingDeg) => {
  * Generate a synthetic road work circuit (Used in Dev/Test when ORS key is not set)
  */
 export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) => {
-  const radius = targetMeters / (2 * Math.PI);
-  const numPoints = 24;
   const coordinates = [];
   const startLat = start.lat;
   const startLng = start.lng;
   const metersPerDegLat = 111320;
   const metersPerDegLng = 111320 * Math.cos((startLat * Math.PI) / 180);
 
-  // Rotation offset based on seed
-  const rotationOffset = ((seed * 37) % 360) * (Math.PI / 180);
+  let turnaroundPoint = null;
+  let turnaroundIndex = null;
 
-  for (let i = 0; i <= numPoints; i++) {
-    const angle = (i / numPoints) * 2 * Math.PI + rotationOffset;
-    // Add slight perturbation based on seed for organic loop shape
-    const rWiggle = radius * (1 + 0.08 * Math.sin(angle * 3 + seed));
-    const dLat = (rWiggle * Math.cos(angle)) / metersPerDegLat;
-    const dLng = (rWiggle * Math.sin(angle)) / metersPerDegLng;
+  if (mode === 'out-and-back') {
+    // Out & Back: Out to targetMeters / 2 along bearing, then reversed back to start
+    const halfDist = targetMeters / 2;
+    const bearingDeg = ((seed * 47) % 360);
+    const turnaround = getDestinationPoint(start, halfDist, bearingDeg);
+    turnaroundPoint = [Number(turnaround.lng.toFixed(6)), Number(turnaround.lat.toFixed(6))];
 
-    // First and last point touch start
-    if (i === 0 || i === numPoints) {
-      coordinates.push([startLng, startLat]);
-    } else {
-      coordinates.push([Number((startLng + dLng).toFixed(6)), Number((startLat + dLat).toFixed(6))]);
+    const numSegments = 12;
+    const forwardCoords = [];
+    for (let i = 0; i <= numSegments; i++) {
+      const frac = i / numSegments;
+      // Slight sinusoidal curve to mimic urban road network
+      const lateralWiggleMeters = Math.sin(frac * Math.PI) * (halfDist * 0.08) * Math.sin(seed);
+      const perpAngle = ((bearingDeg + 90) * Math.PI) / 180;
+      const dLatWiggle = (lateralWiggleMeters * Math.cos(perpAngle)) / metersPerDegLat;
+      const dLngWiggle = (lateralWiggleMeters * Math.sin(perpAngle)) / metersPerDegLng;
+
+      const baseLat = startLat + frac * (turnaround.lat - startLat);
+      const baseLng = startLng + frac * (turnaround.lng - startLng);
+
+      if (i === 0) {
+        forwardCoords.push([startLng, startLat]);
+      } else if (i === numSegments) {
+        forwardCoords.push(turnaroundPoint);
+      } else {
+        forwardCoords.push([
+          Number((baseLng + dLngWiggle).toFixed(6)),
+          Number((baseLat + dLatWiggle).toFixed(6)),
+        ]);
+      }
+    }
+
+    turnaroundIndex = forwardCoords.length - 1;
+    const returnCoords = [...forwardCoords].reverse().slice(1);
+    coordinates.push(...forwardCoords, ...returnCoords);
+  } else {
+    // Loop mode: organic circle circuit starting and ending at start point
+    const radius = targetMeters / (2 * Math.PI);
+    const numPoints = 24;
+    const rotationOffset = ((seed * 37) % 360) * (Math.PI / 180);
+
+    for (let i = 0; i <= numPoints; i++) {
+      const angle = (i / numPoints) * 2 * Math.PI + rotationOffset;
+      // Add slight perturbation based on seed for organic loop shape
+      const rWiggle = radius * (1 + 0.08 * Math.sin(angle * 3 + seed));
+      const dLat = (rWiggle * Math.cos(angle)) / metersPerDegLat;
+      const dLng = (rWiggle * Math.sin(angle)) / metersPerDegLng;
+
+      if (i === 0 || i === numPoints) {
+        coordinates.push([startLng, startLat]);
+      } else {
+        coordinates.push([Number((startLng + dLng).toFixed(6)), Number((startLat + dLat).toFixed(6))]);
+      }
     }
   }
 
@@ -105,6 +144,8 @@ export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) 
       type: 'LineString',
       coordinates,
     },
+    turnaroundPoint,
+    turnaroundIndex,
     bbox,
     attribution: 'Synthetic Dev Track | © OpenStreetMap contributors',
     isSynthetic: true,
@@ -421,6 +462,8 @@ export const generateCardioRoute = async ({
         type: 'LineString',
         coordinates: fullCoordinates,
       },
+      turnaroundPoint: forwardCoords[forwardCoords.length - 1],
+      turnaroundIndex: forwardCoords.length - 1,
       bbox: feature.bbox || geojson.bbox,
       attribution: 'openrouteservice.org | © OpenStreetMap contributors',
     };

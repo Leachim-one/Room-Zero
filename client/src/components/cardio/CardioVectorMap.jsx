@@ -1,13 +1,25 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
+
+// Configure MapLibre Web Worker URL explicitly for Vite module bundling
+if (typeof maplibregl.setWorkerUrl === 'function') {
+  maplibregl.setWorkerUrl(maplibreWorkerUrl);
+}
 import { useAppTheme } from '../../hooks/useAppTheme.js';
-import { CARDIO_MAP_CONFIG } from '../../config/cardioMapConfig.js';
+import { CARDIO_MAP_CONFIG, RASTER_FALLBACK_STYLE } from '../../config/cardioMapConfig.js';
 import {
   computeDistanceMarkers,
   haversineDistanceMeters,
   autoCloseLoopCheck,
   computePathDistanceMeters,
+  toLngLat,
+  toLatLng,
+  isPlausibleLagosCoords,
+  formatGpsAccuracy,
+  classifyGpsFix,
+  getCameraSettingsForFix,
 } from '../../utils/cardioTrackingUtils.js';
 import {
   Crosshair,
@@ -33,8 +45,9 @@ import CardioMapSkeleton from './CardioMapSkeleton.jsx';
  */
 const createMarkerElement = ({ label, type = 'waypoint', isDraggable = false }) => {
   const el = document.createElement('div');
-  el.className = 'cardio-maplibre-marker custom-waypoint-marker';
-  el.style.width = '28px';
+  el.className = `cardio-maplibre-marker custom-${type}-marker`;
+  const isStartFinish = type === 'start-finish';
+  el.style.width = isStartFinish ? '38px' : '28px';
   el.style.height = '28px';
   el.style.cursor = isDraggable ? 'grab' : 'pointer';
   el.style.userSelect = 'none';
@@ -49,6 +62,12 @@ const createMarkerElement = ({ label, type = 'waypoint', isDraggable = false }) 
   } else if (type === 'finish') {
     bg = '#ea580c'; // primary orange
     text = '#ffffff';
+  } else if (type === 'turnaround') {
+    bg = '#f59e0b'; // amber
+    text = '#030712';
+  } else if (type === 'start-finish') {
+    bg = 'linear-gradient(135deg, #10b981 48%, #ffffff 48%, #ffffff 52%, #ea580c 52%)';
+    text = '#ffffff';
   }
 
   el.innerHTML = `
@@ -56,17 +75,18 @@ const createMarkerElement = ({ label, type = 'waypoint', isDraggable = false }) 
       width: 100%;
       height: 100%;
       border-radius: 9999px;
-      background-color: ${bg};
+      background: ${bg};
       color: ${text};
       border: 2px solid ${border};
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
+      font-size: ${isStartFinish ? '10px' : '11px'};
       font-weight: 900;
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
       transition: transform 0.15s ease;
+      letter-spacing: ${isStartFinish ? '-0.5px' : '0'};
     ">
       ${label}
     </div>
@@ -157,6 +177,7 @@ export const CardioVectorMap = ({
   onAcceptStraightLine,
   onClearDrawing,
   onRecenter,
+  onSelectStartLocation,
   className = '',
   heightClass = 'h-full min-h-[460px] sm:min-h-[540px]',
   breadcrumbTrail = [],
@@ -170,6 +191,18 @@ export const CardioVectorMap = ({
   const [showSafetyPois, setShowSafetyPois] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  // Cartography Fallback Tiers: 1 = Primary Vector, 2 = Alternate Vector, 3 = OSM Raster
+  const [activeTier, setActiveTier] = useState(1);
+  const activeTierRef = useRef(1);
+  const [tileStats, setTileStats] = useState({ ok: 0, failed: 0 });
+  const [watchdogTriggered, setWatchdogTriggered] = useState(false);
+  const [mapStateDebug, setMapStateDebug] = useState({
+    center: [CARDIO_MAP_CONFIG.DEFAULT_CENTER.lng, CARDIO_MAP_CONFIG.DEFAULT_CENTER.lat],
+    zoom: zoom || CARDIO_MAP_CONFIG.DEFAULT_ZOOM,
+    layerCount: 0,
+    webgl: true,
+  });
+
   const theme = useAppTheme();
   const currentThemeRef = useRef(theme);
 
@@ -177,7 +210,14 @@ export const CardioVectorMap = ({
   const userPuckMarkerRef = useRef(null);
   const startMarkerRef = useRef(null);
   const finishMarkerRef = useRef(null);
+  const turnaroundMarkerRef = useRef(null);
   const waypointMarkersRef = useRef([]);
+
+  // Route data ref for style reload persistence
+  const routeDataRef = useRef(routeData);
+  useEffect(() => {
+    routeDataRef.current = routeData;
+  }, [routeData]);
 
   // Drawing state references for 60fps RAF loop
   const isMouseDownRef = useRef(false);
@@ -188,13 +228,10 @@ export const CardioVectorMap = ({
   // Keep strokeBufferRef in sync with external rawStroke
   useEffect(() => {
     strokeBufferRef.current = rawStroke || [];
-    if (mapRef.current && mapRef.current.isStyleLoaded()) {
+    if (mapRef.current) {
       const source = mapRef.current.getSource('raw-stroke-source');
       if (source) {
-        const coords = (rawStroke || []).map((p) => [
-          p.lng !== undefined ? p.lng : p[1],
-          p.lat !== undefined ? p.lat : p[0],
-        ]);
+        const coords = (rawStroke || []).map((p) => toLngLat(p));
         source.setData({
           type: 'Feature',
           geometry: {
@@ -206,13 +243,13 @@ export const CardioVectorMap = ({
     }
   }, [rawStroke]);
 
-  // Determine initial coordinates [lng, lat]
+  // Determine initial coordinates [lng, lat] via strictly typed conversion helper
   const initialCenter = useMemo(() => {
-    if (center && Array.isArray(center) && center.length >= 2) {
-      return [center[1], center[0]]; // [lng, lat]
+    if (center) {
+      return toLngLat(center);
     }
-    if (userCoords && Array.isArray(userCoords) && userCoords.length >= 2) {
-      return [userCoords[1], userCoords[0]];
+    if (userCoords) {
+      return toLngLat(userCoords);
     }
     return [CARDIO_MAP_CONFIG.DEFAULT_CENTER.lng, CARDIO_MAP_CONFIG.DEFAULT_CENTER.lat];
   }, [center, userCoords]);
@@ -238,14 +275,20 @@ export const CardioVectorMap = ({
    */
   const attachCustomLayers = useCallback(
     (map) => {
-      if (!map || !map.isStyleLoaded()) return;
+      if (!map) return;
+      try {
+        if (!map.getStyle()) return;
+      } catch (e) {
+        return;
+      }
 
       const beforeId = getFirstSymbolLayerId(map);
       const isDark = document.documentElement.classList.contains('dark');
+      const currentRoute = routeDataRef.current || routeData;
+      const routeCoords = currentRoute?.geometry?.coordinates || [];
 
       // 1. ROUTE SOURCE & LAYERS
       if (!map.getSource('route-source')) {
-        const routeCoords = routeData?.geometry?.coordinates || [];
         map.addSource('route-source', {
           type: 'geojson',
           data: {
@@ -254,6 +297,14 @@ export const CardioVectorMap = ({
               type: 'LineString',
               coordinates: routeCoords,
             },
+          },
+        });
+      } else {
+        map.getSource('route-source').setData({
+          type: 'Feature',
+          geometry: {
+            type: 'LineString',
+            coordinates: routeCoords,
           },
         });
       }
@@ -324,9 +375,8 @@ export const CardioVectorMap = ({
 
       // 2. DISTANCE MARKERS SOURCE & LAYER
       if (!map.getSource('distance-markers-source')) {
-        const routeCoords = routeData?.geometry?.coordinates || [];
         const step =
-          (routeData?.distanceMeters || 0) >
+          (currentRoute?.distanceMeters || 0) >
           CARDIO_MAP_CONFIG.DISTANCE_MARKERS.THRESHOLD_ROUTE_METERS
             ? CARDIO_MAP_CONFIG.DISTANCE_MARKERS.LONG_ROUTE_STEP_METERS
             : CARDIO_MAP_CONFIG.DISTANCE_MARKERS.SHORT_ROUTE_STEP_METERS;
@@ -336,6 +386,14 @@ export const CardioVectorMap = ({
           type: 'geojson',
           data: markersGeo,
         });
+      } else {
+        const step =
+          (currentRoute?.distanceMeters || 0) >
+          CARDIO_MAP_CONFIG.DISTANCE_MARKERS.THRESHOLD_ROUTE_METERS
+            ? CARDIO_MAP_CONFIG.DISTANCE_MARKERS.LONG_ROUTE_STEP_METERS
+            : CARDIO_MAP_CONFIG.DISTANCE_MARKERS.SHORT_ROUTE_STEP_METERS;
+        const markersGeo = computeDistanceMarkers(routeCoords, step);
+        map.getSource('distance-markers-source').setData(markersGeo);
       }
 
       if (!map.getLayer('distance-markers-circle')) {
@@ -589,6 +647,43 @@ export const CardioVectorMap = ({
     [routeData, rawStroke, showSafetyPois, getFirstSymbolLayerId]
   );
 
+  const getStyleForTier = useCallback((tier, currentTheme) => {
+    const isDark = currentTheme === 'dark';
+    if (tier === 1) {
+      return isDark ? CARDIO_MAP_CONFIG.STYLES.dark : CARDIO_MAP_CONFIG.STYLES.light;
+    }
+    if (tier === 2) {
+      return isDark ? CARDIO_MAP_CONFIG.STYLES.alternateDark : CARDIO_MAP_CONFIG.STYLES.alternateLight;
+    }
+    return RASTER_FALLBACK_STYLE;
+  }, []);
+
+  const triggerFallback = useCallback((reason) => {
+    const nextTier = activeTierRef.current + 1;
+    if (nextTier <= 3) {
+      console.warn(`[CardioVectorMap] Switching from Tier ${activeTierRef.current} to Tier ${nextTier}. Reason: ${reason}`);
+      activeTierRef.current = nextTier;
+      setActiveTier(nextTier);
+      setWatchdogTriggered(true);
+      const isDark = document.documentElement.classList.contains('dark');
+      const newStyle = getStyleForTier(nextTier, isDark ? 'dark' : 'light');
+      if (mapRef.current) {
+        mapRef.current.setStyle(newStyle);
+      }
+    }
+  }, [getStyleForTier]);
+
+  const handleRetryPrimaryBasemap = useCallback(() => {
+    setActiveTier(1);
+    activeTierRef.current = 1;
+    setWatchdogTriggered(false);
+    const isDark = document.documentElement.classList.contains('dark');
+    const primaryStyle = isDark ? CARDIO_MAP_CONFIG.STYLES.dark : CARDIO_MAP_CONFIG.STYLES.light;
+    if (mapRef.current) {
+      mapRef.current.setStyle(primaryStyle);
+    }
+  }, []);
+
   /**
    * Initializes MapLibre GL map instance
    */
@@ -596,9 +691,7 @@ export const CardioVectorMap = ({
     if (!mapContainerRef.current) return;
 
     const isDark = document.documentElement.classList.contains('dark');
-    const initialStyleUrl = isDark
-      ? CARDIO_MAP_CONFIG.STYLES.dark
-      : CARDIO_MAP_CONFIG.STYLES.light;
+    const initialStyleUrl = getStyleForTier(activeTierRef.current, isDark ? 'dark' : 'light');
 
     try {
       const map = new maplibregl.Map({
@@ -610,28 +703,96 @@ export const CardioVectorMap = ({
         attributionControl: false, // We render our own compliant attribution bar
       });
 
+      // 8-second watchdog timer: auto-fallback if vector tiles fail to render
+      const watchdogTimer = setTimeout(() => {
+        if (mapRef.current) {
+          const isLoaded = mapRef.current.areTilesLoaded ? mapRef.current.areTilesLoaded() : false;
+          const isStyleDone = mapRef.current.isStyleLoaded();
+          let roadFeatures = 0;
+          try {
+            const roadLayers = ['highway_minor', 'highway_major_inner'].filter((id) => mapRef.current.getLayer(id));
+            roadFeatures = mapRef.current.queryRenderedFeatures({ layers: roadLayers })?.length || 0;
+          } catch (e) {
+            roadFeatures = 0;
+          }
+          if ((!isLoaded || !isStyleDone) && roadFeatures === 0 && activeTierRef.current === 1) {
+            console.warn('[CardioVectorMap] Watchdog (8s): Basemap tiles not loaded within 8 seconds. Activating Tier 2/3 fallback.');
+            triggerFallback('Watchdog 8s tile load timeout');
+          }
+        }
+      }, 8000);
+
+      const updateDebugState = () => {
+        if (!mapRef.current) return;
+        const c = mapRef.current.getCenter();
+        const z = mapRef.current.getZoom();
+        const count = mapRef.current.getStyle()?.layers?.length || 0;
+        setMapStateDebug({
+          center: [c.lng, c.lat],
+          zoom: z,
+          layerCount: count,
+          webgl: true,
+        });
+      };
+
+      map.on('styleimagemissing', (e) => {
+        const width = 1;
+        const height = 1;
+        const data = new Uint8Array(4);
+        if (!map.hasImage(e.id)) {
+          map.addImage(e.id, { width, height, data });
+        }
+      });
+
       map.on('load', () => {
+        clearTimeout(watchdogTimer);
         setMapLoaded(true);
         setLoadError(null);
         attachCustomLayers(map);
+        updateDebugState();
       });
 
       map.on('style.load', () => {
         setMapLoaded(true);
         setLoadError(null);
         attachCustomLayers(map);
+        updateDebugState();
+      });
+
+      map.on('data', (e) => {
+        if (e.dataType === 'source' && e.isSourceLoaded) {
+          setTileStats((prev) => ({ ...prev, ok: prev.ok + 1 }));
+          if (e.sourceId === 'openmaptiles') {
+            clearTimeout(watchdogTimer);
+          }
+        }
       });
 
       map.on('error', (e) => {
-        // Tile or network loading errors
+        setTileStats((prev) => ({ ...prev, failed: prev.failed + 1 }));
         if (e && e.error && e.error.status === 404) {
           console.warn('[CardioVectorMap] Tile 404:', e.error.message);
         } else if (e && e.error) {
           console.error('[CardioVectorMap] MapLibre error:', e.error);
+          if (activeTierRef.current === 1 && (e.error?.message?.includes('Worker') || e.error?.status >= 500)) {
+            triggerFallback(e.error.message);
+          }
+        }
+      });
+
+      map.on('moveend', updateDebugState);
+
+      map.on('click', (e) => {
+        if (isDrawingMode) return;
+        if (onSelectStartLocation) {
+          onSelectStartLocation([e.lngLat.lat, e.lngLat.lng]);
         }
       });
 
       mapRef.current = map;
+      if (typeof window !== 'undefined') {
+        window.__cardioMap = map;
+      }
 
       // Handle container resize cleanly
       const resizeObserver = new ResizeObserver(() => {
@@ -642,6 +803,7 @@ export const CardioVectorMap = ({
       resizeObserver.observe(mapContainerRef.current);
 
       return () => {
+        clearTimeout(watchdogTimer);
         resizeObserver.disconnect();
         if (mapRef.current) {
           mapRef.current.remove();
@@ -663,21 +825,22 @@ export const CardioVectorMap = ({
 
     if (currentThemeRef.current !== theme) {
       currentThemeRef.current = theme;
-      const targetStyle =
-        theme === 'dark'
-          ? CARDIO_MAP_CONFIG.STYLES.dark
-          : CARDIO_MAP_CONFIG.STYLES.light;
-
+      const targetStyle = getStyleForTier(activeTierRef.current, theme);
+      const onStyleReady = () => {
+        attachCustomLayers(map);
+      };
+      map.once('style.load', onStyleReady);
+      map.once('styledata', onStyleReady);
       map.setStyle(targetStyle);
     }
-  }, [theme, mapLoaded]);
+  }, [theme, mapLoaded, getStyleForTier, attachCustomLayers]);
 
   /**
    * Toggles Safety POIs layer visibility
    */
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map) return;
 
     const visibility = showSafetyPois ? 'visible' : 'none';
     if (map.getLayer('safety-pois-circle')) {
@@ -693,7 +856,16 @@ export const CardioVectorMap = ({
    */
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map) return;
+
+    // Ensure custom layers are attached if style is ready but layers haven't attached yet
+    if (!map.getSource('route-source')) {
+      try {
+        attachCustomLayers(map);
+      } catch (e) {
+        // Style might still be loading initial stylesheet
+      }
+    }
 
     const routeCoords = routeData?.geometry?.coordinates || [];
 
@@ -734,14 +906,14 @@ export const CardioVectorMap = ({
         essential: true,
       });
     }
-  }, [routeData]);
+  }, [routeData, attachCustomLayers]);
 
   /**
    * Updates Live Runner Breadcrumb Trail Source and handles camera auto-follow
    */
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map) return;
 
     const source = map.getSource('breadcrumb-source');
     if (source && Array.isArray(breadcrumbTrail)) {
@@ -769,7 +941,7 @@ export const CardioVectorMap = ({
   }, [breadcrumbTrail, autoFollow, userCoords]);
 
   /**
-   * Updates Start and Finish HTML Markers
+   * Updates Start, Turnaround, and Finish HTML Markers
    */
   useEffect(() => {
     const map = mapRef.current;
@@ -779,25 +951,58 @@ export const CardioVectorMap = ({
     if (routeCoords && routeCoords.length >= 2) {
       const startCoord = routeCoords[0];
       const endCoord = routeCoords[routeCoords.length - 1];
+      const distStartToEnd = haversineDistanceMeters(
+        { lat: startCoord[1], lng: startCoord[0] },
+        { lat: endCoord[1], lng: endCoord[0] }
+      );
+      const isCoLocated = distStartToEnd < 25; // Loop or Out & Back starts and finishes at same spot
 
-      // Start Marker (S)
-      if (!startMarkerRef.current) {
-        const el = createMarkerElement({ label: 'S', type: 'start' });
+      // Clean up previous markers before re-creating
+      if (startMarkerRef.current) {
+        startMarkerRef.current.remove();
+        startMarkerRef.current = null;
+      }
+      if (finishMarkerRef.current) {
+        finishMarkerRef.current.remove();
+        finishMarkerRef.current = null;
+      }
+      if (turnaroundMarkerRef.current) {
+        turnaroundMarkerRef.current.remove();
+        turnaroundMarkerRef.current = null;
+      }
+
+      if (isCoLocated) {
+        // Co-located Start & Finish: Render distinct S/F badge
+        const el = createMarkerElement({ label: 'S/F', type: 'start-finish' });
         startMarkerRef.current = new maplibregl.Marker({ element: el })
           .setLngLat(startCoord)
           .addTo(map);
       } else {
-        startMarkerRef.current.setLngLat(startCoord);
-      }
+        // Separate Start and Finish points
+        const startEl = createMarkerElement({ label: 'S', type: 'start' });
+        startMarkerRef.current = new maplibregl.Marker({ element: startEl })
+          .setLngLat(startCoord)
+          .addTo(map);
 
-      // Finish Marker (F)
-      if (!finishMarkerRef.current) {
-        const el = createMarkerElement({ label: 'F', type: 'finish' });
-        finishMarkerRef.current = new maplibregl.Marker({ element: el })
+        const finishEl = createMarkerElement({ label: 'F', type: 'finish' });
+        finishMarkerRef.current = new maplibregl.Marker({ element: finishEl })
           .setLngLat(endCoord)
           .addTo(map);
-      } else {
-        finishMarkerRef.current.setLngLat(endCoord);
+      }
+
+      // If Out & Back route, render Turnaround marker 'T' (amber)
+      if (routeData.mode === 'out-and-back') {
+        let turnaroundCoord = routeData.turnaroundPoint;
+        if (!turnaroundCoord) {
+          const midIdx = routeData.turnaroundIndex || Math.floor(routeCoords.length / 2);
+          turnaroundCoord = routeCoords[midIdx];
+        }
+        if (turnaroundCoord) {
+          const tEl = createMarkerElement({ label: 'T', type: 'turnaround' });
+          turnaroundMarkerRef.current = new maplibregl.Marker({ element: tEl })
+            .setLngLat(turnaroundCoord)
+            .addTo(map);
+        }
       }
     } else {
       if (startMarkerRef.current) {
@@ -807,6 +1012,10 @@ export const CardioVectorMap = ({
       if (finishMarkerRef.current) {
         finishMarkerRef.current.remove();
         finishMarkerRef.current = null;
+      }
+      if (turnaroundMarkerRef.current) {
+        turnaroundMarkerRef.current.remove();
+        turnaroundMarkerRef.current = null;
       }
     }
   }, [routeData, mapLoaded]);
@@ -973,7 +1182,7 @@ export const CardioVectorMap = ({
     };
 
     const updateStrokeGeoJson = () => {
-      if (!map.isStyleLoaded()) return;
+      if (!map) return;
       const source = map.getSource('raw-stroke-source');
       if (source) {
         const coords = strokeBufferRef.current.map((p) => [p.lng, p.lat]);
@@ -1202,6 +1411,52 @@ export const CardioVectorMap = ({
               Run as Drawn (Straight-line)
             </button>
           </div>
+        </div>
+      )}
+
+      {/* DEV-ONLY CARTOGRAPHY TELEMETRY STRIP (Step 4 Requirement) */}
+      {import.meta.env.DEV && (
+        <div
+          data-testid="cardio-dev-debug-strip"
+          className="absolute top-4 left-4 z-20 pointer-events-auto bg-slate-900/90 text-slate-300 border border-slate-700/80 rounded-lg px-2.5 py-1.5 font-mono text-[9px] shadow-lg backdrop-blur-md max-w-[280px] space-y-0.5 select-none"
+        >
+          <div className="flex items-center justify-between text-[10px] font-bold text-white border-b border-slate-700/60 pb-0.5">
+            <span>MAP DEBUG // TIER {activeTier}</span>
+            <span className={mapLoaded ? 'text-emerald-400' : 'text-amber-400'}>
+              {mapLoaded ? 'LOADED' : 'PENDING'}
+            </span>
+          </div>
+          <div>TILES: OK {tileStats.ok} | FAIL {tileStats.failed}</div>
+          <div>
+            CENTER: {mapStateDebug.center[0].toFixed(4)}°E, {mapStateDebug.center[1].toFixed(4)}°N
+          </div>
+          <div>ZOOM: {mapStateDebug.zoom.toFixed(2)} | LAYERS: {mapStateDebug.layerCount}</div>
+          <div className="text-[8px] text-slate-400">
+            BASEMAP: {activeTier === 1 ? 'OpenFreeMap Vector' : activeTier === 2 ? 'Alternate Vector' : 'OSM Raster Fallback'}
+          </div>
+        </div>
+      )}
+
+      {/* MAP FALLBACK ALERT BANNER (Step 4 Watchdog & Fallback Tier) */}
+      {(watchdogTriggered || activeTier > 1) && (
+        <div
+          data-testid="cardio-map-fallback-banner"
+          className="absolute top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto bg-amber-950/90 text-amber-200 border border-amber-600/80 rounded-xl px-3.5 py-2 font-sans text-xs shadow-xl backdrop-blur-md flex items-center gap-2.5 animate-in fade-in"
+        >
+          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+          <span>
+            {activeTier === 3
+              ? 'Vector service unavailable — operating on OSM Raster Fallback'
+              : 'Vector tiles delayed — alternate basemap active'}
+          </span>
+          <button
+            type="button"
+            data-testid="retry-primary-basemap-btn"
+            onClick={handleRetryPrimaryBasemap}
+            className="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-mono text-[10px] font-bold uppercase transition-colors"
+          >
+            Retry Primary
+          </button>
         </div>
       )}
 

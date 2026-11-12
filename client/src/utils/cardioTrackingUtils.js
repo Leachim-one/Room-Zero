@@ -487,6 +487,127 @@ export const checkSunsetWarning = (startTimeMs = Date.now(), durationMinutes = 2
   };
 };
 
+/**
+ * Converts any supported coordinate representation to [lng, lat] (MapLibre, GeoJSON, ORS format)
+ * Handles [lng, lat], [lat, lng], { lat, lng }, and { latitude, longitude }
+ */
+export const toLngLat = (coord) => {
+  if (!coord) return [3.448, 6.435]; // Lagos Victoria Island default
+  if (Array.isArray(coord)) {
+    if (coord.length < 2) return [3.448, 6.435];
+    const a = Number(coord[0]);
+    const b = Number(coord[1]);
+    // In Nigeria/Lagos:
+    // Latitude is in [4.0, 14.5] (Lagos is ~6.3 - 6.7)
+    // Longitude is in [2.5, 15.0] (Lagos is ~3.2 - 3.7)
+    // If a > 5.0 && a < 14.0 and b >= 2.0 && b <= 5.0:
+    // a is Latitude and b is Longitude (Leaflet [lat, lng] order)
+    if (a > 5.0 && a < 14.0 && b >= 2.0 && b <= 5.0) {
+      return [b, a]; // Return [lng, lat]
+    }
+    // If a >= 2.0 && a <= 5.0 and b > 5.0 && b < 14.0:
+    // a is Longitude and b is Latitude (already [lng, lat])
+    if (a >= 2.0 && a <= 5.0 && b > 5.0 && b < 14.0) {
+      return [a, b];
+    }
+    return [a, b];
+  }
+  if (coord.lng !== undefined && coord.lat !== undefined) {
+    return [Number(coord.lng), Number(coord.lat)];
+  }
+  if (coord.longitude !== undefined && coord.latitude !== undefined) {
+    return [Number(coord.longitude), Number(coord.latitude)];
+  }
+  return [3.448, 6.435];
+};
+
+/**
+ * Converts any coordinate representation to { lat: number, lng: number }
+ */
+export const toLatLng = (coord) => {
+  const [lng, lat] = toLngLat(coord);
+  return { lat, lng };
+};
+
+/**
+ * Converts any coordinate representation to [lat, lng] array
+ */
+export const toLatLngArray = (coord) => {
+  const [lng, lat] = toLngLat(coord);
+  return [lat, lng];
+};
+
+/**
+ * Validates whether coordinate falls within valid Lagos or Nigeria boundaries
+ */
+export const isPlausibleLagosCoords = (coord) => {
+  const { lat, lng } = toLatLng(coord);
+  // Lagos bounds: lat 6.2 - 6.8, lng 3.1 - 3.8
+  const inLagos = lat >= 6.2 && lat <= 6.8 && lng >= 3.1 && lng <= 3.8;
+  // Nigeria wider bounds: lat 4.0 - 14.0, lng 2.5 - 15.0
+  const inNigeria = lat >= 4.0 && lat <= 14.0 && lng >= 2.5 && lng <= 15.0;
+
+  if (lat < 5.0 && lng >= 3.0 && lng <= 4.0) {
+    return {
+      valid: false,
+      inLagos: false,
+      inNigeria: false,
+      reason: 'Location falls in the Atlantic Ocean / Gulf of Guinea. Verify coordinate order ([lng, lat] vs [lat, lng]).',
+    };
+  }
+
+  return {
+    valid: inNigeria,
+    inLagos,
+    inNigeria,
+    reason: inNigeria ? null : 'Location is outside Nigeria / Lagos road work service area.',
+  };
+};
+
+/**
+ * Formats GPS accuracy in meters/kilometers once cleanly (e.g. "±10m" or "±20 km")
+ */
+export const formatGpsAccuracy = (accuracyMeters) => {
+  if (accuracyMeters === null || accuracyMeters === undefined || isNaN(accuracyMeters)) {
+    return 'N/A';
+  }
+  if (accuracyMeters >= 1000) {
+    return `±${Math.round(accuracyMeters / 1000)} km`;
+  }
+  return `±${Math.round(accuracyMeters)}m`;
+};
+
+/**
+ * Classifies GPS fix quality: 'locked' (<=25m), 'moderate' (<=200m), 'approximate' (>200m), or 'offline'
+ */
+export const classifyGpsFix = (accuracyMeters) => {
+  if (accuracyMeters === null || accuracyMeters === undefined || isNaN(accuracyMeters)) {
+    return 'offline';
+  }
+  if (accuracyMeters > 200) {
+    return 'approximate'; // Coarse fix (e.g. desktop IP or cell tower)
+  }
+  if (accuracyMeters > 25) {
+    return 'moderate';
+  }
+  return 'locked'; // High-accuracy GPS fix
+};
+
+/**
+ * Computes camera settings for GPS fix.
+ * For low-accuracy / coarse fixes (> 200m), does NOT fit to 20km circle; centers at zoom >= 14.5.
+ */
+export const getCameraSettingsForFix = (coord, accuracyMeters) => {
+  const [lng, lat] = toLngLat(coord);
+  const isCoarse = accuracyMeters !== null && accuracyMeters !== undefined && accuracyMeters > 200;
+
+  return {
+    center: [lng, lat],
+    zoom: isCoarse ? 14.8 : 15.5,
+    fitAccuracyCircle: !isCoarse,
+  };
+};
+
 export default {
   TRACKING_CONFIG,
   haversineDistanceMeters,
@@ -504,4 +625,11 @@ export default {
   formatDuration,
   formatPace,
   computePaceSecPerKm,
+  toLngLat,
+  toLatLng,
+  toLatLngArray,
+  isPlausibleLagosCoords,
+  formatGpsAccuracy,
+  classifyGpsFix,
+  getCameraSettingsForFix,
 };
