@@ -16,55 +16,157 @@ import { BodyweightPage } from './pages/BodyweightPage';
 import ChessPage from './pages/ChessPage';
 import { StatsPage } from './pages/StatsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import PoseEditorPage from './pages/PoseEditorPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <ToastProvider>
-          <Routes>
-            {/* Public Auth Routes */}
-            <Route
-              path="/login"
-              element={
-                <PublicRoute>
-                  <LoginPage />
-                </PublicRoute>
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                <PublicRoute>
-                  <RegisterPage />
-                </PublicRoute>
-              }
-            />
+    <ErrorBoundary name="White Room Operating System">
+      <BrowserRouter>
+        <AuthProvider>
+          <ToastProvider>
+            <Routes>
+              {/* Public Auth Routes */}
+              <Route
+                path="/login"
+                element={
+                  <ErrorBoundary name="Login Authentication">
+                    <PublicRoute>
+                      <LoginPage />
+                    </PublicRoute>
+                  </ErrorBoundary>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <ErrorBoundary name="Registration Portal">
+                    <PublicRoute>
+                      <RegisterPage />
+                    </PublicRoute>
+                  </ErrorBoundary>
+                }
+              />
 
-            {/* Protected Application Routes */}
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <RootLayout />
-                </ProtectedRoute>
-              }
-            >
-              <Route index element={<DashboardPage />} />
-              <Route path="cs" element={<CSPage />} />
-              <Route path="drills" element={<DrillPage />} />
-              <Route path="languages" element={<LanguagesPage />} />
-              <Route path="writing" element={<WritingPage />} />
-              <Route path="bodyweight" element={<BodyweightPage />} />
-              <Route path="chess" element={<ChessPage />} />
-              <Route path="stats" element={<StatsPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-          </Routes>
-        </ToastProvider>
-      </AuthProvider>
-    </BrowserRouter>
+              {/* Protected Application Routes */}
+              <Route
+                path="/"
+                element={
+                  <ProtectedRoute>
+                    <RootLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route
+                  index
+                  element={
+                    <ErrorBoundary name="Dashboard Sector">
+                      <DashboardPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="cs"
+                  element={
+                    <ErrorBoundary name="CS Engineering Sector">
+                      <CSPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="drills"
+                  element={
+                    <ErrorBoundary name="Drills & Mental Maths">
+                      <DrillPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="languages"
+                  element={
+                    <ErrorBoundary name="Language Crucible">
+                      <LanguagesPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="writing"
+                  element={
+                    <ErrorBoundary name="French Writing Lab">
+                      <WritingPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="bodyweight"
+                  element={
+                    <ErrorBoundary name="Body Forge Calisthenics">
+                      <BodyweightPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="bodyweight/:tab"
+                  element={
+                    <ErrorBoundary name="Body Forge Calisthenics">
+                      <BodyweightPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="bodyweight/catalogue/:exerciseKey"
+                  element={
+                    <ErrorBoundary name="Body Forge Calisthenics">
+                      <BodyweightPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="chess"
+                  element={
+                    <ErrorBoundary name="Chess Lab">
+                      <ChessPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="stats"
+                  element={
+                    <ErrorBoundary name="Adaptive Analytics & Telemetry">
+                      <StatsPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="settings"
+                  element={
+                    <ErrorBoundary name="Settings & Protocol Controls">
+                      <SettingsPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="dev/pose-editor"
+                  element={
+                    <ErrorBoundary name="Kinematic Pose Editor">
+                      <PoseEditorPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="*"
+                  element={
+                    <ErrorBoundary name="Sector Not Found">
+                      <NotFoundPage />
+                    </ErrorBoundary>
+                  }
+                />
+              </Route>
+            </Routes>
+          </ToastProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
