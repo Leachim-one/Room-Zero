@@ -1,0 +1,313 @@
+{
+  "exerciseId": "wall_pushup",
+  "name": "Wall Push-Up",
+  "summary": "Entry-level push-up regression establishing scapular protraction and upper-body pressing mechanics under light load.",
+  "duration": 2,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.4
+    },
+    {
+      "name": "LOWERING",
+      "t0": 0.4,
+      "t1": 0.9
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 0.9,
+      "t1": 1.3
+    },
+    {
+      "name": "PRESSING",
+      "t0": 1.3,
+      "t1": 2
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "pectoralis_major"
+    ],
+    "secondary": [
+      "triceps_brachii",
+      "anterior_deltoid"
+    ]
+  },
+  "steps": [
+    "Stand facing wall about arm’s length away with feet flat.",
+    "Place palms flat on wall at chest height and shoulder-width.",
+    "Bend elbows to lower nose and chest smoothly toward wall.",
+    "Pause momentarily as chest approaches the surface.",
+    "Press firmly through palms to push back to starting position."
+  ],
+  "breathing": "Inhale while leaning into wall; exhale while pressing away.",
+  "mistakes": [
+    "Allowing heels to lift and bouncing off the wall",
+    "Hiking shoulders upward toward ears instead of depressing them"
+  ],
+  "safetyNote": "Ideal starting progression for wrist or shoulder conditioning before floor work.",
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/wall_pushup/loop.mp4"
+  },
+  "poster": "/media/exercises/wall_pushup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/wall_pushup/start.webp",
+    "peak": "/media/exercises/wall_pushup/peak.webp",
+    "quarter": "/media/exercises/wall_pushup/quarter.webp",
+    "threeQuarter": "/media/exercises/wall_pushup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 89,
+    "posterKb": 10
+  },
+  "calloutTrack": [
+    {
+      "x": 36.8,
+      "y": 24.6
+    },
+    {
+      "x": 36.8,
+      "y": 24.6
+    },
+    {
+      "x": 36.8,
+      "y": 24.6
+    },
+    {
+      "x": 36.8,
+      "y": 24.6
+    },
+    {
+      "x": 36.9,
+      "y": 24.6
+    },
+    {
+      "x": 36.9,
+      "y": 24.6
+    },
+    {
+      "x": 37.1,
+      "y": 24.6
+    },
+    {
+      "x": 37.2,
+      "y": 24.6
+    },
+    {
+      "x": 37.4,
+      "y": 24.6
+    },
+    {
+      "x": 37.7,
+      "y": 24.6
+    },
+    {
+      "x": 38.1,
+      "y": 24.6
+    },
+    {
+      "x": 38.5,
+      "y": 24.6
+    },
+    {
+      "x": 39,
+      "y": 24.6
+    },
+    {
+      "x": 39.6,
+      "y": 24.6
+    },
+    {
+      "x": 40.2,
+      "y": 24.6
+    },
+    {
+      "x": 41,
+      "y": 24.6
+    },
+    {
+      "x": 41.8,
+      "y": 24.6
+    },
+    {
+      "x": 42.5,
+      "y": 24.6
+    },
+    {
+      "x": 43,
+      "y": 24.6
+    },
+    {
+      "x": 43.5,
+      "y": 24.6
+    },
+    {
+      "x": 43.9,
+      "y": 24.6
+    },
+    {
+      "x": 44.2,
+      "y": 24.6
+    },
+    {
+      "x": 44.5,
+      "y": 24.6
+    },
+    {
+      "x": 44.7,
+      "y": 24.6
+    },
+    {
+      "x": 44.9,
+      "y": 24.6
+    },
+    {
+      "x": 45,
+      "y": 24.6
+    },
+    {
+      "x": 45,
+      "y": 24.6
+    },
+    {
+      "x": 45.1,
+      "y": 24.6
+    },
+    {
+      "x": 45.1,
+      "y": 24.6
+    },
+    {
+      "x": 45.1,
+      "y": 24.6
+    },
+    {
+      "x": 45.1,
+      "y": 24.6
+    },
+    {
+      "x": 45.1,
+      "y": 24.6
+    },
+    {
+      "x": 45.1,
+      "y": 24.6
+    },
+    {
+      "x": 45.1,
+      "y": 24.6
+    },
+    {
+      "x": 45,
+      "y": 24.6
+    },
+    {
+      "x": 45,
+      "y": 24.6
+    },
+    {
+      "x": 44.9,
+      "y": 24.6
+    },
+    {
+      "x": 44.7,
+      "y": 24.6
+    },
+    {
+      "x": 44.5,
+      "y": 24.6
+    },
+    {
+      "x": 44.2,
+      "y": 24.6
+    },
+    {
+      "x": 43.9,
+      "y": 24.6
+    },
+    {
+      "x": 43.5,
+      "y": 24.6
+    },
+    {
+      "x": 43,
+      "y": 24.6
+    },
+    {
+      "x": 42.5,
+      "y": 24.6
+    },
+    {
+      "x": 41.8,
+      "y": 24.6
+    },
+    {
+      "x": 41,
+      "y": 24.6
+    },
+    {
+      "x": 40.2,
+      "y": 24.6
+    },
+    {
+      "x": 39.6,
+      "y": 24.6
+    },
+    {
+      "x": 39,
+      "y": 24.6
+    },
+    {
+      "x": 38.5,
+      "y": 24.6
+    },
+    {
+      "x": 38.1,
+      "y": 24.6
+    },
+    {
+      "x": 37.7,
+      "y": 24.6
+    },
+    {
+      "x": 37.4,
+      "y": 24.6
+    },
+    {
+      "x": 37.2,
+      "y": 24.6
+    },
+    {
+      "x": 37.1,
+      "y": 24.6
+    },
+    {
+      "x": 36.9,
+      "y": 24.6
+    },
+    {
+      "x": 36.9,
+      "y": 24.6
+    },
+    {
+      "x": 36.8,
+      "y": 24.6
+    },
+    {
+      "x": 36.8,
+      "y": 24.6
+    },
+    {
+      "x": 36.8,
+      "y": 24.6
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 36.8,
+    "y": 24.6
+  }
+}

@@ -1,0 +1,363 @@
+{
+  "exerciseId": "incline_pushup",
+  "name": "Incline Push-Up (Counter / Bench)",
+  "summary": "Angle-reduced push-up regression emphasizing pectoralis major and triceps recruitment with minimal spinal shear.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "LOWERING (ECCENTRIC)",
+      "t0": 0.5,
+      "t1": 1.1
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.1,
+      "t1": 1.5
+    },
+    {
+      "name": "PRESSING (CONCENTRIC)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "pectoralis_major",
+      "triceps_brachii"
+    ],
+    "secondary": [
+      "anterior_deltoid",
+      "serratus_anterior"
+    ]
+  },
+  "steps": [
+    "Place hands shoulder-width on bench edge with locked arms.",
+    "Step feet back into a rigid 40-degree plank line.",
+    "Lower sternum smoothly to bench by bending elbows back at 45 degrees.",
+    "Pause briefly with chest hovering just above the cushion.",
+    "Drive aggressively through palms to full lockout."
+  ],
+  "breathing": "Inhale lowering chest to bench; exhale pressing forcefully back up.",
+  "mistakes": [
+    "Sagging hips or hyperextending lumbar spine during descent",
+    "Flaring elbows out at 90 degrees, stressing the shoulder joint",
+    "Cutting depth short before chest approaches bench"
+  ],
+  "safetyNote": "Maintain a rigid glute and abdominal brace throughout to keep spine neutral.",
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/incline_pushup/loop.mp4"
+  },
+  "poster": "/media/exercises/incline_pushup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/incline_pushup/start.webp",
+    "peak": "/media/exercises/incline_pushup/peak.webp",
+    "quarter": "/media/exercises/incline_pushup/quarter.webp",
+    "threeQuarter": "/media/exercises/incline_pushup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 89,
+    "posterKb": 9
+  },
+  "calloutTrack": [
+    {
+      "x": 44.1,
+      "y": 33.6
+    },
+    {
+      "x": 44.1,
+      "y": 33.6
+    },
+    {
+      "x": 44.1,
+      "y": 33.6
+    },
+    {
+      "x": 44.1,
+      "y": 33.7
+    },
+    {
+      "x": 44.1,
+      "y": 33.7
+    },
+    {
+      "x": 44.1,
+      "y": 33.7
+    },
+    {
+      "x": 44,
+      "y": 33.8
+    },
+    {
+      "x": 44,
+      "y": 33.9
+    },
+    {
+      "x": 44,
+      "y": 34
+    },
+    {
+      "x": 43.9,
+      "y": 34.2
+    },
+    {
+      "x": 43.9,
+      "y": 34.4
+    },
+    {
+      "x": 43.8,
+      "y": 34.7
+    },
+    {
+      "x": 43.7,
+      "y": 35
+    },
+    {
+      "x": 43.6,
+      "y": 35.4
+    },
+    {
+      "x": 43.5,
+      "y": 35.8
+    },
+    {
+      "x": 43.3,
+      "y": 36.3
+    },
+    {
+      "x": 43.2,
+      "y": 36.9
+    },
+    {
+      "x": 43,
+      "y": 37.5
+    },
+    {
+      "x": 42.8,
+      "y": 38.2
+    },
+    {
+      "x": 42.6,
+      "y": 39
+    },
+    {
+      "x": 42.4,
+      "y": 39.6
+    },
+    {
+      "x": 42.3,
+      "y": 40.2
+    },
+    {
+      "x": 42.1,
+      "y": 40.7
+    },
+    {
+      "x": 42,
+      "y": 41.1
+    },
+    {
+      "x": 41.9,
+      "y": 41.5
+    },
+    {
+      "x": 41.8,
+      "y": 41.8
+    },
+    {
+      "x": 41.7,
+      "y": 42
+    },
+    {
+      "x": 41.7,
+      "y": 42.3
+    },
+    {
+      "x": 41.6,
+      "y": 42.4
+    },
+    {
+      "x": 41.6,
+      "y": 42.6
+    },
+    {
+      "x": 41.6,
+      "y": 42.7
+    },
+    {
+      "x": 41.5,
+      "y": 42.7
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.8
+    },
+    {
+      "x": 41.5,
+      "y": 42.7
+    },
+    {
+      "x": 41.6,
+      "y": 42.7
+    },
+    {
+      "x": 41.6,
+      "y": 42.6
+    },
+    {
+      "x": 41.6,
+      "y": 42.4
+    },
+    {
+      "x": 41.7,
+      "y": 42.3
+    },
+    {
+      "x": 41.7,
+      "y": 42
+    },
+    {
+      "x": 41.8,
+      "y": 41.8
+    },
+    {
+      "x": 41.9,
+      "y": 41.5
+    },
+    {
+      "x": 42,
+      "y": 41.1
+    },
+    {
+      "x": 42.1,
+      "y": 40.7
+    },
+    {
+      "x": 42.3,
+      "y": 40.2
+    },
+    {
+      "x": 42.4,
+      "y": 39.6
+    },
+    {
+      "x": 42.6,
+      "y": 39
+    },
+    {
+      "x": 42.8,
+      "y": 38.2
+    },
+    {
+      "x": 43,
+      "y": 37.5
+    },
+    {
+      "x": 43.2,
+      "y": 36.9
+    },
+    {
+      "x": 43.3,
+      "y": 36.3
+    },
+    {
+      "x": 43.5,
+      "y": 35.8
+    },
+    {
+      "x": 43.6,
+      "y": 35.4
+    },
+    {
+      "x": 43.7,
+      "y": 35
+    },
+    {
+      "x": 43.8,
+      "y": 34.7
+    },
+    {
+      "x": 43.9,
+      "y": 34.4
+    },
+    {
+      "x": 43.9,
+      "y": 34.2
+    },
+    {
+      "x": 44,
+      "y": 34
+    },
+    {
+      "x": 44,
+      "y": 33.9
+    },
+    {
+      "x": 44,
+      "y": 33.8
+    },
+    {
+      "x": 44.1,
+      "y": 33.7
+    },
+    {
+      "x": 44.1,
+      "y": 33.7
+    },
+    {
+      "x": 44.1,
+      "y": 33.7
+    },
+    {
+      "x": 44.1,
+      "y": 33.6
+    },
+    {
+      "x": 44.1,
+      "y": 33.6
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 44.1,
+    "y": 33.6
+  }
+}

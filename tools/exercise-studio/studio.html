@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Room Zero 3D Exercise Studio</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #ffffff; }
+    #canvas-container {
+      width: 720px;
+      height: 720px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: #ffffff;
+    }
+    #debug-hud {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 4px 8px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <!-- Debug hud hidden during bake -->
+  <div id="debug-hud" style="display:none;"></div>
+
+  <!-- Import Three.js via ES Modules from node_modules -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/node_modules/three/build/three.module.js",
+        "three/addons/": "/node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="/tools/exercise-studio/studio.js"></script>
+</body>
+</html>
