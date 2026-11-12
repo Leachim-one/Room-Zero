@@ -4,7 +4,7 @@
  * with a 20 MB LRU eviction cap for offline workout capability.
  */
 
-const CACHE_NAME = 'exercise-media-cache-v1';
+const CACHE_NAME = 'exercise-media-cache-v3';
 const MAX_CACHE_BYTES = 20 * 1024 * 1024; // 20 MB Cap
 
 // Install event
