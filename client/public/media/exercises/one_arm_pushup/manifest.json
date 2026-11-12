@@ -1,0 +1,219 @@
+{
+  "exerciseId": "one_arm_pushup",
+  "name": "One-Arm Push-Up Progression",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the chest through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "chest"
+    ],
+    "secondary": [
+      "triceps",
+      "abs"
+    ]
+  },
+  "steps": [
+    "Feet set wide for tripod stability",
+    "Single working arm placed directly under chest center",
+    "Resist rotational torque with intense core anti-rotation brace"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Twisting torso toward floor",
+    "Short depth"
+  ],
+  "safetyNote": "Maximum calisthenic chest loading: discontinue if shoulder impingement triggers.",
+  "variations": {
+    "easier": null,
+    "harder": "pushup_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/one_arm_pushup/loop.mp4"
+  },
+  "poster": "/media/exercises/one_arm_pushup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/one_arm_pushup/start.webp",
+    "peak": "/media/exercises/one_arm_pushup/peak.webp",
+    "quarter": "/media/exercises/one_arm_pushup/quarter.webp",
+    "threeQuarter": "/media/exercises/one_arm_pushup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 56,
+    "posterKb": 6
+  },
+  "calloutTrack": [
+    {
+      "x": 61.1,
+      "y": 37.3
+    },
+    {
+      "x": 61.1,
+      "y": 37.3
+    },
+    {
+      "x": 61.1,
+      "y": 37.3
+    },
+    {
+      "x": 61,
+      "y": 37.5
+    },
+    {
+      "x": 60.9,
+      "y": 37.8
+    },
+    {
+      "x": 60.8,
+      "y": 38.4
+    },
+    {
+      "x": 60.7,
+      "y": 39.2
+    },
+    {
+      "x": 60.4,
+      "y": 40.4
+    },
+    {
+      "x": 60.1,
+      "y": 41.9
+    },
+    {
+      "x": 59.7,
+      "y": 43.9
+    },
+    {
+      "x": 59.3,
+      "y": 45.8
+    },
+    {
+      "x": 59,
+      "y": 47.4
+    },
+    {
+      "x": 58.7,
+      "y": 48.5
+    },
+    {
+      "x": 58.5,
+      "y": 49.3
+    },
+    {
+      "x": 58.4,
+      "y": 49.9
+    },
+    {
+      "x": 58.4,
+      "y": 50.2
+    },
+    {
+      "x": 58.3,
+      "y": 50.4
+    },
+    {
+      "x": 58.3,
+      "y": 50.4
+    },
+    {
+      "x": 58.3,
+      "y": 50.4
+    },
+    {
+      "x": 58.3,
+      "y": 50.4
+    },
+    {
+      "x": 58.3,
+      "y": 50.4
+    },
+    {
+      "x": 58.4,
+      "y": 50.2
+    },
+    {
+      "x": 58.4,
+      "y": 49.9
+    },
+    {
+      "x": 58.5,
+      "y": 49.3
+    },
+    {
+      "x": 58.7,
+      "y": 48.5
+    },
+    {
+      "x": 59,
+      "y": 47.4
+    },
+    {
+      "x": 59.3,
+      "y": 45.8
+    },
+    {
+      "x": 59.7,
+      "y": 43.9
+    },
+    {
+      "x": 60.1,
+      "y": 41.9
+    },
+    {
+      "x": 60.4,
+      "y": 40.4
+    },
+    {
+      "x": 60.7,
+      "y": 39.2
+    },
+    {
+      "x": 60.8,
+      "y": 38.4
+    },
+    {
+      "x": 60.9,
+      "y": 37.8
+    },
+    {
+      "x": 61,
+      "y": 37.5
+    },
+    {
+      "x": 61.1,
+      "y": 37.3
+    },
+    {
+      "x": 61.1,
+      "y": 37.3
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 61.1,
+    "y": 37.3
+  }
+}

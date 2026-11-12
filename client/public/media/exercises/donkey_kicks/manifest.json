@@ -1,0 +1,218 @@
+{
+  "exerciseId": "donkey_kicks",
+  "name": "Quadruped Donkey Kicks",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the glutes through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "glutes"
+    ],
+    "secondary": [
+      "legs"
+    ]
+  },
+  "steps": [
+    "Maintain 90-degree angle at knee with foot flexed (toes to shin)",
+    "Drive heel straight upward toward ceiling using pure glute extension",
+    "Do not rotate hips or arch lower back to gain false range of motion"
+  ],
+  "breathing": "Exhale as heel drives upward, inhale as knee returns under hip.",
+  "mistakes": [
+    "Kicking leg backward instead of upward",
+    "Excessive lumbar arching"
+  ],
+  "safetyNote": "Isolates hip extension with zero knee shear.",
+  "variations": {
+    "easier": "fire_hydrants",
+    "harder": "glutes_unilateral_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/donkey_kicks/loop.mp4"
+  },
+  "poster": "/media/exercises/donkey_kicks/poster.webp",
+  "stills": {
+    "start": "/media/exercises/donkey_kicks/start.webp",
+    "peak": "/media/exercises/donkey_kicks/peak.webp",
+    "quarter": "/media/exercises/donkey_kicks/quarter.webp",
+    "threeQuarter": "/media/exercises/donkey_kicks/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 65,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 53.2,
+      "y": 79.9
+    },
+    {
+      "x": 53.2,
+      "y": 79.9
+    },
+    {
+      "x": 53.2,
+      "y": 79.8
+    },
+    {
+      "x": 53.2,
+      "y": 79.7
+    },
+    {
+      "x": 53.2,
+      "y": 79.4
+    },
+    {
+      "x": 53.2,
+      "y": 78.8
+    },
+    {
+      "x": 53.2,
+      "y": 78
+    },
+    {
+      "x": 53.2,
+      "y": 76.9
+    },
+    {
+      "x": 53.2,
+      "y": 75.4
+    },
+    {
+      "x": 53.2,
+      "y": 73.5
+    },
+    {
+      "x": 53.2,
+      "y": 71.5
+    },
+    {
+      "x": 53.2,
+      "y": 70
+    },
+    {
+      "x": 53.2,
+      "y": 68.9
+    },
+    {
+      "x": 53.2,
+      "y": 68
+    },
+    {
+      "x": 53.2,
+      "y": 67.5
+    },
+    {
+      "x": 53.2,
+      "y": 67.2
+    },
+    {
+      "x": 53.2,
+      "y": 67
+    },
+    {
+      "x": 53.2,
+      "y": 66.9
+    },
+    {
+      "x": 53.2,
+      "y": 66.9
+    },
+    {
+      "x": 53.2,
+      "y": 66.9
+    },
+    {
+      "x": 53.2,
+      "y": 67
+    },
+    {
+      "x": 53.2,
+      "y": 67.2
+    },
+    {
+      "x": 53.2,
+      "y": 67.5
+    },
+    {
+      "x": 53.2,
+      "y": 68
+    },
+    {
+      "x": 53.2,
+      "y": 68.9
+    },
+    {
+      "x": 53.2,
+      "y": 70
+    },
+    {
+      "x": 53.2,
+      "y": 71.5
+    },
+    {
+      "x": 53.2,
+      "y": 73.5
+    },
+    {
+      "x": 53.2,
+      "y": 75.4
+    },
+    {
+      "x": 53.2,
+      "y": 76.9
+    },
+    {
+      "x": 53.2,
+      "y": 78
+    },
+    {
+      "x": 53.2,
+      "y": 78.8
+    },
+    {
+      "x": 53.2,
+      "y": 79.4
+    },
+    {
+      "x": 53.2,
+      "y": 79.7
+    },
+    {
+      "x": 53.2,
+      "y": 79.8
+    },
+    {
+      "x": 53.2,
+      "y": 79.9
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 53.2,
+    "y": 79.9
+  }
+}

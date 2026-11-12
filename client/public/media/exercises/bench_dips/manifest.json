@@ -1,0 +1,218 @@
+{
+  "exerciseId": "bench_dips",
+  "name": "Chair / Edge Dips",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the triceps through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "triceps"
+    ],
+    "secondary": [
+      "shoulders"
+    ]
+  },
+  "steps": [
+    "Hands on sturdy edge behind hips",
+    "Legs bent at 90 degrees or straight for more load",
+    "Lower until upper arms are parallel to floor"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Shrugging shoulders into neck",
+    "Dipping too deep past 90 degrees"
+  ],
+  "safetyNote": "Keep back skimming close to the chair edge to protect anterior shoulder capsule.",
+  "variations": {
+    "easier": null,
+    "harder": "triceps_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/bench_dips/loop.mp4"
+  },
+  "poster": "/media/exercises/bench_dips/poster.webp",
+  "stills": {
+    "start": "/media/exercises/bench_dips/start.webp",
+    "peak": "/media/exercises/bench_dips/peak.webp",
+    "quarter": "/media/exercises/bench_dips/quarter.webp",
+    "threeQuarter": "/media/exercises/bench_dips/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 80,
+    "posterKb": 12
+  },
+  "calloutTrack": [
+    {
+      "x": 29.4,
+      "y": 53
+    },
+    {
+      "x": 29.4,
+      "y": 53
+    },
+    {
+      "x": 29.4,
+      "y": 53.1
+    },
+    {
+      "x": 29.4,
+      "y": 53.2
+    },
+    {
+      "x": 29.4,
+      "y": 53.5
+    },
+    {
+      "x": 29.4,
+      "y": 54
+    },
+    {
+      "x": 29.4,
+      "y": 54.8
+    },
+    {
+      "x": 29.5,
+      "y": 55.9
+    },
+    {
+      "x": 29.5,
+      "y": 57.3
+    },
+    {
+      "x": 29.6,
+      "y": 59.1
+    },
+    {
+      "x": 29.6,
+      "y": 60.8
+    },
+    {
+      "x": 29.7,
+      "y": 62.2
+    },
+    {
+      "x": 29.7,
+      "y": 63.3
+    },
+    {
+      "x": 29.7,
+      "y": 64
+    },
+    {
+      "x": 29.7,
+      "y": 64.5
+    },
+    {
+      "x": 29.8,
+      "y": 64.8
+    },
+    {
+      "x": 29.8,
+      "y": 64.9
+    },
+    {
+      "x": 29.8,
+      "y": 65
+    },
+    {
+      "x": 29.8,
+      "y": 65
+    },
+    {
+      "x": 29.8,
+      "y": 65
+    },
+    {
+      "x": 29.8,
+      "y": 64.9
+    },
+    {
+      "x": 29.8,
+      "y": 64.8
+    },
+    {
+      "x": 29.7,
+      "y": 64.5
+    },
+    {
+      "x": 29.7,
+      "y": 64
+    },
+    {
+      "x": 29.7,
+      "y": 63.3
+    },
+    {
+      "x": 29.7,
+      "y": 62.2
+    },
+    {
+      "x": 29.6,
+      "y": 60.8
+    },
+    {
+      "x": 29.6,
+      "y": 59.1
+    },
+    {
+      "x": 29.5,
+      "y": 57.3
+    },
+    {
+      "x": 29.5,
+      "y": 55.9
+    },
+    {
+      "x": 29.4,
+      "y": 54.8
+    },
+    {
+      "x": 29.4,
+      "y": 54
+    },
+    {
+      "x": 29.4,
+      "y": 53.5
+    },
+    {
+      "x": 29.4,
+      "y": 53.2
+    },
+    {
+      "x": 29.4,
+      "y": 53.1
+    },
+    {
+      "x": 29.4,
+      "y": 53
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 29.4,
+    "y": 53
+  }
+}

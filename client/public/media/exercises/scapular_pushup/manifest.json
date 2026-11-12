@@ -1,0 +1,219 @@
+{
+  "exerciseId": "scapular_pushup",
+  "name": "Scapular Push-Up (Protraction / Retraction)",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the shoulders through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "shoulders"
+    ],
+    "secondary": [
+      "chest",
+      "abs"
+    ]
+  },
+  "steps": [
+    "Keep elbows locked completely straight throughout entire movement",
+    "Pinch shoulder blades together allowing chest to sink 2-3 inches",
+    "Push floor away forcefully, doming upper back into maximal protraction"
+  ],
+  "breathing": "Inhale as shoulder blades retract, exhale forcefully as you push floor away.",
+  "mistakes": [
+    "Bending elbows to mimic standard push-up",
+    "Sagging hips into lumbar lordosis"
+  ],
+  "safetyNote": "Strictly elbow-locked movement; strengthens serratus anterior and protects rotator cuffs.",
+  "variations": {
+    "easier": "scapular_wall_slides",
+    "harder": "shoulders_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/scapular_pushup/loop.mp4"
+  },
+  "poster": "/media/exercises/scapular_pushup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/scapular_pushup/start.webp",
+    "peak": "/media/exercises/scapular_pushup/peak.webp",
+    "quarter": "/media/exercises/scapular_pushup/quarter.webp",
+    "threeQuarter": "/media/exercises/scapular_pushup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 54,
+    "posterKb": 7
+  },
+  "calloutTrack": [
+    {
+      "x": 67.7,
+      "y": 36
+    },
+    {
+      "x": 67.7,
+      "y": 36
+    },
+    {
+      "x": 67.7,
+      "y": 36
+    },
+    {
+      "x": 67.7,
+      "y": 36.1
+    },
+    {
+      "x": 67.6,
+      "y": 36.2
+    },
+    {
+      "x": 67.6,
+      "y": 36.4
+    },
+    {
+      "x": 67.5,
+      "y": 36.7
+    },
+    {
+      "x": 67.4,
+      "y": 37.2
+    },
+    {
+      "x": 67.3,
+      "y": 37.8
+    },
+    {
+      "x": 67.1,
+      "y": 38.5
+    },
+    {
+      "x": 67,
+      "y": 39.3
+    },
+    {
+      "x": 66.9,
+      "y": 39.9
+    },
+    {
+      "x": 66.8,
+      "y": 40.3
+    },
+    {
+      "x": 66.7,
+      "y": 40.7
+    },
+    {
+      "x": 66.6,
+      "y": 40.9
+    },
+    {
+      "x": 66.6,
+      "y": 41
+    },
+    {
+      "x": 66.6,
+      "y": 41.1
+    },
+    {
+      "x": 66.6,
+      "y": 41.1
+    },
+    {
+      "x": 66.6,
+      "y": 41.1
+    },
+    {
+      "x": 66.6,
+      "y": 41.1
+    },
+    {
+      "x": 66.6,
+      "y": 41.1
+    },
+    {
+      "x": 66.6,
+      "y": 41
+    },
+    {
+      "x": 66.6,
+      "y": 40.9
+    },
+    {
+      "x": 66.7,
+      "y": 40.7
+    },
+    {
+      "x": 66.8,
+      "y": 40.3
+    },
+    {
+      "x": 66.9,
+      "y": 39.9
+    },
+    {
+      "x": 67,
+      "y": 39.3
+    },
+    {
+      "x": 67.1,
+      "y": 38.5
+    },
+    {
+      "x": 67.3,
+      "y": 37.8
+    },
+    {
+      "x": 67.4,
+      "y": 37.2
+    },
+    {
+      "x": 67.5,
+      "y": 36.7
+    },
+    {
+      "x": 67.6,
+      "y": 36.4
+    },
+    {
+      "x": 67.6,
+      "y": 36.2
+    },
+    {
+      "x": 67.7,
+      "y": 36.1
+    },
+    {
+      "x": 67.7,
+      "y": 36
+    },
+    {
+      "x": 67.7,
+      "y": 36
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 67.7,
+    "y": 36
+  }
+}

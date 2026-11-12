@@ -1,0 +1,218 @@
+{
+  "exerciseId": "burpee_no_pushup",
+  "name": "Calisthenic Burpee (Chest to Floor)",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the conditioning through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "conditioning"
+    ],
+    "secondary": [
+      "full_body"
+    ]
+  },
+  "steps": [
+    "Drop hands to floor and kick feet back into plank",
+    "Drop chest to floor, snap back to feet",
+    "Jump straight up clapping hands overhead"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Landing stiff-legged",
+    "Flapping hips"
+  ],
+  "safetyNote": "Land softly on balls of feet with knees bent.",
+  "variations": {
+    "easier": null,
+    "harder": "conditioning_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/burpee_no_pushup/loop.mp4"
+  },
+  "poster": "/media/exercises/burpee_no_pushup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/burpee_no_pushup/start.webp",
+    "peak": "/media/exercises/burpee_no_pushup/peak.webp",
+    "quarter": "/media/exercises/burpee_no_pushup/quarter.webp",
+    "threeQuarter": "/media/exercises/burpee_no_pushup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 97,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 52.8,
+      "y": 55.3
+    },
+    {
+      "x": 52.8,
+      "y": 55.3
+    },
+    {
+      "x": 52.8,
+      "y": 55.4
+    },
+    {
+      "x": 52.9,
+      "y": 55.6
+    },
+    {
+      "x": 53.1,
+      "y": 56.1
+    },
+    {
+      "x": 53.4,
+      "y": 57
+    },
+    {
+      "x": 53.9,
+      "y": 58.2
+    },
+    {
+      "x": 54.5,
+      "y": 59.9
+    },
+    {
+      "x": 55.3,
+      "y": 62.1
+    },
+    {
+      "x": 56.4,
+      "y": 64.9
+    },
+    {
+      "x": 57.4,
+      "y": 67.7
+    },
+    {
+      "x": 58.2,
+      "y": 69.9
+    },
+    {
+      "x": 58.7,
+      "y": 71.4
+    },
+    {
+      "x": 59.2,
+      "y": 72.6
+    },
+    {
+      "x": 59.4,
+      "y": 73.3
+    },
+    {
+      "x": 59.6,
+      "y": 73.8
+    },
+    {
+      "x": 59.7,
+      "y": 74
+    },
+    {
+      "x": 59.7,
+      "y": 74.1
+    },
+    {
+      "x": 59.7,
+      "y": 74.1
+    },
+    {
+      "x": 59.7,
+      "y": 74.1
+    },
+    {
+      "x": 59.7,
+      "y": 74
+    },
+    {
+      "x": 59.6,
+      "y": 73.8
+    },
+    {
+      "x": 59.4,
+      "y": 73.3
+    },
+    {
+      "x": 59.2,
+      "y": 72.6
+    },
+    {
+      "x": 58.7,
+      "y": 71.4
+    },
+    {
+      "x": 58.2,
+      "y": 69.9
+    },
+    {
+      "x": 57.4,
+      "y": 67.7
+    },
+    {
+      "x": 56.4,
+      "y": 64.9
+    },
+    {
+      "x": 55.3,
+      "y": 62.1
+    },
+    {
+      "x": 54.5,
+      "y": 59.9
+    },
+    {
+      "x": 53.9,
+      "y": 58.2
+    },
+    {
+      "x": 53.4,
+      "y": 57
+    },
+    {
+      "x": 53.1,
+      "y": 56.1
+    },
+    {
+      "x": 52.9,
+      "y": 55.6
+    },
+    {
+      "x": 52.8,
+      "y": 55.4
+    },
+    {
+      "x": 52.8,
+      "y": 55.3
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 52.8,
+    "y": 55.3
+  }
+}

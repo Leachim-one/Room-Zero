@@ -1,0 +1,219 @@
+{
+  "exerciseId": "standard_pushup",
+  "name": "Standard Military Push-Up",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the chest through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "chest"
+    ],
+    "secondary": [
+      "triceps",
+      "shoulders"
+    ]
+  },
+  "steps": [
+    "Hands slightly wider than shoulder width",
+    "Squeeze glutes and brace core hard",
+    "Chest touches floor, full lockout at top"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Anterior pelvic tilt / sagging hips",
+    "Head drooping forward"
+  ],
+  "safetyNote": "Rotate hands out 10-15 degrees if wrist comfort requires it.",
+  "variations": {
+    "easier": null,
+    "harder": "pushup_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/standard_pushup/loop.mp4"
+  },
+  "poster": "/media/exercises/standard_pushup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/standard_pushup/start.webp",
+    "peak": "/media/exercises/standard_pushup/peak.webp",
+    "quarter": "/media/exercises/standard_pushup/quarter.webp",
+    "threeQuarter": "/media/exercises/standard_pushup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 65,
+    "posterKb": 6
+  },
+  "calloutTrack": [
+    {
+      "x": 54.3,
+      "y": 50
+    },
+    {
+      "x": 54.3,
+      "y": 50
+    },
+    {
+      "x": 54.3,
+      "y": 50
+    },
+    {
+      "x": 54.3,
+      "y": 50.2
+    },
+    {
+      "x": 54.2,
+      "y": 50.6
+    },
+    {
+      "x": 54.1,
+      "y": 51.1
+    },
+    {
+      "x": 53.9,
+      "y": 51.9
+    },
+    {
+      "x": 53.7,
+      "y": 53.1
+    },
+    {
+      "x": 53.4,
+      "y": 54.7
+    },
+    {
+      "x": 52.9,
+      "y": 56.6
+    },
+    {
+      "x": 52.5,
+      "y": 58.6
+    },
+    {
+      "x": 52.2,
+      "y": 60.2
+    },
+    {
+      "x": 52,
+      "y": 61.3
+    },
+    {
+      "x": 51.8,
+      "y": 62.1
+    },
+    {
+      "x": 51.7,
+      "y": 62.7
+    },
+    {
+      "x": 51.6,
+      "y": 63
+    },
+    {
+      "x": 51.6,
+      "y": 63.2
+    },
+    {
+      "x": 51.6,
+      "y": 63.3
+    },
+    {
+      "x": 51.6,
+      "y": 63.3
+    },
+    {
+      "x": 51.6,
+      "y": 63.3
+    },
+    {
+      "x": 51.6,
+      "y": 63.2
+    },
+    {
+      "x": 51.6,
+      "y": 63
+    },
+    {
+      "x": 51.7,
+      "y": 62.7
+    },
+    {
+      "x": 51.8,
+      "y": 62.1
+    },
+    {
+      "x": 52,
+      "y": 61.3
+    },
+    {
+      "x": 52.2,
+      "y": 60.2
+    },
+    {
+      "x": 52.5,
+      "y": 58.6
+    },
+    {
+      "x": 52.9,
+      "y": 56.6
+    },
+    {
+      "x": 53.4,
+      "y": 54.7
+    },
+    {
+      "x": 53.7,
+      "y": 53.1
+    },
+    {
+      "x": 53.9,
+      "y": 51.9
+    },
+    {
+      "x": 54.1,
+      "y": 51.1
+    },
+    {
+      "x": 54.2,
+      "y": 50.6
+    },
+    {
+      "x": 54.3,
+      "y": 50.2
+    },
+    {
+      "x": 54.3,
+      "y": 50
+    },
+    {
+      "x": 54.3,
+      "y": 50
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 54.3,
+    "y": 50
+  }
+}

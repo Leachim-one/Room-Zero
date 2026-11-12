@@ -50,6 +50,16 @@ export default function ExerciseDetailModal({ exercise, isOpen, onClose, onStart
     };
   }, [exKey]);
 
+  // Handle Escape key to close modal
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   const checkpoints = exercise.cues && exercise.cues.length > 0
     ? exercise.cues
     : anim.cues || ['Maintain rigid core tension and controlled cadence.'];

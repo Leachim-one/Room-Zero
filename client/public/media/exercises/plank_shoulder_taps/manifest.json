@@ -1,0 +1,219 @@
+{
+  "exerciseId": "plank_shoulder_taps",
+  "name": "Alternating Plank Shoulder Taps",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the shoulders through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "shoulders"
+    ],
+    "secondary": [
+      "abs",
+      "triceps"
+    ]
+  },
+  "steps": [
+    "Brace core hard as if preparing for impact; zero hip sway",
+    "Lift right palm smoothly to tap left shoulder with control",
+    "Plant hand softly, shift center of gravity, and repeat opposite side"
+  ],
+  "breathing": "Exhale as hand leaves floor to tap shoulder, inhale as palm reconnects with floor.",
+  "mistakes": [
+    "Twisting hips side to side",
+    "Allowing hands to drift ahead of shoulder line"
+  ],
+  "safetyNote": "Requires intense unilateral shoulder stabilization while training anti-rotational core.",
+  "variations": {
+    "easier": "prone_ytw_raises",
+    "harder": "shoulders_stability_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/plank_shoulder_taps/loop.mp4"
+  },
+  "poster": "/media/exercises/plank_shoulder_taps/poster.webp",
+  "stills": {
+    "start": "/media/exercises/plank_shoulder_taps/start.webp",
+    "peak": "/media/exercises/plank_shoulder_taps/peak.webp",
+    "quarter": "/media/exercises/plank_shoulder_taps/quarter.webp",
+    "threeQuarter": "/media/exercises/plank_shoulder_taps/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 43,
+    "posterKb": 7
+  },
+  "calloutTrack": [
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    },
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 72.5,
+    "y": 49.4
+  }
+}

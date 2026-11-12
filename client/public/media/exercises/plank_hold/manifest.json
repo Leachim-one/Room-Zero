@@ -1,0 +1,254 @@
+{
+  "exerciseId": "plank_hold",
+  "name": "Rigid Forearm Plank Hold",
+  "summary": "Isometric calisthenic hold strengthening abs and core joint stability through sustained static tension.",
+  "duration": 3,
+  "tempo": "ISOMETRIC",
+  "phases": [
+    {
+      "name": "SETUP & BRACE",
+      "t0": 0,
+      "t1": 0.25
+    },
+    {
+      "name": "ISOMETRIC HOLD",
+      "t0": 0.25,
+      "t1": 0.75
+    },
+    {
+      "name": "PEAK TENSION",
+      "t0": 0.75,
+      "t1": 1
+    },
+    {
+      "name": "CONTROLLED RESET",
+      "t0": 1,
+      "t1": 3
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "abs"
+    ],
+    "secondary": [
+      "shoulders"
+    ]
+  },
+  "steps": [
+    "Forearms parallel on floor",
+    "Posterior pelvic tilt: tuck pelvis under and squeeze glutes hard",
+    "Pull elbows toward toes isometrically"
+  ],
+  "breathing": "Maintain continuous shallow diaphragmatic breathing while keeping abdominal wall braced.",
+  "mistakes": [
+    "Sagging lumbar spine",
+    "Piking hips upward"
+  ],
+  "safetyNote": "Stop immediately if lower back takes the load instead of abs.",
+  "variations": {
+    "easier": null,
+    "harder": "core_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/plank_hold/loop.mp4"
+  },
+  "poster": "/media/exercises/plank_hold/poster.webp",
+  "stills": {
+    "start": "/media/exercises/plank_hold/start.webp",
+    "peak": "/media/exercises/plank_hold/peak.webp",
+    "quarter": "/media/exercises/plank_hold/quarter.webp",
+    "threeQuarter": "/media/exercises/plank_hold/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 50,
+    "posterKb": 7
+  },
+  "calloutTrack": [
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 49
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 49
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.5,
+      "y": 49.6
+    },
+    {
+      "x": 72.4,
+      "y": 49.8
+    },
+    {
+      "x": 72.4,
+      "y": 50
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 49.8
+    },
+    {
+      "x": 72.5,
+      "y": 49.6
+    },
+    {
+      "x": 72.5,
+      "y": 49.3
+    },
+    {
+      "x": 72.5,
+      "y": 49.1
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 49.1
+    },
+    {
+      "x": 72.5,
+      "y": 49.3
+    },
+    {
+      "x": 72.5,
+      "y": 49.5
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 50
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 72.5,
+    "y": 49.4
+  }
+}

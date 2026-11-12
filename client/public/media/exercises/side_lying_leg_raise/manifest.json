@@ -1,0 +1,218 @@
+{
+  "exerciseId": "side_lying_leg_raise",
+  "name": "Side-Lying Leg Raise with Toe-Down",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the glutes through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "glutes"
+    ],
+    "secondary": [
+      "legs"
+    ]
+  },
+  "steps": [
+    "Rotate top toes slightly downward toward floor (internal rotation)",
+    "Lift top leg 45 degrees backward and upward along hip line",
+    "Hold 1 second at top contraction before lowering with control"
+  ],
+  "breathing": "Exhale on lateral raise, inhale as heel lowers.",
+  "mistakes": [
+    "Pointing toes upward (shifts work to hip flexors)",
+    "Rolling hips backward"
+  ],
+  "safetyNote": "Pure abductor and glute medius activation with zero spinal strain.",
+  "variations": {
+    "easier": "reverse_lunge",
+    "harder": "glutes_unilateral_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/side_lying_leg_raise/loop.mp4"
+  },
+  "poster": "/media/exercises/side_lying_leg_raise/poster.webp",
+  "stills": {
+    "start": "/media/exercises/side_lying_leg_raise/start.webp",
+    "peak": "/media/exercises/side_lying_leg_raise/peak.webp",
+    "quarter": "/media/exercises/side_lying_leg_raise/quarter.webp",
+    "threeQuarter": "/media/exercises/side_lying_leg_raise/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 66,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 53.7,
+      "y": 80.3
+    },
+    {
+      "x": 53.7,
+      "y": 80.3
+    },
+    {
+      "x": 53.7,
+      "y": 80.2
+    },
+    {
+      "x": 53.7,
+      "y": 80
+    },
+    {
+      "x": 53.7,
+      "y": 79.7
+    },
+    {
+      "x": 53.7,
+      "y": 79.2
+    },
+    {
+      "x": 53.7,
+      "y": 78.4
+    },
+    {
+      "x": 53.7,
+      "y": 77.3
+    },
+    {
+      "x": 53.8,
+      "y": 75.8
+    },
+    {
+      "x": 53.8,
+      "y": 73.8
+    },
+    {
+      "x": 53.8,
+      "y": 71.9
+    },
+    {
+      "x": 53.8,
+      "y": 70.4
+    },
+    {
+      "x": 53.8,
+      "y": 69.3
+    },
+    {
+      "x": 53.8,
+      "y": 68.5
+    },
+    {
+      "x": 53.8,
+      "y": 67.9
+    },
+    {
+      "x": 53.8,
+      "y": 67.6
+    },
+    {
+      "x": 53.8,
+      "y": 67.4
+    },
+    {
+      "x": 53.8,
+      "y": 67.3
+    },
+    {
+      "x": 53.8,
+      "y": 67.3
+    },
+    {
+      "x": 53.8,
+      "y": 67.3
+    },
+    {
+      "x": 53.8,
+      "y": 67.4
+    },
+    {
+      "x": 53.8,
+      "y": 67.6
+    },
+    {
+      "x": 53.8,
+      "y": 67.9
+    },
+    {
+      "x": 53.8,
+      "y": 68.5
+    },
+    {
+      "x": 53.8,
+      "y": 69.3
+    },
+    {
+      "x": 53.8,
+      "y": 70.4
+    },
+    {
+      "x": 53.8,
+      "y": 71.9
+    },
+    {
+      "x": 53.8,
+      "y": 73.8
+    },
+    {
+      "x": 53.8,
+      "y": 75.8
+    },
+    {
+      "x": 53.7,
+      "y": 77.3
+    },
+    {
+      "x": 53.7,
+      "y": 78.4
+    },
+    {
+      "x": 53.7,
+      "y": 79.2
+    },
+    {
+      "x": 53.7,
+      "y": 79.7
+    },
+    {
+      "x": 53.7,
+      "y": 80
+    },
+    {
+      "x": 53.7,
+      "y": 80.2
+    },
+    {
+      "x": 53.7,
+      "y": 80.3
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 53.7,
+    "y": 80.3
+  }
+}

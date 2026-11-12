@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Athlete } from './athleteRig.js';
+import { EXERCISE_RIGS } from './exerciseRigs.js';
 
 let scene, camera, renderer;
 let athlete = null;
@@ -108,6 +109,77 @@ const propsLibrary = {
 
     return group;
   },
+
+  table: () => {
+    const group = new THREE.Group();
+    group.name = 'prop_table';
+
+    // Tabletop
+    const topGeo = new THREE.BoxGeometry(1.1, 0.05, 0.75);
+    const topMat = new THREE.MeshStandardMaterial({
+      color: currentTheme === 'dark' ? 0x1e293b : 0x27272a,
+      roughness: 0.6,
+      metalness: 0.2,
+    });
+    const top = new THREE.Mesh(topGeo, topMat);
+    top.position.set(0, 0.72, 0);
+    top.castShadow = true;
+    top.receiveShadow = true;
+    group.add(top);
+
+    // 4 Steel Legs
+    const legGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.70, 16);
+    const legMat = new THREE.MeshStandardMaterial({
+      color: 0x71717a,
+      roughness: 0.35,
+      metalness: 0.85,
+    });
+    [-0.48, 0.48].forEach((x) => {
+      [-0.30, 0.30].forEach((z) => {
+        const leg = new THREE.Mesh(legGeo, legMat);
+        leg.position.set(x, 0.35, z);
+        leg.castShadow = true;
+        group.add(leg);
+      });
+    });
+
+    return group;
+  },
+
+  bar: () => {
+    const group = new THREE.Group();
+    group.name = 'prop_bar';
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0x3f3f46,
+      roughness: 0.35,
+      metalness: 0.85,
+    });
+
+    // Horizontal pullup crossbar
+    const barGeo = new THREE.CylinderGeometry(0.02, 0.02, 1.3, 16);
+    const bar = new THREE.Mesh(barGeo, steelMat);
+    bar.rotation.z = Math.PI / 2;
+    bar.position.set(0, 2.15, 0);
+    bar.castShadow = true;
+    group.add(bar);
+
+    // Two vertical posts
+    const postGeo = new THREE.CylinderGeometry(0.03, 0.03, 2.15, 16);
+    [-0.60, 0.60].forEach((x) => {
+      const post = new THREE.Mesh(postGeo, steelMat);
+      post.position.set(x, 1.075, 0);
+      post.castShadow = true;
+      group.add(post);
+
+      const footGeo = new THREE.BoxGeometry(0.12, 0.04, 0.70);
+      const foot = new THREE.Mesh(footGeo, steelMat);
+      foot.position.set(x, 0.02, 0);
+      foot.castShadow = true;
+      group.add(foot);
+    });
+
+    return group;
+  },
 };
 
 export function setProp(propName) {
@@ -115,229 +187,11 @@ export function setProp(propName) {
     scene.remove(currentProp);
     currentProp = null;
   }
-  if (propsLibrary[propName]) {
+  if (propName && propsLibrary[propName]) {
     currentProp = propsLibrary[propName]();
     scene.add(currentProp);
   }
 }
-
-// Cubic Easing helper for natural human movement cadence
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
-
-/**
- * Exercise Animations Rig Matrix (3 Pilots)
- */
-const EXERCISE_RIGS = {
-  // Pilot A: Seated Bench Knee Tuck / Leg Raise (User Reference Image 1)
-  bench_seated_knee_tuck: {
-    prop: 'bench',
-    // 3/4 Side Profile with 12% padding, complete head & feet in frame
-    cameraPreset: { pos: [2.85, 1.38, 1.60], target: [0, 0.55, 0.25] },
-    primaryRegion: 'abs',
-    secondaryRegion: 'adductors',
-    animate: (t) => {
-      // Cycle: 0 -> 0.5 (Tuck knees to chest), 0.5 -> 1.0 (Extend legs out)
-      const cycle = t <= 0.5 ? t * 2 : (1 - t) * 2;
-      const eased = easeInOutCubic(cycle);
-
-      // Trainee seated on bench cushion
-      const hipY = 0.51 + 0.02 * eased;
-      const hipZ = 0.08 - 0.03 * eased;
-      const lean = -0.62 + 0.18 * eased;
-
-      // Hands flat on bench cushion right behind hips
-      const hands = [
-        [-0.17, 0.49, -0.06],
-        [0.17, 0.49, -0.06],
-      ];
-      const poles = [
-        [-0.30, 0.48, -0.22],
-        [0.30, 0.48, -0.22],
-      ];
-
-      // Knees: Start (extended forward/down) -> Peak (tucked high to chest)
-      const kneeY = lerp(0.48, 0.76, eased);
-      const kneeZ = lerp(0.68, 0.36, eased);
-      const knees = [
-        [-0.11, kneeY, kneeZ],
-        [0.11, kneeY, kneeZ],
-      ];
-
-      // Feet: Start (extended ~30° outward) -> Peak (drawn in hovering over bench)
-      const footY = lerp(0.32, 0.55, eased);
-      const footZ = lerp(1.10, 0.68, eased);
-      const feet = [
-        [-0.09, footY, footZ],
-        [0.09, footY, footZ],
-      ];
-
-      athlete.pose(
-        [0, hipY, hipZ],
-        lean,
-        knees,
-        feet,
-        hands,
-        poles,
-        {
-          pelvisTilt: lean + 0.14 * eased,
-          trunkFlexion: 0.28 * eased,
-          neckFlexion: 0.22 - 0.08 * eased,
-          footRotations: [[0.55, 0, 0], [0.55, 0, 0]], // Pointed toes
-          flatHands: true,
-          flatDirections: [[0, 0, 1], [0, 0, 1]],
-        }
-      );
-
-      athlete.style({
-        primary: ['abs'],
-        secondary: [],
-        primaryIntensity: lerp(0.35, 1.0, eased),
-      });
-    },
-  },
-
-  // Pilot B: Incline Bench Push-Up
-  incline_pushup: {
-    prop: 'bench',
-    // 3/4 Side Profile with 12% padding, complete head & feet in frame
-    cameraPreset: { pos: [2.75, 1.45, 2.35], target: [0, 0.48, -0.25] },
-    primaryRegion: 'chest',
-    secondaryRegion: 'triceps',
-    animate: (t) => {
-      const cycle = t <= 0.5 ? t * 2 : (1 - t) * 2;
-      const eased = easeInOutCubic(cycle);
-      const descent = eased; // 0 = lockout, 1 = chest touching bench cushion
-
-      // Rigid body plank line with completely straight legs
-      const footZ = -1.15;
-      const footY = 0.08;
-      const feet = [
-        [-0.14, footY, footZ],
-        [0.14, footY, footZ],
-      ];
-
-      const hipY = lerp(0.68, 0.48, descent);
-      const hipZ = lerp(-0.46, -0.38, descent);
-      const lean = Math.acos((hipY - footY) / 0.93);
-
-      // Knees along straight line connecting hip to ankle
-      const kneeY = (hipY + footY) / 2;
-      const kneeZ = (hipZ + footZ) / 2;
-      const knees = [
-        [-0.14, kneeY, kneeZ],
-        [0.14, kneeY, kneeZ],
-      ];
-
-      // Hands shoulder-width flat on bench cushion
-      const hands = [
-        [-0.23, 0.49, 0.12],
-        [0.23, 0.49, 0.12],
-      ];
-      // Elbows track back and out at 45 degrees
-      const elbowX = lerp(0.30, 0.46, descent);
-      const elbowY = lerp(0.56, 0.47, descent);
-      const elbowZ = lerp(-0.04, -0.08, descent);
-      const poles = [
-        [-elbowX, elbowY, elbowZ],
-        [elbowX, elbowY, elbowZ],
-      ];
-
-      athlete.pose(
-        [0, hipY, hipZ],
-        lean,
-        knees,
-        feet,
-        hands,
-        poles,
-        {
-          footRotations: [[0.65, 0, 0], [0.65, 0, 0]],
-          flatHands: true,
-          flatDirections: [[0, 0, 1], [0, 0, 1]],
-        }
-      );
-
-      athlete.style({
-        primary: ['chest', 'triceps'],
-        secondary: ['frontDelts'],
-        primaryIntensity: lerp(0.3, 1.0, descent),
-        secondaryIntensity: lerp(0.2, 0.65, descent),
-      });
-    },
-  },
-
-  // Pilot C: Wall Push-Up
-  wall_pushup: {
-    prop: 'wall',
-    // 3/4 Side Profile with 12% padding, complete body from head to floor in frame
-    cameraPreset: { pos: [2.90, 1.40, 2.35], target: [0, 0.88, 0.35] },
-    primaryRegion: 'chest',
-    secondaryRegion: 'frontDelts',
-    animate: (t) => {
-      const cycle = t <= 0.5 ? t * 2 : (1 - t) * 2;
-      const eased = easeInOutCubic(cycle);
-      const descent = eased; // 0 = lockout, 1 = chest near wall
-
-      const footZ = 0.82;
-      const footY = 0.08;
-      const feet = [
-        [-0.15, footY, footZ],
-        [0.15, footY, footZ],
-      ];
-
-      const hipY = 1.02;
-      const hipZ = lerp(0.50, 0.30, descent);
-      const lean = lerp(0.24, 0.36, descent);
-
-      // Knees along straight leg line
-      const kneeY = (hipY + footY) / 2;
-      const kneeZ = (hipZ + footZ) / 2;
-      const knees = [
-        [-0.15, kneeY, kneeZ],
-        [0.15, kneeY, kneeZ],
-      ];
-
-      // Hands flat on wall at shoulder height
-      const hands = [
-        [-0.25, 1.35, 0.02],
-        [0.25, 1.35, 0.02],
-      ];
-      const elbowX = lerp(0.32, 0.50, descent);
-      const elbowY = lerp(1.30, 1.25, descent);
-      const elbowZ = lerp(0.24, 0.16, descent);
-      const poles = [
-        [-elbowX, elbowY, elbowZ],
-        [elbowX, elbowY, elbowZ],
-      ];
-
-      athlete.pose(
-        [0, hipY, hipZ],
-        lean,
-        knees,
-        feet,
-        hands,
-        poles,
-        {
-          footRotations: [[0.35, 0, 0], [0.35, 0, 0]],
-          flatHands: true,
-          flatDirections: [[0, 1, 0], [0, 1, 0]],
-        }
-      );
-
-      athlete.style({
-        primary: ['chest'],
-        secondary: ['frontDelts', 'triceps'],
-        primaryIntensity: lerp(0.3, 1.0, descent),
-        secondaryIntensity: lerp(0.2, 0.65, descent),
-      });
-    },
-  },
-};
 
 // Initialize Three.js Studio Scene
 export async function initStudio() {
@@ -435,7 +289,10 @@ window.renderExerciseFrame = function (exerciseKey, t) {
 
   const rig = EXERCISE_RIGS[exerciseKey] || EXERCISE_RIGS.bench_seated_knee_tuck;
 
-  if (!currentProp || currentProp.name !== `prop_${rig.prop}`) {
+  const desiredPropName = rig.prop ? `prop_${rig.prop}` : null;
+  if (!currentProp && desiredPropName) {
+    setProp(rig.prop);
+  } else if (currentProp && currentProp.name !== desiredPropName) {
     setProp(rig.prop);
   }
 
@@ -444,7 +301,12 @@ window.renderExerciseFrame = function (exerciseKey, t) {
     camera.lookAt(...rig.cameraPreset.target);
   }
 
-  rig.animate(t);
+  if (rig.animate.length >= 2) {
+    rig.animate(athlete, t);
+  } else {
+    rig.animate(t);
+  }
+
   renderer.render(scene, camera);
   return true;
 };

@@ -1,0 +1,219 @@
+{
+  "exerciseId": "dive_bomber_pushup",
+  "name": "Dive-Bomber Dynamic Arc Push-Up",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the shoulders through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "shoulders"
+    ],
+    "secondary": [
+      "chest",
+      "triceps"
+    ]
+  },
+  "steps": [
+    "Bend elbows and swoop forehead and chest 1 inch above floor between hands",
+    "Glide through into upward dog with chest proud and hips low",
+    "Reverse the exact swoop arc backward returning to inverted V"
+  ],
+  "breathing": "Inhale deeply as you swoop downward and through, exhale as you push back to V.",
+  "mistakes": [
+    "Skipping the reverse return path",
+    "Flaring elbows outward"
+  ],
+  "safetyNote": "Demands high shoulder mobility; keep descent controlled to safeguard AC joints.",
+  "variations": {
+    "easier": "pseudo_planche_lean_hold",
+    "harder": "shoulders_stability_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/dive_bomber_pushup/loop.mp4"
+  },
+  "poster": "/media/exercises/dive_bomber_pushup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/dive_bomber_pushup/start.webp",
+    "peak": "/media/exercises/dive_bomber_pushup/peak.webp",
+    "quarter": "/media/exercises/dive_bomber_pushup/quarter.webp",
+    "threeQuarter": "/media/exercises/dive_bomber_pushup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 62,
+    "posterKb": 6
+  },
+  "calloutTrack": [
+    {
+      "x": 53.9,
+      "y": 48.4
+    },
+    {
+      "x": 53.9,
+      "y": 48.4
+    },
+    {
+      "x": 53.8,
+      "y": 48.5
+    },
+    {
+      "x": 53.8,
+      "y": 48.7
+    },
+    {
+      "x": 53.7,
+      "y": 49
+    },
+    {
+      "x": 53.6,
+      "y": 49.6
+    },
+    {
+      "x": 53.4,
+      "y": 50.4
+    },
+    {
+      "x": 53.2,
+      "y": 51.6
+    },
+    {
+      "x": 52.9,
+      "y": 53.2
+    },
+    {
+      "x": 52.5,
+      "y": 55.1
+    },
+    {
+      "x": 52,
+      "y": 57.1
+    },
+    {
+      "x": 51.7,
+      "y": 58.7
+    },
+    {
+      "x": 51.5,
+      "y": 59.8
+    },
+    {
+      "x": 51.3,
+      "y": 60.7
+    },
+    {
+      "x": 51.2,
+      "y": 61.2
+    },
+    {
+      "x": 51.1,
+      "y": 61.6
+    },
+    {
+      "x": 51.1,
+      "y": 61.7
+    },
+    {
+      "x": 51.1,
+      "y": 61.8
+    },
+    {
+      "x": 51.1,
+      "y": 61.8
+    },
+    {
+      "x": 51.1,
+      "y": 61.8
+    },
+    {
+      "x": 51.1,
+      "y": 61.7
+    },
+    {
+      "x": 51.1,
+      "y": 61.6
+    },
+    {
+      "x": 51.2,
+      "y": 61.2
+    },
+    {
+      "x": 51.3,
+      "y": 60.7
+    },
+    {
+      "x": 51.5,
+      "y": 59.8
+    },
+    {
+      "x": 51.7,
+      "y": 58.7
+    },
+    {
+      "x": 52,
+      "y": 57.1
+    },
+    {
+      "x": 52.5,
+      "y": 55.1
+    },
+    {
+      "x": 52.9,
+      "y": 53.2
+    },
+    {
+      "x": 53.2,
+      "y": 51.6
+    },
+    {
+      "x": 53.4,
+      "y": 50.4
+    },
+    {
+      "x": 53.6,
+      "y": 49.6
+    },
+    {
+      "x": 53.7,
+      "y": 49
+    },
+    {
+      "x": 53.8,
+      "y": 48.7
+    },
+    {
+      "x": 53.8,
+      "y": 48.5
+    },
+    {
+      "x": 53.9,
+      "y": 48.4
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 53.9,
+    "y": 48.4
+  }
+}

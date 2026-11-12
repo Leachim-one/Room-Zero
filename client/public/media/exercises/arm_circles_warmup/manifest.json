@@ -1,0 +1,255 @@
+{
+  "exerciseId": "arm_circles_warmup",
+  "name": "Calisthenic Dynamic Arm Circles",
+  "summary": "Isometric calisthenic hold strengthening shoulders and core joint stability through sustained static tension.",
+  "duration": 3,
+  "tempo": "ISOMETRIC",
+  "phases": [
+    {
+      "name": "SETUP & BRACE",
+      "t0": 0,
+      "t1": 0.25
+    },
+    {
+      "name": "ISOMETRIC HOLD",
+      "t0": 0.25,
+      "t1": 0.75
+    },
+    {
+      "name": "PEAK TENSION",
+      "t0": 0.75,
+      "t1": 1
+    },
+    {
+      "name": "CONTROLLED RESET",
+      "t0": 1,
+      "t1": 3
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "shoulders"
+    ],
+    "secondary": [
+      "chest",
+      "back"
+    ]
+  },
+  "steps": [
+    "Keep arms rigidly straight parallel to floor",
+    "Perform small 6-inch circles accelerating gradually into larger arcs",
+    "Complete full forward cadence, then reverse into backward circumduction"
+  ],
+  "breathing": "Maintain steady, rhythmic diaphragmatic breathing throughout the duration.",
+  "mistakes": [
+    "Dropping arms below shoulder horizontal",
+    "Shrugging shoulders toward ears"
+  ],
+  "safetyNote": "Activates rotator cuff synovial fluid; zero risk of impingement.",
+  "variations": {
+    "easier": "plank_shoulder_taps",
+    "harder": "shoulders_stability_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/arm_circles_warmup/loop.mp4"
+  },
+  "poster": "/media/exercises/arm_circles_warmup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/arm_circles_warmup/start.webp",
+    "peak": "/media/exercises/arm_circles_warmup/peak.webp",
+    "quarter": "/media/exercises/arm_circles_warmup/quarter.webp",
+    "threeQuarter": "/media/exercises/arm_circles_warmup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 63,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 52.2,
+    "y": 31.2
+  }
+}

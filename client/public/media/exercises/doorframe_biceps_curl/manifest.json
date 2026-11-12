@@ -1,0 +1,219 @@
+{
+  "exerciseId": "doorframe_biceps_curl",
+  "name": "Bodyweight Doorframe Biceps Curl",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the biceps through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "biceps"
+    ],
+    "secondary": [
+      "back"
+    ]
+  },
+  "steps": [
+    "Hold doorframe with underhand grip close to face",
+    "Lean back slightly and curl forehead to hand using isolated biceps flex",
+    "Pause at peak contraction without losing body tension.",
+    "Return under strict control to starting position and reset."
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Using shoulder momentum",
+    "Moving elbow position"
+  ],
+  "safetyNote": "Low impact, high mind-muscle isolation.",
+  "variations": {
+    "easier": "seated_towel_hammer_curl",
+    "harder": "biceps_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/doorframe_biceps_curl/loop.mp4"
+  },
+  "poster": "/media/exercises/doorframe_biceps_curl/poster.webp",
+  "stills": {
+    "start": "/media/exercises/doorframe_biceps_curl/start.webp",
+    "peak": "/media/exercises/doorframe_biceps_curl/peak.webp",
+    "quarter": "/media/exercises/doorframe_biceps_curl/quarter.webp",
+    "threeQuarter": "/media/exercises/doorframe_biceps_curl/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 53,
+    "posterKb": 7
+  },
+  "calloutTrack": [
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    },
+    {
+      "x": 52.2,
+      "y": 31.2
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 52.2,
+    "y": 31.2
+  }
+}

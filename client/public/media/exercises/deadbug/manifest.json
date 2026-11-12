@@ -1,0 +1,216 @@
+{
+  "exerciseId": "deadbug",
+  "name": "Deadbug Spinal Neutral",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the abs through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "abs"
+    ],
+    "secondary": []
+  },
+  "steps": [
+    "Lie on back pressing lumbar spine into floor with zero gap",
+    "Extend opposite arm and leg slowly",
+    "Return and switch sides"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Lower back arching off floor",
+    "Rushing tempo"
+  ],
+  "safetyNote": "Gold standard rehab core exercise for deep transverse abdominis activation.",
+  "variations": {
+    "easier": null,
+    "harder": "core_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/deadbug/loop.mp4"
+  },
+  "poster": "/media/exercises/deadbug/poster.webp",
+  "stills": {
+    "start": "/media/exercises/deadbug/start.webp",
+    "peak": "/media/exercises/deadbug/peak.webp",
+    "quarter": "/media/exercises/deadbug/quarter.webp",
+    "threeQuarter": "/media/exercises/deadbug/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 61,
+    "posterKb": 7
+  },
+  "calloutTrack": [
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 60.4,
+    "y": 62.5
+  }
+}

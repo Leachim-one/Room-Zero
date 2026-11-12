@@ -1,0 +1,219 @@
+{
+  "exerciseId": "wall_walks",
+  "name": "Chest-to-Wall Handstand Walk",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the shoulders through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "shoulders"
+    ],
+    "secondary": [
+      "abs",
+      "triceps"
+    ]
+  },
+  "steps": [
+    "Take controlled steps up the wall with feet while walking hands backward toward wall",
+    "Maintain hollow body posture; do not arch lumbar spine (banana back)",
+    "Reach closest vertical distance comfortable, hold 2 seconds, and walk hands back down"
+  ],
+  "breathing": "Breathe steadily in short controlled cycles while inverted; never hold breath.",
+  "mistakes": [
+    "Collapsing or jumping down carelessly",
+    "Losing core tension and peeling belly against wall"
+  ],
+  "safetyNote": "Always step down with hands under control. Never dismount by falling backwards.",
+  "variations": {
+    "easier": "decline_pike_pushup",
+    "harder": "shoulders_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/wall_walks/loop.mp4"
+  },
+  "poster": "/media/exercises/wall_walks/poster.webp",
+  "stills": {
+    "start": "/media/exercises/wall_walks/start.webp",
+    "peak": "/media/exercises/wall_walks/peak.webp",
+    "quarter": "/media/exercises/wall_walks/quarter.webp",
+    "threeQuarter": "/media/exercises/wall_walks/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 32,
+    "posterKb": 7
+  },
+  "calloutTrack": [
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    },
+    {
+      "x": 30.8,
+      "y": 4.6
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 30.8,
+    "y": 4.6
+  }
+}

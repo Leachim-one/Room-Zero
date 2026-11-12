@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ExerciseAnimator, { Figure2DSVG, MUSCLE_PALETTE } from './ExerciseAnimator.jsx';
+import { ExerciseVideoStage } from './exercise/ExerciseVideoStage.jsx';
 
 export { Figure2DSVG, Figure2DSVG as FigureSVG, MUSCLE_PALETTE };
 
@@ -22,9 +23,27 @@ export default function ExerciseFigure({
   height = '100%',
 }) {
   const key = exerciseKey || exercise?.key || exercise?.exerciseId;
-  const known3DKeys = ['bench_seated_knee_tuck', 'incline_pushup', 'wall_pushup'];
-  const [has3D, setHas3D] = useState(known3DKeys.includes(key));
+  const [has3D, setHas3D] = useState(true);
+  const [manifest, setManifest] = useState(null);
 
+  useEffect(() => {
+    if (!compact && key && has3D) {
+      let active = true;
+      fetch(`/media/exercises/${key}/manifest.json`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && data) {
+            setManifest(data);
+          }
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
+    }
+  }, [key, compact, has3D]);
+
+  // 1. Compact card thumbnail: High-res WebP 3D poster
   if (has3D && compact) {
     return (
       <div
@@ -45,6 +64,21 @@ export default function ExerciseFigure({
     );
   }
 
+  // 2. Full video stage when manifest is loaded
+  if (manifest && !compact) {
+    return (
+      <div className={`w-full h-full flex items-center justify-center ${className}`}>
+        <ExerciseVideoStage
+          manifest={manifest}
+          autoPlay={!paused}
+          showControls={showControls}
+          className="w-full max-w-[420px]"
+        />
+      </div>
+    );
+  }
+
+  // 3. Fallback to 2D Animator
   return (
     <ExerciseAnimator
       exercise={exercise}

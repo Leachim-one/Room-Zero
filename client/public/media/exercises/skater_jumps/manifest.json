@@ -1,0 +1,219 @@
+{
+  "exerciseId": "skater_jumps",
+  "name": "Lateral Plyometric Skater Jumps",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the glutes through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "glutes"
+    ],
+    "secondary": [
+      "legs",
+      "conditioning"
+    ]
+  },
+  "steps": [
+    "Bound powerfully sideways off right foot landing on left foot 4-5 feet away",
+    "Absorb impact instantly on bent left knee and deep glute hip hinge",
+    "Sweep free leg behind without touching floor, hold 1 second, then bound back"
+  ],
+  "breathing": "Exhale on each explosive bound, inhale as you stick the deceleration landing.",
+  "mistakes": [
+    "Landing stiff-legged (high knee joint shock)",
+    "Uncontrolled tumbling lateral bounds"
+  ],
+  "safetyNote": "Elite deceleration exercise; absorbs 3-4x bodyweight force through posterior chain.",
+  "variations": {
+    "easier": "step_ups_explosive",
+    "harder": "glutes_unilateral_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/skater_jumps/loop.mp4"
+  },
+  "poster": "/media/exercises/skater_jumps/poster.webp",
+  "stills": {
+    "start": "/media/exercises/skater_jumps/start.webp",
+    "peak": "/media/exercises/skater_jumps/peak.webp",
+    "quarter": "/media/exercises/skater_jumps/quarter.webp",
+    "threeQuarter": "/media/exercises/skater_jumps/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 94,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 52.8,
+      "y": 55.3
+    },
+    {
+      "x": 52.8,
+      "y": 55.3
+    },
+    {
+      "x": 52.8,
+      "y": 55.4
+    },
+    {
+      "x": 52.9,
+      "y": 55.6
+    },
+    {
+      "x": 53.1,
+      "y": 56.1
+    },
+    {
+      "x": 53.4,
+      "y": 57
+    },
+    {
+      "x": 53.9,
+      "y": 58.2
+    },
+    {
+      "x": 54.5,
+      "y": 59.9
+    },
+    {
+      "x": 55.3,
+      "y": 62.1
+    },
+    {
+      "x": 56.4,
+      "y": 64.9
+    },
+    {
+      "x": 57.4,
+      "y": 67.7
+    },
+    {
+      "x": 58.2,
+      "y": 69.9
+    },
+    {
+      "x": 58.7,
+      "y": 71.4
+    },
+    {
+      "x": 59.2,
+      "y": 72.6
+    },
+    {
+      "x": 59.4,
+      "y": 73.3
+    },
+    {
+      "x": 59.6,
+      "y": 73.8
+    },
+    {
+      "x": 59.7,
+      "y": 74
+    },
+    {
+      "x": 59.7,
+      "y": 74.1
+    },
+    {
+      "x": 59.7,
+      "y": 74.1
+    },
+    {
+      "x": 59.7,
+      "y": 74.1
+    },
+    {
+      "x": 59.7,
+      "y": 74
+    },
+    {
+      "x": 59.6,
+      "y": 73.8
+    },
+    {
+      "x": 59.4,
+      "y": 73.3
+    },
+    {
+      "x": 59.2,
+      "y": 72.6
+    },
+    {
+      "x": 58.7,
+      "y": 71.4
+    },
+    {
+      "x": 58.2,
+      "y": 69.9
+    },
+    {
+      "x": 57.4,
+      "y": 67.7
+    },
+    {
+      "x": 56.4,
+      "y": 64.9
+    },
+    {
+      "x": 55.3,
+      "y": 62.1
+    },
+    {
+      "x": 54.5,
+      "y": 59.9
+    },
+    {
+      "x": 53.9,
+      "y": 58.2
+    },
+    {
+      "x": 53.4,
+      "y": 57
+    },
+    {
+      "x": 53.1,
+      "y": 56.1
+    },
+    {
+      "x": 52.9,
+      "y": 55.6
+    },
+    {
+      "x": 52.8,
+      "y": 55.4
+    },
+    {
+      "x": 52.8,
+      "y": 55.3
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 52.8,
+    "y": 55.3
+  }
+}

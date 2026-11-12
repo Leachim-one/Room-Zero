@@ -1,0 +1,216 @@
+{
+  "exerciseId": "bodyweight_triceps_extension",
+  "name": "Floor / Table Triceps Extension",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the triceps through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "triceps"
+    ],
+    "secondary": []
+  },
+  "steps": [
+    "Kneeling or plank position with hands forward",
+    "Lower forearms to floor by bending only elbows",
+    "Extend elbows forcefully to press back up"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Pushing from shoulders instead of triceps",
+    "Dropping hips"
+  ],
+  "safetyNote": "Focus on pure elbow extension without joint snapping.",
+  "variations": {
+    "easier": null,
+    "harder": "triceps_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/bodyweight_triceps_extension/loop.mp4"
+  },
+  "poster": "/media/exercises/bodyweight_triceps_extension/poster.webp",
+  "stills": {
+    "start": "/media/exercises/bodyweight_triceps_extension/start.webp",
+    "peak": "/media/exercises/bodyweight_triceps_extension/peak.webp",
+    "quarter": "/media/exercises/bodyweight_triceps_extension/quarter.webp",
+    "threeQuarter": "/media/exercises/bodyweight_triceps_extension/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 68,
+    "posterKb": 7
+  },
+  "calloutTrack": [
+    {
+      "x": 52.1,
+      "y": 51.3
+    },
+    {
+      "x": 52.1,
+      "y": 51.4
+    },
+    {
+      "x": 52,
+      "y": 51.4
+    },
+    {
+      "x": 52,
+      "y": 51.6
+    },
+    {
+      "x": 51.9,
+      "y": 51.9
+    },
+    {
+      "x": 51.8,
+      "y": 52.5
+    },
+    {
+      "x": 51.6,
+      "y": 53.3
+    },
+    {
+      "x": 51.4,
+      "y": 54.5
+    },
+    {
+      "x": 51.1,
+      "y": 56.1
+    },
+    {
+      "x": 50.7,
+      "y": 58.1
+    },
+    {
+      "x": 50.3,
+      "y": 60.1
+    },
+    {
+      "x": 49.9,
+      "y": 61.6
+    },
+    {
+      "x": 49.7,
+      "y": 62.8
+    },
+    {
+      "x": 49.5,
+      "y": 63.6
+    },
+    {
+      "x": 49.4,
+      "y": 64.2
+    },
+    {
+      "x": 49.3,
+      "y": 64.5
+    },
+    {
+      "x": 49.3,
+      "y": 64.7
+    },
+    {
+      "x": 49.3,
+      "y": 64.8
+    },
+    {
+      "x": 49.3,
+      "y": 64.8
+    },
+    {
+      "x": 49.3,
+      "y": 64.8
+    },
+    {
+      "x": 49.3,
+      "y": 64.7
+    },
+    {
+      "x": 49.3,
+      "y": 64.5
+    },
+    {
+      "x": 49.4,
+      "y": 64.2
+    },
+    {
+      "x": 49.5,
+      "y": 63.6
+    },
+    {
+      "x": 49.7,
+      "y": 62.8
+    },
+    {
+      "x": 49.9,
+      "y": 61.6
+    },
+    {
+      "x": 50.3,
+      "y": 60.1
+    },
+    {
+      "x": 50.7,
+      "y": 58.1
+    },
+    {
+      "x": 51.1,
+      "y": 56.1
+    },
+    {
+      "x": 51.4,
+      "y": 54.5
+    },
+    {
+      "x": 51.6,
+      "y": 53.3
+    },
+    {
+      "x": 51.8,
+      "y": 52.5
+    },
+    {
+      "x": 51.9,
+      "y": 51.9
+    },
+    {
+      "x": 52,
+      "y": 51.6
+    },
+    {
+      "x": 52,
+      "y": 51.4
+    },
+    {
+      "x": 52.1,
+      "y": 51.4
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 52.1,
+    "y": 51.3
+  }
+}

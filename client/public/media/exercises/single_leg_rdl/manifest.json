@@ -1,0 +1,219 @@
+{
+  "exerciseId": "single_leg_rdl",
+  "name": "Bodyweight Single-Leg Romanian Deadlift",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the glutes through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "glutes"
+    ],
+    "secondary": [
+      "legs",
+      "back"
+    ]
+  },
+  "steps": [
+    "Hinge at hip by reaching rear heel straight back toward rear wall",
+    "Keep back flat in straight line from head through heel of rear leg",
+    "Drive hips forward through support heel to return to tall posture"
+  ],
+  "breathing": "Inhale as you hinge forward into stretch, exhale as glutes pull torso upright.",
+  "mistakes": [
+    "Rounding lumbar spine",
+    "Opening hips up toward the side instead of facing floor"
+  ],
+  "safetyNote": "Challenging balance movement; touch wall with one finger if balance is impaired.",
+  "variations": {
+    "easier": "elevated_hip_thrust",
+    "harder": "glutes_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/single_leg_rdl/loop.mp4"
+  },
+  "poster": "/media/exercises/single_leg_rdl/poster.webp",
+  "stills": {
+    "start": "/media/exercises/single_leg_rdl/start.webp",
+    "peak": "/media/exercises/single_leg_rdl/peak.webp",
+    "quarter": "/media/exercises/single_leg_rdl/quarter.webp",
+    "threeQuarter": "/media/exercises/single_leg_rdl/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 82,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 56.2,
+      "y": 54.8
+    },
+    {
+      "x": 56.2,
+      "y": 54.8
+    },
+    {
+      "x": 56.2,
+      "y": 54.9
+    },
+    {
+      "x": 56.2,
+      "y": 55.1
+    },
+    {
+      "x": 56.4,
+      "y": 55.6
+    },
+    {
+      "x": 56.6,
+      "y": 56.3
+    },
+    {
+      "x": 56.9,
+      "y": 57.4
+    },
+    {
+      "x": 57.3,
+      "y": 58.9
+    },
+    {
+      "x": 57.8,
+      "y": 60.9
+    },
+    {
+      "x": 58.5,
+      "y": 63.4
+    },
+    {
+      "x": 59.2,
+      "y": 65.9
+    },
+    {
+      "x": 59.7,
+      "y": 67.8
+    },
+    {
+      "x": 60.1,
+      "y": 69.2
+    },
+    {
+      "x": 60.3,
+      "y": 70.2
+    },
+    {
+      "x": 60.5,
+      "y": 70.9
+    },
+    {
+      "x": 60.6,
+      "y": 71.3
+    },
+    {
+      "x": 60.7,
+      "y": 71.5
+    },
+    {
+      "x": 60.7,
+      "y": 71.6
+    },
+    {
+      "x": 60.7,
+      "y": 71.6
+    },
+    {
+      "x": 60.7,
+      "y": 71.6
+    },
+    {
+      "x": 60.7,
+      "y": 71.5
+    },
+    {
+      "x": 60.6,
+      "y": 71.3
+    },
+    {
+      "x": 60.5,
+      "y": 70.9
+    },
+    {
+      "x": 60.3,
+      "y": 70.2
+    },
+    {
+      "x": 60.1,
+      "y": 69.2
+    },
+    {
+      "x": 59.7,
+      "y": 67.8
+    },
+    {
+      "x": 59.2,
+      "y": 65.9
+    },
+    {
+      "x": 58.5,
+      "y": 63.4
+    },
+    {
+      "x": 57.8,
+      "y": 60.9
+    },
+    {
+      "x": 57.3,
+      "y": 58.9
+    },
+    {
+      "x": 56.9,
+      "y": 57.4
+    },
+    {
+      "x": 56.6,
+      "y": 56.3
+    },
+    {
+      "x": 56.4,
+      "y": 55.6
+    },
+    {
+      "x": 56.2,
+      "y": 55.1
+    },
+    {
+      "x": 56.2,
+      "y": 54.9
+    },
+    {
+      "x": 56.2,
+      "y": 54.8
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 56.2,
+    "y": 54.8
+  }
+}

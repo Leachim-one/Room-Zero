@@ -1,0 +1,252 @@
+{
+  "exerciseId": "prone_cobra",
+  "name": "Prone Cobra & Scapular Squeeze",
+  "summary": "Isometric calisthenic hold strengthening back and core joint stability through sustained static tension.",
+  "duration": 3,
+  "tempo": "ISOMETRIC",
+  "phases": [
+    {
+      "name": "SETUP & BRACE",
+      "t0": 0,
+      "t1": 0.25
+    },
+    {
+      "name": "ISOMETRIC HOLD",
+      "t0": 0.25,
+      "t1": 0.75
+    },
+    {
+      "name": "PEAK TENSION",
+      "t0": 0.75,
+      "t1": 1
+    },
+    {
+      "name": "CONTROLLED RESET",
+      "t0": 1,
+      "t1": 3
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "back"
+    ],
+    "secondary": []
+  },
+  "steps": [
+    "Lie flat on stomach",
+    "Lift chest and hands off floor, rotating thumbs toward ceiling",
+    "Pinch shoulder blades hard together and down"
+  ],
+  "breathing": "Maintain continuous shallow diaphragmatic breathing while keeping abdominal wall braced.",
+  "mistakes": [
+    "Craning neck backward",
+    "Holding breath"
+  ],
+  "safetyNote": "Strengthens rhomboids and lower traps with zero spinal compression.",
+  "variations": {
+    "easier": null,
+    "harder": "pull_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/prone_cobra/loop.mp4"
+  },
+  "poster": "/media/exercises/prone_cobra/poster.webp",
+  "stills": {
+    "start": "/media/exercises/prone_cobra/start.webp",
+    "peak": "/media/exercises/prone_cobra/peak.webp",
+    "quarter": "/media/exercises/prone_cobra/quarter.webp",
+    "threeQuarter": "/media/exercises/prone_cobra/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 73,
+    "posterKb": 10
+  },
+  "calloutTrack": [
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    },
+    {
+      "x": 45.6,
+      "y": 53.5
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 45.6,
+    "y": 53.5
+  }
+}

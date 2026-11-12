@@ -1,0 +1,252 @@
+{
+  "exerciseId": "hollow_body_hold",
+  "name": "Gymnastic Hollow Body Hold",
+  "summary": "Isometric calisthenic hold strengthening abs and core joint stability through sustained static tension.",
+  "duration": 3,
+  "tempo": "ISOMETRIC",
+  "phases": [
+    {
+      "name": "SETUP & BRACE",
+      "t0": 0,
+      "t1": 0.25
+    },
+    {
+      "name": "ISOMETRIC HOLD",
+      "t0": 0.25,
+      "t1": 0.75
+    },
+    {
+      "name": "PEAK TENSION",
+      "t0": 0.75,
+      "t1": 1
+    },
+    {
+      "name": "CONTROLLED RESET",
+      "t0": 1,
+      "t1": 3
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "abs"
+    ],
+    "secondary": []
+  },
+  "steps": [
+    "Lower back glued to floor",
+    "Arms overhead pointing back and legs extended 6 inches off ground",
+    "Form an unbroken banana-shaped arc"
+  ],
+  "breathing": "Maintain continuous shallow diaphragmatic breathing while keeping abdominal wall braced.",
+  "mistakes": [
+    "Gap under lower back",
+    "Chin buried in chest"
+  ],
+  "safetyNote": "If lower back leaves floor, bring arms forward or bend knees to maintain contact.",
+  "variations": {
+    "easier": null,
+    "harder": "core_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/hollow_body_hold/loop.mp4"
+  },
+  "poster": "/media/exercises/hollow_body_hold/poster.webp",
+  "stills": {
+    "start": "/media/exercises/hollow_body_hold/start.webp",
+    "peak": "/media/exercises/hollow_body_hold/peak.webp",
+    "quarter": "/media/exercises/hollow_body_hold/quarter.webp",
+    "threeQuarter": "/media/exercises/hollow_body_hold/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 35,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 60.4,
+    "y": 62.5
+  }
+}

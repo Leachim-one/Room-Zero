@@ -1,0 +1,218 @@
+{
+  "exerciseId": "dragon_flag_negatives",
+  "name": "Dragon Flag Negatives",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the abs through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "abs"
+    ],
+    "secondary": [
+      "back"
+    ]
+  },
+  "steps": [
+    "Anchor hands behind head to sturdy couch or post",
+    "Lift entire body in straight rod onto upper shoulder blades",
+    "Lower rigid body as slow as humanly possible"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Bending at hips during descent",
+    "Dropping fast"
+  ],
+  "safetyNote": "Elite core load: only perform after mastering hollow body hold.",
+  "variations": {
+    "easier": null,
+    "harder": "core_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/dragon_flag_negatives/loop.mp4"
+  },
+  "poster": "/media/exercises/dragon_flag_negatives/poster.webp",
+  "stills": {
+    "start": "/media/exercises/dragon_flag_negatives/start.webp",
+    "peak": "/media/exercises/dragon_flag_negatives/peak.webp",
+    "quarter": "/media/exercises/dragon_flag_negatives/quarter.webp",
+    "threeQuarter": "/media/exercises/dragon_flag_negatives/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 38,
+    "posterKb": 10
+  },
+  "calloutTrack": [
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    },
+    {
+      "x": 60.4,
+      "y": 62.5
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 60.4,
+    "y": 62.5
+  }
+}

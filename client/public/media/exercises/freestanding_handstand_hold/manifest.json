@@ -1,0 +1,255 @@
+{
+  "exerciseId": "freestanding_handstand_hold",
+  "name": "Freestanding Handstand Balance Hold",
+  "summary": "Isometric calisthenic hold strengthening shoulders and core joint stability through sustained static tension.",
+  "duration": 3,
+  "tempo": "ISOMETRIC",
+  "phases": [
+    {
+      "name": "SETUP & BRACE",
+      "t0": 0,
+      "t1": 0.25
+    },
+    {
+      "name": "ISOMETRIC HOLD",
+      "t0": 0.25,
+      "t1": 0.75
+    },
+    {
+      "name": "PEAK TENSION",
+      "t0": 0.75,
+      "t1": 1
+    },
+    {
+      "name": "CONTROLLED RESET",
+      "t0": 1,
+      "t1": 3
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "shoulders"
+    ],
+    "secondary": [
+      "abs",
+      "back"
+    ]
+  },
+  "steps": [
+    "Finger pads grip floor actively (cambré) to make fine balance micro-adjustments",
+    "Push shoulders tall into ears (elevated scapulae)",
+    "Stack wrists, shoulders, hips, and pointed toes in single vertical kinetic line"
+  ],
+  "breathing": "Slow, steady nasal breathing while maintaining rigid postural stack.",
+  "mistakes": [
+    "Relaxing finger pressure",
+    "Arching back instead of holding hollow body"
+  ],
+  "safetyNote": "Master pirouette / roll-out bail before attempting max holds in open space.",
+  "variations": {
+    "easier": "handstand_shoulder_taps",
+    "harder": "shoulders_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/freestanding_handstand_hold/loop.mp4"
+  },
+  "poster": "/media/exercises/freestanding_handstand_hold/poster.webp",
+  "stills": {
+    "start": "/media/exercises/freestanding_handstand_hold/start.webp",
+    "peak": "/media/exercises/freestanding_handstand_hold/peak.webp",
+    "quarter": "/media/exercises/freestanding_handstand_hold/quarter.webp",
+    "threeQuarter": "/media/exercises/freestanding_handstand_hold/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 62,
+    "posterKb": 9
+  },
+  "calloutTrack": [
+    {
+      "x": 31.1,
+      "y": 17.9
+    },
+    {
+      "x": 31.1,
+      "y": 18.2
+    },
+    {
+      "x": 31.1,
+      "y": 18.5
+    },
+    {
+      "x": 31.1,
+      "y": 18.7
+    },
+    {
+      "x": 31.2,
+      "y": 18.9
+    },
+    {
+      "x": 31.2,
+      "y": 19
+    },
+    {
+      "x": 31.2,
+      "y": 19
+    },
+    {
+      "x": 31.2,
+      "y": 18.9
+    },
+    {
+      "x": 31.1,
+      "y": 18.8
+    },
+    {
+      "x": 31.1,
+      "y": 18.6
+    },
+    {
+      "x": 31.1,
+      "y": 18.3
+    },
+    {
+      "x": 31.1,
+      "y": 18
+    },
+    {
+      "x": 31.1,
+      "y": 17.7
+    },
+    {
+      "x": 31.1,
+      "y": 17.4
+    },
+    {
+      "x": 31.1,
+      "y": 17.1
+    },
+    {
+      "x": 31.1,
+      "y": 16.9
+    },
+    {
+      "x": 31.1,
+      "y": 16.8
+    },
+    {
+      "x": 31.1,
+      "y": 16.8
+    },
+    {
+      "x": 31.1,
+      "y": 16.8
+    },
+    {
+      "x": 31.1,
+      "y": 16.9
+    },
+    {
+      "x": 31.1,
+      "y": 17.2
+    },
+    {
+      "x": 31.1,
+      "y": 17.4
+    },
+    {
+      "x": 31.1,
+      "y": 17.7
+    },
+    {
+      "x": 31.1,
+      "y": 18
+    },
+    {
+      "x": 31.1,
+      "y": 18.4
+    },
+    {
+      "x": 31.1,
+      "y": 18.6
+    },
+    {
+      "x": 31.1,
+      "y": 18.8
+    },
+    {
+      "x": 31.2,
+      "y": 19
+    },
+    {
+      "x": 31.2,
+      "y": 19
+    },
+    {
+      "x": 31.2,
+      "y": 19
+    },
+    {
+      "x": 31.1,
+      "y": 18.9
+    },
+    {
+      "x": 31.1,
+      "y": 18.7
+    },
+    {
+      "x": 31.1,
+      "y": 18.4
+    },
+    {
+      "x": 31.1,
+      "y": 18.1
+    },
+    {
+      "x": 31.1,
+      "y": 17.8
+    },
+    {
+      "x": 31.1,
+      "y": 17.5
+    },
+    {
+      "x": 31.1,
+      "y": 17.2
+    },
+    {
+      "x": 31.1,
+      "y": 17
+    },
+    {
+      "x": 31.1,
+      "y": 16.8
+    },
+    {
+      "x": 31.1,
+      "y": 16.8
+    },
+    {
+      "x": 31.1,
+      "y": 16.8
+    },
+    {
+      "x": 31.1,
+      "y": 16.9
+    },
+    {
+      "x": 31.1,
+      "y": 17
+    },
+    {
+      "x": 31.1,
+      "y": 17.3
+    },
+    {
+      "x": 31.1,
+      "y": 17.6
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 31.1,
+    "y": 17.9
+  }
+}

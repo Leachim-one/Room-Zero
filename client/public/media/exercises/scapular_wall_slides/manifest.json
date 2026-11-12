@@ -1,0 +1,218 @@
+{
+  "exerciseId": "scapular_wall_slides",
+  "name": "Scapular Wall Slides (Goalpost to Overhead Y)",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the shoulders through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "shoulders"
+    ],
+    "secondary": [
+      "back"
+    ]
+  },
+  "steps": [
+    "Maintain full contact between wrists, elbows, and wall at all times",
+    "Start in goalpost 90-degree W position at shoulder height",
+    "Slide forearms vertically upward into Y without arching lower back"
+  ],
+  "breathing": "Inhale at bottom goalpost, exhale as you slide upward to full extension.",
+  "mistakes": [
+    "Wrists pulling away from wall",
+    "Arching lower back away from wall surface"
+  ],
+  "safetyNote": "Zero joint strain; excellent therapeutic warm-up for thoracic spine and scapular upward rotation.",
+  "variations": {
+    "easier": "pike_pushup",
+    "harder": "shoulders_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/scapular_wall_slides/loop.mp4"
+  },
+  "poster": "/media/exercises/scapular_wall_slides/poster.webp",
+  "stills": {
+    "start": "/media/exercises/scapular_wall_slides/start.webp",
+    "peak": "/media/exercises/scapular_wall_slides/peak.webp",
+    "quarter": "/media/exercises/scapular_wall_slides/quarter.webp",
+    "threeQuarter": "/media/exercises/scapular_wall_slides/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 38,
+    "posterKb": 5
+  },
+  "calloutTrack": [
+    {
+      "x": 58.3,
+      "y": 21.3
+    },
+    {
+      "x": 58.2,
+      "y": 21.6
+    },
+    {
+      "x": 58.2,
+      "y": 21.8
+    },
+    {
+      "x": 58.1,
+      "y": 22
+    },
+    {
+      "x": 58.1,
+      "y": 22.1
+    },
+    {
+      "x": 58.1,
+      "y": 22.1
+    },
+    {
+      "x": 58.1,
+      "y": 22
+    },
+    {
+      "x": 58.2,
+      "y": 21.8
+    },
+    {
+      "x": 58.2,
+      "y": 21.6
+    },
+    {
+      "x": 58.3,
+      "y": 21.3
+    },
+    {
+      "x": 58.4,
+      "y": 21.1
+    },
+    {
+      "x": 58.5,
+      "y": 20.8
+    },
+    {
+      "x": 58.6,
+      "y": 20.7
+    },
+    {
+      "x": 58.6,
+      "y": 20.6
+    },
+    {
+      "x": 58.6,
+      "y": 20.6
+    },
+    {
+      "x": 58.6,
+      "y": 20.7
+    },
+    {
+      "x": 58.5,
+      "y": 20.8
+    },
+    {
+      "x": 58.4,
+      "y": 21.1
+    },
+    {
+      "x": 58.3,
+      "y": 21.3
+    },
+    {
+      "x": 58.2,
+      "y": 21.6
+    },
+    {
+      "x": 58.2,
+      "y": 21.8
+    },
+    {
+      "x": 58.1,
+      "y": 22
+    },
+    {
+      "x": 58.1,
+      "y": 22.1
+    },
+    {
+      "x": 58.1,
+      "y": 22.1
+    },
+    {
+      "x": 58.1,
+      "y": 22
+    },
+    {
+      "x": 58.2,
+      "y": 21.8
+    },
+    {
+      "x": 58.2,
+      "y": 21.6
+    },
+    {
+      "x": 58.3,
+      "y": 21.3
+    },
+    {
+      "x": 58.4,
+      "y": 21.1
+    },
+    {
+      "x": 58.5,
+      "y": 20.8
+    },
+    {
+      "x": 58.6,
+      "y": 20.7
+    },
+    {
+      "x": 58.6,
+      "y": 20.6
+    },
+    {
+      "x": 58.6,
+      "y": 20.6
+    },
+    {
+      "x": 58.6,
+      "y": 20.7
+    },
+    {
+      "x": 58.5,
+      "y": 20.8
+    },
+    {
+      "x": 58.4,
+      "y": 21.1
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 58.3,
+    "y": 21.3
+  }
+}

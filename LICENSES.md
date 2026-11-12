@@ -66,3 +66,18 @@ In accordance with Room Zero's strict licensing policy:
 | **License** | SIL Open Font License 1.1 |
 | **Source URL** | https://fonts.google.com/specimen/JetBrains+Mono |
 | **Usage** | Monospace headings, telemetry HUDs, phase tags, and labels. |
+
+
+---
+
+## 4. In-House Rendered Exercise Media (Full 69-Exercise Catalogue)
+
+| Field | Detail |
+| :--- | :--- |
+| **Asset Type** | Looping MP4 videos, WebP posters, WebP keyframe stills, and JSON manifests |
+| **Catalogue Coverage** | All 69 calisthenic exercises (`client/public/media/exercises/*`) |
+| **Creation Method** | Procedurally synthesized in-house using the CC0 Athlete mannequin (`athlete.glb`) and analytical inverse kinematics solver (`athleteRig.js`, `exerciseRigs.js`) |
+| **Licensing Status** | Original proprietary works rendered from CC0 public domain base assets |
+| **Third-Party Scraping** | Strictly 0% (No external commercial exercise videos, YouTube rips, or exercise API assets used) |
+| **Date Verified** | 2026-11-12 |
+| **Output License** | Dedicated to Room Zero under CC0 1.0 Universal |

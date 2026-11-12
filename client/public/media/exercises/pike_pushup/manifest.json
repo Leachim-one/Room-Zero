@@ -1,0 +1,218 @@
+{
+  "exerciseId": "pike_pushup",
+  "name": "Floor Pike Push-Up",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the shoulders through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "shoulders"
+    ],
+    "secondary": [
+      "triceps"
+    ]
+  },
+  "steps": [
+    "Hips high in air forming an inverted V",
+    "Head moves forward of hands in a tripod trajectory",
+    "Press back and upward through ears"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Dropping hips into standard pushup",
+    "Flaring elbows outward"
+  ],
+  "safetyNote": "Look toward your toes, not at the floor, to maintain neutral cervical spine.",
+  "variations": {
+    "easier": "elevated_pike_pushup",
+    "harder": "shoulders_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/pike_pushup/loop.mp4"
+  },
+  "poster": "/media/exercises/pike_pushup/poster.webp",
+  "stills": {
+    "start": "/media/exercises/pike_pushup/start.webp",
+    "peak": "/media/exercises/pike_pushup/peak.webp",
+    "quarter": "/media/exercises/pike_pushup/quarter.webp",
+    "threeQuarter": "/media/exercises/pike_pushup/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 65,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 46.3,
+      "y": 24.8
+    },
+    {
+      "x": 46.3,
+      "y": 24.8
+    },
+    {
+      "x": 46.3,
+      "y": 24.8
+    },
+    {
+      "x": 46.3,
+      "y": 24.9
+    },
+    {
+      "x": 46.2,
+      "y": 25.2
+    },
+    {
+      "x": 46,
+      "y": 25.6
+    },
+    {
+      "x": 45.8,
+      "y": 26.2
+    },
+    {
+      "x": 45.4,
+      "y": 27.1
+    },
+    {
+      "x": 45,
+      "y": 28.2
+    },
+    {
+      "x": 44.5,
+      "y": 29.7
+    },
+    {
+      "x": 43.9,
+      "y": 31.2
+    },
+    {
+      "x": 43.5,
+      "y": 32.3
+    },
+    {
+      "x": 43.1,
+      "y": 33.2
+    },
+    {
+      "x": 42.9,
+      "y": 33.8
+    },
+    {
+      "x": 42.7,
+      "y": 34.2
+    },
+    {
+      "x": 42.6,
+      "y": 34.5
+    },
+    {
+      "x": 42.6,
+      "y": 34.6
+    },
+    {
+      "x": 42.6,
+      "y": 34.7
+    },
+    {
+      "x": 42.6,
+      "y": 34.7
+    },
+    {
+      "x": 42.6,
+      "y": 34.7
+    },
+    {
+      "x": 42.6,
+      "y": 34.6
+    },
+    {
+      "x": 42.6,
+      "y": 34.5
+    },
+    {
+      "x": 42.7,
+      "y": 34.2
+    },
+    {
+      "x": 42.9,
+      "y": 33.8
+    },
+    {
+      "x": 43.1,
+      "y": 33.2
+    },
+    {
+      "x": 43.5,
+      "y": 32.3
+    },
+    {
+      "x": 43.9,
+      "y": 31.2
+    },
+    {
+      "x": 44.5,
+      "y": 29.7
+    },
+    {
+      "x": 45,
+      "y": 28.2
+    },
+    {
+      "x": 45.4,
+      "y": 27.1
+    },
+    {
+      "x": 45.8,
+      "y": 26.2
+    },
+    {
+      "x": 46,
+      "y": 25.6
+    },
+    {
+      "x": 46.2,
+      "y": 25.2
+    },
+    {
+      "x": 46.3,
+      "y": 24.9
+    },
+    {
+      "x": 46.3,
+      "y": 24.8
+    },
+    {
+      "x": 46.3,
+      "y": 24.8
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 46.3,
+    "y": 24.8
+  }
+}

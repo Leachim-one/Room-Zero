@@ -1,0 +1,219 @@
+{
+  "exerciseId": "slow_eccentric_table_curl",
+  "name": "5-Second Slow Eccentric Inverted Curl",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the biceps through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "biceps"
+    ],
+    "secondary": [
+      "back",
+      "abs"
+    ]
+  },
+  "steps": [
+    "Reach peak contraction under table",
+    "Lower your torso backward over 5 full, agonizing, disciplined seconds",
+    "Resist gravity with biceps until arms reach dead lockout at the bottom"
+  ],
+  "breathing": "Continuous controlled exhalation throughout the 5-second descent.",
+  "mistakes": [
+    "Rushing the eccentric descent (dropping quickly)",
+    "Losing elbow supination"
+  ],
+  "safetyNote": "High mechanical tension during eccentric phase generates rapid microtrauma for growth.",
+  "variations": {
+    "easier": "table_underhand_curl",
+    "harder": "biceps_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/slow_eccentric_table_curl/loop.mp4"
+  },
+  "poster": "/media/exercises/slow_eccentric_table_curl/poster.webp",
+  "stills": {
+    "start": "/media/exercises/slow_eccentric_table_curl/start.webp",
+    "peak": "/media/exercises/slow_eccentric_table_curl/peak.webp",
+    "quarter": "/media/exercises/slow_eccentric_table_curl/quarter.webp",
+    "threeQuarter": "/media/exercises/slow_eccentric_table_curl/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 73,
+    "posterKb": 10
+  },
+  "calloutTrack": [
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.3,
+      "y": 49.4
+    },
+    {
+      "x": 44.4,
+      "y": 49.2
+    },
+    {
+      "x": 44.5,
+      "y": 48.8
+    },
+    {
+      "x": 44.7,
+      "y": 48.1
+    },
+    {
+      "x": 45,
+      "y": 47.3
+    },
+    {
+      "x": 45.4,
+      "y": 46.1
+    },
+    {
+      "x": 46,
+      "y": 44.6
+    },
+    {
+      "x": 46.5,
+      "y": 43.1
+    },
+    {
+      "x": 46.9,
+      "y": 41.9
+    },
+    {
+      "x": 47.2,
+      "y": 41
+    },
+    {
+      "x": 47.4,
+      "y": 40.3
+    },
+    {
+      "x": 47.6,
+      "y": 39.9
+    },
+    {
+      "x": 47.7,
+      "y": 39.6
+    },
+    {
+      "x": 47.7,
+      "y": 39.5
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.7,
+      "y": 39.5
+    },
+    {
+      "x": 47.7,
+      "y": 39.6
+    },
+    {
+      "x": 47.6,
+      "y": 39.9
+    },
+    {
+      "x": 47.4,
+      "y": 40.3
+    },
+    {
+      "x": 47.2,
+      "y": 41
+    },
+    {
+      "x": 46.9,
+      "y": 41.9
+    },
+    {
+      "x": 46.5,
+      "y": 43.1
+    },
+    {
+      "x": 46,
+      "y": 44.6
+    },
+    {
+      "x": 45.4,
+      "y": 46.1
+    },
+    {
+      "x": 45,
+      "y": 47.3
+    },
+    {
+      "x": 44.7,
+      "y": 48.1
+    },
+    {
+      "x": 44.5,
+      "y": 48.8
+    },
+    {
+      "x": 44.4,
+      "y": 49.2
+    },
+    {
+      "x": 44.3,
+      "y": 49.4
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 44.2,
+    "y": 49.6
+  }
+}

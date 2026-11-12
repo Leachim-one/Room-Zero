@@ -1,0 +1,219 @@
+{
+  "exerciseId": "mountain_climbers",
+  "name": "Pacing Mountain Climbers",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the conditioning through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "conditioning"
+    ],
+    "secondary": [
+      "abs",
+      "shoulders"
+    ]
+  },
+  "steps": [
+    "Pushup position",
+    "Drive knees alternately toward chest with rhythmic cadence",
+    "Keep hips level with shoulders"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Hips bouncing high in air",
+    "Short strides"
+  ],
+  "safetyNote": "Low impact on joints while driving cardiovascular output.",
+  "variations": {
+    "easier": null,
+    "harder": "conditioning_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/mountain_climbers/loop.mp4"
+  },
+  "poster": "/media/exercises/mountain_climbers/poster.webp",
+  "stills": {
+    "start": "/media/exercises/mountain_climbers/start.webp",
+    "peak": "/media/exercises/mountain_climbers/peak.webp",
+    "quarter": "/media/exercises/mountain_climbers/quarter.webp",
+    "threeQuarter": "/media/exercises/mountain_climbers/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 43,
+    "posterKb": 7
+  },
+  "calloutTrack": [
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    },
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.7
+    },
+    {
+      "x": 72.5,
+      "y": 48.8
+    },
+    {
+      "x": 72.5,
+      "y": 48.9
+    },
+    {
+      "x": 72.5,
+      "y": 49.2
+    },
+    {
+      "x": 72.5,
+      "y": 49.4
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.2
+    },
+    {
+      "x": 72.4,
+      "y": 50.1
+    },
+    {
+      "x": 72.4,
+      "y": 49.9
+    },
+    {
+      "x": 72.4,
+      "y": 49.7
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 72.5,
+    "y": 49.4
+  }
+}

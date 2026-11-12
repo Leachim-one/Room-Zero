@@ -1,0 +1,219 @@
+{
+  "exerciseId": "table_underhand_curl",
+  "name": "Sturdy Table Underhand Biceps Curl",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the biceps through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "biceps"
+    ],
+    "secondary": [
+      "back",
+      "abs"
+    ]
+  },
+  "steps": [
+    "Grip table edge firmly with palms supinated toward your face",
+    "Lean backward until arms are extended, keeping feet or knees planted",
+    "Curl your forehead and chest up toward table underside by flexing at elbows"
+  ],
+  "breathing": "Exhale forcefully as you curl upward, inhale on the controlled descent.",
+  "mistakes": [
+    "Table not heavy enough (check table stability first!)",
+    "Turning movement into broad row"
+  ],
+  "safetyNote": "Ensure table is heavy, anchored, and cannot tip. Test with partial weight first.",
+  "variations": {
+    "easier": "slow_eccentric_table_curl",
+    "harder": "biceps_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/table_underhand_curl/loop.mp4"
+  },
+  "poster": "/media/exercises/table_underhand_curl/poster.webp",
+  "stills": {
+    "start": "/media/exercises/table_underhand_curl/start.webp",
+    "peak": "/media/exercises/table_underhand_curl/peak.webp",
+    "quarter": "/media/exercises/table_underhand_curl/quarter.webp",
+    "threeQuarter": "/media/exercises/table_underhand_curl/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 73,
+    "posterKb": 10
+  },
+  "calloutTrack": [
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.3,
+      "y": 49.4
+    },
+    {
+      "x": 44.4,
+      "y": 49.2
+    },
+    {
+      "x": 44.5,
+      "y": 48.8
+    },
+    {
+      "x": 44.7,
+      "y": 48.1
+    },
+    {
+      "x": 45,
+      "y": 47.3
+    },
+    {
+      "x": 45.4,
+      "y": 46.1
+    },
+    {
+      "x": 46,
+      "y": 44.6
+    },
+    {
+      "x": 46.5,
+      "y": 43.1
+    },
+    {
+      "x": 46.9,
+      "y": 41.9
+    },
+    {
+      "x": 47.2,
+      "y": 41
+    },
+    {
+      "x": 47.4,
+      "y": 40.3
+    },
+    {
+      "x": 47.6,
+      "y": 39.9
+    },
+    {
+      "x": 47.7,
+      "y": 39.6
+    },
+    {
+      "x": 47.7,
+      "y": 39.5
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.7,
+      "y": 39.5
+    },
+    {
+      "x": 47.7,
+      "y": 39.6
+    },
+    {
+      "x": 47.6,
+      "y": 39.9
+    },
+    {
+      "x": 47.4,
+      "y": 40.3
+    },
+    {
+      "x": 47.2,
+      "y": 41
+    },
+    {
+      "x": 46.9,
+      "y": 41.9
+    },
+    {
+      "x": 46.5,
+      "y": 43.1
+    },
+    {
+      "x": 46,
+      "y": 44.6
+    },
+    {
+      "x": 45.4,
+      "y": 46.1
+    },
+    {
+      "x": 45,
+      "y": 47.3
+    },
+    {
+      "x": 44.7,
+      "y": 48.1
+    },
+    {
+      "x": 44.5,
+      "y": 48.8
+    },
+    {
+      "x": 44.4,
+      "y": 49.2
+    },
+    {
+      "x": 44.3,
+      "y": 49.4
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 44.2,
+    "y": 49.6
+  }
+}

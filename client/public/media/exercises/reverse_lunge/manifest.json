@@ -1,0 +1,218 @@
+{
+  "exerciseId": "reverse_lunge",
+  "name": "Strict Bodyweight Reverse Lunge",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the glutes through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "glutes"
+    ],
+    "secondary": [
+      "legs"
+    ]
+  },
+  "steps": [
+    "Step smoothly backward with right leg landing on ball of foot",
+    "Lower hips until front thigh is parallel to floor and rear knee hovers 1 inch above ground",
+    "Drive through front heel to return to tall standing posture"
+  ],
+  "breathing": "Inhale as you step back into lunge, exhale forcefully driving up through front heel.",
+  "mistakes": [
+    "Banging rear knee against hard floor",
+    "Front knee caving inward (valgus)"
+  ],
+  "safetyNote": "Far superior knee shear profile compared to forward lunges.",
+  "variations": {
+    "easier": "curtsy_lunge",
+    "harder": "glutes_unilateral_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/reverse_lunge/loop.mp4"
+  },
+  "poster": "/media/exercises/reverse_lunge/poster.webp",
+  "stills": {
+    "start": "/media/exercises/reverse_lunge/start.webp",
+    "peak": "/media/exercises/reverse_lunge/peak.webp",
+    "quarter": "/media/exercises/reverse_lunge/quarter.webp",
+    "threeQuarter": "/media/exercises/reverse_lunge/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 85,
+    "posterKb": 8
+  },
+  "calloutTrack": [
+    {
+      "x": 52.8,
+      "y": 56.1
+    },
+    {
+      "x": 52.8,
+      "y": 56.1
+    },
+    {
+      "x": 52.8,
+      "y": 56.2
+    },
+    {
+      "x": 52.9,
+      "y": 56.4
+    },
+    {
+      "x": 53,
+      "y": 56.9
+    },
+    {
+      "x": 53.2,
+      "y": 57.6
+    },
+    {
+      "x": 53.5,
+      "y": 58.7
+    },
+    {
+      "x": 54,
+      "y": 60.2
+    },
+    {
+      "x": 54.5,
+      "y": 62.2
+    },
+    {
+      "x": 55.2,
+      "y": 64.8
+    },
+    {
+      "x": 55.9,
+      "y": 67.3
+    },
+    {
+      "x": 56.5,
+      "y": 69.2
+    },
+    {
+      "x": 56.9,
+      "y": 70.7
+    },
+    {
+      "x": 57.2,
+      "y": 71.7
+    },
+    {
+      "x": 57.4,
+      "y": 72.4
+    },
+    {
+      "x": 57.5,
+      "y": 72.8
+    },
+    {
+      "x": 57.5,
+      "y": 73
+    },
+    {
+      "x": 57.6,
+      "y": 73.1
+    },
+    {
+      "x": 57.6,
+      "y": 73.1
+    },
+    {
+      "x": 57.6,
+      "y": 73.1
+    },
+    {
+      "x": 57.5,
+      "y": 73
+    },
+    {
+      "x": 57.5,
+      "y": 72.8
+    },
+    {
+      "x": 57.4,
+      "y": 72.4
+    },
+    {
+      "x": 57.2,
+      "y": 71.7
+    },
+    {
+      "x": 56.9,
+      "y": 70.7
+    },
+    {
+      "x": 56.5,
+      "y": 69.2
+    },
+    {
+      "x": 55.9,
+      "y": 67.3
+    },
+    {
+      "x": 55.2,
+      "y": 64.8
+    },
+    {
+      "x": 54.5,
+      "y": 62.2
+    },
+    {
+      "x": 54,
+      "y": 60.2
+    },
+    {
+      "x": 53.5,
+      "y": 58.7
+    },
+    {
+      "x": 53.2,
+      "y": 57.6
+    },
+    {
+      "x": 53,
+      "y": 56.9
+    },
+    {
+      "x": 52.9,
+      "y": 56.4
+    },
+    {
+      "x": 52.8,
+      "y": 56.2
+    },
+    {
+      "x": 52.8,
+      "y": 56.1
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 52.8,
+    "y": 56.1
+  }
+}

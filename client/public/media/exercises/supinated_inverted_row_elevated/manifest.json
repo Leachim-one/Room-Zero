@@ -1,0 +1,219 @@
+{
+  "exerciseId": "supinated_inverted_row_elevated",
+  "name": "Feet-Elevated Underhand Table Row",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the biceps through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "biceps"
+    ],
+    "secondary": [
+      "back",
+      "abs"
+    ]
+  },
+  "steps": [
+    "Grip table edge with shoulder-width underhand grip",
+    "Keep body completely parallel to floor from heels to head",
+    "Pull sternum smoothly to table edge, squeezing biceps and upper back"
+  ],
+  "breathing": "Exhale aggressively as chest touches table, inhale on descent.",
+  "mistakes": [
+    "Hips sagging below horizontal line",
+    "Incomplete range of motion"
+  ],
+  "safetyNote": "Increases percentage of bodyweight pulled to ~75%; test chair stability.",
+  "variations": {
+    "easier": "chinup_negatives",
+    "harder": "biceps_pull_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/supinated_inverted_row_elevated/loop.mp4"
+  },
+  "poster": "/media/exercises/supinated_inverted_row_elevated/poster.webp",
+  "stills": {
+    "start": "/media/exercises/supinated_inverted_row_elevated/start.webp",
+    "peak": "/media/exercises/supinated_inverted_row_elevated/peak.webp",
+    "quarter": "/media/exercises/supinated_inverted_row_elevated/quarter.webp",
+    "threeQuarter": "/media/exercises/supinated_inverted_row_elevated/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 73,
+    "posterKb": 10
+  },
+  "calloutTrack": [
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.3,
+      "y": 49.4
+    },
+    {
+      "x": 44.4,
+      "y": 49.2
+    },
+    {
+      "x": 44.5,
+      "y": 48.8
+    },
+    {
+      "x": 44.7,
+      "y": 48.1
+    },
+    {
+      "x": 45,
+      "y": 47.3
+    },
+    {
+      "x": 45.4,
+      "y": 46.1
+    },
+    {
+      "x": 46,
+      "y": 44.6
+    },
+    {
+      "x": 46.5,
+      "y": 43.1
+    },
+    {
+      "x": 46.9,
+      "y": 41.9
+    },
+    {
+      "x": 47.2,
+      "y": 41
+    },
+    {
+      "x": 47.4,
+      "y": 40.3
+    },
+    {
+      "x": 47.6,
+      "y": 39.9
+    },
+    {
+      "x": 47.7,
+      "y": 39.6
+    },
+    {
+      "x": 47.7,
+      "y": 39.5
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.8,
+      "y": 39.4
+    },
+    {
+      "x": 47.7,
+      "y": 39.5
+    },
+    {
+      "x": 47.7,
+      "y": 39.6
+    },
+    {
+      "x": 47.6,
+      "y": 39.9
+    },
+    {
+      "x": 47.4,
+      "y": 40.3
+    },
+    {
+      "x": 47.2,
+      "y": 41
+    },
+    {
+      "x": 46.9,
+      "y": 41.9
+    },
+    {
+      "x": 46.5,
+      "y": 43.1
+    },
+    {
+      "x": 46,
+      "y": 44.6
+    },
+    {
+      "x": 45.4,
+      "y": 46.1
+    },
+    {
+      "x": 45,
+      "y": 47.3
+    },
+    {
+      "x": 44.7,
+      "y": 48.1
+    },
+    {
+      "x": 44.5,
+      "y": 48.8
+    },
+    {
+      "x": 44.4,
+      "y": 49.2
+    },
+    {
+      "x": 44.3,
+      "y": 49.4
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    },
+    {
+      "x": 44.2,
+      "y": 49.6
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 44.2,
+    "y": 49.6
+  }
+}

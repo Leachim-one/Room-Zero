@@ -1,0 +1,218 @@
+{
+  "exerciseId": "doorframe_row",
+  "name": "Doorframe Calisthenic Row",
+  "summary": "Targeted bodyweight exercise developing functional strength and control in the back through controlled movement.",
+  "duration": 2.4,
+  "tempo": "2-1-2-0",
+  "phases": [
+    {
+      "name": "START",
+      "t0": 0,
+      "t1": 0.5
+    },
+    {
+      "name": "ECCENTRIC (LOWERING)",
+      "t0": 0.5,
+      "t1": 1.2
+    },
+    {
+      "name": "PEAK CONTRACTION",
+      "t0": 1.2,
+      "t1": 1.5
+    },
+    {
+      "name": "CONCENTRIC (RETURN)",
+      "t0": 1.5,
+      "t1": 2.4
+    }
+  ],
+  "muscles": {
+    "primary": [
+      "back"
+    ],
+    "secondary": [
+      "biceps"
+    ]
+  },
+  "steps": [
+    "Grip sturdy doorframe with both hands at chest height",
+    "Lean back at 45 degrees with straight arms",
+    "Pull chest smoothly to doorframe squeezing shoulder blades"
+  ],
+  "breathing": "Inhale smoothly during eccentric lowering; exhale forcefully on concentric press or pull.",
+  "mistakes": [
+    "Leading with hips rather than chest",
+    "Loose grip"
+  ],
+  "safetyNote": "Check doorframe integrity before leaning full weight.",
+  "variations": {
+    "easier": null,
+    "harder": "pull_chain next step"
+  },
+  "reviewed": false,
+  "license": "Model: CC0 (BoQsc / orange-juice-games) | In-House 3D Baked Render",
+  "videoSources": {
+    "mp4": "/media/exercises/doorframe_row/loop.mp4"
+  },
+  "poster": "/media/exercises/doorframe_row/poster.webp",
+  "stills": {
+    "start": "/media/exercises/doorframe_row/start.webp",
+    "peak": "/media/exercises/doorframe_row/peak.webp",
+    "quarter": "/media/exercises/doorframe_row/quarter.webp",
+    "threeQuarter": "/media/exercises/doorframe_row/three_quarter.webp"
+  },
+  "fileSizes": {
+    "mp4Kb": 88,
+    "posterKb": 11
+  },
+  "calloutTrack": [
+    {
+      "x": 31.8,
+      "y": 20.2
+    },
+    {
+      "x": 31.8,
+      "y": 20.2
+    },
+    {
+      "x": 31.9,
+      "y": 20.2
+    },
+    {
+      "x": 32,
+      "y": 20.2
+    },
+    {
+      "x": 32.3,
+      "y": 20.2
+    },
+    {
+      "x": 32.7,
+      "y": 20.3
+    },
+    {
+      "x": 33.3,
+      "y": 20.3
+    },
+    {
+      "x": 34.2,
+      "y": 20.3
+    },
+    {
+      "x": 35.3,
+      "y": 20.4
+    },
+    {
+      "x": 36.9,
+      "y": 20.5
+    },
+    {
+      "x": 38.4,
+      "y": 20.6
+    },
+    {
+      "x": 39.6,
+      "y": 20.6
+    },
+    {
+      "x": 40.6,
+      "y": 20.7
+    },
+    {
+      "x": 41.2,
+      "y": 20.7
+    },
+    {
+      "x": 41.7,
+      "y": 20.7
+    },
+    {
+      "x": 41.9,
+      "y": 20.7
+    },
+    {
+      "x": 42.1,
+      "y": 20.8
+    },
+    {
+      "x": 42.1,
+      "y": 20.8
+    },
+    {
+      "x": 42.2,
+      "y": 20.8
+    },
+    {
+      "x": 42.1,
+      "y": 20.8
+    },
+    {
+      "x": 42.1,
+      "y": 20.8
+    },
+    {
+      "x": 41.9,
+      "y": 20.7
+    },
+    {
+      "x": 41.7,
+      "y": 20.7
+    },
+    {
+      "x": 41.2,
+      "y": 20.7
+    },
+    {
+      "x": 40.6,
+      "y": 20.7
+    },
+    {
+      "x": 39.6,
+      "y": 20.6
+    },
+    {
+      "x": 38.4,
+      "y": 20.6
+    },
+    {
+      "x": 36.9,
+      "y": 20.5
+    },
+    {
+      "x": 35.3,
+      "y": 20.4
+    },
+    {
+      "x": 34.2,
+      "y": 20.3
+    },
+    {
+      "x": 33.3,
+      "y": 20.3
+    },
+    {
+      "x": 32.7,
+      "y": 20.3
+    },
+    {
+      "x": 32.3,
+      "y": 20.2
+    },
+    {
+      "x": 32,
+      "y": 20.2
+    },
+    {
+      "x": 31.9,
+      "y": 20.2
+    },
+    {
+      "x": 31.8,
+      "y": 20.2
+    }
+  ],
+  "defaultCalloutAnchor": {
+    "x": 31.8,
+    "y": 20.2
+  }
+}
