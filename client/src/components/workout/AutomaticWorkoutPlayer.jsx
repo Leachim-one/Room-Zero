@@ -16,7 +16,7 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import ExerciseFigure from '../ExerciseFigure.jsx';
-import { EXERCISE_ANIMATIONS } from '../../config/exerciseAnimations.js';
+import { getExercise, getSpokenName } from '../../config/exerciseRegistry.js';
 import voiceAudioService from '../../services/voiceAudioService.js';
 import {
   WORKOUT_VOICE_CONFIG,
@@ -86,8 +86,8 @@ export default function AutomaticWorkoutPlayer({
 
   // Tempo and set duration calculation
   const tempoDurationSec = useMemo(() => {
-    const anim = EXERCISE_ANIMATIONS[currentEx?.exerciseKey] || {};
-    const tempoStr = anim.tempo || '2-1-2-0';
+    const meta = getExercise(currentEx?.exerciseKey);
+    const tempoStr = meta?.tempo || '2-1-2-0';
     if (tempoStr === 'HOLD') return 30;
     const parts = String(tempoStr).split('-').map(Number);
     const sum = parts.reduce((a, b) => a + (isNaN(b) ? 1 : b), 0);
@@ -106,6 +106,61 @@ export default function AutomaticWorkoutPlayer({
   }, [isIsometric, targetHoldSec, targetReps, tempoDurationSec]);
 
   const defaultRestSec = currentSet?.restSec || 60;
+
+  // ── Dynamic Live ETA & Workout Remaining Calculator ──
+  const totalRemainingWorkoutSec = useMemo(() => {
+    let remaining = Math.max(0, (stateEndTime - now) / 1000);
+
+    if (playerState === WORKOUT_PLAYER_STATES.SETUP_COUNTDOWN) {
+      remaining += currentSetDurationSec;
+    }
+
+    // Remaining sets in current exercise
+    for (let s = currentSetIdx + 1; s < (currentEx?.sets?.length || 0); s++) {
+      const setMeta = currentEx.sets[s];
+      const sDuration = isIsometric ? (setMeta.targetHoldSec || 30) : (setMeta.targetReps || 12) * tempoDurationSec;
+      remaining += sDuration + (setMeta.restSec || defaultRestSec);
+    }
+
+    // Remaining future exercises
+    for (let e = currentExIdx + 1; e < exercises.length; e++) {
+      const ex = exercises[e];
+      const exMeta = getExercise(ex?.exerciseKey);
+      const exTempoParts = String(exMeta?.tempo || '2-1-2-0').split('-').map(Number);
+      const exTempoSec = Math.max(2, exTempoParts.reduce((a, b) => a + (isNaN(b) ? 1 : b), 0));
+      const exIso = ex.isIsometric || false;
+
+      remaining += 15; // 15s transition between exercises
+
+      for (const setItem of ex.sets || []) {
+        const setDuration = exIso ? (setItem.targetHoldSec || 30) : (setItem.targetReps || 12) * exTempoSec;
+        remaining += setDuration + (setItem.restSec || 60);
+      }
+    }
+
+    return Math.max(0, Math.round(remaining));
+  }, [
+    stateEndTime,
+    now,
+    playerState,
+    currentSetDurationSec,
+    currentSetIdx,
+    currentEx,
+    isIsometric,
+    tempoDurationSec,
+    defaultRestSec,
+    currentExIdx,
+    exercises,
+  ]);
+
+  const projectedEndTimeStr = useMemo(() => {
+    const est = new Date(now + totalRemainingWorkoutSec * 1000);
+    return est.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }, [now, totalRemainingWorkoutSec]);
+
+  const formattedStartTime = useMemo(() => {
+    return new Date(workoutStartTimestampRef.current).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }, []);
 
   // ── Absolute Timestamp Clock Loop (AnimationFrame + fallback) ──
   useEffect(() => {
@@ -172,7 +227,7 @@ export default function AutomaticWorkoutPlayer({
     if (playerState === WORKOUT_PLAYER_STATES.SETUP_COUNTDOWN) {
       const line = interpolateVoiceString(WORKOUT_VOICE_CONFIG.voiceScript.start, {
         program: session.programName || session.muscleGroup,
-        exercise: currentEx?.name || 'First Movement',
+        exercise: getSpokenName(currentEx) || 'First Movement',
       });
       voiceAudioService.speak(line);
       spokenFlagsRef.current.introSpoken = true;
@@ -310,7 +365,7 @@ export default function AutomaticWorkoutPlayer({
         : WORKOUT_VOICE_CONFIG.voiceScript.nextSetNotice;
 
       const notice = interpolateVoiceString(noticeTemplate, {
-        exercise: upcomingEx?.name || 'Next Exercise',
+        exercise: getSpokenName(upcomingEx) || 'Next Exercise',
         setNumber: upcomingSetNumber,
       });
       voiceAudioService.speak(notice);
@@ -519,6 +574,20 @@ export default function AutomaticWorkoutPlayer({
               style={{ width: `${overallPercent}%` }}
             />
           </div>
+
+          {/* Live Dynamic Duration Estimator & Recalibrating ETA */}
+          <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 pt-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <Clock size={12} className="text-orange-500 shrink-0" />
+              <span>Started {formattedStartTime} · Est. finish {projectedEndTimeStr}</span>
+              {totalExtendedRestWorkout > 0 && (
+                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  +{totalExtendedRestWorkout}s Recalibrated
+                </span>
+              )}
+            </div>
+            <span className="shrink-0">{Math.ceil(totalRemainingWorkoutSec / 60)}m left</span>
+          </div>
         </div>
 
         {/* Emergency Stop Button (Press-and-hold 2s) */}
@@ -616,7 +685,7 @@ export default function AutomaticWorkoutPlayer({
             <ExerciseFigure
               key={`${currentEx?.exerciseKey}_${currentSetIdx}`}
               exercise={currentEx}
-              exerciseId={currentEx?.exerciseKey}
+              exerciseKey={currentEx?.exerciseKey}
               className="w-full h-full"
             />
           </div>
