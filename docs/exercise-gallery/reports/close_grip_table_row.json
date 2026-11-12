@@ -1,0 +1,31 @@
+{
+  "exerciseKey": "close_grip_table_row",
+  "name": "Close-Grip Inverted Table Row",
+  "passed": false,
+  "issues": [
+    "Self-Intersection: Hand R plunged 9.9cm inside chest thorax",
+    "Self-Intersection: Hand L plunged 9.9cm inside chest thorax",
+    "Tabletop Collision: Head/Torso at Y=73.0cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=75.3cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=76.9cm penetrated solid table top",
+    "Right Foot Pinned Violation: Foot slid 5.1cm across surface",
+    "Left Foot Pinned Violation: Foot slid 5.1cm across surface",
+    "Tabletop Collision: Head/Torso at Y=78.0cm penetrated solid table top",
+    "Right Foot Pinned Violation: Foot slid 5.9cm across surface",
+    "Left Foot Pinned Violation: Foot slid 5.9cm across surface",
+    "Tabletop Collision: Head/Torso at Y=78.6cm penetrated solid table top",
+    "Right Foot Pinned Violation: Foot slid 6.4cm across surface",
+    "Left Foot Pinned Violation: Foot slid 6.4cm across surface",
+    "Tabletop Collision: Head/Torso at Y=79.0cm penetrated solid table top",
+    "Right Foot Pinned Violation: Foot slid 6.7cm across surface",
+    "Left Foot Pinned Violation: Foot slid 6.7cm across surface",
+    "Tabletop Collision: Head/Torso at Y=79.1cm penetrated solid table top",
+    "Right Foot Pinned Violation: Foot slid 6.8cm across surface",
+    "Left Foot Pinned Violation: Foot slid 6.8cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 86,
+    "posterKb": 12
+  },
+  "timestamp": "2026-11-12T17:02:18.926Z"
+}

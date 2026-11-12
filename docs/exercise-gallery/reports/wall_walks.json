@@ -1,0 +1,33 @@
+{
+  "exerciseKey": "wall_walks",
+  "name": "Chest-to-Wall Handstand Walk",
+  "passed": false,
+  "issues": [
+    "Inverted Pose Bug: Head (Y=1.10m) is above hips (Y=0.48m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.10m) is above hips (Y=0.49m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.10m) is above hips (Y=0.50m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.10m) is above hips (Y=0.52m) in a handstand",
+    "Floating Athlete: Lowest body point Y = 20.8cm is hovering ungrounded",
+    "Inverted Pose Bug: Head (Y=1.10m) is above hips (Y=0.56m) in a handstand",
+    "Floating Athlete: Lowest body point Y = 29.0cm is hovering ungrounded",
+    "Inverted Pose Bug: Head (Y=1.08m) is above hips (Y=0.62m) in a handstand",
+    "Floating Athlete: Lowest body point Y = 40.9cm is hovering ungrounded",
+    "Inverted Pose Bug: Head (Y=1.03m) is above hips (Y=0.70m) in a handstand",
+    "Floating Athlete: Lowest body point Y = 38.9cm is hovering ungrounded",
+    "Inverted Pose Bug: Head (Y=0.94m) is above hips (Y=0.81m) in a handstand",
+    "Floating Athlete: Lowest body point Y = 32.1cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 28.0cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 27.9cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 30.2cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 33.2cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 36.0cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 38.0cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 39.1cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 39.5cm is hovering ungrounded"
+  ],
+  "fileSizes": {
+    "mp4Kb": 83,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:57:14.820Z"
+}

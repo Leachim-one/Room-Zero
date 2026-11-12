@@ -1,0 +1,18 @@
+{
+  "exerciseKey": "curtsy_lunge",
+  "name": "Dynamic Curtsy Lunge (Rotational Hip Stability)",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -3.1cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -3.6cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -3.8cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.0cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.1cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.2cm (below floor plane 0.0)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 77,
+    "posterKb": 8
+  },
+  "timestamp": "2026-11-12T17:00:01.226Z"
+}

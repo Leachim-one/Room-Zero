@@ -1,0 +1,23 @@
+{
+  "exerciseKey": "chinup_negatives",
+  "name": "Eccentric Chin-Up Negatives (5-8s Descent)",
+  "passed": false,
+  "issues": [
+    "Right Elbow over-flexed: 153.4° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 153.4° exceeds physiological limit 150°",
+    "Right Elbow over-flexed: 153.3° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 153.3° exceeds physiological limit 150°",
+    "Right Elbow over-flexed: 153.2° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 153.2° exceeds physiological limit 150°",
+    "Right Elbow over-flexed: 152.9° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 152.9° exceeds physiological limit 150°",
+    "Right Elbow over-flexed: 152.4° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 152.4° exceeds physiological limit 150°",
+    "Loop Discontinuity: End frame does not return to start (Pelvis gap: 8.7cm, Hand: 0.0cm)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 76,
+    "posterKb": 11
+  },
+  "timestamp": "2026-11-12T17:03:40.390Z"
+}

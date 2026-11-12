@@ -1,0 +1,18 @@
+{
+  "exerciseKey": "doorframe_row_curl",
+  "name": "Doorframe Isometric Arm Flexion",
+  "passed": false,
+  "issues": [
+    "Right Foot Pinned Violation: Foot slid 4.8cm across surface",
+    "Left Foot Pinned Violation: Foot slid 4.8cm across surface",
+    "Right Foot Pinned Violation: Foot slid 4.9cm across surface",
+    "Left Foot Pinned Violation: Foot slid 4.9cm across surface",
+    "Right Foot Pinned Violation: Foot slid 5.0cm across surface",
+    "Left Foot Pinned Violation: Foot slid 5.0cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 87,
+    "posterKb": 10
+  },
+  "timestamp": "2026-11-12T17:01:45.158Z"
+}

@@ -1,0 +1,35 @@
+{
+  "exerciseKey": "bodyweight_triceps_extension",
+  "name": "Floor / Table Triceps Extension",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 5.7cm across surface",
+    "Left Hand Pinned Violation: Hand slid 5.7cm across surface",
+    "Right Hand Pinned Violation: Hand slid 8.5cm across surface",
+    "Left Hand Pinned Violation: Hand slid 8.5cm across surface",
+    "Right Hand Pinned Violation: Hand slid 12.0cm across surface",
+    "Left Hand Pinned Violation: Hand slid 12.0cm across surface",
+    "Right Hand Pinned Violation: Hand slid 15.4cm across surface",
+    "Left Hand Pinned Violation: Hand slid 15.4cm across surface",
+    "Right Hand Pinned Violation: Hand slid 18.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 18.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 20.0cm across surface",
+    "Left Hand Pinned Violation: Hand slid 20.0cm across surface",
+    "Right Hand Pinned Violation: Hand slid 21.3cm across surface",
+    "Left Hand Pinned Violation: Hand slid 21.3cm across surface",
+    "Right Hand Pinned Violation: Hand slid 22.2cm across surface",
+    "Left Hand Pinned Violation: Hand slid 22.2cm across surface",
+    "Right Hand Pinned Violation: Hand slid 22.8cm across surface",
+    "Left Hand Pinned Violation: Hand slid 22.8cm across surface",
+    "Right Hand Pinned Violation: Hand slid 23.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 23.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 23.2cm across surface",
+    "Left Hand Pinned Violation: Hand slid 23.2cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 61,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:52:37.466Z"
+}

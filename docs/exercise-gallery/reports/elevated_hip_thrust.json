@@ -1,0 +1,19 @@
+{
+  "exerciseKey": "elevated_hip_thrust",
+  "name": "Sofa / Bench Elevated Hip Thrust",
+  "passed": false,
+  "issues": [
+    "Bench Pad Penetration: Pelvis/Hip at (0.00, 0.38, 0.18) plunged inside solid foam pad",
+    "Bench Pad Penetration: Pelvis/Hip at (0.00, 0.41, 0.18) plunged inside solid foam pad",
+    "Bench Pad Penetration: Pelvis/Hip at (-0.11, 0.40, 0.17) plunged inside solid foam pad",
+    "Bench Pad Penetration: Pelvis/Hip at (0.11, 0.40, 0.17) plunged inside solid foam pad",
+    "Inverted Pose Bug: Exercise spec requires SUPINE (chest facing up), but chest is facing Y=0.25 (prone/twisted)",
+    "Inverted Pose Bug: Exercise spec requires SUPINE (chest facing up), but chest is facing Y=0.24 (prone/twisted)",
+    "Inverted Pose Bug: Exercise spec requires SUPINE (chest facing up), but chest is facing Y=0.23 (prone/twisted)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 82,
+    "posterKb": 10
+  },
+  "timestamp": "2026-11-12T17:00:18.235Z"
+}

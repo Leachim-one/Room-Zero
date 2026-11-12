@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+window.THREE = THREE;
 import { Athlete } from './athleteRig.js';
 import { EXERCISE_RIGS } from './exerciseRigs.js';
+import { BiomechanicalValidator } from './validators.js';
 
 let scene, camera, renderer;
 let athlete = null;
@@ -271,8 +273,12 @@ export async function initStudio() {
       '/tools/exercise-studio/models/athlete.glb',
       '/tools/exercise-studio/models/athlete.rig.json'
     );
+    window.athlete = athlete;
     scene.add(athlete.root);
     isReady = true;
+    window.scene = scene;
+    window.camera = camera;
+    window.renderer = renderer;
     console.log('Studio initialized successfully with Athlete model.');
     renderer.render(scene, camera);
   } catch (err) {
@@ -294,6 +300,13 @@ window.renderExerciseFrame = function (exerciseKey, t) {
     setProp(rig.prop);
   } else if (currentProp && currentProp.name !== desiredPropName) {
     setProp(rig.prop);
+  }
+
+  if (currentProp) {
+    const offset = rig.spec?.propOffset || rig.propOffset || [0, 0, 0];
+    currentProp.position.set(...offset);
+    const rot = rig.spec?.propRotation || rig.propRotation || [0, 0, 0];
+    currentProp.rotation.set(...rot);
   }
 
   if (rig.cameraPreset) {
@@ -344,6 +357,26 @@ window.getMuscleCalloutAnchor = function (exerciseKey) {
 
 window.isStudioReady = function () {
   return isReady;
+};
+
+let activeValidator = null;
+
+window.initExerciseValidation = function (exerciseKey) {
+  const key = exerciseKey || currentExerciseKey;
+  const rig = EXERCISE_RIGS[key] || EXERCISE_RIGS.bench_seated_knee_tuck;
+  activeValidator = new BiomechanicalValidator(rig.spec || {});
+  activeValidator.reset();
+  return true;
+};
+
+window.validateFrame = function (t, frameIndex, totalFrames) {
+  if (!activeValidator || !athlete) return { passed: true, issues: [] };
+  return activeValidator.validateFrame(athlete, t, frameIndex, totalFrames);
+};
+
+window.validateCycle = function () {
+  if (!activeValidator) return { passed: true, issues: [] };
+  return activeValidator.validateCycle();
 };
 
 // Start Studio

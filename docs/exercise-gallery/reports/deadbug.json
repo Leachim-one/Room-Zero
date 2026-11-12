@@ -1,0 +1,13 @@
+{
+  "exerciseKey": "deadbug",
+  "name": "Deadbug Spinal Neutral",
+  "passed": false,
+  "issues": [
+    "Loop Discontinuity: End frame does not return to start (Pelvis gap: 0.0cm, Hand: 10.1cm)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 56,
+    "posterKb": 6
+  },
+  "timestamp": "2026-11-12T16:54:26.927Z"
+}

@@ -1,0 +1,23 @@
+{
+  "exerciseKey": "step_ups_explosive",
+  "name": "Explosive Single-Leg Step-Up Drive",
+  "passed": false,
+  "issues": [
+    "Floating Athlete: Lowest body point Y = 16.2cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 24.5cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 35.1cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 45.8cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 46.0cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 45.2cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 43.5cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 40.6cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 39.2cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 39.9cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 40.2cm is hovering ungrounded"
+  ],
+  "fileSizes": {
+    "mp4Kb": 111,
+    "posterKb": 11
+  },
+  "timestamp": "2026-11-12T17:00:49.854Z"
+}

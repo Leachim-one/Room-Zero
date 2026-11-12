@@ -1,0 +1,13 @@
+{
+  "exerciseKey": "floor_lat_pulldown",
+  "name": "Floor Prone Lat Slide",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -3.9cm (below floor plane 0.0)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 49,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:53:40.717Z"
+}

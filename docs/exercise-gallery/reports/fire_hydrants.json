@@ -1,0 +1,13 @@
+{
+  "exerciseKey": "fire_hydrants",
+  "name": "Quadruped Lateral Fire Hydrants",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -4.2cm (below floor plane 0.0)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 41,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:59:13.440Z"
+}

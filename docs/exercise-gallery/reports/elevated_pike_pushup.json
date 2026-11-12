@@ -1,0 +1,33 @@
+{
+  "exerciseKey": "elevated_pike_pushup",
+  "name": "Feet-Elevated Pike Push-Up",
+  "passed": false,
+  "issues": [
+    "Floating Athlete: Lowest body point Y = 32.4cm is hovering ungrounded",
+    "Right Hand Pinned Violation: Hand slid 7.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 7.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 10.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 10.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 13.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 13.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 15.3cm across surface",
+    "Left Hand Pinned Violation: Hand slid 15.3cm across surface",
+    "Right Hand Pinned Violation: Hand slid 17.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 17.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 18.3cm across surface",
+    "Left Hand Pinned Violation: Hand slid 18.3cm across surface",
+    "Right Hand Pinned Violation: Hand slid 19.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 19.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 19.6cm across surface",
+    "Left Hand Pinned Violation: Hand slid 19.6cm across surface",
+    "Right Hand Pinned Violation: Hand slid 19.9cm across surface",
+    "Left Hand Pinned Violation: Hand slid 19.9cm across surface",
+    "Right Hand Pinned Violation: Hand slid 20.0cm across surface",
+    "Left Hand Pinned Violation: Hand slid 20.0cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 76,
+    "posterKb": 10
+  },
+  "timestamp": "2026-11-12T16:52:54.099Z"
+}

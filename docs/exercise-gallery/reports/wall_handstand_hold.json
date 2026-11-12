@@ -1,0 +1,29 @@
+{
+  "exerciseKey": "wall_handstand_hold",
+  "name": "Wall Handstand Hold",
+  "passed": false,
+  "issues": [
+    "Floating Athlete: Lowest body point Y = 42.5cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.7cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.9cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 43.0cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 43.2cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 43.1cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.3cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.1cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 41.9cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 41.8cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 41.7cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.6cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.8cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 43.3cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.4cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.2cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.0cm is hovering ungrounded"
+  ],
+  "fileSizes": {
+    "mp4Kb": 40,
+    "posterKb": 6
+  },
+  "timestamp": "2026-11-12T16:53:05.390Z"
+}

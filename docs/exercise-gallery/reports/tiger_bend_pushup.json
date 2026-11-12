@@ -1,0 +1,13 @@
+{
+  "exerciseKey": "tiger_bend_pushup",
+  "name": "Tiger Bend Push-Up",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 60,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:52:45.521Z"
+}

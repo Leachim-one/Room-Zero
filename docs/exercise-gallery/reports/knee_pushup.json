@@ -1,0 +1,41 @@
+{
+  "exerciseKey": "knee_pushup",
+  "name": "Knee Push-Up",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -4.8cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 7.0cm across surface",
+    "Left Hand Pinned Violation: Hand slid 7.0cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -7.4cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 9.9cm across surface",
+    "Left Hand Pinned Violation: Hand slid 9.9cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -9.7cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 12.8cm across surface",
+    "Left Hand Pinned Violation: Hand slid 12.8cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -11.4cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 15.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 15.1cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -12.6cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 16.7cm across surface",
+    "Left Hand Pinned Violation: Hand slid 16.7cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -13.3cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 17.9cm across surface",
+    "Left Hand Pinned Violation: Hand slid 17.9cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -13.8cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 18.7cm across surface",
+    "Left Hand Pinned Violation: Hand slid 18.7cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -14.1cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 19.2cm across surface",
+    "Left Hand Pinned Violation: Hand slid 19.2cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -14.3cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 19.4cm across surface",
+    "Left Hand Pinned Violation: Hand slid 19.4cm across surface",
+    "Right Hand Pinned Violation: Hand slid 19.5cm across surface",
+    "Left Hand Pinned Violation: Hand slid 19.5cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 62,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:51:54.263Z"
+}

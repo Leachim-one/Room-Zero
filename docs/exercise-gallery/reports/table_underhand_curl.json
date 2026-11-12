@@ -1,0 +1,21 @@
+{
+  "exerciseKey": "table_underhand_curl",
+  "name": "Sturdy Table Underhand Biceps Curl",
+  "passed": false,
+  "issues": [
+    "Tabletop Collision: Head/Torso at Y=70.1cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=72.1cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=73.4cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=74.4cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=74.9cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=75.2cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=75.3cm penetrated solid table top",
+    "Right Foot Pinned Violation: Foot slid 4.9cm across surface",
+    "Left Foot Pinned Violation: Foot slid 4.9cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 86,
+    "posterKb": 12
+  },
+  "timestamp": "2026-11-12T17:02:02.039Z"
+}

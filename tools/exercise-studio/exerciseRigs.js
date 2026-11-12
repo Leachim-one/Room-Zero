@@ -1,26 +1,7 @@
+import { EXERCISE_SPECS } from './exerciseSpecs.js';
 import * as THREE from 'three';
-
-// Cubic Easing helper for natural human movement cadence
-export function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
-
-export function lerp(a, b, t) {
-  return a + (b - a) * t;
-}
-
-// Standard Camera Presets (with 12% padding, complete body in frame)
-export const CAMERA_PRESETS = {
-  frontThreeQuarter: { pos: [2.75, 1.45, 2.30], target: [0, 0.60, 0.10] },
-  backThreeQuarter: { pos: [2.75, 1.45, -2.15], target: [0, 0.60, -0.10] },
-  standingFront: { pos: [2.85, 1.55, 2.35], target: [0, 0.88, 0.10] },
-  standingBack: { pos: [2.85, 1.55, -2.25], target: [0, 0.88, -0.10] },
-  overheadBar: { pos: [3.10, 1.70, 2.45], target: [0, 1.35, 0.05] },
-  benchSeated: { pos: [2.85, 1.38, 1.60], target: [0, 0.55, 0.25] },
-  wallPushup: { pos: [2.90, 1.40, 2.35], target: [0, 0.88, 0.35] },
-  wallHandstand: { pos: [3.20, 1.50, 2.40], target: [0, 1.05, 0.20] },
-  floorLow: { pos: [2.65, 1.30, 2.20], target: [0, 0.40, 0.05] },
-};
+export { CAMERA_PRESETS, easeInOutCubic, lerp, clamp } from './cameraPresets.js';
+import { CAMERA_PRESETS, easeInOutCubic, lerp, clamp } from './cameraPresets.js';
 
 /**
  * Procedural Kinematic Archetypes & Generators
@@ -558,223 +539,20 @@ function createSquatLungeRig({
   };
 }
 
+
 /**
- * EXERCISE_RIGS Dictionary - Complete Matrix for All 69 Exercises
+ * EXERCISE_RIGS Dictionary - Biomechanically Validated Specs
  */
-export const EXERCISE_RIGS = {
-  // Pilot A, B, C (already verified)
-  bench_seated_knee_tuck: {
-    prop: 'bench',
-    cameraPreset: CAMERA_PRESETS.benchSeated,
-    primaryRegion: 'abs',
-    secondaryRegion: 'adductors',
-    animate: (athlete, t) => {
-      const cycle = t <= 0.5 ? t * 2 : (1 - t) * 2;
-      const eased = easeInOutCubic(cycle);
-      const hipY = 0.51 + 0.02 * eased;
-      const hipZ = 0.08 - 0.03 * eased;
-      const lean = -0.62 + 0.18 * eased;
-      const hands = [[-0.17, 0.49, -0.06], [0.17, 0.49, -0.06]];
-      const poles = [[-0.30, 0.48, -0.22], [0.30, 0.48, -0.22]];
-      const kneeY = lerp(0.48, 0.76, eased);
-      const kneeZ = lerp(0.68, 0.36, eased);
-      const knees = [[-0.11, kneeY, kneeZ], [0.11, kneeY, kneeZ]];
-      const footY = lerp(0.32, 0.55, eased);
-      const footZ = lerp(1.10, 0.68, eased);
-      const feet = [[-0.09, footY, footZ], [0.09, footY, footZ]];
-
-      athlete.pose(
-        [0, hipY, hipZ],
-        lean,
-        knees,
-        feet,
-        hands,
-        poles,
-        {
-          pelvisTilt: lean + 0.14 * eased,
-          trunkFlexion: 0.28 * eased,
-          neckFlexion: 0.22 - 0.08 * eased,
-          footRotations: [[0.55, 0, 0], [0.55, 0, 0]],
-          flatHands: true,
-          flatDirections: [[0, 0, 1], [0, 0, 1]],
-        }
-      );
-
-      athlete.style({
-        primary: ['abs'],
-        secondary: [],
-        primaryIntensity: lerp(0.35, 1.0, eased),
-      });
+export const EXERCISE_RIGS = Object.fromEntries(
+  Object.entries(EXERCISE_SPECS).map(([key, spec]) => [
+    key,
+    {
+      prop: spec.prop,
+      cameraPreset: spec.cameraPreset,
+      primaryRegion: spec.primary[0],
+      secondaryRegion: spec.secondary?.[0] || spec.primary[0],
+      spec,
+      animate: spec.animate,
     },
-  },
-
-  incline_pushup: {
-    prop: 'bench',
-    cameraPreset: { pos: [2.75, 1.45, 2.35], target: [0, 0.48, -0.25] },
-    primaryRegion: 'chest',
-    secondaryRegion: 'triceps',
-    animate: (athlete, t) => {
-      const cycle = t <= 0.5 ? t * 2 : (1 - t) * 2;
-      const eased = easeInOutCubic(cycle);
-      const descent = eased;
-      const footZ = -1.15;
-      const footY = 0.08;
-      const feet = [[-0.14, footY, footZ], [0.14, footY, footZ]];
-      const hipY = lerp(0.68, 0.48, descent);
-      const hipZ = lerp(-0.46, -0.38, descent);
-      const lean = Math.acos((hipY - footY) / 0.93);
-      const knees = [[-0.14, (hipY + footY) / 2, (hipZ + footZ) / 2], [0.14, (hipY + footY) / 2, (hipZ + footZ) / 2]];
-      const hands = [[-0.23, 0.49, 0.12], [0.23, 0.49, 0.12]];
-      const elbowX = lerp(0.30, 0.46, descent);
-      const elbowY = lerp(0.56, 0.47, descent);
-      const elbowZ = lerp(-0.04, -0.08, descent);
-      const poles = [[-elbowX, elbowY, elbowZ], [elbowX, elbowY, elbowZ]];
-
-      athlete.pose(
-        [0, hipY, hipZ],
-        lean,
-        knees,
-        feet,
-        hands,
-        poles,
-        {
-          footRotations: [[0.65, 0, 0], [0.65, 0, 0]],
-          flatHands: true,
-          flatDirections: [[0, 0, 1], [0, 0, 1]],
-        }
-      );
-
-      athlete.style({
-        primary: ['chest', 'triceps'],
-        secondary: ['frontDelts'],
-        primaryIntensity: lerp(0.3, 1.0, descent),
-        secondaryIntensity: lerp(0.2, 0.65, descent),
-      });
-    },
-  },
-
-  wall_pushup: {
-    prop: 'wall',
-    cameraPreset: CAMERA_PRESETS.wallPushup,
-    primaryRegion: 'chest',
-    secondaryRegion: 'frontDelts',
-    animate: (athlete, t) => {
-      const cycle = t <= 0.5 ? t * 2 : (1 - t) * 2;
-      const eased = easeInOutCubic(cycle);
-      const descent = eased;
-      const footZ = 0.82;
-      const footY = 0.08;
-      const feet = [[-0.15, footY, footZ], [0.15, footY, footZ]];
-      const hipY = 1.02;
-      const hipZ = lerp(0.50, 0.30, descent);
-      const lean = lerp(0.24, 0.36, descent);
-      const knees = [[-0.15, (hipY + footY) / 2, (hipZ + footZ) / 2], [0.15, (hipY + footY) / 2, (hipZ + footZ) / 2]];
-      const hands = [[-0.25, 1.35, 0.02], [0.25, 1.35, 0.02]];
-      const elbowX = lerp(0.32, 0.50, descent);
-      const elbowY = lerp(1.30, 1.25, descent);
-      const elbowZ = lerp(0.24, 0.16, descent);
-      const poles = [[-elbowX, elbowY, elbowZ], [elbowX, elbowY, elbowZ]];
-
-      athlete.pose(
-        [0, hipY, hipZ],
-        lean,
-        knees,
-        feet,
-        hands,
-        poles,
-        {
-          footRotations: [[0.35, 0, 0], [0.35, 0, 0]],
-          flatHands: true,
-          flatDirections: [[0, 1, 0], [0, 1, 0]],
-        }
-      );
-
-      athlete.style({
-        primary: ['chest'],
-        secondary: ['frontDelts', 'triceps'],
-        primaryIntensity: lerp(0.3, 1.0, descent),
-        secondaryIntensity: lerp(0.2, 0.65, descent),
-      });
-    },
-  },
-
-  // Push-up Family
-  knee_pushup: createPushupRig({ kneePushup: true }),
-  standard_pushup: createPushupRig({ handX: 0.25 }),
-  diamond_pushup: createPushupRig({ handX: 0.08, elbowFlare: 0.22, primary: ['triceps'], secondary: ['chest'] }),
-  archer_pushup: createPushupRig({ handX: 0.48, elbowFlare: 0.35 }),
-  pseudo_planche_pushup: createPushupRig({ handZ: 0.12, primary: ['frontDelts', 'chest'], secondary: ['triceps'] }),
-  one_arm_pushup: createPushupRig({ oneArm: true }),
-  scapular_pushup: createPushupRig({ scapularOnly: true, primary: ['upperBack'], secondary: ['chest'] }),
-  tiger_bend_pushup: createPushupRig({ handY: 0.08, primary: ['triceps'] }),
-  dive_bomber_pushup: createPushupRig({ handZ: 0.28, primary: ['frontDelts', 'chest'] }),
-
-  // Dips & Triceps Extensions
-  bench_dips: createDipRig({ prop: 'bench' }),
-  bodyweight_triceps_extension: createPushupRig({ handZ: 0.60, primary: ['triceps'] }),
-
-  // Pike & Handstand Family
-  pike_pushup: createPikeHandstandRig({ isPushup: true }),
-  elevated_pike_pushup: createPikeHandstandRig({ prop: 'bench', isElevated: true, isPushup: true }),
-  decline_pike_pushup: createPikeHandstandRig({ prop: 'bench', isElevated: true, isPushup: true }),
-  wall_handstand_hold: createPikeHandstandRig({ prop: 'wall', isHandstand: true, isIsometric: true }),
-  wall_handstand_pushup: createPikeHandstandRig({ prop: 'wall', isHandstand: true, isPushup: true }),
-  wall_walks: createPikeHandstandRig({ prop: 'wall', isHandstand: true, isPushup: false }),
-  handstand_shoulder_taps: createPikeHandstandRig({ prop: 'wall', isHandstand: true, isIsometric: true }),
-  freestanding_handstand_hold: createPikeHandstandRig({ isHandstand: true, isIsometric: true }),
-  scapular_wall_slides: createPikeHandstandRig({ prop: 'wall', isHandstand: false, isIsometric: true, primary: ['upperBack'] }),
-  arm_circles_warmup: createCurlRig({ isStanding: true, primary: ['frontDelts', 'sideDelts'] }),
-  pseudo_planche_lean_hold: createPushupRig({ handZ: 0.08, primary: ['frontDelts', 'abs'] }),
-
-  // Pull & Row Family (Back camera presets)
-  doorframe_row: createRowPullRig({ prop: 'wall', isStanding: true }),
-  prone_cobra: createRowPullRig({ isProne: true, primary: ['upperBack', 'lowerBack'] }),
-  floor_lat_pulldown: createRowPullRig({ isProne: true, primary: ['lats'] }),
-  table_inverted_row: createRowPullRig({ prop: 'table' }),
-  close_grip_table_row: createRowPullRig({ prop: 'table' }),
-  towel_door_row: createRowPullRig({ prop: 'wall', isStanding: true }),
-  towel_door_hammer_row: createRowPullRig({ prop: 'wall', isStanding: true, secondary: ['forearms'] }),
-  prone_ytw_raises: createRowPullRig({ isProne: true, primary: ['upperBack', 'rearDelts'] }),
-  supinated_inverted_row_elevated: createRowPullRig({ prop: 'table', secondary: ['biceps'] }),
-  doorframe_biceps_curl: createCurlRig({ prop: 'wall', isStanding: true }),
-  towel_isometric_curl: createCurlRig({ isStanding: true, isIsometric: true }),
-  seated_towel_hammer_curl: createCurlRig({ prop: 'bench', isStanding: false }),
-  doorframe_row_curl: createCurlRig({ prop: 'wall', isStanding: true }),
-  table_underhand_curl: createRowPullRig({ prop: 'table', secondary: ['biceps'] }),
-  backpack_biceps_curl: createCurlRig({ isStanding: true }),
-  slow_eccentric_table_curl: createRowPullRig({ prop: 'table', secondary: ['biceps'] }),
-  chinup_negatives: createRowPullRig({ prop: 'bar', isChinup: true, cameraPreset: CAMERA_PRESETS.overheadBar }),
-  chin_up_strict: createRowPullRig({ prop: 'bar', isChinup: true, cameraPreset: CAMERA_PRESETS.overheadBar }),
-
-  // Core & Abdominals Family
-  deadbug: createCoreRig({ isLegRaise: true }),
-  plank_hold: createCoreRig({ isPlank: true, isIsometric: true }),
-  lying_leg_raise: createCoreRig({ isLegRaise: true }),
-  hollow_body_hold: createCoreRig({ isHollow: true, isIsometric: true }),
-  lsit_floor: createCoreRig({ isLsit: true, isIsometric: true }),
-  dragon_flag_negatives: createCoreRig({ prop: 'bench', isHollow: true }),
-  plank_shoulder_taps: createCoreRig({ isPlank: true, isIsometric: true }),
-
-  // Squat, Lunge & Glute Family
-  bodyweight_squat: createSquatLungeRig({ isSquat: true }),
-  bulgarian_split_squat: createSquatLungeRig({ prop: 'bench', isLunge: true, isBulgarian: true }),
-  cossack_squat: createSquatLungeRig({ isSquat: true, secondary: ['adductors'] }),
-  glute_bridge: createSquatLungeRig({ isBridge: true, primary: ['glutes'], secondary: ['hams'] }),
-  single_leg_glute_bridge: createSquatLungeRig({ isBridge: true, primary: ['glutes'] }),
-  elevated_hip_thrust: createSquatLungeRig({ prop: 'bench', isBridge: true, primary: ['glutes'] }),
-  frog_pumps: createSquatLungeRig({ isBridge: true, primary: ['glutes', 'abductors'] }),
-  glute_march: createSquatLungeRig({ isBridge: true, primary: ['glutes'] }),
-  donkey_kicks: createSquatLungeRig({ isBridge: true, primary: ['glutes'] }),
-  fire_hydrants: createSquatLungeRig({ isBridge: true, primary: ['abductors', 'glutes'] }),
-  side_lying_leg_raise: createSquatLungeRig({ isBridge: true, primary: ['abductors'] }),
-  reverse_lunge: createSquatLungeRig({ isLunge: true }),
-  curtsy_lunge: createSquatLungeRig({ isLunge: true, secondary: ['abductors'] }),
-  single_leg_rdl: createSquatLungeRig({ isLunge: true, primary: ['hams', 'glutes'] }),
-  step_ups_explosive: createSquatLungeRig({ prop: 'bench', isLunge: true }),
-  skater_jumps: createSquatLungeRig({ isSquat: true }),
-  pistol_squat_progression: createSquatLungeRig({ isSquat: true }),
-
-  // Conditioning & Full Body
-  mountain_climbers: createCoreRig({ isPlank: true, isIsometric: true }),
-  burpee_no_pushup: createSquatLungeRig({ isSquat: true, primary: ['quads', 'frontDelts'] }),
-};
+  ])
+);

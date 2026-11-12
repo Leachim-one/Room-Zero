@@ -1,0 +1,32 @@
+{
+  "exerciseKey": "reverse_lunge",
+  "name": "Strict Bodyweight Reverse Lunge",
+  "passed": false,
+  "issues": [
+    "Right Foot Pinned Violation: Foot slid 5.6cm across surface",
+    "Right Foot Pinned Violation: Foot slid 9.6cm across surface",
+    "Right Foot Pinned Violation: Foot slid 15.3cm across surface",
+    "Right Foot Pinned Violation: Foot slid 22.8cm across surface",
+    "Right Foot Pinned Violation: Foot slid 32.5cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -2.9cm (below floor plane 0.0)",
+    "Right Foot Pinned Violation: Foot slid 42.2cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -3.5cm (below floor plane 0.0)",
+    "Right Foot Pinned Violation: Foot slid 49.7cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -3.9cm (below floor plane 0.0)",
+    "Right Foot Pinned Violation: Foot slid 55.4cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -4.2cm (below floor plane 0.0)",
+    "Right Foot Pinned Violation: Foot slid 59.4cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -4.4cm (below floor plane 0.0)",
+    "Right Foot Pinned Violation: Foot slid 62.1cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -4.5cm (below floor plane 0.0)",
+    "Right Foot Pinned Violation: Foot slid 63.8cm across surface",
+    "Floor Penetration: Body segment dipped to Y = -4.6cm (below floor plane 0.0)",
+    "Right Foot Pinned Violation: Foot slid 64.6cm across surface",
+    "Right Foot Pinned Violation: Foot slid 65.0cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 83,
+    "posterKb": 8
+  },
+  "timestamp": "2026-11-12T16:59:44.635Z"
+}

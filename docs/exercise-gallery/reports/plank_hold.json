@@ -1,0 +1,13 @@
+{
+  "exerciseKey": "plank_hold",
+  "name": "Rigid Forearm Plank Hold",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 44,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:54:36.493Z"
+}

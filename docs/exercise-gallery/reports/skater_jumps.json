@@ -1,0 +1,20 @@
+{
+  "exerciseKey": "skater_jumps",
+  "name": "Lateral Plyometric Skater Jumps",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.7cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.5cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.1cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.0cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.9cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.7cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.0cm (below floor plane 0.0)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 95,
+    "posterKb": 8
+  },
+  "timestamp": "2026-11-12T17:01:05.198Z"
+}

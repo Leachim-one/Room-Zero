@@ -1,0 +1,37 @@
+{
+  "exerciseKey": "burpee_no_pushup",
+  "name": "Calisthenic Burpee (Chest to Floor)",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -3.0cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.0cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.7cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.2cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.5cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.8cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.9cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -6.0cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.4cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -6.6cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -6.7cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -6.4cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.8cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.6cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.5cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.0cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -6.5cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -6.8cm (below floor plane 0.0)",
+    "Floating Athlete: Lowest body point Y = 19.3cm is hovering ungrounded",
+    "Right Elbow over-flexed: 160.7° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 160.7° exceeds physiological limit 150°",
+    "Floating Athlete: Lowest body point Y = 25.5cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 28.8cm is hovering ungrounded",
+    "Loop Discontinuity: End frame does not return to start (Pelvis gap: 9.6cm, Hand: 26.9cm)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 105,
+    "posterKb": 8
+  },
+  "timestamp": "2026-11-12T16:56:09.889Z"
+}

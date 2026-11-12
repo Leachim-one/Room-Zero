@@ -1,0 +1,15 @@
+{
+  "exerciseKey": "prone_ytw_raises",
+  "name": "Prone Floor Y-T-W Scapular Raises",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -3.9cm (below floor plane 0.0)",
+    "Inverted Pose Bug: Exercise spec requires PRONE (chest facing floor), but chest is facing Y=0.33",
+    "Loop Discontinuity: End frame does not return to start (Pelvis gap: 0.0cm, Hand: 26.5cm)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 35,
+    "posterKb": 6
+  },
+  "timestamp": "2026-11-12T16:56:56.025Z"
+}

@@ -1,0 +1,20 @@
+{
+  "exerciseKey": "chin_up_strict",
+  "name": "Strict Bodyweight Supinated Chin-Up",
+  "passed": false,
+  "issues": [
+    "Right Elbow over-flexed: 151.9° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 151.9° exceeds physiological limit 150°",
+    "Right Elbow over-flexed: 152.9° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 152.9° exceeds physiological limit 150°",
+    "Right Elbow over-flexed: 153.3° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 153.3° exceeds physiological limit 150°",
+    "Right Elbow over-flexed: 153.4° exceeds physiological limit 150°",
+    "Left Elbow over-flexed: 153.4° exceeds physiological limit 150°"
+  ],
+  "fileSizes": {
+    "mp4Kb": 80,
+    "posterKb": 9
+  },
+  "timestamp": "2026-11-12T17:03:55.834Z"
+}

@@ -1,0 +1,27 @@
+{
+  "exerciseKey": "handstand_shoulder_taps",
+  "name": "Wall Handstand Alternating Shoulder Taps",
+  "passed": false,
+  "issues": [
+    "Floating Athlete: Lowest body point Y = 42.5cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.4cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.6cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.7cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.8cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 42.9cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 47.4cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 47.3cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 47.2cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 46.9cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 46.4cm is hovering ungrounded",
+    "Floating Athlete: Lowest body point Y = 46.1cm is hovering ungrounded",
+    "Self-Intersection: Hand R plunged 4.5cm inside chest thorax",
+    "Floating Athlete: Lowest body point Y = 45.9cm is hovering ungrounded",
+    "Loop Discontinuity: End frame does not return to start (Pelvis gap: 0.0cm, Hand: 26.2cm)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 58,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:57:34.241Z"
+}

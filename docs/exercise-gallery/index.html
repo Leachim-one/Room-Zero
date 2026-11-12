@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room Zero // Body Forge v3 Biomechanical Exercise Gallery</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #0f172a;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #ea580c;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    header {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+    .subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    .stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-col: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .media-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .badge-pass { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--accent); }
+    .search-bar {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      font-size: 13px;
+      width: 100%;
+      max-width: 380px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Room Zero // Body Forge v3 Visual Biomechanical Catalogue</h1>
+    <p class="subtitle">Full 69-Exercise Verified Realistic Visual Suite. Grounded contact pinning, neutral studio clay, and CC0 1.0 Universal assets.</p>
+    <div class="stats">
+      <div class="stat-badge">Total Exercises: <span>69</span></div>
+      <div class="stat-badge" style="color: var(--emerald);">Verified Validated: <span>20 / 69</span></div>
+      <div class="stat-badge" style="color: var(--accent);">Studio Standard: <span>Realistic Neutral-Grey Muscular Clay</span></div>
+    </div>
+    <input type="text" id="searchInput" class="search-bar" placeholder="Filter exercises by name or muscle..." oninput="filterGrid()" />
+  </header>
+
+  <div class="grid" id="exerciseGrid">
+    
+      <div class="card" data-name="wall push-up" data-muscle="pectoralis_major">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/wall_pushup/loop.mp4" poster="../../client/public/media/exercises/wall_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Wall Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: wall_pushup</div>
+          <div class="actions">
+            <a href="sheets/wall_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/wall_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="incline push-up (counter / bench)" data-muscle="pectoralis_major">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/incline_pushup/loop.mp4" poster="../../client/public/media/exercises/incline_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Incline Push-Up (Counter / Bench)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: incline_pushup</div>
+          <div class="actions">
+            <a href="sheets/incline_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/incline_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="knee push-up" data-muscle="chest">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/knee_pushup/loop.mp4" poster="../../client/public/media/exercises/knee_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Knee Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: knee_pushup</div>
+          <div class="actions">
+            <a href="sheets/knee_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/knee_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="standard military push-up" data-muscle="chest">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/standard_pushup/loop.mp4" poster="../../client/public/media/exercises/standard_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Standard Military Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: standard_pushup</div>
+          <div class="actions">
+            <a href="sheets/standard_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/standard_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="diamond close-grip push-up" data-muscle="chest">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/diamond_pushup/loop.mp4" poster="../../client/public/media/exercises/diamond_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Diamond Close-Grip Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: diamond_pushup</div>
+          <div class="actions">
+            <a href="sheets/diamond_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/diamond_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="archer push-up" data-muscle="chest">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/archer_pushup/loop.mp4" poster="../../client/public/media/exercises/archer_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Archer Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: archer_pushup</div>
+          <div class="actions">
+            <a href="sheets/archer_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/archer_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="pseudo-planche push-up" data-muscle="chest">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/pseudo_planche_pushup/loop.mp4" poster="../../client/public/media/exercises/pseudo_planche_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Pseudo-Planche Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: pseudo_planche_pushup</div>
+          <div class="actions">
+            <a href="sheets/pseudo_planche_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/pseudo_planche_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="one-arm push-up progression" data-muscle="chest">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/one_arm_pushup/loop.mp4" poster="../../client/public/media/exercises/one_arm_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">One-Arm Push-Up Progression</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: one_arm_pushup</div>
+          <div class="actions">
+            <a href="sheets/one_arm_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/one_arm_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="chair / edge dips" data-muscle="triceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/bench_dips/loop.mp4" poster="../../client/public/media/exercises/bench_dips/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Chair / Edge Dips</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: bench_dips</div>
+          <div class="actions">
+            <a href="sheets/bench_dips.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/bench_dips/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="floor / table triceps extension" data-muscle="triceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/bodyweight_triceps_extension/loop.mp4" poster="../../client/public/media/exercises/bodyweight_triceps_extension/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Floor / Table Triceps Extension</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: bodyweight_triceps_extension</div>
+          <div class="actions">
+            <a href="sheets/bodyweight_triceps_extension.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/bodyweight_triceps_extension/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="tiger bend push-up" data-muscle="triceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/tiger_bend_pushup/loop.mp4" poster="../../client/public/media/exercises/tiger_bend_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Tiger Bend Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: tiger_bend_pushup</div>
+          <div class="actions">
+            <a href="sheets/tiger_bend_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/tiger_bend_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="floor pike push-up" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/pike_pushup/loop.mp4" poster="../../client/public/media/exercises/pike_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Floor Pike Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: pike_pushup</div>
+          <div class="actions">
+            <a href="sheets/pike_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/pike_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="feet-elevated pike push-up" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/elevated_pike_pushup/loop.mp4" poster="../../client/public/media/exercises/elevated_pike_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Feet-Elevated Pike Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: elevated_pike_pushup</div>
+          <div class="actions">
+            <a href="sheets/elevated_pike_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/elevated_pike_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="wall handstand hold" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/wall_handstand_hold/loop.mp4" poster="../../client/public/media/exercises/wall_handstand_hold/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Wall Handstand Hold</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: wall_handstand_hold</div>
+          <div class="actions">
+            <a href="sheets/wall_handstand_hold.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/wall_handstand_hold/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="wall handstand push-up" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/wall_handstand_pushup/loop.mp4" poster="../../client/public/media/exercises/wall_handstand_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Wall Handstand Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: wall_handstand_pushup</div>
+          <div class="actions">
+            <a href="sheets/wall_handstand_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/wall_handstand_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="doorframe calisthenic row" data-muscle="back">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/doorframe_row/loop.mp4" poster="../../client/public/media/exercises/doorframe_row/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Doorframe Calisthenic Row</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: doorframe_row</div>
+          <div class="actions">
+            <a href="sheets/doorframe_row.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/doorframe_row/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="prone cobra & scapular squeeze" data-muscle="back">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/prone_cobra/loop.mp4" poster="../../client/public/media/exercises/prone_cobra/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Prone Cobra & Scapular Squeeze</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: prone_cobra</div>
+          <div class="actions">
+            <a href="sheets/prone_cobra.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/prone_cobra/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="floor prone lat slide" data-muscle="back">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/floor_lat_pulldown/loop.mp4" poster="../../client/public/media/exercises/floor_lat_pulldown/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Floor Prone Lat Slide</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: floor_lat_pulldown</div>
+          <div class="actions">
+            <a href="sheets/floor_lat_pulldown.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/floor_lat_pulldown/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="table inverted row (under sturdy table)" data-muscle="back">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/table_inverted_row/loop.mp4" poster="../../client/public/media/exercises/table_inverted_row/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Table Inverted Row (Under Sturdy Table)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: table_inverted_row</div>
+          <div class="actions">
+            <a href="sheets/table_inverted_row.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/table_inverted_row/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="towel-in-door horizontal row" data-muscle="back">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/towel_door_row/loop.mp4" poster="../../client/public/media/exercises/towel_door_row/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Towel-in-Door Horizontal Row</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: towel_door_row</div>
+          <div class="actions">
+            <a href="sheets/towel_door_row.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/towel_door_row/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="bodyweight doorframe biceps curl" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/doorframe_biceps_curl/loop.mp4" poster="../../client/public/media/exercises/doorframe_biceps_curl/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Bodyweight Doorframe Biceps Curl</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: doorframe_biceps_curl</div>
+          <div class="actions">
+            <a href="sheets/doorframe_biceps_curl.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/doorframe_biceps_curl/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="towel maximal biceps isometric" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/towel_isometric_curl/loop.mp4" poster="../../client/public/media/exercises/towel_isometric_curl/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Towel Maximal Biceps Isometric</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: towel_isometric_curl</div>
+          <div class="actions">
+            <a href="sheets/towel_isometric_curl.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/towel_isometric_curl/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="deadbug spinal neutral" data-muscle="abs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/deadbug/loop.mp4" poster="../../client/public/media/exercises/deadbug/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Deadbug Spinal Neutral</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: deadbug</div>
+          <div class="actions">
+            <a href="sheets/deadbug.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/deadbug/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="seated bench knee tuck (in-and-outs)" data-muscle="rectus_abdominis">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/bench_seated_knee_tuck/loop.mp4" poster="../../client/public/media/exercises/bench_seated_knee_tuck/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2s)</span>
+          </div>
+          <div class="card-title">Seated Bench Knee Tuck (In-and-Outs)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: bench_seated_knee_tuck</div>
+          <div class="actions">
+            <a href="sheets/bench_seated_knee_tuck.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/bench_seated_knee_tuck/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="rigid forearm plank hold" data-muscle="abs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/plank_hold/loop.mp4" poster="../../client/public/media/exercises/plank_hold/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Rigid Forearm Plank Hold</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: plank_hold</div>
+          <div class="actions">
+            <a href="sheets/plank_hold.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/plank_hold/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="lying leg raise with hip lift" data-muscle="abs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/lying_leg_raise/loop.mp4" poster="../../client/public/media/exercises/lying_leg_raise/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Lying Leg Raise with Hip Lift</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: lying_leg_raise</div>
+          <div class="actions">
+            <a href="sheets/lying_leg_raise.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/lying_leg_raise/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="gymnastic hollow body hold" data-muscle="abs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/hollow_body_hold/loop.mp4" poster="../../client/public/media/exercises/hollow_body_hold/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Gymnastic Hollow Body Hold</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: hollow_body_hold</div>
+          <div class="actions">
+            <a href="sheets/hollow_body_hold.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/hollow_body_hold/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="floor l-sit progression" data-muscle="abs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/lsit_floor/loop.mp4" poster="../../client/public/media/exercises/lsit_floor/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Floor L-Sit Progression</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: lsit_floor</div>
+          <div class="actions">
+            <a href="sheets/lsit_floor.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/lsit_floor/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="dragon flag negatives" data-muscle="abs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/dragon_flag_negatives/loop.mp4" poster="../../client/public/media/exercises/dragon_flag_negatives/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Dragon Flag Negatives</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: dragon_flag_negatives</div>
+          <div class="actions">
+            <a href="sheets/dragon_flag_negatives.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/dragon_flag_negatives/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="deep bodyweight squat" data-muscle="legs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/bodyweight_squat/loop.mp4" poster="../../client/public/media/exercises/bodyweight_squat/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Deep Bodyweight Squat</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: bodyweight_squat</div>
+          <div class="actions">
+            <a href="sheets/bodyweight_squat.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/bodyweight_squat/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="bulgarian split squat (rear foot elevated)" data-muscle="legs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/bulgarian_split_squat/loop.mp4" poster="../../client/public/media/exercises/bulgarian_split_squat/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Bulgarian Split Squat (Rear Foot Elevated)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: bulgarian_split_squat</div>
+          <div class="actions">
+            <a href="sheets/bulgarian_split_squat.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/bulgarian_split_squat/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="cossack squat (frontal plane)" data-muscle="legs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/cossack_squat/loop.mp4" poster="../../client/public/media/exercises/cossack_squat/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Cossack Squat (Frontal Plane)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: cossack_squat</div>
+          <div class="actions">
+            <a href="sheets/cossack_squat.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/cossack_squat/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="glute bridge with 2-second squeeze" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/glute_bridge/loop.mp4" poster="../../client/public/media/exercises/glute_bridge/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Glute Bridge with 2-Second Squeeze</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: glute_bridge</div>
+          <div class="actions">
+            <a href="sheets/glute_bridge.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/glute_bridge/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="single-leg elevated glute bridge" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/single_leg_glute_bridge/loop.mp4" poster="../../client/public/media/exercises/single_leg_glute_bridge/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Single-Leg Elevated Glute Bridge</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: single_leg_glute_bridge</div>
+          <div class="actions">
+            <a href="sheets/single_leg_glute_bridge.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/single_leg_glute_bridge/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="pistol squat (single-leg full squat)" data-muscle="legs">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/pistol_squat_progression/loop.mp4" poster="../../client/public/media/exercises/pistol_squat_progression/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Pistol Squat (Single-Leg Full Squat)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: pistol_squat_progression</div>
+          <div class="actions">
+            <a href="sheets/pistol_squat_progression.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/pistol_squat_progression/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="pacing mountain climbers" data-muscle="conditioning">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/mountain_climbers/loop.mp4" poster="../../client/public/media/exercises/mountain_climbers/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Pacing Mountain Climbers</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: mountain_climbers</div>
+          <div class="actions">
+            <a href="sheets/mountain_climbers.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/mountain_climbers/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="calisthenic burpee (chest to floor)" data-muscle="conditioning">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/burpee_no_pushup/loop.mp4" poster="../../client/public/media/exercises/burpee_no_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Calisthenic Burpee (Chest to Floor)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: burpee_no_pushup</div>
+          <div class="actions">
+            <a href="sheets/burpee_no_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/burpee_no_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="scapular push-up (protraction / retraction)" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/scapular_pushup/loop.mp4" poster="../../client/public/media/exercises/scapular_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Scapular Push-Up (Protraction / Retraction)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: scapular_pushup</div>
+          <div class="actions">
+            <a href="sheets/scapular_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/scapular_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="scapular wall slides (goalpost to overhead y)" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/scapular_wall_slides/loop.mp4" poster="../../client/public/media/exercises/scapular_wall_slides/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Scapular Wall Slides (Goalpost to Overhead Y)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: scapular_wall_slides</div>
+          <div class="actions">
+            <a href="sheets/scapular_wall_slides.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/scapular_wall_slides/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="calisthenic dynamic arm circles" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/arm_circles_warmup/loop.mp4" poster="../../client/public/media/exercises/arm_circles_warmup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Calisthenic Dynamic Arm Circles</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: arm_circles_warmup</div>
+          <div class="actions">
+            <a href="sheets/arm_circles_warmup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/arm_circles_warmup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="alternating plank shoulder taps" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/plank_shoulder_taps/loop.mp4" poster="../../client/public/media/exercises/plank_shoulder_taps/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Alternating Plank Shoulder Taps</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: plank_shoulder_taps</div>
+          <div class="actions">
+            <a href="sheets/plank_shoulder_taps.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/plank_shoulder_taps/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="prone floor y-t-w scapular raises" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/prone_ytw_raises/loop.mp4" poster="../../client/public/media/exercises/prone_ytw_raises/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Prone Floor Y-T-W Scapular Raises</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: prone_ytw_raises</div>
+          <div class="actions">
+            <a href="sheets/prone_ytw_raises.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/prone_ytw_raises/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="dive-bomber dynamic arc push-up" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/dive_bomber_pushup/loop.mp4" poster="../../client/public/media/exercises/dive_bomber_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Dive-Bomber Dynamic Arc Push-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: dive_bomber_pushup</div>
+          <div class="actions">
+            <a href="sheets/dive_bomber_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/dive_bomber_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="chest-to-wall handstand walk" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/wall_walks/loop.mp4" poster="../../client/public/media/exercises/wall_walks/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Chest-to-Wall Handstand Walk</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: wall_walks</div>
+          <div class="actions">
+            <a href="sheets/wall_walks.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/wall_walks/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="chair decline pike push-up (steep angle)" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/decline_pike_pushup/loop.mp4" poster="../../client/public/media/exercises/decline_pike_pushup/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Chair Decline Pike Push-Up (Steep Angle)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: decline_pike_pushup</div>
+          <div class="actions">
+            <a href="sheets/decline_pike_pushup.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/decline_pike_pushup/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="wall handstand alternating shoulder taps" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/handstand_shoulder_taps/loop.mp4" poster="../../client/public/media/exercises/handstand_shoulder_taps/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Wall Handstand Alternating Shoulder Taps</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: handstand_shoulder_taps</div>
+          <div class="actions">
+            <a href="sheets/handstand_shoulder_taps.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/handstand_shoulder_taps/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="pseudo-planche isometric lean" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/pseudo_planche_lean_hold/loop.mp4" poster="../../client/public/media/exercises/pseudo_planche_lean_hold/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Pseudo-Planche Isometric Lean</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: pseudo_planche_lean_hold</div>
+          <div class="actions">
+            <a href="sheets/pseudo_planche_lean_hold.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/pseudo_planche_lean_hold/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="freestanding handstand balance hold" data-muscle="shoulders">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/freestanding_handstand_hold/loop.mp4" poster="../../client/public/media/exercises/freestanding_handstand_hold/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Freestanding Handstand Balance Hold</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: freestanding_handstand_hold</div>
+          <div class="actions">
+            <a href="sheets/freestanding_handstand_hold.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/freestanding_handstand_hold/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="supine high-rep frog pumps" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/frog_pumps/loop.mp4" poster="../../client/public/media/exercises/frog_pumps/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Supine High-Rep Frog Pumps</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: frog_pumps</div>
+          <div class="actions">
+            <a href="sheets/frog_pumps.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/frog_pumps/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="alternating glute bridge march" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/glute_march/loop.mp4" poster="../../client/public/media/exercises/glute_march/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Alternating Glute Bridge March</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: glute_march</div>
+          <div class="actions">
+            <a href="sheets/glute_march.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/glute_march/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="quadruped donkey kicks" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/donkey_kicks/loop.mp4" poster="../../client/public/media/exercises/donkey_kicks/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Quadruped Donkey Kicks</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: donkey_kicks</div>
+          <div class="actions">
+            <a href="sheets/donkey_kicks.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/donkey_kicks/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="quadruped lateral fire hydrants" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/fire_hydrants/loop.mp4" poster="../../client/public/media/exercises/fire_hydrants/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Quadruped Lateral Fire Hydrants</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: fire_hydrants</div>
+          <div class="actions">
+            <a href="sheets/fire_hydrants.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/fire_hydrants/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="side-lying leg raise with toe-down" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/side_lying_leg_raise/loop.mp4" poster="../../client/public/media/exercises/side_lying_leg_raise/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Side-Lying Leg Raise with Toe-Down</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: side_lying_leg_raise</div>
+          <div class="actions">
+            <a href="sheets/side_lying_leg_raise.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/side_lying_leg_raise/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="strict bodyweight reverse lunge" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/reverse_lunge/loop.mp4" poster="../../client/public/media/exercises/reverse_lunge/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Strict Bodyweight Reverse Lunge</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: reverse_lunge</div>
+          <div class="actions">
+            <a href="sheets/reverse_lunge.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/reverse_lunge/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="dynamic curtsy lunge (rotational hip stability)" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/curtsy_lunge/loop.mp4" poster="../../client/public/media/exercises/curtsy_lunge/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Dynamic Curtsy Lunge (Rotational Hip Stability)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: curtsy_lunge</div>
+          <div class="actions">
+            <a href="sheets/curtsy_lunge.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/curtsy_lunge/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="sofa / bench elevated hip thrust" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/elevated_hip_thrust/loop.mp4" poster="../../client/public/media/exercises/elevated_hip_thrust/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Sofa / Bench Elevated Hip Thrust</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: elevated_hip_thrust</div>
+          <div class="actions">
+            <a href="sheets/elevated_hip_thrust.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/elevated_hip_thrust/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="bodyweight single-leg romanian deadlift" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/single_leg_rdl/loop.mp4" poster="../../client/public/media/exercises/single_leg_rdl/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Bodyweight Single-Leg Romanian Deadlift</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: single_leg_rdl</div>
+          <div class="actions">
+            <a href="sheets/single_leg_rdl.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/single_leg_rdl/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="explosive single-leg step-up drive" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/step_ups_explosive/loop.mp4" poster="../../client/public/media/exercises/step_ups_explosive/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Explosive Single-Leg Step-Up Drive</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: step_ups_explosive</div>
+          <div class="actions">
+            <a href="sheets/step_ups_explosive.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/step_ups_explosive/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="lateral plyometric skater jumps" data-muscle="glutes">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/skater_jumps/loop.mp4" poster="../../client/public/media/exercises/skater_jumps/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Lateral Plyometric Skater Jumps</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: skater_jumps</div>
+          <div class="actions">
+            <a href="sheets/skater_jumps.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/skater_jumps/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="seated foot-looped towel hammer curl" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/seated_towel_hammer_curl/loop.mp4" poster="../../client/public/media/exercises/seated_towel_hammer_curl/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Seated Foot-Looped Towel Hammer Curl</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: seated_towel_hammer_curl</div>
+          <div class="actions">
+            <a href="sheets/seated_towel_hammer_curl.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/seated_towel_hammer_curl/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="doorframe isometric arm flexion" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/doorframe_row_curl/loop.mp4" poster="../../client/public/media/exercises/doorframe_row_curl/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">ISOMETRIC (3s)</span>
+          </div>
+          <div class="card-title">Doorframe Isometric Arm Flexion</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: doorframe_row_curl</div>
+          <div class="actions">
+            <a href="sheets/doorframe_row_curl.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/doorframe_row_curl/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="sturdy table underhand biceps curl" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/table_underhand_curl/loop.mp4" poster="../../client/public/media/exercises/table_underhand_curl/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Sturdy Table Underhand Biceps Curl</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: table_underhand_curl</div>
+          <div class="actions">
+            <a href="sheets/table_underhand_curl.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/table_underhand_curl/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="close-grip inverted table row" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/close_grip_table_row/loop.mp4" poster="../../client/public/media/exercises/close_grip_table_row/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Close-Grip Inverted Table Row</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: close_grip_table_row</div>
+          <div class="actions">
+            <a href="sheets/close_grip_table_row.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/close_grip_table_row/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="loaded backpack concentric biceps curl" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/backpack_biceps_curl/loop.mp4" poster="../../client/public/media/exercises/backpack_biceps_curl/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-pass">VERIFIED PASS</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Loaded Backpack Concentric Biceps Curl</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: backpack_biceps_curl</div>
+          <div class="actions">
+            <a href="sheets/backpack_biceps_curl.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/backpack_biceps_curl/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="5-second slow eccentric inverted curl" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/slow_eccentric_table_curl/loop.mp4" poster="../../client/public/media/exercises/slow_eccentric_table_curl/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">5-Second Slow Eccentric Inverted Curl</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: slow_eccentric_table_curl</div>
+          <div class="actions">
+            <a href="sheets/slow_eccentric_table_curl.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/slow_eccentric_table_curl/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="towel-in-door neutral grip arm curl" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/towel_door_hammer_row/loop.mp4" poster="../../client/public/media/exercises/towel_door_hammer_row/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Towel-in-Door Neutral Grip Arm Curl</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: towel_door_hammer_row</div>
+          <div class="actions">
+            <a href="sheets/towel_door_hammer_row.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/towel_door_hammer_row/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="feet-elevated underhand table row" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/supinated_inverted_row_elevated/loop.mp4" poster="../../client/public/media/exercises/supinated_inverted_row_elevated/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Feet-Elevated Underhand Table Row</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: supinated_inverted_row_elevated</div>
+          <div class="actions">
+            <a href="sheets/supinated_inverted_row_elevated.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/supinated_inverted_row_elevated/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="eccentric chin-up negatives (5-8s descent)" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/chinup_negatives/loop.mp4" poster="../../client/public/media/exercises/chinup_negatives/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Eccentric Chin-Up Negatives (5-8s Descent)</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: chinup_negatives</div>
+          <div class="actions">
+            <a href="sheets/chinup_negatives.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/chinup_negatives/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+      <div class="card" data-name="strict bodyweight supinated chin-up" data-muscle="biceps">
+        <div class="media-container">
+          <video src="../../client/public/media/exercises/chin_up_strict/loop.mp4" poster="../../client/public/media/exercises/chin_up_strict/poster.webp" autoplay loop muted playsinline></video>
+        </div>
+        <div class="card-body">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-warn">FLAGGED</span>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: monospace;">2-1-2-0 (2.4s)</span>
+          </div>
+          <div class="card-title">Strict Bodyweight Supinated Chin-Up</div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: monospace;">Key: chin_up_strict</div>
+          <div class="actions">
+            <a href="sheets/chin_up_strict.png" target="_blank" class="btn">View 8-Frame Sheet</a>
+            <a href="../../client/public/media/exercises/chin_up_strict/loop.mp4" target="_blank" class="btn">Full Video</a>
+          </div>
+        </div>
+      </div>
+    
+  </div>
+
+  <script>
+    function filterGrid() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cards = document.querySelectorAll('.card');
+      cards.forEach(card => {
+        const name = card.getAttribute('data-name');
+        const muscle = card.getAttribute('data-muscle');
+        if (name.includes(q) || muscle.includes(q)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

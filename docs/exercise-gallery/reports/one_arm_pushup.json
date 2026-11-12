@@ -1,0 +1,29 @@
+{
+  "exerciseKey": "one_arm_pushup",
+  "name": "One-Arm Push-Up Progression",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 5.6cm across surface",
+    "Right Hand Pinned Violation: Hand slid 8.8cm across surface",
+    "Left Hand Pinned Violation: Hand slid 6.4cm across surface",
+    "Right Hand Pinned Violation: Hand slid 13.0cm across surface",
+    "Left Hand Pinned Violation: Hand slid 9.6cm across surface",
+    "Right Hand Pinned Violation: Hand slid 18.2cm across surface",
+    "Left Hand Pinned Violation: Hand slid 13.7cm across surface",
+    "Right Hand Pinned Violation: Hand slid 20.8cm across surface",
+    "Left Hand Pinned Violation: Hand slid 17.9cm across surface",
+    "Left Hand Pinned Violation: Hand slid 21.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 23.5cm across surface",
+    "Left Hand Pinned Violation: Hand slid 25.3cm across surface",
+    "Left Hand Pinned Violation: Hand slid 26.5cm across surface",
+    "Left Hand Pinned Violation: Hand slid 27.2cm across surface",
+    "Left Hand Pinned Violation: Hand slid 27.6cm across surface",
+    "Left Hand Pinned Violation: Hand slid 27.7cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 55,
+    "posterKb": 6
+  },
+  "timestamp": "2026-11-12T16:52:19.541Z"
+}

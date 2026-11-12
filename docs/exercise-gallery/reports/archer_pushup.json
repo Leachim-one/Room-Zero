@@ -1,0 +1,27 @@
+{
+  "exerciseKey": "archer_pushup",
+  "name": "Archer Push-Up",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)",
+    "Left Hand Pinned Violation: Hand slid 6.2cm across surface",
+    "Right Hand Pinned Violation: Hand slid 7.0cm across surface",
+    "Left Hand Pinned Violation: Hand slid 9.8cm across surface",
+    "Right Hand Pinned Violation: Hand slid 9.9cm across surface",
+    "Left Hand Pinned Violation: Hand slid 14.3cm across surface",
+    "Right Hand Pinned Violation: Hand slid 13.2cm across surface",
+    "Left Hand Pinned Violation: Hand slid 18.8cm across surface",
+    "Right Hand Pinned Violation: Hand slid 15.8cm across surface",
+    "Right Hand Pinned Violation: Hand slid 17.4cm across surface",
+    "Right Hand Pinned Violation: Hand slid 18.4cm across surface",
+    "Right Hand Pinned Violation: Hand slid 18.9cm across surface",
+    "Right Hand Pinned Violation: Hand slid 19.3cm across surface",
+    "Right Hand Pinned Violation: Hand slid 19.5cm across surface",
+    "Right Hand Pinned Violation: Hand slid 19.6cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 65,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:52:03.045Z"
+}

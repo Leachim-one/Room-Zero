@@ -1,0 +1,26 @@
+{
+  "exerciseKey": "prone_cobra",
+  "name": "Prone Cobra & Scapular Squeeze",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -8.3cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -8.1cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -7.8cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -7.4cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -6.6cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.6cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.2cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -3.9cm (below floor plane 0.0)",
+    "Inverted Pose Bug: Exercise spec requires PRONE (chest facing floor), but chest is facing Y=0.32",
+    "Inverted Pose Bug: Exercise spec requires PRONE (chest facing floor), but chest is facing Y=0.34",
+    "Inverted Pose Bug: Exercise spec requires PRONE (chest facing floor), but chest is facing Y=0.36",
+    "Inverted Pose Bug: Exercise spec requires PRONE (chest facing floor), but chest is facing Y=0.37",
+    "Inverted Pose Bug: Exercise spec requires PRONE (chest facing floor), but chest is facing Y=0.38",
+    "Inverted Pose Bug: Exercise spec requires PRONE (chest facing floor), but chest is facing Y=0.39"
+  ],
+  "fileSizes": {
+    "mp4Kb": 48,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:53:32.408Z"
+}

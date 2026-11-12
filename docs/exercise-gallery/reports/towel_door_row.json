@@ -1,0 +1,24 @@
+{
+  "exerciseKey": "towel_door_row",
+  "name": "Towel-in-Door Horizontal Row",
+  "passed": false,
+  "issues": [
+    "Right Foot Pinned Violation: Foot slid 5.1cm across surface",
+    "Left Foot Pinned Violation: Foot slid 5.1cm across surface",
+    "Right Foot Pinned Violation: Foot slid 6.0cm across surface",
+    "Left Foot Pinned Violation: Foot slid 6.0cm across surface",
+    "Right Foot Pinned Violation: Foot slid 6.6cm across surface",
+    "Left Foot Pinned Violation: Foot slid 6.6cm across surface",
+    "Right Foot Pinned Violation: Foot slid 6.9cm across surface",
+    "Left Foot Pinned Violation: Foot slid 6.9cm across surface",
+    "Right Foot Pinned Violation: Foot slid 7.1cm across surface",
+    "Left Foot Pinned Violation: Foot slid 7.1cm across surface",
+    "Right Foot Pinned Violation: Foot slid 7.2cm across surface",
+    "Left Foot Pinned Violation: Foot slid 7.2cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 84,
+    "posterKb": 10
+  },
+  "timestamp": "2026-11-12T16:53:58.425Z"
+}

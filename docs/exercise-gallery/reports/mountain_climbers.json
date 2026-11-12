@@ -1,0 +1,15 @@
+{
+  "exerciseKey": "mountain_climbers",
+  "name": "Pacing Mountain Climbers",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -5.0cm (below floor plane 0.0)",
+    "Floor Penetration: Body segment dipped to Y = -4.1cm (below floor plane 0.0)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 81,
+    "posterKb": 8
+  },
+  "timestamp": "2026-11-12T16:56:01.446Z"
+}

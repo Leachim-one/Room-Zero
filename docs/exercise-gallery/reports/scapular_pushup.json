@@ -1,0 +1,30 @@
+{
+  "exerciseKey": "scapular_pushup",
+  "name": "Scapular Push-Up (Protraction / Retraction)",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)",
+    "Right Hand Pinned Violation: Hand slid 5.4cm across surface",
+    "Left Hand Pinned Violation: Hand slid 5.4cm across surface",
+    "Right Hand Pinned Violation: Hand slid 6.4cm across surface",
+    "Left Hand Pinned Violation: Hand slid 6.4cm across surface",
+    "Right Hand Pinned Violation: Hand slid 7.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 7.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 7.6cm across surface",
+    "Left Hand Pinned Violation: Hand slid 7.6cm across surface",
+    "Right Hand Pinned Violation: Hand slid 7.9cm across surface",
+    "Left Hand Pinned Violation: Hand slid 7.9cm across surface",
+    "Right Hand Pinned Violation: Hand slid 8.1cm across surface",
+    "Left Hand Pinned Violation: Hand slid 8.1cm across surface",
+    "Right Hand Pinned Violation: Hand slid 8.2cm across surface",
+    "Left Hand Pinned Violation: Hand slid 8.2cm across surface",
+    "Right Hand Pinned Violation: Hand slid 8.3cm across surface",
+    "Left Hand Pinned Violation: Hand slid 8.3cm across surface",
+    "Static Card Bug: Motion amplitude 8.3cm is below 10cm threshold for dynamic exercise"
+  ],
+  "fileSizes": {
+    "mp4Kb": 49,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:56:18.349Z"
+}

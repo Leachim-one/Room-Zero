@@ -1,0 +1,18 @@
+{
+  "exerciseKey": "bench_dips",
+  "name": "Chair / Edge Dips",
+  "passed": false,
+  "issues": [
+    "Bench Pad Penetration: Pelvis/Hip at (0.00, 0.41, 0.22) plunged inside solid foam pad",
+    "Bench Pad Penetration: Pelvis/Hip at (-0.11, 0.40, 0.21) plunged inside solid foam pad",
+    "Bench Pad Penetration: Pelvis/Hip at (0.11, 0.40, 0.21) plunged inside solid foam pad",
+    "Bench Pad Penetration: Pelvis/Hip at (0.00, 0.39, 0.22) plunged inside solid foam pad",
+    "Bench Pad Penetration: Pelvis/Hip at (-0.11, 0.38, 0.21) plunged inside solid foam pad",
+    "Bench Pad Penetration: Pelvis/Hip at (0.11, 0.38, 0.21) plunged inside solid foam pad"
+  ],
+  "fileSizes": {
+    "mp4Kb": 82,
+    "posterKb": 12
+  },
+  "timestamp": "2026-11-12T16:52:28.996Z"
+}

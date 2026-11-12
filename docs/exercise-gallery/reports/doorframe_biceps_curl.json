@@ -1,0 +1,16 @@
+{
+  "exerciseKey": "doorframe_biceps_curl",
+  "name": "Bodyweight Doorframe Biceps Curl",
+  "passed": false,
+  "issues": [
+    "Right Foot Pinned Violation: Foot slid 4.9cm across surface",
+    "Left Foot Pinned Violation: Foot slid 4.9cm across surface",
+    "Right Foot Pinned Violation: Foot slid 5.0cm across surface",
+    "Left Foot Pinned Violation: Foot slid 5.0cm across surface"
+  ],
+  "fileSizes": {
+    "mp4Kb": 76,
+    "posterKb": 10
+  },
+  "timestamp": "2026-11-12T16:54:07.112Z"
+}

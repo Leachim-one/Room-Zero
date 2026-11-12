@@ -1,0 +1,42 @@
+{
+  "exerciseKey": "slow_eccentric_table_curl",
+  "name": "5-Second Slow Eccentric Inverted Curl",
+  "passed": false,
+  "issues": [
+    "Tabletop Collision: Head/Torso at Y=75.3cm penetrated solid table top",
+    "Inverted Pose Bug: Head (Y=1.22m) is above hips (Y=0.54m) in a handstand",
+    "Tabletop Collision: Head/Torso at Y=75.2cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=75.1cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=74.9cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=74.7cm penetrated solid table top",
+    "Inverted Pose Bug: Head (Y=1.21m) is above hips (Y=0.53m) in a handstand",
+    "Tabletop Collision: Head/Torso at Y=74.3cm penetrated solid table top",
+    "Tabletop Collision: Head/Torso at Y=73.7cm penetrated solid table top",
+    "Inverted Pose Bug: Head (Y=1.21m) is above hips (Y=0.52m) in a handstand",
+    "Tabletop Collision: Head/Torso at Y=73.1cm penetrated solid table top",
+    "Inverted Pose Bug: Head (Y=1.20m) is above hips (Y=0.52m) in a handstand",
+    "Tabletop Collision: Head/Torso at Y=72.2cm penetrated solid table top",
+    "Inverted Pose Bug: Head (Y=1.19m) is above hips (Y=0.51m) in a handstand",
+    "Tabletop Collision: Head/Torso at Y=71.2cm penetrated solid table top",
+    "Inverted Pose Bug: Head (Y=1.18m) is above hips (Y=0.50m) in a handstand",
+    "Tabletop Collision: Head/Torso at Y=70.0cm penetrated solid table top",
+    "Inverted Pose Bug: Head (Y=1.17m) is above hips (Y=0.49m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.15m) is above hips (Y=0.47m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.14m) is above hips (Y=0.46m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.12m) is above hips (Y=0.44m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.10m) is above hips (Y=0.42m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.08m) is above hips (Y=0.40m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.06m) is above hips (Y=0.38m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.05m) is above hips (Y=0.37m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.04m) is above hips (Y=0.36m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.03m) is above hips (Y=0.35m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.02m) is above hips (Y=0.34m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.01m) is above hips (Y=0.33m) in a handstand",
+    "Inverted Pose Bug: Head (Y=1.00m) is above hips (Y=0.32m) in a handstand"
+  ],
+  "fileSizes": {
+    "mp4Kb": 84,
+    "posterKb": 11
+  },
+  "timestamp": "2026-11-12T17:02:52.072Z"
+}

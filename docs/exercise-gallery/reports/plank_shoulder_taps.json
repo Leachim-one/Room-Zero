@@ -1,0 +1,14 @@
+{
+  "exerciseKey": "plank_shoulder_taps",
+  "name": "Alternating Plank Shoulder Taps",
+  "passed": false,
+  "issues": [
+    "Floor Penetration: Body segment dipped to Y = -5.3cm (below floor plane 0.0)",
+    "Loop Discontinuity: End frame does not return to start (Pelvis gap: 0.0cm, Hand: 22.0cm)"
+  ],
+  "fileSizes": {
+    "mp4Kb": 58,
+    "posterKb": 7
+  },
+  "timestamp": "2026-11-12T16:56:47.692Z"
+}
