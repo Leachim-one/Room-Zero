@@ -2,6 +2,8 @@ import { IgboItem } from '../models/IgboItem.js';
 import { IgboProgress } from '../models/IgboProgress.js';
 import { Attempt } from '../models/Attempt.js';
 import { ApiError } from '../utils/ApiError.js';
+import { safeRecordProgressEvent } from './progressEvents.service.js';
+import { recordMissedWord } from './missedWordSrs.service.js';
 
 /**
  * Strips tone marks and sub-dots from Igbo words for base phonetic comparison.
@@ -28,6 +30,27 @@ export const normalizeIgbo = (str = '') => {
     .trim()
     .replace(/[\u2018\u2019\u201A\u201B\u2032\u2035\u0060\u00B4]/g, "'")
     .replace(/\s+/g, ' ');
+};
+
+/**
+ * Computes orthographic cues for Igbo words/phrases (sub-dotted letters and tone marks).
+ */
+export const buildIgboSpellingBreakdown = (igbo = '') => {
+  const clean = normalizeIgbo(igbo);
+  if (!clean) return '';
+
+  const cues = [];
+  const subDots = clean.match(/[ịọụṅỊỌỤṄ]/g);
+  if (subDots?.length) {
+    cues.push(`Sub-dots: ${Array.from(new Set(subDots)).join(', ')}`);
+  }
+  const tonedChars = clean.normalize('NFC').match(/[áàéèíìóòúùēōā]/gi);
+  if (tonedChars?.length) {
+    cues.push(`Tones: ${Array.from(new Set(tonedChars)).join(', ')}`);
+  }
+
+  const tokens = clean.split(/\s+/).filter(Boolean);
+  return `${tokens.join(' · ')}${cues.length ? ` (${cues.join(' | ')})` : ''}`;
 };
 
 /**
@@ -241,6 +264,44 @@ export const recordShadowingAttempt = async ({
     },
   });
 
+  await safeRecordProgressEvent(userId, {
+    module: 'igbo',
+    page: '/languages',
+    kind: 'session_completed',
+    durationSec: cleanSeconds,
+    passed: validRating >= 3,
+    score: validRating * 20,
+    metrics: {
+      selfRating: validRating,
+      itemId: String(item._id),
+    },
+    meta: {
+      mode: 'shadowing',
+      igbo: item.igbo,
+      english: item.english,
+    },
+  });
+
+  if (validRating < 3) {
+    try {
+      await recordMissedWord({
+        userId,
+        language: 'igbo',
+        word: item.igbo,
+        translation: item.english,
+        meaning: item.english,
+        exampleSentence: item.notes || '',
+        spellingBreakdown: buildIgboSpellingBreakdown(item.igbo),
+        submittedAnswer: `Shadowing rating ${validRating}/5`,
+        errorType: 'shadowing',
+        source: 'shadowing',
+        enrichOnline: false,
+      });
+    } catch {
+      // non-fatal
+    }
+  }
+
   return {
     progress,
     sm2,
@@ -285,6 +346,7 @@ export const generateListenPickDrill = async ({ level = 1 }) => {
       choices: allChoices,
       correctEnglish: item.english,
       notes: item.notes,
+      verified: Boolean(item.verified),
     };
   });
 
@@ -312,6 +374,7 @@ export const generateTypedIgboDrill = async ({ level = 1 }) => {
     expectedIgbo: item.igbo,
     audioUrl: item.audioUrl,
     notes: item.notes,
+    verified: Boolean(item.verified),
   }));
 
   return {
@@ -405,6 +468,7 @@ export const generatePhraseBuilderDrill = async ({ level = 1 }) => {
       scrambledTokens,
       expectedTokens: words,
       notes: item.notes,
+      verified: Boolean(item.verified),
     };
   });
 

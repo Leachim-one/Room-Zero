@@ -10,7 +10,9 @@ import {
   evaluateTypedIgboAnswer,
   generatePhraseBuilderDrill,
   getIgboTelemetry,
+  buildIgboSpellingBreakdown,
 } from '../services/igbo.service.js';
+import { safeRecordProgressEvent } from '../services/progressEvents.service.js';
 import { IgboItem } from '../models/IgboItem.js';
 import { FrenchSentence } from '../models/FrenchSentence.js';
 import { Word } from '../models/Word.js';
@@ -199,8 +201,28 @@ export const getTypedDrill = asyncHandler(async (req, res) => {
  * POST /api/v1/languages/igbo/drills/typed/evaluate
  */
 export const evaluateTyped = asyncHandler(async (req, res) => {
-  const { submitted, expected } = req.body;
+  const { submitted, expected, english = '', notes = '' } = req.body;
   const evaluation = evaluateTypedIgboAnswer(submitted, expected);
+
+  if (req.user?._id && expected && (!evaluation.isCorrect || evaluation.tonesMissing)) {
+    try {
+      await recordMissedWord({
+        userId: req.user._id,
+        language: 'igbo',
+        word: expected,
+        translation: english,
+        meaning: english,
+        exampleSentence: notes,
+        spellingBreakdown: buildIgboSpellingBreakdown(expected),
+        submittedAnswer: submitted || '',
+        errorType: evaluation.tonesMissing ? 'tones_missing' : 'spelling',
+        source: 'typed_drill',
+        enrichOnline: false,
+      });
+    } catch {
+      // non-fatal SRS capture
+    }
+  }
 
   res.status(200).json({
     success: true,
@@ -255,6 +277,55 @@ export const submitIgboDrill = asyncHandler(async (req, res) => {
     submittedAt: new Date(),
     status: 'completed',
   });
+
+  await safeRecordProgressEvent(
+    req.user._id,
+    {
+      module: 'igbo',
+      page: '/languages',
+      kind: 'session_completed',
+      durationSec: Math.round((Number(durationMs) || 0) / 1000) || undefined,
+      passed: accuracy >= 0.7,
+      score: Math.round(accuracy * 100),
+      metrics: {
+        accuracy: Number(accuracy.toFixed(4)),
+        correctCount,
+        totalQuestions: processedQuestions.length,
+      },
+      meta: {
+        drillType: drillType || 'igbo_drill',
+        level: Number(level),
+      },
+      dedupeKey: `igbo_drill:${attempt._id}`,
+    },
+    req.user?.timezone || 'Africa/Lagos'
+  );
+
+  for (const q of questions) {
+    if (!q.isCorrect || q.tonesMissing) {
+      const targetIgbo = q.expectedIgbo || q.expectedSentence || q.igboText || q.expectedAnswer || '';
+      const targetEnglish = q.correctEnglish || q.promptEnglish || q.english || '';
+      if (targetIgbo) {
+        try {
+          await recordMissedWord({
+            userId: req.user._id,
+            language: 'igbo',
+            word: targetIgbo,
+            translation: targetEnglish,
+            meaning: targetEnglish,
+            exampleSentence: q.notes || '',
+            spellingBreakdown: buildIgboSpellingBreakdown(targetIgbo),
+            submittedAnswer: q.submittedAnswer || '',
+            errorType: q.tonesMissing ? 'tones_missing' : drillType || 'drill',
+            source: drillType || 'igbo_drill',
+            enrichOnline: false,
+          });
+        } catch {
+          // non-fatal
+        }
+      }
+    }
+  }
 
   res.status(200).json({
     success: true,
@@ -688,7 +759,17 @@ export const getSrsQueue = asyncHandler(async (req, res) => {
  * POST /api/v1/languages/srs/missed
  */
 export const createMissedWordEntry = asyncHandler(async (req, res) => {
-  const { language = 'english', word, translation, meaning, exampleSentence, submittedAnswer, errorType, source } = req.body;
+  const {
+    language = 'english',
+    word,
+    translation,
+    meaning,
+    exampleSentence,
+    spellingBreakdown,
+    submittedAnswer,
+    errorType,
+    source,
+  } = req.body;
   if (!word || !String(word).trim()) {
     throw ApiError.badRequest('word is required');
   }
@@ -700,10 +781,12 @@ export const createMissedWordEntry = asyncHandler(async (req, res) => {
     translation: translation || '',
     meaning: meaning || '',
     exampleSentence: exampleSentence || '',
+    spellingBreakdown:
+      spellingBreakdown || (language === 'igbo' ? buildIgboSpellingBreakdown(String(word).trim()) : ''),
     submittedAnswer: submittedAnswer || '',
     errorType: errorType || 'manual',
     source: source || 'manual',
-    enrichOnline: true,
+    enrichOnline: language !== 'igbo',
   });
 
   res.status(201).json({

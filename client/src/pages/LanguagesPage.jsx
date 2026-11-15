@@ -29,6 +29,7 @@ import {
   Filter,
   Layers,
   Send,
+  Brain,
 } from 'lucide-react';
 
 const IGBO_LEVELS = [
@@ -80,9 +81,17 @@ export const LanguagesPage = () => {
   const [currentDrillIdx, setCurrentDrillIdx] = useState(0);
   const [typedInput, setTypedInput] = useState('');
   const [drillFeedback, setDrillFeedback] = useState(null);
+  const [drillAnswersLog, setDrillAnswersLog] = useState([]);
+  const drillStartedAtRef = useRef(Date.now());
   const [phraseTokens, setPhraseTokens] = useState([]);
   const [selectedTokens, setSelectedTokens] = useState([]);
   const typedInputRef = useRef(null);
+
+  // Personal Igbo SM-2 SRS Deck State
+  const [igboSrsQueue, setIgboSrsQueue] = useState({ due: [], dueCount: 0, totalSaved: 0, all: [] });
+  const [isLoadingIgboSrs, setIsLoadingIgboSrs] = useState(false);
+  const [igboSrsIdx, setIgboSrsIdx] = useState(0);
+  const [igboSrsReveal, setIgboSrsReveal] = useState(false);
 
   // Item Bank / Modal State
   const [showAddModal, setShowAddModal] = useState(false);
@@ -144,7 +153,54 @@ export const LanguagesPage = () => {
     fetchTelemetry();
     fetchItems(activeIgboLevel);
     fetchFrenchSentences();
+    fetchIgboSrs();
   }, [activeIgboLevel]);
+
+  const fetchIgboSrs = async () => {
+    setIsLoadingIgboSrs(true);
+    try {
+      const res = await api.get('/languages/srs/due?language=igbo');
+      setIgboSrsQueue(res.data.data || { due: [], dueCount: 0, totalSaved: 0, all: [] });
+      setIgboSrsIdx(0);
+      setIgboSrsReveal(false);
+    } catch {
+      // non-fatal
+    } finally {
+      setIsLoadingIgboSrs(false);
+    }
+  };
+
+  const handleAddIgboItemToSrs = async (item) => {
+    if (!item?.igbo) return;
+    try {
+      await api.post('/languages/srs/missed', {
+        language: 'igbo',
+        word: item.igbo,
+        translation: item.english || '',
+        meaning: item.english || '',
+        exampleSentence: item.notes || '',
+        errorType: 'manual',
+        source: 'vocabulary_bank',
+      });
+      toast.success(`Added "${item.igbo}" to Personal Igbo SRS Deck.`);
+      fetchIgboSrs();
+    } catch (err) {
+      toast.error(err.message || 'Could not add Igbo item to SRS.');
+    }
+  };
+
+  const handleReviewIgboSrs = async (cardId, quality) => {
+    try {
+      await api.post(`/languages/srs/${cardId}/review`, {
+        passed: quality >= 3,
+        quality,
+      });
+      toast.success(quality >= 3 ? 'SRS interval extended.' : 'Card queued for near-term review.');
+      await fetchIgboSrs();
+    } catch (err) {
+      toast.error(err.message || 'Failed to record SRS review.');
+    }
+  };
 
   // Audio Pronouncer for French (SpeechSynthesis)
   const speakFrench = (text) => {
@@ -230,6 +286,7 @@ export const LanguagesPage = () => {
 
       toast.success(`Shadowing registered (Self-Rating: ${shadowRating}/5).`);
       fetchTelemetry();
+      fetchIgboSrs();
       setRecordedAudioBlob(null);
       setRecordedAudioUrl(null);
       setRecordingSeconds(0);
@@ -272,6 +329,8 @@ export const LanguagesPage = () => {
     setDrillType(type);
     setCurrentDrillIdx(0);
     setDrillFeedback(null);
+    setDrillAnswersLog([]);
+    drillStartedAtRef.current = Date.now();
     setTypedInput('');
     setSelectedTokens([]);
 
@@ -301,11 +360,70 @@ export const LanguagesPage = () => {
       const res = await api.post('/languages/igbo/drills/typed/evaluate', {
         submitted: typedInput,
         expected: q.expectedIgbo,
+        english: q.promptEnglish || '',
+        notes: q.notes || '',
       });
 
-      setDrillFeedback(res.data.data);
+      const evalData = res.data.data;
+      setDrillFeedback(evalData);
+      setDrillAnswersLog((prev) => [
+        ...prev.filter((entry) => entry.id !== q.id),
+        {
+          id: q.id,
+          itemId: q.itemId,
+          prompt: q.promptEnglish,
+          promptEnglish: q.promptEnglish,
+          expectedAnswer: q.expectedIgbo,
+          expectedIgbo: q.expectedIgbo,
+          submittedAnswer: typedInput,
+          isCorrect: Boolean(evalData.isCorrect),
+          tonesMissing: Boolean(evalData.tonesMissing),
+          notes: q.notes || '',
+        },
+      ]);
+      if (!evalData.isCorrect || evalData.tonesMissing) {
+        fetchIgboSrs();
+      }
     } catch (err) {
       toast.error('Evaluation failed');
+    }
+  };
+
+  const recordNonTypedDrillResult = (q, submittedAnswer, isCorrect) => {
+    if (!q) return;
+    setDrillAnswersLog((prev) => [
+      ...prev.filter((entry) => entry.id !== q.id),
+      {
+        id: q.id,
+        itemId: q.itemId,
+        prompt: q.igboText || q.english || q.promptEnglish || 'Igbo prompt',
+        igboText: q.igboText,
+        correctEnglish: q.correctEnglish,
+        expectedSentence: q.expectedSentence,
+        english: q.english,
+        expectedAnswer: q.correctEnglish || q.expectedSentence || q.expectedIgbo,
+        submittedAnswer,
+        isCorrect: Boolean(isCorrect),
+        notes: q.notes || '',
+      },
+    ]);
+  };
+
+  const handleSubmitCompletedIgboDrill = async (finalLog) => {
+    const questionsPayload = finalLog?.length ? finalLog : drillAnswersLog;
+    if (!questionsPayload.length) return;
+    try {
+      const durationMs = Math.max(1000, Date.now() - (drillStartedAtRef.current || Date.now()));
+      await api.post('/languages/igbo/drills/submit', {
+        level: activeIgboLevel,
+        drillType,
+        questions: questionsPayload,
+        durationMs,
+      });
+      fetchTelemetry();
+      fetchIgboSrs();
+    } catch {
+      // non-fatal
     }
   };
 
@@ -502,6 +620,20 @@ export const LanguagesPage = () => {
               >
                 📚 Vocabulary Bank ({igboItems.length})
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIgboMode('srs');
+                  fetchIgboSrs();
+                }}
+                className={`px-3 py-1.5 rounded-md font-bold transition-all ${
+                  igboMode === 'srs'
+                    ? 'bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                🧠 Personal Igbo SRS ({igboSrsQueue.dueCount} due)
+              </button>
             </div>
 
             {/* Level Selector Dropdown / Chips */}
@@ -532,11 +664,22 @@ export const LanguagesPage = () => {
                     <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
                       Shadowing Target // Level {selectedShadowItem.level} ({selectedShadowItem.type})
                     </span>
-                    {!selectedShadowItem.verified && (
+                    {!selectedShadowItem.verified ? (
                       <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-500 border border-amber-500/30">
-                        Unverified
+                        Unverified — Verify with Native Speaker
+                      </span>
+                    ) : (
+                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">
+                        Verified
                       </span>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => handleAddIgboItemToSrs(selectedShadowItem)}
+                      className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border border-indigo-500/30 bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/20 transition-colors"
+                    >
+                      + Personal SRS
+                    </button>
                   </div>
                   <h2 className="text-3xl font-black text-slate-900 dark:text-white mt-1">
                     {selectedShadowItem.igbo}
@@ -725,9 +868,20 @@ export const LanguagesPage = () => {
               {activeDrillData && activeDrillData.questions[currentDrillIdx] && (
                 <div className="space-y-6 max-w-xl mx-auto py-4">
                   <div className="text-center space-y-2">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                      Query {currentDrillIdx + 1} of {activeDrillData.questions.length}
-                    </span>
+                    <div className="flex items-center justify-center gap-2 flex-wrap">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
+                        Query {currentDrillIdx + 1} of {activeDrillData.questions.length}
+                      </span>
+                      {!activeDrillData.questions[currentDrillIdx].verified ? (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                          Unverified — Verify with Native Speaker
+                        </span>
+                      ) : (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">
+                          Verified
+                        </span>
+                      )}
+                    </div>
 
                     {/* DRILL 1: LISTEN & PICK */}
                     {drillType === 'listen_pick' && (
@@ -756,14 +910,14 @@ export const LanguagesPage = () => {
                               key={i}
                               type="button"
                               onClick={() => {
-                                const isCorrect =
-                                  choice ===
-                                  activeDrillData.questions[currentDrillIdx].correctEnglish;
+                                const q = activeDrillData.questions[currentDrillIdx];
+                                const isCorrect = choice === q.correctEnglish;
+                                recordNonTypedDrillResult(q, choice, isCorrect);
                                 setDrillFeedback({
                                   isCorrect,
                                   feedback: isCorrect
                                     ? 'Correct meaning!'
-                                    : `Discrepancy. Correct: "${activeDrillData.questions[currentDrillIdx].correctEnglish}"`,
+                                    : `Discrepancy. Correct: "${q.correctEnglish}"`,
                                 });
                               }}
                               className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left text-xs font-semibold hover:border-emerald-500 transition-colors"
@@ -876,20 +1030,21 @@ export const LanguagesPage = () => {
                           <button
                             type="button"
                             onClick={() => {
-                              const assembled = selectedTokens.join(' ').trim().toLowerCase();
-                              const target = activeDrillData.questions[
-                                currentDrillIdx
-                              ].expectedTokens
+                              const q = activeDrillData.questions[currentDrillIdx];
+                              const assembledText = selectedTokens.join(' ').trim();
+                              const assembled = assembledText.toLowerCase();
+                              const target = q.expectedTokens
                                 .join(' ')
                                 .trim()
                                 .toLowerCase();
 
                               const isCorrect = assembled === target;
+                              recordNonTypedDrillResult(q, assembledText, isCorrect);
                               setDrillFeedback({
                                 isCorrect,
                                 feedback: isCorrect
                                   ? 'Flawless phrase assembly!'
-                                  : `Incorrect order. Target: "${activeDrillData.questions[currentDrillIdx].expectedSentence}"`,
+                                  : `Incorrect order. Target: "${q.expectedSentence}"`,
                               });
                             }}
                             className="py-2 px-6 rounded-lg bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider"
@@ -928,7 +1083,7 @@ export const LanguagesPage = () => {
                         <div className="mt-3 flex justify-end">
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={async () => {
                               if (currentDrillIdx + 1 < activeDrillData.questions.length) {
                                 const nextIdx = currentDrillIdx + 1;
                                 setCurrentDrillIdx(nextIdx);
@@ -944,7 +1099,8 @@ export const LanguagesPage = () => {
                                   ]);
                                 }
                               } else {
-                                toast.success('Drill chamber queries completed.');
+                                await handleSubmitCompletedIgboDrill(drillAnswersLog);
+                                toast.success('Drill chamber completed & weak items queued for SRS.');
                                 startIgboDrill(drillType);
                               }
                             }}
@@ -995,7 +1151,7 @@ export const LanguagesPage = () => {
                         </span>
                         {!item.verified ? (
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-500 border border-amber-500/30">
-                            Unverified
+                            Unverified — Verify with Native Speaker
                           </span>
                         ) : (
                           <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">
@@ -1029,6 +1185,14 @@ export const LanguagesPage = () => {
 
                       <button
                         type="button"
+                        onClick={() => handleAddIgboItemToSrs(item)}
+                        className="px-2 py-1 rounded text-[10px] font-bold border border-indigo-500/30 text-indigo-500 hover:bg-indigo-500/10"
+                      >
+                        + Personal SRS
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => toggleVerified(item)}
                         className="px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
                       >
@@ -1038,6 +1202,142 @@ export const LanguagesPage = () => {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* MODE 4: PERSONAL IGBO SM-2 SRS DECK */}
+          {igboMode === 'srs' && (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-sm space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                    <Brain className="w-4 h-4 text-emerald-500" />
+                    <span>Personal Igbo SM-2 SRS Deck</span>
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Missed drills, missing-tone answers, low shadowing scores (&lt; 3/5), and bookmarked phrases queue automatically here.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 text-xs font-mono">
+                  <span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-500 font-bold border border-emerald-500/20">
+                    {igboSrsQueue.dueCount} Due Now
+                  </span>
+                  <span className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold">
+                    {igboSrsQueue.totalSaved} Saved
+                  </span>
+                </div>
+              </div>
+
+              {isLoadingIgboSrs ? (
+                <div className="py-10 text-center text-xs text-slate-400">
+                  Loading Personal Igbo SRS queue...
+                </div>
+              ) : igboSrsQueue.due.length > 0 && igboSrsQueue.due[igboSrsIdx] ? (
+                <div className="rounded-xl border border-emerald-500/30 bg-slate-50 dark:bg-slate-900/70 p-6 space-y-4">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                    <span>
+                      Card {igboSrsIdx + 1} of {igboSrsQueue.due.length}
+                    </span>
+                    <span className="uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold">
+                      {igboSrsQueue.due[igboSrsIdx].errorType || 'review'}
+                    </span>
+                  </div>
+
+                  <div className="text-center py-3 space-y-2">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block">
+                      Recall the Igbo Phrase & Tones
+                    </span>
+                    <div className="text-xl font-black text-slate-900 dark:text-white">
+                      "{igboSrsQueue.due[igboSrsIdx].translation || igboSrsQueue.due[igboSrsIdx].meaning || igboSrsQueue.due[igboSrsIdx].word}"
+                    </div>
+                  </div>
+
+                  {!igboSrsReveal ? (
+                    <div className="flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setIgboSrsReveal(true)}
+                        className="px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-emerald-500"
+                      >
+                        Reveal Igbo & Tone Breakdown
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4 border-t border-slate-200 dark:border-slate-800 pt-4">
+                      <div className="text-center space-y-1">
+                        <div className="text-2xl font-black font-mono text-emerald-500">
+                          {igboSrsQueue.due[igboSrsIdx].word}
+                        </div>
+                        {igboSrsQueue.due[igboSrsIdx].spellingBreakdown && (
+                          <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                            {igboSrsQueue.due[igboSrsIdx].spellingBreakdown}
+                          </div>
+                        )}
+                        {igboSrsQueue.due[igboSrsIdx].exampleSentence && (
+                          <p className="text-xs italic text-slate-400">
+                            Note: {igboSrsQueue.due[igboSrsIdx].exampleSentence}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                        {[
+                          { label: 'Again (1d)', quality: 1, cls: 'bg-rose-500/15 text-rose-500 border-rose-500/30' },
+                          { label: 'Hard', quality: 3, cls: 'bg-amber-500/15 text-amber-500 border-amber-500/30' },
+                          { label: 'Good', quality: 4, cls: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' },
+                          { label: 'Easy', quality: 5, cls: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30' },
+                        ].map((btn) => (
+                          <button
+                            key={btn.label}
+                            type="button"
+                            onClick={() => handleReviewIgboSrs(igboSrsQueue.due[igboSrsIdx]._id, btn.quality)}
+                            className={`py-2 px-3 rounded-lg border font-bold text-xs transition-colors ${btn.cls}`}
+                          >
+                            {btn.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="py-10 text-center space-y-2 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+                  <CheckCircle2 className="w-7 h-7 text-emerald-500 mx-auto" />
+                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                    {igboSrsQueue.totalSaved > 0
+                      ? 'All saved Igbo SRS cards reviewed for now!'
+                      : 'No personal Igbo SRS cards yet.'}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Missed Igbo drill items or "+ Personal SRS" entries from the Vocabulary Bank appear here for spaced repetition.
+                  </p>
+                </div>
+              )}
+
+              {igboSrsQueue.all?.length > 0 && (
+                <div className="space-y-2 pt-2">
+                  <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                    Saved Igbo Deck ({igboSrsQueue.all.length})
+                  </h4>
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800 max-h-60 overflow-y-auto">
+                    {igboSrsQueue.all.map((card) => (
+                      <div key={card._id} className="py-2.5 flex items-center justify-between text-xs gap-3">
+                        <div>
+                          <span className="font-bold font-mono text-slate-900 dark:text-white">
+                            {card.word}
+                          </span>
+                          <span className="text-slate-500 ml-2">
+                            {card.translation || card.meaning}
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono text-slate-400 shrink-0">
+                          {card.intervalDays || 1}d interval • reps {card.repetitions || 0}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1273,6 +1573,20 @@ export const LanguagesPage = () => {
                   placeholder="e.g. Ndēwō, Ákwá"
                   className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-mono text-sm"
                 />
+                <div className="flex items-center gap-1 flex-wrap pt-2">
+                  {IGBO_DIACRITICS.map((char) => (
+                    <button
+                      key={`modal-${char}`}
+                      type="button"
+                      onClick={() =>
+                        setNewItemForm((prev) => ({ ...prev, igbo: `${prev.igbo}${char}` }))
+                      }
+                      className="w-7 h-7 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-xs transition-colors"
+                    >
+                      {char}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div>
