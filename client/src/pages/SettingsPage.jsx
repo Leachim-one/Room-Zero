@@ -1,20 +1,24 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
+import { usePreferences } from '../context/PreferencesContext';
 import {
-  AlertTriangle,
   RotateCcw,
   ShieldAlert,
   CheckCircle2,
   Cpu,
   RefreshCw,
-  Server,
   Zap,
   Crown,
+  Sliders,
+  Download,
+  Upload,
+  Info,
 } from 'lucide-react';
 
 export const SettingsPage = () => {
   const { user, refreshUser } = useAuth();
+  const { preferences, updatePreference, resetPreferences } = usePreferences();
   const [scope, setScope] = useState('everything');
   const [confirmationInput, setConfirmationInput] = useState('');
   const [isResetting, setIsResetting] = useState(false);
@@ -25,9 +29,15 @@ export const SettingsPage = () => {
   const [aiHealth, setAiHealth] = useState(null);
   const [checkingAi, setCheckingAi] = useState(false);
 
-  // Chess rating reset state (WP-R3)
+  // Chess rating reset state (preserved inside Unified Reset Quick Actions)
   const [isResettingChess, setIsResettingChess] = useState(false);
   const [chessResetResult, setChessResetResult] = useState(null);
+
+  // Portable Data Backup (JSON Export / Import)
+  const [isExporting, setIsExporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [backupStatus, setBackupStatus] = useState(null);
+  const importInputRef = useRef(null);
 
   // Body Forge Exertion Logging Mode (R1 C4)
   const [rpeMode, setRpeMode] = useState(() =>
@@ -123,6 +133,9 @@ export const SettingsPage = () => {
       try {
         localStorage.clear();
         sessionStorage.clear();
+        if (scope === 'everything') {
+          resetPreferences();
+        }
       } catch (storageErr) {
         console.warn('Storage clear warning:', storageErr);
       }
@@ -138,16 +151,85 @@ export const SettingsPage = () => {
     }
   };
 
+  const handleExportJson = async () => {
+    setIsExporting(true);
+    setBackupStatus(null);
+    setError(null);
+    try {
+      const res = await api.get('/account/export');
+      const payload = res.data?.data;
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `white-room-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      const totalEvents = Array.isArray(payload?.progressEvents) ? payload.progressEvents.length : 0;
+      const totalWords = Array.isArray(payload?.missedWords) ? payload.missedWords.length : 0;
+      setBackupStatus({
+        type: 'success',
+        message: `Exported portable JSON backup (${totalEvents} progress events, ${totalWords} SRS words).`,
+      });
+    } catch (err) {
+      setBackupStatus({
+        type: 'error',
+        message: err.response?.data?.message || err.message || 'Failed to export backup.',
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleImportJson = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsImporting(true);
+    setBackupStatus(null);
+    setError(null);
+    try {
+      const rawText = await file.text();
+      const parsed = JSON.parse(rawText);
+      const res = await api.post('/account/import', {
+        schemaVersion: parsed.schemaVersion || '1.0',
+        trackStates: parsed.trackStates,
+        missedWords: parsed.missedWords,
+        progressEvents: parsed.progressEvents,
+        dayLogs: parsed.dayLogs,
+      });
+      const counts = res.data?.data?.imported || {};
+      if (refreshUser) await refreshUser();
+      setBackupStatus({
+        type: 'success',
+        message: `Imported backup: ${counts.trackStates || 0} tracks, ${counts.progressEvents || 0} events, ${counts.missedWords || 0} words, ${counts.dayLogs || 0} day logs.`,
+      });
+    } catch (err) {
+      setBackupStatus({
+        type: 'error',
+        message: err.response?.data?.message || err.message || 'Invalid backup JSON file.',
+      });
+    } finally {
+      setIsImporting(false);
+      if (importInputRef.current) {
+        importInputRef.current.value = '';
+      }
+    }
+  };
+
   const scopeDescriptions = {
     everything:
-      'Wipes all training attempts, CS progress, habit history, and instructor records. Resets trainee clock to Day 1, track levels to 1, time scale to 1.0, and CS quota to 2. Preserves your account credentials and seeded curriculum/puzzles.',
-    cs: 'Clears all checked CS topics, project completions, and resets your CS daily quota to 2 and streak to 0.',
-    maths: 'Deletes all Mental Maths drill history and resets mental maths track level to 1.',
+      'Wipes all training attempts, progress events, CS progress, SRS missed words, habit history, and instructor records. Resets trainee clock to Day 1, track levels to 1, time scale to 1.0, and CS quota to 2. Preserves your account credentials and shared reference libraries.',
+    cs: 'Clears all checked CS topics, project completions, CS progress events, and resets your CS daily quota to 2 and streak to 0.',
+    maths: 'Deletes all Cognitive Drills history (maths, working memory, logic, speed), drills progress events, and resets level to 1.',
     languages:
-      'Deletes French spelling/writing session history, resets levels, and removes uploaded audio recordings.',
+      'Deletes French/English/Igbo drill history, SRS missed words, language progress events, and uploaded audio recordings.',
     bodyweight:
-      'Wipes all workout sessions, adaptive muscle states, personal records, trainee profile data, weight history, and permanently removes uploaded private photos.',
-    chess: 'Resets chess habit checklists and tactics history.',
+      'Wipes all workout sessions, adaptive muscle states, personal records, cardio runs/routes, progress events, and permanently removes uploaded private photos.',
+    chess: 'Resets chess games, Glicko rating profile, tactics history, chess progress events, and habit checklists.',
     instructors: 'Purges all stored feedback from The Mentor and The Drill Instructor.',
   };
 
@@ -266,6 +348,150 @@ export const SettingsPage = () => {
         )}
       </div>
 
+      {/* Units, Audio & Accessibility Preferences */}
+      <div
+        data-testid="settings-preferences-card"
+        className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-5"
+      >
+        <div className="flex items-center gap-2.5">
+          <Sliders className="w-5 h-5 text-cyan-500" />
+          <div>
+            <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+              Units, Audio & Accessibility
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Persisted across reloads for Cardio GPS, Body Forge strength tracking, and TTS drills.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Distance Unit */}
+          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-2">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+              Distance Unit
+            </div>
+            <div className="flex gap-2">
+              {['km', 'mi'].map((unit) => (
+                <button
+                  key={unit}
+                  type="button"
+                  data-testid={`pref-distance-${unit}`}
+                  onClick={() => updatePreference('distanceUnit', unit)}
+                  className={`flex-1 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                    preferences.distanceUnit === unit
+                      ? 'bg-cyan-600 text-white border-cyan-500'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {unit}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Weight Unit */}
+          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-2">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+              Weight Unit
+            </div>
+            <div className="flex gap-2">
+              {['kg', 'lb'].map((unit) => (
+                <button
+                  key={unit}
+                  type="button"
+                  data-testid={`pref-weight-${unit}`}
+                  onClick={() => updatePreference('weightUnit', unit)}
+                  className={`flex-1 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                    preferences.weightUnit === unit
+                      ? 'bg-cyan-600 text-white border-cyan-500'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {unit}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Audio Voice Speed */}
+          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-2">
+            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+              TTS Voice Speed
+            </div>
+            <div className="flex gap-1.5">
+              {[0.75, 1.0, 1.25].map((speed) => (
+                <button
+                  key={speed}
+                  type="button"
+                  data-testid={`pref-voice-${speed}`}
+                  onClick={() => updatePreference('voiceSpeed', speed)}
+                  className={`flex-1 py-1.5 rounded-lg border font-mono text-xs font-bold transition-colors ${
+                    Number(preferences.voiceSpeed) === speed
+                      ? 'bg-cyan-600 text-white border-cyan-500'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {speed}x
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <button
+            type="button"
+            data-testid="pref-reduced-motion-toggle"
+            onClick={() => updatePreference('reducedMotion', !preferences.reducedMotion)}
+            className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-left hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+          >
+            <div>
+              <div className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                Reduced Motion
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Minimize transitions and UI animations
+              </div>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase ${
+                preferences.reducedMotion
+                  ? 'bg-cyan-600 text-white'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {preferences.reducedMotion ? 'ON' : 'OFF'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="pref-high-contrast-toggle"
+            onClick={() => updatePreference('highContrastOutdoor', !preferences.highContrastOutdoor)}
+            className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-left hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+          >
+            <div>
+              <div className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                High-Contrast Outdoor Mode
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Boost HUD legibility under direct sunlight
+              </div>
+            </div>
+            <span
+              className={`px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase ${
+                preferences.highContrastOutdoor
+                  ? 'bg-cyan-600 text-white'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {preferences.highContrastOutdoor ? 'ON' : 'OFF'}
+            </span>
+          </button>
+        </div>
+      </div>
+
       {/* Body Forge Exertion Logging Mode (R1 C4) */}
       <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -312,56 +538,136 @@ export const SettingsPage = () => {
         </div>
       </div>
 
-      {/* Chess Lab Rating Recalibration (WP-R3) */}
-      <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+      {/* Portable Data Backup (JSON Export / Import) */}
+      <div
+        data-testid="settings-backup-card"
+        className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Crown className="w-5 h-5 text-amber-500" />
+            <Download className="w-5 h-5 text-emerald-500" />
             <div>
               <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
-                Chess Rating Recalibration
+                Portable Data Backup
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Reset your chess ratings (Bullet, Blitz, Rapid) to baseline 400 with provisional deviation (350 RD).
+                Download your track states, progress events, SRS missed words, and training logs as portable JSON, or restore from backup.
               </p>
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="settings-export-json-btn"
+              onClick={handleExportJson}
+              disabled={isExporting}
+              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isExporting ? 'Exporting...' : 'Export JSON'}</span>
+            </button>
+
+            <label className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors">
+              <Upload className="w-3.5 h-3.5" />
+              <span>{isImporting ? 'Importing...' : 'Import JSON'}</span>
+              <input
+                ref={importInputRef}
+                data-testid="settings-import-json-input"
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportJson}
+                disabled={isImporting}
+                className="sr-only"
+              />
+            </label>
+          </div>
         </div>
 
-        {chessResetResult && (
-          <div data-testid="chess-reset-success-alert" className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>Chess ratings recalibrated to 400 (provisional) successfully!</span>
+        {backupStatus && (
+          <div
+            data-testid="settings-backup-status"
+            className={`p-3 rounded-xl border font-mono text-xs ${
+              backupStatus.type === 'success'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+            }`}
+          >
+            {backupStatus.message}
           </div>
         )}
+      </div>
 
-        <div className="pt-2">
+      {/* App Version & Level-Up Changelog */}
+      <div
+        data-testid="settings-version-card"
+        className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <Info className="w-5 h-5 text-slate-500 dark:text-slate-400" />
+            <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+              White Room Build & Release Notes
+            </h2>
+          </div>
+          <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-mono text-[11px] font-bold">
+            v2.4.0 — Adaptive Crucible
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-slate-600 dark:text-slate-300">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+            Account: <span className="font-bold text-slate-900 dark:text-white">{user?.email || 'Unknown'}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+            Timezone: <span className="font-bold text-slate-900 dark:text-white">{user?.timezone || 'Africa/Lagos'}</span>
+          </div>
+        </div>
+
+        <ul className="text-xs text-slate-500 dark:text-slate-400 space-y-1 list-disc list-inside">
+          <li>Unified Progress Events backbone + Groq resilience cache/dedupe/failover pool</li>
+          <li>Chess Lab 25-tier calibrated bot ladder, GM character profiles, stars & Glicko-1</li>
+          <li>Separated Cognitive Drills, dynamic EN/FR word engine, SM-2 SRS & Igbo Tonality Studio</li>
+          <li>Cardio GPS checkpoint resilience, Body Forge recovery guardrails & portable JSON backup</li>
+        </ul>
+      </div>
+
+      {/* Danger Zone: Scoped Account Reset & Quick Calibration */}
+      <div className="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/5 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+            <ShieldAlert className="w-6 h-6 shrink-0" />
+            <div>
+              <h2 className="font-mono text-base font-bold uppercase tracking-wider">
+                Danger Zone: Scoped Reset & Calibration
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Reset training data to recalibrate your baseline. Operations are irreversible.
+              </p>
+            </div>
+          </div>
+
           <button
             data-testid="reset-chess-rating-btn"
             type="button"
             onClick={handleResetChessRating}
             disabled={isResettingChess}
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all disabled:opacity-50 shrink-0"
           >
-            <RotateCcw className={`w-3.5 h-3.5 ${isResettingChess ? 'animate-spin' : ''}`} />
+            <Crown className="w-3.5 h-3.5 text-amber-500" />
             <span>{isResettingChess ? 'Recalibrating...' : 'Reset Chess Rating to 400'}</span>
           </button>
         </div>
-      </div>
 
-      {/* Danger Zone: Scoped Account Reset */}
-      <div className="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/5 shadow-sm space-y-6">
-        <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
-          <ShieldAlert className="w-6 h-6 shrink-0" />
-          <div>
-            <h2 className="font-mono text-base font-bold uppercase tracking-wider">
-              Danger Zone: Scoped Reset
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Reset training data to recalibrate your baseline. Operations are irreversible.
-            </p>
+        {chessResetResult && (
+          <div
+            data-testid="chess-reset-success-alert"
+            className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono flex items-center gap-2"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>Chess ratings recalibrated to 400 (provisional) successfully!</span>
           </div>
-        </div>
+        )}
 
         {error && (
           <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-mono">
@@ -394,10 +700,10 @@ export const SettingsPage = () => {
             >
               <option value="everything">Everything (Return to Day 1 baseline)</option>
               <option value="cs">CS Track (Wipe completed topics & projects)</option>
-              <option value="maths">Mental Maths (Wipe drill attempts & level)</option>
-              <option value="languages">Languages (French Spelling, Writing & Audio)</option>
-              <option value="bodyweight">Bodyweight Training (Reset habit records)</option>
-              <option value="chess">Tactics / Chess (Reset habit records)</option>
+              <option value="maths">Cognitive Drills (Maths, Memory, Logic, Speed)</option>
+              <option value="languages">Languages (French, English & Igbo SRS/Audio)</option>
+              <option value="bodyweight">Body Forge & Cardio (Sessions, Runs, Photos)</option>
+              <option value="chess">Chess Lab (Games, Ratings & Tactics)</option>
               <option value="instructors">Instructor Messages (Purge feedback logs)</option>
             </select>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-1.5 leading-relaxed">

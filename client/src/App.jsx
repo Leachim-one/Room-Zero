@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { PreferencesProvider } from './context/PreferencesContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PublicRoute } from './components/PublicRoute';
 import { RootLayout } from './layouts/RootLayout';
@@ -17,6 +18,7 @@ import ChessPage from './pages/ChessPage';
 import { StatsPage } from './pages/StatsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import PoseEditorPage from './pages/PoseEditorPage';
+import AnimationQAPage from './pages/AnimationQAPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
@@ -25,8 +27,9 @@ export default function App() {
     <ErrorBoundary name="White Room Operating System">
       <BrowserRouter>
         <AuthProvider>
-          <ToastProvider>
-            <Routes>
+          <PreferencesProvider>
+            <ToastProvider>
+              <Routes>
               {/* Public Auth Routes */}
               <Route
                 path="/login"
@@ -155,6 +158,14 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="dev/animation-qa"
+                  element={
+                    <ErrorBoundary name="2D Animation QA Gallery">
+                      <AnimationQAPage />
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
                   path="*"
                   element={
                     <ErrorBoundary name="Sector Not Found">
@@ -163,8 +174,9 @@ export default function App() {
                   }
                 />
               </Route>
-            </Routes>
-          </ToastProvider>
+              </Routes>
+            </ToastProvider>
+          </PreferencesProvider>
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>
