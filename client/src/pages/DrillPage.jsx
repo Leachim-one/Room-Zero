@@ -255,7 +255,7 @@ export const DrillPage = () => {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8 animate-fadeIn font-mono">
+    <div className="max-w-3xl w-full min-w-0 mx-auto space-y-8 animate-fadeIn font-mono overflow-x-hidden">
       {/* Cognitive Track Selector Tabs + Link to Languages */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div className="flex flex-wrap items-center gap-2">

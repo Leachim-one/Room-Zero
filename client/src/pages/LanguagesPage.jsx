@@ -538,7 +538,7 @@ export const LanguagesPage = () => {
   };
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-8 animate-fade-in min-w-0 max-w-full overflow-x-hidden">
       {/* Super-App Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div>
@@ -661,7 +661,7 @@ export const LanguagesPage = () => {
 
           {/* Igbo Sub-Mode Switcher */}
           <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-2 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-2 max-w-full p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
               <button
                 type="button"
                 onClick={() => setIgboMode('shadowing')}
@@ -715,7 +715,7 @@ export const LanguagesPage = () => {
             </div>
 
             {/* Level Selector Dropdown / Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-1.5 max-w-full text-xs font-mono">
               {IGBO_LEVELS.map((lvl) => (
                 <button
                   key={lvl.level}

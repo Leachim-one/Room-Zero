@@ -1,105 +1,79 @@
 /**
- * sw.js - Service Worker for Room Zero / Body Forge Exercise Media
- * Caches pre-baked realistic 3D exercise video loops, posters, and manifests
- * with a 20 MB LRU eviction cap for offline workout capability.
+ * sw.js - Installable Static-Shell Service Worker for White Room
+ * Caches static UI shell/icons only and NEVER caches /api/*, /uploads/*, or authenticated responses.
  */
+const SW_VERSION = 'white-room-shell-v2';
+const SHELL_ASSETS = [
+  '/',
+  '/manifest.webmanifest',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-mark.svg',
+];
 
-const CACHE_NAME = 'exercise-media-cache-v3';
-const MAX_CACHE_BYTES = 20 * 1024 * 1024; // 20 MB Cap
-
-// Install event
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
-});
-
-// Activate event - clean up old caches
-self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    }).then(() => self.clients.claim())
+    caches
+      .open(SW_VERSION)
+      .then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
   );
 });
 
-// Helper to track LRU metadata in Cache Storage headers / timestamps
-const accessTimestamps = new Map();
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.map((key) => (key !== SW_VERSION ? caches.delete(key) : Promise.resolve()))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
 
-async function enforceLRUCap(cache) {
-  try {
-    const requests = await cache.keys();
-    if (requests.length <= 50) return; // Below safety threshold
-
-    // Estimate size and evict oldest if necessary
-    let estimatedSize = 0;
-    const entries = [];
-
-    for (const req of requests) {
-      const res = await cache.match(req);
-      if (res) {
-        const cl = res.headers.get('content-length');
-        const size = cl ? parseInt(cl, 10) : 100 * 1024; // Default 100KB estimate
-        const lastAccess = accessTimestamps.get(req.url) || 0;
-        entries.push({ request: req, size, lastAccess });
-        estimatedSize += size;
-      }
-    }
-
-    if (estimatedSize > MAX_CACHE_BYTES) {
-      // Sort oldest accessed first
-      entries.sort((a, b) => a.lastAccess - b.lastAccess);
-
-      while (estimatedSize > MAX_CACHE_BYTES * 0.85 && entries.length > 0) {
-        const oldest = entries.shift();
-        await cache.delete(oldest.request);
-        accessTimestamps.delete(oldest.request.url);
-        estimatedSize -= oldest.size;
-      }
-    }
-  } catch (err) {
-    console.warn('[SW] LRU eviction error:', err);
-  }
-}
-
-// Intercept fetch requests for /media/exercises/
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
+  const { request } = event;
+  if (request.method !== 'GET') return;
 
-  // Only handle GET requests for /media/exercises/
-  if (event.request.method !== 'GET' || !url.pathname.includes('/media/exercises/')) {
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Never intercept or cache API calls, uploads, or HMR dev streams
+  if (
+    url.pathname.startsWith('/api') ||
+    url.pathname.startsWith('/uploads') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/src/')
+  ) {
     return;
   }
 
-  event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      // 1. Cache hit
-      const cachedResponse = await cache.match(event.request);
-      if (cachedResponse) {
-        accessTimestamps.set(event.request.url, Date.now());
-        return cachedResponse;
-      }
+  // Navigation requests: network-first, fallback to cached shell '/'
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(() => caches.match('/'))
+    );
+    return;
+  }
 
-      // 2. Network fetch
-      try {
-        const networkResponse = await fetch(event.request);
-        if (networkResponse && networkResponse.status === 200) {
-          accessTimestamps.set(event.request.url, Date.now());
-          // Clone and store in cache
-          cache.put(event.request, networkResponse.clone()).then(() => {
-            enforceLRUCap(cache);
-          });
-        }
-        return networkResponse;
-      } catch (err) {
-        // Offline and not cached
-        if (cachedResponse) return cachedResponse;
-        throw err;
-      }
-    })
-  );
+  // Static shell icons/manifest/assets: network-first with static cache fallback
+  if (
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname === '/manifest.webmanifest'
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(SW_VERSION).then((cache) => cache.put(request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(request))
+    );
+  }
 });

@@ -584,7 +584,7 @@ export const CardioLiveScreen = ({
                 return next;
               });
             }}
-            className={`min-h-[40px] px-3 py-2 rounded-xl border text-xs font-mono font-bold transition-all flex items-center gap-1.5 ${
+            className={`min-h-[48px] min-w-[48px] px-3.5 py-2.5 rounded-xl border text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5 ${
               voiceEnabled
                 ? 'bg-sky-500/10 border-sky-500/30 text-sky-600 dark:text-sky-400'
                 : 'border-slate-200 dark:border-slate-800 text-slate-400'
@@ -662,7 +662,7 @@ export const CardioLiveScreen = ({
                 syncTimers(Date.now());
                 announce('Road work paused.');
               }}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all"
+              className="min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-all"
             >
               <Pause className="w-4 h-4" />
               <span>Pause</span>
@@ -683,7 +683,7 @@ export const CardioLiveScreen = ({
                 syncTimers(Date.now());
                 announce('Resuming road work.');
               }}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all"
+              className="min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-all"
             >
               <Play className="w-4 h-4" />
               <span>Resume</span>
@@ -711,7 +711,7 @@ export const CardioLiveScreen = ({
                 onCancelRun?.();
               }
             }}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+            className="min-h-[48px] min-w-[48px] px-3.5 py-2.5 rounded-xl border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
             title="Cancel session and return to planner"
           >
             <X className="w-4 h-4" />
@@ -723,7 +723,7 @@ export const CardioLiveScreen = ({
             type="button"
             data-testid="finish-run-btn"
             onClick={handleFinishRun}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 hover:opacity-90 transition-opacity"
+            className="min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
           >
             <Square className="w-3.5 h-3.5 fill-current" />
             <span>Finish Run</span>
@@ -758,7 +758,7 @@ export const CardioLiveScreen = ({
             type="button"
             data-testid="review-summary-btn"
             onClick={handleFinishRun}
-            className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all shrink-0"
+            className="w-full sm:w-auto min-h-[48px] min-w-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all shrink-0"
           >
             <Sparkles className="w-4 h-4" />
             <span>Review Performance Debrief</span>

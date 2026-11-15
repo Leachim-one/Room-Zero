@@ -1207,3 +1207,43 @@ body.chess-game-active {
 .dark .cardio-map-container .leaflet-control-attribution a {
   color: #38bdf8;
 }
+
+/* ========================================================= */
+/* TG14: Accessibility & Outdoor High-Contrast HUD Mode      */
+/* ========================================================= */
+html.outdoor-high-contrast body {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+html.outdoor-high-contrast.dark body {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+html.outdoor-high-contrast.dark .bg-white,
+html.outdoor-high-contrast.dark .dark\:bg-\[\#0c1220\],
+html.outdoor-high-contrast.dark .dark\:bg-slate-900 {
+  background-color: #020409 !important;
+  border-color: #94a3b8 !important;
+}
+
+html.outdoor-high-contrast .text-slate-400,
+html.outdoor-high-contrast .text-slate-500 {
+  color: #cbd5e1 !important;
+}
+
+html.outdoor-high-contrast [data-testid="live-distance-readout"],
+html.outdoor-high-contrast [data-testid="live-elapsed-time"] {
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.35);
+  letter-spacing: -0.02em;
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

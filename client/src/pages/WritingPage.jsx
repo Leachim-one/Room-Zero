@@ -248,7 +248,7 @@ export const WritingPage = () => {
   // Locked State Screen
   if (!isTrackUnlocked) {
     return (
-      <div className="max-w-2xl mx-auto py-12 px-4 text-center">
+      <div className="max-w-2xl w-full min-w-0 mx-auto py-12 px-4 text-center overflow-x-hidden">
         <div className="inline-flex p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 mb-6">
           <Lock className="w-10 h-10 animate-pulse" />
         </div>
@@ -276,7 +276,7 @@ export const WritingPage = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl w-full min-w-0 mx-auto space-y-8 overflow-x-hidden">
       {/* Header & Crucible Metrics */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>

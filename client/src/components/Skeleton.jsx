@@ -14,13 +14,13 @@ export const Skeleton = ({ className = '' }) => {
 
 export const DashboardSkeleton = () => {
   return (
-    <div className="space-y-8 animate-fade-in font-mono">
+    <div className="space-y-8 animate-fade-in font-mono min-w-0 max-w-full overflow-x-hidden">
       {/* Header skeleton */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-8 w-64" />
-          <Skeleton className="h-3 w-48" />
+        <div className="space-y-2 max-w-full">
+          <Skeleton className="h-4 w-32 max-w-full" />
+          <Skeleton className="h-8 w-48 sm:w-64 max-w-full" />
+          <Skeleton className="h-3 w-40 sm:w-48 max-w-full" />
         </div>
         <Skeleton className="h-10 w-36 rounded-xl" />
       </div>
@@ -42,19 +42,19 @@ export const DashboardSkeleton = () => {
 
 export const CSSkeleton = () => {
   return (
-    <div className="space-y-8 animate-fade-in font-mono">
+    <div className="space-y-8 animate-fade-in font-mono min-w-0 max-w-full overflow-x-hidden">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-8 w-72" />
-          <Skeleton className="h-3 w-56" />
+        <div className="space-y-2 max-w-full">
+          <Skeleton className="h-4 w-44 max-w-full" />
+          <Skeleton className="h-8 w-56 sm:w-72 max-w-full" />
+          <Skeleton className="h-3 w-48 sm:w-56 max-w-full" />
         </div>
-        <Skeleton className="h-14 w-52 rounded-xl" />
+        <Skeleton className="h-14 w-44 sm:w-52 max-w-full rounded-xl" />
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {[1, 2, 3, 4, 5].map((i) => (
           <Skeleton key={i} className="h-9 w-28 rounded-lg" />
         ))}
@@ -76,13 +76,13 @@ export const CSSkeleton = () => {
 
 export const DrillSkeleton = () => {
   return (
-    <div className="space-y-8 animate-fade-in font-mono max-w-4xl mx-auto">
-      <div className="flex justify-between items-center pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-36" />
-          <Skeleton className="h-8 w-56" />
+    <div className="space-y-8 animate-fade-in font-mono max-w-4xl w-full min-w-0 mx-auto overflow-x-hidden">
+      <div className="flex flex-wrap justify-between items-center gap-3 pb-6 border-b border-slate-200 dark:border-slate-800">
+        <div className="space-y-2 max-w-full">
+          <Skeleton className="h-4 w-36 max-w-full" />
+          <Skeleton className="h-8 w-44 sm:w-56 max-w-full" />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Skeleton className="h-9 w-24 rounded-lg" />
           <Skeleton className="h-9 w-24 rounded-lg" />
         </div>
@@ -94,11 +94,11 @@ export const DrillSkeleton = () => {
 
 export const StatsSkeleton = () => {
   return (
-    <div className="space-y-8 animate-fade-in font-mono">
-      <div className="flex justify-between items-center pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-8 w-80" />
+    <div className="space-y-8 animate-fade-in font-mono min-w-0 max-w-full overflow-x-hidden">
+      <div className="flex flex-wrap justify-between items-center gap-3 pb-6 border-b border-slate-200 dark:border-slate-800">
+        <div className="space-y-2 max-w-full">
+          <Skeleton className="h-4 w-40 max-w-full" />
+          <Skeleton className="h-8 w-52 sm:w-80 max-w-full" />
         </div>
         <Skeleton className="h-9 w-28 rounded-lg" />
       </div>
