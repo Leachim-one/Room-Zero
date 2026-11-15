@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import Groq from 'groq-sdk';
 import { z } from 'zod';
 import { env } from '../config/env.js';
@@ -5,14 +6,525 @@ import { MENTOR_SYSTEM_PROMPT } from '../prompts/mentor.js';
 import { DRILL_INSTRUCTOR_SYSTEM_PROMPT } from '../prompts/drillInstructor.js';
 import { WRITING_GRADER_SYSTEM_PROMPT } from '../prompts/writingGrader.js';
 
-// Initialize official Groq client with API key from environment
-let groqClient = null;
+const PLACEHOLDER_KEYS = new Set([
+  '',
+  'dummy_groq_api_key_for_local_development',
+  'your_groq_api_key_here',
+]);
 
-export const getGroqClient = () => {
-  if (!groqClient && env.GROQ_API_KEY && env.GROQ_API_KEY !== 'dummy_groq_api_key_for_local_development') {
-    groqClient = new Groq({ apiKey: env.GROQ_API_KEY });
+/**
+ * Removes any raw Groq API keys before strings enter logs, errors, or API responses.
+ */
+export function sanitizeSecrets(text = '') {
+  return String(text || '').replace(/gsk_[a-zA-Z0-9_-]+/g, '[REDACTED_KEY]');
+}
+
+/**
+ * Masks an API key so only prefix + last 4 chars are ever visible in diagnostics.
+ */
+export function maskGroqKey(key = '') {
+  const clean = String(key || '').trim();
+  if (!clean) return 'unconfigured';
+  if (clean.length <= 10) return 'gsk_****';
+  return `${clean.slice(0, 6)}...${clean.slice(-4)}`;
+}
+
+/**
+ * Parses primary + optional comma-separated backup keys while preserving order & uniqueness.
+ */
+export function parseGroqKeys(primaryKey = '', extraKeysCsv = '') {
+  const rawList = [
+    String(primaryKey || '').trim(),
+    ...String(extraKeysCsv || '')
+      .split(',')
+      .map((s) => s.trim()),
+  ];
+
+  const seen = new Set();
+  const valid = [];
+  for (const k of rawList) {
+    if (!k || PLACEHOLDER_KEYS.has(k) || seen.has(k)) continue;
+    seen.add(k);
+    valid.push(k);
   }
-  return groqClient;
+  return valid;
+}
+
+/**
+ * Per-feature model selection, token budgets, TTL caches, and timeouts.
+ */
+export function getGroqFeatureConfig(defaultModel = env.GROQ_MODEL, explicitFastModel = env.GROQ_FAST_MODEL) {
+  const primary = defaultModel || 'openai/gpt-oss-120b';
+  const fast =
+    (explicitFastModel && explicitFastModel.trim()) ||
+    (primary === 'openai/gpt-oss-120b' ? 'openai/gpt-oss-20b' : primary);
+
+  return {
+    instructor_debrief: {
+      model: primary,
+      maxTokens: 600,
+      temperature: 0.55,
+      cacheTtlMs: 10 * 60 * 1000,
+      timeoutMs: 6000,
+    },
+    french_writing: {
+      model: primary,
+      maxTokens: 1200,
+      temperature: 0.2,
+      cacheTtlMs: 30 * 60 * 1000,
+      timeoutMs: 8000,
+    },
+    dictation_story: {
+      model: primary,
+      maxTokens: 1600,
+      temperature: 0.65,
+      cacheTtlMs: 60 * 60 * 1000,
+      timeoutMs: 10000,
+    },
+    word_meaning: {
+      model: fast,
+      maxTokens: 600,
+      temperature: 0.2,
+      cacheTtlMs: 24 * 60 * 60 * 1000,
+      timeoutMs: 6000,
+    },
+    cs_grading: {
+      model: primary,
+      maxTokens: 1100,
+      temperature: 0.2,
+      cacheTtlMs: 15 * 60 * 1000,
+      timeoutMs: 7000,
+    },
+    chess_review: {
+      model: fast,
+      maxTokens: 700,
+      temperature: 0.3,
+      cacheTtlMs: 60 * 60 * 1000,
+      timeoutMs: 7000,
+    },
+    bodyweight_coach: {
+      model: fast,
+      maxTokens: 600,
+      temperature: 0.3,
+      cacheTtlMs: 15 * 60 * 1000,
+      timeoutMs: 6000,
+    },
+    general_json: {
+      model: primary,
+      maxTokens: 1000,
+      temperature: 0.2,
+      cacheTtlMs: 15 * 60 * 1000,
+      timeoutMs: 7000,
+    },
+  };
+}
+
+/**
+ * Estimates realistic daily Groq upstream call volume across all White Room modules.
+ */
+export const DAILY_CALL_VOLUME_ESTIMATE = {
+  breakdown: {
+    instructorDebriefs: 2,
+    writingAndDictation: 5,
+    wordMeaningLookups: 10,
+    chessPostGameReviews: 2,
+    bodyForgeAndCsReviews: 2,
+  },
+  estimatedRawCallsPerDay: 21,
+  estimatedCachedUpstreamCallsPerDay: 11,
+  extraKeysRequired: false,
+  recommendation:
+    'A single free Groq API key (typically >= 1,000-14,400 req/day depending on model) comfortably covers ~21 calls/day (~11 upstream after caching). Extra keys via GROQ_API_KEYS are only a secondary failover safety net.',
+};
+
+function normalizePromptMessages(messages = []) {
+  return messages.map((m) => ({
+    role: String(m.role || 'user').trim().toLowerCase(),
+    content: String(m.content || '')
+      .replace(/\s+/g, ' ')
+      .trim(),
+  }));
+}
+
+function parseRetryAfterMs(error) {
+  const headerVal =
+    error?.headers?.['retry-after'] ??
+    error?.headers?.['Retry-After'] ??
+    error?.response?.headers?.['retry-after'] ??
+    error?.response?.headers?.['Retry-After'];
+
+  if (headerVal === undefined || headerVal === null) return null;
+  const numeric = Number(headerVal);
+  if (!Number.isNaN(numeric) && numeric >= 0) {
+    return Math.min(30000, Math.round(numeric * 1000));
+  }
+  const parsedDate = Date.parse(String(headerVal));
+  if (!Number.isNaN(parsedDate)) {
+    return Math.min(30000, Math.max(0, parsedDate - Date.now()));
+  }
+  return null;
+}
+
+function isRetryableStatusError(error) {
+  const status = error?.status ?? error?.statusCode ?? error?.response?.status;
+  if (status === 429) return true;
+  if (typeof status === 'number' && status >= 500 && status < 600) return true;
+  if (error?.name === 'AbortError' || error?.code === 'ETIMEDOUT' || error?.code === 'ECONNRESET') {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Builds an isolated Groq resilience engine (dedupe -> cache -> backoff -> budgets -> key pool).
+ */
+export function createGroqResilienceEngine({
+  keys = [],
+  defaultModel = env.GROQ_MODEL,
+  fastModel = env.GROQ_FAST_MODEL || env.GROQ_MODEL,
+  clientFactory = (apiKey) => new Groq({ apiKey }),
+  sleepFn = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  nowFn = () => Date.now(),
+  maxCacheEntries = 500,
+  baseBackoffMs = 250,
+  maxRetries = 3,
+  keyCooldownMs = 30000,
+} = {}) {
+  const featureConfigs = getGroqFeatureConfig(defaultModel, fastModel);
+
+  const keyPool = keys.map((k, index) => ({
+    index,
+    key: k,
+    maskedKey: maskGroqKey(k),
+    calls: 0,
+    successes: 0,
+    errors: 0,
+    rateLimits: 0,
+    cooldownUntil: 0,
+    lastUsedAt: null,
+    lastError: null,
+    client: clientFactory(k),
+  }));
+
+  const inFlightRequests = new Map();
+  const responseCache = new Map();
+
+  const metrics = {
+    totalRequests: 0,
+    upstreamCalls: 0,
+    cacheHits: 0,
+    cacheMisses: 0,
+    deduplicatedHits: 0,
+    retriesAttempted: 0,
+    failoverRotations: 0,
+    byFeature: {},
+  };
+
+  function getActiveClient() {
+    if (keyPool.length === 0) return null;
+    const now = nowFn();
+    const ready = keyPool.find((entry) => entry.cooldownUntil <= now);
+    return (ready || keyPool[0]).client;
+  }
+
+  function pickAvailableKeyEntry(excludedIndices = new Set()) {
+    if (keyPool.length === 0) return null;
+    const now = nowFn();
+
+    // First look for a ready key not in cooldown and not already excluded in this attempt chain
+    const healthy = keyPool.find(
+      (k) => k.cooldownUntil <= now && !excludedIndices.has(k.index)
+    );
+    if (healthy) return healthy;
+
+    // Next try any ready key even if previously retried
+    const anyReady = keyPool.find((k) => k.cooldownUntil <= now);
+    if (anyReady) return anyReady;
+
+    // All keys cooling down: pick the one expiring soonest
+    const sorted = [...keyPool].sort((a, b) => a.cooldownUntil - b.cooldownUntil);
+    return sorted[0];
+  }
+
+  function computeCacheKey({ feature, model, temperature, maxTokens, responseFormat, messages }) {
+    const normalized = {
+      feature,
+      model,
+      temperature,
+      maxTokens,
+      responseFormat: responseFormat || null,
+      messages: normalizePromptMessages(messages),
+    };
+    return crypto.createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
+  }
+
+  function setCacheEntry(key, value, ttlMs) {
+    if (ttlMs <= 0) return;
+    if (responseCache.size >= maxCacheEntries) {
+      const oldestKey = responseCache.keys().next().value;
+      if (oldestKey !== undefined) responseCache.delete(oldestKey);
+    }
+    responseCache.set(key, {
+      value,
+      expiresAt: nowFn() + ttlMs,
+      cachedAt: nowFn(),
+    });
+  }
+
+  async function completeChat({
+    feature = 'general_json',
+    messages,
+    model: overrideModel,
+    temperature: overrideTemp,
+    maxTokens: overrideMaxTokens,
+    responseFormat = { type: 'json_object' },
+    timeoutMs: overrideTimeoutMs,
+    cacheTtlMs: overrideCacheTtlMs,
+    skipCache = false,
+  }) {
+    if (keyPool.length === 0) {
+      throw new Error('Groq client uninitialized (no valid GROQ_API_KEY configured).');
+    }
+
+    const budget = featureConfigs[feature] || featureConfigs.general_json;
+    const model = overrideModel || budget.model;
+    const temperature = overrideTemp ?? budget.temperature;
+    const maxTokens = overrideMaxTokens ?? budget.maxTokens;
+    const timeoutMs = overrideTimeoutMs ?? budget.timeoutMs;
+    const cacheTtlMs = overrideCacheTtlMs ?? budget.cacheTtlMs;
+
+    metrics.totalRequests += 1;
+    metrics.byFeature[feature] = (metrics.byFeature[feature] || 0) + 1;
+
+    const cacheKey = computeCacheKey({
+      feature,
+      model,
+      temperature,
+      maxTokens,
+      responseFormat,
+      messages,
+    });
+
+    // Priority 2: Server-side response cache check
+    if (!skipCache) {
+      const cached = responseCache.get(cacheKey);
+      if (cached && cached.expiresAt > nowFn()) {
+        metrics.cacheHits += 1;
+        return {
+          ...cached.value,
+          cacheHit: true,
+          deduplicated: false,
+        };
+      }
+      if (cached) responseCache.delete(cacheKey);
+    }
+    metrics.cacheMisses += 1;
+
+    // Priority 1: In-flight request deduplication
+    if (inFlightRequests.has(cacheKey)) {
+      metrics.deduplicatedHits += 1;
+      const sharedResult = await inFlightRequests.get(cacheKey);
+      return {
+        ...sharedResult,
+        deduplicated: true,
+      };
+    }
+
+    const executionPromise = (async () => {
+      const excludedIndices = new Set();
+      let lastError = null;
+      let previousKeyIndex = null;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+        const keyEntry = pickAvailableKeyEntry(excludedIndices);
+        if (!keyEntry) {
+          throw new Error('No Groq API keys available.');
+        }
+
+        if (previousKeyIndex !== null && keyEntry.index !== previousKeyIndex) {
+          metrics.failoverRotations += 1;
+        }
+        previousKeyIndex = keyEntry.index;
+
+        // If the selected key is cooling down and we have to wait before using it (e.g. single-key mode)
+        const now = nowFn();
+        if (keyEntry.cooldownUntil > now && attempt > 0) {
+          const remaining = Math.min(keyEntry.cooldownUntil - now, 10000);
+          if (remaining > 0) {
+            await sleepFn(remaining);
+          }
+        }
+
+        const controller = new AbortController();
+        const timerId = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+          keyEntry.calls += 1;
+          keyEntry.lastUsedAt = new Date(nowFn()).toISOString();
+          metrics.upstreamCalls += 1;
+
+          const requestBody = {
+            messages,
+            model,
+            temperature,
+            max_tokens: maxTokens,
+          };
+          if (responseFormat) {
+            requestBody.response_format = responseFormat;
+          }
+
+          const chatCompletion = await keyEntry.client.chat.completions.create(
+            requestBody,
+            { signal: controller.signal }
+          );
+
+          clearTimeout(timerId);
+
+          const content = chatCompletion?.choices?.[0]?.message?.content;
+          if (!content) {
+            throw new Error('Empty response received from Groq.');
+          }
+
+          keyEntry.successes += 1;
+          keyEntry.cooldownUntil = 0;
+          keyEntry.lastError = null;
+
+          const payload = {
+            content,
+            model,
+            keyMasked: keyEntry.maskedKey,
+            cacheHit: false,
+            deduplicated: false,
+          };
+
+          if (!skipCache) {
+            setCacheEntry(cacheKey, payload, cacheTtlMs);
+          }
+
+          return payload;
+        } catch (err) {
+          clearTimeout(timerId);
+          keyEntry.errors += 1;
+          const safeMsg = sanitizeSecrets(err?.message || 'Groq upstream error');
+          keyEntry.lastError = safeMsg;
+          lastError = new Error(safeMsg);
+          lastError.status = err?.status ?? err?.statusCode;
+
+          const status = err?.status ?? err?.statusCode ?? err?.response?.status;
+          const isRetryable = isRetryableStatusError(err);
+
+          if (status === 429 || (typeof status === 'number' && status >= 500)) {
+            const retryAfterMs = parseRetryAfterMs(err);
+            const cooldownDuration = retryAfterMs !== null ? retryAfterMs : keyCooldownMs;
+            keyEntry.cooldownUntil = nowFn() + cooldownDuration;
+            if (status === 429) {
+              keyEntry.rateLimits += 1;
+            }
+            excludedIndices.add(keyEntry.index);
+          }
+
+          if (!isRetryable || attempt >= maxRetries) {
+            throw lastError;
+          }
+
+          metrics.retriesAttempted += 1;
+
+          // Priority 5: If another healthy non-cooling key exists, rotate directly without sleeping long
+          const readyAlternate = keyPool.find(
+            (k) => k.index !== keyEntry.index && k.cooldownUntil <= nowFn()
+          );
+          if (!readyAlternate) {
+            // Priority 3: Exponential backoff with jitter, honouring Retry-After
+            const retryAfterMs = parseRetryAfterMs(err);
+            const jitter = Math.floor(Math.random() * 100);
+            const backoff =
+              retryAfterMs !== null
+                ? retryAfterMs
+                : Math.min(10000, baseBackoffMs * Math.pow(2, attempt) + jitter);
+            await sleepFn(backoff);
+          }
+        }
+      }
+
+      throw lastError || new Error('Groq request failed after retries.');
+    })();
+
+    inFlightRequests.set(cacheKey, executionPromise);
+    try {
+      return await executionPromise;
+    } finally {
+      inFlightRequests.delete(cacheKey);
+    }
+  }
+
+  function getStats() {
+    const now = nowFn();
+    const totalLookups = metrics.cacheHits + metrics.cacheMisses;
+    return {
+      configuredKeysCount: keyPool.length,
+      multiKeyRotationEnabled: keyPool.length > 1,
+      cacheHitRatePct: totalLookups > 0 ? Math.round((metrics.cacheHits / totalLookups) * 1000) / 10 : 0,
+      cacheSize: responseCache.size,
+      inFlightCount: inFlightRequests.size,
+      metrics: { ...metrics },
+      dailyEstimate: DAILY_CALL_VOLUME_ESTIMATE,
+      keys: keyPool.map((k) => ({
+        slot: `Key #${k.index + 1}`,
+        maskedKey: k.maskedKey,
+        calls: k.calls,
+        successes: k.successes,
+        errors: k.errors,
+        rateLimits: k.rateLimits,
+        inCooldown: k.cooldownUntil > now,
+        cooldownRemainingSec: k.cooldownUntil > now ? Math.ceil((k.cooldownUntil - now) / 1000) : 0,
+        lastUsedAt: k.lastUsedAt,
+        lastError: k.lastError ? sanitizeSecrets(k.lastError) : null,
+      })),
+    };
+  }
+
+  function clearCache() {
+    responseCache.clear();
+  }
+
+  return {
+    completeChat,
+    getActiveClient,
+    getStats,
+    clearCache,
+    featureConfigs,
+  };
+}
+
+// Singleton default engine wired from environment
+const configuredKeys = parseGroqKeys(env.GROQ_API_KEY, env.GROQ_API_KEYS);
+const defaultEngine = createGroqResilienceEngine({ keys: configuredKeys });
+
+export const getGroqClient = () => defaultEngine.getActiveClient();
+export const getGroqObservabilityStats = () => defaultEngine.getStats();
+export const resetGroqCache = () => defaultEngine.clearCache();
+
+/**
+ * Live ping helper routed through the resilience pool so Overseer diagnostics
+ * accurately reflect call counts, cooldowns, and sanitized failure states.
+ */
+export const pingGroqHealth = async () => {
+  const start = Date.now();
+  const result = await defaultEngine.completeChat({
+    feature: 'general_json',
+    model: env.GROQ_MODEL,
+    responseFormat: null,
+    maxTokens: 120,
+    timeoutMs: 6000,
+    skipCache: true,
+    messages: [{ role: 'user', content: 'Say OK' }],
+  });
+  return {
+    ok: true,
+    model: result.model,
+    latencyMs: Date.now() - start,
+    response: result.content.trim() || 'OK',
+  };
 };
 
 // Zod validation schema for instructor output
@@ -36,16 +548,9 @@ export const writingGradeSchema = z.object({
 });
 
 /**
- * Requests structured dual-instructor feedback from Groq.
- * Throws on API error, timeout, or schema mismatch so callers can execute fallbacks.
+ * Requests structured dual-instructor feedback from Groq through the resilience layer.
  */
 export const requestInstructorFeedback = async (facts) => {
-  const client = getGroqClient();
-
-  if (!client) {
-    throw new Error('Groq client uninitialized or running in offline mode.');
-  }
-
   const promptMessage = `
 You must evaluate the following session telemetry and output a single JSON object with keys "mentor" and "drill".
 Each value must be AT MOST 2 CONCISE SENTENCES strictly adhering to your defined persona and safety rules.
@@ -60,63 +565,35 @@ Output format:
 }
 `;
 
-  // 6-second timeout to prevent API hangs
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-  try {
-    const chatCompletion = await client.chat.completions.create(
+  const result = await defaultEngine.completeChat({
+    feature: 'instructor_debrief',
+    messages: [
       {
-        messages: [
-          {
-            role: 'system',
-            content: `${MENTOR_SYSTEM_PROMPT}\n\n---\n\n${DRILL_INSTRUCTOR_SYSTEM_PROMPT}`,
-          },
-          {
-            role: 'user',
-            content: promptMessage,
-          },
-        ],
-        model: env.GROQ_MODEL,
-        response_format: { type: 'json_object' },
-        temperature: 0.6,
-        max_tokens: 250,
+        role: 'system',
+        content: `${MENTOR_SYSTEM_PROMPT}\n\n---\n\n${DRILL_INSTRUCTOR_SYSTEM_PROMPT}`,
       },
-      { signal: controller.signal }
-    );
+      {
+        role: 'user',
+        content: promptMessage,
+      },
+    ],
+  });
 
-    clearTimeout(timeoutId);
+  const parsedJson = JSON.parse(result.content);
+  const validated = instructorResponseSchema.parse(parsedJson);
 
-    const rawContent = chatCompletion.choices[0]?.message?.content;
-    if (!rawContent) {
-      throw new Error('Empty response received from Groq.');
-    }
-
-    const parsedJson = JSON.parse(rawContent);
-    const validated = instructorResponseSchema.parse(parsedJson);
-
-    return {
-      ...validated,
-      model: env.GROQ_MODEL,
-      isFallback: false,
-    };
-  } catch (error) {
-    clearTimeout(timeoutId);
-    throw error;
-  }
+  return {
+    ...validated,
+    model: result.model,
+    isFallback: false,
+    cacheHit: result.cacheHit,
+  };
 };
 
 /**
- * Requests structured French writing grading and orthographic analysis from Groq.
- * Validates strictly with Zod. Throws on error so caller can engage rule-based fallback.
+ * Requests structured French writing grading and orthographic analysis through the resilience layer.
  */
 export const requestWritingGrade = async ({ promptText, requiredWords = [], minWords = 15, studentText }) => {
-  const client = getGroqClient();
-
-  if (!client) {
-    throw new Error('Groq client uninitialized or running in offline mode.');
-  }
-
   const promptMessage = `
 Evaluate the following student submission against the prompt and requirements.
 
@@ -136,103 +613,65 @@ Explain all correction reasons IN ENGLISH.
 Output ONLY a single valid JSON object matching the required schema.
 `;
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 7000);
-
-  try {
-    const chatCompletion = await client.chat.completions.create(
+  const result = await defaultEngine.completeChat({
+    feature: 'french_writing',
+    messages: [
       {
-        messages: [
-          {
-            role: 'system',
-            content: WRITING_GRADER_SYSTEM_PROMPT,
-          },
-          {
-            role: 'user',
-            content: promptMessage,
-          },
-        ],
-        model: env.GROQ_MODEL,
-        response_format: { type: 'json_object' },
-        temperature: 0.2,
-        max_tokens: 1000,
+        role: 'system',
+        content: WRITING_GRADER_SYSTEM_PROMPT,
       },
-      { signal: controller.signal }
-    );
+      {
+        role: 'user',
+        content: promptMessage,
+      },
+    ],
+  });
 
-    clearTimeout(timeoutId);
+  const parsedJson = JSON.parse(result.content);
+  const validated = writingGradeSchema.parse(parsedJson);
 
-    const rawContent = chatCompletion.choices[0]?.message?.content;
-    if (!rawContent) {
-      throw new Error('Empty response received from Groq writing evaluation.');
-    }
-
-    const parsedJson = JSON.parse(rawContent);
-    const validated = writingGradeSchema.parse(parsedJson);
-
-    return {
-      ...validated,
-      model: env.GROQ_MODEL,
-      isFallback: false,
-    };
-  } catch (error) {
-    clearTimeout(timeoutId);
-    throw error;
-  }
+  return {
+    ...validated,
+    model: result.model,
+    isFallback: false,
+    cacheHit: result.cacheHit,
+  };
 };
 
 /**
- * General helper to request and parse JSON from Groq with abort timeout.
+ * General helper to request and parse JSON from Groq through the resilience layer.
  */
 export const callGroqJson = async ({
+  feature = 'general_json',
   systemPrompt,
   userPrompt,
-  temperature = 0.2,
-  maxTokens = 1000,
-  timeoutMs = 7000,
+  temperature,
+  maxTokens,
+  timeoutMs,
+  skipCache = false,
 }) => {
-  const client = getGroqClient();
+  const result = await defaultEngine.completeChat({
+    feature,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ],
+    temperature,
+    maxTokens,
+    timeoutMs,
+    skipCache,
+  });
 
-  if (!client) {
-    throw new Error('Groq client uninitialized or running in offline mode.');
-  }
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    const chatCompletion = await client.chat.completions.create(
-      {
-        messages: [
-          {
-            role: 'system',
-            content: systemPrompt,
-          },
-          {
-            role: 'user',
-            content: userPrompt,
-          },
-        ],
-        model: env.GROQ_MODEL,
-        response_format: { type: 'json_object' },
-        temperature,
-        max_tokens: maxTokens,
+  const parsed = JSON.parse(result.content);
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    Object.defineProperty(parsed, '_groqMeta', {
+      value: {
+        model: result.model,
+        cacheHit: result.cacheHit,
+        deduplicated: result.deduplicated,
       },
-      { signal: controller.signal }
-    );
-
-    clearTimeout(timeoutId);
-
-    const rawContent = chatCompletion.choices[0]?.message?.content;
-    if (!rawContent) {
-      throw new Error('Empty response received from Groq JSON completion.');
-    }
-
-    return JSON.parse(rawContent);
-  } catch (error) {
-    clearTimeout(timeoutId);
-    throw error;
+      enumerable: false,
+    });
   }
+  return parsed;
 };
-
-

@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Server,
   Zap,
+  Crown,
 } from 'lucide-react';
 
 export const SettingsPage = () => {
@@ -23,6 +24,52 @@ export const SettingsPage = () => {
   // AI diagnostics state
   const [aiHealth, setAiHealth] = useState(null);
   const [checkingAi, setCheckingAi] = useState(false);
+
+  // Chess rating reset state (WP-R3)
+  const [isResettingChess, setIsResettingChess] = useState(false);
+  const [chessResetResult, setChessResetResult] = useState(null);
+
+  // Body Forge Exertion Logging Mode (R1 C4)
+  const [rpeMode, setRpeMode] = useState(() =>
+    typeof window !== 'undefined' && localStorage.getItem('bf_rpe_mode') === 'detailed'
+      ? 'detailed'
+      : 'quick'
+  );
+  const [savingRpeMode, setSavingRpeMode] = useState(false);
+
+  const handleSaveRpeMode = async (mode) => {
+    const cleanMode = mode === 'detailed' ? 'detailed' : 'quick';
+    setRpeMode(cleanMode);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('bf_rpe_mode', cleanMode);
+    }
+    try {
+      setSavingRpeMode(true);
+      await api.put('/bodyweight/profile', { rpeMode: cleanMode });
+    } catch {
+      // ignore if offline
+    } finally {
+      setSavingRpeMode(false);
+    }
+  };
+
+  const handleResetChessRating = async () => {
+    if (!window.confirm('Reset all your Chess ratings (Bullet, Blitz, Rapid) to 400? This cannot be undone.')) {
+      return;
+    }
+    setIsResettingChess(true);
+    setChessResetResult(null);
+    setError(null);
+    try {
+      const res = await api.post('/chess/reset-rating');
+      setChessResetResult(res.data.data);
+      if (refreshUser) await refreshUser();
+    } catch (err) {
+      setError(err.message || 'Failed to reset chess rating.');
+    } finally {
+      setIsResettingChess(false);
+    }
+  };
 
   const checkAiHealth = async () => {
     setCheckingAi(true);
@@ -38,6 +85,18 @@ export const SettingsPage = () => {
 
   useEffect(() => {
     checkAiHealth();
+    api
+      .get('/bodyweight/profile')
+      .then((res) => {
+        const mode = res.data?.data?.profile?.rpeMode;
+        if (mode === 'quick' || mode === 'detailed') {
+          setRpeMode(mode);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('bf_rpe_mode', mode);
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleExecuteReset = async (e) => {
@@ -86,7 +145,8 @@ export const SettingsPage = () => {
     maths: 'Deletes all Mental Maths drill history and resets mental maths track level to 1.',
     languages:
       'Deletes French spelling/writing session history, resets levels, and removes uploaded audio recordings.',
-    bodyweight: 'Resets all bodyweight habit checklists and past logged workout flags.',
+    bodyweight:
+      'Wipes all workout sessions, adaptive muscle states, personal records, trainee profile data, weight history, and permanently removes uploaded private photos.',
     chess: 'Resets chess habit checklists and tactics history.',
     instructors: 'Purges all stored feedback from The Mentor and The Drill Instructor.',
   };
@@ -124,32 +184,169 @@ export const SettingsPage = () => {
         </div>
 
         {aiHealth ? (
-          <div
-            className={`p-4 rounded-xl border font-mono text-xs space-y-2 ${
-              aiHealth.ok
-                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                : 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400'
-            }`}
-          >
-            <div className="flex items-center justify-between font-bold">
-              <span>Status: {aiHealth.ok ? 'OPERATIONAL (Groq Online)' : 'FALLBACK ACTIVE (Groq Unreachable)'}</span>
-              {aiHealth.latencyMs && <span>Latency: {aiHealth.latencyMs}ms</span>}
-            </div>
-            <div>Model: {aiHealth.model || 'Unknown'}</div>
-            {!aiHealth.ok && (
-              <div className="text-[11px] pt-1 border-t border-rose-500/20">
-                Reason: {aiHealth.reason}
+          <div data-testid="ai-overseer-diagnostics" className="space-y-3">
+            <div
+              className={`p-4 rounded-xl border font-mono text-xs space-y-2 ${
+                aiHealth.ok
+                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400'
+              }`}
+            >
+              <div className="flex items-center justify-between font-bold">
+                <span>Status: {aiHealth.ok ? 'OPERATIONAL (Groq Online)' : 'FALLBACK ACTIVE (Groq Unreachable)'}</span>
+                {aiHealth.latencyMs && <span>Latency: {aiHealth.latencyMs}ms</span>}
               </div>
-            )}
-            {aiHealth.ok && (
-              <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
-                AI response verified: "{aiHealth.response}"
+              <div>Model: {aiHealth.model || 'Unknown'}</div>
+              {!aiHealth.ok && (
+                <div className="text-[11px] pt-1 border-t border-rose-500/20">
+                  Reason: {aiHealth.reason}
+                </div>
+              )}
+              {aiHealth.ok && (
+                <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
+                  AI response verified: "{aiHealth.response}"
+                </div>
+              )}
+            </div>
+
+            {aiHealth.resilience && (
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 font-mono text-xs space-y-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+                    <div className="text-[10px] text-slate-500 uppercase">Cache Hit Rate</div>
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {aiHealth.resilience.cacheHitRatePct ?? 0}% ({aiHealth.resilience.metrics?.cacheHits ?? 0})
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+                    <div className="text-[10px] text-slate-500 uppercase">Deduped Calls</div>
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {aiHealth.resilience.metrics?.deduplicatedHits ?? 0}
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+                    <div className="text-[10px] text-slate-500 uppercase">Key Failovers</div>
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      {aiHealth.resilience.metrics?.failoverRotations ?? 0}
+                    </div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+                    <div className="text-[10px] text-slate-500 uppercase">Est. Daily Load</div>
+                    <div className="font-bold text-slate-900 dark:text-white">
+                      ~{aiHealth.resilience.dailyEstimate?.estimatedCachedUpstreamCallsPerDay ?? 11}/day
+                    </div>
+                  </div>
+                </div>
+
+                {Array.isArray(aiHealth.resilience.keys) && aiHealth.resilience.keys.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                      API Key Pool ({aiHealth.resilience.configuredKeysCount} configured • Rotation {aiHealth.resilience.multiKeyRotationEnabled ? 'Ready' : 'Single-Key'})
+                    </div>
+                    {aiHealth.resilience.keys.map((k) => (
+                      <div
+                        key={k.slot}
+                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-[11px]"
+                      >
+                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                          {k.slot}: {k.maskedKey}
+                        </span>
+                        <span className="text-slate-500 dark:text-slate-400">
+                          Calls: {k.calls} | 429s: {k.rateLimits} | Cooldown: {k.inCooldown ? `${k.cooldownRemainingSec}s` : 'Ready'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
         ) : (
           <div className="text-xs font-mono text-slate-400">Probing AI status...</div>
         )}
+      </div>
+
+      {/* Body Forge Exertion Logging Mode (R1 C4) */}
+      <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Zap className="w-5 h-5 text-orange-500" />
+            <div>
+              <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+                Body Forge Exertion Logging Mode
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Choose Quick (per-exercise + session effort, fastest) or Detailed (adds per-set RPE inside sets).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={savingRpeMode}
+              data-testid="settings-rpe-quick-btn"
+              onClick={() => handleSaveRpeMode('quick')}
+              className={`px-3 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                rpeMode === 'quick'
+                  ? 'bg-orange-600 text-white border-orange-500'
+                  : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Quick (Default)
+            </button>
+            <button
+              type="button"
+              disabled={savingRpeMode}
+              data-testid="settings-rpe-detailed-btn"
+              onClick={() => handleSaveRpeMode('detailed')}
+              className={`px-3 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                rpeMode === 'detailed'
+                  ? 'bg-orange-600 text-white border-orange-500'
+                  : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Detailed
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Chess Lab Rating Recalibration (WP-R3) */}
+      <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <Crown className="w-5 h-5 text-amber-500" />
+            <div>
+              <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+                Chess Rating Recalibration
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Reset your chess ratings (Bullet, Blitz, Rapid) to baseline 400 with provisional deviation (350 RD).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {chessResetResult && (
+          <div data-testid="chess-reset-success-alert" className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>Chess ratings recalibrated to 400 (provisional) successfully!</span>
+          </div>
+        )}
+
+        <div className="pt-2">
+          <button
+            data-testid="reset-chess-rating-btn"
+            type="button"
+            onClick={handleResetChessRating}
+            disabled={isResettingChess}
+            className="px-4 py-2 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all disabled:opacity-50"
+          >
+            <RotateCcw className={`w-3.5 h-3.5 ${isResettingChess ? 'animate-spin' : ''}`} />
+            <span>{isResettingChess ? 'Recalibrating...' : 'Reset Chess Rating to 400'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Danger Zone: Scoped Account Reset */}

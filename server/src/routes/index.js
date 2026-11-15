@@ -19,7 +19,7 @@ import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { z } from 'zod';
 import { env } from '../config/env.js';
-import { getGroqClient } from '../services/groqService.js';
+import { getGroqClient, getGroqObservabilityStats, pingGroqHealth, sanitizeSecrets } from '../services/groqService.js';
 
 const router = Router();
 
@@ -39,12 +39,12 @@ router.get('/health', (req, res) => {
   });
 });
 
-// AI Diagnostics Health Endpoint (Development Mode Only)
+// AI Diagnostics Health Endpoint (Returns masked telemetry + live connectivity check)
 router.get('/health/ai', async (req, res) => {
-  if (env.NODE_ENV !== 'development') {
-    return res.status(404).json({
+  if (env.NODE_ENV === 'production' && !req.cookies?.token && !req.headers?.authorization) {
+    return res.status(401).json({
       success: false,
-      message: 'AI diagnostics endpoint is only accessible in development mode.',
+      message: 'Authentication required for AI diagnostics in production.',
     });
   }
 
@@ -54,40 +54,25 @@ router.get('/health/ai', async (req, res) => {
       ok: false,
       model: env.GROQ_MODEL,
       reason: 'Groq client uninitialized (GROQ_API_KEY is missing or set to placeholder).',
+      resilience: getGroqObservabilityStats(),
     });
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 6000);
-
   try {
-    const start = Date.now();
-    const chat = await client.chat.completions.create(
-      {
-        messages: [{ role: 'user', content: 'Say OK' }],
-        model: env.GROQ_MODEL,
-        max_tokens: 10,
-      },
-      { signal: controller.signal }
-    );
-    clearTimeout(timeoutId);
-
-    const latencyMs = Date.now() - start;
+    const ping = await pingGroqHealth();
     return res.status(200).json({
-      ok: true,
-      model: env.GROQ_MODEL,
-      latencyMs,
-      response: chat.choices[0]?.message?.content?.trim() || 'OK',
+      ...ping,
+      resilience: getGroqObservabilityStats(),
     });
   } catch (error) {
-    clearTimeout(timeoutId);
-    const sanitizedReason = error.message
-      ? error.message.replace(/gsk_[a-zA-Z0-9_-]+/g, '[REDACTED]')
-      : 'Groq API request failed or timed out.';
+    const sanitizedReason = sanitizeSecrets(
+      error.message || 'Groq API request failed or timed out.'
+    );
     return res.status(200).json({
       ok: false,
       model: env.GROQ_MODEL,
       reason: sanitizedReason,
+      resilience: getGroqObservabilityStats(),
     });
   }
 });
