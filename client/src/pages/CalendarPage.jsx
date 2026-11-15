@@ -1,27 +1,187 @@
-import React, { useEffect, useState } from 'react';
-import { Calendar as CalendarIcon, Flame, Layers } from 'lucide-react';
+import React, { useEffect, useState, useMemo } from 'react';
+import {
+  Calendar as CalendarIcon,
+  Flame,
+  Trophy,
+  Activity,
+  Clock,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  X,
+} from 'lucide-react';
 import api from '../api/axios';
 
+const MODULE_META = {
+  cs: {
+    label: 'CS Track',
+    dot: 'bg-indigo-500',
+    badge: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30',
+  },
+  drills: {
+    label: 'Drills',
+    dot: 'bg-amber-500',
+    badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
+  },
+  languages: {
+    label: 'Languages',
+    dot: 'bg-sky-500',
+    badge: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30',
+  },
+  igbo: {
+    label: 'Igbo Studio',
+    dot: 'bg-teal-500',
+    badge: 'bg-teal-500/15 text-teal-600 dark:text-teal-300 border-teal-500/30',
+  },
+  writing: {
+    label: 'Writing',
+    dot: 'bg-violet-500',
+    badge: 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30',
+  },
+  bodyweight: {
+    label: 'Body Forge',
+    dot: 'bg-orange-500',
+    badge: 'bg-orange-500/15 text-orange-600 dark:text-orange-300 border-orange-500/30',
+  },
+  cardio: {
+    label: 'Cardio GPS',
+    dot: 'bg-rose-500',
+    badge: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30',
+  },
+  chess: {
+    label: 'Chess Lab',
+    dot: 'bg-emerald-500',
+    badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
+  },
+};
+
+const MODULE_KEYS = Object.keys(MODULE_META);
+const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+function parseDateKey(key) {
+  const [year, month, day] = key.split('-').map(Number);
+  return { year, month, day };
+}
+
+function formatDateKey(y, m, d) {
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+function addDaysKey(key, deltaDays) {
+  const { year, month, day } = parseDateKey(key);
+  const ms = Date.UTC(year, month - 1, day) + deltaDays * 86400000;
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+// Returns 0 for Mon .. 6 for Sun
+function getWeekdayMonZero(key) {
+  const { year, month, day } = parseDateKey(key);
+  const utcDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return (utcDay + 6) % 7;
+}
+
+function getMonthRange(year, month) {
+  const firstKey = formatDateKey(year, month, 1);
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const lastKey = formatDateKey(year, month, daysInMonth);
+  return { firstKey, lastKey, daysInMonth };
+}
+
+function shiftMonth({ year, month }, delta) {
+  const idx = year * 12 + (month - 1) + delta;
+  return {
+    year: Math.floor(idx / 12),
+    month: (idx % 12) + 1,
+  };
+}
+
+function formatDuration(sec) {
+  if (!sec || sec <= 0) return '—';
+  if (sec < 60) return `${Math.round(sec)}s`;
+  const mins = Math.round(sec / 60);
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  return `${hrs}h ${rem}m`;
+}
+
+function getHeatClass(count, isSelected) {
+  const ring = isSelected ? 'ring-2 ring-sky-400 ring-offset-1 ring-offset-slate-950' : '';
+  if (!count) return `bg-slate-100 dark:bg-slate-800/80 ${ring}`;
+  if (count === 1) return `bg-emerald-400 dark:bg-emerald-500/65 ${ring}`;
+  if (count <= 3) return `bg-emerald-500 dark:bg-emerald-400/85 ${ring}`;
+  return `bg-emerald-600 dark:bg-emerald-300 ${ring}`;
+}
+
 /**
- * Unified Activity Calendar & Progress Analytics Page.
- * Initial TG11 shell replacing /stats; expanded with Month/Week/52-Week Year heatmap & Drawer in TG13.
+ * Unified Activity Calendar & Progress Analytics Page (/calendar).
+ * Displays Month, Week, and 52-week Year heatmap views, module filters, streaks,
+ * module analytics breakdown, and an interactive Day Detail Drawer.
  */
 export const CalendarPage = () => {
-  const [summary, setSummary] = useState(null);
+  const initialToday = new Date().toISOString().slice(0, 10);
+  const [todayKey, setTodayKey] = useState(initialToday);
+  const [selectedDate, setSelectedDate] = useState(initialToday);
+  const [viewMode, setViewMode] = useState('month'); // 'month' | 'week' | 'year'
+  const [moduleFilter, setModuleFilter] = useState('all');
+  const [cursorDate, setCursorDate] = useState(initialToday);
+  const [drawerOpen, setDrawerOpen] = useState(true);
+
+  const [calendarData, setCalendarData] = useState(null);
+  const [summaryData, setSummaryData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const cursorParsed = useMemo(() => parseDateKey(cursorDate), [cursorDate]);
+
+  // Compute an inclusive rolling [from, to] window covering both 52-week heatmap & cursor month
+  const fetchWindow = useMemo(() => {
+    const yearFrom = addDaysKey(todayKey, -364);
+    const { firstKey, lastKey } = getMonthRange(cursorParsed.year, cursorParsed.month);
+    const from = yearFrom < firstKey ? yearFrom : firstKey;
+    const to = todayKey > lastKey ? todayKey : lastKey;
+    return { from, to };
+  }, [todayKey, cursorParsed.year, cursorParsed.month]);
+
   useEffect(() => {
     let active = true;
-    api
-      .get('/progress/summary')
-      .then((res) => {
+    setLoading(true);
+    setError(null);
+
+    const moduleParam = moduleFilter === 'all' ? '' : `&module=${encodeURIComponent(moduleFilter)}`;
+    Promise.all([
+      api.get(`/progress/calendar?from=${fetchWindow.from}&to=${fetchWindow.to}${moduleParam}`),
+      api.get('/progress/summary'),
+    ])
+      .then(([calRes, sumRes]) => {
         if (!active) return;
-        setSummary(res.data?.data || null);
+        const cal = calRes.data?.data || null;
+        const sum = sumRes.data?.data || null;
+        setCalendarData(cal);
+        setSummaryData(sum);
+        if (cal?.todayLocalDate && cal.todayLocalDate !== todayKey) {
+          setTodayKey(cal.todayLocalDate);
+          setSelectedDate((prev) => (prev === initialToday ? cal.todayLocalDate : prev));
+          setCursorDate((prev) => (prev === initialToday ? cal.todayLocalDate : prev));
+        }
       })
       .catch((err) => {
         if (!active) return;
-        setError(err.response?.data?.message || err.message || 'Failed to load activity summary.');
+        setError(err.response?.data?.message || err.message || 'Failed to load activity calendar.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -30,11 +190,88 @@ export const CalendarPage = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [fetchWindow.from, fetchWindow.to, moduleFilter]);
+
+  const daysMap = calendarData?.days || {};
+  const streaks = calendarData?.streaks || summaryData?.streaks || {
+    currentStreak: 0,
+    longestStreak: 0,
+    totalActiveDays: 0,
+  };
+  const totalsByModule = calendarData?.totalsByModule || {};
+
+  // Build 42-slot Month Grid (Mon-first)
+  const monthGridCells = useMemo(() => {
+    const { firstKey, daysInMonth } = getMonthRange(cursorParsed.year, cursorParsed.month);
+    const leadingBlanks = getWeekdayMonZero(firstKey);
+    const totalCells = Math.ceil((leadingBlanks + daysInMonth) / 7) * 7;
+    return Array.from({ length: totalCells }, (_, idx) => {
+      const dayNum = idx - leadingBlanks + 1;
+      if (dayNum < 1 || dayNum > daysInMonth) return null;
+      return formatDateKey(cursorParsed.year, cursorParsed.month, dayNum);
+    });
+  }, [cursorParsed.year, cursorParsed.month]);
+
+  // Build 7-day Week Strip around cursorDate (Mon -> Sun)
+  const weekDays = useMemo(() => {
+    const offset = getWeekdayMonZero(cursorDate);
+    const monday = addDaysKey(cursorDate, -offset);
+    return Array.from({ length: 7 }, (_, i) => addDaysKey(monday, i));
+  }, [cursorDate]);
+
+  // Build 53-week x 7-day Heatmap Columns ending on todayKey
+  const yearHeatmapColumns = useMemo(() => {
+    const endKey = todayKey;
+    const endWeekday = getWeekdayMonZero(endKey);
+    const startKey = addDaysKey(endKey, -(52 * 7 + endWeekday));
+    const cols = [];
+    let current = startKey;
+    for (let w = 0; w < 53; w++) {
+      const weekCol = [];
+      for (let d = 0; d < 7; d++) {
+        weekCol.push(current <= endKey ? current : null);
+        current = addDaysKey(current, 1);
+      }
+      cols.push(weekCol);
+    }
+    return cols;
+  }, [todayKey]);
+
+  const handleSelectDay = (dateKey) => {
+    setSelectedDate(dateKey);
+    setDrawerOpen(true);
+  };
+
+  const handleStepCursor = (direction) => {
+    if (viewMode === 'week') {
+      setCursorDate((prev) => addDaysKey(prev, direction * 7));
+      return;
+    }
+    const next = shiftMonth({ year: cursorParsed.year, month: cursorParsed.month }, direction);
+    setCursorDate(formatDateKey(next.year, next.month, 1));
+  };
+
+  const selectedDayData = daysMap[selectedDate] || {
+    date: selectedDate,
+    count: 0,
+    modules: [],
+    totalDurationSec: 0,
+    items: [],
+  };
+
+  const activeModuleBreakdown = useMemo(() => {
+    const mods = summaryData?.modules || {};
+    return MODULE_KEYS.map((key) => ({
+      key,
+      ...MODULE_META[key],
+      stats: mods[key] || { count: 0, completedSessions: 0, avgScore: null, totalDurationSec: 0 },
+    }));
+  }, [summaryData]);
 
   return (
     <div data-testid="calendar-page" className="max-w-6xl mx-auto space-y-6 animate-fadeIn">
-      <div className="pb-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      {/* Header + View Switcher */}
+      <div className="pb-4 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 rounded">
             Progress Ledger
@@ -43,50 +280,465 @@ export const CalendarPage = () => {
             <CalendarIcon className="w-6 h-6 text-sky-500" />
             <span>Activity Calendar & Analytics</span>
           </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+            Timezone: {calendarData?.timezone || summaryData?.timezone || 'Africa/Lagos'} • Consolidated from Progress Events
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 self-start md:self-auto">
+          {[
+            ['month', 'Month'],
+            ['week', 'Week'],
+            ['year', 'Year (52w)'],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              data-testid={`calendar-view-${id}`}
+              onClick={() => setViewMode(id)}
+              className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase transition-colors ${
+                viewMode === id
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {loading ? (
-        <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono text-xs text-slate-400">
-          Loading unified activity telemetry...
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-slate-500">
+            <Flame className="w-4 h-4 text-amber-500" />
+            <span>Current Streak</span>
+          </div>
+          <div data-testid="calendar-current-streak" className="text-2xl sm:text-3xl font-bold font-mono mt-1.5">
+            {streaks.currentStreak ?? 0}d
+          </div>
         </div>
-      ) : error ? (
+
+        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-slate-500">
+            <Trophy className="w-4 h-4 text-emerald-500" />
+            <span>Best Streak</span>
+          </div>
+          <div data-testid="calendar-best-streak" className="text-2xl sm:text-3xl font-bold font-mono mt-1.5">
+            {streaks.longestStreak ?? 0}d
+          </div>
+        </div>
+
+        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-slate-500">
+            <CalendarIcon className="w-4 h-4 text-sky-500" />
+            <span>Active Days</span>
+          </div>
+          <div data-testid="calendar-active-days" className="text-2xl sm:text-3xl font-bold font-mono mt-1.5">
+            {streaks.totalActiveDays ?? 0}
+          </div>
+        </div>
+
+        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-slate-500">
+            <Activity className="w-4 h-4 text-violet-500" />
+            <span>Logged Events</span>
+          </div>
+          <div data-testid="calendar-total-events" className="text-2xl sm:text-3xl font-bold font-mono mt-1.5">
+            {calendarData?.totalEvents ?? 0}
+          </div>
+        </div>
+      </div>
+
+      {/* Module Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-testid="calendar-filter-all"
+          onClick={() => setModuleFilter('all')}
+          className={`px-3 py-1.5 rounded-full border font-mono text-xs font-bold uppercase transition-colors ${
+            moduleFilter === 'all'
+              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 border-slate-900 dark:border-slate-100'
+              : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400'
+          }`}
+        >
+          All Modules
+        </button>
+        {MODULE_KEYS.map((mod) => {
+          const meta = MODULE_META[mod];
+          const isSelected = moduleFilter === mod;
+          return (
+            <button
+              key={mod}
+              type="button"
+              data-testid={`calendar-filter-${mod}`}
+              onClick={() => setModuleFilter(mod)}
+              className={`px-3 py-1.5 rounded-full border font-mono text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                isSelected
+                  ? meta.badge
+                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${meta.dot}`} />
+              <span>{meta.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {error && (
         <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 font-mono text-xs">
           {error}
         </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase text-slate-500">
-              <Flame className="w-4 h-4 text-amber-500" />
-              <span>Current Streak</span>
+      )}
+
+      {/* Main Calendar Canvas + Day Detail Drawer */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="lg:col-span-2 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-5">
+          {/* Sub-header navigation for Month / Week */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+              {viewMode === 'year'
+                ? '52-Week Activity Heatmap'
+                : viewMode === 'week'
+                ? `Week of ${weekDays[0]} → ${weekDays[6]}`
+                : `${MONTH_NAMES[cursorParsed.month - 1]} ${cursorParsed.year}`}
             </div>
-            <div className="text-3xl font-bold font-mono mt-2">
-              {summary?.streaks?.currentStreak ?? 0}d
-            </div>
+
+            {viewMode !== 'year' && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleStepCursor(-1)}
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  aria-label="Previous"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCursorDate(todayKey);
+                    setSelectedDate(todayKey);
+                  }}
+                  className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 font-mono text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStepCursor(1)}
+                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  aria-label="Next"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase text-slate-500">
-              <CalendarIcon className="w-4 h-4 text-sky-500" />
-              <span>Active Days</span>
+          {loading ? (
+            <div className="py-12 text-center font-mono text-xs text-slate-400">
+              Synchronizing calendar events...
             </div>
-            <div className="text-3xl font-bold font-mono mt-2">
-              {summary?.streaks?.totalActiveDays ?? 0}
+          ) : viewMode === 'month' ? (
+            <div className="space-y-2">
+              <div className="grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] uppercase text-slate-400">
+                {WEEKDAY_LABELS.map((w) => (
+                  <div key={w} className="py-1">
+                    {w}
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-1.5">
+                {monthGridCells.map((dateKey, idx) => {
+                  if (!dateKey) {
+                    return <div key={`blank-${idx}`} className="h-14 sm:h-16 rounded-xl bg-transparent" />;
+                  }
+                  const entry = daysMap[dateKey];
+                  const isToday = dateKey === todayKey;
+                  const isSelected = dateKey === selectedDate;
+                  const count = entry?.count || 0;
+                  const dayNum = Number(dateKey.slice(-2));
+                  return (
+                    <button
+                      key={dateKey}
+                      type="button"
+                      data-testid={`calendar-day-${dateKey}`}
+                      onClick={() => handleSelectDay(dateKey)}
+                      className={`h-14 sm:h-16 p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${
+                        isSelected
+                          ? 'border-sky-500 bg-sky-500/10'
+                          : count > 0
+                          ? 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/60'
+                          : 'border-slate-200 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between w-full">
+                        <span
+                          className={`text-[11px] font-mono font-bold ${
+                            isToday ? 'text-sky-500 underline' : 'text-slate-700 dark:text-slate-300'
+                          }`}
+                        >
+                          {dayNum}
+                        </span>
+                        {count > 0 && (
+                          <span className="px-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-mono text-[9px] font-bold">
+                            {count}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-0.5">
+                        {(entry?.modules || []).slice(0, 4).map((m) => (
+                          <span
+                            key={m}
+                            className={`w-1.5 h-1.5 rounded-full ${MODULE_META[m]?.dot || 'bg-slate-400'}`}
+                          />
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ) : viewMode === 'week' ? (
+            <div className="space-y-2">
+              {weekDays.map((dateKey, idx) => {
+                const entry = daysMap[dateKey];
+                const isSelected = dateKey === selectedDate;
+                const count = entry?.count || 0;
+                return (
+                  <button
+                    key={dateKey}
+                    type="button"
+                    data-testid={`calendar-day-${dateKey}`}
+                    onClick={() => handleSelectDay(dateKey)}
+                    className={`w-full p-3 rounded-xl border text-left flex flex-wrap items-center justify-between gap-2 transition-all ${
+                      isSelected
+                        ? 'border-sky-500 bg-sky-500/10'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 hover:border-slate-400'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="w-8 font-mono text-xs font-bold text-slate-400 uppercase">
+                        {WEEKDAY_LABELS[idx]}
+                      </span>
+                      <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                        {dateKey}
+                      </span>
+                      {dateKey === todayKey && (
+                        <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-mono text-[10px] font-bold">
+                          TODAY
+                        </span>
+                      )}
+                    </div>
 
-          <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase text-slate-500">
-              <Layers className="w-4 h-4 text-emerald-500" />
-              <span>Modules Logged</span>
+                    <div className="flex items-center gap-2">
+                      {(entry?.modules || []).map((m) => (
+                        <span
+                          key={m}
+                          className={`px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${
+                            MODULE_META[m]?.badge || ''
+                          }`}
+                        >
+                          {MODULE_META[m]?.label || m}
+                        </span>
+                      ))}
+                      <span className="font-mono text-xs text-slate-500">
+                        {count > 0
+                          ? `${count} event${count === 1 ? '' : 's'} • ${formatDuration(entry?.totalDurationSec)}`
+                          : 'No activity'}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-            <div className="text-3xl font-bold font-mono mt-2">
-              {Object.values(summary?.modules || {}).filter((m) => (m?.totalEvents || 0) > 0).length}
+          ) : (
+            <div data-testid="calendar-year-heatmap" className="space-y-3">
+              <div className="overflow-x-auto pb-2">
+                <div className="inline-flex gap-[3px]">
+                  {yearHeatmapColumns.map((col, colIdx) => (
+                    <div key={colIdx} className="flex flex-col gap-[3px]">
+                      {col.map((dateKey, rowIdx) => {
+                        if (!dateKey) {
+                          return <div key={`empty-${colIdx}-${rowIdx}`} className="w-2.5 h-2.5 rounded-[2px]" />;
+                        }
+                        const count = daysMap[dateKey]?.count || 0;
+                        const isSelected = dateKey === selectedDate;
+                        return (
+                          <button
+                            key={dateKey}
+                            type="button"
+                            data-testid={`calendar-day-${dateKey}`}
+                            onClick={() => handleSelectDay(dateKey)}
+                            title={`${dateKey}: ${count} event${count === 1 ? '' : 's'}`}
+                            className={`w-2.5 h-2.5 rounded-[2px] transition-transform hover:scale-125 ${getHeatClass(
+                              count,
+                              isSelected
+                            )}`}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2 font-mono text-[10px] text-slate-400">
+                <span>Less</span>
+                <span className="w-3 h-3 rounded-sm bg-slate-100 dark:bg-slate-800/80" />
+                <span className="w-3 h-3 rounded-sm bg-emerald-500/35" />
+                <span className="w-3 h-3 rounded-sm bg-emerald-500/65" />
+                <span className="w-3 h-3 rounded-sm bg-emerald-500" />
+                <span>More</span>
+              </div>
             </div>
+          )}
+
+          {/* Module Color Legend */}
+          <div
+            data-testid="calendar-module-legend"
+            className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 text-[11px] font-mono text-slate-500 dark:text-slate-400"
+          >
+            {MODULE_KEYS.map((mod) => (
+              <div key={mod} className="flex items-center gap-1.5">
+                <span className={`w-2.5 h-2.5 rounded-full ${MODULE_META[mod].dot}`} />
+                <span>{MODULE_META[mod].label}</span>
+                <span className="text-slate-400">({totalsByModule[mod] || 0})</span>
+              </div>
+            ))}
           </div>
         </div>
-      )}
+
+        {/* Day Detail Drawer */}
+        <div
+          data-testid="calendar-day-drawer"
+          className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-4"
+        >
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                Selected Local Date
+              </div>
+              <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
+                {selectedDate}
+              </h2>
+            </div>
+            {drawerOpen && (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="lg:hidden p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400"
+                aria-label="Close day detail"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 font-mono text-xs">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+              <div className="text-[10px] text-slate-400 uppercase">Events</div>
+              <div className="font-bold text-slate-900 dark:text-white">{selectedDayData.count || 0}</div>
+            </div>
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+              <div className="text-[10px] text-slate-400 uppercase">Duration</div>
+              <div className="font-bold text-slate-900 dark:text-white">
+                {formatDuration(selectedDayData.totalDurationSec)}
+              </div>
+            </div>
+          </div>
+
+          {!selectedDayData.items || selectedDayData.items.length === 0 ? (
+            <div
+              data-testid="calendar-day-empty"
+              className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400"
+            >
+              No activity recorded on this date.
+            </div>
+          ) : (
+            <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+              {selectedDayData.items.map((item) => {
+                const meta = MODULE_META[item.module] || { label: item.module, badge: '' };
+                const metricEntries = Object.entries(item.metrics || {}).filter(
+                  ([, v]) => v !== null && v !== undefined && v !== ''
+                );
+                return (
+                  <div
+                    key={item.id}
+                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-1.5 text-xs font-mono"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${meta.badge}`}>
+                        {meta.label}
+                      </span>
+                      <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {item.localTime || '00:00'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-slate-700 dark:text-slate-200">
+                      <span>{item.kind}</span>
+                      {typeof item.score === 'number' && (
+                        <span className="font-bold text-emerald-500">Score: {item.score}</span>
+                      )}
+                    </div>
+
+                    {metricEntries.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                        {metricEntries.slice(0, 4).map(([k, v]) => (
+                          <span
+                            key={k}
+                            className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800"
+                          >
+                            {k}: {String(v)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Absorbed Module Analytics Breakdown */}
+      <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-4">
+        <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-500">
+          <Layers className="w-4 h-4 text-sky-500" />
+          <span>Module Performance Breakdown</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {activeModuleBreakdown.map((mod) => (
+            <div
+              key={mod.key}
+              className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-1.5 font-mono text-xs"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span className={`w-2 h-2 rounded-full ${mod.dot}`} />
+                  {mod.label}
+                </span>
+                <span className="text-[11px] text-slate-400">{mod.stats.count || 0} evt</span>
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Sessions: <span className="text-slate-900 dark:text-slate-200 font-bold">{mod.stats.completedSessions || 0}</span>
+                {mod.stats.avgScore !== null && mod.stats.avgScore !== undefined
+                  ? ` • Avg: ${mod.stats.avgScore}`
+                  : ''}
+              </div>
+              <div className="text-[10px] text-slate-400">
+                Time: {formatDuration(mod.stats.totalDurationSec)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };
