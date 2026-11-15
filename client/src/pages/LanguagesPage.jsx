@@ -108,9 +108,17 @@ export const LanguagesPage = () => {
   const [englishMode, setEnglishMode] = useState('spelling'); // 'spelling' | 'catalogue'
   const [frenchSentences, setFrenchSentences] = useState([]);
   const [currentFrenchIdx, setCurrentFrenchIdx] = useState(0);
+  const [dictationSubMode, setDictationSubMode] = useState('story'); // 'story' | 'sentence'
+  const [dictationLevel, setDictationLevel] = useState(2);
+  const [frenchStories, setFrenchStories] = useState([]);
+  const [currentStoryIdx, setCurrentStoryIdx] = useState(0);
+  const [isLoadingStories, setIsLoadingStories] = useState(false);
+  const [isEvaluatingDictation, setIsEvaluatingDictation] = useState(false);
+  const [hasFrenchTtsVoice, setHasFrenchTtsVoice] = useState(true);
   const [frenchInput, setFrenchInput] = useState('');
   const [frenchFeedback, setFrenchFeedback] = useState(null);
   const frenchInputRef = useRef(null);
+  const dictationStartedAtRef = useRef(Date.now());
 
   // Fetch Igbo Telemetry
   const fetchTelemetry = async () => {
@@ -149,12 +157,51 @@ export const LanguagesPage = () => {
     }
   };
 
+  // Fetch Long French Story Dictation paragraphs
+  const fetchFrenchStories = async (lvl = dictationLevel, refresh = false) => {
+    setIsLoadingStories(true);
+    try {
+      const res = await api.get(
+        `/languages/french/dictation/stories?level=${lvl}&refresh=${refresh}`
+      );
+      setFrenchStories(res.data.data || []);
+      setCurrentStoryIdx(0);
+      setFrenchFeedback(null);
+      setFrenchInput('');
+      dictationStartedAtRef.current = Date.now();
+    } catch (err) {
+      console.warn('Failed to load French story dictation:', err);
+    } finally {
+      setIsLoadingStories(false);
+    }
+  };
+
   useEffect(() => {
     fetchTelemetry();
     fetchItems(activeIgboLevel);
     fetchFrenchSentences();
     fetchIgboSrs();
   }, [activeIgboLevel]);
+
+  useEffect(() => {
+    fetchFrenchStories(dictationLevel, false);
+  }, [dictationLevel]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setHasFrenchTtsVoice(false);
+      return;
+    }
+    const checkVoices = () => {
+      const voices = window.speechSynthesis.getVoices() || [];
+      setHasFrenchTtsVoice(voices.some((v) => v.lang?.toLowerCase().startsWith('fr')));
+    };
+    checkVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', checkVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', checkVoices);
+    };
+  }, []);
 
   const fetchIgboSrs = async () => {
     setIsLoadingIgboSrs(true);
@@ -202,20 +249,30 @@ export const LanguagesPage = () => {
     }
   };
 
-  // Audio Pronouncer for French (SpeechSynthesis)
-  const speakFrench = (text) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
+  // Audio Pronouncer for French (SpeechSynthesis) supporting 1.0x Normal & 0.75x Slow
+  const speakFrench = (text, rate = 1.0) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) {
+      setHasFrenchTtsVoice(false);
+      return;
+    }
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'fr-FR';
-      utterance.rate = 0.88;
+      utterance.rate = rate;
       const voices = window.speechSynthesis.getVoices();
-      const frVoice = voices.find((v) => v.lang.startsWith('fr') || v.lang === 'fr-FR');
+      const frVoice = voices.find((v) => v.lang?.toLowerCase().startsWith('fr'));
+      setHasFrenchTtsVoice(Boolean(frVoice));
       if (frVoice) utterance.voice = frVoice;
       window.speechSynthesis.speak(utterance);
     } catch (e) {
       console.warn('SpeechSynthesis error:', e);
+    }
+  };
+
+  const stopFrenchAudio = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
     }
   };
 
@@ -427,25 +484,46 @@ export const LanguagesPage = () => {
     }
   };
 
-  // French Dictation Check
-  const handleCheckFrenchDictation = () => {
-    const s = frenchSentences[currentFrenchIdx];
-    if (!s) return;
+  // French Dictation Check (Word-by-word diff + accent error detection + SM-2 SRS queueing)
+  const handleCheckFrenchDictation = async () => {
+    const activeTarget =
+      dictationSubMode === 'story'
+        ? frenchStories[currentStoryIdx]
+        : frenchSentences[currentFrenchIdx];
+    if (!activeTarget?.french) return;
 
-    const normInput = frenchInput.trim().toLowerCase();
-    const normExpected = s.french.trim().toLowerCase();
+    setIsEvaluatingDictation(true);
+    try {
+      const durationSec = Math.max(
+        1,
+        Math.round((Date.now() - (dictationStartedAtRef.current || Date.now())) / 1000)
+      );
+      const res = await api.post('/languages/french/dictation/evaluate', {
+        submittedText: frenchInput,
+        expectedText: activeTarget.french,
+        title: activeTarget.title || activeTarget.english || 'French Dictation',
+        mode: dictationSubMode === 'story' ? 'story_dictation' : 'sentence_dictation',
+        level: activeTarget.level || dictationLevel,
+        durationSec,
+      });
 
-    if (normInput === normExpected) {
+      const data = res.data.data;
       setFrenchFeedback({
-        isCorrect: true,
-        message: 'Parfait ! Orthographe et ponctuation exactes.',
+        ...data,
+        expected: activeTarget.french,
+        isCorrect: data.accuracy === 1,
+        message:
+          data.accuracy === 1
+            ? 'Parfait ! Orthographe et accents 100% exacts.'
+            : `${data.exactCount}/${data.totalWords} exact • ${data.accentErrorCount} accent error(s) • ${data.wrongCount} missed/wrong`,
       });
-    } else {
-      setFrenchFeedback({
-        isCorrect: false,
-        message: `Discrepancy detected. Expected: "${s.french}"`,
-        expected: s.french,
-      });
+      if (data.queuedToSrsCount > 0) {
+        toast.info(`${data.queuedToSrsCount} missed word(s) added to French SM-2 SRS Deck.`);
+      }
+    } catch (err) {
+      toast.error(err.message || 'Dictation verification failed.');
+    } finally {
+      setIsEvaluatingDictation(false);
     }
   };
 
@@ -1371,7 +1449,7 @@ export const LanguagesPage = () => {
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                🎧 Dictation Mode (Sentences)
+                🎧 Dictation Mode (Story &amp; Sentences)
               </button>
               <button
                 type="button"
@@ -1394,113 +1472,268 @@ export const LanguagesPage = () => {
             </Link>
           </div>
 
-          {/* FRENCH MODE 1: SENTENCE DICTATION */}
+          {/* FRENCH MODE 1: SENTENCE & LONG STORY DICTATION */}
           {frenchMode === 'dictation' && (
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-sm space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block">
-                    French Sentence Dictation // Level 1-5
+                    French Audio Dictation // Sentence &amp; Long Story Paragraphs
                   </span>
                   <h3 className="text-xl font-black text-slate-900 dark:text-white mt-1">
-                    Listen to the French utterance and transcribe the exact orthography
+                    {dictationSubMode === 'story'
+                      ? 'Long Story Dictation (3–6 Cohesive Sentences)'
+                      : 'Single Sentence Precision Dictation'}
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const next = (currentFrenchIdx + 1) % frenchSentences.length;
-                      setCurrentFrenchIdx(next);
-                      setFrenchInput('');
-                      setFrenchFeedback(null);
-                    }}
-                    className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-mono"
-                  >
-                    Next Sentence →
-                  </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDictationSubMode('story');
+                        setFrenchFeedback(null);
+                        setFrenchInput('');
+                      }}
+                      className={`px-3 py-1 rounded font-bold transition-all ${
+                        dictationSubMode === 'story'
+                          ? 'bg-sky-600 text-white'
+                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      📖 Story (3–6 sentences)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDictationSubMode('sentence');
+                        setFrenchFeedback(null);
+                        setFrenchInput('');
+                      }}
+                      className={`px-3 py-1 rounded font-bold transition-all ${
+                        dictationSubMode === 'sentence'
+                          ? 'bg-sky-600 text-white'
+                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      }`}
+                    >
+                      📝 Sentence
+                    </button>
+                  </div>
+
+                  {dictationSubMode === 'story' ? (
+                    <div className="flex items-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((lvl) => (
+                        <button
+                          key={`dict-lvl-${lvl}`}
+                          type="button"
+                          onClick={() => setDictationLevel(lvl)}
+                          className={`px-2 py-1 rounded text-[11px] font-mono font-bold ${
+                            dictationLevel === lvl
+                              ? 'bg-sky-600 text-white'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                          }`}
+                        >
+                          L{lvl}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        disabled={isLoadingStories}
+                        onClick={() => fetchFrenchStories(dictationLevel, true)}
+                        className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-mono hover:border-sky-500"
+                      >
+                        {isLoadingStories ? 'Loading...' : 'New Story ↻'}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next =
+                          frenchSentences.length > 0
+                            ? (currentFrenchIdx + 1) % frenchSentences.length
+                            : 0;
+                        setCurrentFrenchIdx(next);
+                        setFrenchInput('');
+                        setFrenchFeedback(null);
+                        dictationStartedAtRef.current = Date.now();
+                      }}
+                      className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-mono"
+                    >
+                      Next Sentence →
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {frenchSentences[currentFrenchIdx] && (
-                <div className="space-y-4 max-w-xl mx-auto py-4 text-center">
-                  <button
-                    type="button"
-                    onClick={() => speakFrench(frenchSentences[currentFrenchIdx].french)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 active:scale-95 transition-all text-xs font-bold uppercase tracking-wider"
-                  >
-                    <Volume2 className="w-5 h-5 animate-pulse" />
-                    <span>Play French Sentence</span>
-                  </button>
-
-                  <div className="space-y-1">
-                    <span className="text-[11px] text-slate-400 uppercase tracking-widest block">
-                      English Meaning
-                    </span>
-                    <div className="text-lg font-bold text-slate-800 dark:text-slate-200">
-                      "{frenchSentences[currentFrenchIdx].english}"
-                    </div>
-                  </div>
-
-                  <input
-                    ref={frenchInputRef}
-                    type="text"
-                    value={frenchInput}
-                    onChange={(e) => setFrenchInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleCheckFrenchDictation();
-                    }}
-                    placeholder="Tapez la phrase exacte avec les accents..."
-                    className="w-full text-center py-3 text-lg font-bold rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono focus:border-sky-500 outline-none"
-                  />
-
-                  {/* French Accent Toolbar (é è ê à â ç ô û ù î ï œ) */}
-                  <div className="flex items-center justify-center gap-1.5 flex-wrap pt-1">
-                    {FRENCH_ACCENTS.map((char) => (
-                      <button
-                        key={char}
-                        type="button"
-                        onClick={() => insertFrenchAccent(char)}
-                        className="w-8 h-8 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-sm transition-colors"
-                      >
-                        {char}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleCheckFrenchDictation}
-                    className="py-2.5 px-6 rounded-lg bg-sky-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-sky-500"
-                  >
-                    Verify Dictation [Enter]
-                  </button>
-
-                  {/* Feedback Box */}
-                  {frenchFeedback && (
-                    <div
-                      className={`p-4 rounded-xl border text-xs text-left ${
-                        frenchFeedback.isCorrect
-                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                          : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 font-bold mb-1">
-                        {frenchFeedback.isCorrect ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-rose-500" />
-                        )}
-                        <span>
-                          {frenchFeedback.isCorrect ? 'Accurate Transcription' : 'Mistake Detected'}
-                        </span>
-                      </div>
-                      <p>{frenchFeedback.message}</p>
-                    </div>
-                  )}
+              {!hasFrenchTtsVoice && (
+                <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>French TTS Voice Unavailable:</strong> No native <code>fr-FR</code> voice was found in your browser's SpeechSynthesis list. Audio playback may use a fallback voice or remain silent, while accent &amp; word-diff grading remains fully active.
+                  </span>
                 </div>
               )}
+
+              {(() => {
+                const activeTarget =
+                  dictationSubMode === 'story'
+                    ? frenchStories[currentStoryIdx]
+                    : frenchSentences[currentFrenchIdx];
+
+                if (!activeTarget) {
+                  return (
+                    <div className="py-10 text-center text-xs text-slate-400">
+                      Loading French dictation material...
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-4 max-w-2xl mx-auto py-2">
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => speakFrench(activeTarget.french, 1.0)}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 active:scale-95 transition-all text-xs font-bold uppercase tracking-wider"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                        <span>Play Normal (1.0x)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => speakFrench(activeTarget.french, 0.75)}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 active:scale-95 transition-all text-xs font-bold uppercase tracking-wider"
+                      >
+                        <Clock className="w-4 h-4" />
+                        <span>Play Slow (0.75x)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={stopFrenchAudio}
+                        className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-500 text-xs font-mono font-bold"
+                      >
+                        <Square className="w-3.5 h-3.5" />
+                        <span>Stop</span>
+                      </button>
+                    </div>
+
+                    <div className="text-center space-y-1">
+                      <span className="text-[11px] text-slate-400 uppercase tracking-widest block">
+                        English Meaning {activeTarget.title ? `— ${activeTarget.title}` : ''}
+                      </span>
+                      <div className="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-300 leading-relaxed">
+                        "{activeTarget.english}"
+                      </div>
+                    </div>
+
+                    <textarea
+                      ref={frenchInputRef}
+                      rows={dictationSubMode === 'story' ? 5 : 2}
+                      value={frenchInput}
+                      onChange={(e) => setFrenchInput(e.target.value)}
+                      placeholder={
+                        dictationSubMode === 'story'
+                          ? 'Transcrivez tout le paragraphe en français avec les accents exacts...'
+                          : 'Tapez la phrase exacte avec les accents...'
+                      }
+                      className="w-full p-3.5 text-sm sm:text-base font-medium rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono focus:border-sky-500 outline-none leading-relaxed"
+                    />
+
+                    {/* French Accent Toolbar (é è ê à â ç ô û ù î ï œ) */}
+                    <div className="flex items-center justify-center gap-1.5 flex-wrap pt-1">
+                      {FRENCH_ACCENTS.map((char) => (
+                        <button
+                          key={char}
+                          type="button"
+                          onClick={() => insertFrenchAccent(char)}
+                          className="w-8 h-8 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-sm transition-colors"
+                        >
+                          {char}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        disabled={isEvaluatingDictation}
+                        onClick={handleCheckFrenchDictation}
+                        className="py-2.5 px-6 rounded-lg bg-sky-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-sky-500 disabled:opacity-50"
+                      >
+                        {isEvaluatingDictation ? 'Evaluating Diff...' : 'Verify Dictation'}
+                      </button>
+                    </div>
+
+                    {/* Word-by-Word Diff Feedback Box */}
+                    {frenchFeedback && (
+                      <div
+                        className={`p-5 rounded-xl border text-xs text-left space-y-3 ${
+                          frenchFeedback.isCorrect
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                            : 'border-amber-500/30 bg-slate-50 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 font-bold">
+                            {frenchFeedback.isCorrect ? (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                            ) : (
+                              <AlertCircle className="w-4 h-4 text-amber-500" />
+                            )}
+                            <span>
+                              {frenchFeedback.isCorrect
+                                ? '100% Exact Transcription'
+                                : `${Math.round((frenchFeedback.accuracy || 0) * 100)}% Exact Accuracy`}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[11px] text-slate-500">
+                            {frenchFeedback.message}
+                          </span>
+                        </div>
+
+                        {Array.isArray(frenchFeedback.diffs) && frenchFeedback.diffs.length > 0 && (
+                          <div className="p-3.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap gap-x-2 gap-y-2 leading-loose text-sm font-mono">
+                            {frenchFeedback.diffs.map((tok) => (
+                              <span
+                                key={`diff-${tok.index}`}
+                                title={
+                                  tok.status === 'exact'
+                                    ? 'Exact match'
+                                    : tok.status === 'accent_error'
+                                    ? `Accent error — typed "${tok.submitted}" instead of "${tok.expected}"`
+                                    : `Expected "${tok.expected}"${tok.submitted ? ` (typed "${tok.submitted}")` : ' (omitted)'}`
+                                }
+                                className="inline-flex items-center gap-1"
+                              >
+                                {tok.status === 'exact' ? (
+                                  <span className="underline decoration-emerald-500 decoration-2 underline-offset-4 text-emerald-700 dark:text-emerald-400">
+                                    {tok.expected}
+                                  </span>
+                                ) : tok.status === 'accent_error' ? (
+                                  <span className="inline-flex items-center gap-1 px-1 rounded bg-amber-500/15">
+                                    <span className="underline decoration-wavy decoration-amber-500 decoration-2 underline-offset-4 text-amber-700 dark:text-amber-300 font-bold">
+                                      {tok.expected}
+                                    </span>
+                                    <span className="text-[9px] uppercase font-bold px-1 py-0.2 rounded bg-amber-500 text-slate-950">
+                                      Accent Error
+                                    </span>
+                                  </span>
+                                ) : (
+                                  <span className="underline decoration-rose-500 decoration-2 underline-offset-4 bg-rose-500/15 text-rose-700 dark:text-rose-300 px-1 rounded font-bold">
+                                    {tok.expected}
+                                  </span>
+                                )}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           )}
 

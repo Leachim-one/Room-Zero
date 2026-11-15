@@ -19,7 +19,15 @@ import { Word } from '../models/Word.js';
 import { EnglishWord } from '../models/EnglishWord.js';
 import { DictionaryWord } from '../models/DictionaryWord.js';
 import { Attempt } from '../models/Attempt.js';
-import { getDynamicWords, lookupMeaningAndUseCase } from '../services/dictionary.service.js';
+import {
+  getDynamicWords,
+  lookupMeaningAndUseCase,
+  buildSpellingBreakdown,
+} from '../services/dictionary.service.js';
+import {
+  generateFrenchStoryDictation,
+  evaluateFrenchStoryDictation,
+} from '../services/frenchDictationGenerator.js';
 import {
   recordMissedWord,
   getMissedWordsQueue,
@@ -362,6 +370,97 @@ export const getDictationSentences = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: sentences,
+  });
+});
+
+/**
+ * GET /api/v1/languages/french/dictation/stories?level=2&refresh=false
+ */
+export const getDictationStories = asyncHandler(async (req, res) => {
+  const { level = 2, refresh = 'false' } = req.query;
+  const stories = await generateFrenchStoryDictation({
+    level: Number(level) || 2,
+    refresh: String(refresh) === 'true',
+  });
+
+  res.status(200).json({
+    success: true,
+    data: stories,
+  });
+});
+
+/**
+ * POST /api/v1/languages/french/dictation/evaluate
+ * Evaluates sentence or long story French dictation with word-by-word diff & accent flagging,
+ * auto-queues missed words to SM-2 SRS, and emits TG0 ProgressEvent.
+ */
+export const evaluateFrenchDictation = asyncHandler(async (req, res) => {
+  const {
+    submittedText = '',
+    expectedText = '',
+    title = 'French Dictation',
+    mode = 'story_dictation',
+    level = 2,
+    durationSec,
+  } = req.body || {};
+
+  if (!expectedText || !String(expectedText).trim()) {
+    throw ApiError.badRequest('expectedText is required');
+  }
+
+  const evaluation = evaluateFrenchStoryDictation(submittedText, expectedText);
+
+  // Auto-save missed & accent-error words (cap at 15 per submission to keep latency snappy)
+  let queuedCount = 0;
+  for (const missed of evaluation.missedWords.slice(0, 15)) {
+    try {
+      await recordMissedWord({
+        userId: req.user._id,
+        language: 'french',
+        word: missed.word,
+        spellingBreakdown: buildSpellingBreakdown(missed.word, 'fr'),
+        exampleSentence: String(expectedText).slice(0, 180),
+        submittedAnswer: missed.submitted || '',
+        errorType: missed.errorType || 'spelling',
+        source: mode,
+        enrichOnline: false,
+      });
+      queuedCount += 1;
+    } catch {
+      // non-fatal
+    }
+  }
+
+  await safeRecordProgressEvent(
+    req.user._id,
+    {
+      module: 'languages',
+      page: '/languages',
+      kind: 'session_completed',
+      durationSec: durationSec ? Math.max(1, Math.round(Number(durationSec))) : undefined,
+      passed: evaluation.passed,
+      score: Math.round(evaluation.accuracy * 100),
+      metrics: {
+        totalWords: evaluation.totalWords,
+        accentErrors: evaluation.accentErrorCount,
+        wrongWords: evaluation.wrongCount,
+        accuracy: evaluation.accuracy,
+      },
+      meta: {
+        mode,
+        title,
+        level: Number(level) || 2,
+      },
+    },
+    req.user?.timezone || 'Africa/Lagos'
+  );
+
+  res.status(200).json({
+    success: true,
+    data: {
+      ...evaluation,
+      queuedToSrsCount: queuedCount,
+    },
   });
 });
 

@@ -16,6 +16,8 @@ import {
   submitIgboDrill,
   getIgboStats,
   getDictationSentences,
+  getDictationStories,
+  evaluateFrenchDictation,
   getFrenchCatalogueWords,
   getRandomFrenchWord,
   addFrenchWord,
@@ -60,6 +62,8 @@ router.get('/igbo/stats', getIgboStats);
 
 // --- FRENCH EXTENSIONS & CATALOGUE ---
 router.get('/french/dictation/sentences', getDictationSentences);
+router.get('/french/dictation/stories', getDictationStories);
+router.post('/french/dictation/evaluate', evaluateFrenchDictation);
 router.get('/french/words', getFrenchCatalogueWords);
 router.get('/french/dictionary/random', getRandomFrenchWord);
 router.post('/french/words', addFrenchWord);

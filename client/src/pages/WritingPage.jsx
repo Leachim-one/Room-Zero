@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import { DrillSkeleton } from '../components/Skeleton';
+import { InstructorCard } from '../components/InstructorCard';
 import {
   PenTool,
   Sparkles,
@@ -50,7 +51,11 @@ export const WritingPage = () => {
       const state = stateRes.data?.data?.state;
       setSystemState(state);
 
-      const isUnlocked = state?.unlocks?.french_writing ?? (state?.dayNumber >= 11);
+      const isUnlocked =
+        Boolean(state?.unlockAll) ||
+        Boolean(state?.unlockedTracks?.includes('french_writing')) ||
+        Boolean(state?.unlocks?.french_writing) ||
+        (state?.dayNumber >= 11);
 
       if (isUnlocked) {
         await loadPrompt();
@@ -134,6 +139,37 @@ export const WritingPage = () => {
     };
   });
 
+  // Check target catalogue words in real-time
+  const targetCatalogueWords = promptData?.prompt?.targetCatalogueWords || [];
+  const targetCatalogueWordsStatus = targetCatalogueWords.map((target) => {
+    const accepted = (target.acceptedForms && target.acceptedForms.length > 0
+      ? target.acceptedForms
+      : [target.word]
+    ).map((f) => f.toLowerCase().replace(/[’`]/g, "'").trim());
+    const normLemma = (target.word || '').toLowerCase().replace(/[’`]/g, "'").trim();
+
+    let matchedForm = null;
+    let isInflected = false;
+
+    for (const form of accepted) {
+      const regex = new RegExp(`(^|\\s|[.,!?;:«»"'’])${form}($|\\s|[.,!?;:«»"'’])`, 'i');
+      if (regex.test(normalizedText) || normalizedText.includes(form)) {
+        matchedForm = form;
+        if (form !== normLemma) {
+          isInflected = true;
+        }
+        break;
+      }
+    }
+
+    return {
+      ...target,
+      matchedForm,
+      isInflected,
+      present: Boolean(matchedForm),
+    };
+  });
+
   const hasFinalPunctuation = /[.!?…]["'»]?\s*$/.test(trimmed);
 
   // Sentence capitalization check
@@ -200,7 +236,10 @@ export const WritingPage = () => {
 
   // Check if locked
   const isTrackUnlocked =
-    systemState?.unlocks?.french_writing ?? (systemState?.dayNumber >= 11);
+    Boolean(systemState?.unlockAll) ||
+    Boolean(systemState?.unlockedTracks?.includes('french_writing')) ||
+    Boolean(systemState?.unlocks?.french_writing) ||
+    (systemState?.dayNumber >= 11);
 
   if (isLoadingPrompt) {
     return <DrillSkeleton />;
@@ -337,6 +376,56 @@ export const WritingPage = () => {
                 </div>
               )}
             </div>
+
+            {/* Target Catalogue Vocabulary & Grammatical Inflections */}
+            {targetCatalogueWords.length > 0 && (
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <div className="flex items-center justify-between flex-wrap gap-1">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Target Catalogue Vocabulary ({targetCatalogueWordsStatus.filter((w) => w.present).length} / {targetCatalogueWords.length} detected)
+                  </span>
+                  <span className="text-[10px] text-slate-400 font-mono">Inflected and conjugated forms accepted</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {targetCatalogueWordsStatus.map((target) => (
+                    <div
+                      key={target.word}
+                      className={`p-2.5 rounded-xl border text-xs transition-all ${
+                        target.present
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                          : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <div className="flex items-center gap-1.5 font-bold font-mono">
+                          {target.present ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          ) : (
+                            <div className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
+                          )}
+                          <span>{target.word}</span>
+                        </div>
+                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
+                          {target.partOfSpeech}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                        {target.english}
+                      </p>
+                      <div className="text-[10px] mt-1.5">
+                        {target.present ? (
+                          <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono">
+                            ✓ Detected: "{target.matchedForm}" {target.isInflected ? '(inflected form)' : '(base form)'}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 italic">Hint: {target.targetFormHint}</span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Accent Helper Toolbar */}
@@ -470,7 +559,7 @@ export const WritingPage = () => {
               </div>
 
               <div>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span
                     className={`px-2 py-0.5 rounded text-[11px] font-mono uppercase font-bold tracking-wider ${
                       result.adaptation.outcome === 'up'
@@ -484,6 +573,17 @@ export const WritingPage = () => {
                   >
                     Outcome: {result.adaptation.outcome.toUpperCase()}
                   </span>
+                  {result.passed !== undefined && (
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-mono uppercase font-bold tracking-wider ${
+                        result.passed
+                          ? 'bg-emerald-500/20 text-emerald-500'
+                          : 'bg-rose-500/20 text-rose-500'
+                      }`}
+                    >
+                      {result.passed ? '✓ Passed Criteria' : '✗ Failed Criteria'}
+                    </span>
+                  )}
                   {result.isFallback && (
                     <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500">
                       Deterministic Fallback Mode
@@ -525,30 +625,139 @@ export const WritingPage = () => {
           {/* Dual Instructors Feedback Section */}
           {result.instructors && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Mentor Card */}
-              <div className="p-5 rounded-2xl border border-blue-500/20 bg-blue-50/30 dark:bg-blue-950/20 space-y-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-                  <span className="font-mono text-xs uppercase font-bold tracking-wider text-blue-600 dark:text-blue-400">
-                    The Mentor // Socratic Analysis
-                  </span>
-                </div>
-                <p className="text-sm text-slate-700 dark:text-slate-300 font-serif leading-relaxed">
-                  "{result.instructors.mentor}"
-                </p>
+              <InstructorCard
+                type="mentor"
+                variant="compact"
+                title="The Mentor // Socratic Analysis"
+                quote={result.instructors.mentor}
+                font="serif"
+              />
+              <InstructorCard
+                type="drill"
+                variant="compact"
+                title="The Drill Instructor // Execution Verdict"
+                quote={result.instructors.drill}
+                font="serif"
+              />
+            </div>
+          )}
+
+          {/* Criteria Breakdown Evaluation Matrix */}
+          {result.criteriaBreakdown && (
+            <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                  Criteria Breakdown & Pass Thresholds
+                </h3>
+                <span className="text-[11px] font-mono text-slate-400">
+                  Word Threshold: {result.criteriaBreakdown.wordCount?.actual ?? 0} / {result.criteriaBreakdown.wordCount?.required ?? 15} words
+                </span>
               </div>
 
-              {/* Drill Instructor Card */}
-              <div className="p-5 rounded-2xl border border-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20 space-y-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {Object.entries(result.criteriaBreakdown).map(([key, item]) => (
+                  <div
+                    key={key}
+                    className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
+                      item.passed
+                        ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-950/20'
+                        : 'border-rose-500/30 bg-rose-500/5 dark:bg-rose-950/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        {item.passed ? (
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        ) : (
+                          <XCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                        )}
+                        {item.label}
+                      </span>
+                      <span
+                        className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+                          item.passed
+                            ? 'bg-emerald-500/15 text-emerald-500'
+                            : 'bg-rose-500/15 text-rose-500'
+                        }`}
+                      >
+                        {item.passed ? 'PASS' : 'FAIL'}
+                        {item.score !== undefined ? ` (${item.score}/${item.maxScore})` : ''}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {item.reason}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Target Catalogue Vocabulary Inspection Card */}
+          {result.deterministicBreakdown?.targetCatalogueWords?.length > 0 && (
+            <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
+              <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-rose-500" />
-                  <span className="font-mono text-xs uppercase font-bold tracking-wider text-rose-600 dark:text-rose-400">
-                    The Drill Instructor // Execution Verdict
-                  </span>
+                  <BookOpen className="w-4 h-4 text-sky-500" />
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                    Catalogue Vocabulary & Grammatical Form Evaluation
+                  </h3>
                 </div>
-                <p className="text-sm text-slate-700 dark:text-slate-300 font-serif leading-relaxed">
-                  "{result.instructors.drill}"
-                </p>
+                <span className="text-[11px] font-mono text-slate-400">
+                  {result.deterministicBreakdown.catalogueWordsFound} / {result.deterministicBreakdown.catalogueWordsTotal} target words used
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {result.deterministicBreakdown.targetCatalogueWords.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className={`p-4 rounded-xl border text-xs space-y-2 ${
+                      item.status === 'form_correct'
+                        ? 'border-emerald-500/30 bg-emerald-500/5 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-200'
+                        : item.status === 'lemma_used'
+                        ? 'border-sky-500/30 bg-sky-500/5 dark:bg-sky-950/20 text-sky-900 dark:text-sky-200'
+                        : 'border-rose-500/30 bg-rose-500/5 dark:bg-rose-950/20 text-rose-900 dark:text-rose-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <div className="flex items-center gap-1.5 font-bold font-mono">
+                        {item.status !== 'missing' ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                        )}
+                        <span>{item.word}</span>
+                      </div>
+                      <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        {item.partOfSpeech}
+                      </span>
+                    </div>
+
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Meaning: "{item.english}"
+                    </div>
+
+                    <div className="pt-1 border-t border-slate-200/40 dark:border-slate-800/60 text-[11px]">
+                      {item.status === 'form_correct' ? (
+                        <div className="text-emerald-600 dark:text-emerald-400 font-bold">
+                          ✓ Form: <span className="font-mono">"{item.matchedForm}"</span> (inflected / conjugated)
+                        </div>
+                      ) : item.status === 'lemma_used' ? (
+                        <div className="text-sky-600 dark:text-sky-400 font-bold">
+                          ✓ Form: <span className="font-mono">"{item.matchedForm}"</span> (base lemma)
+                        </div>
+                      ) : (
+                        <div className="text-rose-500 font-bold">
+                          ✗ Word missing from composition
+                        </div>
+                      )}
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                        {item.grammarNote}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}

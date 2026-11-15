@@ -77,10 +77,10 @@ export const ENGINE_CONFIG = {
   FRENCH_WRITING: {
     LEVELS: {
       1: { minWords: 15, requiredWords: [] },
-      2: { minWords: 30, requiredWords: [] },
-      3: { minWords: 50, requiredWords: ['parce que', 'apprends'] },
-      4: { minWords: 80, requiredWords: [] },
-      5: { minWords: 120, requiredWords: [] },
+      2: { minWords: 50, requiredWords: [] },
+      3: { minWords: 120, requiredWords: ['parce que', 'apprends'] },
+      4: { minWords: 250, requiredWords: [] },
+      5: { minWords: 400, requiredWords: [] },
     },
     DETERMINISTIC_WEIGHT: 0.5,
     AI_WEIGHT: 0.5,
