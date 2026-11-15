@@ -56,8 +56,13 @@ const submitGameSchema = z.object({
     'draw_agreed',
     'abandoned',
   ]),
-  opponentType: z.enum(['engine', 'adaptive_engine']).default('engine'),
-  engineLevel: z.number().int().min(1).max(20).optional(),
+  opponentType: z.enum(['engine', 'adaptive_engine', 'character']).default('engine'),
+  engineLevel: z.number().int().min(1).max(25).optional(),
+  opponentId: z.string().max(64).optional(),
+  opponentName: z.string().max(100).optional(),
+  hintsUsed: z.number().int().min(0).default(0),
+  takebacksUsed: z.number().int().min(0).default(0),
+  evalAssistUsed: z.boolean().default(false),
 });
 
 const resignSchema = z.object({
@@ -67,11 +72,13 @@ const resignSchema = z.object({
   color: z.enum(['white', 'black']),
   opponentElo: z.number().int().min(400).max(3200),
   timeControl: z.enum(['1+1', '3+2', '5+0', '10+0', '15+10', 'unlimited']),
-  opponentType: z.enum(['engine', 'adaptive_engine']).default('engine'),
+  opponentType: z.enum(['engine', 'adaptive_engine', 'character']).default('engine'),
+  opponentId: z.string().max(64).optional(),
+  opponentName: z.string().max(100).optional(),
 });
 
 const updateSettingsSchema = z.object({
-  engineLevel: z.number().int().min(1).max(20).optional(),
+  engineLevel: z.number().int().min(1).max(25).optional(),
   adaptiveMode: z.boolean().optional(),
 });
 
@@ -313,7 +320,7 @@ export const getLessons = asyncHandler(async (req, res) => {
  * Marks an interactive lesson completed.
  */
 export const completeLesson = asyncHandler(async (req, res) => {
-  const data = await recordLessonCompletion(req.user._id, req.params.lessonId);
+  const data = await recordLessonCompletion(req.user._id, req.params.lessonId, req.body);
   res.status(200).json({ success: true, data });
 });
 

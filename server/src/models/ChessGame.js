@@ -22,6 +22,8 @@ const analyzedMoveSchema = new mongoose.Schema(
     san: { type: String, required: true },
     color: { type: String, enum: ['w', 'b'], required: true },
     eval: { type: Number, required: true }, // Centipawns from White's perspective
+    evalBefore: { type: Number, default: null },
+    evalAfter: { type: Number, default: null },
     winProb: { type: Number, required: true }, // 0 to 100
     centipawnLoss: { type: Number, default: 0 },
     classification: {
@@ -94,12 +96,30 @@ const chessGameSchema = new mongoose.Schema(
     },
     opponentType: {
       type: String,
-      enum: ['engine', 'adaptive_engine'],
+      enum: ['engine', 'adaptive_engine', 'character'],
       default: 'engine',
+    },
+    opponentId: {
+      type: String,
+      default: null,
+    },
+    opponentName: {
+      type: String,
+      default: null,
     },
     opponentElo: {
       type: Number,
       required: true,
+    },
+    starsEarned: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 3,
+    },
+    assistsUsed: {
+      type: Number,
+      default: 0,
     },
     timeControl: {
       type: String,

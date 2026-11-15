@@ -1,103 +1,159 @@
 /**
  * useStockfish.js
- * React hook that manages a Stockfish Web Worker for move generation.
+ * React hook that manages a persistent Stockfish Web Worker for move generation.
  *
- * The stockfish.js file (loaded via /stockfish/stockfish.js) is designed to
- * run as a Web Worker itself — it overrides self.onmessage internally.
- * We therefore load it directly as the worker script via URL, which is the
- * pattern recommended by stockfish.js's own README.
- *
- * Usage:
- *   const sf = useStockfish({ skillLevel: 10, uciElo: 1500 });
- *   sf.getBestMove(fen, movetime).then(move => ...)
- *   sf.terminate();
+ * Calibrated Engine Features (TG3):
+ * - Worker instantiated ONCE on mount and kept alive across strength & character changes.
+ * - Levels 1–25 cover ~400 to ~2750 approximate Elo.
+ * - Sub-1320 levels combine Skill Level, depth + node limits, and MultiPV bounded human
+ *   inaccuracy sampling (`humanErrorModel`) — ZERO random legal moves.
+ * - GM Character profiles run unthrottled at Skill Level 20 + high depth/time intensity.
  */
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import {
+  ENGINE_LEVELS,
+  getEngineConfig,
+  getCharacterById,
+  findLevelByElo,
+  formatUciOptionsString,
+} from '../config/chessEngineConfig.js';
 
-// Map our 1-20 strength levels to UCI_Elo and Skill Level
-export const STRENGTH_MAP = [
-  { label: 'Beginner (800)',     skillLevel: 0,  uciElo: 800  },
-  { label: 'Novice (900)',       skillLevel: 1,  uciElo: 900  },
-  { label: 'Amateur (1000)',     skillLevel: 2,  uciElo: 1000 },
-  { label: 'Club (1100)',        skillLevel: 3,  uciElo: 1100 },
-  { label: 'Club (1200)',        skillLevel: 4,  uciElo: 1200 },
-  { label: 'Intermediate (1300)',skillLevel: 5,  uciElo: 1300 },
-  { label: 'Intermediate (1400)',skillLevel: 6,  uciElo: 1400 },
-  { label: 'Solid (1500)',       skillLevel: 7,  uciElo: 1500 },
-  { label: 'Solid (1600)',       skillLevel: 8,  uciElo: 1600 },
-  { label: 'Advanced (1700)',    skillLevel: 9,  uciElo: 1700 },
-  { label: 'Advanced (1800)',    skillLevel: 10, uciElo: 1800 },
-  { label: 'Strong (1900)',      skillLevel: 11, uciElo: 1900 },
-  { label: 'Strong (2000)',      skillLevel: 12, uciElo: 2000 },
-  { label: 'Expert (2100)',      skillLevel: 13, uciElo: 2100 },
-  { label: 'Expert (2200)',      skillLevel: 14, uciElo: 2200 },
-  { label: 'Master (2300)',      skillLevel: 15, uciElo: 2300 },
-  { label: 'Master (2400)',      skillLevel: 16, uciElo: 2400 },
-  { label: 'IM (2500)',          skillLevel: 17, uciElo: 2500 },
-  { label: 'GM (2700)',          skillLevel: 18, uciElo: 2700 },
-  { label: 'Max (2900)',         skillLevel: 19, uciElo: 2900 },
-  { label: 'Super-GM (3200)',    skillLevel: 20, uciElo: 3200 },
-];
+// Re-export for any legacy callers
+export const STRENGTH_MAP = ENGINE_LEVELS.map((lvl) => ({
+  label: lvl.label,
+  skillLevel: lvl.skillLevel,
+  uciElo: lvl.uciElo || lvl.approxElo,
+}));
 
 export function strengthLevelFromElo(elo) {
-  // Find closest STRENGTH_MAP entry by uciElo
-  let best = 0;
-  let bestDiff = Infinity;
-  for (let i = 0; i < STRENGTH_MAP.length; i++) {
-    const diff = Math.abs(STRENGTH_MAP[i].uciElo - elo);
-    if (diff < bestDiff) {
-      bestDiff = diff;
-      best = i;
-    }
-  }
-  return best;
+  return findLevelByElo(elo) - 1;
 }
 
-export function useStockfish({ skillLevel = 10, uciElo = 1800 } = {}) {
+function parseMultiPvInfo(line) {
+  if (!line.startsWith('info ') || !line.includes(' pv ')) return null;
+  const multipvMatch = line.match(/\bmultipv\s+(\d+)/);
+  const cpMatch = line.match(/\bscore\s+cp\s+(-?\d+)/);
+  const mateMatch = line.match(/\bscore\s+mate\s+(-?\d+)/);
+  const pvMatch = line.match(/\bpv\s+([a-h][1-8][a-h][1-8][qrbn]?)/);
+  if (!pvMatch) return null;
+
+  return {
+    pvIndex: multipvMatch ? Number(multipvMatch[1]) : 1,
+    cp: cpMatch ? Number(cpMatch[1]) : null,
+    isMate: Boolean(mateMatch),
+    move: pvMatch[1],
+  };
+}
+
+function chooseCalibratedMove(bestMove, candidatesMap, cfg) {
+  const model = cfg?.humanErrorModel;
+  if (!model?.enabled || !bestMove || bestMove === '(none)') return bestMove;
+
+  const pv1 = candidatesMap[1];
+  if (!pv1 || pv1.isMate || pv1.cp === null) return bestMove;
+
+  if (Math.random() >= (model.inaccuracyProb || 0)) {
+    return bestMove;
+  }
+
+  // Pick a plausible human alternative within maxCpDrop centipawns of PV1
+  const alternatives = Object.values(candidatesMap)
+    .filter((c) => c.pvIndex > 1 && !c.isMate && c.cp !== null)
+    .filter((c) => {
+      const loss = pv1.cp - c.cp;
+      return loss >= 0 && loss <= model.maxCpDrop;
+    })
+    .sort((a, b) => a.pvIndex - b.pvIndex);
+
+  if (alternatives.length === 0) return bestMove;
+  const pickIndex = alternatives.length > 1 && Math.random() < 0.35 ? 1 : 0;
+  return alternatives[pickIndex].move || bestMove;
+}
+
+export function useStockfish({ initialLevel = 1 } = {}) {
   const workerRef = useRef(null);
   const resolverRef = useRef(null);
   const readyRef = useRef(false);
-  const bufferRef = useRef([]);
+  const pvCandidatesRef = useRef({});
+  const currentConfigRef = useRef(getEngineConfig(initialLevel));
+  const [debugInfo, setDebugInfo] = useState(() => {
+    const cfg = getEngineConfig(initialLevel);
+    return {
+      level: cfg.level || null,
+      characterId: cfg.id || null,
+      approxElo: cfg.approxElo || cfg.rating,
+      optionsSent: formatUciOptionsString(cfg),
+      isReady: false,
+    };
+  });
 
-  const send = useCallback((cmd) => {
-    if (workerRef.current) {
-      workerRef.current.postMessage(cmd);
+  const sendUciOptions = useCallback((cfg) => {
+    const worker = workerRef.current;
+    currentConfigRef.current = cfg;
+    const summary = formatUciOptionsString(cfg);
+
+    setDebugInfo({
+      level: cfg.level || null,
+      characterId: cfg.id || null,
+      approxElo: cfg.approxElo || cfg.rating,
+      optionsSent: summary,
+      isReady: readyRef.current,
+    });
+
+    if (!worker) return;
+
+    worker.postMessage(`setoption name Skill Level value ${cfg.skillLevel}`);
+
+    if (cfg.uciElo) {
+      worker.postMessage('setoption name UCI_LimitStrength value true');
+      worker.postMessage(`setoption name UCI_Elo value ${cfg.uciElo}`);
+    } else {
+      worker.postMessage('setoption name UCI_LimitStrength value false');
     }
+
+    const multiPv = cfg.humanErrorModel?.enabled ? cfg.humanErrorModel.multiPv || 3 : 1;
+    worker.postMessage(`setoption name MultiPV value ${multiPv}`);
+    worker.postMessage('isready');
   }, []);
 
   useEffect(() => {
-    // Load stockfish.js directly as the worker — it handles its own UCI I/O
+    let active = true;
     const worker = new Worker('/stockfish/stockfish.js');
     workerRef.current = worker;
     readyRef.current = false;
 
     worker.onmessage = (e) => {
+      if (!active) return;
       const line = typeof e.data === 'string' ? e.data : String(e.data);
 
-      // Buffer all lines
-      bufferRef.current.push(line);
-
       if (line === 'uciok') {
-        // Configure engine
-        worker.postMessage(`setoption name Skill Level value ${skillLevel}`);
-        worker.postMessage(`setoption name UCI_LimitStrength value true`);
-        worker.postMessage(`setoption name UCI_Elo value ${uciElo}`);
-        worker.postMessage('isready');
+        sendUciOptions(currentConfigRef.current);
       }
 
       if (line === 'readyok') {
         readyRef.current = true;
+        setDebugInfo((prev) => ({ ...prev, isReady: true }));
       }
 
-      // Best move response
+      const info = parseMultiPvInfo(line);
+      if (info && resolverRef.current) {
+        pvCandidatesRef.current[info.pvIndex] = info;
+      }
+
       if (line.startsWith('bestmove') && resolverRef.current) {
         const parts = line.split(' ');
-        const bestMove = parts[1]; // e.g. "e2e4"
-        const ponder = parts[3] || null; // e.g. "e7e5"
+        const rawBestMove = parts[1];
+        const ponder = parts[3] || null;
+        const selectedMove = chooseCalibratedMove(
+          rawBestMove,
+          pvCandidatesRef.current,
+          currentConfigRef.current
+        );
         const resolver = resolverRef.current;
         resolverRef.current = null;
-        resolver({ bestMove, ponder, line });
+        pvCandidatesRef.current = {};
+        resolver({ bestMove: selectedMove, rawBestMove, ponder, line });
       }
     };
 
@@ -108,65 +164,115 @@ export function useStockfish({ skillLevel = 10, uciElo = 1800 } = {}) {
     worker.postMessage('uci');
 
     return () => {
-      worker.postMessage('quit');
-      worker.terminate();
+      active = false;
+      try {
+        worker.postMessage('quit');
+        worker.terminate();
+      } catch (_) {}
+      workerRef.current = null;
     };
-  }, [skillLevel, uciElo]);
+  }, [sendUciOptions]);
 
   /**
-   * Ask engine for best move.
-   * @param {string} fen - Position FEN
-   * @param {number} movetime - Ms to think (0 = use depth instead)
-   * @param {number} depth - Search depth (used when movetime === 0)
-   * @returns {Promise<{bestMove: string, ponder: string|null}>}
+   * Set engine strength by 1-based level (1 to 25).
    */
-  const getBestMove = useCallback(
-    (fen, movetime = 1000, depth = 0) => {
-      return new Promise((resolve, reject) => {
-        if (!workerRef.current) return reject(new Error('Worker not initialized'));
-
-        resolverRef.current = resolve;
-        workerRef.current.postMessage(`position fen ${fen}`);
-
-        if (movetime > 0) {
-          workerRef.current.postMessage(`go movetime ${movetime}`);
-        } else {
-          workerRef.current.postMessage(`go depth ${depth || 12}`);
-        }
-
-        // Safety timeout: 2× movetime or 30s
-        const timeout = setTimeout(() => {
-          if (resolverRef.current) {
-            resolverRef.current = null;
-            reject(new Error('Stockfish timed out'));
-          }
-        }, Math.max(movetime * 2, 30000));
-
-        // Clear timeout on resolution
-        const originalResolve = resolve;
-        resolverRef.current = (result) => {
-          clearTimeout(timeout);
-          originalResolve(result);
-        };
-      });
+  const setLevel = useCallback(
+    (level) => {
+      const cfg = getEngineConfig(level);
+      if (!currentConfigRef.current.id && currentConfigRef.current.level === cfg.level && readyRef.current) {
+        return;
+      }
+      sendUciOptions(cfg);
     },
-    []
+    [sendUciOptions]
   );
 
-  const updateStrength = useCallback((newSkillLevel, newUciElo) => {
-    send(`setoption name Skill Level value ${newSkillLevel}`);
-    send(`setoption name UCI_LimitStrength value true`);
-    send(`setoption name UCI_Elo value ${newUciElo}`);
-    send('isready');
-  }, [send]);
+  /**
+   * Set Grandmaster character strength profile ('carlsen' | 'nakamura' | 'caruana').
+   */
+  const setCharacter = useCallback(
+    (characterId) => {
+      const charCfg = getCharacterById(characterId);
+      if (!charCfg) {
+        sendUciOptions(getEngineConfig(25));
+        return;
+      }
+      if (currentConfigRef.current.id === charCfg.id && readyRef.current) return;
+      sendUciOptions(charCfg);
+    },
+    [sendUciOptions]
+  );
+
+  /**
+   * Legacy bridge: updateStrength(skillLevel, uciElo)
+   */
+  const updateStrength = useCallback((skillLevel, uciElo) => {
+    const worker = workerRef.current;
+    if (!worker) return;
+    worker.postMessage(`setoption name Skill Level value ${skillLevel}`);
+    if (uciElo) {
+      worker.postMessage('setoption name UCI_LimitStrength value true');
+      worker.postMessage(`setoption name UCI_Elo value ${uciElo}`);
+    } else {
+      worker.postMessage('setoption name UCI_LimitStrength value false');
+    }
+    worker.postMessage('isready');
+  }, []);
+
+  /**
+   * Request calibrated engine move respecting depth, node, movetime, and MultiPV settings.
+   */
+  const getBestMove = useCallback((fen, requestedMovetime = 1000) => {
+    return new Promise((resolve, reject) => {
+      if (!workerRef.current) return reject(new Error('Worker not initialized'));
+
+      const cfg = currentConfigRef.current;
+      const movetime = Math.min(requestedMovetime, cfg.movetimeCap || 3500);
+      const depth = cfg.depthCap || 12;
+
+      pvCandidatesRef.current = {};
+
+      const timeout = setTimeout(() => {
+        if (resolverRef.current) {
+          resolverRef.current = null;
+          pvCandidatesRef.current = {};
+          reject(new Error('Stockfish timed out'));
+        }
+      }, Math.max(movetime * 2, 15000));
+
+      resolverRef.current = (result) => {
+        clearTimeout(timeout);
+        resolve(result);
+      };
+
+      workerRef.current.postMessage(`position fen ${fen}`);
+      if (cfg.nodesCap) {
+        workerRef.current.postMessage(`go nodes ${cfg.nodesCap} depth ${depth}`);
+      } else if (depth <= 4) {
+        workerRef.current.postMessage(`go depth ${depth}`);
+      } else {
+        workerRef.current.postMessage(`go movetime ${movetime} depth ${depth}`);
+      }
+    });
+  }, []);
 
   const terminate = useCallback(() => {
     if (workerRef.current) {
-      workerRef.current.postMessage('quit');
-      workerRef.current.terminate();
+      try {
+        workerRef.current.postMessage('quit');
+        workerRef.current.terminate();
+      } catch (_) {}
       workerRef.current = null;
     }
   }, []);
 
-  return { getBestMove, updateStrength, terminate, isReady: readyRef };
+  return {
+    getBestMove,
+    setLevel,
+    setCharacter,
+    updateStrength,
+    terminate,
+    debugInfo,
+    isReady: readyRef,
+  };
 }

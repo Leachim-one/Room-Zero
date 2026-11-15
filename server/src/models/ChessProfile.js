@@ -1,5 +1,18 @@
 import mongoose from 'mongoose';
 
+const categoryRatingSchema = new mongoose.Schema(
+  {
+    rating: { type: Number, default: 400, min: 100, max: 3200 },
+    rd: { type: Number, default: 350, min: 30, max: 350 }, // Rating Deviation
+    gamesPlayed: { type: Number, default: 0 },
+    wins: { type: Number, default: 0 },
+    losses: { type: Number, default: 0 },
+    draws: { type: Number, default: 0 },
+    bestRating: { type: Number, default: 400 },
+  },
+  { _id: false }
+);
+
 const chessProfileSchema = new mongoose.Schema(
   {
     userId: {
@@ -9,12 +22,31 @@ const chessProfileSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
-    // Game Elo
+    // Category ratings (WP-R3)
+    bullet: {
+      type: categoryRatingSchema,
+      default: () => ({ rating: 400, rd: 350, gamesPlayed: 0, wins: 0, losses: 0, draws: 0, bestRating: 400 }),
+    },
+    blitz: {
+      type: categoryRatingSchema,
+      default: () => ({ rating: 400, rd: 350, gamesPlayed: 0, wins: 0, losses: 0, draws: 0, bestRating: 400 }),
+    },
+    rapid: {
+      type: categoryRatingSchema,
+      default: () => ({ rating: 400, rd: 350, gamesPlayed: 0, wins: 0, losses: 0, draws: 0, bestRating: 400 }),
+    },
+    // Overall / active rating (Rapid default)
     rating: {
       type: Number,
-      default: 1200,
-      min: 400,
+      default: 400,
+      min: 100,
       max: 3200,
+    },
+    rd: {
+      type: Number,
+      default: 350,
+      min: 30,
+      max: 350,
     },
     gamesPlayed: {
       type: Number,
@@ -34,11 +66,55 @@ const chessProfileSchema = new mongoose.Schema(
     },
     bestRating: {
       type: Number,
-      default: 1200,
+      default: 400,
     },
     currentStreak: {
       type: Number,
       default: 0,
+    },
+    // Engine settings persistence (WP-R3, expanded to 25 levels in TG3)
+    engineLevel: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 25,
+    },
+    savedManualStrength: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 25,
+    },
+    botStars: {
+      type: Map,
+      of: Number,
+      default: {},
+    },
+    totalStars: {
+      type: Number,
+      default: 0,
+    },
+    characterStats: {
+      type: Map,
+      of: new mongoose.Schema(
+        {
+          gamesPlayed: { type: Number, default: 0 },
+          wins: { type: Number, default: 0 },
+          losses: { type: Number, default: 0 },
+          draws: { type: Number, default: 0 },
+          bestStars: { type: Number, default: 0 },
+        },
+        { _id: false }
+      ),
+      default: {},
+    },
+    adaptiveMode: {
+      type: Boolean,
+      default: false,
+    },
+    oneTimeRatingResetUsed: {
+      type: Boolean,
+      default: false,
     },
     // Tactical Leaks (WP5B)
     leaks: {
@@ -53,13 +129,21 @@ const chessProfileSchema = new mongoose.Schema(
     // Puzzle Trainer & Learn (WP5C)
     puzzleRating: {
       type: Number,
-      default: 1200,
-      min: 400,
+      default: 400,
+      min: 100,
       max: 3200,
     },
     bestPuzzleRating: {
       type: Number,
-      default: 1200,
+      default: 400,
+    },
+    puzzleStreak: {
+      type: Number,
+      default: 0,
+    },
+    bestPuzzleStreak: {
+      type: Number,
+      default: 0,
     },
     puzzlesSolved: {
       type: Number,
@@ -74,6 +158,24 @@ const chessProfileSchema = new mongoose.Schema(
         type: String,
       },
     ],
+    masteredLessons: [
+      {
+        type: String,
+      },
+    ],
+    lessonProgress: {
+      type: Map,
+      of: new mongoose.Schema(
+        {
+          boardSolved: { type: Boolean, default: false },
+          quizPassed: { type: Boolean, default: false },
+          mastered: { type: Boolean, default: false },
+          attempts: { type: Number, default: 0 },
+        },
+        { _id: false }
+      ),
+      default: {},
+    },
     weakThemes: {
       type: Map,
       of: Number,

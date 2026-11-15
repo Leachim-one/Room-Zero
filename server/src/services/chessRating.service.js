@@ -130,3 +130,22 @@ export function computeElo(ratingA, ratingB, result, gamesPlayed) {
   const newRating = Math.round(ratingA + k * (result - expected));
   return Math.max(CHESS_RATING_CONSTANTS.MIN_RATING, Math.min(CHESS_RATING_CONSTANTS.MAX_RATING, newRating));
 }
+
+/**
+ * Chess.com Bot Crowns / Stars Rule (TG3):
+ * - 3 stars: win with 0 assists (hintsUsed = 0, takebacksUsed = 0, evalAssistUsed = false)
+ * - 2 stars: win with light assists (1-3 hints/takebacks, no live eval)
+ * - 1 star:  win with heavy assists (4+ hints/takebacks or evalAssistUsed)
+ * - 0 stars: draw or loss
+ */
+export function computeBotStars({ result, color, hintsUsed = 0, takebacksUsed = 0, evalAssistUsed = false } = {}) {
+  const won =
+    (result === '1-0' && color === 'white') ||
+    (result === '0-1' && color === 'black');
+  if (!won) return 0;
+
+  const totalAssists = Math.max(0, Number(hintsUsed) || 0) + Math.max(0, Number(takebacksUsed) || 0);
+  if (evalAssistUsed || totalAssists >= 4) return 1;
+  if (totalAssists >= 1) return 2;
+  return 3;
+}

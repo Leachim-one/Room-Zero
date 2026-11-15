@@ -9,11 +9,13 @@ import {
   computeGlicko,
   categorizeTimeControl,
   computeElo,
+  computeBotStars,
   CHESS_RATING_CONSTANTS,
 } from './chessRating.service.js';
 import { safeRecordProgressEvent } from './progressEvents.service.js';
 
-export { computeGlicko, categorizeTimeControl, computeElo };
+export { computeGlicko, categorizeTimeControl, computeElo, computeBotStars };
+const MAX_BOT_LEVEL = 25;
 
 /** Get or create a chess profile for a user with category structure */
 export async function getOrCreateProfile(userId) {
@@ -135,7 +137,24 @@ export function determineResult(fen) {
  * }
  */
 export async function recordGame(payload) {
-  const { userId, pgn, fen, moves, color, opponentElo, timeControl, result, outcomeReason, opponentType, engineLevel } = payload;
+  const {
+    userId,
+    pgn,
+    fen,
+    moves,
+    color,
+    opponentElo,
+    timeControl,
+    result,
+    outcomeReason,
+    opponentType,
+    engineLevel,
+    opponentId,
+    opponentName,
+    hintsUsed = 0,
+    takebacksUsed = 0,
+    evalAssistUsed = false,
+  } = payload;
 
   // Determine score from player's perspective
   let score;
@@ -201,6 +220,23 @@ export async function recordGame(payload) {
     profile.rd = rdAfter;
   }
 
+  const starsEarned = computeBotStars({
+    result,
+    color,
+    hintsUsed,
+    takebacksUsed,
+    evalAssistUsed,
+  });
+  const assistsUsed =
+    Math.max(0, Number(hintsUsed) || 0) +
+    Math.max(0, Number(takebacksUsed) || 0) +
+    (evalAssistUsed ? 1 : 0);
+  const clampedBotLevel =
+    typeof engineLevel === 'number' ? Math.max(1, Math.min(MAX_BOT_LEVEL, engineLevel)) : null;
+  const resolvedOpponentId =
+    opponentId ||
+    (opponentType !== 'character' && clampedBotLevel ? `bot_${clampedBotLevel}` : null);
+
   // Save game
   const game = await ChessGame.create({
     userId,
@@ -210,7 +246,11 @@ export async function recordGame(payload) {
     outcomeReason,
     color,
     opponentType: opponentType || 'engine',
+    opponentId: resolvedOpponentId,
+    opponentName: opponentName || null,
     opponentElo,
+    starsEarned,
+    assistsUsed,
     timeControl,
     category,
     moves,
@@ -221,7 +261,7 @@ export async function recordGame(payload) {
     userRdAfter: rdAfter,
   });
 
-  // Update profile global counts
+  // Update profile global counts & stars
   profile.gamesPlayed += 1;
   if (score === 1) {
     profile.wins += 1;
@@ -233,11 +273,46 @@ export async function recordGame(payload) {
     profile.draws += 1;
   }
   if (eloAfter > (profile.bestRating || 400)) profile.bestRating = eloAfter;
-  if (typeof engineLevel === 'number' && opponentType !== 'adaptive_engine') {
-    const clampedLevel = Math.max(1, Math.min(20, engineLevel));
-    profile.engineLevel = clampedLevel;
-    profile.savedManualStrength = clampedLevel;
+  if (clampedBotLevel !== null && opponentType !== 'adaptive_engine' && opponentType !== 'character') {
+    profile.engineLevel = clampedBotLevel;
+    profile.savedManualStrength = clampedBotLevel;
   }
+
+  // Persist bot / character stars
+  if (!profile.botStars) profile.botStars = new Map();
+  const starKey =
+    opponentType === 'character' && opponentId
+      ? `char_${opponentId}`
+      : resolvedOpponentId;
+  if (starKey && starsEarned > 0) {
+    const prevStars = Number(profile.botStars.get(starKey) || 0);
+    if (starsEarned > prevStars) {
+      profile.botStars.set(starKey, starsEarned);
+    }
+  }
+  let totalStars = 0;
+  for (const val of profile.botStars.values()) {
+    totalStars += Number(val || 0);
+  }
+  profile.totalStars = totalStars;
+
+  if (opponentType === 'character' && opponentId) {
+    if (!profile.characterStats) profile.characterStats = new Map();
+    const prevStat = profile.characterStats.get(opponentId) || {
+      gamesPlayed: 0,
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      bestStars: 0,
+    };
+    prevStat.gamesPlayed += 1;
+    if (score === 1) prevStat.wins += 1;
+    else if (score === 0) prevStat.losses += 1;
+    else prevStat.draws += 1;
+    prevStat.bestStars = Math.max(prevStat.bestStars || 0, starsEarned);
+    profile.characterStats.set(opponentId, prevStat);
+  }
+
   profile.lastPlayedAt = new Date();
   await profile.save();
 
@@ -265,12 +340,15 @@ export async function recordGame(payload) {
         eloDelta: eloChange,
         rd: rdAfter,
         opponentElo: opponentElo || 400,
+        stars: starsEarned,
         category,
         result,
       },
       meta: {
         gameId: String(game._id),
         opponentType: opponentType || 'engine',
+        opponentId: resolvedOpponentId,
+        opponentName: opponentName || null,
         outcomeReason,
       },
       dedupeKey: `chess-game-${String(game._id)}`,
@@ -288,6 +366,8 @@ export async function recordGame(payload) {
     gameId: game._id,
     category,
     isProvisional,
+    starsEarned,
+    totalStars: profile.totalStars,
   };
 }
 
@@ -304,7 +384,7 @@ export async function resignGame(payload) {
 export async function updateEngineSettings(userId, { engineLevel, adaptiveMode }) {
   const profile = await getOrCreateProfile(userId);
   if (typeof engineLevel === 'number') {
-    const clamped = Math.max(1, Math.min(20, engineLevel));
+    const clamped = Math.max(1, Math.min(MAX_BOT_LEVEL, engineLevel));
     profile.engineLevel = clamped;
     profile.savedManualStrength = clamped;
   }
@@ -342,6 +422,9 @@ export async function resetChessRatingTo400(userId) {
   profile.adaptiveMode = false;
   profile.engineLevel = 1;
   profile.savedManualStrength = 1;
+  profile.botStars = new Map();
+  profile.totalStars = 0;
+  profile.characterStats = new Map();
 
   await profile.save();
   return profile;
@@ -356,7 +439,7 @@ export async function getChessStats(userId) {
   const recentGames = await ChessGame.find({ userId })
     .sort({ createdAt: -1 })
     .limit(10)
-    .select('result color opponentElo timeControl category eloChange userEloBefore userEloAfter outcomeReason createdAt');
+    .select('result color opponentElo opponentType opponentId opponentName starsEarned timeControl category eloChange userEloBefore userEloAfter outcomeReason createdAt');
 
   const winRate = profile.gamesPlayed > 0 ? Math.round((profile.wins / profile.gamesPlayed) * 100) : 0;
 
@@ -388,6 +471,9 @@ export async function getChessStats(userId) {
       savedManualStrength: profile.savedManualStrength || profile.engineLevel || 1,
       adaptiveMode: profile.adaptiveMode || false,
       oneTimeRatingResetUsed: profile.oneTimeRatingResetUsed || false,
+      botStars: profile.botStars ? Object.fromEntries(profile.botStars) : {},
+      totalStars: profile.totalStars || 0,
+      characterStats: profile.characterStats ? Object.fromEntries(profile.characterStats) : {},
     },
     recentGames,
   };
