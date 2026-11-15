@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
+import { Link } from 'react-router-dom';
+import LanguageDictionaryCatalogue from '../components/LanguageDictionaryCatalogue';
+import LanguageSpellingAndSrs from '../components/LanguageSpellingAndSrs';
 import {
   Languages,
   Mic,
@@ -91,19 +94,14 @@ export const LanguagesPage = () => {
     notes: '',
   });
 
-  // --- FRENCH STATE ---
-  const [frenchMode, setFrenchMode] = useState('dictation'); // 'dictation' | 'writing'
+  // --- FRENCH & ENGLISH STATE ---
+  const [frenchMode, setFrenchMode] = useState('spelling'); // 'spelling' | 'dictation' | 'catalogue'
+  const [englishMode, setEnglishMode] = useState('spelling'); // 'spelling' | 'catalogue'
   const [frenchSentences, setFrenchSentences] = useState([]);
   const [currentFrenchIdx, setCurrentFrenchIdx] = useState(0);
   const [frenchInput, setFrenchInput] = useState('');
   const [frenchFeedback, setFrenchFeedback] = useState(null);
   const frenchInputRef = useRef(null);
-
-  // French Writing Chamber
-  const [writingPrompt, setWritingPrompt] = useState(null);
-  const [writingText, setWritingText] = useState('');
-  const [isGradingWriting, setIsGradingWriting] = useState(false);
-  const [writingResult, setWritingResult] = useState(null);
 
   // Fetch Igbo Telemetry
   const fetchTelemetry = async () => {
@@ -142,21 +140,10 @@ export const LanguagesPage = () => {
     }
   };
 
-  // Fetch writing prompt
-  const fetchWritingPrompt = async () => {
-    try {
-      const res = await api.get('/writing/prompt');
-      setWritingPrompt(res.data.data.prompt);
-    } catch (err) {
-      console.warn('Failed to load French prompt:', err);
-    }
-  };
-
   useEffect(() => {
     fetchTelemetry();
     fetchItems(activeIgboLevel);
     fetchFrenchSentences();
-    fetchWritingPrompt();
   }, [activeIgboLevel]);
 
   // Audio Pronouncer for French (SpeechSynthesis)
@@ -344,27 +331,6 @@ export const LanguagesPage = () => {
     }
   };
 
-  // Submit French Writing to Groq
-  const handleGradeWriting = async () => {
-    if (!writingPrompt || !writingText.trim()) return;
-    setIsGradingWriting(true);
-    setWritingResult(null);
-
-    try {
-      const res = await api.post('/writing/submit', {
-        promptId: writingPrompt.id || writingPrompt._id,
-        text: writingText,
-        clientElapsedMs: 60000,
-      });
-      setWritingResult(res.data.data);
-      toast.success('French composition evaluated by Groq AI evaluator.');
-    } catch (err) {
-      toast.error(err.message || 'French grading failed');
-    } finally {
-      setIsGradingWriting(false);
-    }
-  };
-
   const insertDiacritic = (char) => {
     setTypedInput((prev) => prev + char);
     typedInputRef.current?.focus();
@@ -395,11 +361,11 @@ export const LanguagesPage = () => {
         </div>
 
         {/* Sub-Track Switcher */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono flex-wrap">
           <button
             type="button"
             onClick={() => setSubTrack('ig')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-bold transition-all ${
               subTrack === 'ig'
                 ? 'bg-emerald-600 text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -410,13 +376,24 @@ export const LanguagesPage = () => {
           <button
             type="button"
             onClick={() => setSubTrack('fr')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-bold transition-all ${
               subTrack === 'fr'
                 ? 'bg-sky-600 text-white shadow-sm'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <span>🇫🇷 Français (Spelling & Writing)</span>
+            <span>🇫🇷 Français (Spelling, Dictation & SRS)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTrack('en')}
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-bold transition-all ${
+              subTrack === 'en'
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <span>🇬🇧 English (Spelling, Meaning & SRS)</span>
           </button>
         </div>
       </div>
@@ -1072,29 +1049,49 @@ export const LanguagesPage = () => {
       {subTrack === 'fr' && (
         <div className="space-y-6">
           {/* French Mode Switcher */}
-          <div className="flex items-center gap-2 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono w-fit">
-            <button
-              type="button"
-              onClick={() => setFrenchMode('dictation')}
-              className={`px-3 py-1.5 rounded-md font-bold transition-all ${
-                frenchMode === 'dictation'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 text-xs">
+            <div className="flex items-center gap-2 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono w-fit flex-wrap">
+              <button
+                type="button"
+                onClick={() => setFrenchMode('spelling')}
+                className={`px-3 py-1.5 rounded-md font-bold transition-all ${
+                  frenchMode === 'spelling'
+                    ? 'bg-sky-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                ⚡ Spelling &amp; Missed Words SRS
+              </button>
+              <button
+                type="button"
+                onClick={() => setFrenchMode('dictation')}
+                className={`px-3 py-1.5 rounded-md font-bold transition-all ${
+                  frenchMode === 'dictation'
+                    ? 'bg-sky-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                🎧 Dictation Mode (Sentences)
+              </button>
+              <button
+                type="button"
+                onClick={() => setFrenchMode('catalogue')}
+                className={`px-3 py-1.5 rounded-md font-bold transition-all ${
+                  frenchMode === 'catalogue'
+                    ? 'bg-sky-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                📖 Dictionary &amp; Catalogue
+              </button>
+            </div>
+
+            <Link
+              to="/writing"
+              className="px-3.5 py-2 rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold hover:bg-sky-500/20 transition-all"
             >
-              🎧 Dictation Mode (Sentences)
-            </button>
-            <button
-              type="button"
-              onClick={() => setFrenchMode('writing')}
-              className={`px-3 py-1.5 rounded-md font-bold transition-all ${
-                frenchMode === 'writing'
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              ✍️ Written Composition & AI Review
-            </button>
+              ✍️ Open French Writing Studio →
+            </Link>
           </div>
 
           {/* FRENCH MODE 1: SENTENCE DICTATION */}
@@ -1207,139 +1204,53 @@ export const LanguagesPage = () => {
             </div>
           )}
 
-          {/* FRENCH MODE 2: WRITTEN COMPOSITION & GROQ REVIEW */}
-          {frenchMode === 'writing' && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-sm space-y-6">
-              {writingPrompt ? (
-                <div className="space-y-4">
-                  <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block">
-                      Active Writing Prompt // Level {writingPrompt.level}
-                    </span>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-                      {writingPrompt.title}
-                    </h3>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
-                      {writingPrompt.promptText}
-                    </p>
-                    <div className="flex items-center gap-4 text-xs text-slate-400 mt-2">
-                      <span>Min Words: {writingPrompt.minWords}</span>
-                      <span>
-                        Required Words: {(writingPrompt.requiredWords || []).join(', ') || 'None'}
-                      </span>
-                    </div>
-                  </div>
+          {/* FRENCH MODE 2: WRITTEN COMPOSITIONS LIVE AT /writing (NO DUPLICATE HERE) */}
+          {/* FRENCH MODE 3: DICTIONARY & WORD CATALOGUE */}
+          {frenchMode === 'catalogue' && (
+            <LanguageDictionaryCatalogue language="french" />
+          )}
 
-                  <textarea
-                    rows={6}
-                    value={writingText}
-                    onChange={(e) => setWritingText(e.target.value)}
-                    placeholder="Rédigez votre composition en français ici..."
-                    className="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-900 dark:text-white font-sans text-sm focus:border-sky-500 outline-none"
-                  ></textarea>
+          {/* FRENCH MODE 4: SPELLING CRUCIBLE & SM-2 MISSED WORDS SRS */}
+          {frenchMode === 'spelling' && (
+            <LanguageSpellingAndSrs language="french" />
+          )}
+        </div>
+      )}
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-400 font-mono">
-                      Word Count: {writingText.trim().split(/\s+/).filter(Boolean).length} /{' '}
-                      {writingPrompt.minWords}
-                    </span>
+      {/* ========================================================= */}
+      {/* SUB-TRACK 3: ENGLISH SPELLING, MEANING & SRS               */}
+      {/* ========================================================= */}
+      {subTrack === 'en' && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 text-xs">
+            <button
+              type="button"
+              onClick={() => setEnglishMode('spelling')}
+              className={`px-3.5 py-2 rounded-lg font-bold transition-all ${
+                englishMode === 'spelling'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              ⚡ Spelling Drill &amp; Missed Words SRS
+            </button>
+            <button
+              type="button"
+              onClick={() => setEnglishMode('catalogue')}
+              className={`px-3.5 py-2 rounded-lg font-bold transition-all ${
+                englishMode === 'catalogue'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              📖 Dynamic Word Catalogue
+            </button>
+          </div>
 
-                    <button
-                      type="button"
-                      disabled={isGradingWriting || !writingText.trim()}
-                      onClick={handleGradeWriting}
-                      className="py-2.5 px-6 rounded-lg bg-sky-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-sky-500 disabled:opacity-50 flex items-center gap-2"
-                    >
-                      {isGradingWriting ? (
-                        <span>Analyzing with Groq AI...</span>
-                      ) : (
-                        <>
-                          <span>Submit Composition</span>
-                          <Send className="w-3.5 h-3.5" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Groq Grading Results Display */}
-                  {writingResult && (
-                    <div className="p-5 rounded-xl border border-sky-500/30 bg-sky-500/5 space-y-4">
-                      <div className="flex items-center justify-between border-b border-sky-500/20 pb-3">
-                        <div>
-                          <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block">
-                            Groq AI Evaluation Result
-                          </span>
-                          <span className="text-2xl font-black text-sky-600 dark:text-sky-400">
-                            Score: {writingResult.score} / 100
-                          </span>
-                        </div>
-                        <span className="text-xs font-mono text-slate-500">
-                          Outcome: {writingResult.adaptation?.outcome}
-                        </span>
-                      </div>
-
-                      {/* Corrections List */}
-                      {writingResult.corrections?.length > 0 && (
-                        <div className="space-y-2">
-                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-                            Specific Corrections:
-                          </span>
-                          {writingResult.corrections.map((c, i) => (
-                            <div
-                              key={i}
-                              className="p-3 rounded-lg border border-rose-500/20 bg-rose-500/5 text-xs space-y-1"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="line-through text-rose-500 font-mono">
-                                  {c.original}
-                                </span>
-                                <span>→</span>
-                                <span className="font-bold text-emerald-500 font-mono">
-                                  {c.fixed}
-                                </span>
-                              </div>
-                              <p className="text-slate-600 dark:text-slate-400">
-                                <strong>Rule:</strong> {c.reason}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Strengths */}
-                      {writingResult.strengths?.length > 0 && (
-                        <div className="space-y-1 text-xs">
-                          <span className="font-bold uppercase tracking-wider text-slate-400 block">
-                            Commendations:
-                          </span>
-                          <ul className="list-disc pl-4 space-y-0.5 text-slate-700 dark:text-slate-300">
-                            {writingResult.strengths.map((s, i) => (
-                              <li key={i}>{s}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-
-                      {/* Polished Rewrite */}
-                      {writingResult.rewrite && (
-                        <div className="p-3 rounded-lg border border-sky-500/30 bg-sky-500/10 text-xs space-y-1">
-                          <span className="font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 block">
-                            Idiomatic Polish:
-                          </span>
-                          <p className="italic text-slate-800 dark:text-slate-200">
-                            "{writingResult.rewrite}"
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-6 text-center text-xs text-slate-400">
-                  Loading French writing prompt...
-                </div>
-              )}
-            </div>
+          {englishMode === 'spelling' ? (
+            <LanguageSpellingAndSrs language="english" />
+          ) : (
+            <LanguageDictionaryCatalogue language="english" />
           )}
         </div>
       )}

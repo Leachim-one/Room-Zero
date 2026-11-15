@@ -16,6 +16,16 @@ import {
   submitIgboDrill,
   getIgboStats,
   getDictationSentences,
+  getFrenchCatalogueWords,
+  getRandomFrenchWord,
+  addFrenchWord,
+  getEnglishWordsCatalogue,
+  getRandomEnglishWord,
+  lookupWordUsage,
+  fetchDynamicLanguageWords,
+  getSrsQueue,
+  createMissedWordEntry,
+  gradeSrsReview,
 } from '../controllers/languages.controller.js';
 
 const router = Router();
@@ -48,7 +58,21 @@ router.post('/igbo/drills/submit', submitIgboDrill);
 // Igbo Speaking Telemetry
 router.get('/igbo/stats', getIgboStats);
 
-// --- FRENCH EXTENSIONS ---
+// --- FRENCH EXTENSIONS & CATALOGUE ---
 router.get('/french/dictation/sentences', getDictationSentences);
+router.get('/french/words', getFrenchCatalogueWords);
+router.get('/french/dictionary/random', getRandomFrenchWord);
+router.post('/french/words', addFrenchWord);
+
+// --- ENGLISH SPELLING & CATALOGUE ---
+router.get('/english/words', getEnglishWordsCatalogue);
+router.get('/english/dictionary/random', getRandomEnglishWord);
+
+// --- DYNAMIC DICTIONARY ENGINE & SM-2 MISSED WORDS SRS ---
+router.get('/words/lookup', lookupWordUsage);
+router.get('/words/dynamic', fetchDynamicLanguageWords);
+router.get('/srs/due', getSrsQueue);
+router.post('/srs/missed', createMissedWordEntry);
+router.post('/srs/:id/review', gradeSrsReview);
 
 export default router;

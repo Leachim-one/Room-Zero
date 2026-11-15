@@ -26,6 +26,7 @@ export const submitDrill = asyncHandler(async (req, res) => {
     track,
     sessionId,
     submittedAnswers: answers,
+    userTimezone: req.user?.timezone || 'Africa/Lagos',
   });
 
   res.status(200).json({

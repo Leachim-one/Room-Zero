@@ -26,7 +26,17 @@ const attemptSchema = new mongoose.Schema(
     track: {
       type: String,
       required: true,
-      enum: ['maths', 'french_spelling', 'french_writing', 'igbo_drill', 'igbo_shadowing'],
+      enum: [
+        'maths',
+        'working_memory',
+        'logic',
+        'processing_speed',
+        'french_spelling',
+        'english_spelling',
+        'french_writing',
+        'igbo_drill',
+        'igbo_shadowing',
+      ],
       index: true,
     },
     level: {

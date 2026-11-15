@@ -1,46 +1,68 @@
 import { Attempt } from '../models/Attempt.js';
 import { TrackState } from '../models/TrackState.js';
 import { ApiError } from '../utils/ApiError.js';
-import { generateMathsDrill } from './drillGenerator.js';
+import {
+  generateMathsDrill,
+  generateWorkingMemoryDrill,
+  generateLogicDrill,
+  generateProcessingSpeedDrill,
+} from './drillGenerator.js';
 import { generateSpellingDrill, normalizeSpelling } from './frenchSpellingGenerator.js';
+import { generateEnglishSpellingDrill, normalizeEnglishSpelling } from './englishSpellingGenerator.js';
 import { generateDictationDrill } from './frenchDictationGenerator.js';
 import { analyzeFrenchSpellingMistake } from '../utils/frenchErrorAnalyzer.js';
+import { analyzeEnglishSpellingMistake } from '../utils/englishErrorAnalyzer.js';
 import { evaluateSessionAdaptation, calculateTimePressure } from './adaptiveEngine.js';
 import { createInstructorFeedback } from './instructorService.js';
+import { recordMissedWord } from './missedWordSrs.service.js';
+import { safeRecordProgressEvent } from './progressEvents.service.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
+
+const COGNITIVE_DRILL_TRACKS = new Set(['maths', 'working_memory', 'logic', 'processing_speed']);
+const LANGUAGE_DRILL_TRACKS = new Set(['french_spelling', 'english_spelling']);
 
 /**
  * Ensures a TrackState document exists for the user and track.
  * French spelling starts at Level 2 per specification.
  */
 export const getOrCreateTrackState = async (userId, track) => {
-  let trackState = await TrackState.findOne({ userId, track });
+  const startingLevel =
+    track === 'french_spelling'
+      ? ENGINE_CONFIG.FRENCH_SPELLING.STARTING_LEVEL
+      : ENGINE_CONFIG.ADAPTATION.INITIAL_LEVEL;
 
-  if (!trackState) {
-    const startingLevel =
-      track === 'french_spelling'
-        ? ENGINE_CONFIG.FRENCH_SPELLING.STARTING_LEVEL
-        : ENGINE_CONFIG.ADAPTATION.INITIAL_LEVEL;
-
-    trackState = await TrackState.create({
-      userId,
-      track,
-      level: startingLevel,
-      timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
-      unlocked: true,
-    });
+  try {
+    const trackState = await TrackState.findOneAndUpdate(
+      { userId, track },
+      {
+        $setOnInsert: {
+          userId,
+          track,
+          level: startingLevel,
+          timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
+          unlocked: true,
+        },
+      },
+      { upsert: true, new: true }
+    );
+    return trackState;
+  } catch (err) {
+    if (err?.code === 11000) {
+      return TrackState.findOne({ userId, track });
+    }
+    throw err;
   }
-
-  return trackState;
 };
 
 /**
- * Generates and initiates a new drill session for either Maths or French Spelling.
+ * Generates and initiates a new drill session across cognitive tracks or language spelling tracks.
  * Supports mode='dictation' for French sentence dictation practice.
  */
 export const startDrillSession = async ({ userId, track, mode = 'word' }) => {
-  if (track !== 'maths' && track !== 'french_spelling') {
-    throw ApiError.badRequest(`Unsupported drill track: ${track}. Supported: maths, french_spelling.`);
+  if (!COGNITIVE_DRILL_TRACKS.has(track) && !LANGUAGE_DRILL_TRACKS.has(track)) {
+    throw ApiError.badRequest(
+      `Unsupported drill track: ${track}. Supported: maths, working_memory, logic, processing_speed, french_spelling, english_spelling.`
+    );
   }
 
   const trackState = await getOrCreateTrackState(userId, track);
@@ -48,6 +70,12 @@ export const startDrillSession = async ({ userId, track, mode = 'word' }) => {
 
   if (track === 'maths') {
     drill = generateMathsDrill(trackState.level, trackState.timeScale);
+  } else if (track === 'working_memory') {
+    drill = generateWorkingMemoryDrill(trackState.level, trackState.timeScale);
+  } else if (track === 'logic') {
+    drill = generateLogicDrill(trackState.level, trackState.timeScale);
+  } else if (track === 'processing_speed') {
+    drill = generateProcessingSpeedDrill(trackState.level, trackState.timeScale);
   } else if (track === 'french_spelling') {
     if (mode === 'dictation') {
       drill = await generateDictationDrill({
@@ -61,6 +89,12 @@ export const startDrillSession = async ({ userId, track, mode = 'word' }) => {
         timeScale: trackState.timeScale,
       });
     }
+  } else if (track === 'english_spelling') {
+    drill = await generateEnglishSpellingDrill({
+      userId,
+      level: trackState.level,
+      timeScale: trackState.timeScale,
+    });
   }
 
   // Store attempt session with server-side answers and start timestamp
@@ -86,6 +120,7 @@ export const startDrillSession = async ({ userId, track, mode = 'word' }) => {
     targetAvgSeconds: drill.targetAvgSeconds,
     questions: drill.clientQuestions,
     recycledCount: drill.recycledCount || 0,
+    offlineFallback: Boolean(drill.offlineFallback),
   };
 };
 
@@ -93,7 +128,13 @@ export const startDrillSession = async ({ userId, track, mode = 'word' }) => {
  * Validates, grades, and computes adaptive progression for a submitted drill.
  * Enforces timing integrity against server clock, then triggers Instructor AI feedback.
  */
-export const submitDrillSession = async ({ userId, track, sessionId, submittedAnswers = [] }) => {
+export const submitDrillSession = async ({
+  userId,
+  track,
+  sessionId,
+  submittedAnswers = [],
+  userTimezone = 'Africa/Lagos',
+}) => {
   const attempt = await Attempt.findOne({ _id: sessionId, userId, track });
 
   if (!attempt) {
@@ -140,6 +181,8 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
     submittedMap.set(ans.id, ans);
   });
 
+  const missedItemsToSave = [];
+
   attempt.questions.forEach((q) => {
     const userSubmission = submittedMap.get(q.id);
     const submittedVal = userSubmission ? userSubmission.answer : null;
@@ -155,6 +198,24 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
         submittedVal !== undefined &&
         String(submittedVal).trim() !== '' &&
         Number(submittedVal) === Number(q.expectedAnswer);
+    } else if (track === 'working_memory') {
+      const cleanSub = String(submittedVal ?? '').replace(/\s+/g, '').toUpperCase();
+      const cleanExp = String(q.expectedAnswer ?? '').replace(/\s+/g, '').toUpperCase();
+      isCorrect = cleanSub !== '' && cleanSub === cleanExp;
+      if (!isCorrect) {
+        why = `Expected "${cleanExp}", received "${cleanSub || '(blank)'}".`;
+      }
+    } else if (track === 'logic' || track === 'processing_speed') {
+      const aliasMap = { YES: 'Y', NO: 'N', LEFT: 'L', RIGHT: 'R', EQUAL: 'E' };
+      let cleanSub = String(submittedVal ?? '').trim().toUpperCase();
+      if (track === 'processing_speed' && aliasMap[cleanSub]) {
+        cleanSub = aliasMap[cleanSub];
+      }
+      const cleanExp = String(q.expectedAnswer ?? '').trim().toUpperCase();
+      isCorrect = cleanSub !== '' && cleanSub === cleanExp;
+      if (!isCorrect) {
+        why = `Expected "${cleanExp}", received "${String(submittedVal ?? '(blank)')}".`;
+      }
     } else if (track === 'french_spelling') {
       isCorrect =
         submittedVal !== null &&
@@ -172,6 +233,44 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
             errorPatterns.spelling++;
           }
         }
+        if (!attempt.dictationMode && q.expectedAnswer) {
+          missedItemsToSave.push({
+            language: 'french',
+            word: q.expectedAnswer,
+            meaning: q.prompt || '',
+            submittedAnswer: submittedVal || '',
+            errorType: errorCategory || 'spelling',
+          });
+        }
+      }
+    } else if (track === 'english_spelling') {
+      isCorrect =
+        submittedVal !== null &&
+        submittedVal !== undefined &&
+        normalizeEnglishSpelling(submittedVal) === normalizeEnglishSpelling(q.expectedAnswer);
+
+      if (!isCorrect) {
+        const diag = analyzeEnglishSpellingMistake(submittedVal, q.expectedAnswer);
+        if (diag) {
+          why = diag.why;
+          errorCategory = diag.category;
+          if (errorPatterns[diag.category] !== undefined) {
+            errorPatterns[diag.category]++;
+          } else {
+            errorPatterns.spelling++;
+          }
+        } else {
+          why = `Expected "${q.expectedAnswer}", received "${submittedVal || '(blank)'}".`;
+          errorCategory = 'spelling';
+          errorPatterns.spelling++;
+        }
+        missedItemsToSave.push({
+          language: 'english',
+          word: q.expectedAnswer,
+          meaning: q.prompt || '',
+          submittedAnswer: submittedVal || '',
+          errorType: errorCategory || 'spelling',
+        });
       }
     }
 
@@ -233,6 +332,76 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
   attempt.status = 'completed';
   await attempt.save();
 
+  // Persist missed spelling words into the personal SM-2 SRS deck
+  const savedMissedWords = [];
+  for (const item of missedItemsToSave) {
+    try {
+      const saved = await recordMissedWord({
+        userId,
+        language: item.language,
+        word: item.word,
+        meaning: item.meaning,
+        submittedAnswer: item.submittedAnswer,
+        errorType: item.errorType,
+        source: 'drill',
+        enrichOnline: false,
+      });
+      if (saved) savedMissedWords.push(saved);
+    } catch {
+      // non-fatal
+    }
+  }
+
+  // Emit TG0 ProgressEvent (drills vs languages)
+  const eventModule = LANGUAGE_DRILL_TRACKS.has(track) ? 'languages' : 'drills';
+  const eventPage = LANGUAGE_DRILL_TRACKS.has(track) ? '/languages' : '/drills';
+  const accuracyPct = Math.round(accuracy * 100);
+  await safeRecordProgressEvent(
+    userId,
+    {
+      module: eventModule,
+      page: eventPage,
+      kind: 'session_completed',
+      date: attempt.submittedAt.toISOString(),
+      durationSec: Math.max(1, Math.round(totalClientMs / 1000)),
+      passed: accuracy >= 0.7,
+      score: accuracyPct,
+      metrics: {
+        accuracyPct,
+        avgSeconds,
+        wordsMissed: missedItemsToSave.length,
+      },
+      meta: {
+        track,
+        previousLevel: adaptation.previousLevel,
+        newLevel: adaptation.newLevel,
+        outcome: adaptation.outcome,
+      },
+      dedupeKey: `drill-${String(attempt._id)}`,
+    },
+    userTimezone
+  );
+
+  if (adaptation.newLevel !== adaptation.previousLevel) {
+    await safeRecordProgressEvent(
+      userId,
+      {
+        module: eventModule,
+        page: eventPage,
+        kind: 'level_change',
+        date: attempt.submittedAt.toISOString(),
+        score: adaptation.newLevel,
+        meta: {
+          track,
+          previousLevel: adaptation.previousLevel,
+          newLevel: adaptation.newLevel,
+        },
+        dedupeKey: `drill-lvl-${String(attempt._id)}`,
+      },
+      userTimezone
+    );
+  }
+
   // Automatically generate AI / Fallback Instructor Feedback
   let instructors = null;
   try {
@@ -278,6 +447,7 @@ export const submitDrillSession = async ({ userId, track, sessionId, submittedAn
     timePressurePct: adaptation.timePressurePct,
     breakdown,
     errorPatterns,
+    savedMissedCount: savedMissedWords.length,
     instructors,
   };
 };

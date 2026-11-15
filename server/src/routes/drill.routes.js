@@ -7,15 +7,24 @@ import { validate } from '../middleware/validate.middleware.js';
 
 const router = Router();
 
+const SUPPORTED_DRILL_TRACKS = [
+  'maths',
+  'working_memory',
+  'logic',
+  'processing_speed',
+  'french_spelling',
+  'english_spelling',
+];
+
 const startSchema = z.object({
   params: z.object({
-    track: z.enum(['maths', 'french_spelling']),
+    track: z.enum(SUPPORTED_DRILL_TRACKS),
   }),
 });
 
 const submitSchema = z.object({
   params: z.object({
-    track: z.enum(['maths', 'french_spelling']),
+    track: z.enum(SUPPORTED_DRILL_TRACKS),
   }),
   body: z.object({
     sessionId: z.string().min(1, 'Session ID is required'),

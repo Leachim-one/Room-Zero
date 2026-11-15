@@ -95,7 +95,7 @@ export const ENGINE_CONFIG = {
 
   // Track Unlock Schedule (Days since user signup, 1-indexed)
   UNLOCK_SCHEDULE: {
-    1: ['cs', 'maths', 'bodyweight'],
+    1: ['cs', 'maths', 'working_memory', 'logic', 'processing_speed', 'english_spelling', 'bodyweight'],
     4: ['french_spelling'],
     8: ['chess'],
     11: ['french_writing'],

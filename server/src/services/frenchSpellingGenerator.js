@@ -1,6 +1,8 @@
 import { Word } from '../models/Word.js';
 import { Attempt } from '../models/Attempt.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
+import { getDynamicWords, buildSpellingBreakdown } from './dictionary.service.js';
+import { getMissedWordsQueue } from './missedWordSrs.service.js';
 
 const {
   WORDS_PER_SESSION,
@@ -70,45 +72,105 @@ export const getRecentSpellingMisses = async (userId, limit = MAX_RECYCLED_MISSE
 };
 
 /**
+ * Normalizes heterogeneous word records (MissedWord, DictionaryWord, or Word) into a common drill shape.
+ */
+function normalizeFrenchCandidate(item) {
+  if (!item) return null;
+  const french = String(item.word || item.french || '').trim().toLowerCase();
+  if (!french) return null;
+  const english =
+    item.translationEn ||
+    item.translation ||
+    item.meaning ||
+    item.english ||
+    item.definitions?.[0]?.definition ||
+    `French term (${french.length} letters)`;
+  return {
+    french,
+    english: String(english).trim(),
+    phonetic: item.ipa || item.phonetic || '',
+    audioUrl: item.audioUrl || '',
+    exampleSentence: item.exampleSentence || item.definitions?.[0]?.example || '',
+    spellingBreakdown: item.spellingBreakdown || buildSpellingBreakdown(french, 'fr'),
+    source: item.source || 'wiktionary',
+  };
+}
+
+/**
  * Generates an 8-word French spelling session:
- * - Recycles up to 3 recent misses
- * - Fills remainder from Word bank at user's current level
- * - Computes dynamic time limits per word
+ * - Recycles up to 3 SM-2 due missed words (plus recent attempt misses if SRS empty)
+ * - Fills remainder from dynamic online word engine (cached in MongoDB; graceful offline cache fallback)
+ * - ZERO hard-coded static word lists
  */
 export const generateSpellingDrill = async ({ userId, level = 2, timeScale = 1.0 }) => {
   const effectiveLevel = Math.min(Math.max(1, level), 6);
+  const selectedWords = [];
+  const selectedFrenchSet = new Set();
 
-  // 1. Fetch recent misses
-  const recentMissStrings = await getRecentSpellingMisses(userId, MAX_RECYCLED_MISSES);
+  const pushUnique = (doc) => {
+    const norm = normalizeFrenchCandidate(doc);
+    if (!norm || selectedFrenchSet.has(norm.french)) return false;
+    selectedFrenchSet.add(norm.french);
+    selectedWords.push(norm);
+    return true;
+  };
 
-  // 2. Lookup Word documents for misses if available
-  const recycledWordDocs = await Word.find({
-    french: { $in: recentMissStrings },
-  });
-
-  const selectedWords = [...recycledWordDocs];
-  const selectedFrenchSet = new Set(selectedWords.map((w) => w.french));
-
-  // 3. Fill the remainder up to 8 words from the level bank
-  const needed = WORDS_PER_SESSION - selectedWords.length;
-  if (needed > 0) {
-    const levelWords = await Word.find({
-      level: effectiveLevel,
-      french: { $nin: Array.from(selectedFrenchSet) },
-    });
-
-    // Shuffle and pick
-    const shuffled = levelWords.sort(() => 0.5 - Math.random());
-    const fillers = shuffled.slice(0, needed);
-    selectedWords.push(...fillers);
+  // 1. Prioritize SM-2 due MissedWord items first
+  let recycledCount = 0;
+  try {
+    const srsQueue = await getMissedWordsQueue(userId, 'french');
+    for (const dueItem of (srsQueue?.due || []).slice(0, MAX_RECYCLED_MISSES)) {
+      if (pushUnique(dueItem)) recycledCount += 1;
+    }
+  } catch {
+    // non-fatal
   }
 
-  // Fallback if word bank is small: duplicate or pick any level words
+  // Fallback: recent attempt misses if SRS due deck had fewer than cap
+  if (recycledCount < MAX_RECYCLED_MISSES) {
+    const recentMissStrings = await getRecentSpellingMisses(userId, MAX_RECYCLED_MISSES - recycledCount);
+    if (recentMissStrings.length > 0) {
+      const legacyRecycled = await Word.find({ french: { $in: recentMissStrings } }).lean();
+      for (const w of legacyRecycled) {
+        if (pushUnique(w)) recycledCount += 1;
+      }
+    }
+  }
+
+  // 2. Fetch fresh words online via dictionary engine (caches into MongoDB; offline cache fallback inside getDynamicWords)
+  const needed = Math.max(0, WORDS_PER_SESSION - selectedWords.length);
+  let offlineFallback = false;
+  if (needed > 0) {
+    try {
+      const dyn = await getDynamicWords({
+        language: 'fr',
+        level: effectiveLevel,
+        count: Math.max(12, WORDS_PER_SESSION * 2),
+        forceOnline: true,
+      });
+      offlineFallback = Boolean(dyn?.offlineFallback);
+      const shuffledDyn = [...(dyn?.words || [])].sort(() => 0.5 - Math.random());
+      for (const dw of shuffledDyn) {
+        if (selectedWords.length >= WORDS_PER_SESSION) break;
+        pushUnique(dw);
+      }
+    } catch {
+      offlineFallback = true;
+    }
+  }
+
+  // 3. Final MongoDB Word fallback if still below session count
   if (selectedWords.length < WORDS_PER_SESSION) {
-    const anyWords = await Word.find({
+    const levelWords = await Word.find({
+      level: { $lte: Math.min(6, effectiveLevel + 1) },
       french: { $nin: Array.from(selectedFrenchSet) },
-    }).limit(WORDS_PER_SESSION - selectedWords.length);
-    selectedWords.push(...anyWords);
+    })
+      .limit(24)
+      .lean();
+    for (const w of levelWords.sort(() => 0.5 - Math.random())) {
+      if (selectedWords.length >= WORDS_PER_SESSION) break;
+      pushUnique(w);
+    }
   }
 
   // 4. Shuffle full session list
@@ -132,18 +194,22 @@ export const generateSpellingDrill = async ({ userId, level = 2, timeScale = 1.0
       questionTimeLimitMs,
     });
 
-    // Client receives spokenWord for SpeechSynthesis, English meaning, and timing
     clientQuestions.push({
       id: qId,
-      spokenWord: w.french, // Audio prompt for browser SpeechSynthesis
+      spokenWord: w.french,
       englishMeaning: w.english,
+      phonetic: w.phonetic,
+      exampleSentence: w.exampleSentence,
+      spellingBreakdown: w.spellingBreakdown,
+      audioUrl: w.audioUrl,
+      source: w.source,
       letterCount: countFrenchLetters(w.french),
       timeLimitSeconds,
       questionTimeLimitMs,
     });
   });
 
-  const avgTimeLimitSeconds = totalTimeSeconds / sessionWords.length;
+  const avgTimeLimitSeconds = sessionWords.length > 0 ? totalTimeSeconds / sessionWords.length : 18;
   const targetAvgSeconds = Number((avgTimeLimitSeconds * 0.6).toFixed(2));
 
   return {
@@ -151,6 +217,7 @@ export const generateSpellingDrill = async ({ userId, level = 2, timeScale = 1.0
     clientQuestions,
     targetAvgSeconds,
     questionCount: sessionWords.length,
-    recycledCount: recycledWordDocs.length,
+    recycledCount,
+    offlineFallback,
   };
 };

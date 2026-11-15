@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
 import { DrillSkeleton } from '../components/Skeleton';
+import { InstructorCard } from '../components/InstructorCard';
 import {
   Flame,
   Zap,
@@ -14,16 +16,16 @@ import {
   TrendingUp,
   TrendingDown,
   AlertCircle,
-  Volume2,
-  Lock,
   Languages,
-  Keyboard,
+  Brain,
+  Cpu,
 } from 'lucide-react';
 
 export const DrillPage = () => {
   const toast = useToast();
-  const [activeTrack, setActiveTrack] = useState('maths'); // 'maths' | 'french_spelling'
-  const [frenchMode, setFrenchMode] = useState('word'); // 'word' | 'dictation'
+  const [activeTrack, setActiveTrack] = useState('maths'); // 'maths' | 'working_memory' | 'logic' | 'processing_speed'
+  const [memoryVisible, setMemoryVisible] = useState(false);
+  const memoryTimerRef = useRef(null);
   const [systemState, setSystemState] = useState(null);
   const [session, setSession] = useState(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -39,9 +41,6 @@ export const DrillPage = () => {
   const questionStartTimeRef = useRef(null);
   const inputRef = useRef(null);
   const timerIntervalRef = useRef(null);
-
-  // Accent helper list for Francophone keyboard ease (é è ê à â ç ô û ù î ï œ)
-  const FRENCH_ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'û', 'ù', 'î', 'ï', 'œ'];
 
   const handleCancelDrill = () => {
     if (!isDrillActive) return;
@@ -82,8 +81,8 @@ export const DrillPage = () => {
     fetchState();
   }, []);
 
-  // Initialize drill session from server
-  const initDrill = async (track = activeTrack, mode = frenchMode) => {
+  // Initialize cognitive drill session from server
+  const initDrill = async (track = activeTrack) => {
     try {
       setError(null);
       setResult(null);
@@ -92,9 +91,7 @@ export const DrillPage = () => {
       setInputValue('');
       setIsDrillActive(false);
 
-      const url =
-        track === 'french_spelling' ? `/drills/${track}/start?mode=${mode}` : `/drills/${track}/start`;
-      const res = await api.post(url);
+      const res = await api.post(`/drills/${track}/start`);
       setSession(res.data.data);
     } catch (err) {
       setError(err.message || `Failed to start ${track} drill.`);
@@ -102,33 +99,10 @@ export const DrillPage = () => {
   };
 
   useEffect(() => {
-    initDrill(activeTrack, frenchMode);
-  }, [activeTrack, frenchMode]);
+    initDrill(activeTrack, 'word');
+  }, [activeTrack]);
 
-  // French SpeechSynthesis audio pronouncer
-  const speakFrenchWord = (word) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !word) return;
-
-    try {
-      window.speechSynthesis.cancel(); // Stop any pending utterance
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = 'fr-FR';
-      utterance.rate = 0.9; // Slightly deliberate pronunciation for spelling clarity
-
-      // Attempt to pick a native fr-FR voice if available in browser
-      const voices = window.speechSynthesis.getVoices();
-      const frenchVoice = voices.find((v) => v.lang.startsWith('fr') || v.lang === 'fr-FR');
-      if (frenchVoice) {
-        utterance.voice = frenchVoice;
-      }
-
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      console.warn('SpeechSynthesis error:', e);
-    }
-  };
-
-  // When question advances: reset timer, focus input, and speak French word if spelling track
+  // When question advances: reset timer, focus input, and flash Working Memory sequence if applicable
   useEffect(() => {
     if (!isDrillActive || !session || !session.questions[currentIdx]) return;
 
@@ -137,17 +111,18 @@ export const DrillPage = () => {
     setTimeRemainingMs(limitMs);
     questionStartTimeRef.current = Date.now();
 
-    // Auto focus
-    setTimeout(() => {
-      inputRef.current?.focus();
-    }, 50);
-
-    // If French spelling, pronounce the word
-    if (activeTrack === 'french_spelling') {
-      const audioToSpeak = currentQuestion.spokenWord || currentQuestion.spokenSentence;
-      if (audioToSpeak) {
-        speakFrenchWord(audioToSpeak);
-      }
+    if (memoryTimerRef.current) clearTimeout(memoryTimerRef.current);
+    if (currentQuestion.displayMode === 'working_memory' && currentQuestion.flashSequence) {
+      setMemoryVisible(true);
+      memoryTimerRef.current = setTimeout(() => {
+        setMemoryVisible(false);
+        inputRef.current?.focus();
+      }, currentQuestion.flashDurationMs || 2000);
+    } else {
+      setMemoryVisible(false);
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 50);
     }
 
     if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
@@ -165,6 +140,7 @@ export const DrillPage = () => {
 
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+      if (memoryTimerRef.current) clearTimeout(memoryTimerRef.current);
     };
   }, [isDrillActive, currentIdx, session, activeTrack]);
 
@@ -226,12 +202,16 @@ export const DrillPage = () => {
     if (e.key === 'Enter') {
       e.preventDefault();
       handleAnswerSubmit(false);
-    } else if (e.ctrlKey && e.code === 'Space' && activeTrack === 'french_spelling') {
+    } else if (e.ctrlKey && e.code === 'Space') {
       // Shortcut Ctrl+Space to repeat pronunciation
       e.preventDefault();
       const currentQ = session?.questions[currentIdx];
       if (currentQ?.spokenWord) {
-        speakFrenchWord(currentQ.spokenWord);
+        if (activeTrack === 'french_spelling') {
+          speakFrenchWord(currentQ.spokenWord);
+        } else if (activeTrack === 'english_spelling') {
+          speakEnglishWord(currentQ.spokenWord);
+        }
       }
     }
   };
@@ -270,79 +250,71 @@ export const DrillPage = () => {
     }
   };
 
-  const isFrenchUnlocked = systemState?.unlockedTracks?.includes('french_spelling');
-  const dayNumber = systemState?.dayNumber || 1;
-
   if (!session && !error) {
     return <DrillSkeleton />;
   }
 
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-fadeIn font-mono">
-      {/* Track Selector Tabs */}
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div className="flex items-center gap-2">
-          {/* Maths Tab */}
+      {/* Cognitive Track Selector Tabs + Link to Languages */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={isDrillActive}
             onClick={() => setActiveTrack('maths')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
               activeTrack === 'maths'
                 ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
                 : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            <Zap className="w-3.5 h-3.5 text-amber-500" />
+            <Flame className="w-3.5 h-3.5 text-amber-500" />
             <span>Mental Maths</span>
           </button>
 
-          {/* French Spelling Tab */}
           <button
             type="button"
-            disabled={isDrillActive || !isFrenchUnlocked}
-            onClick={() => setActiveTrack('french_spelling')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
-              activeTrack === 'french_spelling'
+            disabled={isDrillActive}
+            onClick={() => setActiveTrack('working_memory')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+              activeTrack === 'working_memory'
                 ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
-                : !isFrenchUnlocked
-                ? 'opacity-50 cursor-not-allowed text-slate-400'
                 : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
-            title={!isFrenchUnlocked ? 'Unlocks on Crucible Day 4' : 'French Spelling Track'}
           >
-            <Languages className="w-3.5 h-3.5 text-sky-500" />
-            <span>French Spelling</span>
-            {!isFrenchUnlocked && <Lock className="w-3 h-3 text-slate-400" />}
+            <Brain className="w-3.5 h-3.5 text-indigo-500" />
+            <span>Working Memory</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isDrillActive}
+            onClick={() => setActiveTrack('logic')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+              activeTrack === 'logic'
+                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
+                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Cpu className="w-3.5 h-3.5 text-sky-500" />
+            <span>Logic</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isDrillActive}
+            onClick={() => setActiveTrack('processing_speed')}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+              activeTrack === 'processing_speed'
+                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
+                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5 text-emerald-500" />
+            <span>Processing Speed</span>
           </button>
         </div>
-
-        {activeTrack === 'french_spelling' && !isDrillActive && !result && (
-          <div className="flex items-center gap-1.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
-            <button
-              type="button"
-              onClick={() => setFrenchMode('word')}
-              className={`px-3 py-1 rounded-md transition-all font-semibold ${
-                frenchMode === 'word'
-                  ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
-            >
-              Word Orthography
-            </button>
-            <button
-              type="button"
-              onClick={() => setFrenchMode('dictation')}
-              className={`px-3 py-1 rounded-md transition-all font-semibold ${
-                frenchMode === 'dictation'
-                  ? 'bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
-              }`}
-            >
-              Dictation Mode
-            </button>
-          </div>
-        )}
 
         {session && (
           <div className="flex items-center gap-3 text-xs">
@@ -358,18 +330,19 @@ export const DrillPage = () => {
         )}
       </div>
 
-      {/* Locked Track Banner if user tried to force navigate */}
-      {!isFrenchUnlocked && activeTrack === 'french_spelling' && (
-        <div className="p-6 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs text-center space-y-3">
-          <Lock className="w-8 h-8 text-amber-500 mx-auto" />
-          <h3 className="font-bold uppercase tracking-wider text-sm">
-            Track Locked Until Crucible Day 4
-          </h3>
-          <p className="max-w-md mx-auto text-slate-600 dark:text-slate-400">
-            Current Clearance: <strong>Day {dayNumber}</strong>. Room Zero unlocks disciplines one at a time to prevent cognitive overload.
-          </p>
-        </div>
-      )}
+      {/* Clear separation notice for French/English spelling */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-xs">
+        <span className="text-slate-500">
+          Drills is dedicated to non-language mental training. Looking for French or English spelling?
+        </span>
+        <Link
+          to="/languages"
+          className="inline-flex items-center gap-1.5 font-bold text-sky-600 dark:text-sky-400 hover:underline"
+        >
+          <Languages className="w-3.5 h-3.5" />
+          <span>Go to Languages →</span>
+        </Link>
+      </div>
 
       {/* General Error Alert */}
       {error && !session && (
@@ -392,8 +365,12 @@ export const DrillPage = () => {
       {!isDrillActive && !result && session && (
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-8 shadow-sm space-y-6 text-center">
           <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto border border-amber-500/20">
-            {activeTrack === 'french_spelling' ? (
-              <Languages className="w-7 h-7 text-sky-500" />
+            {activeTrack === 'working_memory' ? (
+              <Brain className="w-7 h-7 text-indigo-500" />
+            ) : activeTrack === 'logic' ? (
+              <Cpu className="w-7 h-7 text-sky-500" />
+            ) : activeTrack === 'processing_speed' ? (
+              <Zap className="w-7 h-7 text-emerald-500" />
             ) : (
               <Flame className="w-7 h-7" />
             )}
@@ -401,27 +378,30 @@ export const DrillPage = () => {
 
           <div className="space-y-2">
             <h2 className="text-xl font-bold">
-              {activeTrack === 'french_spelling'
-                ? `French Orthography // Level ${session.level}`
+              {activeTrack === 'working_memory'
+                ? `Working Memory Span // Level ${session.level}`
+                : activeTrack === 'logic'
+                ? `Logic & Pattern Induction // Level ${session.level}`
+                : activeTrack === 'processing_speed'
+                ? `Processing Speed // Level ${session.level}`
                 : `Mental Arithmetic // Level ${session.level}`}
             </h2>
             <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              {activeTrack === 'french_spelling'
-                ? '8 words per session. Listen to native French pronunciation, inspect the English meaning, and type exact French orthography with accents.'
+              {activeTrack === 'working_memory'
+                ? '10 memory sequences flashed briefly before hiding. Recall forward, reverse, or edge-digit sums under time pressure.'
+                : activeTrack === 'logic'
+                ? '10 pattern induction and deductive logic problems generated server-side. Deduce sequences, cipher shifts, and orderings.'
+                : activeTrack === 'processing_speed'
+                ? '10 rapid visual discrimination, threshold scan, and quick product inequality checks for neural agility.'
                 : '10 rapid calculations generated on the server. Fast, accurate answers increase time pressure; mistakes ease it.'}
             </p>
-            {session.recycledCount > 0 && (
-              <span className="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/20 text-amber-500">
-                ♻️ {session.recycledCount} recent misses recycled into this session
-              </span>
-            )}
           </div>
 
           <div className="grid grid-cols-3 gap-3 max-w-md mx-auto text-xs py-2">
             <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 block uppercase">Session Words</span>
+              <span className="text-[10px] text-slate-400 block uppercase">Queries</span>
               <span className="font-bold text-sm">{session.questions.length}</span>
-              <span className="text-[10px] text-slate-400 block">queries</span>
+              <span className="text-[10px] text-slate-400 block">challenges</span>
             </div>
 
             <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
@@ -483,45 +463,33 @@ export const DrillPage = () => {
             ></div>
           </div>
 
-          {/* Prompt Area */}
+          {/* Working Memory Flash Prompt, Logic Sequence, Processing Speed, or Mental Maths */}
           <div className="text-center py-4 space-y-3">
-            {activeTrack === 'french_spelling' ? (
+            {session.questions[currentIdx].displayMode === 'working_memory' ? (
               <div className="space-y-4">
-                <button
-                  type="button"
-                  onClick={() =>
-                    speakFrenchWord(
-                      session.questions[currentIdx].spokenWord ||
-                        session.questions[currentIdx].spokenSentence
-                    )
-                  }
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 active:scale-95 transition-all text-xs font-bold uppercase tracking-wider"
-                  title="Replay Audio (or press Ctrl+Space)"
-                >
-                  <Volume2 className="w-4 h-4 animate-pulse" />
-                  <span>Replay Pronunciation [Ctrl+Space]</span>
-                </button>
-
-                <div className="space-y-1">
-                  <span className="text-[11px] text-slate-400 uppercase tracking-widest block">
-                    English Meaning
-                  </span>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                    "{session.questions[currentIdx].englishMeaning}"
-                  </div>
-                  <span className="text-xs text-slate-400 block pt-1">
-                    [{session.questions[currentIdx].letterCount} letters]
-                  </span>
+                <div className="min-h-[72px] flex items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-6 py-4 max-w-md mx-auto">
+                  {memoryVisible ? (
+                    <span className="text-3xl sm:text-4xl font-mono font-black tracking-[0.35em] text-indigo-400">
+                      {session.questions[currentIdx].flashSequence}
+                    </span>
+                  ) : (
+                    <span className="text-xs font-mono uppercase tracking-widest text-slate-400">
+                      Sequence hidden — recall from working memory
+                    </span>
+                  )}
                 </div>
+                <p className="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-200 max-w-md mx-auto">
+                  {session.questions[currentIdx].prompt}
+                </p>
               </div>
             ) : (
-              <div className="text-5xl sm:text-6xl font-extrabold tracking-wider select-none text-slate-900 dark:text-white">
+              <div className="text-2xl sm:text-4xl font-extrabold tracking-wide select-none text-slate-900 dark:text-white max-w-2xl mx-auto leading-snug">
                 {session.questions[currentIdx].prompt}
               </div>
             )}
           </div>
 
-          {/* Input & Accent Toolbar */}
+          {/* Input */}
           <div className="max-w-md mx-auto space-y-3">
             <input
               ref={inputRef}
@@ -529,26 +497,18 @@ export const DrillPage = () => {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={activeTrack === 'french_spelling' ? 'Tapez en français...' : 'Answer...'}
+              placeholder={
+                activeTrack === 'working_memory'
+                  ? 'Recall sequence...'
+                  : activeTrack === 'logic'
+                  ? 'Next value / letter...'
+                  : activeTrack === 'processing_speed'
+                  ? 'Fast answer (number, Y/N, L/R)...'
+                  : 'Answer...'
+              }
               autoFocus
               className="w-full text-center py-3 text-2xl font-bold rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-slate-100 transition-all font-mono"
             />
-
-            {/* Quick Accent Toolbar for French Orthography */}
-            {activeTrack === 'french_spelling' && (
-              <div className="flex items-center justify-center gap-1.5 flex-wrap pt-1">
-                {FRENCH_ACCENTS.map((char) => (
-                  <button
-                    key={char}
-                    type="button"
-                    onClick={() => insertAccent(char)}
-                    className="w-8 h-8 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 font-bold text-sm transition-colors"
-                  >
-                    {char}
-                  </button>
-                ))}
-              </div>
-            )}
 
             {/* Keyboard Shortcuts Footer */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
@@ -565,14 +525,6 @@ export const DrillPage = () => {
                   </kbd>
                   <span>Abort</span>
                 </span>
-                {activeTrack === 'french_spelling' && (
-                  <span className="flex items-center gap-1">
-                    <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[10px]">
-                      Ctrl+Space
-                    </kbd>
-                    <span>Replay Voice</span>
-                  </span>
-                )}
               </div>
               <button
                 type="button"
@@ -661,23 +613,18 @@ export const DrillPage = () => {
           {/* AI Instructor Debrief (if available) */}
           {result.instructors && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/50 dark:bg-sky-950/20 text-xs">
-                <span className="font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider block mb-1">
-                  The Mentor // Diagnosis
-                </span>
-                <p className="text-slate-700 dark:text-slate-300 italic leading-relaxed">
-                  "{result.instructors.mentor}"
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 text-xs">
-                <span className="font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block mb-1">
-                  The Drill Instructor // Verdict
-                </span>
-                <p className="text-slate-700 dark:text-slate-300 italic leading-relaxed">
-                  "{result.instructors.drill}"
-                </p>
-              </div>
+              <InstructorCard
+                type="mentor"
+                variant="compact"
+                title="The Mentor // Diagnosis"
+                quote={result.instructors.mentor}
+              />
+              <InstructorCard
+                type="drill"
+                variant="compact"
+                title="The Drill Instructor // Verdict"
+                quote={result.instructors.drill}
+              />
             </div>
           )}
 

@@ -35,7 +35,11 @@ export const getUserFullState = async (user) => {
     ? [
         'cs',
         'maths',
+        'working_memory',
+        'logic',
+        'processing_speed',
         'french_spelling',
+        'english_spelling',
         'chess',
         'french_writing',
         'biology',

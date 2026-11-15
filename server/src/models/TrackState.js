@@ -12,7 +12,18 @@ const trackStateSchema = new mongoose.Schema(
     track: {
       type: String,
       required: true,
-      enum: ['cs', 'maths', 'french_spelling', 'chess', 'french_writing', 'biology'],
+      enum: [
+        'cs',
+        'maths',
+        'working_memory',
+        'logic',
+        'processing_speed',
+        'french_spelling',
+        'english_spelling',
+        'chess',
+        'french_writing',
+        'biology',
+      ],
     },
     level: {
       type: Number,

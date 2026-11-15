@@ -13,7 +13,16 @@ import {
 } from '../services/igbo.service.js';
 import { IgboItem } from '../models/IgboItem.js';
 import { FrenchSentence } from '../models/FrenchSentence.js';
+import { Word } from '../models/Word.js';
+import { EnglishWord } from '../models/EnglishWord.js';
+import { DictionaryWord } from '../models/DictionaryWord.js';
 import { Attempt } from '../models/Attempt.js';
+import { getDynamicWords, lookupMeaningAndUseCase } from '../services/dictionary.service.js';
+import {
+  recordMissedWord,
+  getMissedWordsQueue,
+  reviewMissedWord,
+} from '../services/missedWordSrs.service.js';
 
 /**
  * GET /api/v1/languages/igbo/items
@@ -282,5 +291,448 @@ export const getDictationSentences = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: sentences,
+  });
+});
+
+function mapDictionaryDocToFrenchCatalogue(doc) {
+  return {
+    _id: doc._id,
+    french: doc.word,
+    english: doc.translationEn || doc.definitions?.[0]?.definition || '',
+    level: doc.difficultyLevel || 2,
+    category: doc.frequencyRank && doc.frequencyRank <= 1000 ? 'common' : 'advanced',
+    partOfSpeech: doc.partOfSpeech || 'noun',
+    gender: 'n/a',
+    theme: doc.theme || 'general',
+    phonetic: doc.ipa || '',
+    audioUrl: doc.audioUrl || '',
+    spellingBreakdown: doc.spellingBreakdown || '',
+    exampleSentence: doc.definitions?.[0]?.example || '',
+    notes: doc.useCaseNote || '',
+    source: doc.source || 'wiktionary',
+  };
+}
+
+function mapDictionaryDocToEnglishCatalogue(doc) {
+  return {
+    _id: doc._id,
+    word: doc.word,
+    definition: doc.definitions?.[0]?.definition || '',
+    level: doc.difficultyLevel || 2,
+    category: 'common',
+    partOfSpeech: doc.partOfSpeech || 'noun',
+    theme: doc.theme || 'general',
+    phonetic: doc.ipa || '',
+    audioUrl: doc.audioUrl || '',
+    spellingBreakdown: doc.spellingBreakdown || '',
+    exampleSentence: doc.definitions?.[0]?.example || '',
+    memoryHook: doc.useCaseNote || '',
+    source: doc.source || 'datamuse',
+  };
+}
+
+/**
+ * GET /api/v1/languages/french/words
+ * Browse French dictionary catalogue with runtime online hydration fallback.
+ */
+export const getFrenchCatalogueWords = asyncHandler(async (req, res) => {
+  const { level, category, theme, partOfSpeech, search, page = 1, limit = 50 } = req.query;
+  const filter = {};
+  const dictFilter = { language: 'fr' };
+
+  if (level) {
+    filter.level = Number(level);
+    dictFilter.difficultyLevel = Number(level);
+  }
+  if (category) filter.category = category;
+  if (theme) {
+    filter.theme = theme;
+    dictFilter.theme = theme;
+  }
+  if (partOfSpeech) {
+    filter.partOfSpeech = partOfSpeech;
+    dictFilter.partOfSpeech = partOfSpeech;
+  }
+  if (search) {
+    const regex = new RegExp(search.trim(), 'i');
+    filter.$or = [
+      { french: regex },
+      { english: regex },
+      { etymology: regex },
+      { memoryHook: regex },
+      { notes: regex },
+    ];
+    dictFilter.$or = [{ word: regex }, { translationEn: regex }, { 'definitions.definition': regex }];
+  }
+
+  const lim = Number(limit);
+  const skip = (Math.max(1, Number(page)) - 1) * lim;
+  let [legacyWords, legacyTotal, dictWords, dictTotal] = await Promise.all([
+    Word.find(filter).sort({ level: 1, french: 1 }).skip(skip).limit(lim).lean(),
+    Word.countDocuments(filter),
+    DictionaryWord.find(dictFilter).sort({ difficultyLevel: 1, frequencyScore: -1, word: 1 }).skip(skip).limit(lim).lean(),
+    DictionaryWord.countDocuments(dictFilter),
+  ]);
+
+  let offlineFallback = false;
+  if (!search && legacyTotal + dictTotal < 8) {
+    const dyn = await getDynamicWords({
+      language: 'fr',
+      level: level ? Number(level) : 2,
+      count: 16,
+      forceOnline: true,
+    });
+    offlineFallback = Boolean(dyn.offlineFallback);
+    dictWords = await DictionaryWord.find(dictFilter)
+      .sort({ difficultyLevel: 1, frequencyScore: -1, word: 1 })
+      .skip(skip)
+      .limit(lim)
+      .lean();
+    dictTotal = await DictionaryWord.countDocuments(dictFilter);
+  }
+
+  const seen = new Set();
+  const merged = [];
+  for (const w of legacyWords) {
+    const key = String(w.french || '').toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      merged.push(w);
+    }
+  }
+  for (const dw of dictWords) {
+    const key = String(dw.word || '').toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      merged.push(mapDictionaryDocToFrenchCatalogue(dw));
+    }
+  }
+
+  const total = Math.max(merged.length, legacyTotal + dictTotal);
+
+  res.status(200).json({
+    success: true,
+    data: {
+      words: merged.slice(0, lim),
+      total,
+      page: Number(page),
+      totalPages: Math.max(1, Math.ceil(total / lim)),
+      offlineFallback,
+    },
+  });
+});
+
+/**
+ * GET /api/v1/languages/french/dictionary/random
+ * Draw random words dynamically (online word engine first -> local cache fallback).
+ */
+export const getRandomFrenchWord = asyncHandler(async (req, res) => {
+  const { level, theme, partOfSpeech, count = 1 } = req.query;
+  const sampleSize = Math.min(10, Math.max(1, Number(count)));
+
+  const dyn = await getDynamicWords({
+    language: 'fr',
+    level: level ? Number(level) : 2,
+    count: Math.max(8, sampleSize),
+    forceOnline: true,
+  });
+
+  if (dyn.words?.length) {
+    const picked = [...dyn.words].sort(() => 0.5 - Math.random()).slice(0, sampleSize);
+    return res.status(200).json({
+      success: true,
+      data: picked.map(mapDictionaryDocToFrenchCatalogue),
+      offlineFallback: Boolean(dyn.offlineFallback),
+    });
+  }
+
+  const match = {};
+  if (level) match.level = Number(level);
+  if (theme) match.theme = theme;
+  if (partOfSpeech) match.partOfSpeech = partOfSpeech;
+
+  const randomWords = await Word.aggregate([{ $match: match }, { $sample: { size: sampleSize } }]);
+  res.status(200).json({
+    success: true,
+    data: randomWords,
+    offlineFallback: true,
+  });
+});
+
+/**
+ * POST /api/v1/languages/french/words
+ * Add custom word to French catalogue
+ */
+export const addFrenchWord = asyncHandler(async (req, res) => {
+  const {
+    french,
+    english,
+    level = 1,
+    category = 'common',
+    partOfSpeech = 'noun',
+    gender = 'n/a',
+    theme = 'daily_life',
+    phonetic = '',
+    irregularPlural = '',
+    etymology = '',
+    memoryHook = '',
+    exampleSentence = '',
+    exampleSentenceEn = '',
+    acceptedForms = [],
+    notes = '',
+  } = req.body;
+
+  if (!french || !english) {
+    throw ApiError.badRequest('Both French word and English translation are required');
+  }
+
+  const word = await Word.create({
+    french: french.trim().toLowerCase(),
+    english: english.trim(),
+    level: Number(level),
+    category,
+    partOfSpeech,
+    gender,
+    theme,
+    phonetic: phonetic.trim(),
+    irregularPlural: irregularPlural.trim(),
+    etymology: etymology.trim(),
+    memoryHook: memoryHook.trim(),
+    exampleSentence: exampleSentence.trim(),
+    exampleSentenceEn: exampleSentenceEn.trim(),
+    acceptedForms: Array.isArray(acceptedForms) ? acceptedForms : [french.trim().toLowerCase()],
+    notes: notes.trim(),
+  });
+
+  res.status(201).json({
+    success: true,
+    message: 'Word added to dictionary catalogue',
+    data: word,
+  });
+});
+
+/**
+ * GET /api/v1/languages/english/words
+ * Browse English spelling catalogue with runtime online hydration fallback.
+ */
+export const getEnglishWordsCatalogue = asyncHandler(async (req, res) => {
+  const { level, category, theme, partOfSpeech, search, page = 1, limit = 50 } = req.query;
+  const filter = {};
+  const dictFilter = { language: 'en' };
+
+  if (level) {
+    filter.level = Number(level);
+    dictFilter.difficultyLevel = Number(level);
+  }
+  if (category) filter.category = category;
+  if (theme) {
+    filter.theme = theme;
+    dictFilter.theme = theme;
+  }
+  if (partOfSpeech) {
+    filter.partOfSpeech = partOfSpeech;
+    dictFilter.partOfSpeech = partOfSpeech;
+  }
+  if (search) {
+    const regex = new RegExp(search.trim(), 'i');
+    filter.$or = [
+      { word: regex },
+      { definition: regex },
+      { etymology: regex },
+      { memoryHook: regex },
+    ];
+    dictFilter.$or = [{ word: regex }, { 'definitions.definition': regex }];
+  }
+
+  const lim = Number(limit);
+  const skip = (Math.max(1, Number(page)) - 1) * lim;
+  let [legacyWords, legacyTotal, dictWords, dictTotal] = await Promise.all([
+    EnglishWord.find(filter).sort({ level: 1, word: 1 }).skip(skip).limit(lim).lean(),
+    EnglishWord.countDocuments(filter),
+    DictionaryWord.find(dictFilter).sort({ difficultyLevel: 1, frequencyScore: -1, word: 1 }).skip(skip).limit(lim).lean(),
+    DictionaryWord.countDocuments(dictFilter),
+  ]);
+
+  let offlineFallback = false;
+  if (!search && legacyTotal + dictTotal < 8) {
+    const dyn = await getDynamicWords({
+      language: 'en',
+      level: level ? Number(level) : 2,
+      count: 16,
+      forceOnline: true,
+    });
+    offlineFallback = Boolean(dyn.offlineFallback);
+    dictWords = await DictionaryWord.find(dictFilter)
+      .sort({ difficultyLevel: 1, frequencyScore: -1, word: 1 })
+      .skip(skip)
+      .limit(lim)
+      .lean();
+    dictTotal = await DictionaryWord.countDocuments(dictFilter);
+  }
+
+  const seen = new Set();
+  const merged = [];
+  for (const w of legacyWords) {
+    const key = String(w.word || '').toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      merged.push(w);
+    }
+  }
+  for (const dw of dictWords) {
+    const key = String(dw.word || '').toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      merged.push(mapDictionaryDocToEnglishCatalogue(dw));
+    }
+  }
+
+  const total = Math.max(merged.length, legacyTotal + dictTotal);
+
+  res.status(200).json({
+    success: true,
+    data: {
+      words: merged.slice(0, lim),
+      total,
+      page: Number(page),
+      totalPages: Math.max(1, Math.ceil(total / lim)),
+      offlineFallback,
+    },
+  });
+});
+
+/**
+ * GET /api/v1/languages/english/dictionary/random
+ */
+export const getRandomEnglishWord = asyncHandler(async (req, res) => {
+  const { level, theme, partOfSpeech, count = 1 } = req.query;
+  const sampleSize = Math.min(10, Math.max(1, Number(count)));
+
+  const dyn = await getDynamicWords({
+    language: 'en',
+    level: level ? Number(level) : 2,
+    count: Math.max(8, sampleSize),
+    forceOnline: true,
+  });
+
+  if (dyn.words?.length) {
+    const picked = [...dyn.words].sort(() => 0.5 - Math.random()).slice(0, sampleSize);
+    return res.status(200).json({
+      success: true,
+      data: picked.map(mapDictionaryDocToEnglishCatalogue),
+      offlineFallback: Boolean(dyn.offlineFallback),
+    });
+  }
+
+  const match = {};
+  if (level) match.level = Number(level);
+  if (theme) match.theme = theme;
+  if (partOfSpeech) match.partOfSpeech = partOfSpeech;
+
+  const randomWords = await EnglishWord.aggregate([{ $match: match }, { $sample: { size: sampleSize } }]);
+  res.status(200).json({
+    success: true,
+    data: randomWords,
+    offlineFallback: true,
+  });
+});
+
+/**
+ * GET /api/v1/languages/words/lookup?word=...&language=french|english
+ * Returns online dictionary definition + practical use case via TG1 Groq layer + IPA/audio/spelling breakdown.
+ */
+export const lookupWordUsage = asyncHandler(async (req, res) => {
+  const { word, language = 'english' } = req.query;
+  if (!word || !String(word).trim()) {
+    throw ApiError.badRequest('word query parameter is required');
+  }
+
+  const result = await lookupMeaningAndUseCase(String(word).trim(), String(language));
+  res.status(200).json({
+    success: true,
+    data: result,
+  });
+});
+
+/**
+ * GET /api/v1/languages/words/dynamic?language=fr|en&level=1..6&count=12
+ */
+export const fetchDynamicLanguageWords = asyncHandler(async (req, res) => {
+  const { language = 'en', level = 2, count = 12 } = req.query;
+  const resDyn = await getDynamicWords({
+    language: String(language),
+    level: Number(level) || 2,
+    count: Math.min(30, Math.max(1, Number(count) || 12)),
+    forceOnline: true,
+  });
+
+  res.status(200).json({
+    success: true,
+    data: resDyn,
+  });
+});
+
+/**
+ * GET /api/v1/languages/srs/due?language=french|english|igbo
+ */
+export const getSrsQueue = asyncHandler(async (req, res) => {
+  const { language } = req.query;
+  const queue = await getMissedWordsQueue(req.user._id, language || null);
+  res.status(200).json({
+    success: true,
+    data: queue,
+  });
+});
+
+/**
+ * POST /api/v1/languages/srs/missed
+ */
+export const createMissedWordEntry = asyncHandler(async (req, res) => {
+  const { language = 'english', word, translation, meaning, exampleSentence, submittedAnswer, errorType, source } = req.body;
+  if (!word || !String(word).trim()) {
+    throw ApiError.badRequest('word is required');
+  }
+
+  const doc = await recordMissedWord({
+    userId: req.user._id,
+    language,
+    word: String(word).trim(),
+    translation: translation || '',
+    meaning: meaning || '',
+    exampleSentence: exampleSentence || '',
+    submittedAnswer: submittedAnswer || '',
+    errorType: errorType || 'manual',
+    source: source || 'manual',
+    enrichOnline: true,
+  });
+
+  res.status(201).json({
+    success: true,
+    data: doc,
+  });
+});
+
+/**
+ * POST /api/v1/languages/srs/:id/review
+ */
+export const gradeSrsReview = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { passed, quality } = req.body || {};
+
+  const doc = await reviewMissedWord({
+    userId: req.user._id,
+    missedWordId: id,
+    passed: Boolean(passed),
+    quality: typeof quality === 'number' ? quality : undefined,
+    userTz: req.user?.timezone || 'Africa/Lagos',
+  });
+
+  if (!doc) {
+    throw ApiError.notFound('Missed word card not found');
+  }
+
+  res.status(200).json({
+    success: true,
+    data: doc,
   });
 });
