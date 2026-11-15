@@ -6,12 +6,14 @@ import CardioHistoryAndBests from './CardioHistoryAndBests.jsx';
 import CardioMapSkeleton from './CardioMapSkeleton.jsx';
 const CardioVectorMap = lazy(() => import('./CardioVectorMap.jsx'));
 import {
+  CARDIO_LIVE_CHECKPOINT_KEY,
   formatDuration,
   formatPace,
   computePathDistanceMeters,
   adaptiveSimplifyPath,
   autoCloseLoopCheck,
   checkSunsetWarning,
+  restoreRunCheckpoint,
   toLngLat,
   toLatLng,
   formatGpsAccuracy,
@@ -120,6 +122,11 @@ export const CardioShell = () => {
   });
   const [savedMessage, setSavedMessage] = useState(null);
   const [isLiveTracking, setIsLiveTracking] = useState(false);
+  const [restoredCheckpoint, setRestoredCheckpoint] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    return restoreRunCheckpoint(localStorage.getItem(CARDIO_LIVE_CHECKPOINT_KEY));
+  });
+  const [activeCheckpoint, setActiveCheckpoint] = useState(null);
   const [completedRun, setCompletedRun] = useState(null);
   const [cardioTab, setCardioTab] = useState('roadwork'); // 'roadwork' | 'history'
   const [showSummaryModal, setShowSummaryModal] = useState(false);
@@ -706,15 +713,19 @@ ${gpxPoints}
   if (isLiveTracking) {
     return (
       <CardioLiveScreen
-        initialCoords={coords || DEFAULT_LAGOS_COORDS}
-        routeData={routeData}
+        initialCoords={activeCheckpoint?.currentCoords || coords || DEFAULT_LAGOS_COORDS}
+        routeData={activeCheckpoint?.routeData || routeData}
         targetDistanceMeters={
-          routeData ? routeData.distanceMeters : Math.round(targetDistanceKm * 1000)
+          activeCheckpoint?.targetDistanceMeters ||
+          (routeData ? routeData.distanceMeters : Math.round(targetDistanceKm * 1000))
         }
-        mode={routeMode}
-        isSimulated={isSimulated}
+        mode={activeCheckpoint?.mode || routeMode}
+        isSimulated={activeCheckpoint ? Boolean(activeCheckpoint.isSimulated) : isSimulated}
+        restoredCheckpoint={activeCheckpoint}
         onFinishRun={(summary) => {
           setIsLiveTracking(false);
+          setActiveCheckpoint(null);
+          setRestoredCheckpoint(null);
           setCompletedRun(summary);
           setShowSummaryModal(true);
           setIsRunSaved(false);
@@ -722,6 +733,8 @@ ${gpxPoints}
         }}
         onCancelRun={() => {
           setIsLiveTracking(false);
+          setActiveCheckpoint(null);
+          setRestoredCheckpoint(null);
         }}
       />
     );
@@ -831,6 +844,50 @@ ${gpxPoints}
           </div>
         </div>
       </div>
+
+      {/* ========================================================= */}
+      {/* INTERRUPTED SESSION CHECKPOINT RECOVERY BANNER            */}
+      {/* ========================================================= */}
+      {restoredCheckpoint && (
+        <div
+          data-testid="cardio-resume-checkpoint-banner"
+          className="p-4 sm:p-5 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="space-y-1">
+            <h3 className="text-sm font-black uppercase font-mono tracking-wider text-amber-700 dark:text-amber-300">
+              Interrupted Road Work Session Detected
+            </h3>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              {(restoredCheckpoint.coveredMeters / 1000).toFixed(2)} km • Wall-clock timer:{' '}
+              {formatDuration(restoredCheckpoint.timers?.elapsedSec || 0)}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="cardio-resume-checkpoint-btn"
+              onClick={() => {
+                setActiveCheckpoint(restoredCheckpoint);
+                setIsLiveTracking(true);
+              }}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-mono font-bold uppercase tracking-wider"
+            >
+              Resume Session
+            </button>
+            <button
+              type="button"
+              data-testid="cardio-discard-checkpoint-btn"
+              onClick={() => {
+                localStorage.removeItem(CARDIO_LIVE_CHECKPOINT_KEY);
+                setRestoredCheckpoint(null);
+              }}
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ========================================================= */}
       {/* COMPLETED RUN CELEBRATION SUMMARY CARD                    */}

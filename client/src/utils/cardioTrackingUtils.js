@@ -608,8 +608,90 @@ export const getCameraSettingsForFix = (coord, accuracyMeters) => {
   };
 };
 
+export const CARDIO_LIVE_CHECKPOINT_KEY = 'rz_cardio_live_checkpoint_v1';
+
+/**
+ * Derives elapsed and moving seconds strictly from wall-clock epoch timestamps
+ * so throttled intervals or browser tab suspension never drift timers.
+ */
+export const computeWallClockTimers = ({
+  startedAtEpochMs,
+  nowEpochMs = Date.now(),
+  accumulatedPausedMs = 0,
+  activePauseStartedAtMs = null,
+  stoppedAtEpochMs = null,
+} = {}) => {
+  if (!Number.isFinite(startedAtEpochMs)) {
+    return { elapsedSec: 0, movingSec: 0, totalPausedMs: 0 };
+  }
+  const effectiveNow = Number.isFinite(stoppedAtEpochMs) ? stoppedAtEpochMs : nowEpochMs;
+  const elapsedMs = Math.max(0, effectiveNow - startedAtEpochMs);
+  const activePauseMs = Number.isFinite(activePauseStartedAtMs)
+    ? Math.max(0, effectiveNow - activePauseStartedAtMs)
+    : 0;
+  const totalPausedMs = Math.max(0, (Number(accumulatedPausedMs) || 0) + activePauseMs);
+  const movingMs = Math.max(0, elapsedMs - totalPausedMs);
+  return {
+    elapsedSec: Math.floor(elapsedMs / 1000),
+    movingSec: Math.floor(movingMs / 1000),
+    totalPausedMs,
+  };
+};
+
+export const buildRunCheckpoint = (state = {}) => {
+  const payload = {
+    version: 1,
+    savedAtEpochMs: Number.isFinite(state.savedAtEpochMs) ? state.savedAtEpochMs : Date.now(),
+    startedAtEpochMs: state.startedAtEpochMs,
+    accumulatedPausedMs: Number(state.accumulatedPausedMs) || 0,
+    activePauseStartedAtMs: Number.isFinite(state.activePauseStartedAtMs)
+      ? state.activePauseStartedAtMs
+      : null,
+    status: state.status || 'running',
+    currentCoords: Array.isArray(state.currentCoords) ? state.currentCoords : null,
+    coveredMeters: Number(state.coveredMeters) || 0,
+    trackPoints: Array.isArray(state.trackPoints) ? state.trackPoints.slice(-300) : [],
+    splits: Array.isArray(state.splits) ? state.splits : [],
+    mode: state.mode || 'loop',
+    targetDistanceMeters: Number(state.targetDistanceMeters) || 3000,
+    isSimulated: Boolean(state.isSimulated),
+    routeData: state.routeData || null,
+  };
+  return JSON.stringify(payload);
+};
+
+export const restoreRunCheckpoint = (
+  rawJson,
+  maxAgeMs = 12 * 3600 * 1000,
+  nowEpochMs = Date.now()
+) => {
+  if (!rawJson || typeof rawJson !== 'string') return null;
+  try {
+    const parsed = JSON.parse(rawJson);
+    if (!parsed || parsed.version !== 1 || !Number.isFinite(parsed.startedAtEpochMs)) {
+      return null;
+    }
+    if (parsed.status === 'finished') return null;
+    const savedAt = Number(parsed.savedAtEpochMs) || parsed.startedAtEpochMs;
+    if (nowEpochMs - savedAt > maxAgeMs) return null;
+
+    return {
+      ...parsed,
+      timers: computeWallClockTimers({
+        startedAtEpochMs: parsed.startedAtEpochMs,
+        nowEpochMs,
+        accumulatedPausedMs: parsed.accumulatedPausedMs || 0,
+        activePauseStartedAtMs: parsed.activePauseStartedAtMs ?? null,
+      }),
+    };
+  } catch {
+    return null;
+  }
+};
+
 export default {
   TRACKING_CONFIG,
+  CARDIO_LIVE_CHECKPOINT_KEY,
   haversineDistanceMeters,
   smoothCoordinates,
   filterGpsFix,
@@ -625,6 +707,9 @@ export default {
   formatDuration,
   formatPace,
   computePaceSecPerKm,
+  computeWallClockTimers,
+  buildRunCheckpoint,
+  restoreRunCheckpoint,
   toLngLat,
   toLatLng,
   toLatLngArray,

@@ -157,6 +157,8 @@ const createUserPuckElement = (isSimulated = false) => {
  * - Safety POIs layer toggle (hospitals, police, pharmacies)
  * - Fullscreen expand mode and responsive desktop layout
  */
+const EMPTY_ARRAY = [];
+
 export const CardioVectorMap = ({
   center,
   zoom = CARDIO_MAP_CONFIG.DEFAULT_ZOOM,
@@ -168,9 +170,9 @@ export const CardioVectorMap = ({
   isSimulated = false,
   isDrawingMode = false,
   setIsDrawingMode,
-  rawStroke = [],
+  rawStroke = EMPTY_ARRAY,
   setRawStroke,
-  waypoints = [],
+  waypoints = EMPTY_ARRAY,
   setWaypoints,
   onSnapToRoads,
   isSnapping = false,
@@ -182,7 +184,7 @@ export const CardioVectorMap = ({
   onSelectStartLocation,
   className = '',
   heightClass = 'h-full min-h-[460px] sm:min-h-[540px]',
-  breadcrumbTrail = [],
+  breadcrumbTrail = EMPTY_ARRAY,
   autoFollow = false,
   children,
 }) => {
@@ -194,7 +196,7 @@ export const CardioVectorMap = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [scrubMeters, setScrubMeters] = useState(null);
 
-  const routeCoords = routeData?.geometry?.coordinates || [];
+  const routeCoords = routeData?.geometry?.coordinates || EMPTY_ARRAY;
   const totalRouteMeters = useMemo(() => {
     if (routeCoords.length < 2) return 0;
     return Math.round(computePathDistanceMeters(routeCoords) || routeData?.distanceMeters || 0);
@@ -985,7 +987,7 @@ export const CardioVectorMap = ({
         essential: true,
       });
     }
-  }, [routeData, attachCustomLayers]);
+  }, [routeData]);
 
   /**
    * Updates Live Runner Breadcrumb Trail Source and handles camera auto-follow

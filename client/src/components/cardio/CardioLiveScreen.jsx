@@ -3,6 +3,7 @@ import CardioMapSkeleton from './CardioMapSkeleton.jsx';
 const CardioVectorMap = lazy(() => import('./CardioVectorMap.jsx'));
 import voiceAudioService from '../../services/voiceAudioService.js';
 import {
+  CARDIO_LIVE_CHECKPOINT_KEY,
   haversineDistanceMeters,
   filterGpsFix,
   computeDistanceToPolyline,
@@ -10,6 +11,8 @@ import {
   formatDuration,
   formatPace,
   computePaceSecPerKm,
+  computeWallClockTimers,
+  buildRunCheckpoint,
   TRACKING_CONFIG,
 } from '../../utils/cardioTrackingUtils.js';
 import {
@@ -39,24 +42,29 @@ export const CardioLiveScreen = ({
   targetDistanceMeters = 3000,
   mode = 'loop',
   isSimulated = false,
+  restoredCheckpoint = null,
   onFinishRun,
   onCancelRun,
 }) => {
-  // Live session states
-  const [status, setStatus] = useState('running'); // 'running' | 'paused' | 'auto_paused' | 'finished'
-  const [currentCoords, setCurrentCoords] = useState(initialCoords);
+  // Live session states (hydrate cleanly from restoredCheckpoint if recovering)
+  const [status, setStatus] = useState(restoredCheckpoint?.status || 'running'); // 'running' | 'paused' | 'auto_paused' | 'finished'
+  const [currentCoords, setCurrentCoords] = useState(
+    restoredCheckpoint?.currentCoords || initialCoords
+  );
   const [accuracy, setAccuracy] = useState(10);
-  const [coveredMeters, setCoveredMeters] = useState(0);
-  const [trackPoints, setTrackPoints] = useState([
-    { lat: initialCoords[0], lng: initialCoords[1], timestamp: Date.now() },
-  ]);
+  const [coveredMeters, setCoveredMeters] = useState(restoredCheckpoint?.coveredMeters || 0);
+  const [trackPoints, setTrackPoints] = useState(
+    restoredCheckpoint?.trackPoints?.length
+      ? restoredCheckpoint.trackPoints
+      : [{ lat: initialCoords[0], lng: initialCoords[1], timestamp: Date.now() }]
+  );
 
-  // Timers & Pacing
-  const [elapsedSec, setElapsedSec] = useState(0);
-  const [movingSec, setMovingSec] = useState(0);
+  // Timers & Pacing (derived strictly from wall-clock epochs)
+  const [elapsedSec, setElapsedSec] = useState(restoredCheckpoint?.timers?.elapsedSec || 0);
+  const [movingSec, setMovingSec] = useState(restoredCheckpoint?.timers?.movingSec || 0);
   const [currentPaceSec, setCurrentPaceSec] = useState(330); // rolling pace
   const [autoFollowMap, setAutoFollowMap] = useState(true);
-  const [splits, setSplits] = useState([]);
+  const [splits, setSplits] = useState(restoredCheckpoint?.splits || []);
 
   // Dev Simulator Auto-Replay states
   const [isAutoReplaying, setIsAutoReplaying] = useState(false);
@@ -68,23 +76,78 @@ export const CardioLiveScreen = ({
   const [offRouteMeters, setOffRouteMeters] = useState(0);
   const [isOffRoute, setIsOffRoute] = useState(false);
 
+  // Wall-clock epoch refs (prevent drift across sleep/throttling)
+  const startedAtEpochMsRef = useRef(restoredCheckpoint?.startedAtEpochMs || Date.now());
+  const accumulatedPausedMsRef = useRef(restoredCheckpoint?.accumulatedPausedMs || 0);
+  const pauseStartedAtEpochMsRef = useRef(restoredCheckpoint?.activePauseStartedAtMs ?? null);
+  const stoppedAtEpochMsRef = useRef(null);
+  const statusRef = useRef(restoredCheckpoint?.status || 'running');
+
   // Milestone triggers (announced only once)
-  const announcedKmRef = useRef(new Set());
+  const announcedKmRef = useRef(new Set((restoredCheckpoint?.splits || []).map((s) => s.km)));
   const announcedHalfwayRef = useRef(false);
   const announcedLast500Ref = useRef(false);
   const lastOffRouteAnnounceRef = useRef(0);
   const offRouteStartTimeRef = useRef(null);
   const lastSplitMovingSecRef = useRef(0);
-  const movingSecRef = useRef(0);
+  const movingSecRef = useRef(restoredCheckpoint?.timers?.movingSec || 0);
 
   // Watch position reference
   const watchIdRef = useRef(null);
   const lastFixRef = useRef({
-    lat: initialCoords[0],
-    lng: initialCoords[1],
+    lat: (restoredCheckpoint?.currentCoords || initialCoords)[0],
+    lng: (restoredCheckpoint?.currentCoords || initialCoords)[1],
     timestamp: Date.now(),
   });
   const stationaryCountRef = useRef(0);
+
+  const syncTimers = useCallback((now = Date.now()) => {
+    const timers = computeWallClockTimers({
+      startedAtEpochMs: startedAtEpochMsRef.current,
+      nowEpochMs: now,
+      accumulatedPausedMs: accumulatedPausedMsRef.current,
+      activePauseStartedAtMs: pauseStartedAtEpochMsRef.current,
+      stoppedAtEpochMs: stoppedAtEpochMsRef.current,
+    });
+    setElapsedSec(timers.elapsedSec);
+    setMovingSec(timers.movingSec);
+    movingSecRef.current = timers.movingSec;
+    return timers;
+  }, []);
+
+  const clearCheckpoint = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(CARDIO_LIVE_CHECKPOINT_KEY);
+      } catch {}
+    }
+  }, []);
+
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  // Persist lightweight checkpoint so mobile tab reloads can resume cleanly
+  useEffect(() => {
+    if (typeof window === 'undefined' || status === 'finished') return;
+    try {
+      const json = buildRunCheckpoint({
+        startedAtEpochMs: startedAtEpochMsRef.current,
+        accumulatedPausedMs: accumulatedPausedMsRef.current,
+        activePauseStartedAtMs: pauseStartedAtEpochMsRef.current,
+        status,
+        currentCoords,
+        coveredMeters,
+        trackPoints,
+        splits,
+        mode,
+        targetDistanceMeters,
+        isSimulated,
+        routeData,
+      });
+      localStorage.setItem(CARDIO_LIVE_CHECKPOINT_KEY, json);
+    } catch {}
+  }, [status, currentCoords, coveredMeters, trackPoints, splits, mode, targetDistanceMeters, isSimulated, routeData]);
 
   // Speak announcement helper
   const announce = useCallback(
@@ -95,14 +158,12 @@ export const CardioLiveScreen = ({
     [voiceEnabled]
   );
 
-  // Master Timer: Updates elapsed & moving seconds and evaluates off-route debounce
+  // Master Timer: derives elapsed & moving seconds from wall-clock epochs and checks off-route debounce
   useEffect(() => {
+    syncTimers(Date.now());
     const timer = setInterval(() => {
       if (status !== 'finished') {
-        setElapsedSec((prev) => prev + 1);
-        if (status === 'running') {
-          setMovingSec((prev) => prev + 1);
-        }
+        syncTimers(Date.now());
         // Off-route debounce check: trigger warning when deviation has been sustained for >= 10 seconds
         if (
           offRouteStartTimeRef.current &&
@@ -115,7 +176,7 @@ export const CardioLiveScreen = ({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [status]);
+  }, [status, syncTimers]);
 
   useEffect(() => {
     movingSecRef.current = movingSec;
@@ -129,21 +190,22 @@ export const CardioLiveScreen = ({
     };
   }, []);
 
-  // Handle visibility change: prevent straight-line jump counting across background gap
+  // Handle visibility change: snap wall-clock timers immediately on return, re-acquire WakeLock, and avoid background straight-line jump
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        // Tab went to background
         lastFixRef.current = null;
       } else if (document.visibilityState === 'visible') {
-        // Tab returned to foreground: acquire lock again
+        if (statusRef.current !== 'finished') {
+          syncTimers(Date.now());
+        }
         voiceAudioService.acquireWakeLock();
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, []);
+  }, [syncTimers]);
 
   // Process incoming GPS fix
   const handleNewFix = useCallback(
@@ -162,6 +224,9 @@ export const CardioLiveScreen = ({
         if (filterResult.isStationaryDrift && autoPauseEnabled) {
           stationaryCountRef.current += 1;
           if (stationaryCountRef.current >= 4 && status === 'running') {
+            if (!pauseStartedAtEpochMsRef.current) {
+              pauseStartedAtEpochMsRef.current = Date.now();
+            }
             setStatus('auto_paused');
           }
         }
@@ -174,6 +239,13 @@ export const CardioLiveScreen = ({
 
       // Resume from auto-pause if user started moving
       if (status === 'auto_paused') {
+        if (pauseStartedAtEpochMsRef.current) {
+          accumulatedPausedMsRef.current += Math.max(
+            0,
+            Date.now() - pauseStartedAtEpochMsRef.current
+          );
+          pauseStartedAtEpochMsRef.current = null;
+        }
         setStatus('running');
       }
       stationaryCountRef.current = 0;
@@ -230,6 +302,15 @@ export const CardioLiveScreen = ({
 
         // 4. Milestone: Target Distance Reached
         if (targetDistanceMeters > 0 && updatedTotal >= targetDistanceMeters && status !== 'finished') {
+          if (pauseStartedAtEpochMsRef.current) {
+            accumulatedPausedMsRef.current += Math.max(
+              0,
+              Date.now() - pauseStartedAtEpochMsRef.current
+            );
+            pauseStartedAtEpochMsRef.current = null;
+          }
+          stoppedAtEpochMsRef.current = Date.now();
+          clearCheckpoint();
           setStatus('finished');
           announce('Road work complete! Target distance achieved. Outstanding effort.');
         }
@@ -406,12 +487,18 @@ export const CardioLiveScreen = ({
     }
     voiceAudioService.releaseWakeLock();
 
+    if (!stoppedAtEpochMsRef.current) {
+      stoppedAtEpochMsRef.current = Date.now();
+    }
+    const finalTimers = syncTimers(stoppedAtEpochMsRef.current);
+    clearCheckpoint();
+
     let finalSplits = [...splits];
     const completedKmDist = finalSplits.length * 1000;
     const residualDist = coveredMeters - completedKmDist;
 
     if (residualDist >= 50) {
-      const residualTimeSec = Math.max(1, movingSec - lastSplitMovingSecRef.current);
+      const residualTimeSec = Math.max(1, finalTimers.movingSec - lastSplitMovingSecRef.current);
       const residualPaceSecPerKm = Math.round(residualTimeSec / (residualDist / 1000));
       finalSplits.push({
         km: finalSplits.length + 1,
@@ -425,9 +512,9 @@ export const CardioLiveScreen = ({
     if (onFinishRun) {
       onFinishRun({
         coveredMeters,
-        movingSec,
-        elapsedSec,
-        avgPaceSec,
+        movingSec: finalTimers.movingSec,
+        elapsedSec: finalTimers.elapsedSec,
+        avgPaceSec: computePaceSecPerKm(coveredMeters, finalTimers.movingSec),
         trackPoints,
         splits: finalSplits,
         routeData,
@@ -437,11 +524,10 @@ export const CardioLiveScreen = ({
     }
   }, [
     announce,
+    clearCheckpoint,
+    syncTimers,
     splits,
     coveredMeters,
-    movingSec,
-    elapsedSec,
-    avgPaceSec,
     trackPoints,
     routeData,
     mode,
@@ -569,7 +655,11 @@ export const CardioLiveScreen = ({
               type="button"
               data-testid="pause-run-btn"
               onClick={() => {
+                if (!pauseStartedAtEpochMsRef.current) {
+                  pauseStartedAtEpochMsRef.current = Date.now();
+                }
                 setStatus('paused');
+                syncTimers(Date.now());
                 announce('Road work paused.');
               }}
               className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all"
@@ -582,7 +672,15 @@ export const CardioLiveScreen = ({
               type="button"
               data-testid="resume-run-btn"
               onClick={() => {
+                if (pauseStartedAtEpochMsRef.current) {
+                  accumulatedPausedMsRef.current += Math.max(
+                    0,
+                    Date.now() - pauseStartedAtEpochMsRef.current
+                  );
+                  pauseStartedAtEpochMsRef.current = null;
+                }
                 setStatus('running');
+                syncTimers(Date.now());
                 announce('Resuming road work.');
               }}
               className="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all"
@@ -608,6 +706,7 @@ export const CardioLiveScreen = ({
                   navigator.geolocation.clearWatch(watchIdRef.current);
                   watchIdRef.current = null;
                 }
+                clearCheckpoint();
                 voiceAudioService.releaseWakeLock();
                 onCancelRun?.();
               }
@@ -721,7 +820,7 @@ export const CardioLiveScreen = ({
 
           <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40">
             <span className="text-[10px] font-mono uppercase text-slate-400 block">Elapsed Time</span>
-            <span className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-0.5 block">
+            <span className="text-lg font-bold font-mono text-slate-900 dark:text-white mt-0.5 block" data-testid="live-elapsed-time">
               {formatDuration(elapsedSec)}
             </span>
           </div>
