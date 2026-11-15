@@ -14,6 +14,8 @@ import {
   haversineDistanceMeters,
   autoCloseLoopCheck,
   computePathDistanceMeters,
+  interpolatePointAlongPolyline,
+  formatDuration,
   toLngLat,
   toLatLng,
   isPlausibleLagosCoords,
@@ -190,6 +192,37 @@ export const CardioVectorMap = ({
   const [loadError, setLoadError] = useState(null);
   const [showSafetyPois, setShowSafetyPois] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [scrubMeters, setScrubMeters] = useState(null);
+
+  const routeCoords = routeData?.geometry?.coordinates || [];
+  const totalRouteMeters = useMemo(() => {
+    if (routeCoords.length < 2) return 0;
+    return Math.round(computePathDistanceMeters(routeCoords) || routeData?.distanceMeters || 0);
+  }, [routeCoords, routeData?.distanceMeters]);
+
+  useEffect(() => {
+    setScrubMeters(null);
+  }, [routeData?.routeId]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.getSource('scrub-point-source')) return;
+    if (scrubMeters === null || routeCoords.length < 2) {
+      map.getSource('scrub-point-source').setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+    const pt = interpolatePointAlongPolyline(routeCoords, scrubMeters);
+    map.getSource('scrub-point-source').setData({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [pt.lng, pt.lat] },
+          properties: { distanceMeters: scrubMeters },
+        },
+      ],
+    });
+  }, [scrubMeters, routeCoords]);
 
   // Cartography Fallback Tiers: 1 = Primary Vector, 2 = Alternate Vector, 3 = OSM Raster
   const [activeTier, setActiveTier] = useState(1);
@@ -642,6 +675,52 @@ export const CardioVectorMap = ({
       });
       map.on('mouseleave', 'safety-pois-circle', () => {
         map.getCanvas().style.cursor = '';
+      });
+
+      // 5. INTERACTIVE POLYLINE SCRUB POINT SOURCE & LAYER
+      if (!map.getSource('scrub-point-source')) {
+        map.addSource('scrub-point-source', {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+      }
+      if (!map.getLayer('scrub-point-circle')) {
+        map.addLayer({
+          id: 'scrub-point-circle',
+          type: 'circle',
+          source: 'scrub-point-source',
+          paint: {
+            'circle-radius': 8,
+            'circle-color': '#06b6d4',
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 2.5,
+          },
+        });
+      }
+
+      map.off('mousemove', 'route-line');
+      map.on('mousemove', 'route-line', (e) => {
+        const coords = routeDataRef.current?.geometry?.coordinates || [];
+        if (coords.length < 2 || !e?.lngLat) return;
+        let bestCum = 0;
+        let minDist = Infinity;
+        let acc = 0;
+        for (let i = 0; i < coords.length - 1; i++) {
+          const dSeg = haversineDistanceMeters(
+            { lat: coords[i][1], lng: coords[i][0] },
+            { lat: coords[i + 1][1], lng: coords[i + 1][0] }
+          );
+          const dCursor = haversineDistanceMeters(
+            { lat: e.lngLat.lat, lng: e.lngLat.lng },
+            { lat: coords[i + 1][1], lng: coords[i + 1][0] }
+          );
+          if (dCursor < minDist) {
+            minDist = dCursor;
+            bestCum = Math.round(acc + dSeg);
+          }
+          acc += dSeg;
+        }
+        setScrubMeters(bestCum);
       });
     },
     [routeData, rawStroke, showSafetyPois, getFirstSymbolLayerId]
@@ -1538,6 +1617,39 @@ export const CardioVectorMap = ({
           {isFullscreen ? <Minimize2 className="w-5 h-5 text-orange-500" /> : <Maximize2 className="w-5 h-5" />}
         </button>
       </div>
+
+      {/* INTERACTIVE POLYLINE DISTANCE SCRUB TOOLTIP BAR */}
+      {!isDrawingMode && totalRouteMeters > 0 && routeCoords.length >= 2 && (
+        <div
+          data-testid="cardio-route-scrub-bar"
+          className="absolute bottom-12 left-3 right-3 sm:left-4 sm:right-auto sm:w-80 z-20 pointer-events-auto bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-lg space-y-1.5"
+        >
+          <div className="flex items-center justify-between text-[11px] font-mono">
+            <span className="font-bold text-cyan-600 dark:text-cyan-400">
+              {scrubMeters !== null
+                ? `📍 ${(scrubMeters / 1000).toFixed(2)} / ${(totalRouteMeters / 1000).toFixed(2)} km`
+                : `📏 Route: ${(totalRouteMeters / 1000).toFixed(2)} km`}
+            </span>
+            <span className="text-slate-500 dark:text-slate-400">
+              {scrubMeters !== null
+                ? `Est. ${formatDuration(Math.round((scrubMeters / 1000) * 330))}`
+                : routeData?.provider
+                ? `${routeData.provider}`
+                : 'Drag to inspect'}
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={totalRouteMeters}
+            step={Math.max(25, Math.round(totalRouteMeters / 100))}
+            value={scrubMeters ?? 0}
+            onChange={(e) => setScrubMeters(Number(e.target.value))}
+            aria-label="Scrub distance along route polyline"
+            className="w-full accent-cyan-500 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
+          />
+        </div>
+      )}
 
       {/* CHILDREN OVERLAYS (Distance HUD, Telemetry Pill, etc.) */}
       {children}

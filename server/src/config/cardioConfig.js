@@ -5,7 +5,9 @@ import { env } from './env.js';
  * Parameters for OpenRouteService routing, round-trip generation, and pacing.
  */
 export const CARDIO_CONFIG = {
-  // Routing Engine Endpoints
+  // Routing Engine Endpoints (Nigerian OSM Pedestrian Fallback Chain)
+  OSRM_FOOT_URL: 'https://routing.openstreetmap.de/routed-foot/route/v1/foot',
+  VALHALLA_PEDESTRIAN_URL: 'https://valhalla1.openstreetmap.de/route',
   get ORS_DIRECTIONS_URL() {
     return `${env.ORS_BASE_URL}/directions/foot-walking/geojson`;
   },
@@ -16,15 +18,16 @@ export const CARDIO_CONFIG = {
     return env.OPEN_ELEVATION_URL;
   },
 
-  // 8s abort timeout for network safety
+  // Abort timeouts for network resilience
   ORS_TIMEOUT_MS: 8000,
+  PROVIDER_TIMEOUT_MS: 6000,
 
   // Loop generation multi-candidate calibration
   CANDIDATE_COUNT: 3,
   MAX_SEEDS: 5,
-  LOOP_TOLERANCE_PRIMARY: 10, // Target +-10%
-  LOOP_TOLERANCE_FALLBACK: 20, // Fallback +-20%
-  DEFAULT_TOLERANCE_PERCENT: 15,
+  LOOP_TOLERANCE_PRIMARY: 5, // Target +-5% for 2km / 5km / 10km loops
+  LOOP_TOLERANCE_FALLBACK: 15, // Fallback +-15%
+  DEFAULT_TOLERANCE_PERCENT: 5,
   DEFAULT_POINTS: 4, // 3-5 points for round-trip loops
 
   // Pacing calibration
