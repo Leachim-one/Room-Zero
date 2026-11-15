@@ -15,7 +15,7 @@ import { LanguagesPage } from './pages/LanguagesPage';
 import { WritingPage } from './pages/WritingPage';
 import { BodyweightPage } from './pages/BodyweightPage';
 import ChessPage from './pages/ChessPage';
-import { StatsPage } from './pages/StatsPage';
+import { CalendarPage } from './pages/CalendarPage';
 import { SettingsPage } from './pages/SettingsPage';
 import PoseEditorPage from './pages/PoseEditorPage';
 import AnimationQAPage from './pages/AnimationQAPage';
@@ -134,13 +134,14 @@ export default function App() {
                   }
                 />
                 <Route
-                  path="stats"
+                  path="calendar"
                   element={
-                    <ErrorBoundary name="Adaptive Analytics & Telemetry">
-                      <StatsPage />
+                    <ErrorBoundary name="Unified Activity Calendar">
+                      <CalendarPage />
                     </ErrorBoundary>
                   }
                 />
+                <Route path="stats" element={<Navigate to="/calendar" replace />} />
                 <Route
                   path="settings"
                   element={
