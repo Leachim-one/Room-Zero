@@ -45,26 +45,35 @@ export const calculateQuotaAdaptation = ({ done, quota, streak }) => {
 };
 
 /**
- * Retrieves or creates today's DayLog based on user's timezone.
+ * Retrieves or creates today's DayLog based on user's timezone atomically.
  */
 export const getTodayLog = async (userId, userSignupDate, userTimezone) => {
   const todayStr = getTodayDateString(userTimezone);
   const dayNumber = calculateTraineeDay(userSignupDate, userTimezone);
   const trackState = await getOrCreateCsTrackState(userId);
 
-  let dayLog = await DayLog.findOne({ userId, date: todayStr });
-  if (!dayLog) {
-    dayLog = await DayLog.create({
-      userId,
-      date: todayStr,
-      dayNumber,
-      csQuota: trackState.csQuota,
-      topicsCompleted: [],
-      projectsCompleted: [],
-    });
+  try {
+    return await DayLog.findOneAndUpdate(
+      { userId, date: todayStr },
+      {
+        $setOnInsert: {
+          userId,
+          date: todayStr,
+          dayNumber,
+          csQuota: trackState.csQuota,
+          topicsCompleted: [],
+          projectsCompleted: [],
+        },
+      },
+      { upsert: true, new: true }
+    );
+  } catch (err) {
+    if (err?.code === 11000) {
+      const existing = await DayLog.findOne({ userId, date: todayStr });
+      if (existing) return existing;
+    }
+    throw err;
   }
-
-  return dayLog;
 };
 
 /**

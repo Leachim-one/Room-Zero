@@ -8,26 +8,34 @@ import { ENGINE_CONFIG } from '../config/engine.config.js';
 import { CORE_PATH_ORDER } from '../seeds/seedCurriculum.js';
 
 /**
- * Ensures a CS TrackState document exists for the user.
+ * Ensures a CS TrackState document exists for the user safely under concurrent requests.
  */
 export const getOrCreateCsTrackState = async (userId) => {
-  let trackState = await TrackState.findOne({ userId, track: 'cs' });
-
-  if (!trackState) {
-    trackState = await TrackState.create({
-      userId,
-      track: 'cs',
-      level: 1,
-      currentLevelId: 'l0',
-      timeScale: 1.0,
-      csQuota: ENGINE_CONFIG.CS.INITIAL_DAILY_QUOTA,
-      csStreak: 0,
-      completedLevels: [],
-      unlocked: true,
-    });
+  try {
+    return await TrackState.findOneAndUpdate(
+      { userId, track: 'cs' },
+      {
+        $setOnInsert: {
+          userId,
+          track: 'cs',
+          level: 1,
+          currentLevelId: 'l0',
+          timeScale: 1.0,
+          csQuota: ENGINE_CONFIG.CS.INITIAL_DAILY_QUOTA,
+          csStreak: 0,
+          completedLevels: [],
+          unlocked: true,
+        },
+      },
+      { upsert: true, new: true }
+    );
+  } catch (err) {
+    if (err?.code === 11000) {
+      const existing = await TrackState.findOne({ userId, track: 'cs' });
+      if (existing) return existing;
+    }
+    throw err;
   }
-
-  return trackState;
 };
 
 /**

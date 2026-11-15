@@ -4,35 +4,32 @@ import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import api from '../api/axios';
 import {
-  Activity,
-  Shield,
-  Clock,
-  Sparkles,
   Flame,
   CheckCircle2,
   Circle,
   Lock,
   ArrowRight,
-  Server,
   Zap,
   Dumbbell,
   Crown,
-  Dna,
+  Languages,
   Moon,
   AlertTriangle,
   Layers,
   Gauge,
-  TrendingUp,
+  Calendar,
 } from 'lucide-react';
 import { MINI_APPS } from '../config/miniApps';
 import { DashboardSkeleton } from '../components/Skeleton';
 import PressureGauge from '../components/PressureGauge';
+import { InstructorCard } from '../components/InstructorCard';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
   const toast = useToast();
   const [health, setHealth] = useState(null);
   const [state, setState] = useState(null);
+  const [progressSummary, setProgressSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [closingDay, setClosingDay] = useState(false);
   const [debriefResult, setDebriefResult] = useState(null);
@@ -42,15 +39,17 @@ export const DashboardPage = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const [healthRes, stateRes, instructorRes] = await Promise.all([
+      const [healthRes, stateRes, instructorRes, summaryRes] = await Promise.all([
         api.get('/health').catch(() => null),
         api.get('/state').catch(() => null),
         api.get('/instructors/latest').catch(() => null),
+        api.get('/progress/summary').catch(() => null),
       ]);
 
       if (healthRes?.data) setHealth(healthRes.data);
       if (stateRes?.data?.data?.state) setState(stateRes.data.data.state);
       if (instructorRes?.data?.data?.message) setInstructorMessage(instructorRes.data.data.message);
+      if (summaryRes?.data?.data) setProgressSummary(summaryRes.data.data);
     } catch (err) {
       console.warn('Dashboard fetch error:', err);
     } finally {
@@ -124,16 +123,26 @@ export const DashboardPage = () => {
   const checklist = state?.todayLog?.checklist || {};
 
   // Compute live Pressure Index: sum of track levels + CS daily quota
-  const mathLevel = state?.tracks?.find((t) => t.track === 'maths')?.level || 1;
-  const spellingLevel = state?.tracks?.find((t) => t.track === 'french_spelling')?.level || 2;
-  const writingLevel = state?.tracks?.find((t) => t.track === 'french_writing')?.level || 1;
-  const csLevelNum = 1;
+  const trackList = state?.trackStates || [];
+  const mathLevel = trackList.find((t) => t.track === 'maths')?.level || 1;
+  const spellingLevel = trackList.find((t) => t.track === 'french_spelling')?.level || 2;
+  const writingLevel = trackList.find((t) => t.track === 'french_writing')?.level || 1;
+  const csLevelNum = Math.max(1, (state?.csTrack?.completedLevels?.length || 0) + 1);
   const pressureIndex = mathLevel + spellingLevel + writingLevel + csLevelNum + csQuota;
 
+  const totalLoggedEvents = progressSummary?.totalEvents ?? 0;
+  const streaks = progressSummary?.streaks || { currentStreak: 0, longestStreak: 0, totalActiveDays: 0 };
+  const todayModules = progressSummary?.todayModules || [];
+  const languageOrWritingToday = todayModules.some((m) => ['languages', 'igbo', 'writing'].includes(m));
+  const recentEvents = progressSummary?.recentEvents || [];
+
   return (
-    <div className="space-y-8 animate-fade-in font-mono">
+    <div data-testid="dashboard-page" className="space-y-8 animate-fade-in font-mono">
       {/* Trainee Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 sm:p-8 shadow-card transition-all hover:shadow-elevation">
+      <div
+        data-testid="dashboard-hero-card"
+        className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 sm:p-8 shadow-card transition-all hover:shadow-elevation"
+      >
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2 text-xs uppercase tracking-widest text-slate-500">
@@ -146,7 +155,9 @@ export const DashboardPage = () => {
               Welcome to the White Room, {user?.name || 'Trainee'}.
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl font-sans leading-relaxed">
-              Sprint 2 active. The CS track and daily debrief engine are operational. Complete your daily quota to build adaptation momentum.
+              {totalLoggedEvents > 0
+                ? `Day ${dayNumber} operational — ${totalLoggedEvents} logged event${totalLoggedEvents === 1 ? '' : 's'} across ${streaks.totalActiveDays || 0} active day${(streaks.totalActiveDays || 0) === 1 ? '' : 's'} (current streak: ${streaks.currentStreak || 0}d).`
+                : `Day ${dayNumber} baseline active — No sessions logged yet. Start any training module below to record live progress.`}
             </p>
           </div>
 
@@ -415,6 +426,7 @@ export const DashboardPage = () => {
 
               {/* Chess (Chess Lab) */}
               <div
+                data-testid="dashboard-checklist-chess"
                 className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
                   checklist.chess
                     ? 'border-emerald-500/40 bg-emerald-500/5'
@@ -437,11 +449,12 @@ export const DashboardPage = () => {
                       Chess Lab (Tactics / Chess)
                     </span>
                     <span className="text-[10px] text-slate-400 font-sans block">
-                      Auto-completes when you complete a chess game
+                      Auto-completes when you play a match or solve a lesson
                     </span>
                   </div>
                 </Link>
                 <div
+                  data-testid="dashboard-checklist-chess-toggle"
                   onClick={() => handleToggleChecklist('chess', checklist.chess)}
                   className="cursor-pointer pl-3"
                   title="Toggle status"
@@ -454,27 +467,41 @@ export const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* Biology */}
-              <div
-                onClick={() => handleToggleChecklist('biology', checklist.biology)}
-                className={`p-3 rounded-xl border transition-all duration-150 cursor-pointer flex items-center justify-between ${
-                  checklist.biology
+              {/* Languages & Writing Today (Live ProgressEvent signal) */}
+              <Link
+                to="/languages"
+                data-testid="dashboard-checklist-languages"
+                className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
+                  languageOrWritingToday
                     ? 'border-emerald-500/40 bg-emerald-500/5'
                     : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <Dna className="w-4 h-4 text-slate-400" />
-                  <span className={checklist.biology ? 'font-semibold' : 'text-slate-600 dark:text-slate-400'}>
-                    Biology Reading
-                  </span>
+                  <Languages className="w-4 h-4 text-sky-500" />
+                  <div>
+                    <span
+                      className={
+                        languageOrWritingToday
+                          ? 'font-semibold block text-xs'
+                          : 'text-slate-600 dark:text-slate-400 block text-xs'
+                      }
+                    >
+                      Languages & Writing Studio
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-sans block">
+                      {languageOrWritingToday
+                        ? 'Auto-verified from today’s progress events'
+                        : 'Pending today — open EN / FR / Igbo or Writing'}
+                    </span>
+                  </div>
                 </div>
-                {checklist.biology ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                {languageOrWritingToday ? (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                 ) : (
-                  <Circle className="w-4 h-4 text-slate-400" />
+                  <Circle className="w-4 h-4 text-slate-400 shrink-0" />
                 )}
-              </div>
+              </Link>
             </div>
           </div>
 
@@ -564,90 +591,101 @@ export const DashboardPage = () => {
       {/* Live AI Overseers Feed (Mentor = Blue, Drill = Red) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Mentor Card */}
-        <div className="rounded-2xl border border-mentor-500/30 bg-mentor-50/40 dark:bg-mentor-950/20 p-5 shadow-card relative overflow-hidden flex flex-col justify-between transition-all hover:border-mentor-500/50">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-mentor-500/10 text-mentor-600 dark:text-mentor-400 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-mentor-900 dark:text-mentor-100">
-                    The Mentor
-                  </h3>
-                  <span className="text-[11px] text-mentor-600/80 dark:text-mentor-400/80">
-                    Socratic • Supportive
-                  </span>
-                </div>
-              </div>
-              <span
-                className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold ${
-                  instructorMessage?.isFallback
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                }`}
-              >
-                {instructorMessage?.isFallback ? 'Engine Fallback' : 'Groq AI Active'}
-              </span>
-            </div>
-
-            <p className="text-xs text-slate-700 dark:text-slate-300 italic leading-relaxed border-l-2 border-mentor-400 pl-3 py-1 my-2">
-              "{instructorMessage?.mentor || 'Observe your baseline with objectivity. Progress requires patience, discipline, and uncompromising sleep.'}"
-            </p>
-            {instructorMessage?.isFallback && instructorMessage?.fallbackReason && (
-              <div className="mt-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-700 dark:text-amber-300">
-                <span className="font-bold">Diagnostics:</span> {instructorMessage.fallbackReason}
-              </div>
-            )}
-          </div>
-
-          <span className="text-[10px] text-slate-400 pt-2 block border-t border-mentor-500/20">
-            Source: {instructorMessage?.model || 'room-zero-engine'}
-          </span>
-        </div>
+        <InstructorCard
+          type="mentor"
+          title="The Mentor"
+          subtitle="Socratic • Supportive"
+          quote={instructorMessage?.mentor || 'Observe your baseline with objectivity. Progress requires patience, discipline, and uncompromising sleep.'}
+          isFallback={instructorMessage?.isFallback}
+          fallbackReason={instructorMessage?.fallbackReason}
+          model={instructorMessage?.model}
+        />
 
         {/* Drill Instructor Card */}
-        <div className="rounded-2xl border border-drill-500/30 bg-drill-50/40 dark:bg-drill-950/20 p-5 shadow-card relative overflow-hidden flex flex-col justify-between transition-all hover:border-drill-500/50">
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-drill-500/10 text-drill-600 dark:text-drill-400 flex items-center justify-center">
-                  <Flame className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-drill-900 dark:text-drill-100">
-                    The Drill Instructor
-                  </h3>
-                  <span className="text-[11px] text-drill-600/80 dark:text-drill-400/80">
-                    Blunt • Demanding
-                  </span>
-                </div>
-              </div>
-              <span
-                className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold ${
-                  instructorMessage?.isFallback
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                }`}
-              >
-                {instructorMessage?.isFallback ? 'Engine Fallback' : 'Groq AI Active'}
-              </span>
-            </div>
+        <InstructorCard
+          type="drill"
+          title="The Drill Instructor"
+          subtitle="Blunt • Demanding"
+          quote={instructorMessage?.drill || `Your quota is ${csQuota} topics today. Stop browsing and execute with precision.`}
+          isFallback={instructorMessage?.isFallback}
+          fallbackReason={instructorMessage?.fallbackReason}
+          model={instructorMessage?.model}
+        />
+      </div>
 
-            <p className="text-xs text-slate-700 dark:text-slate-300 italic leading-relaxed border-l-2 border-drill-500 pl-3 py-1 my-2">
-              "{instructorMessage?.drill || `Your quota is ${csQuota} topics today. Stop browsing and execute with precision.`}"
-            </p>
-            {instructorMessage?.isFallback && instructorMessage?.fallbackReason && (
-              <div className="mt-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-700 dark:text-amber-300">
-                <span className="font-bold">Diagnostics:</span> {instructorMessage.fallbackReason}
-              </div>
-            )}
+      {/* Live Activity Ledger & Streaks (Unified Progress Events) */}
+      <div
+        data-testid="dashboard-live-telemetry"
+        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-card space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <Flame className="w-4 h-4 text-amber-500" />
+            <span>Live Activity Ledger</span>
           </div>
-
-          <span className="text-[10px] text-slate-400 pt-2 block border-t border-drill-500/20">
-            Source: {instructorMessage?.model || 'room-zero-engine'}
-          </span>
+          <Link
+            to="/calendar"
+            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-sky-600 dark:text-sky-400 hover:underline"
+          >
+            <Calendar className="w-3.5 h-3.5" />
+            <span>Open Activity Calendar</span>
+          </Link>
         </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+            <div className="text-[10px] uppercase text-slate-400">Current Streak</div>
+            <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+              {streaks.currentStreak ?? 0}d
+            </div>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+            <div className="text-[10px] uppercase text-slate-400">Best Streak</div>
+            <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+              {streaks.longestStreak ?? 0}d
+            </div>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+            <div className="text-[10px] uppercase text-slate-400">Active Days</div>
+            <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+              {streaks.totalActiveDays ?? 0}
+            </div>
+          </div>
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+            <div className="text-[10px] uppercase text-slate-400">Logged Events</div>
+            <div data-testid="dashboard-total-events" className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+              {totalLoggedEvents}
+            </div>
+          </div>
+        </div>
+
+        {recentEvents.length === 0 ? (
+          <div
+            data-testid="dashboard-empty-events"
+            className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-dashed border-slate-200 dark:border-slate-800 text-xs font-sans text-slate-500 dark:text-slate-400"
+          >
+            No sessions logged yet. Launch any module above to populate real telemetry and daily streaks.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            {recentEvents.slice(0, 4).map((evt, idx) => (
+              <div
+                key={evt._id || evt.dedupeKey || idx}
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold uppercase text-[10px] shrink-0">
+                    {evt.module}
+                  </span>
+                  <span className="truncate text-slate-700 dark:text-slate-200">{evt.kind}</span>
+                </div>
+                <span className="text-[11px] text-slate-400 shrink-0">
+                  {evt.localDate} {evt.localTime || ''}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Crucible Track Unlock Timeline */}
@@ -668,18 +706,18 @@ export const DashboardPage = () => {
             </div>
           )}
 
-          {/* Day 1: CS, Maths, Bodyweight */}
+          {/* Day 1: CS, Cognitive Drills & Body Forge */}
           <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <div className="flex-1 flex items-center justify-between">
-              <span className="font-semibold">Day 1: CS Rebuild, Mental Maths & Bodyweight</span>
+              <span className="font-semibold">Day 1: CS Rebuild, Cognitive Drills & Body Forge</span>
               <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 font-bold">
                 Unlocked
               </span>
             </div>
           </div>
 
-          {/* Day 4: French Spelling */}
+          {/* Day 4: Languages */}
           <div
             className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
               dayNumber >= 4 || state?.unlockAll
@@ -693,7 +731,7 @@ export const DashboardPage = () => {
               <Lock className="w-4 h-4 shrink-0 text-amber-500" />
             )}
             <div className="flex-1 flex items-center justify-between">
-              <span>Day 4: French Orthography & Spelling</span>
+              <span>Day 4: Languages (French, English & Igbo Studio)</span>
               <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
                 {dayNumber >= 4 || state?.unlockAll ? 'Unlocked' : 'Locked'}
               </span>
@@ -714,14 +752,14 @@ export const DashboardPage = () => {
               <Lock className="w-4 h-4 shrink-0 text-amber-500" />
             )}
             <div className="flex-1 flex items-center justify-between">
-              <span>Day 8: Tactical Chess Diagnostics</span>
+              <span>Day 8: Chess Lab (Bots, GM Characters & Analysis)</span>
               <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
                 {dayNumber >= 8 || state?.unlockAll ? 'Unlocked' : 'Locked'}
               </span>
             </div>
           </div>
 
-          {/* Day 11: French Writing */}
+          {/* Day 11: French Writing & Dictation Studio */}
           <div
             className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
               dayNumber >= 11 || state?.unlockAll
@@ -735,30 +773,9 @@ export const DashboardPage = () => {
               <Lock className="w-4 h-4 shrink-0 text-amber-500" />
             )}
             <div className="flex-1 flex items-center justify-between">
-              <span>Day 11: French Writing & Syntax Composition</span>
+              <span>Day 11: Writing & Long-Story Dictation Studio</span>
               <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
                 {dayNumber >= 11 || state?.unlockAll ? 'Unlocked' : 'Locked'}
-              </span>
-            </div>
-          </div>
-
-          {/* Day 15: Biology */}
-          <div
-            className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
-              dayNumber >= 15 || state?.unlockAll
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            {dayNumber >= 15 || state?.unlockAll ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-            ) : (
-              <Lock className="w-4 h-4 shrink-0 text-amber-500" />
-            )}
-            <div className="flex-1 flex items-center justify-between">
-              <span>Day 15: Biology & Physiology Reading</span>
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
-                {dayNumber >= 15 || state?.unlockAll ? 'Unlocked' : 'Locked'}
               </span>
             </div>
           </div>
