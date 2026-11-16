@@ -1,13 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import { resolveExerciseKey, getExercise } from '../config/exerciseRegistry.js';
-import { globalVideoManager } from '../utils/videoConcurrency.js';
-import { ExerciseVideoStage } from './exercise/ExerciseVideoStage.jsx';
+import Exercise2DStage from './exercise/Exercise2DStage.jsx';
 
 /**
  * ExerciseFigure
- * Seamless wrapper component delegating to pre-baked 3D realistic studio assets.
- * Compact cards: Inline looping HTML5 video with global 6-stream concurrency manager.
- * Full view: Complete interactive ExerciseVideoStage with biomechanical cues.
+ * Bounded media wrapper for Body Forge 2D illustrated exercise animations.
+ * Enforces aspect-square geometry, overflow-hidden clipping, CSS layout/paint containment,
+ * and strict canonical key -> visual SSOT (never silently falls back to another exercise).
  */
 export default function ExerciseFigure({
   exercise,
@@ -15,113 +14,78 @@ export default function ExerciseFigure({
   compact = false,
   showControls = true,
   paused = false,
+  onOpenDetail,
   className = '',
-  width = '100%',
-  height = '100%',
 }) {
   const key = resolveExerciseKey(exerciseKey || exercise);
   const exMeta = getExercise(key);
 
-  const [manifest, setManifest] = useState(null);
-  const [videoError, setVideoError] = useState(false);
-  const videoRef = useRef(null);
-
-  // 1. Concurrency registration for compact video card
-  useEffect(() => {
-    const videoEl = videoRef.current;
-    if (compact && videoEl && !videoError) {
-      globalVideoManager.register(videoEl);
-      return () => {
-        globalVideoManager.unregister(videoEl);
-      };
-    }
-  }, [compact, videoError, key]);
-
-  // 2. Fetch manifest for full view
-  useEffect(() => {
-    if (!compact && key) {
-      let active = true;
-      fetch(`/media/exercises/${key}/manifest.json`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (active && data) {
-            setManifest(data);
-          }
-        })
-        .catch(() => {});
-      return () => {
-        active = false;
-      };
-    }
-  }, [key, compact]);
-
   if (!key || !exMeta) {
     return (
       <div
-        className={`relative aspect-square w-full rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-4 text-center ${className}`}
-        style={{ width, height }}
+        data-testid="exercise-media-box"
+        data-exercise-id=""
+        style={{ contain: 'layout paint' }}
+        className={`relative aspect-square w-full max-w-full rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-4 text-center ${className}`}
       >
         <span className="text-xs font-mono font-medium text-slate-400">Exercise Unavailable</span>
       </div>
     );
   }
 
-  // COMPACT CARD VIEW: Inline looping video managed by global concurrency manager
   if (compact) {
+    const interactiveProps = onOpenDetail
+      ? {
+          role: 'button',
+          tabIndex: 0,
+          onClick: (e) => {
+            e.stopPropagation();
+            onOpenDetail(exercise || exMeta);
+          },
+          onKeyDown: (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpenDetail(exercise || exMeta);
+            }
+          },
+          'aria-label': `Inspect ${exMeta.name} form detail`,
+        }
+      : {};
+
     return (
       <div
-        className={`relative aspect-square w-full rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center shadow-sm group ${className}`}
-        style={{ width, height }}
+        {...interactiveProps}
+        data-testid="exercise-media-box"
+        data-exercise-id={key}
+        style={{ contain: 'layout paint' }}
+        className={`relative aspect-square w-full max-w-full rounded-2xl overflow-hidden bg-white border border-slate-200 dark:border-slate-800 flex items-center justify-center shadow-sm group ${
+          onOpenDetail ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500' : ''
+        } ${className}`}
       >
-        {!videoError ? (
-          <video
-            ref={videoRef}
-            src={`/media/exercises/${key}/loop.mp4`}
-            poster={`/media/exercises/${key}/poster.webp`}
-            loop
-            muted
-            playsInline
-            onError={() => setVideoError(true)}
-            className="w-full h-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <img
-            src={`/media/exercises/${key}/poster.webp`}
-            alt={exMeta.name}
-            className="w-full h-full object-contain p-1"
-            loading="lazy"
-          />
-        )}
-        <div className="absolute top-2 right-2 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-white/90 dark:bg-slate-900/90 text-orange-600 dark:text-orange-400 border border-slate-200 dark:border-slate-700 shadow-xs pointer-events-none">
-          3D
-        </div>
+        <Exercise2DStage
+          exerciseId={key}
+          compact={true}
+          showControls={false}
+          paused={paused}
+          className="w-full h-full"
+        />
       </div>
     );
   }
 
-  // FULL VIDEO STAGE VIEW
-  const activeManifest = manifest || {
-    exerciseId: key,
-    name: exMeta.name,
-    videoSources: { mp4: `/media/exercises/${key}/loop.mp4` },
-    poster: `/media/exercises/${key}/poster.webp`,
-    stills: exMeta.media,
-    muscles: exMeta.muscles,
-    steps: exMeta.steps,
-    breathing: exMeta.breathing,
-    mistakes: exMeta.mistakes,
-    safetyNote: exMeta.safetyNote,
-    tempo: exMeta.tempo,
-    duration: exMeta.duration,
-  };
-
   return (
-    <div className={`w-full h-full flex items-center justify-center ${className}`}>
-      <ExerciseVideoStage
-        manifest={activeManifest}
-        autoPlay={!paused}
+    <div
+      data-testid="exercise-media-box"
+      data-exercise-id={key}
+      style={{ contain: 'layout paint' }}
+      className={`grid place-items-center w-full max-w-full overflow-hidden rounded-2xl ${className}`}
+    >
+      <Exercise2DStage
+        exerciseId={key}
+        compact={false}
         showControls={showControls}
-        className="w-full max-w-[420px]"
+        paused={paused}
+        className="w-full max-w-[380px] aspect-square"
       />
     </div>
   );

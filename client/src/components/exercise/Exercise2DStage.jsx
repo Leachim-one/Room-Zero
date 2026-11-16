@@ -59,6 +59,7 @@ export default function Exercise2DStage({
   forceReducedMotion = false,
   isolatedMuscle = null,
   playbackSpeedOverride = null,
+  initialView = null,
   className = '',
 }) {
   const spec = useMemo(() => getMovementSpec2D(exerciseId), [exerciseId]);
@@ -77,7 +78,9 @@ export default function Exercise2DStage({
   const [userPlaying, setUserPlaying] = useState(true);
   const [reducedManualPlay, setReducedManualPlay] = useState(false);
   const [speed, setSpeed] = useState(1.0);
+  const [viewOverride, setViewOverride] = useState(null);
   const [reducedMotionPref, setReducedMotionPref] = useState(false);
+  const activeView = viewOverride || initialView || spec?.cameraView || 'side';
 
   // Detect OS prefers-reduced-motion & Room Zero reduced-motion html class
   useEffect(() => {
@@ -100,6 +103,7 @@ export default function Exercise2DStage({
     lastPhaseRef.current = '';
     lastContractionRef.current = -1;
     lastFrameIdxRef.current = -1;
+    setViewOverride(null);
     setReducedManualPlay(false);
   }, [exerciseId, forcedTNorm]);
 
@@ -141,7 +145,7 @@ export default function Exercise2DStage({
         if (frameIdx === lastFrameIdxRef.current) return;
         lastFrameIdxRef.current = frameIdx;
         if (ctx) {
-          drawAnatomicalFrameCached(ctx, spec, clampedT, isolatedMuscle, canvasW, canvasH);
+          drawAnatomicalFrameCached(ctx, spec, clampedT, isolatedMuscle, canvasW, canvasH, activeView);
         }
         return;
       }
@@ -155,7 +159,8 @@ export default function Exercise2DStage({
           evaluation,
           isolatedMuscle,
           canvasW,
-          canvasH
+          canvasH,
+          activeView
         );
       }
 
@@ -182,7 +187,7 @@ export default function Exercise2DStage({
         scrubRef.current.value = String(clampedT);
       }
     },
-    [spec, isolatedMuscle, forcedTNorm, canvasW, canvasH]
+    [spec, isolatedMuscle, forcedTNorm, canvasW, canvasH, activeView]
   );
 
   // Initial & prop-driven draw (zero re-runs on animation frames)
@@ -190,12 +195,12 @@ export default function Exercise2DStage({
     if (!spec || !inView) return;
     const t = forcedTNorm !== null ? forcedTNorm : tNormRef.current;
     renderAtT(t, true);
-  }, [spec, forcedTNorm, renderAtT, showControls, compact, inView, canvasW, canvasH]);
+  }, [spec, forcedTNorm, renderAtT, showControls, compact, inView, canvasW, canvasH, activeView]);
 
   // Imperative zero-React-render animation loop via shared rAF clock
   useEffect(() => {
     if (!isAnimating || !spec) return;
-    warmExerciseCycleCache(spec, isolatedMuscle, canvasW, canvasH);
+    warmExerciseCycleCache(spec, isolatedMuscle, canvasW, canvasH, activeView);
     const tempo = deriveSpecTempo(spec);
     const cycleSec = Math.max(0.6, tempo.total || spec.duration || 2.4);
     return globalAnimationScheduler.subscribe((dtSec) => {
@@ -203,7 +208,7 @@ export default function Exercise2DStage({
       tNormRef.current = nextT;
       renderAtT(nextT, false);
     });
-  }, [isAnimating, spec, effectiveSpeed, renderAtT, isolatedMuscle, canvasW, canvasH]);
+  }, [isAnimating, spec, effectiveSpeed, renderAtT, isolatedMuscle, canvasW, canvasH, activeView]);
 
   const initialEval = useMemo(
     () => (spec ? evaluateMovementSpec(spec, forcedTNorm ?? 0) : null),
@@ -234,6 +239,7 @@ export default function Exercise2DStage({
     <div
       ref={containerRef}
       data-exercise-id={exerciseId}
+      data-view={activeView}
       data-phase={initialEval?.activePhase || 'START'}
       data-contraction={initialEval?.contractionIntensity ?? 0.5}
       data-in-view={inView ? 'true' : 'false'}
@@ -347,6 +353,19 @@ export default function Exercise2DStage({
           />
 
           <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              data-testid="stage-view-toggle-btn"
+              onClick={() =>
+                setViewOverride((v) =>
+                  (v || spec?.cameraView || 'side') === 'side' ? 'front' : 'side'
+                )
+              }
+              className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-orange-500 transition-colors shrink-0"
+              title="Toggle Side / Front anatomical view"
+            >
+              {activeView === 'side' ? 'Side' : 'Front'}
+            </button>
             {[0.25, 0.5, 1, 1.5].map((s) => (
               <button
                 key={s}

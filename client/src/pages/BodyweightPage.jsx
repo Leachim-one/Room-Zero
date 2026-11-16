@@ -52,6 +52,7 @@ import CardioShell from '../components/cardio/CardioShell.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import BodyForgeLevelBar from '../components/BodyForgeLevelBar.jsx';
 import { getExercise } from '../config/exerciseRegistry.js';
+import { getMuscle } from '../config/muscleTaxonomy.js';
 import {
   EFFORT_SCALE_ANCHORS,
   EXERTION_HELP_COPY,
@@ -2671,12 +2672,13 @@ export const BodyweightPage = () => {
                           {section.items.map((ex) => {
                             const dagAccess = progressionData?.catalogueAccess?.[ex.key];
                             const isLockedNode = dagAccess && !dagAccess.unlocked;
+                            const regEx = getExercise(ex.key);
                             return (
                             <div
                               key={ex.key}
                               data-testid={`catalogue-card-${ex.key}`}
                               tabIndex={-1}
-                              className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card flex flex-col justify-between space-y-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                              className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card flex flex-col justify-between space-y-3 focus:outline-none focus:ring-2 focus:ring-orange-500 min-w-0"
                             >
                               <div>
                                 {/* Badge Header */}
@@ -2735,8 +2737,56 @@ export const BodyweightPage = () => {
 
                                 {/* Primary Cue Snippet */}
                                 <p className="text-[11px] text-slate-500 font-sans mt-1 line-clamp-2">
-                                  {ex.cues?.[0] || 'Standard calisthenic form checkpoints.'}
+                                  {ex.cues?.[0] || regEx?.cues?.[0] || 'Standard calisthenic form checkpoints.'}
                                 </p>
+
+                                {/* Muscle Legend & Drawn Props Chips (TG4) */}
+                                {regEx?.muscles && (
+                                  <div
+                                    data-testid={`card-muscles-${ex.key}`}
+                                    className="mt-2 flex flex-wrap gap-1"
+                                  >
+                                    {(regEx.muscles.primary || []).map((m) => (
+                                      <span
+                                        key={`cp-${m}`}
+                                        data-muscle-chip={m}
+                                        data-muscle-role="primary"
+                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 font-mono text-[10px] font-semibold"
+                                      >
+                                        <span className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" />
+                                        {getMuscle(m)?.plainAlias || m}
+                                      </span>
+                                    ))}
+                                    {(regEx.muscles.secondary || []).map((m) => (
+                                      <span
+                                        key={`cs-${m}`}
+                                        data-muscle-chip={m}
+                                        data-muscle-role="secondary"
+                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 font-mono text-[10px]"
+                                      >
+                                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
+                                        {getMuscle(m)?.plainAlias || m}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
+
+                                {regEx?.props?.length > 0 && (
+                                  <div
+                                    data-testid={`card-props-${ex.key}`}
+                                    className="mt-1.5 flex flex-wrap gap-1"
+                                  >
+                                    {regEx.props.map((p) => (
+                                      <span
+                                        key={`cpr-${p.type}`}
+                                        data-prop-chip={p.type}
+                                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-[10px] text-slate-600 dark:text-slate-400"
+                                      >
+                                        {p.label}
+                                      </span>
+                                    ))}
+                                  </div>
+                                )}
 
                                 {/* "What to avoid" mini preview */}
                                 {ex.commonMistakes?.[0] && (

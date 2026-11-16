@@ -1228,6 +1228,360 @@ function getCanvasPalette(ctx) {
   return pal;
 }
 
+function drawAnatomicalFrontViewCanvas(
+  ctx,
+  spec,
+  evaluation,
+  isolatedMuscle = null,
+  pixelW = 360,
+  pixelH = 270
+) {
+  const { pose, contractionIntensity = 0.7 } = evaluation;
+  const propsList = buildPropsList(spec?.props || []);
+  const pal = getCanvasPalette(ctx);
+  const sx = pixelW / STAGE_VIEWBOX.width;
+  const sy = pixelH / STAGE_VIEWBOX.height;
+
+  ctx.save();
+  ctx.setTransform(sx, 0, 0, sy, 0, 0);
+
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, STAGE_VIEWBOX.width, STAGE_VIEWBOX.height);
+
+  // Centered frontal ground shadow
+  ctx.save();
+  ctx.translate(180, STAGE_VIEWBOX.floorY + 3.5);
+  ctx.scale(38, 5.5);
+  const shGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  shGrad.addColorStop(0, 'rgba(15, 23, 42, 0.24)');
+  shGrad.addColorStop(0.7, 'rgba(51, 65, 85, 0.09)');
+  shGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = shGrad;
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  drawPropsCanvas(ctx, propsList, pal.wallGrad);
+
+  const { primary, secondary } = getRenderedHighlightedMuscles(spec);
+  const primarySet = new Set(primary);
+  const secondarySet = new Set(secondary);
+  const muscleRole = (mName) => {
+    if (isolatedMuscle && mName !== isolatedMuscle) return null;
+    if (primarySet.has(mName)) return 'primary';
+    if (secondarySet.has(mName)) return 'secondary';
+    return null;
+  };
+  const primaryAlpha = 0.62 + contractionIntensity * 0.36;
+  const secondaryAlpha = 0.36 + contractionIntensity * 0.38;
+  const fillFor = (role) => (role === 'primary' ? pal.redGrad : role === 'secondary' ? pal.orangeGrad : null);
+  const alphaFor = (role) => (role === 'primary' ? primaryAlpha : role === 'secondary' ? secondaryAlpha : 0);
+
+  const cx = 180;
+  const ankleY = Math.min(STAGE_VIEWBOX.floorY - 6, (pose.nearFoot.ankle[1] + pose.farFoot.ankle[1]) * 0.5);
+  const kneeY = Math.min(ankleY - 6, (pose.nearKnee[1] + pose.farKnee[1]) * 0.5);
+  const hipY = Math.min(kneeY - 8, pose.hip[1]);
+  const shoulderY = Math.min(hipY - 12, pose.shoulder[1]);
+  const neckY = shoulderY - 6;
+  const headY = (pose.neck[1] + pose.head[1]) * 0.52;
+  const elbowY = (pose.nearElbow[1] + pose.farElbow[1]) * 0.5;
+  const wristY = (pose.nearWrist[1] + pose.farWrist[1]) * 0.5;
+
+  const depthFactor = Math.max(0, (hipY - 128) / 48);
+  const shHalf = 18.5;
+  const hipHalf = 11.2;
+  const kneeHalf = 13.5 + depthFactor * 8.5;
+  const ankleHalf = 13 + depthFactor * 2.5;
+  const elbowHalf = 22.5 + Math.min(10, Math.abs(pose.nearElbow[0] - pose.shoulder[0]) * 0.25);
+  const wristHalf = 23.5 + Math.min(12, Math.abs(pose.nearWrist[0] - pose.shoulder[0]) * 0.22);
+
+  const outlineCol = '#334155';
+
+  // Bilateral legs
+  for (const s of [-1, 1]) {
+    const hp = [cx + s * hipHalf, hipY];
+    const kn = [cx + s * kneeHalf, kneeY];
+    const ak = [cx + s * ankleHalf, ankleY];
+
+    traceBellyCanvas(ctx, hp, kn, 6.4, 7.1, 4.6, 0.44);
+    ctx.fillStyle = pal.greyNear;
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+
+    const qRole = muscleRole('quadriceps');
+    if (qRole) {
+      traceBellyCanvas(ctx, lerpPt(hp, kn, 0.14), lerpPt(hp, kn, 0.88), 4.2, 5.2, 3.0, 0.46);
+      ctx.fillStyle = fillFor(qRole);
+      ctx.globalAlpha = alphaFor(qRole);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    const addRole = muscleRole('adductors');
+    if (addRole) {
+      traceBellyCanvas(ctx, [hp[0] - s * 2.2, hp[1] + 2], lerpPt(hp, kn, 0.62), 2.8, 3.0, 1.5, 0.42);
+      ctx.fillStyle = fillFor(addRole);
+      ctx.globalAlpha = alphaFor(addRole);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    traceBellyCanvas(ctx, kn, ak, 4.4, 5.0, 2.6, 0.36);
+    ctx.fillStyle = pal.greyNear;
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    const calfRole = muscleRole('calves');
+    if (calfRole) {
+      traceBellyCanvas(ctx, [kn[0] + s * 1.4, kn[1] + 4], [ak[0] + s * 1.0, ak[1] - 6], 2.5, 3.4, 1.5, 0.38);
+      ctx.fillStyle = fillFor(calfRole);
+      ctx.globalAlpha = alphaFor(calfRole);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    const tibRole = muscleRole('tibialis_anterior');
+    if (tibRole) {
+      traceBellyCanvas(ctx, [kn[0] - s * 0.8, kn[1] + 4], [ak[0] - s * 0.6, ak[1] - 5], 1.8, 2.2, 1.1, 0.4);
+      ctx.fillStyle = fillFor(tibRole);
+      ctx.globalAlpha = alphaFor(tibRole);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Soft patella oval
+    ctx.beginPath();
+    ctx.ellipse(kn[0], kn[1], 3.3, 3.9, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.globalAlpha = 0.6;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Symmetrical 5-toe barefoot frontal foot
+    const fBaseY = Math.min(STAGE_VIEWBOX.floorY - 1, ak[1] + 5.5);
+    ctx.beginPath();
+    ctx.ellipse(ak[0] + s * 1.2, fBaseY, 4.5, 2.6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+    for (let t = 0; t < 5; t++) {
+      const tx = ak[0] - s * 2.2 + s * t * 1.65;
+      ctx.beginPath();
+      ctx.arc(tx, fBaseY + 1.8, t === 0 ? 1.15 : 0.88, 0, Math.PI * 2);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 0.55;
+      ctx.stroke();
+    }
+  }
+
+  // Sculpted Frontal Torso
+  ctx.beginPath();
+  ctx.moveTo(cx - hipHalf - 1.5, hipY);
+  ctx.quadraticCurveTo(cx - 12.5, (hipY + shoulderY) * 0.56, cx - shHalf - 1.5, shoulderY);
+  ctx.lineTo(cx + shHalf + 1.5, shoulderY);
+  ctx.quadraticCurveTo(cx + 12.5, (hipY + shoulderY) * 0.56, cx + hipHalf + 1.5, hipY);
+  ctx.closePath();
+  ctx.fillStyle = pal.greyNear;
+  ctx.fill();
+  ctx.strokeStyle = outlineCol;
+  ctx.lineWidth = 0.95;
+  ctx.stroke();
+
+  // Trapezius neck bridge
+  traceBellyCanvas(ctx, [cx, shoulderY - 2], [cx, headY + 4], 8.5, 5.2, 4.5, 0.5);
+  ctx.fillStyle = pal.greyNear;
+  ctx.fill();
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+  const trapRole = muscleRole('trapezius');
+  if (trapRole) {
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, shoulderY);
+    ctx.lineTo(cx, neckY - 3);
+    ctx.lineTo(cx + 14, shoulderY);
+    ctx.closePath();
+    ctx.fillStyle = fillFor(trapRole);
+    ctx.globalAlpha = alphaFor(trapRole);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Bilateral Pectorals
+  const pecRole = muscleRole('pectorals');
+  for (const s of [-1, 1]) {
+    fillRoundedRectCanvas(
+      ctx,
+      s < 0 ? cx - 15 : cx + 1.2,
+      shoulderY + 2,
+      13.8,
+      11.5,
+      3.5,
+      pecRole ? fillFor(pecRole) : '#cbd5e1',
+      '#475569',
+      0.6
+    );
+  }
+  ctx.globalAlpha = 1;
+
+  // Rectus Abdominis 6-pack & Obliques
+  const absRole = muscleRole('rectus_abdominis');
+  fillRoundedRectCanvas(
+    ctx,
+    cx - 6.5,
+    shoulderY + 15,
+    13,
+    Math.max(12, hipY - shoulderY - 19),
+    3,
+    absRole ? fillFor(absRole) : '#e2e8f0',
+    '#64748b',
+    0.55
+  );
+  const obRole = muscleRole('obliques');
+  if (obRole) {
+    for (const s of [-1, 1]) {
+      traceBellyCanvas(ctx, [cx + s * 9.5, shoulderY + 16], [cx + s * 10, hipY - 4], 2.5, 3.0, 2.3, 0.5);
+      ctx.fillStyle = fillFor(obRole);
+      ctx.globalAlpha = alphaFor(obRole);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Lats lateral V-sweep
+  const latRole = muscleRole('lats');
+  if (latRole) {
+    for (const s of [-1, 1]) {
+      traceBellyCanvas(ctx, [cx + s * 15, shoulderY + 6], [cx + s * 10.5, (shoulderY + hipY) * 0.62], 3.2, 4.0, 2.2, 0.45);
+      ctx.fillStyle = fillFor(latRole);
+      ctx.globalAlpha = alphaFor(latRole);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Tailored black athletic shorts pelvis
+  ctx.beginPath();
+  ctx.moveTo(cx - hipHalf - 2, hipY - 4);
+  ctx.lineTo(cx + hipHalf + 2, hipY - 4);
+  ctx.lineTo(cx + hipHalf + 4.5, hipY + 15);
+  ctx.lineTo(cx + 2, hipY + 15);
+  ctx.lineTo(cx, hipY + 9);
+  ctx.lineTo(cx - 2, hipY + 15);
+  ctx.lineTo(cx - hipHalf - 4.5, hipY + 15);
+  ctx.closePath();
+  ctx.fillStyle = '#111827';
+  ctx.fill();
+  ctx.strokeStyle = '#030712';
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+
+  const gluteOrHipRole = muscleRole('glutes') || muscleRole('hip_abductors') || muscleRole('hip_flexors');
+  if (gluteOrHipRole) {
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(cx + s * (hipHalf - 2), hipY + 3, 4.5, 5.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = fillFor(gluteOrHipRole);
+      ctx.globalAlpha = alphaFor(gluteOrHipRole) * 0.85;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Bilateral Arms (Deltoids + Biceps/Triceps + Forearms + Hands)
+  for (const s of [-1, 1]) {
+    const sh = [cx + s * shHalf, shoulderY + 2];
+    const el = [cx + s * elbowHalf, elbowY];
+    const wr = [cx + s * wristHalf, wristY];
+
+    traceBellyCanvas(ctx, sh, el, 4.4, 4.9, 3.2, 0.45);
+    ctx.fillStyle = pal.greyNear;
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.85;
+    ctx.stroke();
+
+    const armRole = muscleRole('biceps') || muscleRole('triceps');
+    if (armRole) {
+      traceBellyCanvas(ctx, lerpPt(sh, el, 0.16), lerpPt(sh, el, 0.86), 2.5, 3.3, 1.9, 0.5);
+      ctx.fillStyle = fillFor(armRole);
+      ctx.globalAlpha = alphaFor(armRole);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    traceBellyCanvas(ctx, el, wr, 3.6, 3.9, 2.2, 0.32);
+    ctx.fillStyle = pal.greyNear;
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+
+    const faRole = muscleRole('forearms');
+    if (faRole) {
+      traceBellyCanvas(ctx, el, wr, 3.4, 3.8, 2.1, 0.32);
+      ctx.fillStyle = fillFor(faRole);
+      ctx.globalAlpha = alphaFor(faRole);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Deltoid Cap
+    ctx.beginPath();
+    ctx.ellipse(sh[0], sh[1], 5.3, 5.6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = pal.greyNear;
+    ctx.fill();
+    ctx.strokeStyle = outlineCol;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    const dRole = muscleRole('anterior_deltoid') || muscleRole('lateral_deltoid') || muscleRole('posterior_deltoid');
+    if (dRole) {
+      ctx.fillStyle = fillFor(dRole);
+      ctx.globalAlpha = alphaFor(dRole);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    drawHandCanvas(ctx, wr, [wr[0] + s * 1.5, wr[1] + 9], pose.nearHandPose || 'open', false, s);
+  }
+
+  // Symmetric Bald Expressionless Cranium
+  ctx.beginPath();
+  ctx.ellipse(cx, headY, 7.6, 9.8, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fill();
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 0.95;
+  ctx.stroke();
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(cx + s * 7.6, headY + 0.5, 1.2, 2.3, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fill();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 0.65;
+    ctx.stroke();
+  }
+  // Subtle coronal brow/cheek plane
+  ctx.beginPath();
+  ctx.moveTo(cx - 4.2, headY - 1.8);
+  ctx.lineTo(cx + 4.2, headY - 1.8);
+  ctx.moveTo(cx, headY - 1.6);
+  ctx.lineTo(cx, headY + 2.4);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 0.75;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 /**
  * Imperative HiDPI Canvas 2D Anatomical Rig Renderer (zero React renders per frame).
  */
@@ -1237,9 +1591,14 @@ export function drawAnatomicalRigToCanvas(
   evaluation,
   isolatedMuscle = null,
   pixelW = 720,
-  pixelH = 540
+  pixelH = 540,
+  viewMode = 'side'
 ) {
   if (!ctx || !spec || !evaluation?.pose) return;
+  if (viewMode === 'front') {
+    drawAnatomicalFrontViewCanvas(ctx, spec, evaluation, isolatedMuscle, pixelW, pixelH);
+    return;
+  }
 
   const { pose, contractionIntensity = 0.7 } = evaluation;
   const propsList = buildPropsList(spec?.props || []);
@@ -2173,12 +2532,12 @@ const CYCLE_FRAME_COUNT = 60;
 const MAX_CACHED_KEYS = 6;
 const CYCLE_CACHE = new Map();
 
-function getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH) {
-  return `${spec?.id || 'none'}::${isolatedMuscle || 'all'}::${pixelW}x${pixelH}`;
+function getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side') {
+  return `${spec?.id || 'none'}::${viewMode}::${isolatedMuscle || 'all'}::${pixelW}x${pixelH}`;
 }
 
-function getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH) {
-  const key = getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH);
+function getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side') {
+  const key = getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH, viewMode);
   const existing = CYCLE_CACHE.get(key);
   if (existing) {
     CYCLE_CACHE.delete(key);
@@ -2197,14 +2556,14 @@ function getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH) {
   return entry;
 }
 
-function renderFrameIntoCache(entry, frameIdx, spec, isolatedMuscle, pixelW, pixelH) {
+function renderFrameIntoCache(entry, frameIdx, spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side') {
   if (entry.frames[frameIdx]) return;
   const evalObj = evaluateMovementSpec(spec, frameIdx / CYCLE_FRAME_COUNT);
   const offCanvas = document.createElement('canvas');
   offCanvas.width = pixelW;
   offCanvas.height = pixelH;
   const offCtx = offCanvas.getContext('2d');
-  drawAnatomicalRigToCanvas(offCtx, spec, evalObj, isolatedMuscle, pixelW, pixelH);
+  drawAnatomicalRigToCanvas(offCtx, spec, evalObj, isolatedMuscle, pixelW, pixelH, viewMode);
   entry.frames[frameIdx] = offCanvas;
   entry.evaluations[frameIdx] = evalObj;
 }
@@ -2217,16 +2576,17 @@ function getRenderedCycleFrame(
   tNorm,
   isolatedMuscle = null,
   pixelW = 360,
-  pixelH = 270
+  pixelH = 270,
+  viewMode = 'side'
 ) {
-  const entry = getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH);
+  const entry = getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode);
   const wrapped = (((Number.isFinite(tNorm) ? tNorm : 0) % 1) + 1) % 1;
   const frameIdx = Math.min(
     CYCLE_FRAME_COUNT - 1,
     Math.max(0, Math.floor(wrapped * CYCLE_FRAME_COUNT))
   );
   if (!entry.frames[frameIdx]) {
-    renderFrameIntoCache(entry, frameIdx, spec, isolatedMuscle, pixelW, pixelH);
+    renderFrameIntoCache(entry, frameIdx, spec, isolatedMuscle, pixelW, pixelH, viewMode);
   }
   return {
     canvas: entry.frames[frameIdx],
@@ -2242,13 +2602,14 @@ export function warmExerciseCycleCache(
   spec,
   isolatedMuscle = null,
   pixelW = 360,
-  pixelH = 270
+  pixelH = 270,
+  viewMode = 'side'
 ) {
   if (!spec || typeof document === 'undefined') return;
-  const entry = getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH);
+  const entry = getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode);
   for (let i = 0; i < CYCLE_FRAME_COUNT; i++) {
     if (!entry.frames[i]) {
-      renderFrameIntoCache(entry, i, spec, isolatedMuscle, pixelW, pixelH);
+      renderFrameIntoCache(entry, i, spec, isolatedMuscle, pixelW, pixelH, viewMode);
     }
   }
 }
@@ -2262,10 +2623,11 @@ export function drawAnatomicalFrameCached(
   tNorm,
   isolatedMuscle = null,
   pixelW = 360,
-  pixelH = 270
+  pixelH = 270,
+  viewMode = 'side'
 ) {
   if (!ctx || !spec) return null;
-  const frame = getRenderedCycleFrame(spec, tNorm, isolatedMuscle, pixelW, pixelH);
+  const frame = getRenderedCycleFrame(spec, tNorm, isolatedMuscle, pixelW, pixelH, viewMode);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pixelW, pixelH);
