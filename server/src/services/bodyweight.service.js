@@ -8,6 +8,7 @@ import { DayLog } from '../models/DayLog.js';
 import { getTodayDateString } from '../utils/dates.js';
 import { ApiError } from '../utils/ApiError.js';
 import { normalizeSessionExertionPayload, validateLoggedSetInput } from '../utils/exertionMigration.js';
+import { computeExercisePrescription } from './bodyForgeCoach.service.js';
 
 export { validateLoggedSetInput };
 import { applySessionToProgressionLedger } from './progressionLedger.service.js';
@@ -258,15 +259,35 @@ export const generateWorkoutSession = async ({ userId, muscleGroup = 'chest', cu
   // Pick up to 3-4 structured exercises
   const selected = primaryExercises.slice(0, 4);
 
-  // Build session exercise objects with scaled target sets & reps
+  // Fetch recent completed sessions to power deterministic Coach prescriptions
+  const recentCompletedSessions = await WorkoutSession.find({
+    userId,
+    status: 'completed',
+  })
+    .sort({ completedAt: -1, date: -1 })
+    .limit(30)
+    .lean();
+
+  // Build session exercise objects with Coach-calibrated target sets & reps
   const sessionExercises = selected.map((ex) => {
     const scaledSets = Math.min(5, Math.max(2, Math.round(ex.defaultSets * (state.volumeScale > 1.2 ? 1.2 : 1.0))));
-    const scaledReps = ex.isIsometric
+    const baseReps = ex.isIsometric
       ? 0
       : Math.max(4, Math.round(ex.defaultReps * state.volumeScale));
-    const scaledHold = ex.isIsometric
+    const baseHold = ex.isIsometric
       ? Math.max(10, Math.round(ex.defaultHoldSec * state.volumeScale))
       : 0;
+
+    const coachPrescription = computeExercisePrescription({
+      exerciseKey: ex.key,
+      baseTargetReps: baseReps,
+      baseTargetHoldSec: baseHold,
+      isHold: Boolean(ex.isIsometric),
+      recentSessions: recentCompletedSessions,
+    });
+
+    const scaledReps = ex.isIsometric ? 0 : coachPrescription.targetReps;
+    const scaledHold = ex.isIsometric ? coachPrescription.targetHoldSec : 0;
 
     const sets = [];
     for (let s = 1; s <= scaledSets; s++) {
@@ -295,6 +316,7 @@ export const generateWorkoutSession = async ({ userId, muscleGroup = 'chest', cu
       defaultRestSec: ex.defaultRestSec,
       progressionChain: ex.progressionChain,
       progressionOrder: ex.progressionOrder,
+      coachPrescription,
       sets,
     };
   });

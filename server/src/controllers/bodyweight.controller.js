@@ -6,7 +6,53 @@ import {
   recordWorkoutSession,
   getBodyweightAnalytics,
 } from '../services/bodyweight.service.js';
+import {
+  getUserProgressionSnapshot,
+  calibrateUserPlacement,
+} from '../services/progressionLedger.service.js';
+import { computeExercisePrescription } from '../services/bodyForgeCoach.service.js';
+import { WorkoutSession } from '../models/WorkoutSession.js';
 import { Exercise } from '../models/Exercise.js';
+
+/**
+ * GET /api/v1/bodyweight/coach-prescription
+ * Returns deterministic target + plain-language "why" prescription for an exercise or muscle group.
+ */
+export const getCoachPrescription = asyncHandler(async (req, res) => {
+  const { exerciseKey, muscleGroup } = req.query;
+  const recentSessions = await WorkoutSession.find({
+    userId: req.user._id,
+    status: 'completed',
+  })
+    .sort({ completedAt: -1, date: -1 })
+    .limit(30)
+    .lean();
+
+  if (exerciseKey) {
+    const exDoc = await Exercise.findOne({ key: exerciseKey }).lean();
+    const prescription = computeExercisePrescription({
+      exerciseKey,
+      baseTargetReps: exDoc?.defaultReps || 10,
+      baseTargetHoldSec: exDoc?.defaultHoldSec || 30,
+      isHold: Boolean(exDoc?.isIsometric),
+      recentSessions,
+    });
+    return res.status(200).json({ success: true, data: prescription });
+  }
+
+  const filter = muscleGroup ? { muscleGroups: muscleGroup } : {};
+  const docs = await Exercise.find(filter).limit(12).lean();
+  const list = docs.map((exDoc) =>
+    computeExercisePrescription({
+      exerciseKey: exDoc.key,
+      baseTargetReps: exDoc.defaultReps || 10,
+      baseTargetHoldSec: exDoc.defaultHoldSec || 30,
+      isHold: Boolean(exDoc.isIsometric),
+      recentSessions,
+    })
+  );
+  res.status(200).json({ success: true, data: list });
+});
 
 /**
  * GET /api/v1/bodyweight/schedule
@@ -67,7 +113,7 @@ export const swapExercise = asyncHandler(async (req, res) => {
  * Persists workout session, evaluates adaptive progression, auto-completes DayLog checklist, records PRs.
  */
 export const submitSession = asyncHandler(async (req, res) => {
-  const { muscleGroup, programName, durationMin, exercises, overallRPE, notes } = req.body;
+  const { muscleGroup, programName, durationMin, exercises, overallRPE, notes, rpeMode } = req.body;
 
   const result = await recordWorkoutSession({
     userId: req.user._id,
@@ -77,6 +123,7 @@ export const submitSession = asyncHandler(async (req, res) => {
     exercises,
     overallRPE,
     notes,
+    rpeMode,
     userTimezone: req.user.timezone || 'Africa/Lagos',
   });
 
@@ -92,10 +139,11 @@ export const submitSession = asyncHandler(async (req, res) => {
  * Lists exercises filtered by muscleGroup or tier.
  */
 export const listExercises = asyncHandler(async (req, res) => {
-  const { muscleGroup, tier } = req.query;
+  const { muscleGroup, tier, progressionChain } = req.query;
   const filter = {};
   if (muscleGroup) filter.muscleGroups = muscleGroup;
   if (tier) filter.tier = tier;
+  if (progressionChain) filter.progressionChain = progressionChain;
 
   const exercises = await Exercise.find(filter).sort({ progressionChain: 1, progressionOrder: 1 });
 
@@ -118,5 +166,32 @@ export const getStats = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data: analytics,
+  });
+});
+
+/**
+ * GET /api/v1/bodyweight/progression
+ * Returns live unified DAG progression snapshot, pattern gates, and event ledger.
+ */
+export const getProgression = asyncHandler(async (req, res) => {
+  const snapshot = await getUserProgressionSnapshot(req.user._id);
+
+  res.status(200).json({
+    success: true,
+    data: snapshot,
+  });
+});
+
+/**
+ * POST /api/v1/bodyweight/progression/calibrate
+ * Honestly calibrates placement from verified session history or manual Combine test.
+ */
+export const postCalibrateProgression = asyncHandler(async (req, res) => {
+  const snapshot = await calibrateUserPlacement(req.user._id, req.body || {});
+
+  res.status(200).json({
+    success: true,
+    message: snapshot.calibration?.summary || 'Placement calibrated.',
+    data: snapshot,
   });
 });

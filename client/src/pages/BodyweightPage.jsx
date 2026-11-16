@@ -51,6 +51,7 @@ import WellbeingHistoryCard from '../components/wellbeing/WellbeingHistoryCard.j
 import CardioShell from '../components/cardio/CardioShell.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import BodyForgeLevelBar from '../components/BodyForgeLevelBar.jsx';
+import { computeLiveSetCoachFeedback } from '../services/bodyForgeCoachClient.js';
 import { getExercise } from '../config/exerciseRegistry.js';
 import { getMuscle } from '../config/muscleTaxonomy.js';
 import {
@@ -465,6 +466,7 @@ export const BodyweightPage = () => {
   const [repInput, setRepInput] = useState(10);
   const [holdInput, setHoldInput] = useState(0);
   const [setVolumeError, setSetVolumeError] = useState('');
+  const [liveCoachNote, setLiveCoachNote] = useState('');
   const [setRpe, setSetRpe] = useState(7);
   const [overallRpe, setOverallRpe] = useState(7);
   const [manualRpeOverridden, setManualRpeOverridden] = useState(false);
@@ -759,6 +761,7 @@ export const BodyweightPage = () => {
       setActiveSession(session);
       setCurrentExIdx(0);
       setCurrentSetIdx(0);
+      setLiveCoachNote('');
       setManualRpeOverridden(false);
       setOverallRpe(7);
       manualRestMetaRef.current = null;
@@ -1056,6 +1059,17 @@ export const BodyweightPage = () => {
     if (!manualRpeOverridden) {
       setOverallRpe(computeDurationWeightedRPE(exercisesCopy, overallRpe));
     }
+
+    const targetVal = ex.isIsometric ? currentSet.targetHoldSec : currentSet.targetReps;
+    setLiveCoachNote(
+      computeLiveSetCoachFeedback({
+        setNumber: currentSetIdx + 1,
+        totalSets: ex.sets.length,
+        targetVal,
+        actualVal: check.value,
+        isHold: Boolean(ex.isIsometric),
+      })
+    );
 
     const completedMeta = { exIdx: currentExIdx, setIdx: currentSetIdx };
 
@@ -1928,6 +1942,30 @@ export const BodyweightPage = () => {
                     )}
                   </div>
                 </div>
+              </div>
+
+              {/* Deterministic Coach Prescription & Live Set Card */}
+              <div
+                data-testid="workout-coach-card"
+                className="p-4 rounded-xl border border-indigo-500/30 bg-indigo-500/5 space-y-1.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                    <TrendingUp className="w-3.5 h-3.5" />
+                    <span>Body Forge Coach · {currentEx.coachPrescription?.status?.replace('_', ' ') || 'Baseline'}</span>
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-mono font-bold">
+                    Next Target: {currentEx.isIsometric ? `${currentSet?.targetHoldSec || currentEx.coachPrescription?.targetHoldSec || 30}s` : `${currentSet?.targetReps || currentEx.coachPrescription?.targetReps || 10} reps`}
+                  </span>
+                </div>
+                <p
+                  data-testid="coach-why-text"
+                  className="text-xs font-sans text-slate-700 dark:text-slate-200 leading-relaxed"
+                >
+                  {liveCoachNote ||
+                    currentEx.coachPrescription?.why ||
+                    'Hit your prescribed target across clean sets; two consecutive sessions meeting or beating target unlocks progression.'}
+                </p>
               </div>
 
               {/* Current Set & Execution Inputs */}
