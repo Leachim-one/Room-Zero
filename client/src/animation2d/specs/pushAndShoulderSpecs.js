@@ -20,7 +20,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     expectedFootForward: [1, 0],
     props: [
       { type: 'floor', x: 24, width: 312 },
-      { type: 'wall', side: 'right', x: 268, width: 22 },
+      { type: 'wall', side: 'right', x: 268, width: 68 },
     ],
     primaryMuscles: ['pectorals', 'triceps', 'anterior_deltoid'],
     secondaryMuscles: ['rectus_abdominis', 'rhomboids_mid_back', 'calves'],
@@ -34,11 +34,11 @@ export const PUSH_AND_SHOULDER_SPECS = {
       { name: 'PRESS OUT', t0: 1.8, t1: 2.8 },
     ],
     keyframes: [
-      { t: 0.0, contraction: 0.24, values: { ankleX: 190, trunkDeg: -74, hipX: 210, hipY: 145 } },
-      { t: 0.1429, contraction: 0.28, values: { ankleX: 190, trunkDeg: -74, hipX: 210, hipY: 145 } },
-      { t: 0.5, contraction: 0.96, values: { ankleX: 190, trunkDeg: -64, hipX: 222, hipY: 149 } },
-      { t: 0.6429, contraction: 1.0, values: { ankleX: 190, trunkDeg: -64, hipX: 222, hipY: 149 } },
-      { t: 1.0, contraction: 0.24, values: { ankleX: 190, trunkDeg: -74, hipX: 210, hipY: 145 } },
+      { t: 0.0, contraction: 0.24, values: { ankleX: 186, trunkDeg: -76, hipX: 202, hipY: 145 } },
+      { t: 0.1429, contraction: 0.28, values: { ankleX: 186, trunkDeg: -76, hipX: 202, hipY: 145 } },
+      { t: 0.5, contraction: 0.96, values: { ankleX: 186, trunkDeg: -64, hipX: 220, hipY: 149 } },
+      { t: 0.6429, contraction: 1.0, values: { ankleX: 186, trunkDeg: -64, hipX: 220, hipY: 149 } },
+      { t: 1.0, contraction: 0.24, values: { ankleX: 186, trunkDeg: -76, hipX: 202, hipY: 145 } },
     ],
     solvePose(tNorm) {
       const v = interpolateKeyframes(this.keyframes, tNorm);

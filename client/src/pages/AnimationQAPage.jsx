@@ -28,6 +28,7 @@ const BATCH_SETS = {
 export default function AnimationQAPage() {
   const [batchFilter, setBatchFilter] = useState('all');
   const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
 
   const allReports = useMemo(() => {
     const goldenIds = Object.keys(GOLDEN_SPECS_2D);
@@ -55,6 +56,13 @@ export default function AnimationQAPage() {
       return true;
     });
   }, [allReports, batchFilter, query]);
+
+  const displayedReports = useMemo(() => {
+    if (batchFilter === 'all' && !query.trim() && !showAll) {
+      return reports.slice(0, 6);
+    }
+    return reports;
+  }, [reports, batchFilter, query, showAll]);
 
   const pairReport = useMemo(() => {
     return validateExercisePairDiscrimination(
@@ -129,7 +137,7 @@ export default function AnimationQAPage() {
       </div>
 
       <div className="space-y-6">
-        {reports.map(({ id, spec, validation }) => {
+        {displayedReports.map(({ id, spec, validation }) => {
           const s = validation.summary || {};
           return (
             <section
@@ -268,6 +276,19 @@ export default function AnimationQAPage() {
             </section>
           );
         })}
+
+        {batchFilter === 'all' && !query.trim() && !showAll && reports.length > 6 && (
+          <div className="flex justify-center pt-2">
+            <button
+              type="button"
+              data-testid="qa-show-all-btn"
+              onClick={() => setShowAll(true)}
+              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-slate-200 transition-colors"
+            >
+              Show all {reports.length} exercises (currently showing first 6)
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

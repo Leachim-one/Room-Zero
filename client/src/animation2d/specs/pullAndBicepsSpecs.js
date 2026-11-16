@@ -242,11 +242,11 @@ export const PULL_AND_BICEPS_SPECS = {
       { name: 'LOWER', t0: 1.8, t1: 2.8 },
     ],
     keyframes: [
-      { t: 0.0, contraction: 0.28, values: { hipX: 174, hipY: 158, trunkDeg: -56, wristX: 148, wristY: 126, footX: 128, towelTension: 0.80 } },
-      { t: 0.1429, contraction: 0.30, values: { hipX: 174, hipY: 158, trunkDeg: -56, wristX: 148, wristY: 126, footX: 128, towelTension: 0.80 } },
-      { t: 0.5, contraction: 0.96, values: { hipX: 152, hipY: 151, trunkDeg: -74, wristX: 144, wristY: 126, footX: 128, towelTension: 0.98 } },
-      { t: 0.6429, contraction: 1.0, values: { hipX: 152, hipY: 151, trunkDeg: -74, wristX: 144, wristY: 126, footX: 128, towelTension: 0.98 } },
-      { t: 1.0, contraction: 0.28, values: { hipX: 174, hipY: 158, trunkDeg: -56, wristX: 148, wristY: 126, footX: 128, towelTension: 0.80 } },
+      { t: 0.0, contraction: 0.28, values: { hipX: 155, hipY: 155, trunkDeg: -56, wristX: 130, wristY: 124, footX: 112, towelTension: 0.74 } },
+      { t: 0.1429, contraction: 0.30, values: { hipX: 155, hipY: 155, trunkDeg: -56, wristX: 130, wristY: 124, footX: 112, towelTension: 0.74 } },
+      { t: 0.5, contraction: 0.96, values: { hipX: 132, hipY: 147, trunkDeg: -73, wristX: 134, wristY: 123, footX: 112, towelTension: 0.99 } },
+      { t: 0.6429, contraction: 1.0, values: { hipX: 132, hipY: 147, trunkDeg: -73, wristX: 134, wristY: 123, footX: 112, towelTension: 0.99 } },
+      { t: 1.0, contraction: 0.28, values: { hipX: 155, hipY: 155, trunkDeg: -56, wristX: 130, wristY: 124, footX: 112, towelTension: 0.74 } },
     ],
     solvePose(tNorm) {
       const v = interpolateKeyframes(this.keyframes, tNorm);
@@ -281,7 +281,7 @@ export const PULL_AND_BICEPS_SPECS = {
             to: [v.wristX - 2, v.wristY],
             kind: 'towel',
             width: 5.8,
-            restLength: 62,
+            restLength: 46,
             tension: v.towelTension,
           },
         ],
