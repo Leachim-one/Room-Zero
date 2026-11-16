@@ -96,6 +96,7 @@ function createUnderTableSpec({
     primaryMuscles,
     secondaryMuscles,
     groundContactParts: elevatedFeet ? [] : ['nearFoot', 'farFoot'],
+    allowsGroundSlide: elevatedFeet ? [] : ['nearFoot', 'farFoot'],
     propSupportContacts: elevatedFeet
       ? [{ part: 'nearFoot', propLabel: 'bench_top', maxGap: 14 }]
       : undefined,

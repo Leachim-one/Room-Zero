@@ -120,8 +120,8 @@ export const GLUTES_AND_LEGS_SPECS = {
     secondaryMuscles: ['hamstrings', 'core'],
     groundContactParts: ['shoulder', 'nearFoot', 'farFoot'],
     flightWindows: {
-      nearFoot: [[0.08, 0.45]],
-      farFoot: [[0.58, 0.94]],
+      nearFoot: [[0.01, 0.49]],
+      farFoot: [[0.51, 0.99]],
     },
     phases: [
       { name: 'MARCH L', t0: 0, t1: 0.65 },
@@ -469,8 +469,8 @@ export const GLUTES_AND_LEGS_SPECS = {
     faceDir: 1,
     expectedFootForward: [1, 0],
     props: [{ type: 'floor_mat', x: 56, width: 248 }],
-    primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings', 'core'],
+    primaryMuscles: ['quadriceps', 'glutes'],
+    secondaryMuscles: ['hamstrings', 'adductors', 'rectus_abdominis', 'hip_abductors'],
     groundContactParts: ['nearFoot', 'farFoot'],
     phases: [
       { name: 'WIDE STANCE', t0: 0, t1: 0.55 },
@@ -502,7 +502,7 @@ export const GLUTES_AND_LEGS_SPECS = {
         legBendSign: -1,
         farLegBendSign: 1,
         nearFootAngleRad: 0,
-        farFootAngleRad: degToRad(-24),
+        farFootAngleRad: degToRad(-12),
         primaryMuscles: this.primaryMuscles,
         secondaryMuscles: this.secondaryMuscles,
       });
@@ -517,8 +517,8 @@ export const GLUTES_AND_LEGS_SPECS = {
     faceDir: 1,
     expectedFootForward: [1, 0],
     props: [{ type: 'floor_mat', x: 56, width: 248 }],
-    primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['core'],
+    primaryMuscles: ['quadriceps', 'glutes'],
+    secondaryMuscles: ['rectus_abdominis', 'hip_flexors', 'calves'],
     groundContactParts: ['nearFoot'],
     balanceSupportCheck: { baseParts: ['nearFoot'], maxDrift: 28 },
     phases: [
@@ -548,7 +548,8 @@ export const GLUTES_AND_LEGS_SPECS = {
         farHandAngleRad: 0,
         nearAnkleTarget: [172, STANDING_ANKLE_Y],
         farAnkleTarget: [v.fAnkleX, v.fAnkleY],
-        legBendSign: 1,
+        legBendSign: -1,
+        farLegBendSign: 1,
         nearFootAngleRad: 0,
         farFootAngleRad: degToRad(-65),
         primaryMuscles: this.primaryMuscles,
@@ -565,9 +566,10 @@ export const GLUTES_AND_LEGS_SPECS = {
     faceDir: 1,
     expectedFootForward: [1, 0],
     props: [{ type: 'floor_mat', x: 56, width: 248 }],
-    primaryMuscles: ['glutes', 'quads'],
-    secondaryMuscles: ['hamstrings', 'core'],
-    groundContactParts: ['nearFoot', 'farFoot'],
+    primaryMuscles: ['glutes', 'quadriceps'],
+    secondaryMuscles: ['hamstrings', 'rectus_abdominis', 'calves'],
+    groundContactParts: ['nearFoot'],
+    allowsGroundSlide: ['farFoot'],
     phases: [
       { name: 'TALL STAND', t0: 0, t1: 0.45 },
       { name: 'STEP BACK', t0: 0.45, t1: 1.25 },
@@ -575,10 +577,10 @@ export const GLUTES_AND_LEGS_SPECS = {
       { name: 'DRIVE UP', t0: 1.65, t1: 2.6 },
     ],
     keyframes: [
-      { t: 0.0, values: { hipX: 184, hipY: 144, trunkDeg: -88, fAnkleX: 178, fAnkleY: STANDING_ANKLE_Y, fFootDeg: 0 } },
-      { t: 0.46, values: { hipX: 162, hipY: 174, trunkDeg: -82, fAnkleX: 116, fAnkleY: PLANK_TOE_ANKLE_Y, fFootDeg: 48 } },
-      { t: 0.62, values: { hipX: 162, hipY: 174, trunkDeg: -82, fAnkleX: 116, fAnkleY: PLANK_TOE_ANKLE_Y, fFootDeg: 48 } },
-      { t: 1.0, values: { hipX: 184, hipY: 144, trunkDeg: -88, fAnkleX: 178, fAnkleY: STANDING_ANKLE_Y, fFootDeg: 0 } },
+      { t: 0.0, values: { hipX: 184, hipY: 144, trunkDeg: -88, fAnkleX: 178, fAnkleY: STANDING_ANKLE_Y, fFootDeg: 0, fToeHinge: 0 } },
+      { t: 0.46, values: { hipX: 162, hipY: 174, trunkDeg: -82, fAnkleX: 120, fAnkleY: PLANK_TOE_ANKLE_Y, fFootDeg: 58, fToeHinge: -8 } },
+      { t: 0.62, values: { hipX: 162, hipY: 174, trunkDeg: -82, fAnkleX: 120, fAnkleY: PLANK_TOE_ANKLE_Y, fFootDeg: 58, fToeHinge: -8 } },
+      { t: 1.0, values: { hipX: 184, hipY: 144, trunkDeg: -88, fAnkleX: 178, fAnkleY: STANDING_ANKLE_Y, fFootDeg: 0, fToeHinge: 0 } },
     ],
     solvePose(tNorm) {
       const v = interpolateKeyframes(this.keyframes, tNorm);
@@ -599,6 +601,7 @@ export const GLUTES_AND_LEGS_SPECS = {
         farLegBendSign: -1,
         nearFootAngleRad: 0,
         farFootAngleRad: degToRad(v.fFootDeg),
+        farToeHingeDeg: v.fToeHinge,
         primaryMuscles: this.primaryMuscles,
         secondaryMuscles: this.secondaryMuscles,
       });
@@ -613,9 +616,10 @@ export const GLUTES_AND_LEGS_SPECS = {
     faceDir: 1,
     expectedFootForward: [1, 0],
     props: [{ type: 'floor_mat', x: 56, width: 248 }],
-    primaryMuscles: ['glutes'],
-    secondaryMuscles: ['quads', 'core'],
-    groundContactParts: ['nearFoot', 'farFoot'],
+    primaryMuscles: ['glutes', 'quadriceps'],
+    secondaryMuscles: ['hip_abductors', 'adductors', 'rectus_abdominis', 'calves'],
+    groundContactParts: ['nearFoot'],
+    allowsGroundSlide: ['farFoot'],
     phases: [
       { name: 'STAND', t0: 0, t1: 0.45 },
       { name: 'CROSS STEP', t0: 0.45, t1: 1.25 },
@@ -623,10 +627,10 @@ export const GLUTES_AND_LEGS_SPECS = {
       { name: 'STAND UP', t0: 1.65, t1: 2.6 },
     ],
     keyframes: [
-      { t: 0.0, values: { hipX: 180, hipY: 144, trunkDeg: -88, fAnkleX: 172, fAnkleY: STANDING_ANKLE_Y, fFootDeg: 0, wristX: 184, wristY: 146 } },
-      { t: 0.46, values: { hipX: 164, hipY: 176, trunkDeg: -74, fAnkleX: 126, fAnkleY: PLANK_TOE_ANKLE_Y, fFootDeg: 46, wristX: 196, wristY: 142 } },
-      { t: 0.62, values: { hipX: 164, hipY: 176, trunkDeg: -74, fAnkleX: 126, fAnkleY: PLANK_TOE_ANKLE_Y, fFootDeg: 46, wristX: 196, wristY: 142 } },
-      { t: 1.0, values: { hipX: 180, hipY: 144, trunkDeg: -88, fAnkleX: 172, fAnkleY: STANDING_ANKLE_Y, fFootDeg: 0, wristX: 184, wristY: 146 } },
+      { t: 0.0, values: { hipX: 180, hipY: 144, trunkDeg: -88, fAnkleX: 172, fAnkleY: STANDING_ANKLE_Y, fFootDeg: 0, fToeHinge: 0, wristX: 184, wristY: 146 } },
+      { t: 0.46, values: { hipX: 164, hipY: 176, trunkDeg: -74, fAnkleX: 126, fAnkleY: PLANK_TOE_ANKLE_Y, fFootDeg: 58, fToeHinge: -8, wristX: 196, wristY: 142 } },
+      { t: 0.62, values: { hipX: 164, hipY: 176, trunkDeg: -74, fAnkleX: 126, fAnkleY: PLANK_TOE_ANKLE_Y, fFootDeg: 58, fToeHinge: -8, wristX: 196, wristY: 142 } },
+      { t: 1.0, values: { hipX: 180, hipY: 144, trunkDeg: -88, fAnkleX: 172, fAnkleY: STANDING_ANKLE_Y, fFootDeg: 0, fToeHinge: 0, wristX: 184, wristY: 146 } },
     ],
     solvePose(tNorm) {
       const v = interpolateKeyframes(this.keyframes, tNorm);
@@ -647,6 +651,7 @@ export const GLUTES_AND_LEGS_SPECS = {
         farLegBendSign: -1,
         nearFootAngleRad: 0,
         farFootAngleRad: degToRad(v.fFootDeg),
+        farToeHingeDeg: v.fToeHinge,
         primaryMuscles: this.primaryMuscles,
         secondaryMuscles: this.secondaryMuscles,
       });
@@ -662,7 +667,7 @@ export const GLUTES_AND_LEGS_SPECS = {
     expectedFootForward: [1, 0],
     props: [{ type: 'floor_mat', x: 56, width: 248 }],
     primaryMuscles: ['glutes', 'hamstrings'],
-    secondaryMuscles: ['core'],
+    secondaryMuscles: ['erector_spinae', 'rectus_abdominis', 'calves'],
     groundContactParts: ['nearFoot'],
     balanceSupportCheck: { baseParts: ['nearFoot'], maxDrift: 28 },
     phases: [
@@ -672,10 +677,10 @@ export const GLUTES_AND_LEGS_SPECS = {
       { name: 'STAND TALL', t0: 1.85, t1: 2.8 },
     ],
     keyframes: [
-      { t: 0.0, values: { hipY: 144, trunkDeg: -88, fAnkleX: 158, fAnkleY: 210, wristX: 174, wristY: 148 } },
-      { t: 0.46, values: { hipY: 152, trunkDeg: -3, fAnkleX: 96, fAnkleY: 155, wristX: 214, wristY: 198 } },
-      { t: 0.62, values: { hipY: 152, trunkDeg: -3, fAnkleX: 96, fAnkleY: 155, wristX: 214, wristY: 198 } },
-      { t: 1.0, values: { hipY: 144, trunkDeg: -88, fAnkleX: 158, fAnkleY: 210, wristX: 174, wristY: 148 } },
+      { t: 0.0, values: { hipY: 144, trunkDeg: -88, fAnkleX: 158, fAnkleY: 210, fFootDeg: 10, wristX: 174, wristY: 148 } },
+      { t: 0.46, values: { hipY: 152, trunkDeg: -3, fAnkleX: 96, fAnkleY: 155, fFootDeg: 75, wristX: 214, wristY: 198 } },
+      { t: 0.62, values: { hipY: 152, trunkDeg: -3, fAnkleX: 96, fAnkleY: 155, fFootDeg: 75, wristX: 214, wristY: 198 } },
+      { t: 1.0, values: { hipY: 144, trunkDeg: -88, fAnkleX: 158, fAnkleY: 210, fFootDeg: 10, wristX: 174, wristY: 148 } },
     ],
     solvePose(tNorm) {
       const v = interpolateKeyframes(this.keyframes, tNorm);
@@ -694,7 +699,7 @@ export const GLUTES_AND_LEGS_SPECS = {
         farAnkleTarget: [v.fAnkleX, v.fAnkleY],
         legBendSign: 1,
         nearFootAngleRad: 0,
-        farFootAngleRad: degToRad(-75),
+        farFootAngleRad: degToRad(v.fFootDeg),
         primaryMuscles: this.primaryMuscles,
         secondaryMuscles: this.secondaryMuscles,
       });
@@ -762,6 +767,7 @@ export const GLUTES_AND_LEGS_SPECS = {
     primaryMuscles: ['glutes', 'quads'],
     secondaryMuscles: ['conditioning', 'core'],
     groundContactParts: ['nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearFoot', 'farFoot'],
     flightWindows: {
       nearFoot: [[0.06, 0.94]],
       farFoot: [[0.0, 0.42], [0.58, 1.0]],

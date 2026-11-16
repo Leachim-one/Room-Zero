@@ -79,6 +79,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['chest', 'pectoralis_major'],
     secondaryMuscles: ['triceps', 'shoulders'],
     groundContactParts: ['nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearFoot', 'farFoot'],
     propSupportContacts: [{ part: 'nearWrist', propLabel: 'bench_top', maxGap: 10 }],
     phases: [
       { name: 'TOP PLANK', t0: 0, t1: 0.45 },
@@ -127,6 +128,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['chest'],
     secondaryMuscles: ['triceps', 'shoulders', 'core'],
     groundContactParts: ['nearPalm', 'farPalm', 'nearKnee'],
+    allowsGroundSlide: ['nearKnee'],
     phases: [
       { name: 'LOCKOUT', t0: 0, t1: 0.45 },
       { name: 'LOWER', t0: 0.45, t1: 1.25 },
@@ -147,8 +149,8 @@ export const PUSH_AND_SHOULDER_SPECS = {
         neckAngleRad: degToRad(v.trunkDeg + 6),
         headAngleRad: degToRad(v.trunkDeg + 14),
         faceDir: 1,
-        nearArmTarget: [204, 221],
-        farArmTarget: [208, 220],
+        nearArmTarget: [212, 221],
+        farArmTarget: [216, 220],
         armBendSign: -1,
         nearHandAngleRad: 0,
         farHandAngleRad: 0,
@@ -174,6 +176,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['chest'],
     secondaryMuscles: ['triceps', 'shoulders', 'core'],
     groundContactParts: ['nearPalm', 'farPalm', 'nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearFoot', 'farFoot'],
     phases: [
       { name: 'PLANK', t0: 0, t1: 0.45 },
       { name: 'DESCEND', t0: 0.45, t1: 1.25 },
@@ -221,6 +224,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['chest'],
     secondaryMuscles: ['triceps', 'shoulders', 'core'],
     groundContactParts: ['nearPalm', 'farPalm', 'nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearFoot', 'farFoot'],
     phases: [
       { name: 'WIDE PLANK', t0: 0, t1: 0.5 },
       { name: 'SHIFT DOWN', t0: 0.5, t1: 1.35 },
@@ -268,6 +272,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['chest', 'shoulders'],
     secondaryMuscles: ['triceps', 'core'],
     groundContactParts: ['nearPalm', 'farPalm', 'nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearFoot', 'farFoot'],
     phases: [
       { name: 'PLANCHE LEAN', t0: 0, t1: 0.5 },
       { name: 'DEEP LEAN LOWER', t0: 0.5, t1: 1.3 },
@@ -315,6 +320,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['shoulders'],
     secondaryMuscles: ['chest', 'core'],
     groundContactParts: ['nearPalm', 'farPalm', 'nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearFoot', 'farFoot'],
     phases: [
       { name: 'SET WRISTS', t0: 0, t1: 0.55 },
       { name: 'LEAN FORWARD', t0: 0.55, t1: 1.5 },
@@ -411,6 +417,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['triceps', 'triceps_brachii'],
     secondaryMuscles: ['chest', 'shoulders'],
     groundContactParts: ['nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearFoot', 'farFoot'],
     propSupportContacts: [{ part: 'nearWrist', propLabel: 'chair_seat', maxGap: 10 }],
     phases: [
       { name: 'LOCKOUT', t0: 0, t1: 0.45 },
@@ -434,9 +441,9 @@ export const PUSH_AND_SHOULDER_SPECS = {
         faceDir: 1,
         nearArmTarget: [122, 171],
         farArmTarget: [126, 171],
-        armBendSign: -1,
-        nearHandAngleRad: 0,
-        farHandAngleRad: 0,
+        armBendSign: 1,
+        nearHandAngleRad: degToRad(16),
+        farHandAngleRad: degToRad(16),
         nearAnkleTarget: [222, STANDING_ANKLE_Y],
         farAnkleTarget: [228, STANDING_ANKLE_Y],
         legBendSign: 1,
@@ -459,6 +466,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['triceps', 'triceps_brachii'],
     secondaryMuscles: ['core', 'shoulders'],
     groundContactParts: ['nearPalm', 'farPalm', 'nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearPalm', 'farPalm'],
     phases: [
       { name: 'PLANK LONG', t0: 0, t1: 0.5 },
       { name: 'ELBOW DROP', t0: 0.5, t1: 1.3 },
@@ -506,6 +514,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['triceps', 'triceps_brachii'],
     secondaryMuscles: ['chest', 'shoulders', 'core'],
     groundContactParts: ['nearPalm', 'farPalm', 'nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearPalm', 'farPalm'],
     phases: [
       { name: 'FOREARM SET', t0: 0, t1: 0.5 },
       { name: 'TIGER PRESS', t0: 0.5, t1: 1.35 },
@@ -884,6 +893,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['shoulders', 'chest'],
     secondaryMuscles: ['triceps', 'core'],
     groundContactParts: ['nearPalm', 'farPalm', 'nearFoot', 'farFoot'],
+    allowsGroundSlide: ['nearFoot', 'farFoot'],
     phases: [
       { name: 'PIKE START', t0: 0, t1: 0.6 },
       { name: 'SWOOP LOW', t0: 0.6, t1: 1.3 },
@@ -910,8 +920,8 @@ export const PUSH_AND_SHOULDER_SPECS = {
         armBendSign: -1,
         nearHandAngleRad: 0,
         farHandAngleRad: 0,
-        nearAnkleTarget: [84, PLANK_TOE_ANKLE_Y],
-        farAnkleTarget: [88, PLANK_TOE_ANKLE_Y - 1],
+        nearAnkleTarget: [96, PLANK_TOE_ANKLE_Y],
+        farAnkleTarget: [99, PLANK_TOE_ANKLE_Y - 1],
         legBendSign: 1,
         nearFootAngleRad: degToRad(62),
         farFootAngleRad: degToRad(60),
@@ -932,6 +942,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['shoulders'],
     secondaryMuscles: ['core', 'triceps'],
     groundContactParts: ['nearPalm', 'farPalm'],
+    allowsGroundSlide: ['nearPalm', 'farPalm'],
     phases: [
       { name: 'PLANK AT WALL', t0: 0, t1: 0.5 },
       { name: 'WALK UP WALL', t0: 0.5, t1: 1.65 },
@@ -979,6 +990,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['shoulders'],
     secondaryMuscles: ['core', 'triceps'],
     groundContactParts: ['nearPalm', 'farPalm'],
+    allowsGroundSlide: ['nearPalm', 'farPalm'],
     wallContactParts: [{ part: 'nearFoot', maxDist: 16 }],
     phases: [
       { name: 'STACK VERTICAL', t0: 0, t1: 0.9 },
@@ -1098,8 +1110,8 @@ export const PUSH_AND_SHOULDER_SPECS = {
         nearArmTarget: [v.nWristX, v.nWristY],
         farArmTarget: [v.fWristX, v.fWristY],
         armBendSign: 1,
-        nearHandAngleRad: v.nWristY > 205 ? 0 : degToRad(90),
-        farHandAngleRad: v.fWristY > 205 ? 0 : degToRad(90),
+        nearHandAngleRad: v.nWristY > 205 ? 0 : degToRad(50),
+        farHandAngleRad: v.fWristY > 205 ? 0 : degToRad(50),
         nearAnkleTarget: [104, 52],
         farAnkleTarget: [106, 55],
         legBendSign: 1,
@@ -1122,6 +1134,7 @@ export const PUSH_AND_SHOULDER_SPECS = {
     primaryMuscles: ['shoulders'],
     secondaryMuscles: ['core', 'triceps'],
     groundContactParts: ['nearPalm', 'farPalm'],
+    allowsGroundSlide: ['nearPalm', 'farPalm'],
     balanceSupportCheck: { baseParts: ['nearPalm', 'farPalm'], maxDrift: 22 },
     phases: [
       { name: 'LINE STACK', t0: 0, t1: 0.9 },

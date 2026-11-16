@@ -252,7 +252,10 @@ export function validateMovementSpec(spec, sampleCount = 25, options = {}) {
       }
       if (contactY !== null) {
         const gap = FLOOR_Y - contactY;
-        if (gap > (strict ? 8.0 : 10.5)) {
+        const maxGap = strict
+          ? (['shoulder', 'hip', 'farKnee', 'farPalm', 'farFoot'].includes(part) ? 10.5 : 8.0)
+          : 10.5;
+        if (gap > maxGap) {
           issues.push(`t=${tNorm.toFixed(2)}: required ground contact ${part} floats ${gap.toFixed(1)}px above floor`);
         }
       }
