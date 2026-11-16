@@ -57,6 +57,11 @@ import {
   filterSessionForQuietMode,
 } from '../services/exerciseAlternatives.js';
 import { usePreferences } from '../context/PreferencesContext.jsx';
+import {
+  buildGuidedExerciseScript,
+  resolveGuidedAudioState,
+} from '../config/workoutVoiceConfig.js';
+import voiceAudioService from '../services/voiceAudioService.js';
 import { getExercise } from '../config/exerciseRegistry.js';
 import { getMuscle } from '../config/muscleTaxonomy.js';
 import {
@@ -479,6 +484,12 @@ export const BodyweightPage = () => {
   const [spaceAvailable, setSpaceAvailable] = useState('standard');
   const [availableEquipment, setAvailableEquipment] = useState('all');
   const [swapModalInitialMode, setSwapModalInitialMode] = useState('adaptive');
+  const [guidedPhase, setGuidedPhase] = useState('IDLE');
+  const [guidedCaption, setGuidedCaption] = useState('');
+  const [captionsEnabled, setCaptionsEnabled] = useState(true);
+  const [explicitMute, setExplicitMute] = useState(() => !voiceAudioService.voiceEnabled);
+  const [explicitUnmuteInQuiet, setExplicitUnmuteInQuiet] = useState(false);
+  const guidedTimersRef = useRef([]);
   const [setRpe, setSetRpe] = useState(7);
   const [overallRpe, setOverallRpe] = useState(7);
   const [manualRpeOverridden, setManualRpeOverridden] = useState(false);
@@ -726,6 +737,89 @@ export const BodyweightPage = () => {
     toast.info(`Skipped ${currentEx.name} cleanly with zero streak penalty.`);
   };
 
+  const clearGuidedTimers = () => {
+    for (const id of guidedTimersRef.current) clearTimeout(id);
+    guidedTimersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      clearGuidedTimers();
+      voiceAudioService.cancelSpeech();
+    };
+  }, []);
+
+  const speechSupported = voiceAudioService.isSpeechSupported();
+  const effectiveAudioState = resolveGuidedAudioState({
+    voiceEnabled: !explicitMute,
+    quietMode,
+    explicitUnmuteInQuiet,
+    speechSupported,
+    captionsEnabled,
+  });
+
+  const handleToggleGuidedMute = () => {
+    if (quietMode && !explicitUnmuteInQuiet) {
+      setExplicitUnmuteInQuiet(true);
+      setExplicitMute(false);
+      voiceAudioService.setVoiceEnabled(true);
+      return;
+    }
+    const nextMuted = !explicitMute;
+    setExplicitMute(nextMuted);
+    if (nextMuted) setExplicitUnmuteInQuiet(false);
+    voiceAudioService.setVoiceEnabled(!nextMuted);
+  };
+
+  const startGuidedSequence = (exObj, setObj) => {
+    if (!exObj) return;
+    clearGuidedTimers();
+    voiceAudioService.unlockAudio();
+
+    const script = buildGuidedExerciseScript(exObj, {
+      totalSets: exObj.sets?.length || 3,
+      targetReps: setObj?.targetReps,
+      targetHoldSec: setObj?.targetHoldSec,
+      restSec: exObj.defaultRestSec || 60,
+    });
+
+    const audio = resolveGuidedAudioState({
+      voiceEnabled: !explicitMute,
+      quietMode,
+      explicitUnmuteInQuiet,
+      speechSupported: voiceAudioService.isSpeechSupported(),
+      captionsEnabled,
+    });
+
+    const speakStep = (text) => {
+      setGuidedCaption(text);
+      if (audio.vibrateActive) voiceAudioService.triggerVibration([70]);
+      voiceAudioService.speak(text, { muted: !audio.shouldSpeak });
+    };
+
+    setGuidedPhase('INTRO');
+    speakStep(script.intro);
+
+    const t1 = setTimeout(() => {
+      setGuidedPhase('COUNTDOWN');
+      speakStep('3');
+    }, 1400);
+    const t2 = setTimeout(() => {
+      setGuidedPhase('COUNTDOWN');
+      speakStep('2');
+    }, 2200);
+    const t3 = setTimeout(() => {
+      setGuidedPhase('COUNTDOWN');
+      speakStep('1');
+    }, 3000);
+    const t4 = setTimeout(() => {
+      setGuidedPhase('ACTIVE_CUES');
+      speakStep(`${script.countdown[3]} ${script.activeCues[0]}`);
+    }, 3800);
+
+    guidedTimersRef.current = [t1, t2, t3, t4];
+  };
+
   const applyContextFilterToActiveSession = (nextQuiet = quietMode, nextSpace = spaceAvailable, nextEquip = availableEquipment) => {
     if (!activeSession?.exercises?.length) return;
     const filtered = filterSessionForQuietMode(activeSession.exercises, {
@@ -940,6 +1034,12 @@ export const BodyweightPage = () => {
       : null;
     setRestTimeRemaining(seconds);
     setIsRestActive(true);
+    if (guidedPhase !== 'IDLE') {
+      const restLine = `Set complete. Rest ${seconds} seconds.`;
+      setGuidedPhase('REST');
+      setGuidedCaption(restLine);
+      voiceAudioService.speak(restLine, { muted: !effectiveAudioState.shouldSpeak });
+    }
 
     restIntervalRef.current = setInterval(() => {
       setRestTimeRemaining((prev) => {
@@ -1600,22 +1700,15 @@ export const BodyweightPage = () => {
                     <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                       <button
                         type="button"
-                        data-testid="launch-voice-player-btn"
-                        onClick={() => handleLaunchVoiceWorkout(scheduleData.todaySchedule.muscleGroup)}
+                        data-testid="chamber-guided-start-btn"
+                        onClick={async () => {
+                          await handleLaunchSession(scheduleData.todaySchedule.muscleGroup);
+                        }}
                         className="min-h-[44px] min-w-[44px] py-2.5 px-4 rounded-xl bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center justify-center gap-1.5 shadow-sm transition-all hover:scale-[1.02]"
-                        title="Start Hands-Free Voice-Guided Workout"
+                        title="Start Guided Workout with Voice & Visual Coaching"
                       >
                         <Volume2 className="w-4 h-4 shrink-0" />
-                        <span>Voice Player</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleLaunchSession(scheduleData.todaySchedule.muscleGroup)}
-                        className="min-h-[44px] min-w-[44px] py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5"
-                        title="Manual Logging Mode"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current shrink-0" />
-                        <span>Manual</span>
+                        <span>Guided Start</span>
                       </button>
                     </div>
                   ) : (
@@ -1625,13 +1718,15 @@ export const BodyweightPage = () => {
                       </span>
                       <button
                         type="button"
-                        data-testid="launch-voice-player-btn"
-                        onClick={() => handleLaunchVoiceWorkout('chest')}
+                        data-testid="chamber-guided-start-btn"
+                        onClick={async () => {
+                          await handleLaunchSession('chest');
+                        }}
                         className="min-h-[44px] min-w-[44px] py-2 px-3 rounded-xl bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center justify-center gap-1.5 shadow-sm"
-                        title="Optional Follow-Along Recovery Session"
+                        title="Optional Guided Recovery Session"
                       >
                         <Volume2 className="w-3.5 h-3.5 shrink-0" />
-                        <span>Voice Player</span>
+                        <span>Guided Start</span>
                       </button>
                     </div>
                   )}
@@ -1958,26 +2053,63 @@ export const BodyweightPage = () => {
                   </h2>
                 </div>
 
-                {/* Progression Variation Swapper & Voice Player Launch */}
+                {/* Unified Guided Start & Variation Swapper (TG9) */}
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <button
                     type="button"
-                    data-testid="switch-to-voice-player-btn"
-                    onClick={() => setShowPreWorkoutModal(true)}
-                    className="px-2.5 py-1.5 rounded-lg border border-orange-500/50 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 flex items-center gap-1 font-bold"
-                    title="Launch Hands-Free Voice-Guided Follow-Along Player"
+                    data-testid="chamber-guided-start-btn"
+                    onClick={() => startGuidedSequence(currentEx, currentSet)}
+                    className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white flex items-center gap-1.5 font-bold shadow-sm"
+                    title="Start Guided Voice + Tempo Countdown"
                   >
-                    <Volume2 className="w-3.5 h-3.5" />
-                    <span>Voice Player</span>
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Guided Start</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowSwapModal(true)}
+                    data-testid="guided-voice-mute-btn"
+                    onClick={handleToggleGuidedMute}
+                    className={`px-2.5 py-1.5 rounded-lg border flex items-center gap-1 font-bold ${
+                      effectiveAudioState.shouldSpeak
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {effectiveAudioState.shouldSpeak ? (
+                      <>
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>Voice ON</span>
+                      </>
+                    ) : (
+                      <>
+                        <VolumeX className="w-3.5 h-3.5" />
+                        <span>Muted</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="guided-captions-toggle-btn"
+                    onClick={() => setCaptionsEnabled((c) => !c)}
+                    className={`px-2.5 py-1.5 rounded-lg border font-bold ${
+                      captionsEnabled
+                        ? 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                        : 'border-slate-300 dark:border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    Captions: {captionsEnabled ? 'ON' : 'OFF'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSwapModalInitialMode('chain');
+                      setShowSwapModal(true);
+                    }}
                     className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1 font-bold"
                     title="Open progression variation picker modal"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
-                    <span>Swap Variation</span>
+                    <span>Swap</span>
                   </button>
                   <button
                     type="button"
@@ -1999,6 +2131,43 @@ export const BodyweightPage = () => {
                   </button>
                 </div>
               </div>
+
+              {/* Guided Live Captions & Speech Fallback HUD (TG9) */}
+              {(!speechSupported || (captionsEnabled && (guidedCaption || guidedPhase !== 'IDLE'))) && (
+                <div className="p-3 rounded-xl border border-sky-500/30 bg-sky-500/5 space-y-1.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+                    <span
+                      data-testid="guided-phase-badge"
+                      className="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-black uppercase"
+                    >
+                      Guided Phase: {guidedPhase}
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                      {effectiveAudioState.fallbackReason === 'quiet_mode_muted'
+                        ? 'Quiet Mode: Captions + Vibration (Speech Muted)'
+                        : effectiveAudioState.shouldSpeak
+                        ? 'Spoken Guidance Active'
+                        : 'Audio Muted (Captions Active)'}
+                    </span>
+                  </div>
+                  {captionsEnabled && guidedCaption && (
+                    <p
+                      data-testid="guided-voice-captions"
+                      className="font-sans text-slate-800 dark:text-slate-100 font-medium leading-relaxed"
+                    >
+                      {guidedCaption}
+                    </p>
+                  )}
+                  {!speechSupported && (
+                    <p
+                      data-testid="speech-fallback-notice"
+                      className="text-[11px] font-mono text-amber-600 dark:text-amber-400"
+                    >
+                      Browser speech synthesis unavailable — live text captions &amp; haptic cues active automatically.
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Animated Figure & Form Cues / "What to Avoid" Grid (WP-R5 + R1 N1) */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

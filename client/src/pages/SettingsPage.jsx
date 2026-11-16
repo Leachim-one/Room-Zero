@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
 import { usePreferences } from '../context/PreferencesContext';
+import voiceAudioService from '../services/voiceAudioService';
 import {
   RotateCcw,
   ShieldAlert,
@@ -46,6 +47,9 @@ export const SettingsPage = () => {
       : 'quick'
   );
   const [savingRpeMode, setSavingRpeMode] = useState(false);
+  const [voiceDefaultEnabled, setVoiceDefaultEnabled] = useState(() =>
+    typeof window !== 'undefined' ? localStorage.getItem('bf_voice_enabled') !== 'false' : true
+  );
 
   const handleSaveRpeMode = async (mode) => {
     const cleanMode = mode === 'detailed' ? 'detailed' : 'quick';
@@ -569,6 +573,33 @@ export const SettingsPage = () => {
             }`}
           >
             {(preferences.quietHours?.enabled ?? true) ? 'Quiet Hours ON' : 'Quiet Hours OFF'}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-xs font-mono">
+          <div>
+            <span className="font-bold text-slate-800 dark:text-slate-200 block">
+              Guided Start Voice Guidance (Default ON)
+            </span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-sans">
+              Speaks exercise intro, 3-2-1 countdown, and tempo cues automatically (automatically uses captions + vibration in Quiet Mode).
+            </span>
+          </div>
+          <button
+            type="button"
+            data-testid="settings-voice-default-toggle"
+            onClick={() => {
+              const next = !voiceDefaultEnabled;
+              setVoiceDefaultEnabled(next);
+              voiceAudioService.setVoiceEnabled(next);
+            }}
+            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase border transition-colors shrink-0 ${
+              voiceDefaultEnabled
+                ? 'bg-emerald-600 text-white border-emerald-500'
+                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
+            }`}
+          >
+            {voiceDefaultEnabled ? 'Voice ON' : 'Voice OFF'}
           </button>
         </div>
 
