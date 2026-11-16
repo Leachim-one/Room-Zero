@@ -13,21 +13,21 @@
 
 export const MUSCLE_PALETTE = {
   primary: {
-    hex: '#ea580c',        // Saturated red-orange (Tailwind orange-600)
-    glow: '#f97316',       // Brighter highlight core (Tailwind orange-500)
-    peak: '#ef4444',       // Saturated red peak contraction (Tailwind red-500)
-    rgba: 'rgba(234, 88, 12, 0.88)',
+    hex: '#dc2626',        // Saturated red (Tailwind red-600 — matches Style Bible)
+    glow: '#ef4444',       // Peak contraction red (Tailwind red-500)
+    peak: '#b91c1c',       // Deep red shadow
+    rgba: 'rgba(220, 38, 38, 0.90)',
   },
   secondary: {
-    hex: '#f59e0b',        // Amber (Tailwind amber-500)
-    glow: '#fbbf24',       // Light amber
-    rgba: 'rgba(245, 158, 11, 0.55)',
+    hex: '#f97316',        // Lighter red-orange / stabiliser (Tailwind orange-500)
+    glow: '#fb923c',       // Soft orange highlight
+    rgba: 'rgba(249, 115, 22, 0.58)',
   },
   neutral: {
-    dark: '#1e293b',       // Slate 800 (unworked muscle in dark mode)
-    light: '#e2e8f0',      // Slate 200 (unworked muscle in light mode)
+    dark: '#475569',
+    light: '#cbd5e1',      // Soft neutral anatomical grey
     strokeDark: '#334155',
-    strokeLight: '#cbd5e1',
+    strokeLight: '#64748b',
   },
 };
 
@@ -393,14 +393,42 @@ export const MUSCLE_TAXONOMY = {
       back: 'M 34,172 C 42,172 42,185 39,194 L 35,192 Z M 66,172 C 58,172 58,185 61,194 L 65,192 Z',
     },
   },
+
+  tibialis_anterior: {
+    id: 'tibialis_anterior',
+    anatomicalName: 'Tibialis anterior',
+    plainAlias: 'Shins',
+    region: 'legs',
+    view: 'front',
+    bodyMap2D: {
+      front: 'M 37,172 L 41,172 L 40,190 L 36,190 Z M 59,172 L 63,172 L 64,190 L 60,190 Z',
+      back: null,
+    },
+  },
+
+  rhomboids_mid_back: {
+    id: 'rhomboids_mid_back',
+    anatomicalName: 'Rhomboids & Middle Trapezius',
+    plainAlias: 'Mid-back',
+    region: 'back',
+    view: 'back',
+    bodyMap2D: {
+      front: null,
+      back: 'M 42,56 L 58,56 L 56,74 L 44,74 Z',
+    },
+  },
 };
 
-// Aliases mapping common catalogue keys to taxonomy IDs
+// Aliases mapping both Style Bible 21 names and catalogue legacy keys
 const ALIAS_MAP = {
   abs: 'rectus_abdominis',
   core: 'rectus_abdominis',
+  lower_abs: 'rectus_abdominis',
   chest: 'pectoralis_major',
+  pectorals: 'pectoralis_major',
+  pectoralis: 'pectoralis_major',
   shoulders: 'anterior_deltoid',
+  deltoids: 'anterior_deltoid',
   front_delts: 'anterior_deltoid',
   side_delts: 'lateral_deltoid',
   rear_delts: 'posterior_deltoid',
@@ -408,10 +436,12 @@ const ALIAS_MAP = {
   biceps: 'biceps_brachii',
   back: 'latissimus_dorsi',
   lats: 'latissimus_dorsi',
+  rhomboids_mid_back: 'rhomboids_mid_back',
   upper_back: 'trapezius',
   traps: 'trapezius',
   lower_back: 'erector_spinae',
   glutes: 'gluteus_maximus',
+  quadriceps: 'quadriceps_femoris',
   quads: 'quadriceps_femoris',
   legs: 'quadriceps_femoris',
   hams: 'hamstrings',
@@ -422,8 +452,10 @@ const ALIAS_MAP = {
   calf: 'calves',
   hip_flexor: 'hip_flexors',
   hip_flexors: 'hip_flexors',
+  hip_abductors: 'gluteus_medius',
   abductors: 'gluteus_medius',
   adductors: 'adductors',
+  tibialis_anterior: 'tibialis_anterior',
 };
 
 /**

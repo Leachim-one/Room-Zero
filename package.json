@@ -2,13 +2,16 @@
   "name": "room-zero",
   "version": "1.0.0",
   "description": "Room Zero - Adaptive Self-Training Operating System",
+  "type": "module",
   "private": true,
   "scripts": {
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
     "dev": "npm run dev:server",
     "build:client": "npm --prefix client run build",
-    "test:server": "npm --prefix server test"
+    "test:server": "npm --prefix server test",
+    "test:e2e": "playwright test",
+    "validate:exercise": "node scripts/validateExercise.mjs"
   },
   "keywords": [
     "mern",
@@ -16,5 +19,10 @@
     "white-room"
   ],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "ffmpeg-static": "^5.3.0",
+    "three": "^0.187.0"
+  }
 }
