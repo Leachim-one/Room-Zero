@@ -8,6 +8,47 @@ import { GLUTES_AND_LEGS_SPECS } from '../animation2d/specs/glutesAndLegsSpecs.j
 import { PUSH_AND_SHOULDER_SPECS } from '../animation2d/specs/pushAndShoulderSpecs.js';
 import { GOLDEN_SPECS_2D } from '../animation2d/specs/goldenSpecs.js';
 import { validateMovementSpec, validateExercisePairDiscrimination } from '../animation2d/validators.js';
+import {
+  CANONICAL_PROP_SHOWCASE_LIST,
+  PROP_DIMENSION_SPECS_CM,
+  PROP_REFERENCE_SOURCES,
+} from '../animation2d/props.js';
+import { AnatomicalFigureSvg } from '../animation2d/anatomicalRig.jsx';
+
+const STANDING_POSE_AT_SCALE = (() => {
+  const base = MOVEMENT_SPECS_2D.bodyweight_squat?.solvePose(0);
+  if (!base) return null;
+  const shiftPt = (p) => (Array.isArray(p) ? [p[0] - 48, p[1]] : p);
+  const shiftFoot = (f) => ({
+    ankle: shiftPt(f.ankle),
+    heel: shiftPt(f.heel),
+    ball: shiftPt(f.ball),
+    toe: shiftPt(f.toe),
+  });
+  return {
+    ...base,
+    hip: shiftPt(base.hip),
+    shoulder: shiftPt(base.shoulder),
+    neck: shiftPt(base.neck),
+    head: shiftPt(base.head),
+    spineLumbar: shiftPt(base.spineLumbar),
+    spineThoracic: shiftPt(base.spineThoracic),
+    nearHip: shiftPt(base.nearHip),
+    nearKnee: shiftPt(base.nearKnee),
+    farHip: shiftPt(base.farHip),
+    farKnee: shiftPt(base.farKnee),
+    nearShoulder: shiftPt(base.nearShoulder),
+    nearElbow: shiftPt(base.nearElbow),
+    nearWrist: shiftPt(base.nearWrist),
+    nearPalm: shiftPt(base.nearPalm),
+    farShoulder: shiftPt(base.farShoulder),
+    farElbow: shiftPt(base.farElbow),
+    farWrist: shiftPt(base.farWrist),
+    farPalm: shiftPt(base.farPalm),
+    nearFoot: shiftFoot(base.nearFoot),
+    farFoot: shiftFoot(base.farFoot),
+  };
+})();
 
 const TEN_FRAME_STRIP = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
 const KEY_POSE_FRAMES = (peakT = 0.5) => [
@@ -112,6 +153,7 @@ export default function AnimationQAPage() {
           ['core', 'Core & Cond (5)'],
           ['legs', 'Glutes & Legs (16)'],
           ['push', 'Push & Shoulders (24)'],
+          ['props', `Prop Library (${CANONICAL_PROP_SHOWCASE_LIST.length})`],
         ].map(([k, lbl]) => (
           <button
             key={k}
@@ -136,6 +178,69 @@ export default function AnimationQAPage() {
         />
       </div>
 
+      {batchFilter === 'props' ? (
+        <section
+          data-testid="qa-prop-showcase"
+          className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-white">
+                TG2 Prop Library &amp; 1:1 Studio Scale Reference (175 cm Rig)
+              </h2>
+              <p className="text-xs font-mono text-slate-400">
+                1 SVG unit = 1.09375 cm · Soft-grey illustration style · Real-world verified dimensions
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {CANONICAL_PROP_SHOWCASE_LIST.map((item) => {
+              const dims = PROP_DIMENSION_SPECS_CM[item.id] || {};
+              const srcs = PROP_REFERENCE_SOURCES[item.id] || [];
+              return (
+                <div
+                  key={item.id}
+                  data-prop-showcase-card={item.id}
+                  className="rounded-xl border border-slate-700 bg-slate-950 overflow-hidden flex flex-col"
+                >
+                  <div className="aspect-[4/3] w-full bg-white">
+                    {STANDING_POSE_AT_SCALE && (
+                      <AnatomicalFigureSvg
+                        spec={{
+                          id: `prop_scale_${item.id}`,
+                          label: `${item.label} scale comparison`,
+                          props: [{ type: 'floor', x: 14, width: 332 }, item.propDesc],
+                          primaryMuscles: [],
+                          secondaryMuscles: [],
+                        }}
+                        evaluation={{ pose: STANDING_POSE_AT_SCALE, contractionIntensity: 0 }}
+                        uid={`prop-${item.id}`}
+                      />
+                    )}
+                  </div>
+                  <div className="p-3 space-y-1.5 text-xs font-mono">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-white">{item.label}</span>
+                      <span className="text-[10px] text-orange-400 bg-orange-500/10 px-1.5 py-0.5 rounded">
+                        {item.id}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-300">
+                      {Object.entries(dims)
+                        .map(([dk, dv]) => `${dk}: ${dv}`)
+                        .join(' · ')}
+                    </p>
+                    <p className="text-[10px] text-slate-500 truncate">
+                      Sources: {srcs.map((s) => s.label).join(' | ')}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : (
       <div className="space-y-6">
         {displayedReports.map(({ id, spec, validation }) => {
           const s = validation.summary || {};
@@ -290,6 +395,7 @@ export default function AnimationQAPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

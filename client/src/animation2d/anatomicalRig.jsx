@@ -686,7 +686,23 @@ export function renderAnatomicalPropsSvg(propsList, pose, { includeTowelLinks = 
       );
     }
 
-    if (prop.type === 'doorframe' && prop.jamb) {
+    if (prop.type === 'step' && prop.deck) {
+      const { deck, risers = [], baseFeet = [] } = prop;
+      elems.push(
+        <g key={`prop-step-${idx}`} className="exercise-prop-step">
+          {risers.map((r, rIdx) => (
+            <rect key={`s-riser-${rIdx}`} x={r.x} y={r.y} width={r.width} height={r.height} rx={1.5} fill="#cbd5e1" stroke="#64748b" strokeWidth="0.9" />
+          ))}
+          {baseFeet.map((bf, bIdx) => (
+            <rect key={`s-foot-${bIdx}`} x={bf.x} y={bf.y} width={bf.width} height={bf.height} rx={1} fill="#64748b" />
+          ))}
+          <rect x={deck.x} y={deck.y} width={deck.width} height={deck.height} rx={2.5} fill="#e2e8f0" stroke="#475569" strokeWidth="1.2" />
+          <line x1={deck.x + 5} y1={deck.y + 2} x2={deck.x + deck.width - 5} y2={deck.y + 2} stroke="#94a3b8" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      );
+    }
+
+    if ((prop.type === 'doorframe' || prop.type === 'door_pullup_bar') && prop.jamb) {
       const { jamb, trim, header, hinges = [], doorLeaf, handle, bar } = prop;
       const isLeft = prop.side !== 'right';
       const leafX2 = doorLeaf
@@ -747,6 +763,47 @@ export function renderAnatomicalPropsSvg(propsList, pose, { includeTowelLinks = 
               <circle cx={jamb.x + jamb.width * 0.5} cy={bar.y + 3} r="3.8" fill="#64748b" stroke="#334155" strokeWidth="0.8" />
             </g>
           )}
+        </g>
+      );
+    }
+
+    if (prop.type === 'dumbbell') {
+      const halfL = (prop.length || 28) * 0.5;
+      const plateR = prop.plateR || 7.2;
+      elems.push(
+        <g key={`prop-db-${idx}`} className="exercise-prop-dumbbell" transform={`translate(${prop.cx}, ${prop.cy})`}>
+          <rect x={-halfL + 3} y="-1.8" width={(halfL - 3) * 2} height="3.6" rx="1.2" fill="#94a3b8" stroke="#334155" strokeWidth="0.9" />
+          <rect x={-halfL} y={-plateR} width="6" height={plateR * 2} rx="2" fill="#64748b" stroke="#334155" strokeWidth="1" />
+          <rect x={halfL - 6} y={-plateR} width="6" height={plateR * 2} rx="2" fill="#64748b" stroke="#334155" strokeWidth="1" />
+          <rect x={-halfL - 2.2} y={-plateR * 0.7} width="2.5" height={plateR * 1.4} rx="1" fill="#cbd5e1" stroke="#475569" strokeWidth="0.7" />
+          <rect x={halfL - 0.3} y={-plateR * 0.7} width="2.5" height={plateR * 1.4} rx="1" fill="#cbd5e1" stroke="#475569" strokeWidth="0.7" />
+        </g>
+      );
+    }
+
+    if (prop.type === 'backpack' && prop.rect) {
+      const r = prop.rect;
+      elems.push(
+        <g key={`prop-pack-${idx}`} className="exercise-prop-backpack">
+          <rect x={r.x} y={r.y} width={r.width} height={r.height} rx={5} fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" />
+          <rect x={r.x + 4} y={r.y + r.height * 0.4} width={r.width - 8} height={r.height * 0.42} rx={2.5} fill="#94a3b8" stroke="#475569" strokeWidth="0.9" />
+          <path d={`M ${r.x + r.width * 0.32} ${r.y} Q ${r.x + r.width * 0.5} ${r.y - 7} ${r.x + r.width * 0.68} ${r.y}`} fill="none" stroke="#475569" strokeWidth="1.6" strokeLinecap="round" />
+        </g>
+      );
+    }
+
+    if (prop.type === 'towel' && prop.towel) {
+      const towel = prop.towel;
+      elems.push(
+        <g key={`prop-towel-${idx}`} className="exercise-prop-towel" data-prop-type="towel">
+          <path d={towel.hangingTailPath} fill="none" stroke="#cbd5e1" strokeWidth="4.2" strokeLinecap="round" />
+          <path d={towel.hangingTailPath} fill="none" stroke="#64748b" strokeWidth="1" strokeLinecap="round" />
+          <path d={towel.bodyRibbonPath} fill="#e2e8f0" stroke="#475569" strokeWidth="1.1" strokeLinejoin="round" />
+          {towel.foldLines.map((fp, fIdx) => (
+            <path key={`tf-${fIdx}`} d={fp} fill="none" stroke="#94a3b8" strokeWidth="0.85" strokeLinecap="round" />
+          ))}
+          <circle cx={towel.anchorKnot.x} cy={towel.anchorKnot.y} r={towel.anchorKnot.r} fill="#cbd5e1" stroke="#475569" strokeWidth="1" />
+          <circle cx={towel.gripWrap.x} cy={towel.gripWrap.y} r={towel.gripWrap.r} fill="#e2e8f0" stroke="#475569" strokeWidth="0.9" />
         </g>
       );
     }
@@ -908,7 +965,25 @@ function drawPropsCanvas(ctx, propsList, wallGrad) {
       ctx.stroke();
     }
 
-    if (prop.type === 'doorframe' && prop.jamb) {
+    if (prop.type === 'step' && prop.deck) {
+      const { deck, risers = [], baseFeet = [] } = prop;
+      for (let i = 0; i < risers.length; i++) {
+        fillRoundedRectCanvas(ctx, risers[i].x, risers[i].y, risers[i].width, risers[i].height, 1.5, '#cbd5e1', '#64748b', 0.9);
+      }
+      for (let i = 0; i < baseFeet.length; i++) {
+        fillRoundedRectCanvas(ctx, baseFeet[i].x, baseFeet[i].y, baseFeet[i].width, baseFeet[i].height, 1, '#64748b', null, 0);
+      }
+      fillRoundedRectCanvas(ctx, deck.x, deck.y, deck.width, deck.height, 2.5, '#e2e8f0', '#475569', 1.2);
+      ctx.beginPath();
+      ctx.moveTo(deck.x + 5, deck.y + 2);
+      ctx.lineTo(deck.x + deck.width - 5, deck.y + 2);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    if ((prop.type === 'doorframe' || prop.type === 'door_pullup_bar') && prop.jamb) {
       const { jamb, trim, header, hinges = [], doorLeaf, handle, bar } = prop;
       const isLeft = prop.side !== 'right';
       const leafX2 = doorLeaf
@@ -988,6 +1063,70 @@ function drawPropsCanvas(ctx, propsList, wallGrad) {
         ctx.lineWidth = 0.8;
         ctx.stroke();
       }
+    }
+
+    if (prop.type === 'dumbbell') {
+      const halfL = (prop.length || 28) * 0.5;
+      const plateR = prop.plateR || 7.2;
+      ctx.save();
+      ctx.translate(prop.cx, prop.cy);
+      fillRoundedRectCanvas(ctx, -halfL + 3, -1.8, (halfL - 3) * 2, 3.6, 1.2, '#94a3b8', '#334155', 0.9);
+      fillRoundedRectCanvas(ctx, -halfL, -plateR, 6, plateR * 2, 2, '#64748b', '#334155', 1);
+      fillRoundedRectCanvas(ctx, halfL - 6, -plateR, 6, plateR * 2, 2, '#64748b', '#334155', 1);
+      fillRoundedRectCanvas(ctx, -halfL - 2.2, -plateR * 0.7, 2.5, plateR * 1.4, 1, '#cbd5e1', '#475569', 0.7);
+      fillRoundedRectCanvas(ctx, halfL - 0.3, -plateR * 0.7, 2.5, plateR * 1.4, 1, '#cbd5e1', '#475569', 0.7);
+      ctx.restore();
+    }
+
+    if (prop.type === 'backpack' && prop.rect) {
+      const r = prop.rect;
+      fillRoundedRectCanvas(ctx, r.x, r.y, r.width, r.height, 5, '#cbd5e1', '#475569', 1.2);
+      fillRoundedRectCanvas(ctx, r.x + 4, r.y + r.height * 0.4, r.width - 8, r.height * 0.42, 2.5, '#94a3b8', '#475569', 0.9);
+      ctx.beginPath();
+      ctx.moveTo(r.x + r.width * 0.32, r.y);
+      ctx.quadraticCurveTo(r.x + r.width * 0.5, r.y - 7, r.x + r.width * 0.68, r.y);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    if (prop.type === 'towel' && prop.towel && typeof Path2D !== 'undefined') {
+      const towel = prop.towel;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const tailP = new Path2D(towel.hangingTailPath);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 4.2;
+      ctx.stroke(tailP);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1;
+      ctx.stroke(tailP);
+      const bodyP = new Path2D(towel.bodyRibbonPath);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill(bodyP);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.1;
+      ctx.stroke(bodyP);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 0.85;
+      for (let fIdx = 0; fIdx < towel.foldLines.length; fIdx++) {
+        ctx.stroke(new Path2D(towel.foldLines[fIdx]));
+      }
+      ctx.beginPath();
+      ctx.arc(towel.anchorKnot.x, towel.anchorKnot.y, towel.anchorKnot.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(towel.gripWrap.x, towel.gripWrap.y, towel.gripWrap.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
     }
   }
 }
@@ -1665,7 +1804,7 @@ export function drawAnatomicalRigToCanvas(
     false
   );
 
-  // Handheld equipment (loaded backpack)
+  // Handheld equipment (loaded backpack or dumbbell)
   if (pose.handProp && pose.handProp.kind === 'backpack') {
     ctx.save();
     ctx.translate(pose.handProp.x, pose.handProp.y);
@@ -1679,6 +1818,17 @@ export function drawAnatomicalRigToCanvas(
     ctx.lineWidth = 1.6;
     ctx.lineCap = 'round';
     ctx.stroke();
+    ctx.restore();
+  }
+  if (pose.handProp && pose.handProp.kind === 'dumbbell') {
+    const halfL = (pose.handProp.length || 26) * 0.5;
+    const plateR = pose.handProp.plateR || 6.8;
+    ctx.save();
+    ctx.translate(pose.handProp.x, pose.handProp.y);
+    ctx.rotate(((pose.handProp.angleDeg || 0) * Math.PI) / 180);
+    fillRoundedRectCanvas(ctx, -halfL + 3, -1.6, (halfL - 3) * 2, 3.2, 1, '#94a3b8', '#334155', 0.85);
+    fillRoundedRectCanvas(ctx, -halfL, -plateR, 5.5, plateR * 2, 1.8, '#64748b', '#334155', 0.95);
+    fillRoundedRectCanvas(ctx, halfL - 5.5, -plateR, 5.5, plateR * 2, 1.8, '#64748b', '#334155', 0.95);
     ctx.restore();
   }
 
@@ -2004,6 +2154,13 @@ export function AnatomicalFigureSvg({
           <rect x="-12" y="-3" width="24" height="28" rx="5" fill="#cbd5e1" stroke="#475569" strokeWidth="1.2" />
           <rect x="-8" y="8" width="16" height="12" rx="2.5" fill="#94a3b8" stroke="#475569" strokeWidth="0.9" />
           <path d="M -5 -3 Q 0 -9 5 -3" fill="none" stroke="#475569" strokeWidth="1.6" strokeLinecap="round" />
+        </g>
+      )}
+      {pose.handProp && pose.handProp.kind === 'dumbbell' && (
+        <g className="exercise-prop-dumbbell" transform={`translate(${pose.handProp.x.toFixed(1)}, ${pose.handProp.y.toFixed(1)}) rotate(${(pose.handProp.angleDeg || 0).toFixed(1)})`}>
+          <rect x="-10" y="-1.6" width="20" height="3.2" rx="1" fill="#94a3b8" stroke="#334155" strokeWidth="0.85" />
+          <rect x="-13" y="-6.8" width="5.5" height="13.6" rx="1.8" fill="#64748b" stroke="#334155" strokeWidth="0.95" />
+          <rect x="7.5" y="-6.8" width="5.5" height="13.6" rx="1.8" fill="#64748b" stroke="#334155" strokeWidth="0.95" />
         </g>
       )}
     </svg>

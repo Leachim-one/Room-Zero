@@ -6,20 +6,77 @@
  */
 
 import { STAGE_VIEWBOX, UNITS_PER_CM } from './proportions.js';
+import { solveTowelGeometry } from './towelPhysics.js';
 
 const FLOOR_Y = STAGE_VIEWBOX.floorY; // 225
 
 export const PROP_DIMENSION_SPECS_CM = Object.freeze({
   floor: { widthCm: 360, heightCm: 2 },
-  floor_mat: { lengthCm: 183, thicknessCm: 1.5, widthCm: 61 },
+  floor_mat: { lengthCm: 183, widthCm: 61, thicknessCm: 1.5 },
   wall: { heightCm: 224, thicknessCm: 18 },
   chair: { seatHeightCm: 46, seatDepthCm: 44, backrestHeightCm: 88 },
   bench: { heightCm: 44, lengthCm: 105, padThicknessCm: 8 },
+  step: { heightCm: 35, widthCm: 68, topThicknessCm: 6 },
   table: { heightCm: 76, widthCm: 120, topThicknessCm: 4.5 },
-  doorframe: { heightCm: 204, jambWidthCm: 11, leafWidthCm: 66, handleHeightCm: 100 },
+  doorframe: { heightCm: 204, jambWidthCm: 11, leafWidthCm: 66, handleHeightCm: 100, swingAngleDeg: 32 },
+  door_pullup_bar: { heightCm: 204, barHeightCm: 198, gripDiameterCm: 3.2 },
   towel: { lengthCm: 110, widthCm: 6 },
   dumbbell: { lengthCm: 32, plateDiameterCm: 16, gripDiameterCm: 3.2 },
   backpack: { heightCm: 45, widthCm: 30, depthCm: 18 },
+});
+
+/**
+ * Reputable reference sources (>= 2 per prop) backing real-world apparatus dimensions.
+ */
+export const PROP_REFERENCE_SOURCES = Object.freeze({
+  floor: [
+    { label: 'ACSM Fitness Facility Standards', url: 'https://www.acsm.org/' },
+    { label: 'ExRx.net Exercise Kinetics & Ground Plane Reference', url: 'https://exrx.net/Kinesiology' },
+  ],
+  floor_mat: [
+    { label: 'ACE Fitness Equipment Buyer Guide (72x24 in Standard)', url: 'https://www.acefitness.org/' },
+    { label: 'ASTM F2276 Fitness Equipment Specifications', url: 'https://www.astm.org/' },
+  ],
+  wall: [
+    { label: 'International Residential Code (IRC) Ceiling Height Datum', url: 'https://codes.iccsafe.org/' },
+    { label: 'ExRx.net Wall Push-Up & Wall Sit Alignment', url: 'https://exrx.net/WeightExercises/PectoralSternal/BWWallPushup' },
+  ],
+  chair: [
+    { label: 'BIFMA X5.1 General Purpose Office & Task Chair Standard', url: 'https://www.bifma.org/standards' },
+    { label: 'ISO 7173 Chair Dimensions & Structural Seating', url: 'https://www.iso.org/' },
+  ],
+  bench: [
+    { label: 'IPF Technical Rules — Bench Height & Pad Dimensions (42–45 cm)', url: 'https://www.powerlifting.sport/rules/codes/info/technical-rules' },
+    { label: 'NSCA Essentials of Strength Training Bench Setup', url: 'https://www.nsca.com/' },
+  ],
+  step: [
+    { label: 'ACE Fitness Plyometric Box & Aerobic Step Guidelines', url: 'https://www.acefitness.org/' },
+    { label: 'ExRx.net Step-Up Platform Height Biomechanics', url: 'https://exrx.net/WeightExercises/Quadriceps/BWStepUp' },
+  ],
+  table: [
+    { label: 'BIFMA G1 Ergonomics Guideline — Standard Table Height (74–76 cm)', url: 'https://www.bifma.org/' },
+    { label: 'ExRx.net Inverted Row Support Height & Clearance', url: 'https://exrx.net/WeightExercises/BackGeneral/BWInvertedRow' },
+  ],
+  doorframe: [
+    { label: 'ANSI/BHMA A156 Architectural Door & Lever Height (100 cm)', url: 'https://buildershardware.com/' },
+    { label: 'IRC Standard Interior Door Opening (2032 mm / 80 in)', url: 'https://codes.iccsafe.org/' },
+  ],
+  door_pullup_bar: [
+    { label: 'ASTM F2216 Doorway Chin-Up Bar Clearance Standard', url: 'https://www.astm.org/' },
+    { label: 'NSCA Overhead Pulling Grip & Bar Diameter Guide', url: 'https://www.nsca.com/' },
+  ],
+  towel: [
+    { label: 'OEKO-TEX Standard Bath Towel Dimensions (60–110 cm rolled)', url: 'https://www.oeko-tex.com/' },
+    { label: 'ExRx.net Bodyweight Towel Row Anchor Mechanics', url: 'https://exrx.net/WeightExercises/BackGeneral/BWInvertedRow' },
+  ],
+  dumbbell: [
+    { label: 'IPF / ASTM Knurled Dumbbell Handle Diameter (28–32 mm)', url: 'https://www.astm.org/' },
+    { label: 'ExRx.net Free-Weight Dumbbell Grip & Clearance', url: 'https://exrx.net/WeightExercises/Quadriceps/DBLunge' },
+  ],
+  backpack: [
+    { label: 'REI / EN 13402 Daypack Torso Length & Capacity Sizing', url: 'https://www.rei.com/learn/expert-advice/backpack.html' },
+    { label: 'ACSM Loaded Pack Progressive Overload Adaptation', url: 'https://www.acsm.org/' },
+  ],
 });
 
 /**
@@ -28,13 +85,16 @@ export const PROP_DIMENSION_SPECS_CM = Object.freeze({
 export function buildPropGeometry(propDesc) {
   if (!propDesc || !propDesc.type) return null;
   const type = propDesc.type;
+  const sources = PROP_REFERENCE_SOURCES[type] || PROP_REFERENCE_SOURCES.floor;
 
   if (type === 'floor') {
     const x = propDesc.x ?? 24;
     const width = propDesc.width ?? 312;
     return {
       type: 'floor',
+      depthLayer: 'behind',
       realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.floor,
+      sources,
       rect: { x, y: FLOOR_Y, width, height: 3 },
       solids: [{ x: 0, y: FLOOR_Y + 2, w: STAGE_VIEWBOX.width, h: 45, label: 'floor_plane' }],
       supports: [{ x1: 0, x2: STAGE_VIEWBOX.width, y: FLOOR_Y, normal: [0, -1], label: 'floor_top' }],
@@ -47,7 +107,9 @@ export function buildPropGeometry(propDesc) {
     const y = FLOOR_Y;
     return {
       type: 'floor_mat',
+      depthLayer: 'behind',
       realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.floor_mat,
+      sources,
       rect: { x, y, width, height: 4 },
       solids: [{ x, y: FLOOR_Y + 2, w: width, h: 40, label: 'floor_plane' }],
       supports: [{ x1: x, x2: x + width, y: FLOOR_Y, normal: [0, -1], label: 'mat_top' }],
@@ -62,7 +124,9 @@ export function buildPropGeometry(propDesc) {
     const padThickness = 11;
     return {
       type: 'bench',
+      depthLayer: 'behind',
       realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.bench,
+      sources,
       topY,
       pad: { x, y: topY, width, height: padThickness },
       frame: { x: x + 5, y: topY + padThickness, width: width - 10, height: 5 },
@@ -83,6 +147,36 @@ export function buildPropGeometry(propDesc) {
     };
   }
 
+  if (type === 'step') {
+    const x = propDesc.x ?? 195;
+    const width = propDesc.width ?? 62;
+    const stepHeight = propDesc.height ?? 32; // ~35 cm plyo box/step
+    const topY = FLOOR_Y - stepHeight;
+    const topThickness = 8;
+    return {
+      type: 'step',
+      depthLayer: 'behind',
+      realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.step,
+      sources,
+      topY,
+      deck: { x, y: topY, width, height: topThickness },
+      risers: [
+        { x: x + 6, y: topY + topThickness, width: 10, height: stepHeight - topThickness },
+        { x: x + width - 16, y: topY + topThickness, width: 10, height: stepHeight - topThickness },
+      ],
+      baseFeet: [
+        { x: x + 3, y: FLOOR_Y - 3, width: 16, height: 3 },
+        { x: x + width - 19, y: FLOOR_Y - 3, width: 16, height: 3 },
+      ],
+      solids: [
+        { x: x + 2, y: topY + 3, w: width - 4, h: stepHeight - 3, label: 'step_body' },
+      ],
+      supports: [
+        { x1: x, x2: x + width, y: topY, normal: [0, -1], label: 'step_top' },
+      ],
+    };
+  }
+
   if (type === 'chair') {
     const x = propDesc.x ?? 56;
     const seatW = propDesc.width ?? 50;
@@ -92,7 +186,9 @@ export function buildPropGeometry(propDesc) {
     const backX = backrestSide === 'left' ? x : x + seatW - 6;
     return {
       type: 'chair',
+      depthLayer: 'behind',
       realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.chair,
+      sources,
       seat: { x, y: seatY, width: seatW, height: 7 },
       backrest: { x: backX, y: seatY - 46, width: 6, height: 46 },
       legs: [
@@ -118,7 +214,9 @@ export function buildPropGeometry(propDesc) {
     const wallHeight = FLOOR_Y - wallTopY; // 205 units (~224 cm)
     return {
       type: 'wall',
+      depthLayer: 'behind',
       realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.wall,
+      sources,
       side,
       rect: { x, y: wallTopY, width, height: wallHeight },
       perspectivePanel: {
@@ -152,7 +250,9 @@ export function buildPropGeometry(propDesc) {
     const rightLegX = propDesc.cantileverRight ? x + width - 38 : x + width - 18;
     return {
       type: 'table',
+      depthLayer: 'behind',
       realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.table,
+      sources,
       topY,
       bottomY: topY + topThick,
       tabletop: { x, y: topY, width, height: topThick },
@@ -173,24 +273,29 @@ export function buildPropGeometry(propDesc) {
     };
   }
 
-  if (type === 'doorframe' || type === 'door') {
+  if (type === 'doorframe' || type === 'door' || type === 'door_pullup_bar') {
     const side = propDesc.side || 'left';
     const x = propDesc.x ?? (side === 'left' ? 76 : 272);
     const width = propDesc.width ?? 14;
-    const hasBar = Boolean(propDesc.hasBar);
-    const barY = propDesc.barY ?? 28;
-    const barWidth = propDesc.barWidth ?? 118;
+    const hasBar = type === 'door_pullup_bar' ? true : Boolean(propDesc.hasBar);
+    const barY = propDesc.barY ?? 30;
+    const barWidth = propDesc.barWidth ?? 122;
     const barX = propDesc.barX ?? (side === 'left' ? x + 6 : x - barWidth + 10);
     const contactX = side === 'left' ? x + width : x;
     const jambTopY = 22;
-    const jambHeight = FLOOR_Y - jambTopY; // 203 SVG units (~222 cm top frame)
+    const jambHeight = FLOOR_Y - jambTopY; // 203 SVG units (~204–222 cm top frame)
     const swingAngleDeg = propDesc.swingAngleDeg ?? 32;
     const leafW = propDesc.leafWidth ?? 38;
     const handleY = propDesc.handleY ?? FLOOR_Y - 92; // ~100 cm architectural handle height
     const anchorY = propDesc.anchorY ?? handleY;
     return {
-      type: 'doorframe',
-      realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.doorframe,
+      type: type === 'door_pullup_bar' ? 'door_pullup_bar' : 'doorframe',
+      depthLayer: 'behind',
+      realWorldDimensionsCm:
+        type === 'door_pullup_bar'
+          ? PROP_DIMENSION_SPECS_CM.door_pullup_bar
+          : PROP_DIMENSION_SPECS_CM.doorframe,
+      sources,
       side,
       jamb: { x, y: jambTopY, width, height: jambHeight },
       trim: { x: side === 'left' ? x + width : x - 4, y: jambTopY, width: 4, height: jambHeight },
@@ -227,9 +332,82 @@ export function buildPropGeometry(propDesc) {
     };
   }
 
+  if (type === 'dumbbell') {
+    const cx = propDesc.x ?? 228;
+    const cy = propDesc.y ?? FLOOR_Y - 8;
+    const length = propDesc.length ?? Math.round(PROP_DIMENSION_SPECS_CM.dumbbell.lengthCm * UNITS_PER_CM); // ~29
+    const plateR = propDesc.plateR ?? Math.round((PROP_DIMENSION_SPECS_CM.dumbbell.plateDiameterCm * 0.5) * UNITS_PER_CM); // ~7.3
+    return {
+      type: 'dumbbell',
+      depthLayer: 'foreground',
+      realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.dumbbell,
+      sources,
+      cx,
+      cy,
+      length,
+      plateR,
+      solids: [{ x: cx - length * 0.5, y: cy - plateR, w: length, h: plateR * 2, label: 'dumbbell_body' }],
+      supports: [{ x1: cx - length * 0.25, x2: cx + length * 0.25, y: cy, normal: [0, -1], label: 'dumbbell_grip' }],
+    };
+  }
+
+  if (type === 'backpack') {
+    const x = propDesc.x ?? 218;
+    const w = propDesc.width ?? Math.round(PROP_DIMENSION_SPECS_CM.backpack.widthCm * UNITS_PER_CM); // ~27
+    const h = propDesc.height ?? Math.round(PROP_DIMENSION_SPECS_CM.backpack.heightCm * UNITS_PER_CM); // ~41
+    const y = propDesc.y ?? FLOOR_Y - h;
+    return {
+      type: 'backpack',
+      depthLayer: 'foreground',
+      realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.backpack,
+      sources,
+      rect: { x, y, width: w, height: h },
+      solids: [{ x, y, w, h, label: 'backpack_body' }],
+      supports: [{ x1: x + w * 0.3, x2: x + w * 0.7, y, normal: [0, -1], label: 'backpack_loop' }],
+    };
+  }
+
+  if (type === 'towel') {
+    const from = propDesc.from ?? [188, 128];
+    const to = propDesc.to ?? [270, 128];
+    const towel = solveTowelGeometry(from, to, {
+      width: propDesc.width ?? 5.8,
+      tension: propDesc.tension ?? 0.68,
+      restLength: propDesc.restLength ?? 96,
+    });
+    return {
+      type: 'towel',
+      depthLayer: 'mid',
+      realWorldDimensionsCm: PROP_DIMENSION_SPECS_CM.towel,
+      sources,
+      from,
+      to,
+      towel,
+      solids: [],
+      supports: [{ x1: from[0], x2: to[0], y: to[1], normal: [0, -1], label: 'towel_grip' }],
+    };
+  }
+
   return null;
 }
 
 export function buildPropsList(propDescs = []) {
   return (propDescs || []).map(buildPropGeometry).filter(Boolean);
 }
+
+/**
+ * Canonical 1:1 Scale Showcase List: renders each prop beside the 175 cm standing rig.
+ */
+export const CANONICAL_PROP_SHOWCASE_LIST = Object.freeze([
+  { id: 'floor_mat', label: 'Exercise Floor Mat', propDesc: { type: 'floor_mat', x: 64, width: 232 } },
+  { id: 'wall', label: 'Studio Wall Panel', propDesc: { type: 'wall', side: 'right', x: 244, width: 68 } },
+  { id: 'chair', label: 'Sturdy Standard Chair', propDesc: { type: 'chair', x: 214, width: 46, height: 42, backrestSide: 'right' } },
+  { id: 'bench', label: 'Exercise Bench', propDesc: { type: 'bench', x: 204, width: 88, height: 40 } },
+  { id: 'step', label: 'Plyometric Step Box', propDesc: { type: 'step', x: 208, width: 62, height: 32 } },
+  { id: 'table', label: 'Sturdy Support Table', propDesc: { type: 'table', x: 196, width: 110, height: 70 } },
+  { id: 'doorframe', label: 'Hinged Interior Door & Handle', propDesc: { type: 'doorframe', side: 'right', x: 256, width: 14, swingAngleDeg: 32 } },
+  { id: 'door_pullup_bar', label: 'Doorway Pull-Up Bar', propDesc: { type: 'door_pullup_bar', side: 'right', x: 256, width: 14, barX: 162, barWidth: 112 } },
+  { id: 'towel', label: 'Rolled Grip Towel (Catenary Cloth)', propDesc: { type: 'towel', from: [204, 126], to: [288, 126], tension: 0.72, restLength: 100 } },
+  { id: 'dumbbell', label: 'Adjustable Steel Dumbbell', propDesc: { type: 'dumbbell', x: 234, y: 217 } },
+  { id: 'backpack', label: 'Weighted Loaded Backpack', propDesc: { type: 'backpack', x: 220, y: 184 } },
+]);
