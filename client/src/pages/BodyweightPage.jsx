@@ -52,6 +52,11 @@ import CardioShell from '../components/cardio/CardioShell.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import BodyForgeLevelBar from '../components/BodyForgeLevelBar.jsx';
 import { computeLiveSetCoachFeedback } from '../services/bodyForgeCoachClient.js';
+import {
+  isWithinQuietHours,
+  filterSessionForQuietMode,
+} from '../services/exerciseAlternatives.js';
+import { usePreferences } from '../context/PreferencesContext.jsx';
 import { getExercise } from '../config/exerciseRegistry.js';
 import { getMuscle } from '../config/muscleTaxonomy.js';
 import {
@@ -171,6 +176,7 @@ const MODE_TO_SLUG = {
 
 export const BodyweightPage = () => {
   const toast = useToast();
+  const { preferences } = usePreferences();
   const { tab, exerciseKey } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -467,6 +473,12 @@ export const BodyweightPage = () => {
   const [holdInput, setHoldInput] = useState(0);
   const [setVolumeError, setSetVolumeError] = useState('');
   const [liveCoachNote, setLiveCoachNote] = useState('');
+  const [quietMode, setQuietMode] = useState(() =>
+    isWithinQuietHours(new Date(), preferences?.quietHours)
+  );
+  const [spaceAvailable, setSpaceAvailable] = useState('standard');
+  const [availableEquipment, setAvailableEquipment] = useState('all');
+  const [swapModalInitialMode, setSwapModalInitialMode] = useState('adaptive');
   const [setRpe, setSetRpe] = useState(7);
   const [overallRpe, setOverallRpe] = useState(7);
   const [manualRpeOverridden, setManualRpeOverridden] = useState(false);
@@ -679,20 +691,52 @@ export const BodyweightPage = () => {
     const exercisesCopy = [...activeSession.exercises];
     exercisesCopy[currentExIdx] = {
       ...currentEx,
-      exerciseId: replacement._id,
+      exerciseId: replacement._id || currentEx.exerciseId,
       exerciseKey: replacement.key,
       name: replacement.name,
-      tier: replacement.tier,
-      isIsometric: replacement.isIsometric,
-      cues: replacement.cues,
-      commonMistakes: replacement.commonMistakes,
-      safety: replacement.safety,
-      progressionOrder: replacement.progressionOrder,
-      swappedFrom: currentEx.exerciseKey,
+      tier: replacement.tier || replacement.difficulty || currentEx.tier,
+      isIsometric: Boolean(replacement.isIsometric),
+      cues: replacement.cues || currentEx.cues,
+      commonMistakes: replacement.commonMistakes || currentEx.commonMistakes,
+      safety: replacement.safety || replacement.safetyNote || currentEx.safety,
+      progressionOrder: replacement.progressionOrder || currentEx.progressionOrder,
+      swappedFrom: currentEx.swappedFrom || currentEx.exerciseKey,
     };
     setActiveSession({ ...activeSession, exercises: exercisesCopy });
     setShowSwapModal(false);
     toast.success(`Swapped to ${replacement.name}`);
+  };
+
+  const handleSkipWithoutPenalty = () => {
+    if (!activeSession) return;
+    const currentEx = activeSession.exercises[currentExIdx];
+    const exercisesCopy = activeSession.exercises.map((ex, idx) =>
+      idx === currentExIdx ? { ...ex, skipped: true, verificationStatus: 'verified' } : ex
+    );
+    setActiveSession({ ...activeSession, exercises: exercisesCopy });
+    setShowSwapModal(false);
+    if (currentExIdx + 1 < exercisesCopy.length) {
+      const nextIdx = currentExIdx + 1;
+      setCurrentExIdx(nextIdx);
+      setCurrentSetIdx(0);
+      setLiveCoachNote('');
+      setRepInput(exercisesCopy[nextIdx].sets[0]?.targetReps || 10);
+      setHoldInput(exercisesCopy[nextIdx].sets[0]?.targetHoldSec || 0);
+    }
+    toast.info(`Skipped ${currentEx.name} cleanly with zero streak penalty.`);
+  };
+
+  const applyContextFilterToActiveSession = (nextQuiet = quietMode, nextSpace = spaceAvailable, nextEquip = availableEquipment) => {
+    if (!activeSession?.exercises?.length) return;
+    const filtered = filterSessionForQuietMode(activeSession.exercises, {
+      quietMode: nextQuiet,
+      spaceAvailable: nextSpace,
+      availableEquipment: nextEquip,
+    });
+    if (filtered.swappedCount > 0) {
+      setActiveSession({ ...activeSession, exercises: filtered.exercises });
+      toast.info(`Adapted ${filtered.swappedCount} exercise(s) for current context.`);
+    }
   };
 
   // Generate & Launch Workout Session
@@ -758,6 +802,14 @@ export const BodyweightPage = () => {
         }
       }
       console.log('[BodyweightPage] Session generated successfully:', session?.programName, 'Exercises:', session?.exercises?.length);
+      if (quietMode || spaceAvailable === 'compact' || availableEquipment !== 'all') {
+        const filtered = filterSessionForQuietMode(session.exercises || [], {
+          quietMode,
+          spaceAvailable,
+          availableEquipment,
+        });
+        session = { ...session, exercises: filtered.exercises };
+      }
       setActiveSession(session);
       setCurrentExIdx(0);
       setCurrentSetIdx(0);
@@ -1813,6 +1865,78 @@ export const BodyweightPage = () => {
             </div>
           ) : !workoutResult && currentEx && (
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-6 shadow-card space-y-6 min-w-0">
+              {/* Session Context Bar: Quiet Mode, Space & Equipment (TG8) */}
+              <div
+                data-testid="session-context-bar"
+                className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="context-quiet-mode-toggle"
+                    onClick={() => {
+                      const next = !quietMode;
+                      setQuietMode(next);
+                      applyContextFilterToActiveSession(next, spaceAvailable, availableEquipment);
+                    }}
+                    className={`min-h-[36px] px-3 py-1 rounded-lg font-bold border flex items-center gap-1.5 transition-colors ${
+                      quietMode
+                        ? 'bg-indigo-600 text-white border-indigo-500'
+                        : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                    }`}
+                  >
+                    <VolumeX className="w-3.5 h-3.5" />
+                    <span>Quiet Mode: {quietMode ? 'ON' : 'OFF'}</span>
+                  </button>
+
+                  <select
+                    aria-label="Available training space"
+                    data-testid="context-space-select"
+                    value={spaceAvailable}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSpaceAvailable(val);
+                      applyContextFilterToActiveSession(quietMode, val, availableEquipment);
+                    }}
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-bold"
+                  >
+                    <option value="standard">Space: Standard</option>
+                    <option value="compact">Space: Compact</option>
+                    <option value="open">Space: Open</option>
+                  </select>
+
+                  <select
+                    aria-label="Available equipment"
+                    data-testid="context-equipment-select"
+                    value={availableEquipment}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setAvailableEquipment(val);
+                      applyContextFilterToActiveSession(quietMode, spaceAvailable, val);
+                    }}
+                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-bold"
+                  >
+                    <option value="all">Equip: All Props</option>
+                    <option value="none">Equip: Zero Only</option>
+                    <option value="chair_table">Equip: Chair/Table</option>
+                    <option value="door_towel">Equip: Door/Towel</option>
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  data-testid="cant-do-right-now-btn"
+                  onClick={() => {
+                    setSwapModalInitialMode('adaptive');
+                    setShowSwapModal(true);
+                  }}
+                  className="min-h-[36px] px-3 py-1 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold flex items-center gap-1.5"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  <span>Can&apos;t do this right now</span>
+                </button>
+              </div>
+
               {/* Exercise Header & Progress */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div className="min-w-0">
@@ -3129,7 +3253,10 @@ export const BodyweightPage = () => {
         <ExerciseSwapModal
           currentExercise={currentEx}
           cachedExercises={catalogueList}
+          initialMode={swapModalInitialMode}
+          sessionContext={{ quietMode, spaceAvailable, availableEquipment }}
           onSelectVariation={handleSelectVariation}
+          onSkipWithoutPenalty={handleSkipWithoutPenalty}
           onClose={() => setShowSwapModal(false)}
         />,
         document.body

@@ -8,6 +8,11 @@ export const DEFAULT_PREFERENCES = {
   voiceSpeed: 1.0, // 0.75 | 1.0 | 1.25
   reducedMotion: false,
   highContrastOutdoor: false,
+  quietHours: {
+    enabled: true,
+    start: '22:00',
+    end: '07:00',
+  },
 };
 
 const PreferencesContext = createContext(null);

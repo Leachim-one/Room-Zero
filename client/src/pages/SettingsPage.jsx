@@ -538,6 +538,74 @@ export const SettingsPage = () => {
         </div>
       </div>
 
+      {/* Body Forge Quiet Hours & Night Schedule (TG8) */}
+      <div
+        data-testid="settings-quiet-hours-card"
+        className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              Body Forge Quiet Hours Schedule
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Automatically defaults Quiet Mode (silent, low-impact exercises + captions-first voice) during local rest hours.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            data-testid="quiet-hours-enabled-toggle"
+            onClick={() =>
+              updatePreference('quietHours', {
+                ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
+                enabled: !(preferences.quietHours?.enabled ?? true),
+              })
+            }
+            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase border transition-colors shrink-0 ${
+              (preferences.quietHours?.enabled ?? true)
+                ? 'bg-indigo-600 text-white border-indigo-500'
+                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
+            }`}
+          >
+            {(preferences.quietHours?.enabled ?? true) ? 'Quiet Hours ON' : 'Quiet Hours OFF'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60">
+            <span className="font-bold text-slate-700 dark:text-slate-300">Start Time (Local)</span>
+            <input
+              type="time"
+              data-testid="quiet-hours-start-input"
+              value={preferences.quietHours?.start || '22:00'}
+              onChange={(e) =>
+                updatePreference('quietHours', {
+                  ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
+                  start: e.target.value,
+                })
+              }
+              className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+            />
+          </label>
+          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60">
+            <span className="font-bold text-slate-700 dark:text-slate-300">End Time (Local)</span>
+            <input
+              type="time"
+              data-testid="quiet-hours-end-input"
+              value={preferences.quietHours?.end || '07:00'}
+              onChange={(e) =>
+                updatePreference('quietHours', {
+                  ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
+                  end: e.target.value,
+                })
+              }
+              className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+            />
+          </label>
+        </div>
+      </div>
+
       {/* Portable Data Backup (JSON Export / Import) */}
       <div
         data-testid="settings-backup-card"

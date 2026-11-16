@@ -36,6 +36,13 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    preferences: {
+      quietHours: {
+        enabled: { type: Boolean, default: true },
+        start: { type: String, default: '22:00' },
+        end: { type: String, default: '07:00' },
+      },
+    },
   },
   {
     timestamps: true,
