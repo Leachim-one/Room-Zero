@@ -831,6 +831,51 @@ export const recordWorkoutSession = async ({
     userTimezone
   );
 
+  // TG10: Emit granular level_change & adaptive swap progress events
+  if (adaptation.newLevel !== adaptation.previousLevel) {
+    await safeRecordProgressEvent(
+      userId,
+      {
+        module: 'bodyweight',
+        page: '/bodyweight',
+        kind: 'level_change',
+        date: (session.completedAt || new Date()).toISOString(),
+        passed: adaptation.newLevel > adaptation.previousLevel,
+        score: adaptation.newLevel,
+        metrics: {
+          previousLevel: adaptation.previousLevel,
+          newLevel: adaptation.newLevel,
+        },
+        meta: { muscleGroup, reason: adaptation.recommendation },
+        dedupeKey: `workout_level:${session._id}:${muscleGroup}`,
+      },
+      userTimezone
+    );
+  }
+
+  for (const ex of cleanExercises) {
+    if (ex.swappedFrom) {
+      await safeRecordProgressEvent(
+        userId,
+        {
+          module: 'bodyweight',
+          page: '/bodyweight/workout',
+          kind: 'attempt',
+          date: (session.completedAt || new Date()).toISOString(),
+          passed: true,
+          score: 1,
+          meta: {
+            action: 'adaptive_swap',
+            swappedFrom: ex.swappedFrom,
+            swappedTo: ex.exerciseKey,
+          },
+          dedupeKey: `workout_swap:${session._id}:${ex.swappedFrom}:${ex.exerciseKey}`,
+        },
+        userTimezone
+      );
+    }
+  }
+
   return {
     session,
     adaptation,
