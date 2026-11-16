@@ -3,12 +3,15 @@ import mongoose from 'mongoose';
 const workoutSetSchema = new mongoose.Schema(
   {
     setNumber: { type: Number, required: true },
-    targetReps: { type: Number, default: 10 },
-    actualReps: { type: Number, default: 0 },
-    targetHoldSec: { type: Number, default: 0 },
-    actualHoldSec: { type: Number, default: 0 },
-    rpe: { type: Number, min: 1, max: 10, default: 7 },
+    targetReps: { type: Number, default: 10, min: 0 },
+    actualReps: { type: Number, default: 0, min: 0 },
+    targetHoldSec: { type: Number, default: 0, min: 0 },
+    actualHoldSec: { type: Number, default: 0, min: 0 },
+    rpe: { type: Number, min: 1, max: 10, default: null },
     completed: { type: Boolean, default: true },
+    restSkipped: { type: Boolean, default: false },
+    shortenedRest: { type: Boolean, default: false },
+    actualRestSec: { type: Number, default: null },
   },
   { _id: false }
 );
@@ -21,8 +24,42 @@ const sessionExerciseSchema = new mongoose.Schema(
     muscleGroup: { type: String, required: true },
     isIsometric: { type: Boolean, default: false },
     sets: [workoutSetSchema],
+    exerciseEffort: { type: Number, min: 1, max: 10, default: null },
+    formBrokeDown: { type: Boolean, default: false },
+    verificationStatus: {
+      type: String,
+      enum: ['verified', 'unverified_as_prescribed'],
+      default: 'verified',
+    },
     swappedFrom: { type: String, default: null },
     skipped: { type: Boolean, default: false },
+    feedback: {
+      difficulty: {
+        type: String,
+        enum: ['too_easy', 'right', 'too_hard'],
+        default: 'right',
+      },
+      enjoyment: {
+        type: Number,
+        min: 1,
+        max: 5,
+        default: 4,
+      },
+      discomfort: {
+        type: String,
+        enum: ['none', 'mild', 'sharp'],
+        default: 'none',
+      },
+      discomfortArea: {
+        type: String,
+        default: null,
+      },
+      completedReps: {
+        type: String,
+        enum: ['yes', 'mostly', 'no'],
+        default: 'yes',
+      },
+    },
   },
   { _id: false }
 );
@@ -68,6 +105,36 @@ const workoutSessionSchema = new mongoose.Schema(
       max: 10,
       default: 7,
     },
+    sessionLoad: {
+      type: Number,
+      default: 0,
+    },
+    rpeMode: {
+      type: String,
+      enum: ['quick', 'detailed'],
+      default: 'quick',
+    },
+    shortenedRestSetsCount: {
+      type: Number,
+      default: 0,
+    },
+    hasUnverifiedAsPrescribed: {
+      type: Boolean,
+      default: false,
+    },
+    overallEnergy: {
+      type: Number,
+      min: 1,
+      max: 5,
+      default: 3,
+    },
+    feedbacksApplied: [
+      {
+        exerciseKey: String,
+        action: String,
+        reason: String,
+      },
+    ],
     adaptationResult: {
       previousLevel: Number,
       newLevel: Number,

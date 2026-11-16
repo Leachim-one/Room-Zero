@@ -69,6 +69,17 @@ const TIER_RANK = {
   elite: 5,
 };
 
+export function validateClientSetVolume(rawValue) {
+  if (rawValue === '' || rawValue === null || rawValue === undefined || typeof rawValue === 'boolean') {
+    return { valid: false, value: null, error: 'Enter a whole number 0 or higher.' };
+  }
+  const parsed = typeof rawValue === 'number' ? rawValue : Number(String(rawValue).trim());
+  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0) {
+    return { valid: false, value: null, error: 'Reps/hold must be a whole integer >= 0 (no negatives or decimals).' };
+  }
+  return { valid: true, value: parsed, error: null };
+}
+
 const CATALOGUE_STATE_STORAGE_KEY = 'bf_catalogue_view_state_v1';
 
 const loadSavedCatalogueState = () => {
@@ -453,6 +464,7 @@ export const BodyweightPage = () => {
   // Player state
   const [repInput, setRepInput] = useState(10);
   const [holdInput, setHoldInput] = useState(0);
+  const [setVolumeError, setSetVolumeError] = useState('');
   const [setRpe, setSetRpe] = useState(7);
   const [overallRpe, setOverallRpe] = useState(7);
   const [manualRpeOverridden, setManualRpeOverridden] = useState(false);
@@ -949,9 +961,79 @@ export const BodyweightPage = () => {
     }, 1000);
   };
 
-  // Log Current Set & Advance
+  // Adjust actual reps/hold via -1 / +1 stepper without clamping to target
+  const handleAdjustSetVolume = (delta) => {
+    if (!currentEx) return;
+    const raw = currentEx.isIsometric ? holdInput : repInput;
+    const base = Number.isFinite(Number(raw)) ? Math.floor(Number(raw)) : 0;
+    const nextVal = Math.max(0, base + delta);
+    setSetVolumeError('');
+    if (currentEx.isIsometric) {
+      setHoldInput(nextVal);
+    } else {
+      setRepInput(nextVal);
+    }
+  };
+
+  // Undo most recently logged set across the active session
+  const handleUndoLastSet = () => {
+    if (!activeSession?.exercises?.length) return;
+    let lastExIdx = -1;
+    let lastSetIdx = -1;
+    for (let eIdx = activeSession.exercises.length - 1; eIdx >= 0; eIdx--) {
+      const sets = activeSession.exercises[eIdx]?.sets || [];
+      for (let sIdx = sets.length - 1; sIdx >= 0; sIdx--) {
+        if (sets[sIdx]?.completed) {
+          lastExIdx = eIdx;
+          lastSetIdx = sIdx;
+          break;
+        }
+      }
+      if (lastExIdx !== -1) break;
+    }
+    if (lastExIdx === -1) return;
+
+    const prevLogged = activeSession.exercises[lastExIdx].sets[lastSetIdx];
+    const isIso = Boolean(activeSession.exercises[lastExIdx].isIsometric);
+    const restoredVal = isIso ? prevLogged.actualHoldSec || 0 : prevLogged.actualReps || 0;
+
+    const exercisesCopy = activeSession.exercises.map((exItem, eIdx) =>
+      eIdx !== lastExIdx
+        ? exItem
+        : {
+            ...exItem,
+            sets: exItem.sets.map((s, sIdx) =>
+              sIdx !== lastSetIdx
+                ? s
+                : { ...s, completed: false, actualReps: 0, actualHoldSec: 0 }
+            ),
+          }
+    );
+
+    setActiveSession({ ...activeSession, exercises: exercisesCopy });
+    setCurrentExIdx(lastExIdx);
+    setCurrentSetIdx(lastSetIdx);
+    setSetVolumeError('');
+    if (isIso) {
+      setHoldInput(restoredVal);
+    } else {
+      setRepInput(restoredVal);
+    }
+    toast.info(`Undid Set ${lastSetIdx + 1} (${activeSession.exercises[lastExIdx].name}).`);
+  };
+
+  // Log Current Set & Advance (never clamp actuals to target)
   const handleCompleteSet = () => {
     if (!activeSession) return;
+    const exTemplate = activeSession.exercises[currentExIdx];
+    const check = validateClientSetVolume(exTemplate.isIsometric ? holdInput : repInput);
+    if (!check.valid) {
+      setSetVolumeError(check.error);
+      toast.error(check.error);
+      return;
+    }
+    setSetVolumeError('');
+
     const exercisesCopy = activeSession.exercises.map((exItem) => ({
       ...exItem,
       sets: exItem.sets.map((s) => ({ ...s })),
@@ -959,8 +1041,8 @@ export const BodyweightPage = () => {
     const ex = exercisesCopy[currentExIdx];
     const currentSet = ex.sets[currentSetIdx];
 
-    currentSet.actualReps = ex.isIsometric ? 0 : Number(repInput) || 0;
-    currentSet.actualHoldSec = ex.isIsometric ? Number(holdInput) || 0 : 0;
+    currentSet.actualReps = ex.isIsometric ? 0 : check.value;
+    currentSet.actualHoldSec = ex.isIsometric ? check.value : 0;
     currentSet.rpe = rpeMode === 'detailed' ? Number(setRpe) || 7 : null;
     currentSet.completed = true;
 
@@ -981,8 +1063,8 @@ export const BodyweightPage = () => {
     if (currentSetIdx + 1 < ex.sets.length) {
       setCurrentSetIdx((prev) => prev + 1);
       const nextSet = ex.sets[currentSetIdx + 1];
-      setRepInput(nextSet.targetReps);
-      setHoldInput(nextSet.targetHoldSec);
+      setRepInput(nextSet.completed ? nextSet.actualReps : nextSet.targetReps);
+      setHoldInput(nextSet.completed ? nextSet.actualHoldSec : nextSet.targetHoldSec);
       setHoldTimeRemaining(nextSet.targetHoldSec);
       startRestTimer(ex.defaultRestSec || 60, completedMeta);
     } else if (currentExIdx + 1 < exercisesCopy.length) {
@@ -1941,22 +2023,100 @@ export const BodyweightPage = () => {
                 )}
 
                 <div className={`grid grid-cols-1 ${rpeMode === 'detailed' ? 'sm:grid-cols-2' : ''} gap-4`}>
-                  {/* Reps or Hold Input */}
-                  <div>
-                    <label className="block text-[11px] text-slate-400 uppercase font-bold mb-1">
-                      {currentEx.isIsometric ? 'Actual Hold (Seconds)' : 'Reps Completed'}
-                    </label>
-                    <input
-                      type="number"
-                      data-testid="set-volume-input"
-                      value={currentEx.isIsometric ? holdInput : repInput}
-                      onChange={(e) =>
-                        currentEx.isIsometric
-                          ? setHoldInput(e.target.value)
-                          : setRepInput(e.target.value)
-                      }
-                      className="w-full text-center py-3 text-2xl font-bold rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono focus:border-orange-500 outline-none"
-                    />
+                  {/* Reps or Hold Input with Stepper & Independent Ledger */}
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="chamber-set-volume-input"
+                        className="block text-[11px] text-slate-500 dark:text-slate-400 uppercase font-bold"
+                      >
+                        {currentEx.isIsometric ? 'Actual Hold (Seconds)' : 'Reps Completed (Any >= 0)'}
+                      </label>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        Target: {currentEx.isIsometric ? `${currentSet?.targetHoldSec || 0}s` : `${currentSet?.targetReps || 0}`}
+                      </span>
+                    </div>
+
+                    <div className="flex items-stretch gap-2">
+                      <button
+                        type="button"
+                        data-testid="chamber-reps-minus-btn"
+                        aria-label="Decrease completed reps or hold"
+                        onClick={() => handleAdjustSetVolume(-1)}
+                        className="min-w-[48px] min-h-[48px] rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-black text-lg hover:border-orange-500 transition-colors"
+                      >
+                        -1
+                      </button>
+                      <input
+                        id="chamber-set-volume-input"
+                        type="number"
+                        min={0}
+                        step={1}
+                        data-testid="set-volume-input"
+                        data-chamber-actual-input="true"
+                        value={currentEx.isIsometric ? holdInput : repInput}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          const v = validateClientSetVolume(raw);
+                          setSetVolumeError(raw === '' || v.valid ? '' : v.error);
+                          if (currentEx.isIsometric) {
+                            setHoldInput(raw);
+                          } else {
+                            setRepInput(raw);
+                          }
+                        }}
+                        className="flex-1 min-w-0 text-center py-2.5 text-2xl font-bold rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono focus:border-orange-500 outline-none"
+                      />
+                      <button
+                        type="button"
+                        data-testid="chamber-reps-plus-btn"
+                        aria-label="Increase completed reps or hold"
+                        onClick={() => handleAdjustSetVolume(1)}
+                        className="min-w-[48px] min-h-[48px] rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-black text-lg hover:border-orange-500 transition-colors"
+                      >
+                        +1
+                      </button>
+                    </div>
+
+                    {setVolumeError && (
+                      <p
+                        data-testid="chamber-set-error"
+                        className="text-[11px] font-mono text-rose-500 font-bold"
+                      >
+                        {setVolumeError}
+                      </p>
+                    )}
+
+                    {/* Independent Target vs Logged Set Ledger */}
+                    <div
+                      data-testid="chamber-set-ledger"
+                      className="flex flex-wrap gap-1.5 pt-1"
+                    >
+                      {(currentEx.sets || []).map((s, sIdx) => {
+                        const tVal = currentEx.isIsometric ? `${s.targetHoldSec}s` : `${s.targetReps}`;
+                        const aVal = currentEx.isIsometric ? `${s.actualHoldSec}s` : `${s.actualReps}`;
+                        const exceeded = s.completed && (
+                          currentEx.isIsometric ? s.actualHoldSec >= s.targetHoldSec : s.actualReps >= s.targetReps
+                        );
+                        return (
+                          <span
+                            key={s.setNumber || sIdx}
+                            data-testid={`logged-set-pill-${sIdx}`}
+                            className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold border ${
+                              s.completed
+                                ? exceeded
+                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
+                                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                                : sIdx === currentSetIdx
+                                ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30'
+                                : 'bg-white/60 dark:bg-slate-900/60 text-slate-400 border-slate-200 dark:border-slate-800'
+                            }`}
+                          >
+                            Set {s.setNumber || sIdx + 1}: Target {tVal} · {s.completed ? `Logged ${aVal}` : 'Pending'}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Detailed mode ONLY: per-set RPE selector */}
@@ -2039,13 +2199,24 @@ export const BodyweightPage = () => {
                   </div>
                 )}
 
-                {/* Log Set Action */}
-                <div className="flex justify-end gap-2 pt-2">
+                {/* Log Set & Undo Last Set Actions */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <button
+                    type="button"
+                    data-testid="chamber-undo-set-btn"
+                    onClick={handleUndoLastSet}
+                    disabled={!activeSession?.exercises?.some((e) => e.sets?.some((s) => s.completed))}
+                    className="min-h-[44px] py-2 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider hover:border-orange-500 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Undo Last Set</span>
+                  </button>
+
                   <button
                     type="button"
                     data-testid="log-set-btn"
                     onClick={handleCompleteSet}
-                    className="py-2.5 px-6 rounded-lg bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center gap-2 shadow-sm transition-all"
+                    className="min-h-[44px] py-2.5 px-6 rounded-lg bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center gap-2 shadow-sm transition-all"
                   >
                     <span>
                       {isLastSet && currentSet?.completed
@@ -2397,6 +2568,25 @@ export const BodyweightPage = () => {
                         {session.date} • {session.durationMin} min duration • RPE {session.overallRPE}/10
                         {session.notes ? ` • "${session.notes}"` : ''}
                       </span>
+                      {session.exercises?.some((ex) => ex.sets?.some((s) => s.completed)) && (
+                        <div className="flex flex-wrap gap-1.5 mt-1.5" data-testid={`session-sets-summary-${session._id}`}>
+                          {session.exercises.map((ex) =>
+                            (ex.sets || [])
+                              .filter((s) => s.completed)
+                              .map((s, sIdx) => (
+                                <span
+                                  key={`${ex.exerciseKey}-${sIdx}`}
+                                  className="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300"
+                                >
+                                  {ex.name} S{s.setNumber || sIdx + 1}:{' '}
+                                  {ex.isIsometric
+                                    ? `${s.actualHoldSec}s/${s.targetHoldSec}s`
+                                    : `${s.actualReps}/${s.targetReps}`}
+                                </span>
+                              ))
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <span className="text-emerald-500 font-bold text-xs flex items-center gap-1 self-start sm:self-auto">

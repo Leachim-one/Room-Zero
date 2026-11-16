@@ -10,19 +10,28 @@ import {
   Shield,
   RotateCcw,
   Plus,
+  SkipForward,
   CheckCircle2,
   AlertTriangle,
   Award,
   HeartHandshake,
+  HelpCircle,
 } from 'lucide-react';
 import ExerciseFigure from '../ExerciseFigure.jsx';
-import { getExercise, getSpokenName } from '../../config/exerciseRegistry.js';
+import { getExercise, getSpokenName, resolveExerciseKey } from '../../config/exerciseRegistry.js';
 import voiceAudioService from '../../services/voiceAudioService.js';
 import {
   WORKOUT_VOICE_CONFIG,
   interpolateVoiceString,
   formatDurationForVoice,
 } from '../../config/workoutVoiceConfig.js';
+import {
+  EFFORT_SCALE_ANCHORS,
+  EXERTION_HELP_COPY,
+  getEffortAnchorText,
+  computeDurationWeightedRPE,
+  computeFosterTrainingLoad,
+} from '../../utils/exertion.js';
 
 // Player States
 export const WORKOUT_PLAYER_STATES = {
@@ -36,6 +45,7 @@ export const WORKOUT_PLAYER_STATES = {
 
 export default function AutomaticWorkoutPlayer({
   session,
+  rpeMode = 'quick',
   onCompleteSession,
   onCancel,
 }) {
@@ -52,16 +62,22 @@ export default function AutomaticWorkoutPlayer({
   const [now, setNow] = useState(Date.now());
   const workoutStartTimestampRef = useRef(Date.now());
 
-  // Rest extension tracking
+  // Rest extension & skip tracking (N2)
   const [extendedRestThisInterval, setExtendedRestThisInterval] = useState(0);
   const [totalExtendedRestWorkout, setTotalExtendedRestWorkout] = useState(0);
+  const setRestMetaRef = useRef({});
+  const currentRestContextRef = useRef(null); // { exIdx, setIdx, exKey, isLastSetOfEx, enteredAtMs, plannedRestSec }
+  const [quickLogContext, setQuickLogContext] = useState(null); // Non-blocking strip during rest after last set of an exercise
 
   // Speech deduplication memory
   const spokenFlagsRef = useRef({});
 
-  // Active exercises & sets
+  // Active exercises & sets (SSOT canonical identity resolution)
   const exercises = useMemo(() => session.exercises || [], [session]);
   const currentEx = exercises[currentExIdx] || exercises[0];
+  const currentExKey = useMemo(() => resolveExerciseKey(currentEx), [currentEx]);
+  const currentExMeta = useMemo(() => getExercise(currentExKey), [currentExKey]);
+  const currentExTitle = currentExMeta?.name || currentEx?.name;
   const currentSet = currentEx?.sets?.[currentSetIdx] || currentEx?.sets?.[0];
   const nextEx = currentExIdx + 1 < exercises.length ? exercises[currentExIdx + 1] : null;
 
@@ -72,17 +88,50 @@ export default function AutomaticWorkoutPlayer({
   const [painLocation, setPainLocation] = useState('');
   const [painSeverity, setPainSeverity] = useState('mild');
 
-  // Follow-along Completion Survey (BF-5)
-  const [exerciseCompletionSurvey, setExerciseCompletionSurvey] = useState(() => {
+  // Exertion tracking (C4): defaults unentered exercises to unverified_as_prescribed until verified in quick-log or review
+  const [exerciseLogs, setExerciseLogs] = useState(() => {
     const map = {};
     exercises.forEach((ex) => {
-      map[ex.exerciseKey] = 'yes'; // 'yes', 'mostly', 'no'
+      map[ex.exerciseKey] = {
+        completionLevel: 'yes',
+        exerciseEffort: null,
+        formBrokeDown: false,
+        verificationStatus: 'unverified_as_prescribed',
+      };
     });
     return map;
   });
   const [overallRpe, setOverallRpe] = useState(7);
+  const manualRpeOverrideRef = useRef(false);
+  const [showExertionHelp, setShowExertionHelp] = useState(false);
   const [sessionNotes, setSessionNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const updateExerciseLog = useCallback((exerciseKey, patch, markVerified = true) => {
+    setExerciseLogs((prev) => {
+      const existing = prev[exerciseKey] || {
+        completionLevel: 'yes',
+        exerciseEffort: null,
+        formBrokeDown: false,
+        verificationStatus: 'unverified_as_prescribed',
+      };
+      const updated = {
+        ...existing,
+        ...patch,
+        verificationStatus: markVerified ? 'verified' : existing.verificationStatus,
+      };
+      const nextMap = { ...prev, [exerciseKey]: updated };
+
+      if (!manualRpeOverrideRef.current) {
+        const enriched = exercises.map((ex) => ({
+          ...ex,
+          exerciseEffort: nextMap[ex.exerciseKey]?.exerciseEffort ?? null,
+        }));
+        setOverallRpe(computeDurationWeightedRPE(enriched, 7));
+      }
+      return nextMap;
+    });
+  }, [exercises]);
 
   // Tempo and set duration calculation
   const tempoDurationSec = useMemo(() => {
@@ -222,17 +271,17 @@ export default function AutomaticWorkoutPlayer({
     setPlayerState(newState);
   }, []);
 
-  // 1. Initial Start announcement
+  // 1. Initial Start announcement (deduplicated per state entry)
   useEffect(() => {
-    if (playerState === WORKOUT_PLAYER_STATES.SETUP_COUNTDOWN) {
+    if (playerState === WORKOUT_PLAYER_STATES.SETUP_COUNTDOWN && !spokenFlagsRef.current.introSpoken) {
+      spokenFlagsRef.current.introSpoken = true;
       const line = interpolateVoiceString(WORKOUT_VOICE_CONFIG.voiceScript.start, {
         program: session.programName || session.muscleGroup,
-        exercise: getSpokenName(currentEx) || 'First Movement',
+        exercise: getSpokenName(currentExKey || currentEx) || 'First Movement',
       });
       voiceAudioService.speak(line);
-      spokenFlagsRef.current.introSpoken = true;
     }
-  }, [playerState, session, currentEx]);
+  }, [playerState, session, currentExKey, currentEx]);
 
   // 2. Setup Countdown handling (10s to 1s -> Go)
   useEffect(() => {
@@ -321,15 +370,36 @@ export default function AutomaticWorkoutPlayer({
         voiceAudioService.releaseWakeLock();
         setPlayerState(WORKOUT_PLAYER_STATES.DONE);
       } else {
-        // Transition to Rest
-        const restFormatted = formatDurationForVoice(defaultRestSec);
+        // Transition to Rest (enforce MIN_REST_FLOOR_SEC floor)
+        const minRestFloor = WORKOUT_VOICE_CONFIG.restLimits.MIN_REST_FLOOR_SEC || 10;
+        const plannedRest = Math.max(minRestFloor, defaultRestSec);
+        const restFormatted = formatDurationForVoice(plannedRest);
         const setCompleteLine = interpolateVoiceString(WORKOUT_VOICE_CONFIG.voiceScript.setComplete, {
           restFormatted,
         });
         voiceAudioService.speak(setCompleteLine);
 
+        currentRestContextRef.current = {
+          exIdx: currentExIdx,
+          setIdx: currentSetIdx,
+          exKey: currentEx.exerciseKey,
+          exName: currentEx.name,
+          isLastSetOfEx,
+          enteredAtMs: Date.now(),
+          plannedRestSec: plannedRest,
+        };
+        setRestMetaRef.current[`${currentExIdx}_${currentSetIdx}`] = {
+          restSkipped: false,
+          shortenedRest: false,
+          actualRestSec: plannedRest,
+        };
+        setQuickLogContext(
+          isLastSetOfEx
+            ? { exerciseKey: currentEx.exerciseKey, exerciseName: currentEx.name }
+            : null
+        );
         setExtendedRestThisInterval(0);
-        transitionToState(WORKOUT_PLAYER_STATES.REST, defaultRestSec);
+        transitionToState(WORKOUT_PLAYER_STATES.REST, plannedRest);
       }
     }
   }, [
@@ -352,9 +422,10 @@ export default function AutomaticWorkoutPlayer({
   useEffect(() => {
     if (playerState !== WORKOUT_PLAYER_STATES.REST) return;
 
-    // Determine upcoming exercise and set
+    // Determine upcoming exercise and set (SSOT canonical key)
     const isLastSetOfEx = currentSetIdx + 1 >= currentEx.sets.length;
     const upcomingEx = isLastSetOfEx ? exercises[currentExIdx + 1] : currentEx;
+    const upcomingExKey = resolveExerciseKey(upcomingEx) || upcomingEx?.exerciseKey;
     const upcomingSetNumber = isLastSetOfEx ? 1 : currentSetIdx + 2;
 
     // At 10s remaining: Announce next exercise and start countdown
@@ -365,7 +436,7 @@ export default function AutomaticWorkoutPlayer({
         : WORKOUT_VOICE_CONFIG.voiceScript.nextSetNotice;
 
       const notice = interpolateVoiceString(noticeTemplate, {
-        exercise: getSpokenName(upcomingEx) || 'Next Exercise',
+        exercise: getSpokenName(upcomingExKey || upcomingEx) || 'Next Exercise',
         setNumber: upcomingSetNumber,
       });
       voiceAudioService.speak(notice);
@@ -392,10 +463,27 @@ export default function AutomaticWorkoutPlayer({
       voiceAudioService.playCountdownPip();
     }
 
-    // Rest finished: Go -> Launch next set
+    // Rest finished: Go -> Launch next set with target exercise's actual duration
     if (remainingMs <= 50) {
+      const targetNextEx = isLastSetOfEx ? exercises[currentExIdx + 1] : currentEx;
+      const targetNextExKey = resolveExerciseKey(targetNextEx) || targetNextEx?.exerciseKey;
+      const targetNextSet = isLastSetOfEx ? targetNextEx?.sets?.[0] : currentEx?.sets?.[currentSetIdx + 1];
       voiceAudioService.playGoChime();
-      voiceAudioService.speak('Go!');
+      voiceAudioService.speak(
+        isLastSetOfEx && targetNextEx
+          ? `Go! ${getSpokenName(targetNextExKey || targetNextEx)}.`
+          : 'Go!'
+      );
+      setQuickLogContext(null);
+
+      const nextExMeta = getExercise(targetNextExKey);
+      const nextTempoParts = String(nextExMeta?.tempo || '2-1-2-0').split('-').map(Number);
+      const nextTempoSec = nextExMeta?.tempo === 'HOLD'
+        ? 30
+        : Math.max(2, nextTempoParts.reduce((a, b) => a + (isNaN(b) ? 1 : b), 0));
+      const nextSetDurationSec = targetNextEx?.isIsometric
+        ? targetNextSet?.targetHoldSec || 30
+        : (targetNextSet?.targetReps || 12) * nextTempoSec;
 
       if (isLastSetOfEx) {
         setCurrentExIdx((prev) => prev + 1);
@@ -404,7 +492,7 @@ export default function AutomaticWorkoutPlayer({
         setCurrentSetIdx((prev) => prev + 1);
       }
 
-      transitionToState(WORKOUT_PLAYER_STATES.SET_ACTIVE, currentSetDurationSec);
+      transitionToState(WORKOUT_PLAYER_STATES.SET_ACTIVE, nextSetDurationSec || currentSetDurationSec);
     }
   }, [
     playerState,
@@ -418,12 +506,56 @@ export default function AutomaticWorkoutPlayer({
     transitionToState,
   ]);
 
-  // ── Rest Extension Handler (+15s) ──
+  // ── Rest Extension (+15s) & Skip Rest (N2: jumps to 10s setup countdown) ──
   const {
+    MIN_REST_FLOOR_SEC = 10,
     REST_EXTEND_STEP_SEC,
     REST_EXTEND_MAX_PER_REST_SEC,
     REST_EXTEND_MAX_PER_WORKOUT_SEC,
   } = WORKOUT_VOICE_CONFIG.restLimits;
+
+  const restFloorSec = WORKOUT_VOICE_CONFIG.REST_LEAD_IN_SEC || MIN_REST_FLOOR_SEC;
+  const canSkipRest = playerState === WORKOUT_PLAYER_STATES.REST && remainingSec > restFloorSec;
+
+  const handleSkipRest = () => {
+    if (!canSkipRest) return;
+    const nowMs = Date.now();
+    const ctx = currentRestContextRef.current;
+    const elapsedBeforeSkip = ctx ? Math.max(0, Math.round((nowMs - ctx.enteredAtMs) / 1000)) : 0;
+
+    if (ctx) {
+      setRestMetaRef.current[`${ctx.exIdx}_${ctx.setIdx}`] = {
+        restSkipped: true,
+        shortenedRest: true,
+        actualRestSec: elapsedBeforeSkip + restFloorSec,
+      };
+    }
+
+    // Jump straight to 10s setup countdown (always keep minimum 10s setup window)
+    setStateEndTime(nowMs + restFloorSec * 1000);
+    setQuickLogContext(null);
+
+    const isLastSetOfEx = currentSetIdx + 1 >= currentEx.sets.length;
+    const upcomingEx = isLastSetOfEx ? exercises[currentExIdx + 1] : currentEx;
+    const upcomingSetNumber = isLastSetOfEx ? 1 : currentSetIdx + 2;
+
+    spokenFlagsRef.current['rest_lead_in'] = true;
+    spokenFlagsRef.current['rest_5'] = false;
+    spokenFlagsRef.current['rest_4'] = false;
+    spokenFlagsRef.current['rest_3'] = false;
+    spokenFlagsRef.current['rest_2'] = false;
+    spokenFlagsRef.current['rest_1'] = false;
+
+    const template = isLastSetOfEx
+      ? WORKOUT_VOICE_CONFIG.voiceScript.skipRest
+      : WORKOUT_VOICE_CONFIG.voiceScript.skipRestSet;
+    const line = interpolateVoiceString(template, {
+      exercise: getSpokenName(resolveExerciseKey(upcomingEx) || upcomingEx) || 'Next Exercise',
+      setNumber: upcomingSetNumber,
+    });
+    voiceAudioService.speak(line);
+    voiceAudioService.playTick();
+  };
 
   const canExtendRest = useMemo(() => {
     if (playerState !== WORKOUT_PLAYER_STATES.REST) return false;
@@ -498,37 +630,61 @@ export default function AutomaticWorkoutPlayer({
   const handleSubmitSession = async () => {
     setIsSubmitting(true);
     const durationMin = Math.max(1, Math.round((Date.now() - workoutStartTimestampRef.current) / 60000));
+    const sessionLoad = computeFosterTrainingLoad(overallRpe, durationMin);
 
-    // Compile exercises with completion survey
-    const compiledExercises = exercises.map((ex) => {
-      const completionLevel = exerciseCompletionSurvey[ex.exerciseKey] || 'yes';
-      const sets = (ex.sets || []).map((s) => {
-        let actualReps = s.targetReps;
-        let actualHoldSec = s.targetHoldSec;
+    // Compile exercises with quick-log / review exertion & shortened-rest metadata
+    const compiledExercises = exercises.map((ex, exIdx) => {
+      const logEntry = exerciseLogs[ex.exerciseKey] || {};
+      const completionLevel = logEntry.completionLevel || 'yes';
+      const sets = (ex.sets || []).map((s, setIdx) => {
+        const hasManualOverride =
+          logEntry.actualVolume !== undefined &&
+          logEntry.actualVolume !== '' &&
+          Number.isInteger(Number(logEntry.actualVolume)) &&
+          Number(logEntry.actualVolume) >= 0;
+
+        let actualReps = ex.isIsometric
+          ? 0
+          : hasManualOverride
+          ? Number(logEntry.actualVolume)
+          : s.targetReps;
+        let actualHoldSec = ex.isIsometric
+          ? hasManualOverride
+            ? Number(logEntry.actualVolume)
+            : s.targetHoldSec
+          : 0;
         let completed = true;
 
-        if (completionLevel === 'mostly') {
-          actualReps = Math.max(1, Math.round(s.targetReps * 0.85));
-          actualHoldSec = Math.max(1, Math.round(s.targetHoldSec * 0.85));
+        if (!hasManualOverride && completionLevel === 'mostly') {
+          actualReps = Math.max(0, Math.round(s.targetReps * 0.85));
+          actualHoldSec = Math.max(0, Math.round(s.targetHoldSec * 0.85));
           completed = true;
-        } else if (completionLevel === 'no') {
+        } else if (!hasManualOverride && completionLevel === 'no') {
           actualReps = Math.max(0, Math.round(s.targetReps * 0.5));
           actualHoldSec = Math.max(0, Math.round(s.targetHoldSec * 0.5));
           completed = false;
         }
+
+        const restMeta = setRestMetaRef.current[`${exIdx}_${setIdx}`] || {};
 
         return {
           ...s,
           actualReps,
           actualHoldSec,
           completed,
-          rpe: overallRpe,
+          rpe: rpeMode === 'detailed' && logEntry.exerciseEffort ? logEntry.exerciseEffort : null,
+          restSkipped: Boolean(restMeta.restSkipped),
+          shortenedRest: Boolean(restMeta.shortenedRest || restMeta.restSkipped),
+          actualRestSec: restMeta.actualRestSec ?? null,
         };
       });
 
       return {
         ...ex,
         sets,
+        exerciseEffort: logEntry.exerciseEffort ?? null,
+        formBrokeDown: Boolean(logEntry.formBrokeDown),
+        verificationStatus: logEntry.verificationStatus || 'unverified_as_prescribed',
       };
     });
 
@@ -539,6 +695,8 @@ export default function AutomaticWorkoutPlayer({
         durationMin,
         exercises: compiledExercises,
         overallRPE: overallRpe,
+        sessionLoad,
+        rpeMode,
         notes: sessionNotes,
       });
     } catch (err) {
@@ -630,7 +788,7 @@ export default function AutomaticWorkoutPlayer({
           </span>
 
           <h3 className="text-2xl font-black text-white font-mono">
-            Get Ready for {currentEx?.name}
+            Get Ready for {currentExTitle}
           </h3>
 
           <div className="w-28 h-28 rounded-full border-4 border-orange-500/30 flex items-center justify-center bg-orange-500/10 shadow-lg shadow-orange-500/10 animate-pulse">
@@ -659,8 +817,11 @@ export default function AutomaticWorkoutPlayer({
                   Set {currentSetIdx + 1} of {currentEx?.sets?.length}
                 </span>
               </div>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mt-1">
-                {currentEx?.name}
+              <h2
+                data-testid="active-exercise-title"
+                className="text-2xl font-black text-slate-900 dark:text-white mt-1"
+              >
+                {currentExTitle}
               </h2>
             </div>
 
@@ -680,14 +841,19 @@ export default function AutomaticWorkoutPlayer({
             </div>
           </div>
 
-          {/* Exercise Animation Stage */}
-          <div className="h-[320px] sm:h-[380px] w-full flex items-center justify-center">
-            <ExerciseFigure
-              key={`${currentEx?.exerciseKey}_${currentSetIdx}`}
-              exercise={currentEx}
-              exerciseKey={currentEx?.exerciseKey}
-              className="w-full h-full"
-            />
+          {/* Exercise Animation Stage (N1: CSS Grid bounded container, layout/paint contained) */}
+          <div className="grid grid-cols-1 place-items-center w-full">
+            <div
+              style={{ contain: 'layout paint' }}
+              className="w-full max-w-[340px] sm:max-w-[380px] aspect-square overflow-hidden rounded-2xl"
+            >
+              <ExerciseFigure
+                key={`${currentExKey || currentEx?.exerciseKey}_${currentSetIdx}`}
+                exercise={currentEx}
+                exerciseKey={currentExKey || currentEx?.exerciseKey}
+                className="w-full h-full"
+              />
+            </div>
           </div>
 
           {/* Next Exercise Preview */}
@@ -758,22 +924,40 @@ export default function AutomaticWorkoutPlayer({
             </strong>
           </div>
 
-          {/* THE ONLY WORKOUT CONTROL: +15s Rest Extension */}
-          <div className="space-y-2">
-            <button
-              type="button"
-              data-testid="extend-rest-btn"
-              onClick={handleExtendRest}
-              disabled={!canExtendRest}
-              className={`flex items-center gap-1.5 px-5 py-2.5 rounded-2xl text-xs font-mono font-bold transition-all shadow-lg ${
-                canExtendRest
-                  ? 'bg-sky-600 hover:bg-sky-500 text-white shadow-sky-600/25 active:scale-95'
-                  : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/50'
-              }`}
-            >
-              <Plus size={15} />
-              <span>+15s Rest</span>
-            </button>
+          {/* WORKOUT REST CONTROLS: +15s Rest Extension + Skip Rest (to 10s setup countdown) */}
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                data-testid="extend-rest-btn"
+                onClick={handleExtendRest}
+                disabled={!canExtendRest}
+                className={`flex items-center gap-1.5 px-5 py-2.5 rounded-2xl text-xs font-mono font-bold transition-all shadow-lg ${
+                  canExtendRest
+                    ? 'bg-sky-600 hover:bg-sky-500 text-white shadow-sky-600/25 active:scale-95'
+                    : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/50'
+                }`}
+              >
+                <Plus size={15} />
+                <span>+15s Rest</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="skip-rest-btn"
+                onClick={handleSkipRest}
+                disabled={!canSkipRest}
+                title="Jump to 10-second Next Exercise setup countdown"
+                className={`flex items-center gap-1.5 px-5 py-2.5 rounded-2xl text-xs font-mono font-bold transition-all border ${
+                  canSkipRest
+                    ? 'bg-emerald-600/90 hover:bg-emerald-500 text-white border-emerald-500 shadow-lg active:scale-95'
+                    : 'bg-slate-800 text-slate-500 cursor-not-allowed border-slate-700/50'
+                }`}
+              >
+                <SkipForward size={15} />
+                <span>{canSkipRest ? 'Skip rest' : `Setup (${restFloorSec}s min)`}</span>
+              </button>
+            </div>
 
             {/* Allowance limits badge */}
             <div className="text-[10px] font-mono text-slate-500 space-x-2">
@@ -786,131 +970,373 @@ export default function AutomaticWorkoutPlayer({
               </span>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* STATE 4: DONE (Completion & Follow-Along Survey) */}
-      {playerState === WORKOUT_PLAYER_STATES.DONE && (
-        <div className="p-6 rounded-3xl border border-emerald-500/30 bg-emerald-500/5 space-y-6 animate-fade-in font-mono">
-          <div className="flex items-center gap-3 border-b border-emerald-500/20 pb-4">
-            <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-              <CheckCircle2 size={24} />
-            </div>
-            <div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                Workout Complete // Great Work
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
-                Follow-along flow finished untouched. Verify completed reps below to record session.
-              </p>
-            </div>
-          </div>
+          {/* C4: Non-Blocking Quick-Log Strip after an exercise's final set (collapses at <=10s remaining) */}
+          {quickLogContext && remainingSec > restFloorSec && (() => {
+            const qLog = exerciseLogs[quickLogContext.exerciseKey] || {};
+            return (
+              <div
+                data-testid="rest-quick-log-strip"
+                className="w-full max-w-lg rounded-2xl border border-orange-500/30 bg-slate-950/90 p-3.5 text-left space-y-2.5 animate-fade-in"
+              >
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                  <span className="font-bold text-orange-400">
+                    Quick-Log ({quickLogContext.exerciseName})
+                  </span>
+                  <span className="text-slate-400">
+                    Collapses at {restFloorSec}s · Optional
+                  </span>
+                </div>
 
-          {/* Follow-Along Per-Exercise Completion Survey */}
-          <div className="space-y-3">
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block uppercase">
-              Completed all target reps for each exercise?
-            </span>
-            <div className="space-y-2">
-              {exercises.map((ex) => (
-                <div
-                  key={ex.exerciseKey}
-                  className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div>
-                    <span className="font-bold text-slate-900 dark:text-white text-xs block">
-                      {ex.name}
-                    </span>
-                    <span className="text-[10px] text-slate-400">
-                      {ex.sets?.length} sets • Target: {ex.isIsometric ? `${ex.sets?.[0]?.targetHoldSec}s` : `${ex.sets?.[0]?.targetReps} reps`}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 text-xs">
-                    {['yes', 'mostly', 'no'].map((val) => (
+                <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono">
+                  <span className="text-slate-300">Effort (1–10):</span>
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {[6, 7, 8, 9, 10].map((val) => (
                       <button
                         key={val}
                         type="button"
+                        data-testid={`quick-log-effort-${val}`}
                         onClick={() =>
-                          setExerciseCompletionSurvey((prev) => ({
-                            ...prev,
-                            [ex.exerciseKey]: val,
-                          }))
+                          updateExerciseLog(quickLogContext.exerciseKey, { exerciseEffort: val })
                         }
-                        className={`px-3 py-1.5 rounded-xl font-bold capitalize transition-all border ${
-                          exerciseCompletionSurvey[ex.exerciseKey] === val
-                            ? val === 'yes'
-                              ? 'bg-emerald-600 text-white border-emerald-500'
-                              : val === 'mostly'
-                              ? 'bg-amber-600 text-white border-amber-500'
-                              : 'bg-slate-700 text-white border-slate-600'
-                            : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                        className={`px-2.5 py-1 rounded-lg font-bold border transition-all ${
+                          qLog.exerciseEffort === val
+                            ? 'bg-orange-600 text-white border-orange-500'
+                            : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
                         }`}
                       >
-                        {val === 'yes' ? 'Yes (100%)' : val === 'mostly' ? 'Mostly' : 'No'}
+                        {val === 6 ? '≤6' : val}
                       </button>
                     ))}
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Overall Session Exertion RPE */}
-          <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
-                Overall Session Exertion (RPE 1-10)
-              </span>
-              <span className="text-sm font-bold text-orange-500">{overallRpe} / 10 RPE</span>
-            </div>
-            <div className="flex items-center gap-1 flex-wrap">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setOverallRpe(n)}
-                  className={`flex-1 min-w-[28px] py-2 rounded-xl text-xs font-bold border transition-all ${
-                    overallRpe === n
-                      ? 'bg-orange-600 text-white border-orange-500'
-                      : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Session Notes */}
-          <div>
-            <label className="text-[11px] text-slate-400 block mb-1">
-              Trainee Notes (Optional)
-            </label>
-            <input
-              type="text"
-              value={sessionNotes}
-              onChange={(e) => setSessionNotes(e.target.value)}
-              placeholder="e.g. Clean lockout on diamond pushups, felt strong cadence."
-              className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-orange-500"
-            />
-          </div>
-
-          {/* Submission Action */}
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              data-testid="log-follow-along-session-btn"
-              onClick={handleSubmitSession}
-              disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl font-bold text-xs bg-orange-600 hover:bg-orange-500 text-white shadow-lg shadow-orange-600/25 transition-all flex items-center gap-2 disabled:opacity-50"
-            >
-              <span>{isSubmitting ? 'Logging...' : 'Save & Complete Habit'}</span>
-              <ChevronRight size={14} />
-            </button>
-          </div>
+                <div className="flex items-center justify-between gap-2 flex-wrap text-[10px] font-mono text-slate-400">
+                  <span>{getEffortAnchorText(qLog.exerciseEffort || 7)}</span>
+                  <button
+                    type="button"
+                    data-testid="quick-log-form-btn"
+                    onClick={() =>
+                      updateExerciseLog(quickLogContext.exerciseKey, {
+                        formBrokeDown: !qLog.formBrokeDown,
+                      })
+                    }
+                    className={`px-2.5 py-1 rounded-lg font-bold border transition-colors ${
+                      qLog.formBrokeDown
+                        ? 'bg-rose-600/20 text-rose-400 border-rose-500/40'
+                        : 'bg-slate-900 text-slate-400 border-slate-700 hover:text-slate-200'
+                    }`}
+                  >
+                    {qLog.formBrokeDown ? 'Form Broke Down ✓' : 'Form Broke Down?'}
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
+
+      {/* STATE 4: DONE (End-of-Workout Review <= 30s & Two-Tier Exertion) */}
+      {playerState === WORKOUT_PLAYER_STATES.DONE && (() => {
+        const elapsedMins = Math.max(
+          1,
+          Math.round((Date.now() - workoutStartTimestampRef.current) / 60000)
+        );
+        const fosterLoad = computeFosterTrainingLoad(overallRpe, elapsedMins);
+
+        return (
+          <div className="p-6 rounded-3xl border border-emerald-500/30 bg-emerald-500/5 space-y-5 animate-fade-in font-mono">
+            <div className="flex items-start justify-between gap-3 border-b border-emerald-500/20 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  <CheckCircle2 size={24} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                    Workout Complete // Quick Review (&le;30s)
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                    Confirm unverified sets and rate each exercise&apos;s effort (1–10) to calibrate progression.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-testid="exertion-help-toggle"
+                onClick={() => setShowExertionHelp((p) => !p)}
+                className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1 hover:border-orange-500/40 shrink-0"
+              >
+                <HelpCircle size={14} className="text-orange-500" />
+                <span>Why 2 Levels?</span>
+              </button>
+            </div>
+
+            {showExertionHelp && (
+              <div
+                data-testid="exertion-help-panel"
+                className="p-3.5 rounded-2xl border border-orange-500/25 bg-orange-500/5 text-xs font-sans text-slate-700 dark:text-slate-300 space-y-1.5"
+              >
+                <p className="font-bold font-mono text-orange-500">{EXERTION_HELP_COPY.title}</p>
+                <p>{EXERTION_HELP_COPY.whyTwoLevels}</p>
+                <ul className="list-disc pl-5 space-y-0.5 text-[11px]">
+                  {EXERTION_HELP_COPY.tiers.map((t) => (
+                    <li key={t.label}>
+                      <strong>{t.label}:</strong> {t.detail}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* End-of-Workout Exercise Effort & Verification Review */}
+            <div className="space-y-2.5">
+              {exercises.map((ex) => {
+                const logEntry = exerciseLogs[ex.exerciseKey] || {};
+                const isVerified = logEntry.verificationStatus === 'verified';
+
+                return (
+                  <div
+                    key={ex.exerciseKey}
+                    data-testid={`review-card-${ex.exerciseKey}`}
+                    className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-2.5"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold text-slate-900 dark:text-white text-xs">
+                            {ex.name}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
+                              isVerified
+                                ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
+                                : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
+                            }`}
+                          >
+                            {isVerified ? 'Verified' : 'Unverified: as prescribed'}
+                          </span>
+                        </div>
+                        <span className="text-[10px] text-slate-400">
+                          {ex.sets?.length} sets • Target:{' '}
+                          {ex.isIsometric ? `${ex.sets?.[0]?.targetHoldSec}s` : `${ex.sets?.[0]?.targetReps} reps`}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-xs flex-wrap">
+                        {/* Actual Reps / Hold Stepper (never clamped to target) */}
+                        <div className="flex items-center gap-1 mr-1 border border-slate-200 dark:border-slate-700 rounded-xl px-1.5 py-0.5 bg-slate-50 dark:bg-slate-950">
+                          <span className="text-[10px] text-slate-400 mr-1">
+                            {ex.isIsometric ? 'Hold(s):' : 'Actual:'}
+                          </span>
+                          <button
+                            type="button"
+                            data-testid={`review-volume-minus-${ex.exerciseKey}`}
+                            onClick={() => {
+                              const cur =
+                                logEntry.actualVolume !== undefined
+                                  ? Number(logEntry.actualVolume)
+                                  : ex.isIsometric
+                                  ? ex.sets?.[0]?.targetHoldSec || 0
+                                  : ex.sets?.[0]?.targetReps || 0;
+                              updateExerciseLog(
+                                ex.exerciseKey,
+                                { actualVolume: Math.max(0, cur - 1) },
+                                true
+                              );
+                            }}
+                            className="w-6 h-6 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold"
+                          >
+                            -
+                          </button>
+                          <input
+                            type="number"
+                            min={0}
+                            step={1}
+                            data-testid={`review-actual-volume-input-${ex.exerciseKey}`}
+                            value={
+                              logEntry.actualVolume !== undefined
+                                ? logEntry.actualVolume
+                                : ex.isIsometric
+                                ? ex.sets?.[0]?.targetHoldSec ?? 0
+                                : ex.sets?.[0]?.targetReps ?? 0
+                            }
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              if (raw === '' || (/^\d+$/.test(raw) && Number(raw) >= 0)) {
+                                updateExerciseLog(
+                                  ex.exerciseKey,
+                                  { actualVolume: raw === '' ? '' : Number(raw) },
+                                  true
+                                );
+                              }
+                            }}
+                            className="w-12 text-center bg-transparent font-bold text-slate-900 dark:text-white outline-none"
+                          />
+                          <button
+                            type="button"
+                            data-testid={`review-volume-plus-${ex.exerciseKey}`}
+                            onClick={() => {
+                              const cur =
+                                logEntry.actualVolume !== undefined
+                                  ? Number(logEntry.actualVolume)
+                                  : ex.isIsometric
+                                  ? ex.sets?.[0]?.targetHoldSec || 0
+                                  : ex.sets?.[0]?.targetReps || 0;
+                              updateExerciseLog(
+                                ex.exerciseKey,
+                                { actualVolume: Math.max(0, cur + 1) },
+                                true
+                              );
+                            }}
+                            className="w-6 h-6 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold"
+                          >
+                            +
+                          </button>
+                        </div>
+                        {['yes', 'mostly', 'no'].map((val) => (
+                          <button
+                            key={val}
+                            type="button"
+                            onClick={() =>
+                              updateExerciseLog(ex.exerciseKey, { completionLevel: val }, true)
+                            }
+                            className={`px-2.5 py-1 rounded-xl font-bold capitalize transition-all border ${
+                              logEntry.completionLevel === val
+                                ? val === 'yes'
+                                  ? 'bg-emerald-600 text-white border-emerald-500'
+                                  : val === 'mostly'
+                                  ? 'bg-amber-600 text-white border-amber-500'
+                                  : 'bg-slate-700 text-white border-slate-600'
+                                : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                            }`}
+                          >
+                            {val === 'yes' ? 'All Hit' : val === 'mostly' ? 'Mostly' : 'Short'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Anchored Per-Exercise Effort (1-10) + Form Broke Down */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/70 text-[11px]">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <span className="text-slate-400 mr-1">Exercise Effort:</span>
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                          <button
+                            key={num}
+                            type="button"
+                            onClick={() =>
+                              updateExerciseLog(ex.exerciseKey, { exerciseEffort: num }, true)
+                            }
+                            className={`w-6 h-6 rounded-lg font-bold border transition-all ${
+                              logEntry.exerciseEffort === num
+                                ? 'bg-orange-600 text-white border-orange-500'
+                                : 'bg-slate-100 dark:bg-slate-950 text-slate-500 border-slate-200 dark:border-slate-800'
+                            }`}
+                          >
+                            {num}
+                          </button>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateExerciseLog(
+                            ex.exerciseKey,
+                            { formBrokeDown: !logEntry.formBrokeDown },
+                            true
+                          )
+                        }
+                        className={`px-2.5 py-1 rounded-lg font-bold border text-[10px] self-start sm:self-auto ${
+                          logEntry.formBrokeDown
+                            ? 'bg-rose-600 text-white border-rose-500'
+                            : 'bg-slate-100 dark:bg-slate-950 text-slate-500 border-slate-200 dark:border-slate-800'
+                        }`}
+                      >
+                        {logEntry.formBrokeDown ? 'Form broke down ✓' : 'Form broke down'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Effort Anchors Legend */}
+            <div className="flex flex-wrap gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+              {EFFORT_SCALE_ANCHORS.map((a) => (
+                <span key={a.value} className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                  <strong>{a.label}:</strong> {a.description}
+                </span>
+              ))}
+            </div>
+
+            {/* Overall Session Exertion RPE (Prefilled by Duration-Weighted Mean + Foster Load) */}
+            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+                  Overall Session RPE (Duration-Weighted Prefill)
+                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-orange-500">{overallRpe} / 10</span>
+                  <span
+                    data-testid="foster-training-load"
+                    className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-500 text-[11px] font-bold"
+                  >
+                    Foster Load: {fosterLoad} AU ({overallRpe} × {elapsedMins}m)
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1 flex-wrap">
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => {
+                      manualRpeOverrideRef.current = true;
+                      setOverallRpe(n);
+                    }}
+                    className={`flex-1 min-w-[28px] py-2 rounded-xl text-xs font-bold border transition-all ${
+                      overallRpe === n
+                        ? 'bg-orange-600 text-white border-orange-500'
+                        : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Session Notes */}
+            <div>
+              <label className="text-[11px] text-slate-400 block mb-1">
+                Trainee Notes (Optional)
+              </label>
+              <input
+                type="text"
+                value={sessionNotes}
+                onChange={(e) => setSessionNotes(e.target.value)}
+                placeholder="e.g. Clean lockout on diamond pushups, felt strong cadence."
+                className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-orange-500"
+              />
+            </div>
+
+            {/* Submission Action */}
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                data-testid="log-follow-along-session-btn"
+                onClick={handleSubmitSession}
+                disabled={isSubmitting}
+                className="px-6 py-2.5 rounded-xl font-bold text-xs bg-orange-600 hover:bg-orange-500 text-white shadow-lg shadow-orange-600/25 transition-all flex items-center gap-2 disabled:opacity-50"
+              >
+                <span>{isSubmitting ? 'Logging...' : 'Save & Complete Habit'}</span>
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* STATE 5: STOPPED EARLY (Emergency Pain or Dizziness) */}
       {playerState === WORKOUT_PLAYER_STATES.STOPPED_EARLY && (

@@ -7,7 +7,9 @@ import { CardioRun } from '../models/CardioRun.js';
 import { DayLog } from '../models/DayLog.js';
 import { getTodayDateString } from '../utils/dates.js';
 import { ApiError } from '../utils/ApiError.js';
-import { normalizeSessionExertionPayload } from '../utils/exertionMigration.js';
+import { normalizeSessionExertionPayload, validateLoggedSetInput } from '../utils/exertionMigration.js';
+
+export { validateLoggedSetInput };
 import { applySessionToProgressionLedger } from './progressionLedger.service.js';
 import { getOrCreateProgressionState } from './progressionLedger.service.js';
 import { safeRecordProgressEvent } from './progressEvents.service.js';
@@ -631,6 +633,18 @@ export const recordWorkoutSession = async ({
   rpeMode = 'quick',
   userTimezone = 'Africa/Lagos',
 }) => {
+  for (const ex of exercises || []) {
+    for (const s of ex.sets || []) {
+      if (s.actualReps !== undefined) {
+        const check = validateLoggedSetInput(s.actualReps);
+        if (!check.valid) throw ApiError.badRequest(check.error);
+      }
+      if (s.actualHoldSec !== undefined) {
+        const check = validateLoggedSetInput(s.actualHoldSec);
+        if (!check.valid) throw ApiError.badRequest(check.error);
+      }
+    }
+  }
   const todayStr = getTodayDateString(userTimezone);
   const normalized = normalizeSessionExertionPayload({
     exercises,
