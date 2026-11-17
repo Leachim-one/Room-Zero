@@ -2529,7 +2529,7 @@ export function AnatomicalFigureSvg({
 export { SHARED_MUSCLE_NAMES };
 
 const CYCLE_FRAME_COUNT = 60;
-const MAX_CACHED_KEYS = 6;
+const MAX_CACHED_KEYS = 36;
 const CYCLE_CACHE = new Map();
 
 function getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side') {

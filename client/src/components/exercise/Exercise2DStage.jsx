@@ -74,9 +74,9 @@ export default function Exercise2DStage({
   const lastContractionRef = useRef(-1);
   const lastFrameIdxRef = useRef(-1);
 
-  const [inView, setInView] = useState(!compact);
+  const [inView, setInView] = useState(true);
   const [userPlaying, setUserPlaying] = useState(true);
-  const [reducedManualPlay, setReducedManualPlay] = useState(false);
+  const [reducedManualPlay, setReducedManualPlay] = useState(!forceReducedMotion);
   const [speed, setSpeed] = useState(1.0);
   const [viewOverride, setViewOverride] = useState(null);
   const [reducedMotionPref, setReducedMotionPref] = useState(false);
@@ -104,8 +104,8 @@ export default function Exercise2DStage({
     lastContractionRef.current = -1;
     lastFrameIdxRef.current = -1;
     setViewOverride(null);
-    setReducedManualPlay(false);
-  }, [exerciseId, forcedTNorm]);
+    setReducedManualPlay(!forceReducedMotion);
+  }, [exerciseId, forcedTNorm, forceReducedMotion]);
 
   // IntersectionObserver pauses offscreen animations automatically
   useEffect(() => {
@@ -117,7 +117,7 @@ export default function Exercise2DStage({
           setInView(entries[0].isIntersecting);
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05, rootMargin: '250px 0px' }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -200,7 +200,9 @@ export default function Exercise2DStage({
   // Imperative zero-React-render animation loop via shared rAF clock
   useEffect(() => {
     if (!isAnimating || !spec) return;
-    warmExerciseCycleCache(spec, isolatedMuscle, canvasW, canvasH, activeView);
+    if (!compact) {
+      warmExerciseCycleCache(spec, isolatedMuscle, canvasW, canvasH, activeView);
+    }
     const tempo = deriveSpecTempo(spec);
     const cycleSec = Math.max(0.6, tempo.total || spec.duration || 2.4);
     return globalAnimationScheduler.subscribe((dtSec) => {
