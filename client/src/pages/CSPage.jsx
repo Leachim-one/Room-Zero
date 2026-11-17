@@ -37,6 +37,9 @@ import CsProfileAndLifePanel from '../components/cs/CsProfileAndLifePanel';
 import CsProgressLedgerPanel from '../components/cs/CsProgressLedgerPanel';
 import CsDirectionAndAuditPanel from '../components/cs/CsDirectionAndAuditPanel';
 import CsOpportunityGatekeeperPanel from '../components/cs/CsOpportunityGatekeeperPanel';
+import CsTimeCoachPanel from '../components/cs/CsTimeCoachPanel';
+import CsTimerModals, { ActiveTimerMiniBar } from '../components/cs/CsTimerModals';
+import { useCsFocusTimer } from '../hooks/useCsFocusTimer';
 
 const TRACK_TABS = [
   { id: 'core', label: 'MERN Core', icon: Layers },
@@ -45,6 +48,7 @@ const TRACK_TABS = [
   { id: 'career', label: 'Career', icon: Briefcase },
   { id: 'boss', label: 'Final Boss', icon: Star },
   { id: 'blueprints', label: 'Project Blueprints', icon: Cpu },
+  { id: 'time_coach', label: 'Focus & Coach', icon: Clock },
   { id: 'direction_audit', label: 'Direction & Audit', icon: Target },
   { id: 'gatekeeper', label: 'Gatekeeper', icon: Shield },
   { id: 'profile_life', label: 'Profile & Life', icon: BookOpen },
@@ -67,6 +71,10 @@ export const CSPage = () => {
   const [selectedTag, setSelectedTag] = useState(null);
   const [reviewingProject, setReviewingProject] = useState(null);
   const [mentorOpen, setMentorOpen] = useState(false);
+  const focusTimer = useCsFocusTimer({
+    levelsOverview: data?.levelsOverview || [],
+    todaysMission: data?.todaysMission || null,
+  });
 
   const fetchCurriculum = async () => {
     try {
@@ -185,7 +193,8 @@ export const CSPage = () => {
       activeTab === 'profile_life' ||
       activeTab === 'ledger' ||
       activeTab === 'direction_audit' ||
-      activeTab === 'gatekeeper'
+      activeTab === 'gatekeeper' ||
+      activeTab === 'time_coach'
     ) {
       return [];
     }
@@ -573,6 +582,13 @@ export const CSPage = () => {
         </div>
       )}
 
+      {/* Persistent Mini Timer Bar when studying/building inside another CS tab */}
+      <ActiveTimerMiniBar
+        focusTimer={focusTimer}
+        showMiniBar={Boolean(focusTimer.timer && activeTab !== 'time_coach')}
+        onOpenCoachTab={() => setActiveTab('time_coach')}
+      />
+
       {/* Track Filter Tabs */}
       <div className="space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-1 scrollbar-thin">
@@ -600,7 +616,13 @@ export const CSPage = () => {
           })}
         </div>
 
-        {activeTab === 'direction_audit' ? (
+        {activeTab === 'time_coach' ? (
+          <CsTimeCoachPanel
+            focusTimer={focusTimer}
+            levelsOverview={levelsOverview}
+            todaysMission={todaysMission}
+          />
+        ) : activeTab === 'direction_audit' ? (
           <CsDirectionAndAuditPanel onCurriculumUpdated={fetchCurriculum} />
         ) : activeTab === 'gatekeeper' ? (
           <CsOpportunityGatekeeperPanel />
@@ -1095,6 +1117,12 @@ export const CSPage = () => {
           currentLevelTitle: currentViewLevel?.title,
           todaysMissionTopics: (todaysMission?.topics || []).map((t) => t.text),
         }}
+      />
+
+      {/* Phase 3 Timer Wrap-Up, Early-Exit & Learn->Build Transition Modals */}
+      <CsTimerModals
+        focusTimer={focusTimer}
+        hideFloatingFeedback={activeTab === 'time_coach'}
       />
     </div>
   );

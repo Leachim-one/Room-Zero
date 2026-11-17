@@ -44,6 +44,14 @@ import {
   evaluateOpportunity,
   reEvaluateStandbyOpportunity,
 } from '../services/csOpportunity.service.js';
+import {
+  getTimeCoachOverview,
+  planDailySchedule,
+  proposeReplan,
+  respondToBlockNudge,
+  recordSessionFromTimer,
+  applyRecommendedAdaptation,
+} from '../services/csTimeCoach.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -304,4 +312,37 @@ export const postReEvaluateOpportunity = asyncHandler(async (req, res) => {
     req.user
   );
   return sendOk(res, 200, data, `Re-evaluated: ${data.opportunity.status.toUpperCase()}`);
+});
+
+// =============================================================================
+// Phase 3: Adaptive Time Manager & Session Coach (3.6 & 3.12)
+// =============================================================================
+export const getCoachOverview = asyncHandler(async (req, res) => {
+  const data = await getTimeCoachOverview(req.user._id, req.user.timezone, req.query.date || null);
+  return sendOk(res, 200, data);
+});
+
+export const postPlanDay = asyncHandler(async (req, res) => {
+  const schedule = await planDailySchedule(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 200, { schedule }, 'Daily plan updated');
+});
+
+export const postProposeReplan = asyncHandler(async (req, res) => {
+  const schedule = await proposeReplan(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 200, { schedule }, 'Re-plan proposal ready for your confirmation');
+});
+
+export const postNudgeRespond = asyncHandler(async (req, res) => {
+  const schedule = await respondToBlockNudge(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 200, { schedule }, 'Updated block plan');
+});
+
+export const postCoachSessionComplete = asyncHandler(async (req, res) => {
+  const data = await recordSessionFromTimer(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, data, data.feedback?.headline || 'Session logged');
+});
+
+export const postApplyCoachAdaptation = asyncHandler(async (req, res) => {
+  const data = await applyRecommendedAdaptation(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 200, data, 'Applied Mentor cadence adaptation');
 });

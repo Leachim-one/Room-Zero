@@ -38,6 +38,12 @@ import {
   getOpportunities,
   postEvaluateOpportunity,
   postReEvaluateOpportunity,
+  getCoachOverview,
+  postPlanDay,
+  postProposeReplan,
+  postNudgeRespond,
+  postCoachSessionComplete,
+  postApplyCoachAdaptation,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -62,6 +68,7 @@ const lifePatchSchema = z.object({
 
 const sessionWrapUpSchema = z.object({
   body: z.object({
+    blockId: z.string().nullable().optional(),
     type: z.enum(['learning', 'building', 'reading', 'review']).optional(),
     startAt: z.string().optional(),
     endAt: z.string().optional(),
@@ -150,5 +157,31 @@ router.post('/curriculum-audit/suggestions/:suggestionId/decide', postDecideSugg
 router.get('/opportunities', getOpportunities);
 router.post('/opportunities/evaluate', validate(opportunitySchema), postEvaluateOpportunity);
 router.post('/opportunities/:oppId/re-evaluate', postReEvaluateOpportunity);
+
+const planDaySchema = z.object({
+  body: z.object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    isFreeToday: z.boolean().optional(),
+    plannedHours: z.number().min(0).max(16).optional(),
+    energyRating: z.number().min(1).max(10).optional(),
+    startTime: z.string().optional(),
+    learnMinutesPerBlock: z.number().min(15).max(180).optional(),
+    buildMinutesPerBlock: z.number().min(15).max(300).optional(),
+    topicId: z.string().nullable().optional(),
+    topicName: z.string().max(200).optional(),
+    levelId: z.string().nullable().optional(),
+    projectId: z.string().nullable().optional(),
+    projectName: z.string().max(200).optional(),
+    milestone: z.string().max(200).optional(),
+    overrideLifeCap: z.boolean().optional(),
+  }),
+});
+
+router.get('/coach/overview', getCoachOverview);
+router.post('/coach/plan-day', validate(planDaySchema), postPlanDay);
+router.post('/coach/replan-propose', postProposeReplan);
+router.post('/coach/nudge-respond', postNudgeRespond);
+router.post('/coach/session-complete', validate(sessionWrapUpSchema), postCoachSessionComplete);
+router.post('/coach/apply-adaptation', postApplyCoachAdaptation);
 
 export default router;

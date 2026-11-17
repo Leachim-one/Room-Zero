@@ -77,3 +77,38 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+// Phase 3: Background alarm & notification handler for CS Track session timer
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CS_TIMER_ALARM') {
+    const { title, body, tag } = event.data;
+    if (self.registration && typeof self.registration.showNotification === 'function') {
+      self.registration.showNotification(title || 'Room Zero Timer Complete', {
+        body: body || 'Your learning block finished — time to build!',
+        tag: tag || 'r0-cs-timer-alarm',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        requireInteraction: true,
+      });
+    }
+  }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({ type: 'CS_TIMER_NOTIFICATION_CLICKED' });
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow('/cs');
+      }
+      return undefined;
+    })
+  );
+});
