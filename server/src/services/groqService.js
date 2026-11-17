@@ -116,6 +116,13 @@ export function getGroqFeatureConfig(defaultModel = env.GROQ_MODEL, explicitFast
       cacheTtlMs: 15 * 60 * 1000,
       timeoutMs: 7000,
     },
+    cs_mentor_chat: {
+      model: primary,
+      maxTokens: 2000,
+      temperature: 0.45,
+      cacheTtlMs: 0,
+      timeoutMs: 25000,
+    },
   };
 }
 
@@ -487,8 +494,82 @@ export function createGroqResilienceEngine({
     responseCache.clear();
   }
 
+  /**
+   * Streams tokens from Groq chat completions through the pooled key manager.
+   */
+  async function streamChat({
+    feature = 'cs_mentor_chat',
+    messages,
+    model: overrideModel,
+    temperature: overrideTemp,
+    maxTokens: overrideMaxTokens,
+    onDelta,
+    signal,
+  }) {
+    if (keyPool.length === 0) {
+      throw new Error('Groq client uninitialized (no valid GROQ_API_KEY configured).');
+    }
+    const budget = featureConfigs[feature] || featureConfigs.cs_mentor_chat || featureConfigs.general_json;
+    const model = overrideModel || budget.model;
+    const temperature = overrideTemp ?? budget.temperature;
+    const maxTokens = overrideMaxTokens ?? budget.maxTokens;
+    const excludedIndices = new Set();
+    let lastError = null;
+
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      const keyEntry = pickAvailableKeyEntry(excludedIndices);
+      if (!keyEntry) throw new Error('No Groq API keys available.');
+
+      keyEntry.calls += 1;
+      keyEntry.lastUsedAt = nowFn();
+      metrics.upstreamCalls += 1;
+      let fullText = '';
+
+      try {
+        const stream = await keyEntry.client.chat.completions.create(
+          {
+            model,
+            messages,
+            temperature,
+            max_tokens: maxTokens,
+            stream: true,
+          },
+          signal ? { signal } : undefined
+        );
+
+        for await (const chunk of stream) {
+          if (signal?.aborted) break;
+          const delta = chunk?.choices?.[0]?.delta?.content || '';
+          if (delta) {
+            fullText += delta;
+            if (typeof onDelta === 'function') {
+              await onDelta(delta, fullText);
+            }
+          }
+        }
+
+        keyEntry.successes += 1;
+        keyEntry.lastError = null;
+        return { content: fullText, model };
+      } catch (err) {
+        if (signal?.aborted) throw err;
+        lastError = err;
+        keyEntry.errors += 1;
+        keyEntry.lastError = sanitizeSecrets(err?.message || 'Stream error');
+        excludedIndices.add(keyEntry.index);
+        if (err?.status === 429) {
+          keyEntry.rateLimits += 1;
+          keyEntry.cooldownUntil = nowFn() + keyCooldownMs;
+        }
+      }
+    }
+
+    throw lastError || new Error('Groq stream request failed.');
+  }
+
   return {
     completeChat,
+    streamChat,
     getActiveClient,
     getStats,
     clearCache,
@@ -503,6 +584,7 @@ const defaultEngine = createGroqResilienceEngine({ keys: configuredKeys });
 export const getGroqClient = () => defaultEngine.getActiveClient();
 export const getGroqObservabilityStats = () => defaultEngine.getStats();
 export const resetGroqCache = () => defaultEngine.clearCache();
+export const streamGroqChat = (opts) => defaultEngine.streamChat(opts);
 
 /**
  * Live ping helper routed through the resilience pool so Overseer diagnostics

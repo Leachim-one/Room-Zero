@@ -389,6 +389,41 @@ export async function getProgressCalendar(
     });
   }
 
+  let csLedgerTotals = { hoursLearned: 0, hoursBuilt: 0, hoursRead: 0 };
+  if (!moduleFilter || moduleFilter === 'cs') {
+    try {
+      const { getCalendarCsLedgerMap } = await import('./csMentorLedger.service.js');
+      const csLedgerMap = await getCalendarCsLedgerMap(userId, fromKey, toKey);
+      for (const [dateKey, ledgerInfo] of Object.entries(csLedgerMap)) {
+        csLedgerTotals.hoursLearned += ledgerInfo.hoursLearned || 0;
+        csLedgerTotals.hoursBuilt += ledgerInfo.hoursBuilt || 0;
+        csLedgerTotals.hoursRead += ledgerInfo.hoursRead || 0;
+
+        if (!days[dateKey]) {
+          const fallbackItems = (ledgerInfo.topicsStudied || []).length + (ledgerInfo.projectWork || []).length;
+          if (fallbackItems === 0 && (ledgerInfo.sessions || []).length === 0) continue;
+          days[dateKey] = {
+            date: dateKey,
+            count: fallbackItems || ledgerInfo.sessions.length,
+            modules: ['cs'],
+            countsByModule: { cs: fallbackItems || ledgerInfo.sessions.length },
+            totalDurationSec: (ledgerInfo.secondsLearned || 0) + (ledgerInfo.secondsBuilt || 0),
+            items: [],
+          };
+          if (!totalsByModule.cs) totalsByModule.cs = 0;
+        }
+        days[dateKey].csLedger = ledgerInfo;
+      }
+      csLedgerTotals = {
+        hoursLearned: Math.round(csLedgerTotals.hoursLearned * 100) / 100,
+        hoursBuilt: Math.round(csLedgerTotals.hoursBuilt * 100) / 100,
+        hoursRead: Math.round(csLedgerTotals.hoursRead * 100) / 100,
+      };
+    } catch (err) {
+      console.warn('[Calendar] CS Ledger merge warning:', err.message);
+    }
+  }
+
   return {
     timezone: tz,
     from: fromKey,
@@ -400,5 +435,6 @@ export async function getProgressCalendar(
     days,
     totalsByModule,
     streaks,
+    csLedgerTotals,
   };
 }

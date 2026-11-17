@@ -1,0 +1,119 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import { validate } from '../middleware/validate.middleware.js';
+import { LIFE_CATEGORIES } from '../models/PersonalLifeEntry.js';
+import {
+  getProfile,
+  patchProfile,
+  postOnboarding,
+  postDailyCheckIn,
+  postWeeklyReflection,
+  postTargetedForm,
+  getLifeEntries,
+  postLifeEntry,
+  patchLifeEntry,
+  removeLifeEntry,
+  exportData,
+  wipeLifeOrPrivateData,
+  getThreads,
+  postThread,
+  removeThread,
+  getMessages,
+  removeMemoryFact,
+  streamMentorChat,
+  getLedgerForDate,
+  postSessionWrapUp,
+  searchCsLedger,
+  postDayVerdict,
+  getPeriodicSummaries,
+  postGenerateSummary,
+} from '../controllers/csMentor.controller.js';
+
+const router = Router();
+router.use(requireAuth);
+
+const lifeEntrySchema = z.object({
+  body: z.object({
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    category: z.enum(LIFE_CATEGORIES).optional(),
+    title: z.string().min(1).max(160),
+    notes: z.string().max(2000).optional(),
+    mood: z.string().max(60).optional(),
+    energyLevel: z.union([z.number().min(1).max(10), z.null(), z.literal('')]).optional(),
+    impactOnStudy: z.enum(['none', 'lighter_load', 'no_study', 'deep_focus_window']).optional(),
+    isPrivate: z.boolean().optional(),
+  }),
+});
+
+const lifePatchSchema = z.object({
+  body: lifeEntrySchema.shape.body.partial(),
+});
+
+const sessionWrapUpSchema = z.object({
+  body: z.object({
+    type: z.enum(['learning', 'building', 'reading', 'review']).optional(),
+    startAt: z.string().optional(),
+    endAt: z.string().optional(),
+    durationSec: z.number().min(0).max(86400).optional(),
+    localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    status: z.enum(['completed', 'abandoned', 'in_progress']).optional(),
+    abandonReason: z.string().nullable().optional(),
+    abandonNote: z.string().max(500).optional(),
+    topicId: z.string().nullable().optional(),
+    topicName: z.string().max(200).optional(),
+    levelId: z.string().nullable().optional(),
+    projectId: z.string().nullable().optional(),
+    projectName: z.string().max(200).optional(),
+    milestone: z.string().max(200).optional(),
+    whatLearned: z.string().max(1500).optional(),
+    confidence: z.union([z.number().min(1).max(5), z.null(), z.literal('')]).optional(),
+    blockers: z.string().max(600).optional(),
+    wrapUpSkipped: z.boolean().optional(),
+  }),
+});
+
+const chatStreamSchema = z.object({
+  body: z.object({
+    threadId: z.string().nullable().optional(),
+    message: z.string().max(6000).optional(),
+    quickActionId: z.string().nullable().optional(),
+    enableWebResearch: z.enum(['auto', 'always', 'off']).optional(),
+    extraContext: z.any().optional(),
+  }),
+});
+
+// Profile, Intake, Check-Ins & Privacy
+router.get('/profile', getProfile);
+router.patch('/profile', patchProfile);
+router.post('/onboarding', postOnboarding);
+router.post('/checkin', postDailyCheckIn);
+router.post('/reflection', postWeeklyReflection);
+router.post('/targeted-form', postTargetedForm);
+
+// Personal Life Record & Privacy Controls
+router.get('/life', getLifeEntries);
+router.post('/life', validate(lifeEntrySchema), postLifeEntry);
+router.patch('/life/:entryId', validate(lifePatchSchema), patchLifeEntry);
+router.delete('/life/:entryId', removeLifeEntry);
+router.get('/export', exportData);
+router.delete('/life-data', wipeLifeOrPrivateData);
+
+// Mentor Chat, Memory & Streaming
+router.get('/threads', getThreads);
+router.post('/threads', postThread);
+router.delete('/threads/:threadId', removeThread);
+router.get('/threads/:threadId/messages', getMessages);
+router.post('/chat/stream', validate(chatStreamSchema), streamMentorChat);
+router.post('/threads/:threadId/stream', validate(chatStreamSchema), streamMentorChat);
+router.delete('/memory/:memoryId', removeMemoryFact);
+
+// Progress Ledger & Summaries
+router.get('/ledger/search', searchCsLedger);
+router.get('/ledger/summaries', getPeriodicSummaries);
+router.post('/ledger/summaries', postGenerateSummary);
+router.get('/ledger/day/:date', getLedgerForDate);
+router.post('/ledger/day/:date/verdict', postDayVerdict);
+router.post('/ledger/sessions', validate(sessionWrapUpSchema), postSessionWrapUp);
+
+export default router;

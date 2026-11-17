@@ -9,6 +9,8 @@ import {
   ChevronRight,
   Layers,
   X,
+  Search,
+  Sparkles,
 } from 'lucide-react';
 import api from '../api/axios';
 
@@ -146,6 +148,12 @@ export const CalendarPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // CS Track Progress Ledger Search & Summaries (Section 3.11)
+  const [csSearchQuery, setCsSearchQuery] = useState('');
+  const [csSearchMatchDates, setCsSearchMatchDates] = useState(null);
+  const [csSummaries, setCsSummaries] = useState([]);
+  const [selectedDayExtra, setSelectedDayExtra] = useState(null);
+
   const cursorParsed = useMemo(() => parseDateKey(cursorDate), [cursorDate]);
 
   // Compute an inclusive rolling [from, to] window covering both 52-week heatmap & cursor month
@@ -166,13 +174,15 @@ export const CalendarPage = () => {
     Promise.all([
       api.get(`/progress/calendar?from=${fetchWindow.from}&to=${fetchWindow.to}${moduleParam}`),
       api.get('/progress/summary'),
+      api.get('/cs-mentor/ledger/summaries').catch(() => ({ data: { data: { summaries: [] } } })),
     ])
-      .then(([calRes, sumRes]) => {
+      .then(([calRes, sumRes, csSumRes]) => {
         if (!active) return;
         const cal = calRes.data?.data || null;
         const sum = sumRes.data?.data || null;
         setCalendarData(cal);
         setSummaryData(sum);
+        setCsSummaries(csSumRes.data?.data?.summaries || []);
         if (cal?.todayLocalDate && cal.todayLocalDate !== todayKey) {
           setTodayKey(cal.todayLocalDate);
           setSelectedDate((prev) => (prev === initialToday ? cal.todayLocalDate : prev));
@@ -240,6 +250,40 @@ export const CalendarPage = () => {
   const handleSelectDay = (dateKey) => {
     setSelectedDate(dateKey);
     setDrawerOpen(true);
+  };
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get(`/cs-mentor/ledger/day/${selectedDate}`)
+      .then((res) => {
+        if (active) setSelectedDayExtra(res.data?.data?.ledger || null);
+      })
+      .catch(() => {
+        if (active) setSelectedDayExtra(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedDate]);
+
+  const handleCsLedgerSearch = async (e) => {
+    e.preventDefault();
+    if (!csSearchQuery.trim()) {
+      setCsSearchMatchDates(null);
+      return;
+    }
+    try {
+      const res = await api.get(`/cs-mentor/ledger/search?q=${encodeURIComponent(csSearchQuery)}`);
+      const dates = res.data?.data?.matchingDates || [];
+      setCsSearchMatchDates(dates);
+      if (dates.length > 0) {
+        setSelectedDate(dates[0]);
+        setCursorDate(dates[0]);
+      }
+    } catch {
+      setCsSearchMatchDates([]);
+    }
   };
 
   const handleStepCursor = (direction) => {
@@ -387,6 +431,59 @@ export const CalendarPage = () => {
         })}
       </div>
 
+      {/* CS Track Topic/Project Filter & "When did I learn X?" Search (Section 3.11) */}
+      <form
+        onSubmit={handleCsLedgerSearch}
+        className="flex flex-wrap items-center gap-2 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]"
+      >
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+          <input
+            type="text"
+            data-testid="calendar-cs-search-input"
+            value={csSearchQuery}
+            onChange={(e) => setCsSearchQuery(e.target.value)}
+            placeholder='CS Ledger search: "When did I learn X?" or filter by topic/project...'
+            className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-mono focus:outline-none focus:border-sky-500"
+          />
+        </div>
+        <button
+          type="submit"
+          data-testid="calendar-cs-search-btn"
+          className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold"
+        >
+          Find Days
+        </button>
+        {csSearchMatchDates !== null && (
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+            <span className="text-slate-500">Matched: {csSearchMatchDates.length}d</span>
+            {csSearchMatchDates.slice(0, 5).map((dKey) => (
+              <button
+                key={dKey}
+                type="button"
+                onClick={() => {
+                  setSelectedDate(dKey);
+                  setCursorDate(dKey);
+                }}
+                className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold"
+              >
+                {dKey}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setCsSearchQuery('');
+                setCsSearchMatchDates(null);
+              }}
+              className="text-slate-400 hover:text-rose-500 px-1"
+            >
+              Clear
+            </button>
+          </div>
+        )}
+      </form>
+
       {error && (
         <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 font-mono text-xs">
           {error}
@@ -489,13 +586,29 @@ export const CalendarPage = () => {
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap gap-0.5">
+                      <div className="flex flex-wrap items-center gap-0.5">
                         {(entry?.modules || []).slice(0, 4).map((m) => (
                           <span
                             key={m}
                             className={`w-1.5 h-1.5 rounded-full ${MODULE_META[m]?.dot || 'bg-slate-400'}`}
                           />
                         ))}
+                        {entry?.csLedger?.hasLearning && (
+                          <span
+                            title="CS Learning Logged"
+                            className="ml-0.5 px-1 rounded bg-sky-500/20 text-sky-600 dark:text-sky-300 font-mono text-[8px] font-bold"
+                          >
+                            L
+                          </span>
+                        )}
+                        {entry?.csLedger?.hasBuilding && (
+                          <span
+                            title="CS Building Logged"
+                            className="px-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-mono text-[8px] font-bold"
+                          >
+                            B
+                          </span>
+                        )}
                       </div>
                     </button>
                   );
@@ -650,6 +763,52 @@ export const CalendarPage = () => {
             </div>
           </div>
 
+          {/* Enriched CS Track Day Ledger (Section 3.11) */}
+          {(selectedDayExtra || selectedDayData.csLedger) && (() => {
+            const csDay = selectedDayExtra || selectedDayData.csLedger;
+            const hasCsDetail =
+              (csDay.hoursLearned || 0) > 0 ||
+              (csDay.hoursBuilt || 0) > 0 ||
+              (csDay.sessions?.length || 0) > 0 ||
+              (csDay.topicsStudied?.length || 0) > 0 ||
+              (csDay.projectWork?.length || 0) > 0 ||
+              Boolean(csDay.mentorDayVerdict?.summary);
+            if (!hasCsDetail) return null;
+            return (
+              <div
+                data-testid="calendar-day-cs-ledger"
+                className="p-3 rounded-xl border border-sky-500/30 bg-sky-500/5 space-y-2 text-xs font-mono"
+              >
+                <div className="flex items-center justify-between text-[10px] uppercase font-bold text-sky-600 dark:text-sky-400">
+                  <span className="flex items-center gap-1">
+                    <Sparkles className="w-3 h-3" />
+                    CS Track Day Ledger
+                  </span>
+                  <span>
+                    {csDay.hoursLearned || 0}h Learn · {csDay.hoursBuilt || 0}h Build
+                  </span>
+                </div>
+
+                {csDay.topicsStudied?.length > 0 && (
+                  <div className="space-y-1 font-sans">
+                    {csDay.topicsStudied.slice(0, 4).map((t, i) => (
+                      <div key={i} className="text-[11px] text-slate-700 dark:text-slate-200">
+                        • <strong>{t.topicName}</strong>
+                        {t.userNote || t.mentorSummary ? `: ${t.userNote || t.mentorSummary}` : ''}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {csDay.mentorDayVerdict?.summary && (
+                  <div className="pt-1 border-t border-sky-500/20 text-[11px] font-sans text-slate-600 dark:text-slate-300">
+                    <strong>Mentor Verdict:</strong> {csDay.mentorDayVerdict.summary}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
           {!selectedDayData.items || selectedDayData.items.length === 0 ? (
             <div
               data-testid="calendar-day-empty"
@@ -739,6 +898,35 @@ export const CalendarPage = () => {
           ))}
         </div>
       </div>
+
+      {/* CS Track Automated Weekly & Monthly Mentor Summaries (Section 3.11) */}
+      {csSummaries.length > 0 && (
+        <div
+          data-testid="calendar-cs-summaries"
+          className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-3"
+        >
+          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-sky-500">
+            <Sparkles className="w-4 h-4" />
+            <span>CS Track Weekly &amp; Monthly Summaries</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {csSummaries.slice(0, 4).map((s) => (
+              <div
+                key={s._id}
+                className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-1 text-xs"
+              >
+                <div className="flex justify-between font-mono text-[10px] font-bold">
+                  <span className="text-sky-500 uppercase">{s.periodType} · {s.periodKey}</span>
+                  <span className="text-slate-400">
+                    {s.metrics?.hoursLearned || 0}h learn / {s.metrics?.hoursBuilt || 0}h build
+                  </span>
+                </div>
+                <p className="font-sans text-slate-700 dark:text-slate-200">{s.narrativeSummary}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

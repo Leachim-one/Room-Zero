@@ -1,0 +1,140 @@
+import mongoose from 'mongoose';
+import { USER_AMBITION_VERBATIM } from '../config/csMentorPrompt.js';
+
+const memoryFactSchema = new mongoose.Schema(
+  {
+    category: {
+      type: String,
+      enum: ['decision', 'preference', 'blocker', 'goal', 'skill', 'life', 'context'],
+      default: 'context',
+    },
+    fact: { type: String, required: true, trim: true, maxLength: 500 },
+    sourceThreadId: { type: mongoose.Schema.Types.ObjectId, ref: 'CsMentorThread', default: null },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: true }
+);
+
+const dailyCheckInSchema = new mongoose.Schema(
+  {
+    date: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
+    freeToday: { type: Boolean, default: true },
+    freeHours: { type: Number, min: 0, max: 24, default: 3 },
+    energy: { type: Number, min: 1, max: 10, default: 7 },
+    mood: { type: String, trim: true, default: 'focused' },
+    connectivity: { type: String, enum: ['good', 'spotty', 'offline_low_power'], default: 'good' },
+    sleepHours: { type: Number, min: 0, max: 24, default: 7 },
+    priorityNote: { type: String, trim: true, maxLength: 500, default: '' },
+    isPrivate: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: true }
+);
+
+const weeklyReflectionSchema = new mongoose.Schema(
+  {
+    weekKey: { type: String, required: true, trim: true }, // e.g. '2026-W47'
+    date: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
+    biggestWin: { type: String, trim: true, maxLength: 1000, default: '' },
+    biggestBlocker: { type: String, trim: true, maxLength: 1000, default: '' },
+    consistencyRating: { type: Number, min: 1, max: 10, default: 7 },
+    burnoutSignals: { type: Boolean, default: false },
+    nextWeekAdjustment: { type: String, trim: true, maxLength: 1000, default: '' },
+    isPrivate: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: true }
+);
+
+const csMentorProfileSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      unique: true,
+      index: true,
+    },
+    preferredName: {
+      type: String,
+      trim: true,
+      default: 'Founder-in-Training',
+      maxLength: 80,
+    },
+    locationCountry: { type: String, default: 'Nigeria', trim: true },
+    stayingLocal: { type: Boolean, default: true },
+    timezone: { type: String, default: 'Africa/Lagos', trim: true },
+    // Section 2B.A verbatim statement stored in user's profile
+    ambitionStatement: {
+      type: String,
+      default: USER_AMBITION_VERBATIM,
+    },
+    onboardingCompleted: { type: Boolean, default: false },
+    onboardingUpdatedAt: { type: Date, default: null },
+    onboarding: {
+      goals: { type: String, default: '' },
+      skillRatings: {
+        fullstack: { type: Number, min: 1, max: 10, default: 3 },
+        frontend: { type: Number, min: 1, max: 10, default: 2 },
+        backend: { type: Number, min: 1, max: 10, default: 2 },
+        cloud: { type: Number, min: 1, max: 10, default: 1 },
+        ai: { type: Number, min: 1, max: 10, default: 1 },
+        investing: { type: Number, min: 1, max: 10, default: 1 },
+      },
+      dailyAvailableHours: { type: Number, min: 0.5, max: 16, default: 3 },
+      extremeCapacityHours: { type: Number, min: 1, max: 16, default: 6 },
+      energyPeak: {
+        type: String,
+        enum: ['early_morning', 'late_morning', 'afternoon', 'night', 'variable'],
+        default: 'early_morning',
+      },
+      learningStyle: { type: String, default: 'build_first_with_clear_explanations' },
+      financialConstraints: { type: String, default: '' },
+      commitments: { type: String, default: '' },
+      fears: { type: String, default: '' },
+      successDefinition: { type: String, default: '' },
+    },
+    dailyCheckIns: [dailyCheckInSchema],
+    weeklyReflections: [weeklyReflectionSchema],
+    targetedResponses: [
+      {
+        formTitle: String,
+        answers: { type: mongoose.Schema.Types.Mixed, default: {} },
+        isPrivate: { type: Boolean, default: false },
+        submittedAt: { type: Date, default: Date.now },
+      },
+    ],
+    memoryFacts: [memoryFactSchema],
+    chosenDirection: {
+      primaryPath: { type: String, default: null },
+      backupPath: { type: String, default: null },
+      horizon1Goal: { type: String, default: null },
+      horizon2Goal: { type: String, default: null },
+      horizon3Goal: { type: String, default: null },
+    },
+    wealthLadder: {
+      currentRungIndex: { type: Number, default: 0 },
+      currentRungLabel: { type: String, default: 'Rung 0: Foundation & Proof of Work' },
+      nextRungLabel: { type: String, default: 'Rung 1: First Online Naira Earned' },
+    },
+    menaceStats: {
+      score: { type: Number, default: 0 },
+      rank: { type: String, default: 'Initiate Builder' },
+    },
+    privacySettings: {
+      shareLifeContextWithAI: { type: Boolean, default: true },
+      shareMoodEnergyWithAI: { type: Boolean, default: true },
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: {
+      transform: (_, ret) => {
+        delete ret.__v;
+        return ret;
+      },
+    },
+  }
+);
+
+export const CsMentorProfile = mongoose.model('CsMentorProfile', csMentorProfileSchema);

@@ -14,6 +14,7 @@ import bodyweightRoutes from './bodyweight.routes.js';
 import chessRoutes from './chess.routes.js';
 import cardioRoutes from './cardio.routes.js';
 import progressRoutes from './progress.routes.js';
+import csMentorRoutes from './csMentor.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -103,6 +104,7 @@ router.use('/bodyweight', bodyweightRoutes);
 router.use('/chess', chessRoutes);
 router.use('/cardio', cardioRoutes);
 router.use('/progress', progressRoutes);
+router.use('/cs-mentor', csMentorRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

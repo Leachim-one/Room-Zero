@@ -1,0 +1,215 @@
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { CS_MENTOR_QUICK_ACTIONS, USER_AMBITION_VERBATIM } from '../config/csMentorPrompt.js';
+import {
+  getOrCreateProfile,
+  updateProfileSettings,
+  saveOnboarding,
+  saveDailyCheckIn,
+  saveWeeklyReflection,
+  saveTargetedFormResponse,
+  listLifeEntries,
+  createLifeEntry,
+  updateLifeEntry,
+  deleteLifeEntry,
+  exportAllMentorData,
+  deleteSensitiveData,
+} from '../services/csMentorProfile.service.js';
+import {
+  listThreads,
+  createThread,
+  deleteThread,
+  getThreadMessages,
+  deleteMemoryFact,
+  streamMentorReply,
+} from '../services/csMentorChat.service.js';
+import {
+  getDayLedger,
+  logStudySessionAndWrapUp,
+  searchLedger,
+  generateDayVerdict,
+  generatePeriodicSummary,
+  listPeriodicSummaries,
+} from '../services/csMentorLedger.service.js';
+
+function sendOk(res, statusCode, data, message = null) {
+  return res.status(statusCode).json({
+    success: true,
+    ...(message ? { message } : {}),
+    data,
+  });
+}
+
+export const getProfile = asyncHandler(async (req, res) => {
+  const profile = await getOrCreateProfile(req.user._id, req.user);
+  return sendOk(res, 200, {
+    profile,
+    visionVerbatim: USER_AMBITION_VERBATIM,
+    quickActions: CS_MENTOR_QUICK_ACTIONS,
+  });
+});
+
+export const patchProfile = asyncHandler(async (req, res) => {
+  const profile = await updateProfileSettings(req.user._id, req.body, req.user);
+  return sendOk(res, 200, { profile }, 'Profile updated');
+});
+
+export const postOnboarding = asyncHandler(async (req, res) => {
+  const profile = await saveOnboarding(req.user._id, req.body, req.user);
+  return sendOk(res, 200, { profile }, 'Onboarding questionnaire saved');
+});
+
+export const postDailyCheckIn = asyncHandler(async (req, res) => {
+  const result = await saveDailyCheckIn(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, result, 'Daily check-in saved');
+});
+
+export const postWeeklyReflection = asyncHandler(async (req, res) => {
+  const result = await saveWeeklyReflection(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, result, 'Weekly reflection saved');
+});
+
+export const postTargetedForm = asyncHandler(async (req, res) => {
+  const result = await saveTargetedFormResponse(req.user._id, req.body);
+  return sendOk(res, 201, result, 'Context response saved');
+});
+
+export const getLifeEntries = asyncHandler(async (req, res) => {
+  const entries = await listLifeEntries(req.user._id, {
+    limit: req.query.limit ? Number(req.query.limit) : 60,
+    date: req.query.date || null,
+  });
+  return sendOk(res, 200, { entries });
+});
+
+export const postLifeEntry = asyncHandler(async (req, res) => {
+  const entry = await createLifeEntry(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, { entry }, 'Personal life entry logged');
+});
+
+export const patchLifeEntry = asyncHandler(async (req, res) => {
+  const entry = await updateLifeEntry(req.user._id, req.params.entryId, req.body);
+  return sendOk(res, 200, { entry }, 'Personal life entry updated');
+});
+
+export const removeLifeEntry = asyncHandler(async (req, res) => {
+  const result = await deleteLifeEntry(req.user._id, req.params.entryId);
+  return sendOk(res, 200, result, 'Personal life entry deleted');
+});
+
+export const exportData = asyncHandler(async (req, res) => {
+  const bundle = await exportAllMentorData(req.user._id);
+  return sendOk(res, 200, bundle);
+});
+
+export const wipeLifeOrPrivateData = asyncHandler(async (req, res) => {
+  const scope = req.query.scope || req.body?.scope || 'private_only';
+  const result = await deleteSensitiveData(req.user._id, scope);
+  return sendOk(res, 200, result, 'Requested data deleted permanently');
+});
+
+// ── Mentor Threads, Chat Streaming & Memory ──
+
+export const getThreads = asyncHandler(async (req, res) => {
+  const threads = await listThreads(req.user._id);
+  return sendOk(res, 200, { threads });
+});
+
+export const postThread = asyncHandler(async (req, res) => {
+  const thread = await createThread(req.user._id, req.body);
+  return sendOk(res, 201, { thread });
+});
+
+export const removeThread = asyncHandler(async (req, res) => {
+  const result = await deleteThread(req.user._id, req.params.threadId);
+  return sendOk(res, 200, result);
+});
+
+export const getMessages = asyncHandler(async (req, res) => {
+  const result = await getThreadMessages(req.user._id, req.params.threadId);
+  return sendOk(res, 200, result);
+});
+
+export const removeMemoryFact = asyncHandler(async (req, res) => {
+  const result = await deleteMemoryFact(req.user._id, req.params.memoryId);
+  return sendOk(res, 200, result, 'Memory fact removed');
+});
+
+export const streamMentorChat = async (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+  const sendSse = (eventName, payload) => {
+    if (res.writableEnded) return;
+    res.write(`event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`);
+  };
+
+  const controller = new AbortController();
+  req.on('close', () => controller.abort());
+
+  try {
+    const result = await streamMentorReply({
+      userId: req.user._id,
+      user: req.user,
+      threadId: req.params.threadId || req.body?.threadId || null,
+      userMessage: req.body?.message || '',
+      quickActionId: req.body?.quickActionId || null,
+      enableWebResearch: req.body?.enableWebResearch || 'auto',
+      extraContext: req.body?.extraContext || null,
+      signal: controller.signal,
+      onEvent: (evt, data) => sendSse(evt, data),
+    });
+    sendSse('done', result);
+  } catch (err) {
+    if (!controller.signal.aborted) {
+      sendSse('error', { message: err?.message || 'Mentor stream error' });
+    }
+  } finally {
+    if (!res.writableEnded) res.end();
+  }
+};
+
+// ── CS Progress Ledger & Calendar Extensions ──
+
+export const getLedgerForDate = asyncHandler(async (req, res) => {
+  const ledger = await getDayLedger(req.user._id, req.params.date, req.user.timezone);
+  return sendOk(res, 200, { ledger });
+});
+
+export const postSessionWrapUp = asyncHandler(async (req, res) => {
+  const result = await logStudySessionAndWrapUp(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, result, 'Session logged to Progress Ledger');
+});
+
+export const searchCsLedger = asyncHandler(async (req, res) => {
+  const result = await searchLedger(req.user._id, {
+    query: req.query.q || '',
+    topic: req.query.topic || '',
+    project: req.query.project || '',
+    type: req.query.type || '',
+  });
+  return sendOk(res, 200, result);
+});
+
+export const postDayVerdict = asyncHandler(async (req, res) => {
+  const verdict = await generateDayVerdict(req.user._id, req.params.date, req.user.timezone);
+  return sendOk(res, 200, { mentorDayVerdict: verdict });
+});
+
+export const getPeriodicSummaries = asyncHandler(async (req, res) => {
+  const summaries = await listPeriodicSummaries(req.user._id, {
+    periodType: req.query.periodType || null,
+  });
+  return sendOk(res, 200, { summaries });
+});
+
+export const postGenerateSummary = asyncHandler(async (req, res) => {
+  const summary = await generatePeriodicSummary(req.user._id, {
+    periodType: req.body?.periodType === 'monthly' ? 'monthly' : 'weekly',
+    targetDate: req.body?.targetDate || null,
+    timezone: req.user.timezone,
+  });
+  return sendOk(res, 201, { summary });
+});
