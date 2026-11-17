@@ -114,7 +114,12 @@ Notice how **zero** code needs to be reverted blindly — we merge all three cle
   - Live Playwright W2 smoke probe (`w2_setup_modal.png`, `w2_get_ready.png`, `w2_work_active.png`, `w2_emergency_stop.png`): confirmed one-tap `Guided Start` launched `SETUP_COUNTDOWN` (`GET READY`), auto-advanced hands-free to `SET_ACTIVE` (`WORK` · `"Go."` · `Doorframe Calisthenic Row` matching `[data-exercise-id="doorframe_row"]` & rep ticker), and 2s Emergency Stop transitioned to `STOPPED_EARLY`; test user purged cleanly (`Purged test users: 1, related docs: 3`).
 
 ### Phase W3: Verification Suite (`Fake Timers + Drift + Consistency + E2E Guided Hands-Free`)
-- Golden-script test (3 exercises, fake timers, `speechSynthesis.speak` spy asserting exact order/timing and zero digits-with-units/symbols/markdown/emoji/IDs).
-- 20-minute simulated timeline drift test (`<= 300ms` drift with `+15s` rest and `Skip rest`).
-- Identity consistency test (`spokenName` === title === `[data-exercise-id]` at every state).
-- Playwright zero-tap full hands-free E2E test + rest extension + skip rest + emergency stop + background/resume + refresh/resume + K1–K8 regression guard screenshots & updated `WORKOUT_CHAMBER_REGRESSION.md`.
+- **Delivered Files:**
+  - `server/test/w3IdentityConsistency.test.js` (new): validates canonical `resolveExerciseKey`, `getExercise().name`, sanitized `getCleanSpokenExerciseName`, timeline `[data-exercise-id]` binding, and Golden Script `"Guided workout started..."` phrasing across all SSOT catalogue exercises (`W3-01`).
+  - `tests/e2e/w3_guided_handsfree.spec.js` (new): virtual-clock Playwright E2E test at `390x844` verifying one-tap `Guided Start` → zero-tap progression across all sets & exercises to `DONE`, `+15s Rest` extension, `Skip rest` countdown transition, browser `page.reload()` interrupted session recovery banner (`resume-workout-banner`), zero horizontal overflow, clean sanitized speech log, and zero console errors.
+  - `tests/e2e/tg9_guided_voice.spec.js` (updated): asserts restored one-tap `Guided Start` → autonomous `GET READY` → `WORK` transition, Golden Script utterances, live captions, and Quiet Mode muting.
+  - `client/src/pages/BodyweightPage.jsx` (updated): placed interrupted workout recovery banner above the view switcher (`planner` and `player`) and kept Chamber tab browse-first (`handsFree: false`) while Weekly Split & Chamber `Guided Start` launch `AutomaticWorkoutPlayer` immediately (`handsFree: true`).
+- **Final Verification Checkpoints (all run after final edit):**
+  - `node --test server/test/w1GoldenScriptAndDrift.test.js server/test/w3IdentityConsistency.test.js server/test/tg9GuidedVoiceStart.test.js server/test/tg8AdaptiveAlternatives.test.js server/test/tg7WorkoutCoach.test.js server/test/tg6RepsLogging.test.js` → **21/21 passed, 0 failed, 0 skipped** (`1175.69ms`).
+  - `npm --prefix client run build` → **exit code 0** (`1813 modules transformed`, built in `5.53s`).
+  - `npx playwright test --workers=1 tests/e2e/w3_guided_handsfree.spec.js tests/e2e/tg9_guided_voice.spec.js tests/e2e/tg10_full_regression.spec.js` → **3/3 passed (2.1m)**, zero console errors, all K1–K8 viewports (`360/390/768/1440px`) passing; all ephemeral test users purged cleanly (`Purged test users: 3, related docs: 9`).

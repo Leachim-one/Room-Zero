@@ -244,7 +244,7 @@ export const BodyweightPage = () => {
 
   const handleTabClick = (tabKey) => {
     if (tabKey === 'player' && !activeSession && !workoutResult) {
-      handleLaunchSession(selectedMuscle);
+      handleLaunchSession(selectedMuscle, null, { handsFree: false });
     } else {
       changeViewMode(tabKey);
     }
@@ -1641,6 +1641,51 @@ export const BodyweightPage = () => {
         </div>
       )}
 
+      {/* Interrupted Guided Workout Recovery Banner (visible across Weekly Split & Workout Chamber on refresh) */}
+      {resumableCheckpoint && !isHandsFreeActive && (
+        <div
+          data-testid="resume-workout-banner"
+          className="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
+        >
+          <div>
+            <span className="font-bold text-amber-600 dark:text-amber-400 uppercase block">
+              Interrupted Guided Session Found
+            </span>
+            <span className="text-slate-700 dark:text-slate-200 font-sans">
+              Resume <strong>{resumableCheckpoint.session?.programName || resumableCheckpoint.session?.muscleGroup}</strong> from your live timeline checkpoint?
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-testid="discard-checkpoint-btn"
+              onClick={() => {
+                clearActiveWorkoutCheckpoint();
+                setResumableCheckpoint(null);
+              }}
+              className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"
+            >
+              Discard
+            </button>
+            <button
+              type="button"
+              data-testid="resume-checkpoint-btn"
+              onClick={() => {
+                voiceAudioService.unlockAudio({ requestWakeLock: true });
+                setActiveSession(resumableCheckpoint.session);
+                setActiveCheckpointToLoad(resumableCheckpoint);
+                setResumableCheckpoint(null);
+                setIsHandsFreeActive(true);
+                changeViewMode('player');
+              }}
+              className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow"
+            >
+              Resume Workout
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ========================================================= */}
       {/* VIEW 1: WEEKLY PLANNER & MUSCLE PROGRAM SELECTOR */}
       {/* ========================================================= */}
@@ -1685,51 +1730,6 @@ export const BodyweightPage = () => {
               </button>
             </div>
           )}
-          {/* Interrupted Guided Workout Recovery Banner */}
-          {resumableCheckpoint && !isHandsFreeActive && (
-            <div
-              data-testid="resume-workout-banner"
-              className="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
-            >
-              <div>
-                <span className="font-bold text-amber-600 dark:text-amber-400 uppercase block">
-                  Interrupted Guided Session Found
-                </span>
-                <span className="text-slate-700 dark:text-slate-200 font-sans">
-                  Resume <strong>{resumableCheckpoint.session?.programName || resumableCheckpoint.session?.muscleGroup}</strong> from your live timeline checkpoint?
-                </span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  data-testid="discard-checkpoint-btn"
-                  onClick={() => {
-                    clearActiveWorkoutCheckpoint();
-                    setResumableCheckpoint(null);
-                  }}
-                  className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"
-                >
-                  Discard
-                </button>
-                <button
-                  type="button"
-                  data-testid="resume-checkpoint-btn"
-                  onClick={() => {
-                    voiceAudioService.unlockAudio({ requestWakeLock: true });
-                    setActiveSession(resumableCheckpoint.session);
-                    setActiveCheckpointToLoad(resumableCheckpoint);
-                    setResumableCheckpoint(null);
-                    setIsHandsFreeActive(true);
-                    changeViewMode('player');
-                  }}
-                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow"
-                >
-                  Resume Workout
-                </button>
-              </div>
-            </div>
-          )}
-
           {/* Today's Mission Card */}
           {scheduleData?.todaySchedule && (
             <div className="p-4 sm:p-6 rounded-2xl border border-orange-500/30 bg-gradient-to-br from-orange-500/10 via-transparent to-transparent bg-white dark:bg-[#0c1220] shadow-card space-y-4 max-w-full min-w-0">

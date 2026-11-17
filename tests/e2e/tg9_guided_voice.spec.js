@@ -6,14 +6,13 @@ const ARTIFACT_DIR = path.resolve(
   'C:/Users/ojiom/.gemini/antigravity/brain/30b35854-ce72-4d6a-8b15-9ed01189311d/screenshots/tg9_voice'
 );
 
-test.describe('TG9: Unified Guided Start with Voice ON by Default, Countdown & Captions', () => {
-  test('Single Guided Start speaks intro + 3-2-1 countdown, shows live captions, and honors Quiet Mode on 390px mobile', async ({ page }) => {
+test.describe('TG9: Unified One-Tap Guided Start with Autonomous Progression, Captions & Quiet Mode', () => {
+  test('Single Guided Start launches hands-free Golden Script player, auto-advances into WORK, and honors Quiet Mode on 390px mobile', async ({ page }) => {
     test.setTimeout(90000);
     if (!fs.existsSync(ARTIFACT_DIR)) {
       fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
     }
 
-    // Mock speechSynthesis cleanly before page load to capture every utterance
     await page.addInitScript(() => {
       window.__spokenUtterances = [];
       class MockUtterance {
@@ -28,6 +27,8 @@ test.describe('TG9: Unified Guided Start with Voice ON by Default, Countdown & C
       Object.defineProperty(window, 'speechSynthesis', {
         configurable: true,
         value: {
+          speaking: false,
+          pending: false,
           cancel: () => {},
           getVoices: () => [],
           speak: (u) => {
@@ -61,41 +62,43 @@ test.describe('TG9: Unified Guided Start with Voice ON by Default, Countdown & C
     await page.goto('http://localhost:5174/bodyweight');
     await page.waitForSelector('[data-testid="chamber-guided-start-btn"]', { timeout: 25000 });
 
-    // Confirm legacy standalone voice-player buttons are gone
+    // Confirm legacy standalone voice-player buttons remain gone
     await expect(page.locator('[data-testid="launch-voice-player-btn"]')).toHaveCount(0);
-
-    // Click unified Guided Start from Weekly Split to enter Workout Chamber
-    await page.locator('[data-testid="chamber-guided-start-btn"]').click();
     await expect(page.locator('[data-testid="switch-to-voice-player-btn"]')).toHaveCount(0);
 
-    const muteBtn = page.locator('[data-testid="guided-voice-mute-btn"]');
-    await expect(muteBtn).toBeVisible({ timeout: 20000 });
+    // Quick-tune first setup to 5s via Voice Settings modal so real clock transition runs fast
+    await page.locator('[data-testid="guided-settings-btn"]').first().click();
+    await page.locator('[data-testid="setup-first-sec-5"]').click();
+    await page.locator('[data-testid="save-guided-settings-btn"]').click();
 
-    // Ensure Quiet Mode OFF so default Voice ON state is directly tested
+    // One-tap Guided Start from Weekly Split launches AutomaticWorkoutPlayer immediately
+    await page.locator('[data-testid="chamber-guided-start-btn"]').first().click();
+    const player = page.locator('[data-testid="automatic-workout-player"]');
+    await expect(player).toBeVisible({ timeout: 20000 });
+
+    const muteBtn = page.locator('[data-testid="guided-voice-mute-btn"]');
     const quietBtn = page.locator('[data-testid="context-quiet-mode-toggle"]');
     if ((await quietBtn.innerText()).includes('ON')) {
       await quietBtn.click();
     }
     await expect(muteBtn).toContainText('Voice ON');
 
-    // Click Guided Start inside Workout Chamber -> Intro then Countdown 3-2-1
-    await page.locator('[data-testid="chamber-guided-start-btn"]').click();
     const captionsEl = page.locator('[data-testid="guided-voice-captions"]');
     const phaseBadge = page.locator('[data-testid="guided-phase-badge"]');
-    await expect(phaseBadge).toContainText('INTRO', { timeout: 5000 });
-    await expect(captionsEl).toContainText('Starting');
+    await expect(phaseBadge).toContainText('GET READY', { timeout: 5000 });
+    await expect(captionsEl).toContainText('Guided workout started');
 
     await page.screenshot({
       path: path.join(ARTIFACT_DIR, 'tg9_guided_voice_390px.png'),
     });
 
-    // Wait briefly into countdown stage and confirm speech utterances recorded
-    await expect(phaseBadge).toContainText('COUNTDOWN', { timeout: 5000 });
+    // Zero taps: automatically transitions GET READY -> WORK
+    await expect(phaseBadge).toContainText('WORK', { timeout: 9000 });
     const spoken = await page.evaluate(() => window.__spokenUtterances);
-    expect(spoken.length).toBeGreaterThanOrEqual(2);
-    expect(spoken[0]).toContain('Starting');
+    expect(spoken.some((line) => line.startsWith('Guided workout started. First exercise:'))).toBe(true);
+    expect(spoken).toContain('Go.');
 
-    // Test inline Mute + Quiet Mode defaulting speech to muted with captions active
+    // Mute & Quiet Mode keep captions visible while speech stays muted
     await muteBtn.click();
     await expect(muteBtn).toContainText('Muted');
     await muteBtn.click();
