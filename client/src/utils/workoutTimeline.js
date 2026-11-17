@@ -421,9 +421,10 @@ export function buildScheduledCues(timeline, rawSettings) {
       }
 
       const cdSec = Math.min(seg.transitionCountdownSec || 5, Math.max(1, seg.firstSetupSec - 1));
+      const cdStartGuardMs = seg.firstSetupSec <= 6 ? 1800 : 3200;
       for (let i = cdSec; i >= 1; i -= 1) {
         const tickMs = seg.endMs - i * 1000;
-        if (tickMs >= seg.startMs + 3200) {
+        if (tickMs >= seg.startMs + cdStartGuardMs) {
           cues.push({
             id: `${seg.id}:cd-${i}`,
             timestampMs: tickMs,

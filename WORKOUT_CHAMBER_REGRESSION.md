@@ -102,6 +102,17 @@ Notice how **zero** code needs to be reverted blindly — we merge all three cle
 3. **Reliability (`P1`/`P2`):**
    - Absolute timestamp pre-computed segment timeline with background/throttle resync (recomputing on `+15s rest` or `Skip rest` without replaying stale speech), `localStorage` session checkpointing + `"Resume workout?"` prompt after reload/crash, settings sheet inside Setup/Settings, WebAudio sound design (`tick`, `Go`, `Set complete`), and `navigator.vibrate` haptics.
 
+#### Phase W2 Completion Status & Verification Evidence
+- **Delivered Files:**
+  - `client/src/components/workout/AutomaticWorkoutPlayer.jsx` (rebuilt): timeline-driven autonomous player (`SETUP_COUNTDOWN` → `SET_ACTIVE` → `REST` → `DONE`/`STOPPED_EARLY`), `visibilitychange` background resync, `localStorage` checkpointing (`WORKOUT_CHECKPOINT_KEY`), 2m-glanceable theme-safe UI with bounded Canvas 2D `ExerciseFigure`, live captions (`guided-voice-captions`), `+15s Rest`, `Skip rest`, Quiet Mode (`K6`) mute/haptics toggle, mid-rest adaptive `"Can't do next exercise"` swap (`K5`), non-blocking `Quick-Log`, 2s hold `Emergency Stop`, and `DONE` independent volume steppers (`TG6`).
+  - `client/src/components/workout/PreWorkoutSetupModal.jsx` (upgraded): persisted voice URI/rate/volume, `firstSetupSec` (`5s`/`10s`/`15s`), `transitionCountdownSec` (`3s`–`15s`), verbosity (`Minimal`/`Standard`/`Coach`), `Rep-by-Rep Voice` (default ON), optional form cues (default OFF), Wake Lock toggle, and `Manual Set Logging Opt-In` (default OFF).
+  - `client/src/pages/BodyweightPage.jsx` (rewired): Weekly Split `Guided Start` (`chamber-guided-start-btn`) unlocks audio and launches `AutomaticWorkoutPlayer` directly in one tap (keeping secondary `Voice Settings` button `guided-settings-btn`, manual mode opt-in via `switch-to-manual-btn`, `"Resume interrupted workout?"` banner `resume-workout-banner`, and legacy split buttons `launch-voice-player-btn` / `switch-to-voice-player-btn` removed).
+  - `client/src/utils/workoutTimeline.js` (tuned): adjusted short-setup guard (`firstSetupSec <= 6`) so quick setup windows still speak `3, 2, 1`.
+- **Verified Checkpoints:**
+  - `node --test server/test/w1GoldenScriptAndDrift.test.js server/test/tg9GuidedVoiceStart.test.js server/test/tg8AdaptiveAlternatives.test.js server/test/tg7WorkoutCoach.test.js server/test/tg6RepsLogging.test.js` → **20/20 passed, 0 failed, 0 skipped**.
+  - `npm --prefix client run build` → **exit code 0** (`1813 modules transformed`, built in `5.07s`).
+  - Live Playwright W2 smoke probe (`w2_setup_modal.png`, `w2_get_ready.png`, `w2_work_active.png`, `w2_emergency_stop.png`): confirmed one-tap `Guided Start` launched `SETUP_COUNTDOWN` (`GET READY`), auto-advanced hands-free to `SET_ACTIVE` (`WORK` · `"Go."` · `Doorframe Calisthenic Row` matching `[data-exercise-id="doorframe_row"]` & rep ticker), and 2s Emergency Stop transitioned to `STOPPED_EARLY`; test user purged cleanly (`Purged test users: 1, related docs: 3`).
+
 ### Phase W3: Verification Suite (`Fake Timers + Drift + Consistency + E2E Guided Hands-Free`)
 - Golden-script test (3 exercises, fake timers, `speechSynthesis.speak` spy asserting exact order/timing and zero digits-with-units/symbols/markdown/emoji/IDs).
 - 20-minute simulated timeline drift test (`<= 300ms` drift with `+15s` rest and `Skip rest`).

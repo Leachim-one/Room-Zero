@@ -40,7 +40,10 @@ import ExerciseFigure from '../components/ExerciseFigure.jsx';
 import ExerciseSwapModal from '../components/ExerciseSwapModal.jsx';
 import ExerciseDetailModal from '../components/ExerciseDetailModal.jsx';
 import PreWorkoutSetupModal from '../components/workout/PreWorkoutSetupModal.jsx';
-import AutomaticWorkoutPlayer from '../components/workout/AutomaticWorkoutPlayer.jsx';
+import AutomaticWorkoutPlayer, {
+  clearActiveWorkoutCheckpoint,
+  readActiveWorkoutCheckpoint,
+} from '../components/workout/AutomaticWorkoutPlayer.jsx';
 import ProfileGoalsTab from '../components/profile/ProfileGoalsTab.jsx';
 import NutritionFuelTab from '../components/nutrition/NutritionFuelTab.jsx';
 import WeeklyProgramPlanner from '../components/program/WeeklyProgramPlanner.jsx';
@@ -59,6 +62,7 @@ import {
 import { usePreferences } from '../context/PreferencesContext.jsx';
 import {
   buildGuidedExerciseScript,
+  formatRestAnnouncement,
   resolveGuidedAudioState,
 } from '../config/workoutVoiceConfig.js';
 import voiceAudioService from '../services/voiceAudioService.js';
@@ -454,6 +458,10 @@ export const BodyweightPage = () => {
   const [showPreWorkoutModal, setShowPreWorkoutModal] = useState(false);
   const [pendingSession, setPendingSession] = useState(null);
   const [isHandsFreeActive, setIsHandsFreeActive] = useState(false);
+  const [resumableCheckpoint, setResumableCheckpoint] = useState(() => readActiveWorkoutCheckpoint());
+  const [activeCheckpointToLoad, setActiveCheckpointToLoad] = useState(null);
+  const [settingsRevision, setSettingsRevision] = useState(0);
+  const [swapTargetExIdx, setSwapTargetExIdx] = useState(null);
   const [rpeMode, setRpeMode] = useState(() => {
     if (typeof window === 'undefined') return 'quick';
     return localStorage.getItem('bf_rpe_mode') === 'detailed' ? 'detailed' : 'quick';
@@ -698,22 +706,25 @@ export const BodyweightPage = () => {
 
   const handleSelectVariation = (replacement) => {
     if (!activeSession) return;
-    const currentEx = activeSession.exercises[currentExIdx];
+    const targetIdx = swapTargetExIdx !== null ? swapTargetExIdx : currentExIdx;
+    const targetEx = activeSession.exercises[targetIdx];
+    if (!targetEx) return;
     const exercisesCopy = [...activeSession.exercises];
-    exercisesCopy[currentExIdx] = {
-      ...currentEx,
-      exerciseId: replacement._id || currentEx.exerciseId,
+    exercisesCopy[targetIdx] = {
+      ...targetEx,
+      exerciseId: replacement._id || targetEx.exerciseId,
       exerciseKey: replacement.key,
       name: replacement.name,
-      tier: replacement.tier || replacement.difficulty || currentEx.tier,
+      tier: replacement.tier || replacement.difficulty || targetEx.tier,
       isIsometric: Boolean(replacement.isIsometric),
-      cues: replacement.cues || currentEx.cues,
-      commonMistakes: replacement.commonMistakes || currentEx.commonMistakes,
-      safety: replacement.safety || replacement.safetyNote || currentEx.safety,
-      progressionOrder: replacement.progressionOrder || currentEx.progressionOrder,
-      swappedFrom: currentEx.swappedFrom || currentEx.exerciseKey,
+      cues: replacement.cues || targetEx.cues,
+      commonMistakes: replacement.commonMistakes || targetEx.commonMistakes,
+      safety: replacement.safety || replacement.safetyNote || targetEx.safety,
+      progressionOrder: replacement.progressionOrder || targetEx.progressionOrder,
+      swappedFrom: targetEx.swappedFrom || targetEx.exerciseKey,
     };
     setActiveSession({ ...activeSession, exercises: exercisesCopy });
+    setSwapTargetExIdx(null);
     setShowSwapModal(false);
     toast.success(`Swapped to ${replacement.name}`);
   };
@@ -833,10 +844,17 @@ export const BodyweightPage = () => {
     }
   };
 
-  // Generate & Launch Workout Session
-  const handleLaunchSession = async (muscle = selectedMuscle, specificExerciseKey = null) => {
+  // Generate & Launch Workout Session (defaults to autonomous hands-free Guided Mode unless manualModeOptIn is active)
+  const handleLaunchSession = async (
+    muscle = selectedMuscle,
+    specificExerciseKey = null,
+    { handsFree = true } = {}
+  ) => {
     try {
-      console.log('[BodyweightPage] Launching session for muscle:', muscle, 'specificExerciseKey:', specificExerciseKey);
+      clearGuidedTimers();
+      clearActiveWorkoutCheckpoint();
+      setResumableCheckpoint(null);
+      setActiveCheckpointToLoad(null);
       setWorkoutResult(null);
       const res = await api.get(`/bodyweight/session/generate?muscleGroup=${muscle}`);
       let session = res.data.data;
@@ -920,8 +938,10 @@ export const BodyweightPage = () => {
         setHoldTimeRemaining(firstEx.sets[0]?.targetHoldSec || 0);
       }
 
+      const settings = voiceAudioService.getSettings();
+      const shouldRunHandsFree = Boolean(handsFree && !settings.manualModeOptIn);
+      setIsHandsFreeActive(shouldRunHandsFree);
       changeViewMode('player');
-      console.log('[BodyweightPage] Switched viewMode to player');
       toast.info(`Commencing ${session.programName}`);
     } catch (err) {
       console.error('[BodyweightPage] handleLaunchSession error:', err);
@@ -1035,7 +1055,7 @@ export const BodyweightPage = () => {
     setRestTimeRemaining(seconds);
     setIsRestActive(true);
     if (guidedPhase !== 'IDLE') {
-      const restLine = `Set complete. Rest ${seconds} seconds.`;
+      const restLine = formatRestAnnouncement(seconds);
       setGuidedPhase('REST');
       setGuidedCaption(restLine);
       voiceAudioService.speak(restLine, { muted: !effectiveAudioState.shouldSpeak });
@@ -1665,6 +1685,51 @@ export const BodyweightPage = () => {
               </button>
             </div>
           )}
+          {/* Interrupted Guided Workout Recovery Banner */}
+          {resumableCheckpoint && !isHandsFreeActive && (
+            <div
+              data-testid="resume-workout-banner"
+              className="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
+            >
+              <div>
+                <span className="font-bold text-amber-600 dark:text-amber-400 uppercase block">
+                  Interrupted Guided Session Found
+                </span>
+                <span className="text-slate-700 dark:text-slate-200 font-sans">
+                  Resume <strong>{resumableCheckpoint.session?.programName || resumableCheckpoint.session?.muscleGroup}</strong> from your live timeline checkpoint?
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-testid="discard-checkpoint-btn"
+                  onClick={() => {
+                    clearActiveWorkoutCheckpoint();
+                    setResumableCheckpoint(null);
+                  }}
+                  className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"
+                >
+                  Discard
+                </button>
+                <button
+                  type="button"
+                  data-testid="resume-checkpoint-btn"
+                  onClick={() => {
+                    voiceAudioService.unlockAudio({ requestWakeLock: true });
+                    setActiveSession(resumableCheckpoint.session);
+                    setActiveCheckpointToLoad(resumableCheckpoint);
+                    setResumableCheckpoint(null);
+                    setIsHandsFreeActive(true);
+                    changeViewMode('player');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow"
+                >
+                  Resume Workout
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Today's Mission Card */}
           {scheduleData?.todaySchedule && (
             <div className="p-4 sm:p-6 rounded-2xl border border-orange-500/30 bg-gradient-to-br from-orange-500/10 via-transparent to-transparent bg-white dark:bg-[#0c1220] shadow-card space-y-4 max-w-full min-w-0">
@@ -1702,13 +1767,26 @@ export const BodyweightPage = () => {
                         type="button"
                         data-testid="chamber-guided-start-btn"
                         onClick={async () => {
-                          await handleLaunchSession(scheduleData.todaySchedule.muscleGroup);
+                          voiceAudioService.unlockAudio({ requestWakeLock: false });
+                          await handleLaunchSession(scheduleData.todaySchedule.muscleGroup, null, {
+                            handsFree: true,
+                          });
                         }}
                         className="min-h-[44px] min-w-[44px] py-2.5 px-4 rounded-xl bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center justify-center gap-1.5 shadow-sm transition-all hover:scale-[1.02]"
-                        title="Start Guided Workout with Voice & Visual Coaching"
+                        title="Start Autonomous Voice-Guided Workout"
                       >
                         <Volume2 className="w-4 h-4 shrink-0" />
                         <span>Guided Start</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="guided-settings-btn"
+                        onClick={() => setShowPreWorkoutModal(true)}
+                        className="min-h-[44px] min-w-[44px] py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-orange-500/40 font-bold text-xs flex items-center justify-center gap-1.5"
+                        title="Guided Voice & Timing Settings"
+                      >
+                        <Sliders className="w-4 h-4 shrink-0" />
+                        <span className="hidden sm:inline">Voice Settings</span>
                       </button>
                     </div>
                   ) : (
@@ -1720,13 +1798,23 @@ export const BodyweightPage = () => {
                         type="button"
                         data-testid="chamber-guided-start-btn"
                         onClick={async () => {
-                          await handleLaunchSession('chest');
+                          voiceAudioService.unlockAudio({ requestWakeLock: false });
+                          await handleLaunchSession('chest', null, { handsFree: true });
                         }}
                         className="min-h-[44px] min-w-[44px] py-2 px-3 rounded-xl bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center justify-center gap-1.5 shadow-sm"
                         title="Optional Guided Recovery Session"
                       >
                         <Volume2 className="w-3.5 h-3.5 shrink-0" />
                         <span>Guided Start</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="guided-settings-btn"
+                        onClick={() => setShowPreWorkoutModal(true)}
+                        className="min-h-[44px] min-w-[44px] py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-orange-500/40 font-bold text-xs flex items-center justify-center"
+                        title="Guided Voice & Timing Settings"
+                      >
+                        <Sliders className="w-3.5 h-3.5 shrink-0" />
                       </button>
                     </div>
                   )}
@@ -1949,10 +2037,28 @@ export const BodyweightPage = () => {
               <AutomaticWorkoutPlayer
                 session={activeSession}
                 rpeMode={rpeMode}
-                onChangeRpeMode={handleChangeRpeMode}
+                quietMode={quietMode}
+                onToggleQuietMode={() => {
+                  const next = !quietMode;
+                  setQuietMode(next);
+                  applyContextFilterToActiveSession(next, spaceAvailable, availableEquipment);
+                }}
+                explicitUnmuteInQuiet={explicitUnmuteInQuiet}
+                onToggleUnmuteInQuiet={() => setExplicitUnmuteInQuiet((u) => !u)}
+                onOpenSwapModal={(idx) => {
+                  setSwapTargetExIdx(idx ?? currentExIdx);
+                  setSwapModalInitialMode('adaptive');
+                  setShowSwapModal(true);
+                }}
+                onOpenSettings={() => setShowPreWorkoutModal(true)}
+                onSwitchToManual={() => setIsHandsFreeActive(false)}
+                initialCheckpoint={activeCheckpointToLoad}
+                settingsRevision={settingsRevision}
                 onCompleteSession={handleCompleteFollowAlongSession}
                 onCancel={() => {
+                  clearActiveWorkoutCheckpoint();
                   setIsHandsFreeActive(false);
+                  setActiveCheckpointToLoad(null);
                   setActiveSession(null);
                   changeViewMode('planner');
                 }}
@@ -2053,14 +2159,20 @@ export const BodyweightPage = () => {
                   </h2>
                 </div>
 
-                {/* Unified Guided Start & Variation Swapper (TG9) */}
+                {/* Unified Guided Start & Variation Swapper (TG9 + W2 Autonomous Player) */}
                 <div className="flex flex-wrap items-center gap-1.5 text-xs">
                   <button
                     type="button"
                     data-testid="chamber-guided-start-btn"
-                    onClick={() => startGuidedSequence(currentEx, currentSet)}
+                    onClick={() => {
+                      clearGuidedTimers();
+                      setGuidedPhase('IDLE');
+                      setGuidedCaption('');
+                      voiceAudioService.unlockAudio({ requestWakeLock: true });
+                      setIsHandsFreeActive(true);
+                    }}
                     className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white flex items-center gap-1.5 font-bold shadow-sm"
-                    title="Start Guided Voice + Tempo Countdown"
+                    title="Launch Autonomous Hands-Free Guided Workout"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Guided Start</span>
@@ -3418,15 +3530,18 @@ export const BodyweightPage = () => {
       </div>
 
       {/* ── Progression Variation Swapper Modal (WP-R5) ── */}
-      {showSwapModal && currentEx && typeof document !== 'undefined' && createPortal(
+      {showSwapModal && (activeSession?.exercises?.[swapTargetExIdx ?? currentExIdx] || currentEx) && typeof document !== 'undefined' && createPortal(
         <ExerciseSwapModal
-          currentExercise={currentEx}
+          currentExercise={activeSession?.exercises?.[swapTargetExIdx ?? currentExIdx] || currentEx}
           cachedExercises={catalogueList}
           initialMode={swapModalInitialMode}
           sessionContext={{ quietMode, spaceAvailable, availableEquipment }}
           onSelectVariation={handleSelectVariation}
           onSkipWithoutPenalty={handleSkipWithoutPenalty}
-          onClose={() => setShowSwapModal(false)}
+          onClose={() => {
+            setSwapTargetExIdx(null);
+            setShowSwapModal(false);
+          }}
         />,
         document.body
       )}
@@ -3443,24 +3558,30 @@ export const BodyweightPage = () => {
         document.body
       )}
 
-      {/* ── Pre-Workout Voice Calibration Modal (BF-2) ── */}
-      {showPreWorkoutModal && (activeSession || pendingSession) && typeof document !== 'undefined' && createPortal(
+      {/* ── Pre-Workout / Guided Voice & Timing Calibration Modal ── */}
+      {showPreWorkoutModal && typeof document !== 'undefined' && createPortal(
         <PreWorkoutSetupModal
           session={pendingSession || activeSession}
+          mode={pendingSession || activeSession ? 'launch' : 'settings'}
           isOpen={showPreWorkoutModal}
           rpeMode={rpeMode}
           onChangeRpeMode={handleChangeRpeMode}
+          onSaveOnly={() => {
+            setSettingsRevision((r) => r + 1);
+            toast.success('Guided voice & timing settings saved.');
+          }}
           onStart={(opts) => {
             if (opts?.rpeMode) {
               handleChangeRpeMode(opts.rpeMode);
             }
+            setSettingsRevision((r) => r + 1);
             setShowPreWorkoutModal(false);
             if (pendingSession) {
               setActiveSession(pendingSession);
               setPendingSession(null);
             }
             setManualRpeOverridden(false);
-            setIsHandsFreeActive(true);
+            setIsHandsFreeActive(!opts?.manualModeOptIn);
             changeViewMode('player');
           }}
           onClose={() => {
