@@ -1,4 +1,5 @@
 import { CurriculumLevel } from '../models/CurriculumLevel.js';
+import { CsCurriculumOverride } from '../models/CsCurriculumOverride.js';
 import { Progress } from '../models/Progress.js';
 import { TrackState } from '../models/TrackState.js';
 import { DayLog } from '../models/DayLog.js';
@@ -45,12 +46,43 @@ export const getOrCreateCsTrackState = async (userId) => {
 export const getCurrentCurriculumState = async (userId, userTimezone) => {
   const trackState = await getOrCreateCsTrackState(userId);
 
-  // Fetch all curriculum levels sorted by defined order
-  const allLevels = await CurriculumLevel.find().sort({ order: 1 });
+  // Fetch all curriculum levels + any explicitly user-accepted curriculum overrides
+  const [rawLevels, overrideDoc] = await Promise.all([
+    CurriculumLevel.find().sort({ order: 1 }).lean(),
+    CsCurriculumOverride.findOne({ userId }).lean(),
+  ]);
 
-  if (!allLevels.length) {
+  if (!rawLevels.length) {
     throw ApiError.notFound('No curriculum data found. Please run seedCurriculum.');
   }
+
+  const removedSet = new Set(overrideDoc?.removedTopicIds || []);
+  const orderMap = overrideDoc?.levelOrderOverrides || {};
+  const noteMap = overrideDoc?.levelNoteOverrides || {};
+
+  const allLevels = rawLevels
+    .map((lvl) => {
+      const addedTopicsForLvl = (overrideDoc?.addedTopics || [])
+        .filter((t) => t.levelId === lvl.levelId)
+        .map((t) => ({ id: t.id, text: t.text, tags: t.tags || ['mentor-adopted'] }));
+      const addedProjectsForLvl = (overrideDoc?.addedProjects || [])
+        .filter((p) => p.levelId === lvl.levelId);
+
+      const mergedTopics = [
+        ...(lvl.topics || []).filter((t) => !removedSet.has(t.id)),
+        ...addedTopicsForLvl,
+      ];
+      const mergedProjects = [...(lvl.projects || []), ...addedProjectsForLvl];
+
+      return {
+        ...lvl,
+        order: orderMap[lvl.levelId] !== undefined ? Number(orderMap[lvl.levelId]) : lvl.order,
+        employTip: noteMap[lvl.levelId] || lvl.employTip,
+        topics: mergedTopics,
+        projects: mergedProjects,
+      };
+    })
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   // Fetch all progress records for this user
   const progressRecords = await Progress.find({ userId });

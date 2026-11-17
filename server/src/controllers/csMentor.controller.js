@@ -30,6 +30,20 @@ import {
   generatePeriodicSummary,
   listPeriodicSummaries,
 } from '../services/csMentorLedger.service.js';
+import {
+  getDirectionPlans,
+  generateDirectionRecommendation,
+  acceptDirectionPlan,
+  runQuarterlyDirectionReview,
+  getCurriculumAuditState,
+  runCurriculumAudit,
+  decideCurriculumSuggestion,
+} from '../services/csDirectionAudit.service.js';
+import {
+  listOpportunities,
+  evaluateOpportunity,
+  reEvaluateStandbyOpportunity,
+} from '../services/csOpportunity.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -212,4 +226,82 @@ export const postGenerateSummary = asyncHandler(async (req, res) => {
     timezone: req.user.timezone,
   });
   return sendOk(res, 201, { summary });
+});
+
+// ── Phase 2: Direction Finder, Curriculum Audit & Opportunity Gatekeeper ──
+
+export const getDirection = asyncHandler(async (req, res) => {
+  const data = await getDirectionPlans(req.user._id);
+  return sendOk(res, 200, data);
+});
+
+export const postGenerateDirection = asyncHandler(async (req, res) => {
+  const plan = await generateDirectionRecommendation({
+    userId: req.user._id,
+    user: req.user,
+    focusQuestion: req.body?.focusQuestion || '',
+  });
+  return sendOk(res, 201, { plan }, 'Direction recommendation ready');
+});
+
+export const postAcceptDirection = asyncHandler(async (req, res) => {
+  const plan = await acceptDirectionPlan(req.user._id, req.params.planId, req.user.timezone);
+  return sendOk(res, 200, { plan }, 'Direction confirmed as active');
+});
+
+export const postQuarterlyReview = asyncHandler(async (req, res) => {
+  const plan = await runQuarterlyDirectionReview(
+    req.user._id,
+    req.params.planId,
+    req.user.timezone
+  );
+  return sendOk(res, 200, { plan }, 'Quarterly milestone verdict recorded');
+});
+
+export const getAuditState = asyncHandler(async (req, res) => {
+  const data = await getCurriculumAuditState(req.user._id);
+  return sendOk(res, 200, data);
+});
+
+export const postRunCurriculumAudit = asyncHandler(async (req, res) => {
+  const data = await runCurriculumAudit(req.user._id, req.user);
+  return sendOk(res, 201, data, 'Curriculum audit complete — review suggestions below');
+});
+
+export const postDecideSuggestion = asyncHandler(async (req, res) => {
+  const data = await decideCurriculumSuggestion(
+    req.user._id,
+    req.params.suggestionId,
+    req.body?.decision,
+    req.user.timezone
+  );
+  return sendOk(
+    res,
+    200,
+    data,
+    req.body?.decision === 'accept' ? 'Suggestion accepted & applied' : 'Suggestion rejected'
+  );
+});
+
+export const getOpportunities = asyncHandler(async (req, res) => {
+  const data = await listOpportunities(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const postEvaluateOpportunity = asyncHandler(async (req, res) => {
+  const data = await evaluateOpportunity({
+    userId: req.user._id,
+    user: req.user,
+    ...req.body,
+  });
+  return sendOk(res, 201, data, `Opportunity verdict: ${data.opportunity.status.toUpperCase()}`);
+});
+
+export const postReEvaluateOpportunity = asyncHandler(async (req, res) => {
+  const data = await reEvaluateStandbyOpportunity(
+    req.user._id,
+    req.params.oppId,
+    req.user
+  );
+  return sendOk(res, 200, data, `Re-evaluated: ${data.opportunity.status.toUpperCase()}`);
 });

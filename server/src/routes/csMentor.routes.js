@@ -28,6 +28,16 @@ import {
   postDayVerdict,
   getPeriodicSummaries,
   postGenerateSummary,
+  getDirection,
+  postGenerateDirection,
+  postAcceptDirection,
+  postQuarterlyReview,
+  getAuditState,
+  postRunCurriculumAudit,
+  postDecideSuggestion,
+  getOpportunities,
+  postEvaluateOpportunity,
+  postReEvaluateOpportunity,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -115,5 +125,30 @@ router.post('/ledger/summaries', postGenerateSummary);
 router.get('/ledger/day/:date', getLedgerForDate);
 router.post('/ledger/day/:date/verdict', postDayVerdict);
 router.post('/ledger/sessions', validate(sessionWrapUpSchema), postSessionWrapUp);
+
+// Phase 2: Direction Finder, Curriculum Audit & Opportunity Gatekeeper
+const opportunitySchema = z.object({
+  body: z.object({
+    title: z.string().min(2).max(180),
+    description: z.string().max(2000).optional(),
+    suggestedBy: z.string().max(120).optional(),
+    claimedIncome: z.string().max(200).optional(),
+    estimatedCost: z.string().max(160).optional(),
+    timeNeeded: z.string().max(160).optional(),
+  }),
+});
+
+router.get('/direction', getDirection);
+router.post('/direction/generate', postGenerateDirection);
+router.post('/direction/:planId/accept', postAcceptDirection);
+router.post('/direction/:planId/quarterly-review', postQuarterlyReview);
+
+router.get('/curriculum-audit', getAuditState);
+router.post('/curriculum-audit/run', postRunCurriculumAudit);
+router.post('/curriculum-audit/suggestions/:suggestionId/decide', postDecideSuggestion);
+
+router.get('/opportunities', getOpportunities);
+router.post('/opportunities/evaluate', validate(opportunitySchema), postEvaluateOpportunity);
+router.post('/opportunities/:oppId/re-evaluate', postReEvaluateOpportunity);
 
 export default router;

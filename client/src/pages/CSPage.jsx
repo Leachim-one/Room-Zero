@@ -35,6 +35,8 @@ import ProjectBlueprintGallery from '../components/ProjectBlueprintGallery';
 import CsMentorDrawer from '../components/cs/CsMentorDrawer';
 import CsProfileAndLifePanel from '../components/cs/CsProfileAndLifePanel';
 import CsProgressLedgerPanel from '../components/cs/CsProgressLedgerPanel';
+import CsDirectionAndAuditPanel from '../components/cs/CsDirectionAndAuditPanel';
+import CsOpportunityGatekeeperPanel from '../components/cs/CsOpportunityGatekeeperPanel';
 
 const TRACK_TABS = [
   { id: 'core', label: 'MERN Core', icon: Layers },
@@ -43,7 +45,9 @@ const TRACK_TABS = [
   { id: 'career', label: 'Career', icon: Briefcase },
   { id: 'boss', label: 'Final Boss', icon: Star },
   { id: 'blueprints', label: 'Project Blueprints', icon: Cpu },
-  { id: 'profile_life', label: 'Profile & Life', icon: Shield },
+  { id: 'direction_audit', label: 'Direction & Audit', icon: Target },
+  { id: 'gatekeeper', label: 'Gatekeeper', icon: Shield },
+  { id: 'profile_life', label: 'Profile & Life', icon: BookOpen },
   { id: 'ledger', label: 'Progress Ledger', icon: Calendar },
 ];
 
@@ -176,7 +180,15 @@ export const CSPage = () => {
   // Filter levels for current tab
   const tabLevels = useMemo(() => {
     if (!data?.levelsOverview) return [];
-    if (activeTab === 'blueprints' || activeTab === 'profile_life' || activeTab === 'ledger') return [];
+    if (
+      activeTab === 'blueprints' ||
+      activeTab === 'profile_life' ||
+      activeTab === 'ledger' ||
+      activeTab === 'direction_audit' ||
+      activeTab === 'gatekeeper'
+    ) {
+      return [];
+    }
     if (activeTab === 'boss') {
       return data.levelsOverview.filter((lvl) => lvl.isBoss || lvl.track === 'boss');
     }
@@ -239,7 +251,14 @@ export const CSPage = () => {
 
   // Ensure selectedLevelId points to a valid level in current tab
   useEffect(() => {
-    if (activeTab !== 'blueprints' && activeTab !== 'profile_life' && activeTab !== 'ledger' && filteredLevels.length > 0) {
+    if (
+      activeTab !== 'blueprints' &&
+      activeTab !== 'profile_life' &&
+      activeTab !== 'ledger' &&
+      activeTab !== 'direction_audit' &&
+      activeTab !== 'gatekeeper' &&
+      filteredLevels.length > 0
+    ) {
       const exists = filteredLevels.some((l) => l.levelId === selectedLevelId);
       if (!exists) {
         setSelectedLevelId(filteredLevels[0].levelId);
@@ -581,7 +600,11 @@ export const CSPage = () => {
           })}
         </div>
 
-        {activeTab === 'profile_life' ? (
+        {activeTab === 'direction_audit' ? (
+          <CsDirectionAndAuditPanel onCurriculumUpdated={fetchCurriculum} />
+        ) : activeTab === 'gatekeeper' ? (
+          <CsOpportunityGatekeeperPanel />
+        ) : activeTab === 'profile_life' ? (
           <CsProfileAndLifePanel />
         ) : activeTab === 'ledger' ? (
           <CsProgressLedgerPanel levelsOverview={levelsOverview} />
