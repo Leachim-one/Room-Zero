@@ -28,6 +28,7 @@ import {
   Zap,
   Cpu,
   Code,
+  Bell,
 } from 'lucide-react';
 import SafeHtml from '../components/SafeHtml';
 import ProjectReviewModal from '../components/ProjectReviewModal';
@@ -41,6 +42,7 @@ import CsTimeCoachPanel from '../components/cs/CsTimeCoachPanel';
 import CsTimerModals, { ActiveTimerMiniBar } from '../components/cs/CsTimerModals';
 import CsBuildsAndQuestsPanel from '../components/cs/CsBuildsAndQuestsPanel';
 import CsTopicBreakdownDrawer from '../components/cs/CsTopicBreakdownDrawer';
+import CsNotificationsPanel from '../components/cs/CsNotificationsPanel';
 import { useCsFocusTimer } from '../hooks/useCsFocusTimer';
 
 const TRACK_TABS = [
@@ -52,6 +54,7 @@ const TRACK_TABS = [
   { id: 'blueprints', label: 'Project Blueprints', icon: Cpu },
   { id: 'builds_quests', label: 'Builds & Quests', icon: Code },
   { id: 'time_coach', label: 'Focus & Coach', icon: Clock },
+  { id: 'notifications', label: 'Lock-In Alerts', icon: Bell },
   { id: 'direction_audit', label: 'Direction & Audit', icon: Target },
   { id: 'gatekeeper', label: 'Gatekeeper', icon: Shield },
   { id: 'profile_life', label: 'Profile & Life', icon: BookOpen },
@@ -76,6 +79,7 @@ export const CSPage = () => {
   const [mentorOpen, setMentorOpen] = useState(false);
   const [breakdownTarget, setBreakdownTarget] = useState(null);
   const [projectSeedFromBreakdown, setProjectSeedFromBreakdown] = useState('');
+  const [unreadAlert, setUnreadAlert] = useState({ count: 0, latest: null });
   const focusTimer = useCsFocusTimer({
     levelsOverview: data?.levelsOverview || [],
     todaysMission: data?.todaysMission || null,
@@ -99,6 +103,18 @@ export const CSPage = () => {
 
   useEffect(() => {
     fetchCurriculum();
+    api
+      .get('/cs-mentor/notifications')
+      .then((res) => {
+        const d = res.data?.data;
+        if (d) {
+          setUnreadAlert({
+            count: d.unreadCount || 0,
+            latest: (d.logs || []).find((l) => !l.readAt) || null,
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleSeedNow = async () => {
@@ -200,7 +216,8 @@ export const CSPage = () => {
       activeTab === 'direction_audit' ||
       activeTab === 'gatekeeper' ||
       activeTab === 'time_coach' ||
-      activeTab === 'builds_quests'
+      activeTab === 'builds_quests' ||
+      activeTab === 'notifications'
     ) {
       return [];
     }
@@ -588,6 +605,45 @@ export const CSPage = () => {
         </div>
       )}
 
+      {/* Unread Lock-In Urgency Alert Strip (shown only when unread notifications exist) */}
+      {unreadAlert.count > 0 && unreadAlert.latest && activeTab !== 'notifications' && (
+        <div
+          data-testid="unread-lockin-banner"
+          className="p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-3 text-xs animate-fadeIn"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Bell className="w-4 h-4 text-amber-500 shrink-0" />
+            <div className="min-w-0">
+              <span className="font-bold text-slate-900 dark:text-white mr-2">
+                {unreadAlert.latest.title}
+              </span>
+              <span className="font-sans text-slate-600 dark:text-slate-300 truncate">
+                ({unreadAlert.count} unread)
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab('notifications')}
+              className="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold"
+            >
+              Open Alerts
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await api.post(`/cs-mentor/notifications/${unreadAlert.latest._id}/read`).catch(() => {});
+                setUnreadAlert({ count: 0, latest: null });
+              }}
+              className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-500 font-bold"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Persistent Mini Timer Bar when studying/building inside another CS tab */}
       <ActiveTimerMiniBar
         focusTimer={focusTimer}
@@ -622,7 +678,13 @@ export const CSPage = () => {
           })}
         </div>
 
-        {activeTab === 'builds_quests' ? (
+        {activeTab === 'notifications' ? (
+          <CsNotificationsPanel
+            onInboxUpdated={(count, latest) =>
+              setUnreadAlert({ count, latest: count > 0 ? latest : null })
+            }
+          />
+        ) : activeTab === 'builds_quests' ? (
           <CsBuildsAndQuestsPanel
             initialTopicSeed={projectSeedFromBreakdown}
             onOpenBreakdown={(target) => setBreakdownTarget(target)}

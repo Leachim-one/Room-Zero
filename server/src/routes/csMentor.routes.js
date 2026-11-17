@@ -58,6 +58,13 @@ import {
   postGenerateQuest,
   postDecideQuest,
   postAskQuestHelp,
+  getNotifications,
+  patchNotificationSettings,
+  postPushSubscribe,
+  postSendTestNotification,
+  postWhatsappReplyAck,
+  postMarkNotificationRead,
+  postNotificationSweep,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -218,5 +225,14 @@ router.get('/quests', getQuests);
 router.post('/quests/generate', postGenerateQuest);
 router.post('/quests/:questId/decide', postDecideQuest);
 router.post('/quests/:questId/help', postAskQuestHelp);
+
+// Lock-In Notifications Engine & Settings (3.13)
+router.get('/notifications', getNotifications);
+router.patch('/notifications/settings', patchNotificationSettings);
+router.post('/notifications/subscribe', postPushSubscribe);
+router.post('/notifications/test', postSendTestNotification);
+router.post('/notifications/whatsapp-reply-ack', postWhatsappReplyAck);
+router.post('/notifications/:logId/read', postMarkNotificationRead);
+router.post('/notifications/sweep', postNotificationSweep);
 
 export default router;

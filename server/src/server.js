@@ -8,6 +8,7 @@ import { IgboItem } from './models/IgboItem.js';
 import { FrenchSentence } from './models/FrenchSentence.js';
 import { Exercise } from './models/Exercise.js';
 import { ChessPuzzle } from './models/ChessPuzzle.js';
+import { EnglishWord } from './models/EnglishWord.js';
 import { seedCurriculum } from './seeds/seedCurriculum.js';
 import { seedWords } from './seeds/seedWords.js';
 import { seedWritingPrompts } from './seeds/seedPrompts.js';
@@ -15,6 +16,11 @@ import { seedIgbo } from './seeds/seedIgbo.js';
 import { seedFrenchSentences } from './seeds/seedFrenchSentences.js';
 import { seedExercises } from './seeds/seedExercises.js';
 import { seedPuzzles } from './seeds/seedPuzzles.js';
+import { seedEnglishWords } from './seeds/seedEnglishWords.js';
+import {
+  startNotificationScheduler,
+  stopNotificationScheduler,
+} from './services/csNotifications.service.js';
 
 const boot = async () => {
   try {
@@ -31,9 +37,17 @@ const boot = async () => {
         }
 
         const wordsCount = await Word.countDocuments();
-        if (wordsCount === 0) {
-          console.log('🌱 AUTO_SEED: Seeding French spelling words on boot...');
+        const firstWord = await Word.findOne({ theme: { $exists: true } });
+        if (wordsCount === 0 || !firstWord) {
+          console.log('🌱 AUTO_SEED: Seeding/updating rich French dictionary catalogue on boot...');
           await seedWords();
+        }
+
+        const englishWordsCount = await EnglishWord.countDocuments();
+        const firstEnglishWord = await EnglishWord.findOne({ theme: { $exists: true } });
+        if (englishWordsCount === 0 || !firstEnglishWord) {
+          console.log('🌱 AUTO_SEED: Seeding/updating English spelling catalogue on boot...');
+          await seedEnglishWords();
         }
 
         const promptsCount = await WritingPrompt.countDocuments();
@@ -55,8 +69,8 @@ const boot = async () => {
         }
 
         const exercisesCount = await Exercise.countDocuments();
-        if (exercisesCount === 0) {
-          console.log('🌱 AUTO_SEED: Seeding Body Forge calisthenic exercises on boot...');
+        if (exercisesCount < 50) {
+          console.log('🌱 AUTO_SEED: Seeding/updating Body Forge calisthenic exercises on boot...');
           await seedExercises();
         }
 
@@ -83,9 +97,14 @@ const boot = async () => {
       console.log(`======================================================\n`);
     });
 
+    if (env.NODE_ENV !== 'test') {
+      startNotificationScheduler();
+    }
+
     // Graceful shutdown handling
     const shutdown = async (signal) => {
       console.log(`\nReceived ${signal}. Shutting down Room Zero server gracefully...`);
+      stopNotificationScheduler();
       server.close(() => {
         console.log('HTTP server closed.');
         process.exit(0);

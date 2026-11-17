@@ -71,6 +71,15 @@ import {
   decideQuestStatus,
   askMentorQuestHelp,
 } from '../services/csQuests.service.js';
+import {
+  getNotificationState,
+  updateNotificationSettings,
+  savePushSubscription,
+  recordWhatsappInboundReply,
+  sendLockInNotification,
+  markNotificationRead,
+  runScheduledNotificationSweep,
+} from '../services/csNotifications.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -457,4 +466,54 @@ export const postAskQuestHelp = asyncHandler(async (req, res) => {
     req.user.timezone
   );
   return sendOk(res, 200, data);
+});
+
+// =============================================================================
+// Phase 5: Lock-In Notifications Engine (Section 3.13)
+// =============================================================================
+export const getNotifications = asyncHandler(async (req, res) => {
+  const data = await getNotificationState(req.user._id, req.user);
+  return sendOk(res, 200, data);
+});
+
+export const patchNotificationSettings = asyncHandler(async (req, res) => {
+  const data = await updateNotificationSettings(req.user._id, req.body, req.user);
+  return sendOk(res, 200, data, 'Notification preferences saved');
+});
+
+export const postPushSubscribe = asyncHandler(async (req, res) => {
+  const data = await savePushSubscription(
+    req.user._id,
+    req.body?.subscription || req.body,
+    req.body?.deviceLabel || 'Browser Device'
+  );
+  return sendOk(res, 200, data, 'Browser Push subscription saved');
+});
+
+export const postSendTestNotification = asyncHandler(async (req, res) => {
+  const data = await sendLockInNotification(
+    req.user._id,
+    {
+      triggerType: req.body?.triggerType || 'test',
+      requestedChannels: Array.isArray(req.body?.channels) ? req.body.channels : null,
+      bypassQuietHours: true,
+    },
+    req.user
+  );
+  return sendOk(res, 200, data, 'Test lock-in dispatch complete');
+});
+
+export const postWhatsappReplyAck = asyncHandler(async (req, res) => {
+  const data = await recordWhatsappReply(req.user._id);
+  return sendOk(res, 200, data, '24-hour WhatsApp free-form reply window refreshed');
+});
+
+export const postMarkNotificationRead = asyncHandler(async (req, res) => {
+  const data = await markNotificationRead(req.user._id, req.params.logId);
+  return sendOk(res, 200, data, 'Marked as read');
+});
+
+export const postNotificationSweep = asyncHandler(async (req, res) => {
+  const data = await runScheduledNotificationSweep(req.user._id);
+  return sendOk(res, 200, data, 'Notification schedule sweep completed');
 });

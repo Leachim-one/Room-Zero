@@ -78,6 +78,37 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
+// Phase 5: Web Push background handler (fires even when Room Zero tabs are closed)
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'Room Zero — Lock In Now',
+    body: 'Time is moving. Open CS Track and execute today’s next block.',
+    url: '/cs',
+    tag: 'r0-cs-lockin',
+  };
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      payload = { ...payload, ...parsed };
+    }
+  } catch {
+    if (event.data) {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      tag: payload.tag,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      data: { url: payload.url || '/cs' },
+      requireInteraction: true,
+    })
+  );
+});
+
 // Phase 3: Background alarm & notification handler for CS Track session timer
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CS_TIMER_ALARM') {
