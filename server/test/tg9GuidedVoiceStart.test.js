@@ -26,14 +26,11 @@ test('TG9-02: buildGuidedExerciseScript emits intro (name, muscles, setup, targe
   );
 
   assert.deepEqual(script.orderedSteps, ['intro', 'countdown', 'active_cues', 'rest']);
-  assert.match(script.intro, /Wall Push/i);
-  assert.match(script.intro, /pectoralis major|pectorals/i);
-  assert.match(script.intro, /anterior deltoid/i);
-  assert.match(script.intro, /Setup:/i);
-  assert.match(script.intro, /3 sets of 12 reps/i);
-  assert.deepEqual(script.countdown, ['3', '2', '1', 'Begin!']);
+  assert.match(script.intro, /Guided workout started\. First exercise: Wall Push Up/i);
+  assert.doesNotMatch(script.intro, /pectoralis major|anterior deltoid|Setup:/i);
+  assert.deepEqual(script.countdown, ['5', '4', '3', '2', '1', 'Go.']);
   assert.ok(script.activeCues.length >= 2);
-  assert.match(script.rest, /45 seconds/i);
+  assert.match(script.rest, /forty five seconds/i);
 });
 
 test('TG9-03: Quiet Mode defaults to captions + vibration with speech muted unless unmuted; unavailable speech falls back to captions', () => {

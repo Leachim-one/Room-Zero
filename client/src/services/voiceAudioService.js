@@ -1,33 +1,101 @@
 /**
  * voiceAudioService.js
- * Hardware audio synthesis, speech cancellation, WebAudio fallback,
- * and Screen Wake Lock API manager for hands-free workout sessions.
+ * Hardware audio synthesis, speech cancellation, persisted guided voice settings,
+ * WebAudio fallback tones, dev/test speech log, and Screen Wake Lock API manager.
  */
 
-import { WORKOUT_VOICE_CONFIG } from '../config/workoutVoiceConfig.js';
+import { DEFAULT_GUIDED_SETTINGS, WORKOUT_VOICE_CONFIG } from '../config/workoutVoiceConfig.js';
+import { sanitizeSpeechText } from '../utils/speechFormatter.js';
+
+const SETTINGS_STORAGE_KEY = 'bf_guided_settings_v1';
+const VOICE_ENABLED_KEY = 'bf_voice_enabled';
+const MAX_SPEECH_LOG = 300;
 
 class VoiceAudioService {
   constructor() {
     this.audioCtx = null;
     this.selectedVoice = null;
-    this.voiceEnabled =
-      typeof window === 'undefined'
-        ? WORKOUT_VOICE_CONFIG.defaults.voiceEnabled
-        : window.localStorage?.getItem('bf_voice_enabled') !== 'false';
-    this.speechRate = WORKOUT_VOICE_CONFIG.defaults.speechRate;
-    this.speechPitch = WORKOUT_VOICE_CONFIG.defaults.speechPitch;
-    this.speechVolume = WORKOUT_VOICE_CONFIG.defaults.speechVolume;
-    this.repByRepVoice = WORKOUT_VOICE_CONFIG.defaults.repByRepVoice;
-    this.beepsEnabled = WORKOUT_VOICE_CONFIG.defaults.beepsEnabled;
     this.wakeLockSentinel = null;
+    this.wakeLockDesired = false;
     this.isAudioUnlocked = false;
+    this.lastRealSpeakTs = 0;
+    this.speechLog = [];
+
+    // Hydrate persisted settings cleanly
+    const persisted = this.loadPersistedSettings();
+    this.settings = persisted;
+    this.voiceEnabled = persisted.voiceEnabled;
+    this.speechRate = persisted.speechRate;
+    this.speechPitch = persisted.speechPitch;
+    this.speechVolume = persisted.speechVolume;
+    this.repByRepVoice = persisted.repByRepVoice;
+    this.beepsEnabled = persisted.beepsEnabled;
 
     // Callbacks for UI sync
     this.onSpeechStart = null;
     this.onSpeechEnd = null;
+    this.onVoicesChanged = null;
 
-    // Initialize WebAudio context lazily
     this.initAudioContext();
+    this.bindVoicesChanged();
+  }
+
+  loadPersistedSettings() {
+    const base = { ...DEFAULT_GUIDED_SETTINGS };
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return base;
+    }
+
+    try {
+      const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        Object.assign(base, parsed);
+      }
+      const legacyToggle = window.localStorage.getItem(VOICE_ENABLED_KEY);
+      if (legacyToggle === 'false') base.voiceEnabled = false;
+      if (legacyToggle === 'true' && !raw) base.voiceEnabled = true;
+    } catch {
+      // Ignore malformed localStorage payload
+    }
+
+    return base;
+  }
+
+  persistSettings() {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    try {
+      window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(this.settings));
+      window.localStorage.setItem(VOICE_ENABLED_KEY, this.settings.voiceEnabled ? 'true' : 'false');
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  getSettings() {
+    return { ...this.settings };
+  }
+
+  updateSettings(partial = {}) {
+    this.settings = { ...this.settings, ...partial };
+    if (partial.voiceEnabled !== undefined) {
+      this.voiceEnabled = Boolean(partial.voiceEnabled);
+      this.settings.voiceEnabled = this.voiceEnabled;
+    }
+    if (partial.speechRate !== undefined) this.speechRate = Number(partial.speechRate);
+    if (partial.speechPitch !== undefined) this.speechPitch = Number(partial.speechPitch);
+    if (partial.speechVolume !== undefined) this.speechVolume = Number(partial.speechVolume);
+    if (partial.repByRepVoice !== undefined) this.repByRepVoice = Boolean(partial.repByRepVoice);
+    if (partial.beepsEnabled !== undefined) this.beepsEnabled = Boolean(partial.beepsEnabled);
+    if (partial.selectedVoiceURI !== undefined) {
+      this.applySelectedVoiceURI(partial.selectedVoiceURI);
+    }
+
+    this.persistSettings();
+    if (!this.voiceEnabled) {
+      this.cancelSpeech();
+    }
+    return this.getSettings();
   }
 
   initAudioContext() {
@@ -37,29 +105,64 @@ class VoiceAudioService {
     }
   }
 
-  /**
-   * Unlocks both WebAudio context and SpeechSynthesis with user gesture
-   */
-  async unlockAudio() {
-    if (this.isAudioUnlocked) return;
+  bindVoicesChanged() {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const syncVoices = () => {
+      if (this.settings.selectedVoiceURI && !this.selectedVoice) {
+        this.applySelectedVoiceURI(this.settings.selectedVoiceURI);
+      }
+      if (typeof this.onVoicesChanged === 'function') {
+        this.onVoicesChanged(this.getAvailableVoices());
+      }
+    };
+    if (typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', syncVoices);
+    } else {
+      window.speechSynthesis.onvoiceschanged = syncVoices;
+    }
+  }
 
+  applySelectedVoiceURI(voiceURI) {
+    if (!voiceURI) {
+      this.selectedVoice = null;
+      return;
+    }
+    const voices = this.getAvailableVoices();
+    const match = voices.find((v) => v.voiceURI === voiceURI || v.name === voiceURI);
+    if (match) {
+      this.selectedVoice = match;
+    }
+  }
+
+  /**
+   * Unlocks WebAudio context & Wake Lock without cancelling active real workout speech.
+   */
+  async unlockAudio({ requestWakeLock = true } = {}) {
     try {
-      // 1. Resume WebAudio context
       if (this.audioCtx && this.audioCtx.state === 'suspended') {
         await this.audioCtx.resume();
       }
 
-      // 2. Unlock SpeechSynthesis with empty silent utterance
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      // Only prime speechSynthesis if no real utterance was recently queued/speaking
+      const recentlySpoke = Date.now() - this.lastRealSpeakTs < 1500;
+      if (
+        !this.isAudioUnlocked &&
+        !recentlySpoke &&
+        typeof window !== 'undefined' &&
+        'speechSynthesis' in window &&
+        !window.speechSynthesis.speaking &&
+        !window.speechSynthesis.pending &&
+        typeof SpeechSynthesisUtterance !== 'undefined'
+      ) {
         const silentUtterance = new SpeechSynthesisUtterance(' ');
-        silentUtterance.volume = 0.01;
+        silentUtterance.volume = 0;
         silentUtterance.rate = 2.0;
         window.speechSynthesis.speak(silentUtterance);
       }
 
-      // 3. Acquire screen wake lock
-      await this.acquireWakeLock();
+      if (requestWakeLock && this.settings.wakeLockEnabled) {
+        await this.acquireWakeLock();
+      }
 
       this.isAudioUnlocked = true;
     } catch (err) {
@@ -67,38 +170,33 @@ class VoiceAudioService {
     }
   }
 
-  /**
-   * Retrieves list of available SpeechSynthesis voices
-   */
   getAvailableVoices() {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       return [];
     }
-    const voices = window.speechSynthesis.getVoices();
-    // Sort English and high-quality voices to top
-    return voices.sort((a, b) => {
-      const aEn = a.lang.startsWith('en') ? 1 : 0;
-      const bEn = b.lang.startsWith('en') ? 1 : 0;
+    const voices = window.speechSynthesis.getVoices() || [];
+    return [...voices].sort((a, b) => {
+      const aEn = a.lang?.startsWith('en') ? 1 : 0;
+      const bEn = b.lang?.startsWith('en') ? 1 : 0;
       return bEn - aEn;
     });
   }
 
   setVoice(voice) {
-    this.selectedVoice = voice;
+    this.selectedVoice = voice || null;
+    this.updateSettings({ selectedVoiceURI: voice?.voiceURI || '' });
   }
 
   isSpeechSupported() {
-    return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+    return (
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      typeof SpeechSynthesisUtterance !== 'undefined'
+    );
   }
 
   setVoiceEnabled(enabled) {
-    this.voiceEnabled = Boolean(enabled);
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem('bf_voice_enabled', this.voiceEnabled ? 'true' : 'false');
-    }
-    if (!this.voiceEnabled) {
-      this.cancelSpeech();
-    }
+    this.updateSettings({ voiceEnabled: Boolean(enabled) });
   }
 
   triggerVibration(pattern = [80, 40, 80]) {
@@ -111,62 +209,101 @@ class VoiceAudioService {
     }
   }
 
-  setSpeechParams({ rate, pitch, volume, repByRepVoice, beepsEnabled }) {
-    if (rate !== undefined) this.speechRate = rate;
-    if (pitch !== undefined) this.speechPitch = pitch;
-    if (volume !== undefined) this.speechVolume = volume;
-    if (repByRepVoice !== undefined) this.repByRepVoice = repByRepVoice;
-    if (beepsEnabled !== undefined) this.beepsEnabled = beepsEnabled;
+  setSpeechParams({ rate, pitch, volume, repByRepVoice, beepsEnabled } = {}) {
+    const partial = {};
+    if (rate !== undefined) partial.speechRate = rate;
+    if (pitch !== undefined) partial.speechPitch = pitch;
+    if (volume !== undefined) partial.speechVolume = volume;
+    if (repByRepVoice !== undefined) partial.repByRepVoice = repByRepVoice;
+    if (beepsEnabled !== undefined) partial.beepsEnabled = beepsEnabled;
+    this.updateSettings(partial);
+  }
+
+  getSpeechLog() {
+    return [...this.speechLog];
+  }
+
+  clearSpeechLog() {
+    this.speechLog = [];
+  }
+
+  recordSpeechLog(entry) {
+    this.speechLog.push(entry);
+    if (this.speechLog.length > MAX_SPEECH_LOG) {
+      this.speechLog.shift();
+    }
+    if (typeof window !== 'undefined') {
+      window.__bfSpeechLog = this.speechLog;
+    }
   }
 
   /**
-   * Speaks line using SpeechSynthesis with stale speech cancellation
+   * Speaks sanitized Golden Script text using SpeechSynthesis with stale speech cancellation.
    */
-  speak(text, { priority = 'normal', muted = false, onEnd = null } = {}) {
-    if (!text || typeof window === 'undefined') return;
+  speak(text, { priority = 'normal', muted = false, onEnd = null, state = 'ACTIVE', source = 'voice' } = {}) {
+    if (!text) return;
+    const cleanText = sanitizeSpeechText(text);
+    if (!cleanText) return;
+
+    this.lastRealSpeakTs = Date.now();
+    this.recordSpeechLog({
+      timestamp: this.lastRealSpeakTs,
+      state,
+      source,
+      priority,
+      muted: Boolean(muted || !this.voiceEnabled),
+      text: cleanText,
+    });
+
+    if (typeof window === 'undefined') {
+      if (onEnd) onEnd();
+      return;
+    }
 
     if (this.onSpeechStart) {
-      this.onSpeechStart(text);
+      this.onSpeechStart(cleanText);
     }
 
     if (muted || !this.voiceEnabled) {
-      if (onEnd) setTimeout(onEnd, 350);
+      if (onEnd) setTimeout(onEnd, 200);
       return;
     }
 
     if (!this.isSpeechSupported()) {
-      // Fallback: WebAudio tone + onEnd
       this.playTick();
-      if (onEnd) setTimeout(onEnd, 500);
+      if (onEnd) setTimeout(onEnd, 350);
       return;
     }
 
     try {
-      // NON-NEGOTIABLE: Cancel stale speech so speech never piles up
+      // Cancel stale speech before new line so utterances never backlog across cues
       window.speechSynthesis.cancel();
 
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new SpeechSynthesisUtterance(cleanText);
       if (this.selectedVoice) {
         try {
           utterance.voice = this.selectedVoice;
         } catch {
-          // Ignore non-native or disconnected voice handle so speech never aborts
+          // Ignore non-native voice handle
         }
       }
       utterance.rate = this.speechRate;
       utterance.pitch = this.speechPitch;
       utterance.volume = this.speechVolume;
 
-      utterance.onend = () => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(safetyTimer);
         if (this.onSpeechEnd) this.onSpeechEnd();
         if (onEnd) onEnd();
       };
 
-      utterance.onerror = (e) => {
-        console.warn('SpeechSynthesis error:', e);
-        if (this.onSpeechEnd) this.onSpeechEnd();
-        if (onEnd) onEnd();
-      };
+      const safetyTimer = onEnd ? setTimeout(finish, 8000) : null;
+
+      utterance.onend = finish;
+      utterance.onerror = finish;
 
       window.speechSynthesis.speak(utterance);
     } catch (err) {
@@ -186,6 +323,28 @@ class VoiceAudioService {
 
   // ── WebAudio Synthesizer Methods ──
 
+  playCueBeep(beepType) {
+    switch (beepType) {
+      case 'softTick':
+        this.playTick();
+        break;
+      case 'countdownBeep':
+        this.playCountdownPip();
+        break;
+      case 'goChime':
+        this.playGoChime();
+        break;
+      case 'completionTone':
+        this.playCompletionTone();
+        break;
+      case 'emergencyTone':
+        this.playEmergencyTone();
+        break;
+      default:
+        break;
+    }
+  }
+
   playTone(freq, durationSec = 0.05, type = 'sine', gainVal = 0.15) {
     if (!this.beepsEnabled || !this.audioCtx) return;
 
@@ -200,7 +359,7 @@ class VoiceAudioService {
       osc.type = type;
       osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
 
-      gain.gain.setValueAtTime(gainVal * this.speechVolume, this.audioCtx.currentTime);
+      gain.gain.setValueAtTime(Math.max(0.001, gainVal * this.speechVolume), this.audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, this.audioCtx.currentTime + durationSec);
 
       osc.connect(gain);
@@ -232,9 +391,14 @@ class VoiceAudioService {
     }, 120);
   }
 
+  playEmergencyTone() {
+    this.playTone(WORKOUT_VOICE_CONFIG.frequencies.emergencyTone, 0.25, 'sine', 0.2);
+  }
+
   // ── Screen Wake Lock API ──
 
   async acquireWakeLock() {
+    this.wakeLockDesired = true;
     if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) {
       return;
     }
@@ -245,8 +409,8 @@ class VoiceAudioService {
         this.wakeLockSentinel = null;
       });
 
-      // Handle visibility changes to re-acquire lock if tab was minimized and returned
       if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', this.handleVisibilityChange);
         document.addEventListener('visibilitychange', this.handleVisibilityChange);
       }
     } catch (err) {
@@ -255,9 +419,17 @@ class VoiceAudioService {
   }
 
   handleVisibilityChange = async () => {
-    if (this.wakeLockSentinel !== null && typeof document !== 'undefined' && document.visibilityState === 'visible') {
+    if (
+      this.wakeLockDesired &&
+      !this.wakeLockSentinel &&
+      typeof document !== 'undefined' &&
+      document.visibilityState === 'visible'
+    ) {
       try {
         this.wakeLockSentinel = await navigator.wakeLock.request('screen');
+        this.wakeLockSentinel.addEventListener('release', () => {
+          this.wakeLockSentinel = null;
+        });
       } catch (err) {
         console.warn('Wake Lock re-acquire failed:', err);
       }
@@ -265,6 +437,7 @@ class VoiceAudioService {
   };
 
   async releaseWakeLock() {
+    this.wakeLockDesired = false;
     if (this.wakeLockSentinel) {
       try {
         await this.wakeLockSentinel.release();
