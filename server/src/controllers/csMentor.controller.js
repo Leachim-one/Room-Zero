@@ -80,6 +80,14 @@ import {
   markNotificationRead,
   runScheduledNotificationSweep,
 } from '../services/csNotifications.service.js';
+import {
+  getMindsetAndMenaceOverview,
+  listEntrepreneurIdeas,
+  incubateIdeaDump,
+  getFocusedLearningPaths,
+  toggleFocusedLesson,
+  getCommandDashboard,
+} from '../services/csMindsetAndPaths.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -516,4 +524,45 @@ export const postMarkNotificationRead = asyncHandler(async (req, res) => {
 export const postNotificationSweep = asyncHandler(async (req, res) => {
   const data = await runScheduledNotificationSweep(req.user._id);
   return sendOk(res, 200, data, 'Notification schedule sweep completed');
+});
+
+// =============================================================================
+// Phase 6: Mindset & Menace Mode (3.14), Focused Paths (3.15), Command Dashboard (3.16)
+// =============================================================================
+export const getCsCommandDashboard = asyncHandler(async (req, res) => {
+  const data = await getCommandDashboard(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const getCsMindset = asyncHandler(async (req, res) => {
+  const data = await getMindsetAndMenaceOverview(req.user._id, {
+    timezone: req.user.timezone,
+    hypeMode: req.query.hype === 'true',
+    regenerate: req.query.regenerate === 'true',
+  });
+  return sendOk(res, 200, data);
+});
+
+export const getEntrepreneurIdeas = asyncHandler(async (req, res) => {
+  const data = await listEntrepreneurIdeas(req.user._id);
+  return sendOk(res, 200, data);
+});
+
+export const postIncubateIdeas = asyncHandler(async (req, res) => {
+  const data = await incubateIdeaDump(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, data, 'Evaluated startup ideas and selected your top starting wedge');
+});
+
+export const getFocusedPaths = asyncHandler(async (req, res) => {
+  const data = await getFocusedLearningPaths(req.user._id);
+  return sendOk(res, 200, data);
+});
+
+export const postToggleFocusedLesson = asyncHandler(async (req, res) => {
+  const data = await toggleFocusedLesson(
+    req.user._id,
+    req.body?.lessonId,
+    req.body?.completed !== false
+  );
+  return sendOk(res, 200, data, 'Learning path updated');
 });

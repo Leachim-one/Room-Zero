@@ -65,6 +65,12 @@ import {
   postWhatsappReplyAck,
   postMarkNotificationRead,
   postNotificationSweep,
+  getCsCommandDashboard,
+  getCsMindset,
+  getEntrepreneurIdeas,
+  postIncubateIdeas,
+  getFocusedPaths,
+  postToggleFocusedLesson,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -234,5 +240,13 @@ router.post('/notifications/test', postSendTestNotification);
 router.post('/notifications/whatsapp-reply-ack', postWhatsappReplyAck);
 router.post('/notifications/:logId/read', postMarkNotificationRead);
 router.post('/notifications/sweep', postNotificationSweep);
+
+// Phase 6: Mindset & Menace Mode (3.14), Focused Paths (3.15), Command Dashboard (3.16)
+router.get('/command-dashboard', getCsCommandDashboard);
+router.get('/mindset', getCsMindset);
+router.get('/entrepreneur-ideas', getEntrepreneurIdeas);
+router.post('/entrepreneur-ideas/incubate', postIncubateIdeas);
+router.get('/focused-paths', getFocusedPaths);
+router.post('/focused-paths/toggle', postToggleFocusedLesson);
 
 export default router;

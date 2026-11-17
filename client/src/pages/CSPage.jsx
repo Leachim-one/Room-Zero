@@ -43,6 +43,8 @@ import CsTimerModals, { ActiveTimerMiniBar } from '../components/cs/CsTimerModal
 import CsBuildsAndQuestsPanel from '../components/cs/CsBuildsAndQuestsPanel';
 import CsTopicBreakdownDrawer from '../components/cs/CsTopicBreakdownDrawer';
 import CsNotificationsPanel from '../components/cs/CsNotificationsPanel';
+import CsMindsetAndPathsPanel from '../components/cs/CsMindsetAndPathsPanel';
+import CsCommandDashboardSection from '../components/cs/CsCommandDashboardSection';
 import { useCsFocusTimer } from '../hooks/useCsFocusTimer';
 
 const TRACK_TABS = [
@@ -52,6 +54,7 @@ const TRACK_TABS = [
   { id: 'career', label: 'Career', icon: Briefcase },
   { id: 'boss', label: 'Final Boss', icon: Star },
   { id: 'blueprints', label: 'Project Blueprints', icon: Cpu },
+  { id: 'mindset_paths', label: 'Command & Mindset', icon: Flame },
   { id: 'builds_quests', label: 'Builds & Quests', icon: Code },
   { id: 'time_coach', label: 'Focus & Coach', icon: Clock },
   { id: 'notifications', label: 'Lock-In Alerts', icon: Bell },
@@ -217,7 +220,8 @@ export const CSPage = () => {
       activeTab === 'gatekeeper' ||
       activeTab === 'time_coach' ||
       activeTab === 'builds_quests' ||
-      activeTab === 'notifications'
+      activeTab === 'notifications' ||
+      activeTab === 'mindset_paths'
     ) {
       return [];
     }
@@ -651,6 +655,14 @@ export const CSPage = () => {
         onOpenCoachTab={() => setActiveTab('time_coach')}
       />
 
+      {/* Section 3.16 Compact Command Strip (expandable from anywhere in CS Track) */}
+      {activeTab !== 'mindset_paths' && (
+        <CsCommandDashboardSection
+          expandedDefault={false}
+          onNavigateTab={(tabId) => setActiveTab(tabId)}
+        />
+      )}
+
       {/* Track Filter Tabs */}
       <div className="space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 overflow-x-auto pb-1 scrollbar-thin">
@@ -678,7 +690,9 @@ export const CSPage = () => {
           })}
         </div>
 
-        {activeTab === 'notifications' ? (
+        {activeTab === 'mindset_paths' ? (
+          <CsMindsetAndPathsPanel onNavigateTab={(tabId) => setActiveTab(tabId)} />
+        ) : activeTab === 'notifications' ? (
           <CsNotificationsPanel
             onInboxUpdated={(count, latest) =>
               setUnreadAlert({ count, latest: count > 0 ? latest : null })
