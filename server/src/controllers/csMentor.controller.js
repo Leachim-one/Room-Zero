@@ -52,6 +52,25 @@ import {
   recordSessionFromTimer,
   applyRecommendedAdaptation,
 } from '../services/csTimeCoach.service.js';
+import {
+  getOrGenerateTopicBreakdown,
+  listRichProjects,
+  generateRichProject,
+  updateRichProjectProgress,
+} from '../services/csBreakdownProjects.service.js';
+import {
+  connectGithubToken,
+  disconnectGithubToken,
+  getGithubStatus,
+  listBuildReviews,
+  verifyBuildSubmission,
+} from '../services/csBuildVerification.service.js';
+import {
+  syncAndListQuests,
+  generateCustomQuest,
+  decideQuestStatus,
+  askMentorQuestHelp,
+} from '../services/csQuests.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -345,4 +364,97 @@ export const postCoachSessionComplete = asyncHandler(async (req, res) => {
 export const postApplyCoachAdaptation = asyncHandler(async (req, res) => {
   const data = await applyRecommendedAdaptation(req.user._id, req.body, req.user.timezone);
   return sendOk(res, 200, data, 'Applied Mentor cadence adaptation');
+});
+
+// =============================================================================
+// Phase 4: Topic Breakdown (3.7), Rich Projects (3.8), Build Verifier (3.9), Quests (3.10)
+// =============================================================================
+export const postTopicBreakdown = asyncHandler(async (req, res) => {
+  const data = await getOrGenerateTopicBreakdown(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const getRichProjects = asyncHandler(async (req, res) => {
+  const data = await listRichProjects(req.user._id);
+  return sendOk(res, 200, data);
+});
+
+export const postGenerateRichProject = asyncHandler(async (req, res) => {
+  const data = await generateRichProject(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, data, 'Detailed project specification generated');
+});
+
+export const patchRichProject = asyncHandler(async (req, res) => {
+  const data = await updateRichProjectProgress(
+    req.user._id,
+    req.params.projectId,
+    req.body,
+    req.user.timezone
+  );
+  return sendOk(res, 200, data, 'Project updated');
+});
+
+export const getGithubConnectorStatus = asyncHandler(async (req, res) => {
+  const data = await getGithubStatus(req.user._id);
+  return sendOk(res, 200, data);
+});
+
+export const postGithubConnect = asyncHandler(async (req, res) => {
+  const data = await connectGithubToken(req.user._id, req.body);
+  return sendOk(res, 200, data, 'GitHub read-only token stored encrypted');
+});
+
+export const deleteGithubConnect = asyncHandler(async (req, res) => {
+  const data = await disconnectGithubToken(req.user._id);
+  return sendOk(res, 200, data, 'GitHub connection removed');
+});
+
+export const getBuildReviews = asyncHandler(async (req, res) => {
+  const data = await listBuildReviews(req.user._id);
+  return sendOk(res, 200, data);
+});
+
+export const postVerifyBuild = asyncHandler(async (req, res) => {
+  const data = await verifyBuildSubmission(
+    req.user._id,
+    req.body,
+    req.files,
+    req.user.timezone
+  );
+  return sendOk(
+    res,
+    201,
+    data,
+    `Build Review: ${data.review.verdict.status.toUpperCase()} (${data.review.verdict.score}/100)`
+  );
+});
+
+export const getQuests = asyncHandler(async (req, res) => {
+  const data = await syncAndListQuests(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const postGenerateQuest = asyncHandler(async (req, res) => {
+  const data = await generateCustomQuest(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, data, 'New quest generated');
+});
+
+export const postDecideQuest = asyncHandler(async (req, res) => {
+  const data = await decideQuestStatus(
+    req.user._id,
+    req.params.questId,
+    req.body,
+    req.user.timezone
+  );
+  return sendOk(res, 200, data, `Quest ${data.quest.status}`);
+});
+
+export const postAskQuestHelp = asyncHandler(async (req, res) => {
+  const data = await askMentorQuestHelp(
+    req.user._id,
+    req.params.questId,
+    req.body?.question,
+    req.user.timezone
+  );
+  return sendOk(res, 200, data);
 });

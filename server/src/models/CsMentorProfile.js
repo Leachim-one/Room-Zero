@@ -120,6 +120,14 @@ const csMentorProfileSchema = new mongoose.Schema(
     menaceStats: {
       score: { type: Number, default: 0 },
       rank: { type: String, default: 'Initiate Builder' },
+      xpTotal: { type: Number, default: 0 },
+      verifiedBuildsCount: { type: Number, default: 0 },
+      completedQuestsCount: { type: Number, default: 0 },
+    },
+    githubIntegration: {
+      username: { type: String, default: '' },
+      encryptedToken: { type: String, default: '', select: false },
+      connectedAt: { type: Date, default: null },
     },
     privacySettings: {
       shareLifeContextWithAI: { type: Boolean, default: true },

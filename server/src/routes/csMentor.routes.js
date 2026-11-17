@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { LIFE_CATEGORIES } from '../models/PersonalLifeEntry.js';
+import { optionalBuildMediaUpload } from '../middleware/csBuildUpload.middleware.js';
 import {
   getProfile,
   patchProfile,
@@ -44,6 +45,19 @@ import {
   postNudgeRespond,
   postCoachSessionComplete,
   postApplyCoachAdaptation,
+  postTopicBreakdown,
+  getRichProjects,
+  postGenerateRichProject,
+  patchRichProject,
+  getGithubConnectorStatus,
+  postGithubConnect,
+  deleteGithubConnect,
+  getBuildReviews,
+  postVerifyBuild,
+  getQuests,
+  postGenerateQuest,
+  postDecideQuest,
+  postAskQuestHelp,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -183,5 +197,26 @@ router.post('/coach/replan-propose', postProposeReplan);
 router.post('/coach/nudge-respond', postNudgeRespond);
 router.post('/coach/session-complete', validate(sessionWrapUpSchema), postCoachSessionComplete);
 router.post('/coach/apply-adaptation', postApplyCoachAdaptation);
+
+// Topic Breakdown (3.7)
+router.post('/breakdown', postTopicBreakdown);
+
+// Rich Projects & Per-Project Timeline (3.8)
+router.get('/projects', getRichProjects);
+router.post('/projects/generate', postGenerateRichProject);
+router.patch('/projects/:projectId', patchRichProject);
+
+// GitHub Connector & Multi-Modal Build Verification (3.9)
+router.get('/github/status', getGithubConnectorStatus);
+router.post('/github/connect', postGithubConnect);
+router.delete('/github/connect', deleteGithubConnect);
+router.get('/build-reviews', getBuildReviews);
+router.post('/build-reviews/verify', optionalBuildMediaUpload, postVerifyBuild);
+
+// Daily & Weekly Quests + Non-Code Career Tasks (3.10)
+router.get('/quests', getQuests);
+router.post('/quests/generate', postGenerateQuest);
+router.post('/quests/:questId/decide', postDecideQuest);
+router.post('/quests/:questId/help', postAskQuestHelp);
 
 export default router;

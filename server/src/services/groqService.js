@@ -757,3 +757,60 @@ export const callGroqJson = async ({
   }
   return parsed;
 };
+
+/**
+ * Vision-capable Groq inspection helper (for uploaded build screenshots / extracted video keyframes).
+ * Uses `env.GROQ_VISION_MODEL` or `meta-llama/llama-4-scout-17b-16e-instruct`; callers handle fallback cleanly.
+ */
+export const callGroqVision = async ({
+  systemPrompt,
+  textPrompt,
+  imageDataUrls = [],
+  maxTokens = 900,
+  timeoutMs = 14000,
+}) => {
+  const client = defaultEngine.getActiveClient();
+  if (!client || !Array.isArray(imageDataUrls) || imageDataUrls.length === 0) {
+    throw new Error('Vision client or images unavailable.');
+  }
+
+  const visionModel =
+    process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct';
+
+  const contentParts = [{ type: 'text', text: textPrompt }];
+  for (const dataUrl of imageDataUrls.slice(0, 3)) {
+    contentParts.push({
+      type: 'image_url',
+      image_url: { url: dataUrl },
+    });
+  }
+
+  const controller = new AbortController();
+  const timerId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const completion = await client.chat.completions.create(
+      {
+        model: visionModel,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: contentParts },
+        ],
+        temperature: 0.2,
+        max_tokens: maxTokens,
+        response_format: { type: 'json_object' },
+      },
+      { signal: controller.signal }
+    );
+    clearTimeout(timerId);
+    const raw = completion?.choices?.[0]?.message?.content;
+    if (!raw) throw new Error('Empty vision response.');
+    return {
+      parsed: JSON.parse(raw),
+      model: visionModel,
+    };
+  } catch (err) {
+    clearTimeout(timerId);
+    throw new Error(sanitizeSecrets(err?.message || 'Groq vision error'));
+  }
+};

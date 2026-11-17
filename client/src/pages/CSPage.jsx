@@ -39,6 +39,8 @@ import CsDirectionAndAuditPanel from '../components/cs/CsDirectionAndAuditPanel'
 import CsOpportunityGatekeeperPanel from '../components/cs/CsOpportunityGatekeeperPanel';
 import CsTimeCoachPanel from '../components/cs/CsTimeCoachPanel';
 import CsTimerModals, { ActiveTimerMiniBar } from '../components/cs/CsTimerModals';
+import CsBuildsAndQuestsPanel from '../components/cs/CsBuildsAndQuestsPanel';
+import CsTopicBreakdownDrawer from '../components/cs/CsTopicBreakdownDrawer';
 import { useCsFocusTimer } from '../hooks/useCsFocusTimer';
 
 const TRACK_TABS = [
@@ -48,6 +50,7 @@ const TRACK_TABS = [
   { id: 'career', label: 'Career', icon: Briefcase },
   { id: 'boss', label: 'Final Boss', icon: Star },
   { id: 'blueprints', label: 'Project Blueprints', icon: Cpu },
+  { id: 'builds_quests', label: 'Builds & Quests', icon: Code },
   { id: 'time_coach', label: 'Focus & Coach', icon: Clock },
   { id: 'direction_audit', label: 'Direction & Audit', icon: Target },
   { id: 'gatekeeper', label: 'Gatekeeper', icon: Shield },
@@ -71,6 +74,8 @@ export const CSPage = () => {
   const [selectedTag, setSelectedTag] = useState(null);
   const [reviewingProject, setReviewingProject] = useState(null);
   const [mentorOpen, setMentorOpen] = useState(false);
+  const [breakdownTarget, setBreakdownTarget] = useState(null);
+  const [projectSeedFromBreakdown, setProjectSeedFromBreakdown] = useState('');
   const focusTimer = useCsFocusTimer({
     levelsOverview: data?.levelsOverview || [],
     todaysMission: data?.todaysMission || null,
@@ -194,7 +199,8 @@ export const CSPage = () => {
       activeTab === 'ledger' ||
       activeTab === 'direction_audit' ||
       activeTab === 'gatekeeper' ||
-      activeTab === 'time_coach'
+      activeTab === 'time_coach' ||
+      activeTab === 'builds_quests'
     ) {
       return [];
     }
@@ -616,7 +622,12 @@ export const CSPage = () => {
           })}
         </div>
 
-        {activeTab === 'time_coach' ? (
+        {activeTab === 'builds_quests' ? (
+          <CsBuildsAndQuestsPanel
+            initialTopicSeed={projectSeedFromBreakdown}
+            onOpenBreakdown={(target) => setBreakdownTarget(target)}
+          />
+        ) : activeTab === 'time_coach' ? (
           <CsTimeCoachPanel
             focusTimer={focusTimer}
             levelsOverview={levelsOverview}
@@ -873,6 +884,22 @@ export const CSPage = () => {
                       </div>
                     )}
                   </div>
+
+                  <button
+                    type="button"
+                    data-testid={`explain-topic-${topic.id}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setBreakdownTarget({
+                        topicId: topic.id,
+                        topicTitle: topic.text,
+                        levelId: currentViewLevel.levelId,
+                      });
+                    }}
+                    className="px-2.5 py-1 rounded-lg border border-sky-500/30 bg-sky-500/5 hover:bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold shrink-0 self-start"
+                  >
+                    Explain
+                  </button>
                 </div>
               );
             })}
@@ -1123,6 +1150,18 @@ export const CSPage = () => {
       <CsTimerModals
         focusTimer={focusTimer}
         hideFloatingFeedback={activeTab === 'time_coach'}
+      />
+
+      {/* Section 3.7 Deep Topic Breakdown Drawer */}
+      <CsTopicBreakdownDrawer
+        isOpen={Boolean(breakdownTarget)}
+        onClose={() => setBreakdownTarget(null)}
+        topicTarget={breakdownTarget}
+        onGenerateProjectFromTopic={(bd) => {
+          setProjectSeedFromBreakdown(bd?.topicTitle || '');
+          setBreakdownTarget(null);
+          setActiveTab('builds_quests');
+        }}
       />
     </div>
   );
