@@ -189,7 +189,7 @@ export function createGroqResilienceEngine({
   keys = [],
   defaultModel = env.GROQ_MODEL,
   fastModel = env.GROQ_FAST_MODEL || env.GROQ_MODEL,
-  clientFactory = (apiKey) => new Groq({ apiKey }),
+  clientFactory = (apiKey) => new Groq({ apiKey, maxRetries: 0 }),
   sleepFn = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   nowFn = () => Date.now(),
   maxCacheEntries = 500,
@@ -441,8 +441,13 @@ export function createGroqResilienceEngine({
             (k) => k.index !== keyEntry.index && k.cooldownUntil <= nowFn()
           );
           if (!readyAlternate) {
-            // Priority 3: Exponential backoff with jitter, honouring Retry-After
+            // Fast-fail immediately if this key hit daily TPD quota or demands a >15s cooldown (preventing 34s UI hangs)
+            const isDailyQuotaLimit = /tokens per day|\bTPD\b/i.test(safeMsg);
             const retryAfterMs = parseRetryAfterMs(err);
+            if (isDailyQuotaLimit || (retryAfterMs !== null && retryAfterMs > 15000)) {
+              throw lastError;
+            }
+            // Priority 3: Exponential backoff with jitter, honouring short Retry-After windows
             const jitter = Math.floor(Math.random() * 100);
             const backoff =
               retryAfterMs !== null

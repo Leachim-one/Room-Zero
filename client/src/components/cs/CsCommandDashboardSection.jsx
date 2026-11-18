@@ -47,7 +47,16 @@ export default function CsCommandDashboardSection({
       .catch(() => {});
   }, [refreshKey]);
 
-  if (!dash) return null;
+  if (!dash) {
+    return (
+      <div
+        data-testid="cs-command-dashboard"
+        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] px-4 py-3 text-[11px] font-mono text-slate-400 animate-pulse"
+      >
+        Loading CS Command Telemetry...
+      </div>
+    );
+  }
 
   return (
     <div

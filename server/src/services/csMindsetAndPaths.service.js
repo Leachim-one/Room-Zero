@@ -282,7 +282,7 @@ export function computeMenaceScoreAndRank({
 
 export async function getMindsetAndMenaceOverview(
   userId,
-  { timezone = DEFAULT_TZ, hypeMode = false, regenerate = false } = {}
+  { timezone = DEFAULT_TZ, hypeMode = false, regenerate = false, skipAiBriefing = false } = {}
 ) {
   const tz = timezone || DEFAULT_TZ;
   const today = toLocalDateString(new Date(), tz);
@@ -371,7 +371,7 @@ export async function getMindsetAndMenaceOverview(
     };
 
     try {
-      if (!burnout.burnoutFlagged) {
+      if (!burnout.burnoutFlagged && !skipAiBriefing) {
         const aiB = await callGroqJson({
           feature: 'general_json',
           systemPrompt:
@@ -595,7 +595,7 @@ export async function getCommandDashboard(userId, timezone = DEFAULT_TZ) {
     CsOpportunity.find({ userId, status: 'standby' }).lean(),
     CsDirectionPlan.findOne({ userId, status: 'active' }).lean(),
     CsRichProject.find({ userId }).lean(),
-    getMindsetAndMenaceOverview(userId, { timezone: tz }),
+    getMindsetAndMenaceOverview(userId, { timezone: tz, skipAiBriefing: true }),
     CsFounderBook.findOne({ userId, status: 'reading' }).lean(),
     getMoneyOverviewAndLedger(userId, tz).catch(() => null),
   ]);
