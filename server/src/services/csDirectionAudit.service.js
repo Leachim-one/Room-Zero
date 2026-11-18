@@ -5,6 +5,8 @@ import { CsDecisionJournal } from '../models/CsDecisionJournal.js';
 import { CsDayLedger } from '../models/CsDayLedger.js';
 import { CsStudySession } from '../models/CsStudySession.js';
 import { CurriculumLevel } from '../models/CurriculumLevel.js';
+import { CsMentorProfile } from '../models/CsMentorProfile.js';
+import { getLiveUsdNgnRates, formatNaira } from './csCurrency.service.js';
 import {
   USER_AMBITION_VERBATIM,
   SECTION_1_TRAINEE_BASELINE,
@@ -81,9 +83,9 @@ export async function generateDirectionRecommendation({
         china: 'Global trade/cross-border e-commerce suppliers and SaaS teams need localization, payment connectors, and supply-chain integrations.',
       },
       estimatedIncomeRanges: [
-        { stage: 'Horizon 1 First Paid Work (Months 3-6, Estimate)', estimateNote: 'Estimated $150-$800 per small client MVP / Paystack integration / automation build (highly dependent on outreach & proof of work).' },
-        { stage: 'Horizon 1 Remote Junior/Mid Contract (Months 6-12, Estimate)', estimateNote: 'Estimated $800-$2,500/month global remote contract or recurring SME retainers once 2-3 verified live products ship.' },
-        { stage: 'Horizon 2 Owned Product / SaaS (Years 1-4, Estimate)', estimateNote: 'Estimated $1k-$10k+ MRR potential from niche B2B SaaS / fintech tooling — requires customer discovery and distribution.' },
+        { stage: 'Horizon 1 First Paid Work (Months 3-6, Estimate)', estimateNote: 'Roughly ₦200,000–₦1,000,000 per small client MVP / Paystack integration / automation build (highly dependent on outreach & proof of work).' },
+        { stage: 'Horizon 1 Remote Junior/Mid Contract (Months 6-12, Estimate)', estimateNote: 'Roughly ₦1,100,000–₦3,500,000/month global remote contract (converted from USD/EUR) or recurring Nigerian SME retainers once 2-3 verified live products ship.' },
+        { stage: 'Horizon 2 Owned Product / SaaS (Years 1-4, Estimate)', estimateNote: 'Roughly ₦1,500,000–₦15,000,000+ MRR potential from niche B2B SaaS / fintech tooling — requires customer discovery and distribution.' },
       ],
     },
     backupPath: {
@@ -162,8 +164,8 @@ export async function generateDirectionRecommendation({
         ],
         firstIncomeMilestones: [
           'Deploy first production full-stack API + UI live',
-          'Earn first paid freelance or micro-product Naira/USD',
-          'Cross $100 -> $1,000/month global remote run-rate',
+          'Earn first paid freelance or micro-product Naira/USD settled in ₦',
+          'Cross ₦100,000+ cumulative -> ₦1,000,000/month global remote run-rate',
         ],
       },
       horizon2Own: {
@@ -198,13 +200,13 @@ export async function generateDirectionRecommendation({
         sector: 'WhatsApp / Commerce SME Automation',
         opportunity: 'Inventory, invoicing, automated order follow-up, and AI-assisted customer triage for African & global social-commerce sellers.',
         whyFromNigeria: 'Massive underserved SME market running businesses on WhatsApp & Instagram.',
-        estimateNote: 'Estimate: $10-$50/mo SME tiers compound once distribution works.',
+        estimateNote: 'Estimate: roughly ₦15,000–₦75,000/mo SME tiers compound once distribution works.',
       },
       {
         sector: 'Global Remote Full-Stack + AI Product Studio / Micro-SaaS',
-        opportunity: 'Earn USD/EUR revenue from US, France, Canada clients while operating with Nigerian cost advantage.',
-        whyFromNigeria: 'Currency arbitrage funds your Horizon 2 equity runway cleanly without relocating.',
-        estimateNote: 'Estimate: $1,500-$4,000/mo remote contract income accelerates savings & capital.',
+        opportunity: 'Earn USD/EUR revenue from US, France, Canada clients settled into Naira while operating with Nigerian cost advantage.',
+        whyFromNigeria: 'FX arbitrage extends your Horizon 2 equity runway cleanly without relocating.',
+        estimateNote: 'Estimate: roughly ₦2,000,000–₦5,500,000/mo remote contract income accelerates savings & capital depending on live FX rate.',
       },
     ],
     curriculumBackboneVerdict: {
@@ -219,11 +221,11 @@ export async function generateDirectionRecommendation({
         { stepNumber: 1, title: 'Lock core MERN fundamentals (JS/Node/Express/React/MongoDB)', targetOutcome: 'Complete Core path daily quotas with real tiny builds instead of passive reading', estHours: 80, completed: false },
         { stepNumber: 2, title: 'Ship 2 deployed live apps (one using Paystack/Stripe test billing, one solving a real workflow)', targetOutcome: '2 verifiable live URLs + clean GitHub repos', estHours: 70, completed: false },
         { stepNumber: 3, title: 'Add Cloud Deployment & Practical AI APIs (Groq/OpenAI tool-calling)', targetOutcome: '1 production full-stack + AI web app shipped', estHours: 45, completed: false },
-        { stepNumber: 4, title: 'Launch Portfolio, GitHub, CV, LinkedIn & Daily Client/User Outreach', targetOutcome: 'Earn First Online Naira -> First $100 -> First $1,000/month', estHours: 40, completed: false },
+        { stepNumber: 4, title: 'Launch Portfolio, GitHub, CV, LinkedIn & Daily Client/User Outreach', targetOutcome: 'Earn First Online Naira -> First ₦100,000 -> First ₦1,000,000/month', estHours: 40, completed: false },
       ],
       oneYearMap: [
         'Q1-Q2: Clear Core MERN + ship 3 deployed portfolio builds with real auth, databases, tests & payment webhooks.',
-        'Q3: Land first paying freelance/remote clients or paid SME builds; cross first $100 -> $1,000/mo.',
+        'Q3: Land first paying freelance/remote clients or paid SME builds; cross first ₦100,000 -> ₦1,000,000/mo.',
         'Q4: Niche into fintech/commerce workflows + AI automation; bank capital to fund Horizon 2 product bets.',
       ],
       fiveYearMap: [
@@ -344,10 +346,24 @@ export async function runQuarterlyDirectionReview(userId, planId, timezone = DEF
   const today = toLocalDateString(new Date(), timezone);
   const periodLabel = currentQuarterLabel(today);
 
-  const [currState, sessions] = await Promise.all([
+  const [currState, sessions, rates, profile] = await Promise.all([
     getCurrentCurriculumState(userId, timezone).catch(() => null),
     CsStudySession.find({ userId }).sort({ createdAt: -1 }).limit(90).lean(),
+    getLiveUsdNgnRates({ timezone }).catch(() => null),
+    CsMentorProfile.findOne({ userId }).lean(),
   ]);
+
+  const livingNgn = Number(profile?.onboarding?.monthlyLivingCostNgn || 0);
+  const fxRecheckNote = rates?.available
+    ? `Quarterly Naira calibration (${rates.rateDate}): USD/NGN ref ₦${rates.parallelRate || rates.officialRate}${livingNgn > 0 ? ` against ${formatNaira(livingNgn)}/mo living baseline` : ''} — re-verify Wealth Ladder targets against inflation & FX.`
+    : 'Quarterly Naira calibration: review Wealth Ladder NGN targets against current inflation and payout platform FX rates.';
+
+  if (rates?.available) {
+    await CsMentorProfile.updateOne(
+      { userId },
+      { $set: { 'fxPreference.lastQuarterlyLadderCheckDate': today } }
+    );
+  }
 
   const totalHoursLearned =
     Math.round((sessions.filter((s) => s.type !== 'building').reduce((a, b) => a + (b.durationSec || 0), 0) / 3600) * 10) / 10;
@@ -375,6 +391,7 @@ export async function runQuarterlyDirectionReview(userId, planId, timezone = DEF
     adjustments: [
       'Ensure at least 2 hours building for every 1 hour learning.',
       'Push verified commits and live links before marking milestones complete.',
+      fxRecheckNote,
     ],
   };
 

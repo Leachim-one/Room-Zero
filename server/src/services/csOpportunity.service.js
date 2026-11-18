@@ -4,6 +4,7 @@ import { CsDayLedger } from '../models/CsDayLedger.js';
 import { buildPrivacySafeAiContext } from './csMentorProfile.service.js';
 import { getDirectionPlans } from './csDirectionAudit.service.js';
 import { performWebResearch } from './csWebResearch.service.js';
+import { getLiveUsdNgnRates, parseMoneyInputToNaira } from './csCurrency.service.js';
 import { callGroqJson } from './groqService.js';
 import { toLocalDateString } from './progressEvents.service.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -127,6 +128,13 @@ export async function evaluateOpportunity({
 
   // 2. Ethical & Scam Screen (instant DROP)
   const scamCheck = screenIllegalOrScamOpportunity(cleanTitle, description, claimedIncome);
+  const preRates = await getLiveUsdNgnRates({ timezone: tz }).catch(() => null);
+  const preProfile = scamCheck.isIllegalOrScam ? null : null;
+  let parsedClaimedIncome = parseMoneyInputToNaira(claimedIncome, { rates: preRates, profile: preProfile });
+  let parsedEstimatedCost = parseMoneyInputToNaira(estimatedCost, { rates: preRates, profile: preProfile });
+  let nairaClaimedDisplay = parsedClaimedIncome.parsed ? parsedClaimedIncome.displayNaira : claimedIncome;
+  let nairaCostDisplay = parsedEstimatedCost.parsed ? parsedEstimatedCost.displayNaira : estimatedCost;
+  let rates = preRates;
 
   let evaluation;
   let sources = [];
@@ -150,6 +158,11 @@ export async function evaluateOpportunity({
         maxResults: 3,
       }),
     ]);
+
+    parsedClaimedIncome = parseMoneyInputToNaira(claimedIncome, { rates, profile: aiCtx.profile });
+    parsedEstimatedCost = parseMoneyInputToNaira(estimatedCost, { rates, profile: aiCtx.profile });
+    nairaClaimedDisplay = parsedClaimedIncome.parsed ? parsedClaimedIncome.displayNaira : claimedIncome;
+    nairaCostDisplay = parsedEstimatedCost.parsed ? parsedEstimatedCost.displayNaira : estimatedCost;
 
     sources = research.results || [];
 
@@ -181,13 +194,21 @@ export async function evaluateOpportunity({
       const aiEval = await callGroqJson({
         feature: 'general_json',
         systemPrompt:
-          `You are the Opportunity Gatekeeper for Room Zero's CS Career Mentor.\n` +
+          `You are the Opportunity Gatekeeper for Room Zero's CS Career Mentor (Nigerian builder targeting remote income).\n` +
           `Goal: Turn trainee into a shipping founder in Nigeria earning remote software income (Horizon 1 Earn -> Horizon 2 Own -> Horizon 3 Scale).\n` +
           `Ambition (2B.A): "${aiCtx.profile.ambitionStatement}"\n` +
+          `Section 2C Naira Rule: State claimed income and cost in Nigerian Naira (₦), noting the FX rate & date used, and judge realism directly in Naira terms (never state income figures as guaranteed facts).\n` +
           `Return strictly ONE verdict: "adopted", "standby", or "dropped". Any scam/Ponzi/ToS abuse MUST be "dropped". Distractions ("learn Rust", "TikTok rewards", random hustle detours when fundamentals aren't finished) must be "standby" or "dropped". Client/freelance/payment/SaaS opportunities directly aligned with full-stack + AI skills can be "adopted".\n` +
           `Strict JSON: { "status": "adopted"|"standby"|"dropped", "verdictReasoning": string, "horizonFit": string, "wealthLadderRung": string, "standbyTrigger": string, "standbyRevisitDays": number|null, "dropReason": string, "adoptedActionSteps": string[] }`,
         userPrompt: JSON.stringify({
-          idea: { title: cleanTitle, description, suggestedBy, claimedIncome, estimatedCost, timeNeeded },
+          idea: {
+            title: cleanTitle,
+            description,
+            suggestedBy,
+            claimedIncome: nairaClaimedDisplay,
+            estimatedCost: nairaCostDisplay,
+            timeNeeded,
+          },
           chosenDirection: dirData.activePlan?.primaryPath?.name || aiCtx.profile.chosenDirection?.primaryPath || 'Full-Stack Web + Applied AI',
           dailyFreeHours: aiCtx.profile.onboarding?.dailyAvailableHours || 3,
           priorDroppedMatch: priorDropped
@@ -225,8 +246,17 @@ export async function evaluateOpportunity({
     normalizedTitle: normTitle,
     description: String(description || '').trim(),
     suggestedBy: String(suggestedBy || 'Friend').trim(),
-    claimedIncome: String(claimedIncome || '').trim(),
-    estimatedCost: String(estimatedCost || '').trim(),
+    claimedIncome: String(nairaClaimedDisplay || claimedIncome || '').trim(),
+    estimatedCost: String(nairaCostDisplay || estimatedCost || '').trim(),
+    claimedIncomeOriginalAmount: parsedClaimedIncome.originalAmount ?? null,
+    claimedIncomeCurrency: parsedClaimedIncome.currency || 'NGN',
+    claimedIncomeNaira: parsedClaimedIncome.nairaValue ?? null,
+    estimatedCostOriginalAmount: parsedEstimatedCost.originalAmount ?? 0,
+    estimatedCostCurrency: parsedEstimatedCost.currency || 'NGN',
+    estimatedCostNaira: parsedEstimatedCost.nairaValue ?? 0,
+    exchangeRateUsed: parsedClaimedIncome.exchangeRateUsed || rates?.parallelRate || rates?.officialRate || null,
+    rateDate: parsedClaimedIncome.rateDate || rates?.rateDate || '',
+    rateTier: parsedClaimedIncome.rateTier || 'parallel',
     timeNeeded: String(timeNeeded || '').trim(),
     status: evaluation.status,
     verdictReasoning: evaluation.verdictReasoning,

@@ -93,6 +93,18 @@ export async function saveOnboarding(userId, payload = {}, user = null) {
     energyPeak: payload.energyPeak || existing.energyPeak || 'early_morning',
     learningStyle: payload.learningStyle || existing.learningStyle || 'build_first_with_clear_explanations',
     financialConstraints: payload.financialConstraints ?? existing.financialConstraints ?? '',
+    monthlyLivingCostNgn:
+      payload.monthlyLivingCostNgn !== undefined
+        ? Math.max(0, Number(payload.monthlyLivingCostNgn) || 0)
+        : existing.monthlyLivingCostNgn ?? 0,
+    minComfortableIncomeNgn:
+      payload.minComfortableIncomeNgn !== undefined
+        ? Math.max(0, Number(payload.minComfortableIncomeNgn) || 0)
+        : existing.minComfortableIncomeNgn ?? 0,
+    annualIncomeTargetNgn:
+      payload.annualIncomeTargetNgn !== undefined
+        ? Math.max(0, Number(payload.annualIncomeTargetNgn) || 0)
+        : existing.annualIncomeTargetNgn ?? 0,
     commitments: payload.commitments ?? existing.commitments ?? '',
     fears: payload.fears ?? existing.fears ?? '',
     successDefinition: payload.successDefinition ?? existing.successDefinition ?? '',
@@ -177,8 +189,24 @@ export async function saveWeeklyReflection(userId, payload = {}, timezone = DEFA
         : 7,
     burnoutSignals: Boolean(payload.burnoutSignals),
     nextWeekAdjustment: String(payload.nextWeekAdjustment || '').trim().slice(0, 1000),
+    monthlyLivingCostNgn:
+      payload.monthlyLivingCostNgn !== undefined && payload.monthlyLivingCostNgn !== ''
+        ? Math.max(0, Number(payload.monthlyLivingCostNgn) || 0)
+        : null,
+    minComfortableIncomeNgn:
+      payload.minComfortableIncomeNgn !== undefined && payload.minComfortableIncomeNgn !== ''
+        ? Math.max(0, Number(payload.minComfortableIncomeNgn) || 0)
+        : null,
+    annualIncomeTargetNgn:
+      payload.annualIncomeTargetNgn !== undefined && payload.annualIncomeTargetNgn !== ''
+        ? Math.max(0, Number(payload.annualIncomeTargetNgn) || 0)
+        : null,
     isPrivate: Boolean(payload.isPrivate),
   };
+
+  if (entry.monthlyLivingCostNgn !== null) profile.onboarding.monthlyLivingCostNgn = entry.monthlyLivingCostNgn;
+  if (entry.minComfortableIncomeNgn !== null) profile.onboarding.minComfortableIncomeNgn = entry.minComfortableIncomeNgn;
+  if (entry.annualIncomeTargetNgn !== null) profile.onboarding.annualIncomeTargetNgn = entry.annualIncomeTargetNgn;
 
   const idx = profile.weeklyReflections.findIndex((r) => r.weekKey === weekKey);
   if (idx >= 0) {

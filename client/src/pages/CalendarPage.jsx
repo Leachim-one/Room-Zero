@@ -805,6 +805,20 @@ export const CalendarPage = () => {
                     <strong>Mentor Verdict:</strong> {csDay.mentorDayVerdict.summary}
                   </div>
                 )}
+
+                {csDay.moneyLogs?.length > 0 && (
+                  <div className="pt-1 border-t border-sky-500/20 space-y-1 font-mono text-[10px]">
+                    <div className="font-bold text-emerald-500 uppercase">Money Log (₦)</div>
+                    {csDay.moneyLogs.map((m) => (
+                      <div key={m._id} className="flex justify-between text-slate-700 dark:text-slate-200">
+                        <span>{m.type === 'cost' ? 'Cost' : 'Received'}: {m.source}</span>
+                        <span className={m.type === 'cost' ? 'text-rose-500' : 'text-emerald-500'}>
+                          {m.type === 'cost' ? '-' : '+'}{m.displayAmount}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })()}
@@ -919,6 +933,7 @@ export const CalendarPage = () => {
                   <span className="text-sky-500 uppercase">{s.periodType} · {s.periodKey}</span>
                   <span className="text-slate-400">
                     {s.metrics?.hoursLearned || 0}h learn / {s.metrics?.hoursBuilt || 0}h build
+                    {s.moneyMetrics ? ` · Net ₦${Math.round(s.moneyMetrics.netNaira || 0).toLocaleString('en-US')}` : ''}
                   </span>
                 </div>
                 <p className="font-sans text-slate-700 dark:text-slate-200">{s.narrativeSummary}</p>

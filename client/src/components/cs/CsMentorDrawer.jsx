@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import CsMentorMessageRenderer from './CsMentorMessageRenderer';
 
 const API_BASE = api.defaults.baseURL || 'http://localhost:5000/api/v1';
 
@@ -475,13 +476,13 @@ export default function CsMentorDrawer({
               className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} space-y-1.5`}
             >
               <div
-                className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 leading-relaxed whitespace-pre-wrap ${
+                className={`max-w-[92%] min-w-0 rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                   isUser
-                    ? 'bg-sky-600 text-white font-medium'
+                    ? 'bg-sky-600 text-white font-medium whitespace-pre-wrap'
                     : 'bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100'
                 }`}
               >
-                {msg.content}
+                {isUser ? msg.content : <CsMentorMessageRenderer content={msg.content} isStreaming={false} />}
               </div>
 
               {/* Cited Live Research Sources */}
@@ -565,9 +566,9 @@ export default function CsMentorDrawer({
             )}
             <div
               data-testid="mentor-streaming-bubble"
-              className="max-w-[92%] rounded-2xl px-3.5 py-2.5 bg-slate-100 dark:bg-slate-900 border border-sky-500/30 text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed"
+              className="max-w-[92%] min-w-0 rounded-2xl px-3.5 py-2.5 bg-slate-100 dark:bg-slate-900 border border-sky-500/30 text-slate-800 dark:text-slate-100 leading-relaxed"
             >
-              {streamingContent || 'Thinking...'}
+              <CsMentorMessageRenderer content={streamingContent} isStreaming={true} />
             </div>
             {streamingSources.length > 0 && (
               <div className="flex flex-wrap gap-1">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Hammer,
   ShieldCheck,
@@ -62,6 +62,7 @@ export default function CsBuildsAndQuestsPanel({
   const [helpOpenId, setHelpOpenId] = useState(null);
   const [helpQuestion, setHelpQuestion] = useState('');
   const [askingHelp, setAskingHelp] = useState(false);
+  const projectLoadSeqRef = useRef(0);
 
   useEffect(() => {
     if (initialTopicSeed) setProjTopicInput(initialTopicSeed);
@@ -72,6 +73,7 @@ export default function CsBuildsAndQuestsPanel({
   }, [initialSubTab]);
 
   const loadAll = async () => {
+    const reqSeq = ++projectLoadSeqRef.current;
     try {
       const [pRes, gRes, rRes, qRes] = await Promise.all([
         api.get('/cs-mentor/projects'),
@@ -80,9 +82,10 @@ export default function CsBuildsAndQuestsPanel({
         api.get('/cs-mentor/quests'),
       ]);
       const pList = pRes.data?.data?.projects || [];
-      setProjects(pList);
-      if (!activeProjectId && pList.length > 0) {
-        setActiveProjectId(pList[0]._id);
+      // Do not allow an older initial fetch to overwrite projects just created concurrently
+      if (reqSeq === projectLoadSeqRef.current) {
+        setProjects((prev) => (pList.length === 0 && prev.length > 0 ? prev : pList));
+        setActiveProjectId((curr) => curr || pList[0]?._id || null);
       }
       setGithubStatus(gRes.data?.data || { connected: false, username: '' });
       setReviews(rRes.data?.data?.reviews || []);
@@ -114,7 +117,8 @@ export default function CsBuildsAndQuestsPanel({
       });
       const created = res.data?.data?.project;
       if (created) {
-        setProjects((prev) => [created, ...prev]);
+        projectLoadSeqRef.current += 1;
+        setProjects((prev) => [created, ...prev.filter((p) => p._id !== created._id)]);
         setActiveProjectId(created._id);
         setProjTopicInput('');
         setCombineTopicsInput('');

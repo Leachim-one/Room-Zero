@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Flame,
   Clock,
@@ -22,18 +22,29 @@ export default function CsCommandDashboardSection({
 }) {
   const [dash, setDash] = useState(null);
   const [expanded, setExpanded] = useState(expandedDefault);
+  const mountedRef = useRef(true);
+  const reqSeqRef = useRef(0);
+  const appliedSeqRef = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const seq = ++reqSeqRef.current;
     api
       .get('/cs-mentor/command-dashboard')
       .then((res) => {
-        if (!cancelled) setDash(res.data?.data || null);
+        if (!mountedRef.current) return;
+        if (seq >= appliedSeqRef.current) {
+          appliedSeqRef.current = seq;
+          setDash(res.data?.data || null);
+        }
       })
       .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
   }, [refreshKey]);
 
   if (!dash) return null;
@@ -62,6 +73,18 @@ export default function CsCommandDashboardSection({
           <div className="text-[11px] font-sans text-slate-500">
             <strong>Today:</strong> {dash.hoursToday?.learned || 0}h learn / {dash.hoursToday?.built || 0}h build
           </div>
+
+          {dash.money?.summary && (
+            <button
+              type="button"
+              onClick={() => onNavigateTab?.('wealth_library')}
+              data-testid="command-money-strip"
+              className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+            >
+              Net: {dash.money.summary.monthlyNetFormatted}
+              {dash.money.summary.runwayMonths !== null ? ` · Runway: ${dash.money.summary.runwayMonths}mo` : ''}
+            </button>
+          )}
 
           {dash.standbyDueCount > 0 && (
             <button
@@ -161,6 +184,33 @@ export default function CsCommandDashboardSection({
               Weekly: {dash.latestWeeklyVerdict ? `${dash.latestWeeklyVerdict.consistencyRating}/10` : 'None yet'} • Quarterly: {dash.latestQuarterlyVerdict ? dash.latestQuarterlyVerdict.verdict.toUpperCase() : 'Run Check'}
             </div>
           </div>
+
+          {dash.money?.summary && (
+            <div
+              onClick={() => onNavigateTab?.('wealth_library')}
+              className="sm:col-span-2 lg:col-span-4 p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500 cursor-pointer flex flex-wrap items-center justify-between gap-3"
+            >
+              <div className="flex flex-wrap items-center gap-4 text-[11px]">
+                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase">
+                  Naira Cashflow (2C):
+                </span>
+                <span>Received: <strong>{dash.money.summary.monthlyIncomeFormatted}</strong></span>
+                <span>Costs: <strong>{dash.money.summary.monthlyCostsFormatted}</strong></span>
+                <span>Net: <strong>{dash.money.summary.monthlyNetFormatted}</strong></span>
+                <span>
+                  Runway:{' '}
+                  <strong>
+                    {dash.money.summary.runwayMonths !== null ? `${dash.money.summary.runwayMonths} months` : 'Set living cost in Onboarding'}
+                  </strong>
+                </span>
+              </div>
+              {dash.money.rates?.available && (
+                <span className="text-[10px] font-mono text-slate-400">
+                  USD/NGN: Official ₦{dash.money.rates.officialRate} · Parallel est. ₦{dash.money.rates.parallelRate} ({dash.money.rates.rateDate})
+                </span>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

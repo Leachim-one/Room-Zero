@@ -13,6 +13,7 @@ import {
 import { formatDayLedgerResponse } from './csMentorLedger.service.js';
 import { getCurrentCurriculumState } from './curriculum.service.js';
 import { performWebResearch, shouldRunWebResearch } from './csWebResearch.service.js';
+import { getMoneyOverviewAndLedger } from './csCurrency.service.js';
 import { streamGroqChat } from './groqService.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
@@ -168,7 +169,7 @@ export async function streamMentorReply({
   }
 
   // Gather privacy-safe context in parallel
-  const [aiCtx, curriculumState, recentLedgers, historyMsgs] = await Promise.all([
+  const [aiCtx, curriculumState, recentLedgers, historyMsgs, moneyOverview] = await Promise.all([
     buildPrivacySafeAiContext(userId, tz),
     getCurrentCurriculumState(userId, tz).catch(() => null),
     CsDayLedger.find({ userId }).sort({ date: -1 }).limit(7).lean(),
@@ -176,6 +177,7 @@ export async function streamMentorReply({
       .sort({ createdAt: -1 })
       .limit(18)
       .lean(),
+    getMoneyOverviewAndLedger(userId, tz).catch(() => null),
   ]);
 
   const curriculumSummary = curriculumState
@@ -220,6 +222,7 @@ export async function streamMentorReply({
     recentLedgerSummary,
     publicLifeSummary: aiCtx.publicLifeSummary,
     webResearchResults: researchData.results,
+    moneyOverview,
   });
 
   const chronologicalHistory = [...historyMsgs]
@@ -255,8 +258,8 @@ export async function streamMentorReply({
   } catch (err) {
     if (signal?.aborted) throw err;
     // Honest degraded fallback when Groq is offline/rate-limited
-    const nextTopic = curriculumSummary?.todaysMissionTopics?.[0] || 'your current MERN module';
-    rawAssistantText = `Live AI Mentor completion is temporarily unavailable (${err?.message || 'upstream timeout'}), so here is an honest grounded next step from your local state:\n\n1. Open **${nextTopic}** and run one focused 60-minute learning block followed by 120 minutes of building.\n2. Remember why you started: *"${aiCtx.profile.ambitionStatement}"*\n3. Next immediate action: log a short session in your Progress Ledger or complete today's daily check-in so your plan calibrates around your real schedule.`;
+    const nextTopic = curriculumSummary?.todaysMissionTopics?.[0] || 'your current core module';
+    rawAssistantText = `The live AI model couldn't respond right now (${err?.message || 'upstream timeout'}), so let's keep things simple from your saved progress. Today, open ${nextTopic} and run a focused one-hour learning block followed by two hours of building something small you can actually test.\n\nKeep moving forward for the real reason you set: "${aiCtx.profile.ambitionStatement}"\n\nStart a timer on your next block now, and tell me what you get working when you wrap up.`;
     if (typeof onEvent === 'function') {
       onEvent('delta', { delta: rawAssistantText });
     }

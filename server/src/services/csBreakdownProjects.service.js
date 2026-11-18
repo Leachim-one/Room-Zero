@@ -296,7 +296,7 @@ export async function generateRichProject(
     ],
     estimatedHours: isCombined ? 8 : 14,
     portfolioValue: 'High signal if deployed live with clean README, tests, and zero tutorial clones.',
-    incomeValueEstimate: 'Builds direct reusable proof-of-work supporting Estimated $150-$600 freelance/SME MVP offers.',
+    incomeValueEstimate: 'Builds direct reusable proof-of-work supporting roughly ₦200,000–₦850,000 freelance or SME MVP offers (depending on scope & FX).',
     wealthLadderRung: 'Rung 1: First Online Naira Earned (Portfolio Proof Asset)',
   };
 

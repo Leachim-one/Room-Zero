@@ -10,9 +10,13 @@ import {
   AlertTriangle,
   Clock,
   Star,
+  Wallet,
+  RefreshCw,
+  Trash2,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { formatNaira } from '../../utils/currencyFormat';
 
 const STAGE_LABELS = {
   all: 'All Stages',
@@ -32,7 +36,27 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
   const [ladderData, setLadderData] = useState(null);
   const [celebrateIdx, setCelebrateIdx] = useState(1);
   const [celebrateProof, setCelebrateProof] = useState('');
+  const [confirmReceived, setConfirmReceived] = useState(true);
   const [celebrating, setCelebrating] = useState(false);
+
+  // Money Log & Live FX state (Section 2C)
+  const [moneyData, setMoneyData] = useState(null);
+  const [moneyForm, setMoneyForm] = useState({
+    type: 'income',
+    originalAmount: '',
+    originalCurrency: 'NGN',
+    rateTier: '',
+    customOverrideRate: '',
+    settlementStatus: 'received',
+    source: 'Client Contract',
+    category: 'client_work',
+    client: '',
+    project: '',
+    date: new Date().toISOString().slice(0, 10),
+  });
+  const [fxTierInput, setFxTierInput] = useState('parallel');
+  const [fxCustomInput, setFxCustomInput] = useState('');
+  const [fxRefreshing, setFxRefreshing] = useState(false);
 
   // Founder Library state (3.18)
   const [libraryData, setLibraryData] = useState(null);
@@ -55,10 +79,11 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
 
   const loadAll = async () => {
     try {
-      const [wRes, lRes, mRes] = await Promise.all([
+      const [wRes, lRes, mRes, moneyRes] = await Promise.all([
         api.get('/cs-mentor/wealth-ladder'),
         api.get('/cs-mentor/founder-library'),
         api.get('/cs-mentor/mental-models'),
+        api.get('/cs-mentor/money/overview'),
       ]);
       const wd = wRes.data?.data;
       setLadderData(wd);
@@ -73,6 +98,12 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
         setSelectedBookId(reading._id);
       }
       setMungerData(mRes.data?.data);
+      const md = moneyRes.data?.data;
+      setMoneyData(md);
+      if (md?.fxPreference) {
+        setFxTierInput(md.fxPreference.preferredRateTier || 'parallel');
+        setFxCustomInput(md.fxPreference.customPlatformRate || '');
+      }
     } catch (err) {
       toast.error(err.message || 'Failed loading Phase 7 panel');
     }
@@ -86,10 +117,15 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
   const handleCelebrateRung = async (e) => {
     e.preventDefault();
     if (!celebrateProof.trim()) return;
+    if (!confirmReceived) {
+      toast.error('Confirm the money has actually been received (not just invoiced or promised).');
+      return;
+    }
     setCelebrating(true);
     try {
       const res = await api.post(`/cs-mentor/wealth-ladder/${celebrateIdx}/celebrate`, {
         celebrationProof: celebrateProof.trim(),
+        confirmedActuallyReceived: confirmReceived,
       });
       setLadderData(res.data?.data);
       setCelebrateProof('');
@@ -105,7 +141,64 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
   const handleCustomizeLadder = async () => {
     const res = await api.post('/cs-mentor/wealth-ladder/customize');
     setLadderData(res.data?.data);
-    toast.success('Rungs customized cleanly to your active Career Direction!');
+    toast.success('Rungs calibrated cleanly in Naira (₦) to your direction & living baseline!');
+  };
+
+  const handleRefreshRates = async () => {
+    setFxRefreshing(true);
+    try {
+      const res = await api.post('/cs-mentor/money/rates/refresh');
+      setMoneyData((prev) => (prev ? { ...prev, rates: res.data?.data?.rates } : prev));
+      toast.success('Live USD/NGN exchange rate refreshed.');
+    } catch (err) {
+      toast.error(err.message || 'Could not refresh live rate');
+    } finally {
+      setFxRefreshing(false);
+    }
+  };
+
+  const handleSaveFxPreference = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api.patch('/cs-mentor/money/preferences', {
+        preferredRateTier: fxTierInput,
+        customPlatformRate: Number(fxCustomInput || 0),
+      });
+      setMoneyData((prev) => (prev ? { ...prev, fxPreference: res.data?.data?.fxPreference } : prev));
+      toast.success('FX conversion preference saved.');
+    } catch (err) {
+      toast.error(err.message || 'Failed saving FX preference');
+    }
+  };
+
+  const handleAddMoneyEntry = async (e) => {
+    e.preventDefault();
+    if (!moneyForm.originalAmount) return;
+    try {
+      const res = await api.post('/cs-mentor/money/logs', {
+        ...moneyForm,
+        originalAmount: Number(moneyForm.originalAmount),
+        customOverrideRate: moneyForm.customOverrideRate ? Number(moneyForm.customOverrideRate) : undefined,
+        rateTier: moneyForm.rateTier || undefined,
+      });
+      setMoneyData(res.data?.data);
+      setMoneyForm((p) => ({ ...p, originalAmount: '', customOverrideRate: '', client: '', project: '' }));
+      toast.success('Money log saved in Naira (₦)!');
+      if (onProgressUpdated) onProgressUpdated();
+    } catch (err) {
+      toast.error(err.message || 'Failed saving money entry');
+    }
+  };
+
+  const handleDeleteMoneyEntry = async (entryId) => {
+    try {
+      const res = await api.delete(`/cs-mentor/money/logs/${entryId}`);
+      setMoneyData(res.data?.data);
+      toast.info('Money entry deleted.');
+      if (onProgressUpdated) onProgressUpdated();
+    } catch (err) {
+      toast.error(err.message || 'Could not delete entry');
+    }
   };
 
   const handleStartBook = async (bookId) => {
@@ -194,6 +287,7 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
       <div className="flex flex-wrap gap-2">
         {[
           { id: 'ladder', label: 'Wealth Ladder (3.17)', icon: TrendingUp },
+          { id: 'money', label: 'Money Log & FX (₦)', icon: Wallet },
           { id: 'library', label: 'Founder Library & 25% Cap (3.18)', icon: BookOpen },
           { id: 'munger', label: 'Mental Models & Journal (3.19)', icon: Brain },
         ].map((t) => {
@@ -296,6 +390,17 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
                     {celebrating ? 'Logging...' : 'Celebrate Rung'}
                   </button>
                 </div>
+                <label className="flex items-center gap-2 text-[11px] font-sans text-slate-600 dark:text-slate-300 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    data-testid="confirm-actually-received-checkbox"
+                    checked={confirmReceived}
+                    onChange={(e) => setConfirmReceived(e.target.checked)}
+                  />
+                  <span>
+                    I confirm this money has <strong>actually been received</strong> (never invoiced or promised). Total logged received: <strong>{ladderData.receivedIncomeTotalFormatted || '₦0'}</strong>
+                  </span>
+                </label>
               </form>
             </div>
 
@@ -698,6 +803,335 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* SECTION 2C: Money Log & Live FX Rates (Naira First) */}
+      {subTab === 'money' && (
+        <div data-testid="money-log-panel" className="space-y-6 text-xs">
+          {/* Live USD/NGN Reference & Preference Bar */}
+          <div className="p-4 rounded-2xl border border-sky-500/30 bg-white dark:bg-[#0c1220] flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="font-mono text-[10px] font-bold uppercase text-sky-500">
+                USD / NGN Exchange Reference {moneyData?.rates?.rateDate ? `(Date: ${moneyData.rates.rateDate})` : ''}
+              </div>
+              {moneyData?.rates?.available ? (
+                <div className="font-sans text-slate-700 dark:text-slate-200 flex flex-wrap gap-3">
+                  <span>Official: <strong>{formatNaira(moneyData.rates.officialRate)}</strong></span>
+                  <span>Parallel est.: <strong>{formatNaira(moneyData.rates.parallelRate)}</strong></span>
+                  <span className="text-[11px] text-slate-400">
+                    ({moneyData.rates.isCachedFallback ? 'Cached fallback' : moneyData.rates.provider})
+                  </span>
+                </div>
+              ) : (
+                <div className="font-sans text-amber-500">
+                  Live FX offline — enter manual rate per entry or custom platform rate below.
+                </div>
+              )}
+            </div>
+
+            <form onSubmit={handleSaveFxPreference} className="flex flex-wrap items-center gap-2">
+              <select
+                data-testid="fx-preferred-tier-select"
+                value={fxTierInput}
+                onChange={(e) => setFxTierInput(e.target.value)}
+                className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono text-[11px]"
+              >
+                <option value="parallel">Use Parallel Rate</option>
+                <option value="official">Use Official Rate</option>
+                <option value="custom_platform">Use My Payout Platform Rate</option>
+              </select>
+              {fxTierInput === 'custom_platform' && (
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="Platform ₦/$ rate"
+                  value={fxCustomInput}
+                  onChange={(e) => setFxCustomInput(e.target.value)}
+                  className="w-32 p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono text-[11px]"
+                />
+              )}
+              <button
+                type="submit"
+                className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-[11px]"
+              >
+                Save Rate Rule
+              </button>
+              <button
+                type="button"
+                disabled={fxRefreshing}
+                onClick={handleRefreshRates}
+                className="px-3 py-2 rounded-xl border border-sky-500/30 text-sky-500 font-bold text-[11px] flex items-center gap-1"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${fxRefreshing ? 'animate-spin' : ''}`} />
+                <span>Refresh FX</span>
+              </button>
+            </form>
+          </div>
+
+          {/* Monthly Cashflow & Runway KPI Strip */}
+          {moneyData?.summary && (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="p-4 rounded-2xl border border-emerald-500/30 bg-white dark:bg-[#0c1220]">
+                <div className="text-[10px] font-bold uppercase text-emerald-500">Received This Month</div>
+                <div data-testid="money-monthly-income" className="text-lg font-bold font-mono mt-1 text-slate-900 dark:text-white">
+                  {moneyData.summary.monthlyIncomeFormatted}
+                </div>
+                <div className="text-[10px] font-sans text-slate-400">
+                  Invoiced/promised (not rung-counted): {moneyData.summary.monthlyPendingFormatted}
+                </div>
+              </div>
+              <div className="p-4 rounded-2xl border border-rose-500/30 bg-white dark:bg-[#0c1220]">
+                <div className="text-[10px] font-bold uppercase text-rose-500">Costs This Month</div>
+                <div data-testid="money-monthly-costs" className="text-lg font-bold font-mono mt-1 text-slate-900 dark:text-white">
+                  {moneyData.summary.monthlyCostsFormatted}
+                </div>
+                <div className="text-[10px] font-sans text-slate-400">Hosting, domain, APIs, data & power</div>
+              </div>
+              <div className="p-4 rounded-2xl border border-sky-500/30 bg-white dark:bg-[#0c1220]">
+                <div className="text-[10px] font-bold uppercase text-sky-500">Monthly Net Cashflow</div>
+                <div data-testid="money-monthly-net" className="text-lg font-bold font-mono mt-1 text-slate-900 dark:text-white">
+                  {moneyData.summary.monthlyNetFormatted}
+                </div>
+                <div className="text-[10px] font-sans text-slate-400">
+                  All-time received: {moneyData.summary.allTimeReceivedFormatted}
+                </div>
+              </div>
+              <div className="p-4 rounded-2xl border border-amber-500/30 bg-white dark:bg-[#0c1220]">
+                <div className="text-[10px] font-bold uppercase text-amber-500">Estimated Runway</div>
+                <div data-testid="money-runway" className="text-lg font-bold font-mono mt-1 text-slate-900 dark:text-white">
+                  {moneyData.summary.runwayMonths !== null ? `${moneyData.summary.runwayMonths} mo` : 'Set living cost'}
+                </div>
+                <div className="text-[10px] font-sans text-slate-400">
+                  Monthly baseline burn: {formatNaira(moneyData.summary.monthlyBurnNaira || 0)}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Form + History */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form
+              onSubmit={handleAddMoneyEntry}
+              className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-3"
+            >
+              <div className="font-bold uppercase text-emerald-500">Log Income or Cost (₦ / FX)</div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  data-testid="money-type-select"
+                  value={moneyForm.type}
+                  onChange={(e) =>
+                    setMoneyForm((p) => ({
+                      ...p,
+                      type: e.target.value,
+                      category: e.target.value === 'cost' ? 'hosting' : 'client_work',
+                      source: e.target.value === 'cost' ? 'Hosting / Data' : 'Client Contract',
+                    }))
+                  }
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-bold"
+                >
+                  <option value="income">Income (+)</option>
+                  <option value="cost">Cost (-)</option>
+                </select>
+                <select
+                  data-testid="money-currency-select"
+                  value={moneyForm.originalCurrency}
+                  onChange={(e) => setMoneyForm((p) => ({ ...p, originalCurrency: e.target.value }))}
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-bold"
+                >
+                  <option value="NGN">NGN (₦)</option>
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  required
+                  min="1"
+                  step="any"
+                  data-testid="money-amount-input"
+                  value={moneyForm.originalAmount}
+                  onChange={(e) => setMoneyForm((p) => ({ ...p, originalAmount: e.target.value }))}
+                  placeholder={`Amount (${moneyForm.originalCurrency})`}
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono"
+                />
+                <input
+                  type="date"
+                  value={moneyForm.date}
+                  onChange={(e) => setMoneyForm((p) => ({ ...p, date: e.target.value }))}
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono"
+                />
+              </div>
+
+              {moneyForm.originalCurrency !== 'NGN' && (
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    min="1"
+                    step="any"
+                    data-testid="money-override-rate-input"
+                    value={moneyForm.customOverrideRate}
+                    onChange={(e) => setMoneyForm((p) => ({ ...p, customOverrideRate: e.target.value }))}
+                    placeholder="Override ₦/unit rate (opt)"
+                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono"
+                  />
+                  <select
+                    value={moneyForm.rateTier}
+                    onChange={(e) => setMoneyForm((p) => ({ ...p, rateTier: e.target.value }))}
+                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-sans"
+                  >
+                    <option value="">Default FX Tier</option>
+                    <option value="parallel">Parallel</option>
+                    <option value="official">Official</option>
+                    <option value="custom_platform">Platform</option>
+                  </select>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={moneyForm.category}
+                  onChange={(e) => setMoneyForm((p) => ({ ...p, category: e.target.value }))}
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-sans"
+                >
+                  {moneyForm.type === 'income' ? (
+                    <>
+                      <option value="client_work">Client Work</option>
+                      <option value="freelance">Freelance</option>
+                      <option value="remote_contract">Remote Contract</option>
+                      <option value="product_saas">Owned SaaS / Product</option>
+                      <option value="other">Other Income</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="hosting">Hosting</option>
+                      <option value="domain">Domain</option>
+                      <option value="ai_api">AI / API Credits</option>
+                      <option value="data_internet">Data / Internet</option>
+                      <option value="power_generator">Power / Generator</option>
+                      <option value="tools">Software Tools</option>
+                      <option value="other">Other Cost</option>
+                    </>
+                  )}
+                </select>
+
+                {moneyForm.type === 'income' && (
+                  <select
+                    data-testid="money-settlement-select"
+                    value={moneyForm.settlementStatus}
+                    onChange={(e) => setMoneyForm((p) => ({ ...p, settlementStatus: e.target.value }))}
+                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-sans"
+                  >
+                    <option value="received">Actually Received</option>
+                    <option value="invoiced">Invoiced Only (Pending)</option>
+                    <option value="promised">Promised Only</option>
+                  </select>
+                )}
+              </div>
+
+              <input
+                type="text"
+                required
+                data-testid="money-source-input"
+                value={moneyForm.source}
+                onChange={(e) => setMoneyForm((p) => ({ ...p, source: e.target.value }))}
+                placeholder="Source (e.g. Paystack client integration)"
+                className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-sans"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={moneyForm.client}
+                  onChange={(e) => setMoneyForm((p) => ({ ...p, client: e.target.value }))}
+                  placeholder="Client (optional)"
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-sans"
+                />
+                <input
+                  type="text"
+                  value={moneyForm.project}
+                  onChange={(e) => setMoneyForm((p) => ({ ...p, project: e.target.value }))}
+                  placeholder="Project (optional)"
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-sans"
+                />
+              </div>
+
+              <button
+                type="submit"
+                data-testid="save-money-entry-btn"
+                className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold uppercase"
+              >
+                Save Money Entry (₦)
+              </button>
+            </form>
+
+            {/* Logged Entries List */}
+            <div className="lg:col-span-2 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-3">
+              <div className="font-bold uppercase text-slate-500">
+                Money Ledger ({moneyData?.entries?.length || 0} entries)
+              </div>
+              {!moneyData?.entries?.length ? (
+                <p className="font-sans text-slate-400">
+                  No entries yet. Log client income (NGN or USD/EUR/GBP) or operating costs (data, power, hosting, AI APIs) to track net monthly cashflow &amp; runway.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                  {moneyData.entries.map((entry) => (
+                    <div
+                      key={entry._id}
+                      data-testid="money-log-entry-row"
+                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 font-sans">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`px-2 py-0.5 rounded font-mono text-[9px] font-bold uppercase ${
+                              entry.type === 'income'
+                                ? entry.settlementStatus === 'received'
+                                  ? 'bg-emerald-500/15 text-emerald-500'
+                                  : 'bg-amber-500/15 text-amber-500'
+                                : 'bg-rose-500/15 text-rose-500'
+                            }`}
+                          >
+                            {entry.type === 'cost' ? 'COST' : entry.settlementStatus.toUpperCase()}
+                          </span>
+                          <span className="font-bold text-slate-900 dark:text-white">{entry.source}</span>
+                          <span className="font-mono text-[10px] text-slate-400">{entry.date}</span>
+                        </div>
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          {entry.client ? `Client: ${entry.client} · ` : ''}
+                          {entry.project ? `Project: ${entry.project} · ` : ''}
+                          Rate date: {entry.rateDate} ({entry.rateTier})
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span
+                          className={`font-mono font-bold ${
+                            entry.type === 'cost' ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'
+                          }`}
+                        >
+                          {entry.type === 'cost' ? '-' : '+'}
+                          {entry.displayAmount}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteMoneyEntry(entry._id)}
+                          className="text-slate-400 hover:text-rose-500"
+                          title="Delete entry"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

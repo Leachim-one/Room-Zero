@@ -45,6 +45,9 @@ export default function CsProfileAndLifePanel() {
     energyPeak: 'early_morning',
     learningStyle: 'build_first_with_clear_explanations',
     financialConstraints: '',
+    monthlyLivingCostNgn: 150000,
+    minComfortableIncomeNgn: 500000,
+    annualIncomeTargetNgn: 6000000,
     commitments: '',
     fears: '',
     successDefinition: '',
@@ -77,6 +80,9 @@ export default function CsProfileAndLifePanel() {
     consistencyRating: 7,
     burnoutSignals: false,
     nextWeekAdjustment: '',
+    monthlyLivingCostNgn: '',
+    minComfortableIncomeNgn: '',
+    annualIncomeTargetNgn: '',
     isPrivate: false,
   });
 
@@ -115,6 +121,9 @@ export default function CsProfileAndLifePanel() {
           energyPeak: p.onboarding?.energyPeak || 'early_morning',
           learningStyle: p.onboarding?.learningStyle || 'build_first_with_clear_explanations',
           financialConstraints: p.onboarding?.financialConstraints || '',
+          monthlyLivingCostNgn: p.onboarding?.monthlyLivingCostNgn ?? 150000,
+          minComfortableIncomeNgn: p.onboarding?.minComfortableIncomeNgn ?? 500000,
+          annualIncomeTargetNgn: p.onboarding?.annualIncomeTargetNgn ?? 6000000,
           commitments: p.onboarding?.commitments || '',
           fears: p.onboarding?.fears || '',
           successDefinition: p.onboarding?.successDefinition || '',
@@ -458,9 +467,60 @@ export default function CsProfileAndLifePanel() {
                   data-testid="onboarding-goals-input"
                   value={onboardingForm.goals}
                   onChange={(e) => setOnboardingForm((p) => ({ ...p, goals: e.target.value }))}
-                  placeholder="e.g. Ship deployable full-stack/AI apps, earn first $1k remote income from Nigeria..."
+                  placeholder="e.g. Ship deployable full-stack/AI apps, earn first ₦1,500,000/mo remote income from Nigeria..."
                   className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
                 />
+              </div>
+
+              <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
+                <div>
+                  <label className="font-mono text-[10px] uppercase text-emerald-600 dark:text-emerald-400 font-bold block mb-1">
+                    Monthly Living Cost (₦)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="5000"
+                    data-testid="onboarding-living-cost-ngn"
+                    value={onboardingForm.monthlyLivingCostNgn}
+                    onChange={(e) =>
+                      setOnboardingForm((p) => ({ ...p, monthlyLivingCostNgn: Number(e.target.value) }))
+                    }
+                    className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="font-mono text-[10px] uppercase text-emerald-600 dark:text-emerald-400 font-bold block mb-1">
+                    Min Comfortable Income / Mo (₦)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="10000"
+                    data-testid="onboarding-comfortable-income-ngn"
+                    value={onboardingForm.minComfortableIncomeNgn}
+                    onChange={(e) =>
+                      setOnboardingForm((p) => ({ ...p, minComfortableIncomeNgn: Number(e.target.value) }))
+                    }
+                    className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="font-mono text-[10px] uppercase text-emerald-600 dark:text-emerald-400 font-bold block mb-1">
+                    12-Month Income Target (₦)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="50000"
+                    data-testid="onboarding-annual-target-ngn"
+                    value={onboardingForm.annualIncomeTargetNgn}
+                    onChange={(e) =>
+                      setOnboardingForm((p) => ({ ...p, annualIncomeTargetNgn: Number(e.target.value) }))
+                    }
+                    className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 font-mono"
+                  />
+                </div>
               </div>
 
               <div>
@@ -703,6 +763,39 @@ export default function CsProfileAndLifePanel() {
                 />
                 <span>Flag fatigue or burnout warning signs</span>
               </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono">
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Living cost ₦/mo"
+                  value={reflectionForm.monthlyLivingCostNgn}
+                  onChange={(e) =>
+                    setReflectionForm((p) => ({ ...p, monthlyLivingCostNgn: e.target.value }))
+                  }
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px]"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Min comfortable ₦/mo"
+                  value={reflectionForm.minComfortableIncomeNgn}
+                  onChange={(e) =>
+                    setReflectionForm((p) => ({ ...p, minComfortableIncomeNgn: e.target.value }))
+                  }
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px]"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="12m target ₦"
+                  value={reflectionForm.annualIncomeTargetNgn}
+                  onChange={(e) =>
+                    setReflectionForm((p) => ({ ...p, annualIncomeTargetNgn: e.target.value }))
+                  }
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px]"
+                />
+              </div>
             </div>
 
             <div className="flex justify-end">

@@ -587,12 +587,17 @@ export default function CsProgressLedgerPanel({ levelsOverview = [] }) {
                     {sum.periodType} · {sum.periodKey}
                   </span>
                   <span className="text-[10px] text-slate-400">
-                    {sum.metrics?.hoursLearned || 0}h learn / {sum.metrics?.hoursBuilt || 0}h build
-                  </span>
-                </div>
-                <p className="font-sans text-slate-700 dark:text-slate-200 leading-relaxed">
-                  {sum.narrativeSummary}
-                </p>
+                {sum.metrics?.hoursLearned || 0}h learn / {sum.metrics?.hoursBuilt || 0}h build
+              </span>
+            </div>
+            {sum.moneyMetrics && (
+              <div className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                Income: ₦{Math.round(sum.moneyMetrics.incomeNaira || 0).toLocaleString('en-US')} • Costs: ₦{Math.round(sum.moneyMetrics.costsNaira || 0).toLocaleString('en-US')} • Net: ₦{Math.round(sum.moneyMetrics.netNaira || 0).toLocaleString('en-US')}
+              </div>
+            )}
+            <p className="font-sans text-slate-700 dark:text-slate-200 leading-relaxed">
+              {sum.narrativeSummary}
+            </p>
                 {sum.nextFocus && (
                   <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-sans">
                     Next Focus: {sum.nextFocus}

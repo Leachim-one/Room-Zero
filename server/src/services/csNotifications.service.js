@@ -9,6 +9,8 @@ import { CsNotificationLog } from '../models/CsNotificationLog.js';
 import { CsDailySchedule } from '../models/CsDailySchedule.js';
 import { CsQuest } from '../models/CsQuest.js';
 import { CsDayLedger } from '../models/CsDayLedger.js';
+import { CsMoneyLogEntry } from '../models/CsMoneyLogEntry.js';
+import { formatNaira } from './csCurrency.service.js';
 import { USER_AMBITION_VERBATIM } from '../config/csMentorPrompt.js';
 import { getOrCreateProfile } from './csMentorProfile.service.js';
 import { getCurrentCurriculumState } from './curriculum.service.js';
@@ -141,7 +143,28 @@ export function getWhatsappAndTelegramSetupGuide() {
 }
 
 /**
- * Builds urgent, personalized, non-guilt lock-in copy quoting tasks, streak, Wealth Ladder, and Section 2B.A "why".
+ * Strips all Markdown syntax so email, push, Telegram, and WhatsApp notifications remain crisp plain text.
+ */
+export function stripMarkdownForPlainText(input = '') {
+  return String(input || '')
+    .replace(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^[-*_]{3,}\s*$/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/__([^_]+)__/g, '$1')
+    .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?;:]|$)/g, '$1$2')
+    .replace(/(^|\s)_([^_\n]+)_(?=\s|[.,!?;:]|$)/g, '$1$2')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/\|/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();
+}
+
+/**
+ * Builds urgent, personalized, plain-text lock-in copy quoting tasks, streak, Naira Wealth Ladder & Section 2B.A "why".
  */
 export function composePersonalizedLockInMessage({
   profile = {},
@@ -149,6 +172,7 @@ export function composePersonalizedLockInMessage({
   activeQuests = [],
   todaySchedule = null,
   todayLedger = null,
+  monthlyNetNaira = null,
   triggerType = 'daily_lockin',
   quoteWhy = true,
 } = {}) {
@@ -161,30 +185,31 @@ export function composePersonalizedLockInMessage({
   const nextRung = profile?.wealthLadder?.nextRungLabel || 'Rung 1: First Online Naira Earned';
   const topQuest = activeQuests?.[0]?.title;
   const whyQuote = `"${(profile?.ambitionStatement || USER_AMBITION_VERBATIM).slice(0, 145)}..."`;
+  const netNote = typeof monthlyNetNaira === 'number' ? ` | This month net: ${formatNaira(monthlyNetNaira)}` : '';
 
   let title = `Lock In, ${name} — Time Is Moving`;
-  let lead = `Quota today: ${quota.topicsDoneToday}/${quota.dailyQuota} topics (Streak: ${quota.csStreak}/3 days). Next up: Learn "${nextTopic}", then Build on "${nextProj}".`;
+  let lead = `Quota today: ${quota.topicsDoneToday}/${quota.dailyQuota} topics (Streak: ${quota.csStreak}/3 days). Next up: Learn "${nextTopic}", then build "${nextProj}".`;
 
   if (triggerType === 'not_started_nudge') {
     const overdue = todaySchedule?.blocks?.find((b) => b.status === 'planned');
     title = `Are you free now, ${name}?`;
     lead = overdue
-      ? `Your planned ${overdue.type} block ("${overdue.title}") scheduled at ${overdue.startTime} is still waiting. Even 40 locked-in minutes moves "${nextRung}" closer.`
-      : `Today's build/study window hasn't kicked off yet (${todayLedger?.hoursLearned || 0}h learned / ${todayLedger?.hoursBuilt || 0}h built). Start small right now.`;
+      ? `Your planned ${overdue.type} block ("${overdue.title}") at ${overdue.startTime} is still waiting. Even 40 locked-in minutes moves ${nextRung} closer.`
+      : `Today's build window hasn't started yet (${todayLedger?.hoursLearned || 0}h learned / ${todayLedger?.hoursBuilt || 0}h built). Start a small block right now.`;
   } else if (triggerType === 'switch_to_build') {
-    title = `Switch to Build Mode, ${name}!`;
-    lead = `Knowledge without shipping stalls at Rung 0. Transition directly into "${nextProj}" so today compounds into verifiable proof of work.`;
+    title = `Switch to Build Mode, ${name}`;
+    lead = `Knowledge without shipping stalls at Rung 0. Move straight into "${nextProj}" so today turns into real proof of work.`;
   } else if (triggerType === 'test') {
     title = `Room Zero Lock-In Test — Active`;
-    lead = `Live personalization verified: Topic "${nextTopic}" -> Project "${nextProj}". Streak ${quota.csStreak}d | Ladder: ${currentRung} -> ${nextRung}.${topQuest ? ` Active Quest: ${topQuest}.` : ''}`;
+    lead = `Topic "${nextTopic}" -> Project "${nextProj}". Streak ${quota.csStreak}d | Ladder: ${currentRung} -> ${nextRung}${netNote}.${topQuest ? ` Active Quest: ${topQuest}.` : ''}`;
   }
 
-  const ladderLine = `Wealth Ladder: ${currentRung} -> Next: ${nextRung}`;
+  const ladderLine = `Wealth Ladder: ${currentRung} -> Next: ${nextRung}${netNote}`;
   const whyLine = quoteWhy ? `\nYour Why (2B.A): ${whyQuote}` : '';
-  const body = `${lead}\n${ladderLine}${whyLine}`;
+  const body = stripMarkdownForPlainText(`${lead}\n${ladderLine}${whyLine}`);
 
   return {
-    title,
+    title: stripMarkdownForPlainText(title),
     body,
     whyQuoteIncluded: Boolean(quoteWhy),
   };
@@ -358,7 +383,10 @@ export async function dispatchThroughProviders({
       }
       try {
         if (transports.sendTelegram) {
-          await transports.sendTelegram({ chatId, text: `*${messagePayload.title}*\n\n${messagePayload.body}` });
+          await transports.sendTelegram({
+            chatId,
+            text: stripMarkdownForPlainText(`${messagePayload.title}\n\n${messagePayload.body}`),
+          });
         } else {
           const resp = await fetch(
             `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
@@ -367,7 +395,7 @@ export async function dispatchThroughProviders({
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 chat_id: chatId,
-                text: `${messagePayload.title}\n\n${messagePayload.body}`,
+                text: stripMarkdownForPlainText(`${messagePayload.title}\n\n${messagePayload.body}`),
               }),
             }
           );
@@ -611,13 +639,26 @@ export async function sendLockInNotification(
   const tz = setting.timezone || user?.timezone || DEFAULT_TZ;
   const today = toLocalDateString(new Date(), tz);
 
-  const [profile, curriculumState, activeQuests, todaySchedule, todayLedger] = await Promise.all([
+  const todayMonth = today.slice(0, 7);
+  const [profile, curriculumState, activeQuests, todaySchedule, todayLedger, monthMoney] = await Promise.all([
     getOrCreateProfile(userId, user),
     getCurrentCurriculumState(userId, tz).catch(() => null),
     CsQuest.find({ userId, status: 'active' }).sort({ createdAt: -1 }).limit(3).lean(),
     CsDailySchedule.findOne({ userId, date: today }).lean(),
     CsDayLedger.findOne({ userId, date: today }).lean(),
+    CsMoneyLogEntry.find({ userId, monthKey: todayMonth }).lean().catch(() => []),
   ]);
+
+  let monthlyNetNaira = null;
+  if (monthMoney.length > 0) {
+    const inc = monthMoney
+      .filter((m) => m.type === 'income' && m.settlementStatus === 'received')
+      .reduce((sum, m) => sum + (m.nairaValue || 0), 0);
+    const costs = monthMoney
+      .filter((m) => m.type === 'cost')
+      .reduce((sum, m) => sum + (m.nairaValue || 0), 0);
+    monthlyNetNaira = inc - costs;
+  }
 
   const messagePayload = composePersonalizedLockInMessage({
     profile,
@@ -625,6 +666,7 @@ export async function sendLockInNotification(
     activeQuests,
     todaySchedule,
     todayLedger,
+    monthlyNetNaira,
     triggerType,
     quoteWhy: setting.schedule?.quoteWhyInMessages !== false,
   });

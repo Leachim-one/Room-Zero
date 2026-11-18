@@ -169,7 +169,7 @@ async function searchFreePublicSources(query, maxResults = 5) {
  */
 export function shouldRunWebResearch(text = '') {
   const q = String(text || '').toLowerCase();
-  return /research|market|demand|trend|salary|income|naira|nigeria|remote|job|ai agent|rust|cloud|paystack|flutterwave|fintech|stripe|ecommerce|opportunity|startup|scam|book|interview|dangote|masiyiwa|elumelu|latest|2025|2026|compare|framework|vs\b/.test(
+  return /research|market|demand|trend|salary|income|naira|nigeria|fx|exchange rate|dollar|usd|cbn|tax|firs|payoneer|grey|geegpay|wise|domiciliary|payout|withdraw|remit|fees|remote|job|ai agent|rust|cloud|paystack|flutterwave|fintech|stripe|ecommerce|opportunity|startup|scam|book|interview|dangote|masiyiwa|elumelu|latest|2025|2026|compare|framework|vs\b/.test(
     q
   );
 }

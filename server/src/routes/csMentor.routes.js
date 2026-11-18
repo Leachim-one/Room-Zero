@@ -81,6 +81,12 @@ import {
   getMentalModels,
   postApplyMentalModel,
   postDecisionRetrospective,
+  getMoneyOverview,
+  postRefreshFxRates,
+  patchMoneyPreferences,
+  postLogMoneyEntry,
+  deleteMoneyLogEntry,
+  postMigrateMoneyToNaira,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -272,5 +278,13 @@ router.post('/founder-library/:bookId/log', postLogBookChapter);
 router.get('/mental-models', getMentalModels);
 router.post('/mental-models/:modelId/apply', postApplyMentalModel);
 router.post('/decision-journal/:journalId/retrospective', postDecisionRetrospective);
+
+// Section 2C: Naira First, Live USD/NGN Rates, Money Log & USD->NGN Migration
+router.get('/money/overview', getMoneyOverview);
+router.post('/money/rates/refresh', postRefreshFxRates);
+router.patch('/money/preferences', patchMoneyPreferences);
+router.post('/money/logs', postLogMoneyEntry);
+router.delete('/money/logs/:entryId', deleteMoneyLogEntry);
+router.post('/money/migrate', postMigrateMoneyToNaira);
 
 export default router;

@@ -28,6 +28,13 @@ const csLedgerSummarySchema = new mongoose.Schema(
       topicsCount: { type: Number, default: 0 },
       projectsTouchedCount: { type: Number, default: 0 },
     },
+    moneyMetrics: {
+      incomeNaira: { type: Number, default: 0 },
+      costsNaira: { type: Number, default: 0 },
+      netNaira: { type: Number, default: 0 },
+      runwayMonths: { type: Number, default: null },
+      fxRateSummary: { type: String, default: '' },
+    },
     whatLearned: [{ type: String }],
     whatBuilt: [{ type: String }],
     patterns: [{ type: String }],

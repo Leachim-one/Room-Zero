@@ -160,7 +160,7 @@ export default function CsOpportunityGatekeeperPanel() {
                 data-testid="gatekeeper-income-input"
                 value={form.claimedIncome}
                 onChange={(e) => setForm((p) => ({ ...p, claimedIncome: e.target.value }))}
-                placeholder="e.g. $500/week"
+                placeholder="e.g. ₦300,000/mo or $200/wk (auto-converts)"
                 className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-sans"
               />
             </div>
@@ -248,6 +248,13 @@ export default function CsOpportunityGatekeeperPanel() {
               <h4 className="font-bold text-sm text-slate-900 dark:text-white font-sans">
                 {latestResult.opportunity.title}
               </h4>
+              <div className="flex flex-wrap gap-2 text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                <span>Claimed (NGN): {latestResult.opportunity.claimedIncome}</span>
+                <span>• Cost: {latestResult.opportunity.estimatedCost}</span>
+                {latestResult.opportunity.rateDate && (
+                  <span className="text-slate-400">(FX rate date: {latestResult.opportunity.rateDate})</span>
+                )}
+              </div>
               <p className="font-sans text-slate-600 dark:text-slate-300 leading-relaxed">
                 {latestResult.opportunity.verdictReasoning}
               </p>

@@ -13,6 +13,7 @@ import { CsMentorProfile } from '../models/CsMentorProfile.js';
 import { CsFounderBook } from '../models/CsFounderBook.js';
 import { USER_AMBITION_VERBATIM } from '../config/csMentorPrompt.js';
 import { getOrCreateProfile, buildPrivacySafeAiContext } from './csMentorProfile.service.js';
+import { getMoneyOverviewAndLedger } from './csCurrency.service.js';
 import { getCurrentCurriculumState } from './curriculum.service.js';
 import { callGroqJson } from './groqService.js';
 import { toLocalDateString } from './progressEvents.service.js';
@@ -97,8 +98,8 @@ export const FOCUSED_TRACKS_CATALOG = {
         id: 'cld_2',
         title: '2. Managed Platforms vs VPS vs Serverless Economics',
         summary:
-          'Learn when to ship on Render/Railway/Vercel/Cloudflare Workers ($0–$5/mo MVP speed) vs managing a Hetzner/DigitalOcean Linux Ubuntu VPS ($4–$6/mo total control).',
-        keyConcept: 'Cost vs Operational Overhead for Solo Builders',
+          'Learn when to ship on Render/Railway/Vercel/Cloudflare Workers (free tier to ~₦7,500/mo at ~₦1,500/$) vs managing a Hetzner/DigitalOcean Linux Ubuntu VPS (~₦6,000–₦9,000/mo for full control).',
+        keyConcept: 'Naira Cost vs Operational Overhead for Solo Builders',
         practiceTask: 'Write down how you deploy both React static frontend and Express API cleanly with zero exposed secrets.',
       },
       {
@@ -263,7 +264,7 @@ export function computeMenaceScoreAndRank({
     rank = 'Lagos Menace';
     nextRankThreshold = 850;
     nextChallenge =
-      'Ship weekly verified product iterations + push past Rung 3 ($100+ client/SaaS income) from Nigeria.';
+      'Ship weekly verified product iterations + push past Rung 3 (₦100,000+ net engineering income) from Nigeria.';
   } else if (score >= 250) {
     rank = 'Compound Operator';
     nextRankThreshold = 500;
@@ -461,7 +462,7 @@ export async function incubateIdeaDump(userId, { rawDump } = {}, timezone = DEFA
     rawPitch: t,
     problemSolved: `Solves an everyday operational, payment, or workflow bottleneck around "${t.slice(0, 80)}".`,
     targetCustomer: 'Nigerian SMEs or remote English/French-speaking solo founders already paying for clunky manual fixes.',
-    upfrontCapitalNeeded: '$0–$15 domain/hosting (Zero external investors needed)',
+    upfrontCapitalNeeded: '₦0–₦25,000 domain/hosting estimate (Zero external investors needed)',
     zeroCapitalLaunchStrategy:
       'Offer manual/concierge setup or custom build to 3 paying beta clients first (service cashflow funds hosting, domain, and v1 engineering cleanly).',
     cheapValidationSteps: [
@@ -503,7 +504,7 @@ export async function incubateIdeaDump(userId, { rawDump } = {}, timezone = DEFA
         rawPitch: clean,
         problemSolved: item.problemSolved || '',
         targetCustomer: item.targetCustomer || '',
-        upfrontCapitalNeeded: item.upfrontCapitalNeeded || '$0–$15 minimal bootstrap',
+        upfrontCapitalNeeded: item.upfrontCapitalNeeded || '₦0–₦25,000 minimal bootstrap estimate',
         zeroCapitalLaunchStrategy: item.zeroCapitalLaunchStrategy || '',
         cheapValidationSteps: Array.isArray(item.cheapValidationSteps) ? item.cheapValidationSteps : [],
         firstExecutionSteps: Array.isArray(item.firstExecutionSteps) ? item.firstExecutionSteps : [],
@@ -584,6 +585,7 @@ export async function getCommandDashboard(userId, timezone = DEFAULT_TZ) {
     richProjects,
     mindsetData,
     readingBook,
+    moneyOverview,
   ] = await Promise.all([
     getOrCreateProfile(userId),
     getCurrentCurriculumState(userId, tz).catch(() => null),
@@ -595,6 +597,7 @@ export async function getCommandDashboard(userId, timezone = DEFAULT_TZ) {
     CsRichProject.find({ userId }).lean(),
     getMindsetAndMenaceOverview(userId, { timezone: tz }),
     CsFounderBook.findOne({ userId, status: 'reading' }).lean(),
+    getMoneyOverviewAndLedger(userId, tz).catch(() => null),
   ]);
 
   const dueStandby = standbyOpps.filter((o) => o.standbyRevisitDate && o.standbyRevisitDate <= today);
@@ -676,6 +679,13 @@ export async function getCommandDashboard(userId, timezone = DEFAULT_TZ) {
           periodLabel: latestQuarterly.periodLabel,
           verdict: latestQuarterly.verdict,
           reasoning: latestQuarterly.reasoning,
+        }
+      : null,
+    money: moneyOverview
+      ? {
+          summary: moneyOverview.summary,
+          rates: moneyOverview.rates,
+          targets: moneyOverview.targets,
         }
       : null,
   };

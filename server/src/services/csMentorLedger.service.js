@@ -5,6 +5,8 @@ import { PersonalLifeEntry } from '../models/PersonalLifeEntry.js';
 import { DayLog } from '../models/DayLog.js';
 import { ProgressEvent } from '../models/ProgressEvent.js';
 import { CurriculumLevel } from '../models/CurriculumLevel.js';
+import { CsMoneyLogEntry } from '../models/CsMoneyLogEntry.js';
+import { formatMoneyDual, formatNaira, getMoneyOverviewAndLedger } from './csCurrency.service.js';
 import { safeRecordProgressEvent, toLocalDateString, toLocalTimeString } from './progressEvents.service.js';
 import { callGroqJson } from './groqService.js';
 import { env } from '../config/env.js';
@@ -316,12 +318,13 @@ export async function getDayLedger(userId, dateKey, timezone = DEFAULT_TZ) {
       ? dateKey
       : toLocalDateString(new Date(), timezone);
 
-  const [ledger, sessions, lifeEntries, legacyDayLog, csEvents] = await Promise.all([
+  const [ledger, sessions, lifeEntries, legacyDayLog, csEvents, dayMoneyLogs] = await Promise.all([
     CsDayLedger.findOne({ userId, date: targetDate }).lean(),
     CsStudySession.find({ userId, localDate: targetDate }).sort({ startAt: 1 }).lean(),
     PersonalLifeEntry.find({ userId, date: targetDate }).sort({ createdAt: 1 }).lean(),
     DayLog.findOne({ userId, date: targetDate }).lean(),
     ProgressEvent.find({ userId, module: 'cs', localDate: targetDate }).sort({ date: 1 }).lean(),
+    CsMoneyLogEntry.find({ userId, date: targetDate }).sort({ createdAt: 1 }).lean(),
   ]);
 
   const base = ledger ? formatDayLedgerResponse(ledger, true) : formatDayLedgerResponse({ date: targetDate }, true);
@@ -334,6 +337,10 @@ export async function getDayLedger(userId, dateKey, timezone = DEFAULT_TZ) {
       localTime: toLocalTimeString(s.startAt, timezone),
     })),
     lifeEvents: lifeEntries,
+    moneyLogs: dayMoneyLogs.map((m) => ({
+      ...m,
+      displayAmount: formatMoneyDual(m.nairaValue, m.originalAmount, m.originalCurrency, m.exchangeRateUsed),
+    })),
     legacyDayLog: legacyDayLog
       ? {
           topicsCompleted: legacyDayLog.topicsCompleted || [],
@@ -569,9 +576,11 @@ export async function generatePeriodicSummary(
     periodKey = `${temp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
   }
 
-  const [sessions, ledgers] = await Promise.all([
+  const [sessions, ledgers, periodMoney, moneyOverview] = await Promise.all([
     CsStudySession.find({ userId, localDate: { $gte: startDate, $lte: endDate } }).lean(),
     CsDayLedger.find({ userId, date: { $gte: startDate, $lte: endDate } }).lean(),
+    CsMoneyLogEntry.find({ userId, date: { $gte: startDate, $lte: endDate } }).lean(),
+    getMoneyOverviewAndLedger(userId, timezone).catch(() => null),
   ]);
 
   let secLearn = 0;
@@ -591,6 +600,23 @@ export async function generatePeriodicSummary(
   const completed = sessions.filter((s) => s.status === 'completed').length;
   const abandoned = sessions.filter((s) => s.status === 'abandoned').length;
 
+  const periodIncomeNaira = periodMoney
+    .filter((m) => m.type === 'income' && m.settlementStatus === 'received')
+    .reduce((sum, m) => sum + (m.nairaValue || 0), 0);
+  const periodCostsNaira = periodMoney
+    .filter((m) => m.type === 'cost')
+    .reduce((sum, m) => sum + (m.nairaValue || 0), 0);
+  const periodNetNaira = periodIncomeNaira - periodCostsNaira;
+  const moneyMetrics = {
+    incomeNaira: periodIncomeNaira,
+    costsNaira: periodCostsNaira,
+    netNaira: periodNetNaira,
+    runwayMonths: moneyOverview?.summary?.runwayMonths ?? null,
+    fxRateSummary: moneyOverview?.rates?.available
+      ? `USD/NGN ₦${moneyOverview.rates.parallelRate || moneyOverview.rates.officialRate} (${moneyOverview.rates.rateDate})`
+      : '',
+  };
+
   const metrics = {
     hoursLearned: roundHours(secLearn),
     hoursBuilt: roundHours(secBuild),
@@ -600,6 +626,8 @@ export async function generatePeriodicSummary(
     topicsCount: topicsSet.size,
     projectsTouchedCount: projectsSet.size,
   };
+
+  const cashNote = ` | Cashflow (${periodType}): Received ${formatNaira(periodIncomeNaira)}, Costs ${formatNaira(periodCostsNaira)}, Net ${formatNaira(periodNetNaira)}${moneyMetrics.runwayMonths !== null ? `, Runway ${moneyMetrics.runwayMonths} mo` : ''}.`;
 
   let aiData = {
     whatLearned: [...topicsSet].slice(0, 8),
@@ -612,7 +640,7 @@ export async function generatePeriodicSummary(
     wins: completed > 0 ? [`Completed ${completed} focused CS block(s).`] : ['Ready to log your first session this period.'],
     gaps: metrics.hoursBuilt < metrics.hoursLearned ? ['Build hours trail learning hours — shift weight toward shipping code.'] : [],
     nextFocus: 'Commit daily to 1h learning -> 2h shipping real features.',
-    narrativeSummary: `${periodType === 'monthly' ? 'Monthly' : 'Weekly'} telemetry (${startDate} to ${endDate}): ${metrics.hoursLearned}h learned, ${metrics.hoursBuilt}h built across ${metrics.topicsCount} topics and ${metrics.projectsTouchedCount} projects.`,
+    narrativeSummary: `${periodType === 'monthly' ? 'Monthly' : 'Weekly'} telemetry (${startDate} to ${endDate}): ${metrics.hoursLearned}h learned, ${metrics.hoursBuilt}h built across ${metrics.topicsCount} topics and ${metrics.projectsTouchedCount} projects${cashNote}`,
   };
 
   if (sessions.length > 0 || ledgers.length > 0) {
@@ -657,6 +685,7 @@ export async function generatePeriodicSummary(
         startDate,
         endDate,
         metrics,
+        moneyMetrics,
         ...aiData,
       },
     },

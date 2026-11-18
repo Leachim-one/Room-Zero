@@ -283,7 +283,8 @@ export function useCsFocusTimer({ levelsOverview = [], todaysMission = null } = 
           topPatternAlert: payload?.topPatternAlert || null,
         });
 
-        // Clear persisted timer & close prompts
+        // Refresh overview BEFORE dismissing wrap-up / early-exit modals so pattern stats are immediately current
+        await refreshOverview();
         clearPersistedTimer();
         setTimer(null);
         setWrapUpPrompt(null);
@@ -300,7 +301,6 @@ export function useCsFocusTimer({ levelsOverview = [], todaysMission = null } = 
           });
         }
 
-        await refreshOverview();
         toast.success(payload?.feedback?.headline || 'Session logged cleanly!');
         return payload;
       } catch (err) {

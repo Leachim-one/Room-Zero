@@ -100,6 +100,14 @@ import {
   applyMentalModelToDecision,
   reviewDecisionRetrospective,
 } from '../services/csWealthLibraryMunger.service.js';
+import {
+  getMoneyOverviewAndLedger,
+  getLiveUsdNgnRates,
+  updateUserFxPreference,
+  logMoneyEntry,
+  deleteMoneyEntry,
+  migrateExistingUsdToNaira,
+} from '../services/csCurrency.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -655,4 +663,34 @@ export const postDecisionRetrospective = asyncHandler(async (req, res) => {
     req.user.timezone
   );
   return sendOk(res, 200, data, 'Retrospective judgment score saved');
+});
+
+export const getMoneyOverview = asyncHandler(async (req, res) => {
+  const data = await getMoneyOverviewAndLedger(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const postRefreshFxRates = asyncHandler(async (req, res) => {
+  const rates = await getLiveUsdNgnRates({ forceRefresh: true, timezone: req.user.timezone });
+  return sendOk(res, 200, { rates }, 'FX rates refreshed');
+});
+
+export const patchMoneyPreferences = asyncHandler(async (req, res) => {
+  const data = await updateUserFxPreference(req.user._id, req.body);
+  return sendOk(res, 200, data, 'FX preferences saved');
+});
+
+export const postLogMoneyEntry = asyncHandler(async (req, res) => {
+  const data = await logMoneyEntry(req.user._id, req.body, req.user.timezone);
+  return sendOk(res, 201, data, 'Money entry recorded in Naira (₦)');
+});
+
+export const deleteMoneyLogEntry = asyncHandler(async (req, res) => {
+  const data = await deleteMoneyEntry(req.user._id, req.params.entryId, req.user.timezone);
+  return sendOk(res, 200, data, 'Money entry removed');
+});
+
+export const postMigrateMoneyToNaira = asyncHandler(async (req, res) => {
+  const data = await migrateExistingUsdToNaira({ userId: req.user._id, timezone: req.user.timezone });
+  return sendOk(res, 200, data, 'Migrated dollar values to Naira (₦)');
 });

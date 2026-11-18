@@ -9,7 +9,9 @@ import { CsBuildReview } from '../models/CsBuildReview.js';
 import { CsQuest } from '../models/CsQuest.js';
 import { CsOpportunity } from '../models/CsOpportunity.js';
 import { CsDirectionPlan } from '../models/CsDirectionPlan.js';
+import { CsMoneyLogEntry } from '../models/CsMoneyLogEntry.js';
 import { getOrCreateProfile, buildPrivacySafeAiContext } from './csMentorProfile.service.js';
+import { formatNaira, getLiveUsdNgnRates, migrateExistingUsdToNaira } from './csCurrency.service.js';
 import { logStudySessionAndWrapUp } from './csMentorLedger.service.js';
 import { safeRecordProgressEvent, toLocalDateString } from './progressEvents.service.js';
 import { callGroqJson } from './groqService.js';
@@ -28,13 +30,25 @@ function getIsoWeekKey(dateStr) {
   return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
-export function buildDefaultLadderRungs(pathName = 'AI-Enabled Full-Stack & Fintech Engineer') {
+export function buildDefaultLadderRungs(
+  pathName = 'AI-Enabled Full-Stack & Fintech Engineer',
+  profile = null,
+  rates = null
+) {
+  const livingCost = Number(profile?.onboarding?.monthlyLivingCostNgn || 0) || 150000;
+  const comfortableIncome = Math.max(1000000, Number(profile?.onboarding?.minComfortableIncomeNgn || 0));
+  const fxNote = rates?.available
+    ? ` (approx. $${Math.round(100000 / (rates.parallelRate || rates.officialRate)).toLocaleString('en-US')} USD equivalent at ₦${Math.round(rates.parallelRate || rates.officialRate).toLocaleString('en-US')}, rate date ${rates.rateDate})`
+    : '';
+
   return [
     {
       index: 0,
       key: 'rung_0_foundation',
       title: 'Rung 0: Foundation & Verified Proof of Work',
       horizon: 'H1 Earn',
+      targetNairaMin: 0,
+      targetCurrencyNote: 'Zero paid client income yet — focus 100% on deployable proof.',
       customTargetForPath: `Deploy 2 real ${pathName} apps with clean README & zero secrets.`,
       exactRequirementsToClear: [
         'Complete JavaScript/MERN core fundamentals & deploy at least 1 live working app',
@@ -42,16 +56,20 @@ export function buildDefaultLadderRungs(pathName = 'AI-Enabled Full-Stack & Fint
       ],
       achieved: true,
       achievedAt: new Date(),
+      confirmedActuallyReceived: true,
     },
     {
       index: 1,
       key: 'rung_1_first_naira',
       title: 'Rung 1: First Online Naira Earned',
       horizon: 'H1 Earn',
-      customTargetForPath: 'Get paid legitimate NGN or USD for a real technical deliverable or fix.',
+      targetNairaMin: 1,
+      targetCurrencyNote: 'Any legitimate received & cleared Naira/USD cash (not just invoiced).',
+      customTargetForPath: 'Get paid real NGN or USD (converted to ₦) for a technical deliverable or fix.',
       exactRequirementsToClear: [
         'Pass Build Verification on a client-grade MVP / Paystack integration',
         'Complete Portfolio Quest + send >= 5 targeted outreach messages (3.10)',
+        'Receive actual cleared payout into bank/fintech account',
       ],
     },
     {
@@ -59,39 +77,60 @@ export function buildDefaultLadderRungs(pathName = 'AI-Enabled Full-Stack & Fint
       key: 'rung_2_first_client',
       title: 'Rung 2: First Paying Global / SME Client',
       horizon: 'H1 Earn',
+      targetNairaMin: 50000,
+      targetCurrencyNote: 'Typical Nigerian SME / starter freelance milestone (roughly ₦50,000+).',
       customTargetForPath: 'Deliver end-to-end web app/API for an independent paying client.',
       exactRequirementsToClear: [
-        'Close first repeat or formal client scope (freelance/SME)',
-        'Deliver live URL with zero broken core flows',
+        'Close first formal or repeat client scope (freelance/SME)',
+        'Deliver live URL with zero broken core flows and receive final payment',
       ],
     },
     {
       index: 3,
       key: 'rung_3_first_100',
-      title: 'Rung 3: First $100+ Cumulative Software Income',
+      title: 'Rung 3: First ₦100,000+ Cumulative Software Income',
       horizon: 'H1 Earn',
-      customTargetForPath: 'Cross $100 net earned strictly through verified engineering work.',
+      targetNairaMin: 100000,
+      targetCurrencyNote: `₦100,000 net received from engineering${fxNote}.`,
+      customTargetForPath: 'Cross ₦100,000 net earned & received strictly through verified engineering work.',
       exactRequirementsToClear: [
-        'Reach $100+ net earned from client contracts or paid micro-tools',
-        'Log verified income receipt proof',
+        'Reach ₦100,000+ net received in Money Log from client contracts or paid micro-tools',
+        'Log verified cleared payout receipt proof',
       ],
     },
     {
       index: 4,
-      key: 'rung_4_1k_month',
-      title: 'Rung 4: First $1,000/Month Run-Rate',
+      key: 'rung_4_living_costs',
+      title: `Rung 4: First Month Covering Living Costs (${formatNaira(livingCost)}/mo)`,
       horizon: 'H1 Earn',
-      customTargetForPath: 'Sustain $1k+/mo via remote engineering contract or SME retainers.',
+      targetNairaMin: livingCost,
+      targetCurrencyNote: `Monthly net received income >= your ${formatNaira(livingCost)} monthly living baseline.`,
+      customTargetForPath: `Cover 100% of monthly Nigerian living expenses (${formatNaira(livingCost)}) from remote/SME software work.`,
       exactRequirementsToClear: [
-        'Combine steady remote contract / multiple retainer builds totaling $1,000+/mo',
-        'Clear personal survival baseline + emergency cash buffer',
+        `Clear ${formatNaira(livingCost)} net in a single calendar month`,
+        'Build an initial emergency cash buffer',
       ],
     },
     {
       index: 5,
-      key: 'rung_5_owned_product',
-      title: 'Rung 5: First Owned Product With Paying Users',
+      key: 'rung_5_1m_month',
+      title: `Rung 5: First ${formatNaira(comfortableIncome)}/Month Run-Rate`,
+      horizon: 'H1 Earn',
+      targetNairaMin: comfortableIncome,
+      targetCurrencyNote: 'Global remote contract / multiple SME retainers settled in ₦.',
+      customTargetForPath: `Sustain ${formatNaira(comfortableIncome)}+/mo via remote engineering contracts or Paystack/FX client retainers.`,
+      exactRequirementsToClear: [
+        `Combine steady remote contracts / retainers totaling ${formatNaira(comfortableIncome)}+/mo`,
+        'Maintain healthy operating surplus to fund Horizon 2 bets',
+      ],
+    },
+    {
+      index: 6,
+      key: 'rung_6_owned_product',
+      title: 'Rung 6: First Owned Product With Paying Users',
       horizon: 'H2 Own',
+      targetNairaMin: 250000,
+      targetCurrencyNote: 'First recurring equity asset you own 100%.',
       customTargetForPath: 'Transition surplus skills into software/equity asset you own 100%.',
       exactRequirementsToClear: [
         'Validate pain cheaply via Entrepreneurship Incubator (3.15)',
@@ -99,10 +138,12 @@ export function buildDefaultLadderRungs(pathName = 'AI-Enabled Full-Stack & Fint
       ],
     },
     {
-      index: 6,
-      key: 'rung_6_recurring_mrr',
-      title: 'Rung 6: Consistent Recurring Revenue (MRR)',
+      index: 7,
+      key: 'rung_7_recurring_mrr',
+      title: 'Rung 7: Consistent Recurring Revenue (MRR)',
       horizon: 'H2 Own',
+      targetNairaMin: 1500000,
+      targetCurrencyNote: 'Predictable monthly subscription retention in Naira / USD.',
       customTargetForPath: 'Build automated monthly Paystack/Stripe billing retention.',
       exactRequirementsToClear: [
         'Achieve multi-month net retention with recurring B2B/SaaS subscriptions',
@@ -110,25 +151,16 @@ export function buildDefaultLadderRungs(pathName = 'AI-Enabled Full-Stack & Fint
       ],
     },
     {
-      index: 7,
-      key: 'rung_7_10k_month',
-      title: 'Rung 7: $10k/Month Profitable Product Engine',
-      horizon: 'H2 Own',
-      customTargetForPath: 'Scale high-margin African & global SaaS / infrastructure revenue.',
-      exactRequirementsToClear: [
-        'Cross $10,000/mo gross product revenue with repeatable acquisition channel',
-        'Maintain healthy operating margin without solo burnout',
-      ],
-    },
-    {
       index: 8,
-      key: 'rung_8_first_hire',
-      title: 'Rung 8: First Dedicated Hire / Core Operators',
+      key: 'rung_8_scale_engine',
+      title: 'Rung 8: ₦10,000,000/Month Profitable Product Engine & First Operators',
       horizon: 'H3 Scale',
-      customTargetForPath: 'Multiply execution leverage by hiring first A-player engineer/ops.',
+      targetNairaMin: 10000000,
+      targetCurrencyNote: 'Quarterly recalibrated against FX & inflation for multi-market margin.',
+      customTargetForPath: 'Scale high-margin African & global SaaS / infrastructure revenue and hire first operators.',
       exactRequirementsToClear: [
-        'Document SOPs & clean codebase architecture for team onboarding',
-        'Fund payroll reliably from sustainable product cashflow',
+        'Cross ₦10,000,000/mo gross product revenue with repeatable acquisition channel',
+        'Document SOPs and fund first A-player collaborators from cashflow',
       ],
     },
     {
@@ -136,6 +168,8 @@ export function buildDefaultLadderRungs(pathName = 'AI-Enabled Full-Stack & Fint
       key: 'rung_9_profitable_company',
       title: 'Rung 9: Profitable Multi-Market Company',
       horizon: 'H3 Scale',
+      targetNairaMin: 50000000,
+      targetCurrencyNote: 'Diversified African & global remote software revenue.',
       customTargetForPath: 'Establish strong multi-country distribution across Africa & global remote.',
       exactRequirementsToClear: [
         'Operate durable entity with diversified enterprise/SME customer base',
@@ -147,6 +181,8 @@ export function buildDefaultLadderRungs(pathName = 'AI-Enabled Full-Stack & Fint
       key: 'rung_10_institutional_beyond',
       title: 'Rung 10: Capital Allocation, Institutional Scale & Beyond',
       horizon: 'H3 Scale',
+      targetNairaMin: 250000000,
+      targetCurrencyNote: 'Compounding generational African & global equity.',
       customTargetForPath: 'Compound generational equity across African & global technology/infrastructure.',
       exactRequirementsToClear: [
         'Compound profitable core assets or strategic acquisitions cleanly',
@@ -528,7 +564,7 @@ export function computeMissingForNextRung({
 }
 
 export async function getWealthLadderOverview(userId, timezone = DEFAULT_TZ) {
-  const [profile, existingLadder, activeDir, verifiedBuildsCount, completedQuests, richProjects, adoptedOpps] =
+  const [profile, existingLadder, activeDir, verifiedBuildsCount, completedQuests, richProjects, adoptedOpps, rates, receivedMoney] =
     await Promise.all([
       getOrCreateProfile(userId),
       CsWealthLadder.findOne({ userId }),
@@ -537,6 +573,8 @@ export async function getWealthLadderOverview(userId, timezone = DEFAULT_TZ) {
       CsQuest.find({ userId, status: 'completed' }).lean(),
       CsRichProject.find({ userId }).lean(),
       CsOpportunity.find({ userId, status: 'adopted' }).lean(),
+      getLiveUsdNgnRates({ timezone }).catch(() => null),
+      CsMoneyLogEntry.find({ userId, type: 'income', settlementStatus: 'received' }).lean(),
     ]);
 
   const pathLabel =
@@ -550,8 +588,17 @@ export async function getWealthLadderOverview(userId, timezone = DEFAULT_TZ) {
       userId,
       customizedForPath: pathLabel,
       currentRungIndex: profile?.wealthLadder?.currentRungIndex || 0,
-      rungs: buildDefaultLadderRungs(pathLabel),
+      lastFxRateUsed: rates?.parallelRate || rates?.officialRate || null,
+      lastFxRateDate: rates?.rateDate || '',
+      rungs: buildDefaultLadderRungs(pathLabel, profile, rates),
     });
+  } else {
+    // Auto-migrate any lingering legacy dollar strings seamlessly on read
+    const hasLegacyDollar = (ladder.rungs || []).some((r) => /\$\d/.test(r.title));
+    if (hasLegacyDollar) {
+      await migrateExistingUsdToNaira({ userId, timezone });
+      ladder = await CsWealthLadder.findOne({ userId });
+    }
   }
 
   const gap = computeMissingForNextRung({
@@ -561,6 +608,8 @@ export async function getWealthLadderOverview(userId, timezone = DEFAULT_TZ) {
     completedQuests,
     richProjectsCount: richProjects.length,
   });
+
+  const totalReceivedNaira = receivedMoney.reduce((s, e) => s + (e.nairaValue || 0), 0);
 
   // Group linked items by rung label for visibility (Section 3.17)
   const linkedAssets = [
@@ -575,31 +624,43 @@ export async function getWealthLadderOverview(userId, timezone = DEFAULT_TZ) {
     nextRung: gap.nextRung,
     missingForNextRung: gap.missingSteps,
     linkedAssets,
+    receivedIncomeTotalNaira: totalReceivedNaira,
+    receivedIncomeTotalFormatted: formatNaira(totalReceivedNaira),
+    fxReference: rates,
   };
 }
 
 export async function celebrateRungAchievement(
   userId,
   rungIndex,
-  { celebrationProof = '', proofUrl = '' } = {},
+  { celebrationProof = '', proofUrl = '', confirmedActuallyReceived = true, settlementStatus = 'received' } = {},
   timezone = DEFAULT_TZ
 ) {
   const idx = Number(rungIndex);
   if (Number.isNaN(idx) || idx < 0 || idx > 10) {
     throw ApiError.badRequest('rungIndex must be between 0 and 10');
   }
+  if (confirmedActuallyReceived === false || settlementStatus === 'invoiced' || settlementStatus === 'promised') {
+    throw ApiError.badRequest(
+      'Section 2C rule: A Wealth Ladder rung counts ONLY when the money is actually received and cleared, never when invoiced or promised.'
+    );
+  }
   const cleanProof = String(celebrationProof || '').trim();
   if (!cleanProof || cleanProof.length < 4) {
-    throw ApiError.badRequest('Please describe specifically what you did/earned to unlock this rung!');
+    throw ApiError.badRequest('Please describe specifically what you received/completed to unlock this rung!');
   }
 
-  const overview = await getWealthLadderOverview(userId, timezone);
-  const ladder = await CsWealthLadder.findOne({ userId });
+  let ladder = await CsWealthLadder.findOne({ userId });
+  if (!ladder) {
+    await getWealthLadderOverview(userId, timezone);
+    ladder = await CsWealthLadder.findOne({ userId });
+  }
   const targetRung = ladder.rungs.find((r) => r.index === idx);
   if (!targetRung) throw ApiError.notFound('Rung not found');
 
   targetRung.achieved = true;
   targetRung.achievedAt = new Date();
+  targetRung.confirmedActuallyReceived = true;
   targetRung.celebrationProof = cleanProof;
   targetRung.proofUrl = String(proofUrl || '').trim();
 
@@ -607,13 +668,14 @@ export async function celebrateRungAchievement(
     ladder.currentRungIndex = idx;
   }
 
-  const celebrationMessage = `EARNED MILESTONE — ${targetRung.title}: You unlocked this by actually executing: "${cleanProof}". Every legitimate rung builds real leverage toward Horizon 2 & 3!`;
+  const celebrationMessage = `EARNED MILESTONE — ${targetRung.title}: Cash received & confirmed ("${cleanProof}"). Every real rung builds compounding ownership toward Horizons 2 and 3.`;
 
   ladder.milestonesCelebrated.unshift({
     rungIndex: idx,
     title: targetRung.title,
     celebrationMessage,
     proofSummary: cleanProof,
+    confirmedActuallyReceived: true,
   });
   await ladder.save();
 
@@ -671,9 +733,10 @@ export async function celebrateRungAchievement(
 }
 
 export async function customizeWealthLadderPath(userId, timezone = DEFAULT_TZ) {
-  const [activeDir, profile] = await Promise.all([
+  const [activeDir, profile, rates] = await Promise.all([
     CsDirectionPlan.findOne({ userId, status: 'active' }).lean(),
     getOrCreateProfile(userId),
+    getLiveUsdNgnRates({ timezone }).catch(() => null),
   ]);
   const pathName =
     activeDir?.primaryPath?.name ||
@@ -681,20 +744,30 @@ export async function customizeWealthLadderPath(userId, timezone = DEFAULT_TZ) {
     'AI-Enabled Full-Stack & Fintech Engineer';
 
   let ladder = await CsWealthLadder.findOne({ userId });
-  const freshRungs = buildDefaultLadderRungs(pathName);
+  const freshRungs = buildDefaultLadderRungs(pathName, profile, rates);
   if (!ladder) {
     ladder = await CsWealthLadder.create({
       userId,
       customizedForPath: pathName,
       currentRungIndex: profile?.wealthLadder?.currentRungIndex || 0,
+      lastFxRateUsed: rates?.parallelRate || rates?.officialRate || null,
+      lastFxRateDate: rates?.rateDate || '',
       rungs: freshRungs,
     });
   } else {
     ladder.customizedForPath = pathName;
+    if (rates?.available) {
+      ladder.lastFxRateUsed = rates.parallelRate || rates.officialRate;
+      ladder.lastFxRateDate = rates.rateDate;
+    }
     for (const fr of freshRungs) {
       const existing = ladder.rungs.find((r) => r.index === fr.index);
       if (existing) {
+        existing.title = fr.title;
         existing.customTargetForPath = fr.customTargetForPath;
+        existing.targetNairaMin = fr.targetNairaMin;
+        existing.targetCurrencyNote = fr.targetCurrencyNote;
+        existing.exactRequirementsToClear = fr.exactRequirementsToClear;
       }
     }
     await ladder.save();
