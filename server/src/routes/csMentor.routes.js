@@ -71,6 +71,16 @@ import {
   postIncubateIdeas,
   getFocusedPaths,
   postToggleFocusedLesson,
+  getWealthLadder,
+  postCustomizeWealthLadder,
+  postCelebrateRung,
+  getFounderLibrary,
+  patchReadingCap,
+  postStartBook,
+  postLogBookChapter,
+  getMentalModels,
+  postApplyMentalModel,
+  postDecisionRetrospective,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -248,5 +258,19 @@ router.get('/entrepreneur-ideas', getEntrepreneurIdeas);
 router.post('/entrepreneur-ideas/incubate', postIncubateIdeas);
 router.get('/focused-paths', getFocusedPaths);
 router.post('/focused-paths/toggle', postToggleFocusedLesson);
+
+// Phase 7: Wealth Ladder (3.17), Founder Library (3.18), Mental Models & Decision Journal Review (3.19)
+router.get('/wealth-ladder', getWealthLadder);
+router.post('/wealth-ladder/customize', postCustomizeWealthLadder);
+router.post('/wealth-ladder/:rungIndex/celebrate', postCelebrateRung);
+
+router.get('/founder-library', getFounderLibrary);
+router.patch('/founder-library/cap', patchReadingCap);
+router.post('/founder-library/:bookId/start', postStartBook);
+router.post('/founder-library/:bookId/log', postLogBookChapter);
+
+router.get('/mental-models', getMentalModels);
+router.post('/mental-models/:modelId/apply', postApplyMentalModel);
+router.post('/decision-journal/:journalId/retrospective', postDecisionRetrospective);
 
 export default router;

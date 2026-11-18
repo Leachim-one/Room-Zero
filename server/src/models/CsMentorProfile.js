@@ -129,6 +129,7 @@ const csMentorProfileSchema = new mongoose.Schema(
       encryptedToken: { type: String, default: '', select: false },
       connectedAt: { type: Date, default: null },
     },
+    readingCapPercent: { type: Number, min: 5, max: 50, default: 25 },
     privacySettings: {
       shareLifeContextWithAI: { type: Boolean, default: true },
       shareMoodEnergyWithAI: { type: Boolean, default: true },

@@ -21,6 +21,25 @@ function normalizeTopicKey(topicId, topicTitle) {
   return `q:${slug || 'general'}`;
 }
 
+function toSafeString(val, fallback = '') {
+  if (typeof val === 'string') return val.trim() || fallback;
+  if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+  if (val && typeof val === 'object') {
+    const s = val.text || val.title || val.summary || val.description || JSON.stringify(val);
+    return String(s).trim() || fallback;
+  }
+  return fallback;
+}
+
+function toSafeStringArray(arr, fallback = []) {
+  if (!Array.isArray(arr) || arr.length === 0) return fallback;
+  const cleaned = arr
+    .flat(2)
+    .map((item) => toSafeString(item, ''))
+    .filter((s) => s && s !== ':' && !/^[a-zA-Z0-9_]+$/.test(s));
+  return cleaned.length > 0 ? cleaned.slice(0, 12) : fallback;
+}
+
 function buildCuratedOrFallbackBreakdown(topicTitle) {
   const lower = String(topicTitle || '').toLowerCase();
 
@@ -163,27 +182,24 @@ export async function getOrGenerateTopicBreakdown(
 
     if (aiResp?.howItWorks && aiResp?.whyItExists) {
       data = {
-        howItWorks: aiResp.howItWorks,
-        whyItExists: aiResp.whyItExists,
-        whatItDoes: aiResp.whatItDoes || data.whatItDoes,
-        whenToUse: Array.isArray(aiResp.whenToUse) && aiResp.whenToUse.length ? aiResp.whenToUse : data.whenToUse,
-        whenNotToUse:
-          Array.isArray(aiResp.whenNotToUse) && aiResp.whenNotToUse.length ? aiResp.whenNotToUse : data.whenNotToUse,
-        modernRelevanceToday: aiResp.modernRelevanceToday || data.modernRelevanceToday,
-        bestPractices:
-          Array.isArray(aiResp.bestPractices) && aiResp.bestPractices.length ? aiResp.bestPractices : data.bestPractices,
-        commonMistakes:
-          Array.isArray(aiResp.commonMistakes) && aiResp.commonMistakes.length
-            ? aiResp.commonMistakes
-            : data.commonMistakes,
-        connectionsToOtherTopics:
-          Array.isArray(aiResp.connectionsToOtherTopics) && aiResp.connectionsToOtherTopics.length
-            ? aiResp.connectionsToOtherTopics
-            : data.connectionsToOtherTopics,
-        exampleCode: aiResp.exampleCode || data.exampleCode,
+        howItWorks: toSafeString(aiResp.howItWorks, data.howItWorks),
+        whyItExists: toSafeString(aiResp.whyItExists, data.whyItExists),
+        whatItDoes: toSafeString(aiResp.whatItDoes, data.whatItDoes),
+        whenToUse: toSafeStringArray(aiResp.whenToUse, data.whenToUse),
+        whenNotToUse: toSafeStringArray(aiResp.whenNotToUse, data.whenNotToUse),
+        modernRelevanceToday: toSafeString(aiResp.modernRelevanceToday, data.modernRelevanceToday),
+        bestPractices: toSafeStringArray(aiResp.bestPractices, data.bestPractices),
+        commonMistakes: toSafeStringArray(aiResp.commonMistakes, data.commonMistakes),
+        connectionsToOtherTopics: toSafeStringArray(aiResp.connectionsToOtherTopics, data.connectionsToOtherTopics),
+        exampleCode: toSafeString(aiResp.exampleCode, data.exampleCode),
         practiceExercises:
           Array.isArray(aiResp.practiceExercises) && aiResp.practiceExercises.length
-            ? aiResp.practiceExercises
+            ? aiResp.practiceExercises.slice(0, 6).map((ex, i) => ({
+                title: toSafeString(ex?.title, `Exercise ${i + 1}`),
+                prompt: toSafeString(ex?.prompt, toSafeString(ex, 'Implement and test cleanly.')),
+                starterHint: toSafeString(ex?.starterHint, ''),
+                solutionApproach: toSafeString(ex?.solutionApproach, ''),
+              }))
             : data.practiceExercises,
       };
     }
@@ -306,32 +322,32 @@ export async function generateRichProject(
     if (aiProj?.title && aiProj?.description && Array.isArray(aiProj?.milestones)) {
       spec = {
         ...spec,
-        title: aiProj.title,
-        description: aiProj.description,
-        purpose: aiProj.purpose || spec.purpose,
-        features: Array.isArray(aiProj.features) && aiProj.features.length ? aiProj.features : spec.features,
-        userStories: Array.isArray(aiProj.userStories) && aiProj.userStories.length ? aiProj.userStories : spec.userStories,
-        techStack: Array.isArray(aiProj.techStack) && aiProj.techStack.length ? aiProj.techStack : spec.techStack,
-        dataModel: Array.isArray(aiProj.dataModel) && aiProj.dataModel.length ? aiProj.dataModel : spec.dataModel,
-        folderStructure: typeof aiProj.folderStructure === 'string' && aiProj.folderStructure ? aiProj.folderStructure : spec.folderStructure,
+        title: toSafeString(aiProj.title, spec.title),
+        description: toSafeString(aiProj.description, spec.description),
+        purpose: toSafeString(aiProj.purpose, spec.purpose),
+        features: toSafeStringArray(aiProj.features, spec.features),
+        userStories: toSafeStringArray(aiProj.userStories, spec.userStories),
+        techStack: toSafeStringArray(aiProj.techStack, spec.techStack),
+        dataModel: toSafeStringArray(aiProj.dataModel, spec.dataModel),
+        folderStructure: toSafeString(aiProj.folderStructure, spec.folderStructure),
         milestones: aiProj.milestones.slice(0, 8).map((m, idx) => ({
           id: `m${idx + 1}`,
-          title: typeof m === 'string' ? m : m.title || `Milestone ${idx + 1}`,
-          description: typeof m === 'string' ? '' : m.description || '',
+          title: typeof m === 'string' ? m : toSafeString(m?.title, `Milestone ${idx + 1}`),
+          description: typeof m === 'string' ? '' : toSafeString(m?.description, ''),
           done: false,
         })),
         acceptanceCriteria: (Array.isArray(aiProj.acceptanceCriteria) ? aiProj.acceptanceCriteria : spec.acceptanceCriteria)
           .slice(0, 6)
           .map((ac, idx) => ({
             id: `ac${idx + 1}`,
-            text: typeof ac === 'string' ? ac : ac.text || String(ac),
+            text: typeof ac === 'string' ? ac : toSafeString(ac?.text || ac, `Acceptance Criterion ${idx + 1}`),
             met: false,
           })),
-        stretchGoals: Array.isArray(aiProj.stretchGoals) && aiProj.stretchGoals.length ? aiProj.stretchGoals : spec.stretchGoals,
+        stretchGoals: toSafeStringArray(aiProj.stretchGoals, spec.stretchGoals),
         estimatedHours: Math.max(2, Math.min(80, Number(aiProj.estimatedHours) || spec.estimatedHours)),
-        portfolioValue: aiProj.portfolioValue || spec.portfolioValue,
-        incomeValueEstimate: aiProj.incomeValueEstimate || spec.incomeValueEstimate,
-        wealthLadderRung: aiProj.wealthLadderRung || spec.wealthLadderRung,
+        portfolioValue: toSafeString(aiProj.portfolioValue, spec.portfolioValue),
+        incomeValueEstimate: toSafeString(aiProj.incomeValueEstimate, spec.incomeValueEstimate),
+        wealthLadderRung: toSafeString(aiProj.wealthLadderRung, spec.wealthLadderRung),
       };
     }
   } catch (err) {

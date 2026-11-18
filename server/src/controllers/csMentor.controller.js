@@ -88,6 +88,18 @@ import {
   toggleFocusedLesson,
   getCommandDashboard,
 } from '../services/csMindsetAndPaths.service.js';
+import {
+  getWealthLadderOverview,
+  celebrateRungAchievement,
+  customizeWealthLadderPath,
+  getFounderLibraryState,
+  updateReadingCapConfig,
+  startBookWithStageGuard,
+  logBookProgressAndChapter,
+  getMentalModelsAndJournal,
+  applyMentalModelToDecision,
+  reviewDecisionRetrospective,
+} from '../services/csWealthLibraryMunger.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -565,4 +577,82 @@ export const postToggleFocusedLesson = asyncHandler(async (req, res) => {
     req.body?.completed !== false
   );
   return sendOk(res, 200, data, 'Learning path updated');
+});
+
+// =============================================================================
+// Phase 7: Wealth Ladder (3.17), Founder Library (3.18), Mental Models (3.19)
+// =============================================================================
+export const getWealthLadder = asyncHandler(async (req, res) => {
+  const data = await getWealthLadderOverview(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const postCustomizeWealthLadder = asyncHandler(async (req, res) => {
+  const data = await customizeWealthLadderPath(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data, 'Wealth Ladder customized to active path');
+});
+
+export const postCelebrateRung = asyncHandler(async (req, res) => {
+  const data = await celebrateRungAchievement(
+    req.user._id,
+    req.params.rungIndex,
+    req.body,
+    req.user.timezone
+  );
+  return sendOk(res, 200, data, data.celebrationMessage);
+});
+
+export const getFounderLibrary = asyncHandler(async (req, res) => {
+  const data = await getFounderLibraryState(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const patchReadingCap = asyncHandler(async (req, res) => {
+  const data = await updateReadingCapConfig(req.user._id, req.body?.capPercent, req.user.timezone);
+  return sendOk(res, 200, data, 'Reading cap updated');
+});
+
+export const postStartBook = asyncHandler(async (req, res) => {
+  const data = await startBookWithStageGuard(
+    req.user._id,
+    req.params.bookId,
+    req.body,
+    req.user.timezone
+  );
+  return sendOk(res, 200, data, 'Started book');
+});
+
+export const postLogBookChapter = asyncHandler(async (req, res) => {
+  const data = await logBookProgressAndChapter(
+    req.user._id,
+    req.params.bookId,
+    req.body,
+    req.user.timezone
+  );
+  return sendOk(res, 200, data, 'Saved reading progress & action');
+});
+
+export const getMentalModels = asyncHandler(async (req, res) => {
+  const data = await getMentalModelsAndJournal(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const postApplyMentalModel = asyncHandler(async (req, res) => {
+  const data = await applyMentalModelToDecision(
+    req.user._id,
+    req.params.modelId,
+    req.body,
+    req.user.timezone
+  );
+  return sendOk(res, 201, data, 'Mental model applied & recorded in Decision Journal');
+});
+
+export const postDecisionRetrospective = asyncHandler(async (req, res) => {
+  const data = await reviewDecisionRetrospective(
+    req.user._id,
+    req.params.journalId,
+    req.body,
+    req.user.timezone
+  );
+  return sendOk(res, 200, data, 'Retrospective judgment score saved');
 });

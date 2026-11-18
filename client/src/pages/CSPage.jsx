@@ -45,6 +45,7 @@ import CsTopicBreakdownDrawer from '../components/cs/CsTopicBreakdownDrawer';
 import CsNotificationsPanel from '../components/cs/CsNotificationsPanel';
 import CsMindsetAndPathsPanel from '../components/cs/CsMindsetAndPathsPanel';
 import CsCommandDashboardSection from '../components/cs/CsCommandDashboardSection';
+import CsWealthLibraryMungerPanel from '../components/cs/CsWealthLibraryMungerPanel';
 import { useCsFocusTimer } from '../hooks/useCsFocusTimer';
 
 const TRACK_TABS = [
@@ -55,6 +56,7 @@ const TRACK_TABS = [
   { id: 'boss', label: 'Final Boss', icon: Star },
   { id: 'blueprints', label: 'Project Blueprints', icon: Cpu },
   { id: 'mindset_paths', label: 'Command & Mindset', icon: Flame },
+  { id: 'wealth_library', label: 'Ladder, Books & Models', icon: Award },
   { id: 'builds_quests', label: 'Builds & Quests', icon: Code },
   { id: 'time_coach', label: 'Focus & Coach', icon: Clock },
   { id: 'notifications', label: 'Lock-In Alerts', icon: Bell },
@@ -83,6 +85,7 @@ export const CSPage = () => {
   const [breakdownTarget, setBreakdownTarget] = useState(null);
   const [projectSeedFromBreakdown, setProjectSeedFromBreakdown] = useState('');
   const [unreadAlert, setUnreadAlert] = useState({ count: 0, latest: null });
+  const [commandRefreshKey, setCommandRefreshKey] = useState(0);
   const focusTimer = useCsFocusTimer({
     levelsOverview: data?.levelsOverview || [],
     todaysMission: data?.todaysMission || null,
@@ -221,7 +224,8 @@ export const CSPage = () => {
       activeTab === 'time_coach' ||
       activeTab === 'builds_quests' ||
       activeTab === 'notifications' ||
-      activeTab === 'mindset_paths'
+      activeTab === 'mindset_paths' ||
+      activeTab === 'wealth_library'
     ) {
       return [];
     }
@@ -659,6 +663,7 @@ export const CSPage = () => {
       {activeTab !== 'mindset_paths' && (
         <CsCommandDashboardSection
           expandedDefault={false}
+          refreshKey={commandRefreshKey}
           onNavigateTab={(tabId) => setActiveTab(tabId)}
         />
       )}
@@ -690,7 +695,11 @@ export const CSPage = () => {
           })}
         </div>
 
-        {activeTab === 'mindset_paths' ? (
+        {activeTab === 'wealth_library' ? (
+          <CsWealthLibraryMungerPanel
+            onProgressUpdated={() => setCommandRefreshKey((k) => k + 1)}
+          />
+        ) : activeTab === 'mindset_paths' ? (
           <CsMindsetAndPathsPanel onNavigateTab={(tabId) => setActiveTab(tabId)} />
         ) : activeTab === 'notifications' ? (
           <CsNotificationsPanel

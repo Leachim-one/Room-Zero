@@ -10,6 +10,7 @@ import { CsQuest } from '../models/CsQuest.js';
 import { CsOpportunity } from '../models/CsOpportunity.js';
 import { CsDirectionPlan } from '../models/CsDirectionPlan.js';
 import { CsMentorProfile } from '../models/CsMentorProfile.js';
+import { CsFounderBook } from '../models/CsFounderBook.js';
 import { USER_AMBITION_VERBATIM } from '../config/csMentorPrompt.js';
 import { getOrCreateProfile, buildPrivacySafeAiContext } from './csMentorProfile.service.js';
 import { getCurrentCurriculumState } from './curriculum.service.js';
@@ -295,6 +296,7 @@ export async function getMindsetAndMenaceOverview(
     adoptedOppsCount,
     focusedProgress,
     history,
+    booksAppliedCount,
   ] = await Promise.all([
     getOrCreateProfile(userId),
     getCurrentCurriculumState(userId, tz).catch(() => null),
@@ -305,6 +307,7 @@ export async function getMindsetAndMenaceOverview(
     CsOpportunity.countDocuments({ userId, status: 'adopted' }),
     CsFocusedTrackProgress.findOne({ userId }).lean(),
     CsMindsetSnapshot.find({ userId }).sort({ date: 1 }).limit(30).lean(),
+    CsFounderBook.countDocuments({ userId, appliedCompleted: true }),
   ]);
 
   const totalSecLearned = ledgers.reduce((s, l) => s + (l.secondsLearned || 0), 0);
@@ -326,7 +329,7 @@ export async function getMindsetAndMenaceOverview(
     sellingOutreachCount,
     adoptedOppsCount,
     currentRungIndex: profile?.wealthLadder?.currentRungIndex || 0,
-    booksAppliedCount: 0,
+    booksAppliedCount,
     curriculumPercent: currState?.overallProgress?.percent || 0,
     focusedModulesCompleted: focusedProgress?.completedLessonIds?.length || 0,
   });
@@ -580,6 +583,7 @@ export async function getCommandDashboard(userId, timezone = DEFAULT_TZ) {
     activeDirPlan,
     richProjects,
     mindsetData,
+    readingBook,
   ] = await Promise.all([
     getOrCreateProfile(userId),
     getCurrentCurriculumState(userId, tz).catch(() => null),
@@ -590,6 +594,7 @@ export async function getCommandDashboard(userId, timezone = DEFAULT_TZ) {
     CsDirectionPlan.findOne({ userId, status: 'active' }).lean(),
     CsRichProject.find({ userId }).lean(),
     getMindsetAndMenaceOverview(userId, { timezone: tz }),
+    CsFounderBook.findOne({ userId, status: 'reading' }).lean(),
   ]);
 
   const dueStandby = standbyOpps.filter((o) => o.standbyRevisitDate && o.standbyRevisitDate <= today);
@@ -649,10 +654,15 @@ export async function getCommandDashboard(userId, timezone = DEFAULT_TZ) {
     },
     standbyDueCount: dueStandby.length,
     standbyDueItems: dueStandby.map((d) => ({ _id: d._id, title: d.title, standbyRevisitDate: d.standbyRevisitDate })),
-    currentBook: {
-      title: 'The Founder Library arrives in Phase 7',
-      progressNote: 'Configured in next phase (respects 25% reading cap)',
-    },
+    currentBook: readingBook
+      ? {
+          title: readingBook.title,
+          progressNote: `${readingBook.minutesLogged || 0}m logged • Action: ${readingBook.applyThisChapterAction}`,
+        }
+      : {
+          title: 'None active yet (Open Founder Library)',
+          progressNote: `Max ${profile?.readingCapPercent || 25}% of study time allowed for reading`,
+        },
     latestWeeklyVerdict: latestReflection
       ? {
           weekKey: latestReflection.weekKey,
