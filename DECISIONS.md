@@ -269,3 +269,11 @@ All assumptions and architectural decisions made while planning and implementing
    - `9/9` E2E specs passed sequentially in a single unified run (`tests/e2e/q1_drills_pressure.spec.js`, `tests/e2e/q2_bodyforge_overhaul.spec.js` [3 tests], `tests/e2e/q3_chess_beautify.spec.js`, `tests/e2e/q4_telegram_hub.spec.js`, `tests/e2e/q5_calendar_and_bf_telegram.spec.js`, `tests/e2e/q6_hypertrophy_trainer.spec.js`, `tests/e2e/q7_voice_lab.spec.js`) in `3.0m` with `0` console errors, `0` page errors, and `0` failed API requests.
 4. **Scope-Lock & Safety Invariants Confirmed**:
    - Body Forge Catalogue and Workout Chamber hands-free Golden Script (`<= 200ms` drift) remain intact; zero in-app chatbot on Body Forge; Chess Lab functional behavior & Learn curriculum untouched; Calendar current look & activity KPIs preserved; Dashboard and Calendar non-toggleable in Settings; all new models (`CalendarEvent`, `CalendarReminder`, `TelegramRingState`) registered in `MODULE_REGISTRY`; Groq unchanged for all text/mentor/grading/trainer/TTS tasks and optional `GEMINI_API_KEY` scoped strictly to per-photo opted-in (`allowGroqAnalysis === true`) posture & symmetry checks.
+
+
+---
+
+## Overnight Run Decisions — Phase A1 (`M3` Multi-Model AI Gateway & `TELEGRAM_DRY_RUN`)
+- **Per-Model Route Ordering (`aiGatewayConfig.js`)**: Verified `groq.models.list()` exposes distinct active Groq models (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `allam-2-7b`) with independent rate/token limits. Ordered routes dynamically by purpose (`chat_tools`, `chat_fast`, `json_strict`, `writing`, `encouragement`) and auto-convert tool calls to a Zod-validated JSON Action Protocol when failing over to non-tool models (`allam-2-7b`, Gemini).
+- **Optional Provider Keys**: `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, and `CEREBRAS_API_KEY` are strictly optional in Zod `env.js`; routes for those providers are registered only when keys are present in server env (zero keys in client).
+- **`TELEGRAM_DRY_RUN` Guard**: Added `TELEGRAM_DRY_RUN` boolean env flag and HTTP send interception in `telegram.service.js` when `TELEGRAM_DRY_RUN=true` so automated verification can never accidentally deliver messages to the user's real Telegram chat.

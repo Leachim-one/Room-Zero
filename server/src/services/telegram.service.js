@@ -244,6 +244,27 @@ export function buildTelegramChunks({
 }
 
 async function fetchTelegramApi(method, { token, body = null, fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+  const isDryRun =
+    String(process.env.TELEGRAM_DRY_RUN || env.TELEGRAM_DRY_RUN || '').toLowerCase() === 'true';
+  if (
+    isDryRun &&
+    fetchImpl === fetch &&
+    ['sendMessage', 'sendVoice', 'sendPhoto', 'answerCallbackQuery', 'editMessageReplyMarkup'].includes(method)
+  ) {
+    return {
+      httpStatus: 200,
+      okHttp: true,
+      json: {
+        ok: true,
+        dryRun: true,
+        result: {
+          message_id: Math.floor(Date.now() % 100000000),
+          chat: { id: body?.chat_id || null },
+          text: body?.text || '',
+        },
+      },
+    };
+  }
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {

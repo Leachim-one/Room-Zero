@@ -25,6 +25,7 @@ import { validate } from '../middleware/validate.middleware.js';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { getGroqClient, getGroqObservabilityStats, pingGroqHealth, sanitizeSecrets } from '../services/groqService.js';
+import { aiGateway } from '../services/aiGateway.service.js';
 import { getAuthoritativeNow, sanitizeTimezone } from '../services/csClock.service.js';
 
 const router = Router();
@@ -42,6 +43,14 @@ router.get('/health', (req, res) => {
     database: dbStatus,
     timezone: env.DEFAULT_TZ,
     unlockAll: env.UNLOCK_ALL,
+  });
+});
+
+// AI Gateway health & per-route circuit breaker diagnostics (dev-friendly, zero secrets exposed)
+router.get('/ai/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: aiGateway.getHealth(),
   });
 });
 

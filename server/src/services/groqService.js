@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import Groq from 'groq-sdk';
 import { z } from 'zod';
 import { env } from '../config/env.js';
+import { aiGateway } from './aiGateway.service.js';
 import { MENTOR_SYSTEM_PROMPT } from '../prompts/mentor.js';
 import { DRILL_INSTRUCTOR_SYSTEM_PROMPT } from '../prompts/drillInstructor.js';
 import { WRITING_GRADER_SYSTEM_PROMPT } from '../prompts/writingGrader.js';
@@ -726,36 +727,78 @@ export function createGroqResilienceEngine({
   };
 }
 
-// Singleton default engine wired from environment
+// Singleton default engine wired from environment & unified aiGateway
 const configuredKeys = parseGroqKeys(env.GROQ_API_KEY, env.GROQ_API_KEYS);
 const defaultEngine = createGroqResilienceEngine({ keys: configuredKeys });
+const featureBudgetDefaults = getGroqFeatureConfig(env.GROQ_MODEL, env.GROQ_FAST_MODEL);
 
 export const getGroqClient = () => defaultEngine.getActiveClient();
-export const getGroqObservabilityStats = () => defaultEngine.getStats();
-export const resetGroqCache = () => defaultEngine.clearCache();
-export const streamGroqChat = (opts) => defaultEngine.streamChat(opts);
-export const completeGroqWithTools = (opts) => defaultEngine.completeWithTools(opts);
+export const getGroqObservabilityStats = () => ({
+  ...defaultEngine.getStats(),
+  gateway: aiGateway.getHealth(),
+});
+export const resetGroqCache = () => {
+  defaultEngine.clearCache();
+  aiGateway.clearCache();
+};
+
+export const streamGroqChat = async (opts = {}) => {
+  if (!env.AI_GATEWAY_ENABLED) return defaultEngine.streamChat(opts);
+  const budget = featureBudgetDefaults[opts.feature] || featureBudgetDefaults.cs_mentor_chat;
+  return aiGateway.executeWithFailover({
+    feature: opts.feature || 'cs_mentor_chat',
+    messages: opts.messages || [],
+    temperature: opts.temperature ?? budget.temperature,
+    maxTokens: opts.maxTokens ?? budget.maxTokens,
+    stream: true,
+    onDelta: opts.onDelta,
+    signal: opts.signal,
+  });
+};
+
+export const completeGroqWithTools = async (opts = {}) => {
+  if (!env.AI_GATEWAY_ENABLED) return defaultEngine.completeWithTools(opts);
+  const budget = featureBudgetDefaults[opts.feature] || featureBudgetDefaults.cs_mentor_chat;
+  return aiGateway.executeWithFailover({
+    feature: opts.feature || 'cs_mentor_chat',
+    messages: opts.messages || [],
+    tools: opts.tools || [],
+    toolChoice: opts.toolChoice || 'auto',
+    temperature: opts.temperature ?? 0.25,
+    maxTokens: opts.maxTokens ?? budget.maxTokens,
+    signal: opts.signal,
+  });
+};
 
 /**
- * Live ping helper routed through the resilience pool so Overseer diagnostics
- * accurately reflect call counts, cooldowns, and sanitized failure states.
+ * Live ping helper routed through the multi-model AI Gateway so diagnostics
+ * accurately reflect active routes, failover, and sanitized health states.
  */
 export const pingGroqHealth = async () => {
   const start = Date.now();
-  const result = await defaultEngine.completeChat({
-    feature: 'general_json',
-    model: env.GROQ_MODEL,
-    responseFormat: null,
-    maxTokens: 120,
-    timeoutMs: 6000,
-    skipCache: true,
-    messages: [{ role: 'user', content: 'Say OK' }],
-  });
+  const result = env.AI_GATEWAY_ENABLED
+    ? await aiGateway.executeWithFailover({
+        feature: 'word_meaning',
+        maxTokens: 120,
+        skipCache: true,
+        messages: [{ role: 'user', content: 'Say OK' }],
+      })
+    : await defaultEngine.completeChat({
+        feature: 'general_json',
+        model: env.GROQ_MODEL,
+        responseFormat: null,
+        maxTokens: 120,
+        timeoutMs: 6000,
+        skipCache: true,
+        messages: [{ role: 'user', content: 'Say OK' }],
+      });
   return {
     ok: true,
     model: result.model,
+    routeId: result.routeId || result.model,
+    failoverUsed: Boolean(result.failoverUsed),
     latencyMs: Date.now() - start,
-    response: result.content.trim() || 'OK',
+    response: String(result.content || '').trim() || 'OK',
   };
 };
 
@@ -807,21 +850,32 @@ Output format:
 }
 `;
 
-  const result = await defaultEngine.completeChat({
-    feature: 'instructor_debrief',
-    messages: [
-      {
-        role: 'system',
-        content: `${MENTOR_SYSTEM_PROMPT}\n\n---\n\n${DRILL_INSTRUCTOR_SYSTEM_PROMPT}`,
-      },
-      {
-        role: 'user',
-        content: promptMessage,
-      },
-    ],
-  });
+  const msgs = [
+    {
+      role: 'system',
+      content: `${MENTOR_SYSTEM_PROMPT}\n\n---\n\n${DRILL_INSTRUCTOR_SYSTEM_PROMPT}`,
+    },
+    {
+      role: 'user',
+      content: promptMessage,
+    },
+  ];
+  const result = env.AI_GATEWAY_ENABLED
+    ? await aiGateway.executeWithFailover({
+        feature: 'instructor_debrief',
+        messages: msgs,
+        temperature: 0.55,
+        maxTokens: 600,
+        responseFormat: { type: 'json_object' },
+        cacheTtlMs: 10 * 60 * 1000,
+      })
+    : await defaultEngine.completeChat({
+        feature: 'instructor_debrief',
+        messages: msgs,
+      });
 
-  const parsedJson = JSON.parse(result.content);
+  const cleanJson = String(result.content || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+  const parsedJson = JSON.parse(cleanJson);
   const validated = instructorResponseSchema.parse(parsedJson);
 
   return {
@@ -875,21 +929,32 @@ Explain all correction reasons and wordUsage notes IN ENGLISH.
 Output ONLY a single valid JSON object matching the required schema.
 `;
 
-  const result = await defaultEngine.completeChat({
-    feature: 'french_writing',
-    messages: [
-      {
-        role: 'system',
-        content: WRITING_GRADER_SYSTEM_PROMPT,
-      },
-      {
-        role: 'user',
-        content: promptMessage,
-      },
-    ],
-  });
+  const msgs = [
+    {
+      role: 'system',
+      content: WRITING_GRADER_SYSTEM_PROMPT,
+    },
+    {
+      role: 'user',
+      content: promptMessage,
+    },
+  ];
+  const result = env.AI_GATEWAY_ENABLED
+    ? await aiGateway.executeWithFailover({
+        feature: 'french_writing',
+        messages: msgs,
+        temperature: 0.2,
+        maxTokens: 1200,
+        responseFormat: { type: 'json_object' },
+        cacheTtlMs: 30 * 60 * 1000,
+      })
+    : await defaultEngine.completeChat({
+        feature: 'french_writing',
+        messages: msgs,
+      });
 
-  const parsedJson = JSON.parse(result.content);
+  const cleanJson = String(result.content || '').replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+  const parsedJson = JSON.parse(cleanJson);
   const validated = writingGradeSchema.parse(parsedJson);
 
   return {
@@ -912,25 +977,46 @@ export const callGroqJson = async ({
   timeoutMs,
   skipCache = false,
 }) => {
-  const result = await defaultEngine.completeChat({
-    feature,
-    messages: [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ],
-    temperature,
-    maxTokens,
-    timeoutMs,
-    skipCache,
-  });
+  const budget = featureBudgetDefaults[feature] || featureBudgetDefaults.general_json;
+  const result = env.AI_GATEWAY_ENABLED
+    ? await aiGateway.executeWithFailover({
+        feature,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        temperature: temperature ?? budget.temperature,
+        maxTokens: maxTokens ?? budget.maxTokens,
+        responseFormat: { type: 'json_object' },
+        cacheTtlMs: budget.cacheTtlMs,
+        skipCache,
+      })
+    : await defaultEngine.completeChat({
+        feature,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        temperature,
+        maxTokens,
+        timeoutMs,
+        skipCache,
+      });
 
-  const parsed = JSON.parse(result.content);
+  const cleanJson = String(result.content || '')
+    .replace(/^```json\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  const parsed = JSON.parse(cleanJson);
   if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
     Object.defineProperty(parsed, '_groqMeta', {
       value: {
         model: result.model,
-        cacheHit: result.cacheHit,
-        deduplicated: result.deduplicated,
+        routeId: result.routeId || result.model,
+        failoverUsed: Boolean(result.failoverUsed),
+        userNotice: result.userNotice || null,
+        cacheHit: Boolean(result.cacheHit),
+        deduplicated: Boolean(result.deduplicated),
       },
       enumerable: false,
     });

@@ -905,8 +905,8 @@ export async function streamMentorReply({
         if (!rawAssistantText) {
           const st = stateSnapshot.currentStage;
           rawAssistantText =
-            `The live AI model hit a temporary limit right now (${err?.message || 'upstream pause'}), so I'm answering directly from your saved CS state at **${nowObj.localTime12h} (${nowObj.timezone})**.\n\n` +
-            `You're on **${st?.title || 'JavaScript Basics I: Variables, Types & Strings'}** (Day ${st?.daysElapsed || 1} of ${st?.plannedDays || 4}). Focus on **${st?.nextTopic?.title || 'const vs let'}** with a 25-minute timer, and tell me as soon as you finish or want to start the timer.`;
+            `Live AI models are temporarily busy right now, so I'm answering directly from your saved CS state at **${nowObj.localTime12h} (${nowObj.timezone})**.\n\n` +
+            `You're on **${st?.title || 'JavaScript Basics I: Variables, Types & Strings'}** (Day ${st?.daysElapsed || 1} of ${st?.plannedDays || 4}). Focus on **${st?.nextTopic?.title || 'const vs let'}** and tell me whenever you'd like an exercise or timer.`;
         }
       }
 
