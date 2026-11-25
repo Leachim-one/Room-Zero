@@ -2,8 +2,8 @@
 
 - **Branch:** `auto/overnight-run`
 - **Baseline:** `aab5d0e`
-- **Current Phase:** **A10** (Final Full Verification, Screenshot Audit & `MORNING_REPORT.md`)
-- **Last Completed Phase:** **A9** (M16 Cardio GPS Re-Acquisition & Accuracy Guard)
+- **Current Phase:** **A10 COMPLETE (100%)**
+- **Last Completed Phase:** **A10** (Final Verification, Screenshot Audit & `MORNING_REPORT.md`)
 
 ## Phase Tracker
 | Phase | Scope | Status | Commit | Notes |
@@ -17,11 +17,5 @@
 | A6 | `M11, M13, M7` Telegram Routines & Two-Way Bot | DONE | `2e4a99c` | >=7h sleep scheduler, wake/night greetings, timers |
 | A7 | `M14` Crucible Index & Dashboard Redesign | DONE | `8be6cc9` | Multi-module Crucible Index, recovery guardrail |
 | A8 | `M15` Global UI Refresh (Design Tokens) | DONE | `be76d96` | Typography, palette, focus/motion safety |
-| A9 | `M16` Cardio GPS Accuracy & Retry/Recalibrate | DONE | *(committing)* | 50m lock gate, 1500m/12m/s jump guard, Retry/Recalibrate |
-| A10 | Final Verification, Screenshots & Morning Report | IN PROGRESS | `—` | Full regression, multi-viewport screenshots, `MORNING_REPORT.md` |
-
-## Resume Instructions
-1. Ensure Express `:5000` (`$env:TELEGRAM_DRY_RUN='true'`) and Vite `:5174` are running.
-2. Run consolidated server & Playwright suites (`TELEGRAM_DRY_RUN=true`).
-3. Run screenshot audit script and inspect dark/light 1920px & 390px PNGs.
-4. Commit `reports/A10.md`, updated `PROGRESS.md` (100%), and `MORNING_REPORT.md`.
+| A9 | `M16` Cardio GPS Accuracy & Retry/Recalibrate | DONE | `ea3bf8c` | 50m lock gate, 1500m/12m/s jump guard, Retry/Recalibrate |
+| A10 | Final Verification, Screenshots & Morning Report | DONE | *(final commit)* | 51/51 server, 10/10 E2E, 44/44 screenshots, `MORNING_REPORT.md` |
