@@ -6,7 +6,7 @@ import React from 'react';
 export const Skeleton = ({ className = '' }) => {
   return (
     <div
-      className={`skeleton-shimmer rounded-lg ${className}`}
+      className={`skeleton-shimmer rounded-xl ${className}`}
       aria-hidden="true"
     />
   );

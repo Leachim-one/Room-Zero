@@ -1251,3 +1251,40 @@ html.reduce-motion *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* ========================================================= */
+/* Phase A8 (M15): Cohesive Warm Human Design Tokens         */
+/* (Zero structural overrides to protected routes)           */
+/* ========================================================= */
+:root {
+  --rz-canvas: #f8f7f4;
+  --rz-surface: #ffffff;
+  --rz-border-soft: rgba(148, 163, 184, 0.28);
+  --rz-accent: #ea580c;
+  --rz-accent-soft: rgba(249, 115, 22, 0.12);
+}
+
+.dark {
+  --rz-canvas: #090e17;
+  --rz-surface: #0c1220;
+  --rz-border-soft: rgba(51, 65, 85, 0.55);
+  --rz-accent: #f97316;
+  --rz-accent-soft: rgba(249, 115, 22, 0.15);
+}
+
+:where(h1, h2) {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid rgba(249, 115, 22, 0.72);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-pulse {
+    animation: none !important;
+  }
+}
