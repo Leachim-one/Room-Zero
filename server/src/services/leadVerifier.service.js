@@ -68,22 +68,56 @@ export async function lookupPublicDomainAgeRdap(
   }
 }
 
+const SKILL_MATCHERS = Object.freeze({
+  'mern stack': /\b(mern|react.*node|node.*react|full[\s-]?stack|javascript|typescript|mongo|express)\b/i,
+  'node.js/express': /\b(node\.?js|nodejs|express|nestjs|backend|server-side|javascript|typescript)\b/i,
+  mongodb: /\b(mongodb|mongoose|nosql|database)\b/i,
+  react: /\b(react|reactjs|next\.?js|nextjs|frontend|ui|spa|tailwind)\b/i,
+  'rest apis': /\b(rest|api|apis|graphql|microservice|webhook|integration)\b/i,
+  authentication: /\b(auth|authentication|jwt|oauth|sso|login|portal|rbac|dashboard)\b/i,
+  'payment integration': /\b(pay|payment|payments|checkout|stripe|paystack|flutterwave|fedapay|mobile money|invoice|fee|fees|tuition)\b/i,
+  deployment: /\b(deploy|deployment|docker|ci\/cd|nginx|caddy|https|ssl|vercel|aws|hosting|linux|cloudflare)\b/i,
+});
+
+export function matchProfileSkills(text = '', allowedSkills = []) {
+  const lowerText = String(text || '').toLowerCase();
+  const matched = [];
+  for (const skill of allowedSkills || []) {
+    const clean = String(skill || '').trim();
+    if (!clean) continue;
+    const matcher = SKILL_MATCHERS[clean.toLowerCase()];
+    if (matcher) {
+      if (matcher.test(lowerText)) matched.push(clean);
+    } else {
+      const escaped = clean.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp(`\\b${escaped}\\b`, 'i').test(lowerText)) matched.push(clean);
+    }
+  }
+  return Array.from(new Set(matched));
+}
+
 /**
  * Computes deterministic heuristic Trust Score (0-100, "heuristic, not proof"),
- * job-post scam red flags, fit signals (MERN needs, budget hints, EN/FR, NGN/XOF),
- * and composite Need x Fit x Trust Lead Score.
+ * job-post & financial scam red flags, Target Profile fit signals,
+ * and composite Need x Fit x Trust Lead Score with itemized reasons for every point.
  */
 export async function verifyLeadOrJob({
   leadType = 'business',
   businessName = '',
   websiteUrl = '',
   country = 'Nigeria',
+  city = '',
+  language = '',
+  roleOrNeed = '',
+  hasWebsite = null,
+  osmNodeUrl = '',
   jobPostText = '',
   contactEmail = '',
   contactChannel = '',
   statedPay = '',
   evidence = null,
   report = null,
+  targetProfile = null,
   fetchImpl = fetch,
   dnsLookupImpl = dns.lookup,
   skipDnsLookup = false,
@@ -91,6 +125,8 @@ export async function verifyLeadOrJob({
   manualOverride = null,
   overrideReason = '',
 } = {}) {
+  const isNoWebsiteLocalBusiness =
+    leadType === 'business' && !websiteUrl && (hasWebsite === false || Boolean(osmNodeUrl));
   let hostname = '';
   if (websiteUrl) {
     try {
@@ -175,14 +211,24 @@ export async function verifyLeadOrJob({
   addSignal(
     'Domain resolves via DNS',
     15,
-    dnsResolves,
-    dnsResolves ? `${hostname} resolves cleanly.` : hostname ? `${hostname} did not resolve via DNS.` : 'No website domain supplied.'
+    isNoWebsiteLocalBusiness ? true : dnsResolves,
+    isNoWebsiteLocalBusiness
+      ? 'Physical business mapped on OpenStreetMap with no website yet (valid web-build lead).'
+      : dnsResolves
+        ? `${hostname} resolves cleanly.`
+        : hostname
+          ? `${hostname} did not resolve via DNS.`
+          : 'No website domain supplied.'
   );
   addSignal(
     'Valid HTTPS',
     15,
     isHttps,
-    isHttps ? 'Primary site serves over HTTPS.' : 'HTTPS not confirmed on target website.'
+    isNoWebsiteLocalBusiness
+      ? 'No public website yet — opportunity to deploy first HTTPS site.'
+      : isHttps
+        ? 'Primary site serves over HTTPS.'
+        : 'HTTPS not confirmed on target website.'
   );
   addSignal(
     'Public domain age (RDAP >= 1 year)',
@@ -203,16 +249,20 @@ export async function verifyLeadOrJob({
   addSignal(
     'Public contact page or printed office contact',
     15,
-    hasContactPage,
-    hasContactPage ? 'Site publishes dedicated contact page/phone/email details.' : 'No verified contact page or business email/phone observed.'
+    hasContactPage || Boolean(contactChannel),
+    hasContactPage || Boolean(contactChannel)
+      ? 'Organisation publishes public contact page/phone/email details.'
+      : 'No verified contact page or business email/phone observed.'
   );
   addSignal(
     'Business name consistent with domain/pages',
     10,
-    nameConsistent,
-    nameConsistent
-      ? `"${businessName}" aligns cleanly with crawled page titles/domain.`
-      : `Could not match "${businessName}" cleanly across site domain/titles.`
+    isNoWebsiteLocalBusiness ? Boolean(businessName) : nameConsistent,
+    isNoWebsiteLocalBusiness
+      ? `OSM tag records venue name "${businessName}"${city ? ` in ${city}` : ''}.`
+      : nameConsistent
+        ? `"${businessName}" aligns cleanly with crawled page titles/domain.`
+        : `Could not match "${businessName}" cleanly across site domain/titles.`
   );
   addSignal(
     'Printed registration ID (Nigeria CAC/RC or Benin RCCM/IFU)',
@@ -323,31 +373,59 @@ export async function verifyLeadOrJob({
     });
   }
 
+  if (
+    /\b(cash\s+(?:a\s+)?che(?:que|ck)|deposit\s+(?:a\s+)?che(?:que|ck)|forward\s+(?:the\s+)?(?:money|funds|payment)|receive\s+(?:client\s+)?(?:money|funds|payments?)\s*(?:into|to|on)|transfer\s+(?:the\s+)?funds\s+to|western\s+union|money\s*mule|process\s+payments?\s+(?:from|via|through)\s+your\s+(?:personal|bank))\b/i.test(
+      combinedPost
+    )
+  ) {
+    scamFlags.push({
+      id: 'money_mule_or_cheque_forwarding',
+      severity: 'high',
+      penalty: 50,
+      detail: 'Asks applicant to receive/forward money or deposit/cash a cheque — classic money-mule scam.',
+    });
+  }
+
   const positivePoints = trustReasons.reduce((acc, r) => acc + r.points, 0);
   const penaltyPoints = scamFlags.reduce((acc, s) => acc + s.penalty, 0);
   const trustScore = Math.max(0, Math.min(100, positivePoints - penaltyPoints));
 
-  // Need Score (0-100): derived from real audit findings (high=22, medium=12, low=5)
+  // Need Score (0-100) + itemized reasons
   const findings = report?.findings || [];
+  const needReasons = [];
   let needScore = 25;
   if (findings.length > 0) {
-    const weighted = findings.reduce(
-      (sum, f) => sum + (f.severity === 'high' ? 22 : f.severity === 'medium' ? 12 : 5),
-      0
-    );
+    const weighted = findings.reduce((sum, f) => {
+      const pts = f.severity === 'high' ? 22 : f.severity === 'medium' ? 12 : 5;
+      needReasons.push({ reason: `${f.title} (${f.severity})`, points: pts });
+      return sum + pts;
+    }, 0);
     needScore = Math.min(100, Math.max(20, weighted));
+  } else if (isNoWebsiteLocalBusiness) {
+    needScore = 82;
+    needReasons.push({ reason: 'No public website tag found on OpenStreetMap', points: 60 });
+    needReasons.push({ reason: 'Local business needs mobile landing page & booking/WhatsApp CTA', points: 22 });
   } else if (leadType === 'job') {
-    needScore = 60;
+    needScore = 68;
+    needReasons.push({ reason: 'Active public hiring / engineering requirement', points: 68 });
+  } else {
+    needReasons.push({ reason: 'Baseline web optimization check (run deep audit for more evidence)', points: 25 });
   }
 
-  // Fit Signals (full-stack / MERN work, budget/size hints, language, country, likely currency)
-  const fullEvidenceText = `${jobPostText || ''} ${report?.summary || ''} ${(report?.findings || []).map((f) => `${f.title} ${f.suggested_fix}`).join(' ')} ${evidence?.basics?.title || ''}`.toLowerCase();
+  // Fit Signals bounded strictly by Target Profile when provided
+  const fullEvidenceText = `${roleOrNeed || ''} ${jobPostText || ''} ${report?.summary || ''} ${(report?.findings || []).map((f) => `${f.title} ${f.suggested_fix}`).join(' ')} ${evidence?.basics?.title || ''}`.toLowerCase();
+  const profileSkills = Array.isArray(targetProfile?.skills) && targetProfile.skills.length > 0
+    ? targetProfile.skills
+    : ['MERN stack', 'Node.js/Express', 'MongoDB', 'React', 'REST APIs', 'Authentication', 'Payment integration', 'Deployment'];
+  const matchedProfileSkills = matchProfileSkills(fullEvidenceText, profileSkills);
+
   const mernNeeds = [];
   if (/\b(portal|login|student|dashboard|admin|account|application|pg|postgraduate)\b/.test(fullEvidenceText)) mernNeeds.push('Authenticated Portal / Dashboard');
   if (/\b(book|booking|appointment|reservation|schedule)\b/.test(fullEvidenceText)) mernNeeds.push('Online Booking & Scheduling');
   if (/\b(pay|fee|fees|tuition|checkout|paystack|flutterwave|fedapay|mobile money|invoice)\b/.test(fullEvidenceText)) mernNeeds.push('Local Payments / Fee Matrix');
-  if (/\b(news|careers|vacanc|cms|blog|wordPress|wix|elementor)\b/.test(fullEvidenceText)) mernNeeds.push('Content Architecture & Careers Hub');
+  if (/\b(news|careers|vacanc|cms|blog|wordpress|wix|elementor)\b/.test(fullEvidenceText)) mernNeeds.push('Content Architecture & Careers Hub');
   if (/\b(mern|react|node|mongodb|express|full[\s-]?stack|api|backend|frontend)\b/.test(fullEvidenceText)) mernNeeds.push('Direct Full-Stack / MERN Match');
+  if (isNoWebsiteLocalBusiness) mernNeeds.push('Starter Website & Mobile Conversion Flow');
 
   const detectedSiteType = report?.site_type || (evidence ? classifySiteType(evidence) : 'other');
   const orgSizeBudgetHint =
@@ -357,21 +435,61 @@ export async function verifyLeadOrJob({
 
   const detectedLangs = evidence?.language?.detectedLanguages?.length
     ? evidence.language.detectedLanguages
-    : /\b(le|la|des|vous|bonjour|bénin|cotonou)\b/i.test(fullEvidenceText)
+    : language === 'FR' || /\b(le|la|des|vous|bonjour|bénin|cotonou)\b/i.test(fullEvidenceText)
       ? ['fr']
       : ['en'];
 
   const resolvedCountry = country || (evidence?.language?.isBeninTarget ? 'Benin' : 'Nigeria');
-  const likelyCurrency =
-    resolvedCountry === 'Benin' ? 'XOF' : resolvedCountry === 'Nigeria' ? 'NGN' : 'USD/EUR';
+  const likelyCurrency = /benin/i.test(resolvedCountry)
+    ? 'XOF'
+    : /nigeria/i.test(resolvedCountry)
+      ? 'NGN'
+      : 'USD';
 
-  let fitScore = 35 + Math.min(45, mernNeeds.length * 15);
-  if (resolvedCountry === 'Nigeria' || resolvedCountry === 'Benin') fitScore += 10;
-  if (detectedLangs.includes('en') || detectedLangs.includes('fr')) fitScore += 10;
-  if (scamFlags.some((s) => s.severity === 'high')) fitScore = Math.min(fitScore, 30);
+  const fitReasons = [];
+  let fitScore = 30;
+  fitReasons.push({ reason: 'Baseline software / web delivery alignment', points: 30 });
+
+  const skillPts = Math.min(40, Math.max(mernNeeds.length * 14, matchedProfileSkills.length * 14));
+  if (skillPts > 0) {
+    fitScore += skillPts;
+    fitReasons.push({
+      reason: `Matched profile/work signals: ${(matchedProfileSkills.length ? matchedProfileSkills : mernNeeds).slice(0, 4).join(', ')}`,
+      points: skillPts,
+    });
+  }
+
+  const profileCountries = (targetProfile?.countriesAndRegions || []).map((c) => c.toLowerCase());
+  const isLocalWa = /nigeria|benin/i.test(resolvedCountry);
+  const regionRestrictedUsEuOnly = /\b(us[\s-]*only|usa[\s-]*only|us citizens? only|eu[\s-]*only|must reside in the us)\b/i.test(fullEvidenceText);
+
+  if (isLocalWa || profileCountries.some((pc) => resolvedCountry.toLowerCase().includes(pc) || pc.includes('global') || pc.includes('africa'))) {
+    fitScore += 15;
+    fitReasons.push({ reason: `Region/location compatible (${resolvedCountry})`, points: 15 });
+  }
+
+  const profileLangs = (targetProfile?.languages || ['EN', 'FR']).map((l) => l.toLowerCase());
+  if (detectedLangs.some((l) => profileLangs.includes(l))) {
+    fitScore += 15;
+    fitReasons.push({ reason: `Language supported (${detectedLangs.join(', ').toUpperCase()})`, points: 15 });
+  }
+
+  if (targetProfile?.remoteFriendlyForWestAfrica && regionRestrictedUsEuOnly) {
+    fitScore = Math.max(15, fitScore - 35);
+    fitReasons.push({ reason: 'Restricted geo-lock (US/EU-only residency)', points: -35 });
+  }
+  if (targetProfile?.contractOrFreelanceOnly && leadType === 'job' && /\bfull[\s-]?time\b/i.test(fullEvidenceText) && !/\b(contract|freelance|consultant)\b/i.test(fullEvidenceText)) {
+    fitScore = Math.max(20, fitScore - 20);
+    fitReasons.push({ reason: 'Posting specifies full-time employment vs contract-only filter', points: -20 });
+  }
+
+  if (scamFlags.some((s) => s.severity === 'high')) {
+    fitScore = Math.min(fitScore, 25);
+    fitReasons.push({ reason: 'Capped due to high-severity scam flag(s)', points: 0 });
+  }
   fitScore = Math.max(0, Math.min(100, fitScore));
 
-  // Lead score = need x fit x trust (geometric product mapped cleanly to 0-100 scale)
+  // Lead score = need x fit x trust (geometric mean on 0-100 scale)
   const rawProduct = (needScore / 100) * (fitScore / 100) * (trustScore / 100);
   const composite = Math.round(Math.pow(rawProduct, 1 / 3) * 100);
   const effectiveScore =
@@ -386,8 +504,11 @@ export async function verifyLeadOrJob({
       leadType,
       rdapInfo,
       trustReasons,
+      needReasons,
+      fitReasons,
       scamFlags,
       fitSignals: {
+        matchedProfileSkills,
         mernNeeds: mernNeeds.length ? mernNeeds : ['Responsive UI & Performance Sprint'],
         orgSizeBudgetHint,
         languages: detectedLangs,

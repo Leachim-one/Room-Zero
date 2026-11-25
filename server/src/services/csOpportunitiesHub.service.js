@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import dns from 'dns/promises';
-import { CsOpportunityLead } from '../models/CsOpportunityLead.js';
+import { CsOpportunityLead, normalizeLeadStatus } from '../models/CsOpportunityLead.js';
 import { CsSiteAuditCache } from '../models/CsSiteAuditCache.js';
+import { CsOpportunityProfile, DEFAULT_RATE_CARD, DEFAULT_TARGET_SKILLS } from '../models/CsOpportunityProfile.js';
 import { DEFAULT_PRICING_PACKAGES, PRICING_ESTIMATES_META } from '../config/csPricingTable.js';
 import { evaluateAllM8SideHustles } from './csCareerNavigator.service.js';
 import {
@@ -11,6 +12,15 @@ import {
   validatePublicUrl,
   validatePublicAuditUrl,
 } from './auditFetcher.service.js';
+import {
+  CITY_PRESETS,
+  getConfiguredOverpassEndpoints,
+  verifyOverpassEndpointsHealth,
+  buildOverpassBboxQuery,
+} from './overpassClient.service.js';
+import { fetchOsmOverpassLeads } from './leadAdapters/osmOverpass.adapter.js';
+import { parseLeadsCsv } from './leadAdapters/manualCsv.adapter.js';
+import { discoverMultiSourceLeads } from './leadAdapters/index.js';
 import { collectSiteEvidence } from './siteEvidenceCollector.service.js';
 import {
   analyzeAndVerifySiteEvidence,
@@ -18,21 +28,11 @@ import {
   formatAuditReportMarkdown,
 } from './siteAuditAnalyzer.service.js';
 import { verifyLeadOrJob } from './leadVerifier.service.js';
+import { generateOffersForLead, generateLeadOutreachDrafts } from './leadOfferGenerator.service.js';
 
 export { HUB_USER_AGENT, isPrivateOrReservedIp, validatePublicUrl, validatePublicAuditUrl };
 
-export const CITY_SEARCH_CENTERS = Object.freeze([
-  { id: 'cotonou_bj', label: 'Cotonou, Benin', country: 'Benin', city: 'Cotonou', lat: 6.3703, lng: 2.3912, radiusM: 9000 },
-  { id: 'porto_novo_bj', label: 'Porto-Novo, Benin', country: 'Benin', city: 'Porto-Novo', lat: 6.4969, lng: 2.6289, radiusM: 7000 },
-  { id: 'calavi_bj', label: 'Abomey-Calavi, Benin', country: 'Benin', city: 'Abomey-Calavi', lat: 6.4485, lng: 2.3557, radiusM: 7000 },
-  { id: 'lagos_ng', label: 'Lagos, Nigeria', country: 'Nigeria', city: 'Lagos', lat: 6.5244, lng: 3.3792, radiusM: 12000 },
-  { id: 'abuja_ng', label: 'Abuja, Nigeria', country: 'Nigeria', city: 'Abuja', lat: 9.0765, lng: 7.3986, radiusM: 12000 },
-  { id: 'ibadan_ng', label: 'Ibadan, Nigeria', country: 'Nigeria', city: 'Ibadan', lat: 7.3775, lng: 3.947, radiusM: 10000 },
-  { id: 'ph_ng', label: 'Port Harcourt, Nigeria', country: 'Nigeria', city: 'Port Harcourt', lat: 4.8156, lng: 7.0498, radiusM: 10000 },
-]);
-
-const OSM_CACHE = new Map();
-const OSM_CACHE_TTL_MS = 15 * 60 * 1000;
+export const CITY_SEARCH_CENTERS = CITY_PRESETS;
 const AUDIT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const LIVE_AUDIT_JOBS = new Map();
 
@@ -45,115 +45,30 @@ export function normalizeUrlForCache(rawUrl = '') {
   return `${u.protocol.toLowerCase()}//${u.host.toLowerCase()}${pathPart}${u.search}`;
 }
 
-export function buildOverpassQueryForCity(citySpec, category = 'all') {
-  const around = `(around:${citySpec.radiusM},${citySpec.lat},${citySpec.lng})`;
-  const cat = String(category || 'all').toLowerCase();
-  const catFilter =
-    cat && cat !== 'all'
-      ? `["${cat === 'hotel' || cat === 'restaurant' || cat === 'clinic' || cat === 'pharmacy' ? 'amenity' : 'shop'}"~"${cat}",i]`
-      : '';
-  return `
-[out:json][timeout:18];
-(
-  node["name"]["website"]${catFilter}${around};
-  way["name"]["website"]${catFilter}${around};
-  node["name"]["contact:website"]${catFilter}${around};
-  way["name"]["contact:website"]${catFilter}${around};
-);
-out center 25;
-`.trim();
+export function buildOverpassQueryForCity(citySpec, category = 'all', limit = 100) {
+  return buildOverpassBboxQuery(citySpec, category, limit);
 }
 
 export async function searchOsmBusinesses({
   cityId = 'cotonou_bj',
   category = 'all',
+  limit = 100,
+  endpoints = null,
   fetchImpl = fetch,
+  sleepImpl,
+  backoffScheduleMs,
   skipCache = false,
 } = {}) {
-  const citySpec = CITY_SEARCH_CENTERS.find((c) => c.id === cityId) || CITY_SEARCH_CENTERS[0];
-  const cacheKey = `${citySpec.id}:${String(category || 'all').toLowerCase()}`;
-  const cached = !skipCache ? OSM_CACHE.get(cacheKey) : null;
-  if (cached && Date.now() - cached.ts < OSM_CACHE_TTL_MS) {
-    return {
-      source: 'OpenStreetMap Overpass API (cached)',
-      city: citySpec,
-      cached: true,
-      leads: cached.leads,
-    };
-  }
-
-  const query = buildOverpassQueryForCity(citySpec, category);
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 16000);
-  let res;
-  try {
-    res = await fetchImpl('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-        'User-Agent': HUB_USER_AGENT,
-      },
-      body: `data=${encodeURIComponent(query)}`,
-      signal: ctrl.signal,
-    });
-  } catch (err) {
-    clearTimeout(timer);
-    return {
-      source: 'OpenStreetMap Overpass API',
-      city: citySpec,
-      cached: false,
-      unavailableReason: `Overpass API network timeout/error (${err?.message || 'unreachable'}). You can still add any public business website URL manually below.`,
-      leads: [],
-    };
-  } finally {
-    clearTimeout(timer);
-  }
-
-  if (!res.ok) {
-    return {
-      source: 'OpenStreetMap Overpass API',
-      city: citySpec,
-      cached: false,
-      unavailableReason: `Overpass API returned HTTP ${res.status}. Respecting public rate limit — add public business websites manually below or retry later.`,
-      leads: [],
-    };
-  }
-
-  const json = await res.json().catch(() => ({ elements: [] }));
-  const elements = Array.isArray(json?.elements) ? json.elements : [];
-
-  const seenUrls = new Set();
-  const leads = [];
-  for (const el of elements) {
-    const tags = el?.tags || {};
-    const businessName = String(tags.name || '').trim();
-    const rawWeb = String(tags.website || tags['contact:website'] || '').trim();
-    if (!businessName || !rawWeb) continue;
-    const websiteUrl = /^https?:\/\//i.test(rawWeb) ? rawWeb : `https://${rawWeb}`;
-    if (seenUrls.has(websiteUrl.toLowerCase())) continue;
-    seenUrls.add(websiteUrl.toLowerCase());
-
-    leads.push({
-      externalOsmId: `${el.type || 'node'}:${el.id}`,
-      businessName,
-      category: String(tags.amenity || tags.shop || tags.office || tags.tourism || 'business'),
-      country: citySpec.country,
-      city: String(tags['addr:city'] || citySpec.city),
-      websiteUrl,
-      publicPhone: String(tags.phone || tags['contact:phone'] || tags['contact:whatsapp'] || '').trim(),
-      publicEmail: String(tags.email || tags['contact:email'] || '').trim(),
-      source: 'osm_overpass',
-    });
-    if (leads.length >= 20) break;
-  }
-
-  OSM_CACHE.set(cacheKey, { ts: Date.now(), leads });
-  return {
-    source: 'OpenStreetMap Overpass API (live public business tags)',
-    city: citySpec,
-    cached: false,
-    leads,
-  };
+  return fetchOsmOverpassLeads({
+    cityId,
+    category,
+    limit,
+    endpoints,
+    fetchImpl,
+    ...(sleepImpl ? { sleepImpl } : {}),
+    ...(backoffScheduleMs ? { backoffScheduleMs } : {}),
+    skipCache,
+  });
 }
 
 export function buildBilingualOutreachDrafts({
@@ -289,7 +204,13 @@ export async function auditBusinessWebsite(
   }
 
   const resolvedBusinessName = String(businessName || '').trim() || new URL(safeUrl).hostname;
-  const resolvedCountry = ['Nigeria', 'Benin', 'Other'].includes(country) ? country : 'Nigeria';
+  const resolvedCountry = String(country || 'Nigeria').trim() || 'Nigeria';
+
+  let loadedProfile = null;
+  if (userId && mongoose.connection.readyState === 1) {
+    loadedProfile = await CsOpportunityProfile.findOne({ userId }).lean().catch(() => null);
+  }
+  const activeRateCard = loadedProfile?.rateCard?.length ? loadedProfile.rateCard : DEFAULT_RATE_CARD;
 
   const evidence = await collectSiteEvidence(safeUrl, {
     country: resolvedCountry,
@@ -319,10 +240,24 @@ export async function auditBusinessWebsite(
     country: resolvedCountry,
     evidence,
     report,
+    targetProfile: loadedProfile,
     fetchImpl,
     dnsLookupImpl,
     skipDnsLookup,
     skipRdapLookup,
+  });
+
+  const offers = generateOffersForLead({
+    lead: {
+      businessName: resolvedBusinessName,
+      websiteUrl: evidence.basics.finalUrl,
+      country: resolvedCountry,
+      hasWebsite: true,
+    },
+    auditReport: report,
+    verification,
+    targetProfile: loadedProfile,
+    rateCard: activeRateCard,
   });
 
   const pkg =
@@ -414,6 +349,7 @@ export async function auditBusinessWebsite(
     expiresAt,
     audit: legacyAudit,
     report,
+    offers,
     evidenceSummary,
     verification,
     scores,
@@ -622,19 +558,323 @@ export async function verifyStandaloneLeadOrJob({
   };
 }
 
+export async function getOrCreateOpportunityProfile(userId) {
+  if (!userId || mongoose.connection.readyState !== 1) {
+    return {
+      skills: [...DEFAULT_TARGET_SKILLS],
+      countriesAndRegions: ['Nigeria', 'Benin', 'West Africa', 'Africa', 'Global Remote'],
+      languages: ['EN', 'FR'],
+      contractOrFreelanceOnly: false,
+      remoteFriendlyForWestAfrica: true,
+      rateCard: DEFAULT_RATE_CARD.map((p) => ({ ...p })),
+      manualFxNote: '',
+    };
+  }
+  let profile = await CsOpportunityProfile.findOne({ userId }).lean();
+  if (!profile) {
+    const created = await CsOpportunityProfile.create({ userId });
+    profile = created.toObject();
+  }
+  return profile;
+}
+
+export async function updateOpportunityProfile(userId, patch = {}) {
+  const existing = await getOrCreateOpportunityProfile(userId);
+  const updateFields = {};
+  if (Array.isArray(patch.skills)) {
+    updateFields.skills = patch.skills.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 30);
+  }
+  if (Array.isArray(patch.countriesAndRegions)) {
+    updateFields.countriesAndRegions = patch.countriesAndRegions
+      .map((c) => String(c || '').trim())
+      .filter(Boolean)
+      .slice(0, 25);
+  }
+  if (Array.isArray(patch.languages)) {
+    updateFields.languages = patch.languages
+      .map((l) => String(l || '').trim().toUpperCase())
+      .filter((l) => ['EN', 'FR', 'OTHER'].includes(l))
+      .map((l) => (l === 'OTHER' ? 'Other' : l));
+  }
+  if (typeof patch.contractOrFreelanceOnly === 'boolean') {
+    updateFields.contractOrFreelanceOnly = patch.contractOrFreelanceOnly;
+  }
+  if (typeof patch.remoteFriendlyForWestAfrica === 'boolean') {
+    updateFields.remoteFriendlyForWestAfrica = patch.remoteFriendlyForWestAfrica;
+  }
+  if (Array.isArray(patch.rateCard) && patch.rateCard.length > 0) {
+    updateFields.rateCard = patch.rateCard.slice(0, 10).map((pkg, idx) => {
+      const base = DEFAULT_RATE_CARD[idx] || DEFAULT_RATE_CARD[0];
+      return {
+        key: String(pkg.key || base.key).trim(),
+        title: String(pkg.title || base.title).trim().slice(0, 200),
+        effort: ['S', 'M', 'L'].includes(pkg.effort) ? pkg.effort : base.effort,
+        usdRange: {
+          min: Number(pkg.usdRange?.min ?? base.usdRange.min) || 0,
+          max: Number(pkg.usdRange?.max ?? base.usdRange.max) || 0,
+          currency: 'USD',
+          label: String(pkg.usdRange?.label || base.usdRange.label).trim().slice(0, 80),
+        },
+        ngnRange: {
+          min: Number(pkg.ngnRange?.min ?? base.ngnRange.min) || 0,
+          max: Number(pkg.ngnRange?.max ?? base.ngnRange.max) || 0,
+          currency: 'NGN',
+          label: String(pkg.ngnRange?.label || base.ngnRange.label).trim().slice(0, 80),
+        },
+        xofRange: {
+          min: Number(pkg.xofRange?.min ?? base.xofRange.min) || 0,
+          max: Number(pkg.xofRange?.max ?? base.xofRange.max) || 0,
+          currency: 'XOF',
+          label: String(pkg.xofRange?.label || base.xofRange.label).trim().slice(0, 80),
+        },
+        typicalTurnaround: String(pkg.typicalTurnaround || base.typicalTurnaround).trim().slice(0, 60),
+        scopeBullets: Array.isArray(pkg.scopeBullets) ? pkg.scopeBullets.slice(0, 8) : base.scopeBullets,
+        valueReasoning: String(pkg.valueReasoning || base.valueReasoning).trim().slice(0, 500),
+      };
+    });
+  }
+  if (typeof patch.manualFxNote === 'string') {
+    updateFields.manualFxNote = patch.manualFxNote.trim().slice(0, 300);
+  }
+
+  if (mongoose.connection.readyState !== 1) {
+    return { ...existing, ...updateFields };
+  }
+
+  return CsOpportunityProfile.findOneAndUpdate(
+    { userId },
+    { $set: updateFields },
+    { upsert: true, new: true }
+  ).lean();
+}
+
+export async function runMultiSourceLeadDiscovery({
+  userId,
+  sources = ['osm_overpass', 'remotive', 'remoteok', 'jobicy', 'hn_whoishiring'],
+  cityId = 'cotonou_bj',
+  category = 'all',
+  limitPerSource = 25,
+  forceRefresh = false,
+  fetchImpl = fetch,
+  sleepImpl,
+  backoffScheduleMs,
+  skipRdapLookup = true,
+  skipDnsLookup = true,
+} = {}) {
+  const profile = await getOrCreateOpportunityProfile(userId);
+  return discoverMultiSourceLeads({
+    sources,
+    cityId,
+    category,
+    targetProfile: profile,
+    rateCard: profile.rateCard || DEFAULT_RATE_CARD,
+    limitPerSource,
+    skipCache: Boolean(forceRefresh),
+    fetchImpl,
+    ...(sleepImpl ? { sleepImpl } : {}),
+    ...(backoffScheduleMs ? { backoffScheduleMs } : {}),
+    skipRdapLookup,
+    skipDnsLookup,
+  });
+}
+
+export async function importLeadsFromCsv({ userId, csvText = '' } = {}) {
+  const profile = await getOrCreateOpportunityProfile(userId);
+  const parsedLeads = parseLeadsCsv(csvText);
+  const savedLeads = [];
+
+  for (const l of parsedLeads.slice(0, 60)) {
+    const { verification, scores } = await verifyLeadOrJob({
+      leadType: 'business',
+      businessName: l.organisation,
+      websiteUrl: l.url,
+      country: l.country,
+      city: l.city,
+      language: l.language,
+      roleOrNeed: l.role_or_need,
+      hasWebsite: l.has_website,
+      targetProfile: profile,
+      skipDnsLookup: true,
+      skipRdapLookup: true,
+    });
+    const offers = generateOffersForLead({
+      lead: l,
+      verification,
+      targetProfile: profile,
+      rateCard: profile.rateCard || DEFAULT_RATE_CARD,
+    });
+
+    const doc = await CsOpportunityLead.findOneAndUpdate(
+      { userId, websiteUrl: l.url || '', businessName: l.organisation },
+      {
+        $set: {
+          source: 'csv_import',
+          leadType: 'business',
+          externalId: l.id,
+          businessName: l.organisation,
+          roleOrNeed: l.role_or_need,
+          category: l.category || 'business',
+          country: l.country,
+          city: l.city,
+          language: l.language,
+          websiteUrl: l.url,
+          publicContactUrl: l.public_contact_url,
+          publicPhone: l.public_phone || '',
+          publicEmail: l.public_email || '',
+          description: l.description,
+          evidence: l.evidence,
+          rawSourceAttribution: l.raw_source_attribution,
+          offers,
+          verification,
+          scores,
+          status: 'verified',
+        },
+      },
+      { upsert: true, new: true }
+    );
+    savedLeads.push(doc);
+  }
+  return { importedCount: savedLeads.length, leads: savedLeads };
+}
+
+export async function pasteUrlAuditAndSaveLead({
+  userId,
+  websiteUrl,
+  businessName = '',
+  country = 'Nigeria',
+  fetchImpl,
+  skipDnsLookup,
+  skipLlm,
+  skipRdapLookup,
+} = {}) {
+  const profile = await getOrCreateOpportunityProfile(userId);
+  const auditRes = await auditBusinessWebsite(websiteUrl, {
+    userId,
+    businessName: businessName || 'Organization',
+    country,
+    ...(fetchImpl ? { fetchImpl } : {}),
+    ...(typeof skipDnsLookup === 'boolean' ? { skipDnsLookup } : {}),
+    ...(typeof skipLlm === 'boolean' ? { skipLlm } : {}),
+    ...(typeof skipRdapLookup === 'boolean' ? { skipRdapLookup } : {}),
+  });
+
+  const resolvedName =
+    String(businessName || '').trim() ||
+    auditRes.audit?.titleText?.split('|')[0]?.trim() ||
+    new URL(auditRes.websiteUrl).hostname;
+
+  const doc = await CsOpportunityLead.findOneAndUpdate(
+    { userId, websiteUrl: auditRes.websiteUrl, businessName: resolvedName },
+    {
+      $set: {
+        source: 'paste_url',
+        leadType: 'business',
+        businessName: resolvedName,
+        roleOrNeed: auditRes.report?.best_first_pitch?.title || 'Website Audit & Improvement',
+        country,
+        language: /french|français|fr/i.test(auditRes.audit?.detectedLang || '') ? 'FR' : 'EN',
+        websiteUrl: auditRes.websiteUrl,
+        publicContactUrl: auditRes.websiteUrl,
+        evidence: (auditRes.report?.findings || [])
+          .slice(0, 3)
+          .map((f) => ({
+            url: f.evidence?.[0]?.url || auditRes.websiteUrl,
+            snippet: f.title,
+          })),
+        rawSourceAttribution: 'Submitted manually via Paste-a-URL Site Audit',
+        offers:
+          auditRes.offers ||
+          generateOffersForLead({
+            lead: { businessName: resolvedName, websiteUrl: auditRes.websiteUrl, country },
+            auditReport: auditRes.report,
+            verification: auditRes.verification,
+            targetProfile: profile,
+            rateCard: profile.rateCard || DEFAULT_RATE_CARD,
+          }),
+        audit: auditRes.audit,
+        auditReport: auditRes.report,
+        evidenceSummary: auditRes.evidenceSummary,
+        verification: auditRes.verification,
+        scores: auditRes.scores,
+        outreachDraftEn: auditRes.outreachDraftEn,
+        outreachDraftFr: auditRes.outreachDraftFr,
+        markdownReport: auditRes.markdownReport,
+        status: 'drafted',
+      },
+    },
+    { upsert: true, new: true }
+  );
+
+  return { lead: doc, auditResult: auditRes };
+}
+
+export async function generateDraftsForSavedLead({ userId, leadId, skipLlm = false } = {}) {
+  const lead = await CsOpportunityLead.findOne({ _id: leadId, userId });
+  if (!lead) return null;
+
+  const profile = await getOrCreateOpportunityProfile(userId);
+  const offers =
+    Array.isArray(lead.offers) && lead.offers.length > 0
+      ? lead.offers
+      : generateOffersForLead({
+          lead: lead.toObject(),
+          auditReport: lead.auditReport,
+          verification: lead.verification,
+          targetProfile: profile,
+          rateCard: profile.rateCard || DEFAULT_RATE_CARD,
+        });
+
+  const drafts = await generateLeadOutreachDrafts({
+    lead: lead.toObject(),
+    offers,
+    auditReport: lead.auditReport,
+    targetProfile: profile,
+    rateCard: profile.rateCard || DEFAULT_RATE_CARD,
+    skipLlm,
+  });
+
+  lead.offers = offers;
+  lead.outreachDraftEn = drafts.outreachDraftEn;
+  lead.outreachDraftFr = drafts.outreachDraftFr;
+  if (['new', 'verified', 'audited'].includes(lead.status)) {
+    lead.status = 'drafted';
+  }
+  await lead.save();
+  return lead;
+}
+
+export async function checkOverpassEndpointsHealth() {
+  return verifyOverpassEndpointsHealth();
+}
+
 export async function getOpportunitiesHubBootstrap(userId) {
-  const [savedLeads, m8SideHustles] = await Promise.all([
-    CsOpportunityLead.find({ userId }).sort({ updatedAt: -1 }).limit(50).lean(),
+  const [savedLeads, profile, m8SideHustles] = await Promise.all([
+    CsOpportunityLead.find({ userId }).sort({ updatedAt: -1 }).limit(200).lean(),
+    getOrCreateOpportunityProfile(userId),
     Promise.resolve(evaluateAllM8SideHustles()),
   ]);
 
+  const normalizedLeads = savedLeads.map((l) => ({
+    ...l,
+    normalizedStatus: normalizeLeadStatus(l.status),
+  }));
+
   return {
-    cities: CITY_SEARCH_CENTERS,
+    cities: CITY_PRESETS,
+    availableSources: [
+      { id: 'osm_overpass', label: 'OSM Local Businesses', attribution: '© OpenStreetMap contributors' },
+      { id: 'remotive', label: 'Remotive Remote Jobs', attribution: '24h delayed · max 4/day · link-back required' },
+      { id: 'remoteok', label: 'Remote OK', attribution: 'Link-back to remoteok.com required' },
+      { id: 'jobicy', label: 'Jobicy Remote Tech', attribution: 'Public cached feed' },
+      { id: 'hn_whoishiring', label: 'HN "Who is hiring"', attribution: 'Official HN API · usernames & PII stripped' },
+    ],
+    overpassEndpoints: getConfiguredOverpassEndpoints(),
+    profile,
     pricingMeta: PRICING_ESTIMATES_META,
-    pricingPackages: DEFAULT_PRICING_PACKAGES,
-    savedLeads,
+    pricingPackages: profile?.rateCard?.length ? profile.rateCard : DEFAULT_RATE_CARD,
+    savedLeads: normalizedLeads,
     m8SideHustles,
     complianceNote:
-      'Protected by Nigeria NDPA (2023) & Benin Loi n° 2017-20 rules: public business records only, zero personal data scraping, no auto-sending.',
+      'Protected by Nigeria NDPA (2023) & Benin Loi n° 2017-20 rules: public organisation records only, zero personal data scraping, no auto-sending.',
   };
 }

@@ -36,7 +36,16 @@ const envSchema = z.object({
   CARDIO_RATE_LIMIT_MAX: z.coerce.number().int().min(5).max(5000).optional().default(30),
   TELEGRAM_BOT_TOKEN: z.string().trim().optional().default(''),
   TELEGRAM_DRY_RUN: z.coerce.boolean().optional().default(false),
+  // Optional Google PageSpeed Insights API Key for Online Opportunities site speed checks
   PAGESPEED_API_KEY: z.string().trim().optional().default(''),
+  // Optional comma-separated OpenStreetMap Overpass API endpoints (tried in order)
+  OVERPASS_ENDPOINTS: z
+    .string()
+    .trim()
+    .optional()
+    .default(
+      'https://overpass-api.de/api/interpreter,https://ovp.dresel.systems/api-af/interpreter,https://overpass.private.coffee/api/interpreter,https://overpass.kumi.systems/api/interpreter'
+    ),
   TELEGRAM_MODE: z.enum(['polling', 'webhook', 'off']).optional().default('polling'),
   TELEGRAM_WEBHOOK_SECRET: z.string().trim().optional().default(''),
   TELEGRAM_POLL_INTERVAL_MS: z.coerce.number().int().min(1000).max(60000).optional().default(4000),

@@ -145,6 +145,13 @@ import {
   postInspectBuildRepo,
   getOpportunitiesHubOverview,
   postOpportunitiesOsmSearch,
+  postDiscoverMultiSourceLeads,
+  getOpportunitiesTargetProfile,
+  patchOpportunitiesTargetProfile,
+  getOpportunitiesOverpassHealth,
+  postImportOpportunitiesCsv,
+  postPasteUrlOpportunitiesLead,
+  postGenerateLeadDrafts,
   postOpportunitiesAuditSite,
   postStartOpportunitiesAuditJob,
   getOpportunitiesAuditJobStatus,
@@ -466,12 +473,12 @@ router.post('/linkedin-review', optionalLinkedInPdfUpload, postLinkedInReview);
 router.get('/build/standards', getBuildStandards);
 router.post('/build/inspect-repo', postInspectBuildRepo);
 
-// Phase A5 + V2: Online Opportunities 4th CS Page (protected by user feature toggle 'cs.opportunities')
+// Phase A5 + V2/V3: Online Opportunities 4th CS Hub (protected by user feature toggle 'cs.opportunities')
 const auditStartSchema = z.object({
   body: z.object({
     websiteUrl: z.string().min(3).max(500),
     businessName: z.string().max(200).optional(),
-    country: z.enum(['Nigeria', 'Benin', 'Other']).optional(),
+    country: z.string().max(80).optional(),
     forceRerun: z.boolean().optional(),
     leadId: z.string().nullable().optional(),
   }),
@@ -482,12 +489,51 @@ const verifyLeadSchema = z.object({
     leadType: z.enum(['business', 'job']).optional(),
     businessName: z.string().max(200).optional(),
     websiteUrl: z.string().max(500).optional(),
-    country: z.enum(['Nigeria', 'Benin', 'Other']).optional(),
+    country: z.string().max(80).optional(),
     jobPostText: z.string().max(8000).optional(),
     contactEmail: z.string().max(160).optional(),
     contactChannel: z.string().max(120).optional(),
     statedPay: z.string().max(120).optional(),
     auditSiteIfUrlPresent: z.boolean().optional(),
+  }),
+});
+
+const discoverLeadsSchema = z.object({
+  body: z.object({
+    sources: z
+      .array(z.enum(['osm_overpass', 'remotive', 'remoteok', 'jobicy', 'hn_whoishiring']))
+      .min(1)
+      .optional(),
+    cityId: z.string().max(60).optional(),
+    category: z.string().max(60).optional(),
+    limitPerSource: z.number().min(5).max(50).optional(),
+    forceRefresh: z.boolean().optional(),
+  }),
+});
+
+const targetProfilePatchSchema = z.object({
+  body: z.object({
+    skills: z.array(z.string().max(60)).max(30).optional(),
+    countriesAndRegions: z.array(z.string().max(80)).max(25).optional(),
+    languages: z.array(z.string().max(20)).max(5).optional(),
+    contractOrFreelanceOnly: z.boolean().optional(),
+    remoteFriendlyForWestAfrica: z.boolean().optional(),
+    manualFxNote: z.string().max(300).optional(),
+    rateCard: z.array(z.any()).max(10).optional(),
+  }),
+});
+
+const csvImportSchema = z.object({
+  body: z.object({
+    csvText: z.string().min(5).max(150000),
+  }),
+});
+
+const pasteUrlLeadSchema = z.object({
+  body: z.object({
+    websiteUrl: z.string().min(3).max(500),
+    businessName: z.string().max(200).optional(),
+    country: z.string().max(80).optional(),
   }),
 });
 
@@ -500,6 +546,20 @@ const scoreOverrideSchema = z.object({
 
 router.get('/opportunities-hub', requireFeature('cs.opportunities'), getOpportunitiesHubOverview);
 router.post('/opportunities-hub/search', requireFeature('cs.opportunities'), postOpportunitiesOsmSearch);
+router.post(
+  '/opportunities-hub/discover',
+  requireFeature('cs.opportunities'),
+  validate(discoverLeadsSchema),
+  postDiscoverMultiSourceLeads
+);
+router.get('/opportunities-hub/overpass-health', requireFeature('cs.opportunities'), getOpportunitiesOverpassHealth);
+router.get('/opportunities-hub/profile', requireFeature('cs.opportunities'), getOpportunitiesTargetProfile);
+router.patch(
+  '/opportunities-hub/profile',
+  requireFeature('cs.opportunities'),
+  validate(targetProfilePatchSchema),
+  patchOpportunitiesTargetProfile
+);
 router.post('/opportunities-hub/audit', requireFeature('cs.opportunities'), postOpportunitiesAuditSite);
 router.post(
   '/opportunities-hub/audit/start',
@@ -519,6 +579,23 @@ router.post(
   postVerifyOpportunityLead
 );
 router.post('/opportunities-hub/leads', requireFeature('cs.opportunities'), postOpportunitiesSaveLead);
+router.post(
+  '/opportunities-hub/leads/import-csv',
+  requireFeature('cs.opportunities'),
+  validate(csvImportSchema),
+  postImportOpportunitiesCsv
+);
+router.post(
+  '/opportunities-hub/leads/paste-url',
+  requireFeature('cs.opportunities'),
+  validate(pasteUrlLeadSchema),
+  postPasteUrlOpportunitiesLead
+);
+router.post(
+  '/opportunities-hub/leads/:leadId/generate-drafts',
+  requireFeature('cs.opportunities'),
+  postGenerateLeadDrafts
+);
 router.patch('/opportunities-hub/leads/:leadId', requireFeature('cs.opportunities'), patchOpportunitiesLeadStatus);
 router.patch(
   '/opportunities-hub/leads/:leadId/score-override',

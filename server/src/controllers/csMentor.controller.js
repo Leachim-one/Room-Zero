@@ -191,8 +191,20 @@ import {
   startSiteAuditJob,
   getSiteAuditJob,
   verifyStandaloneLeadOrJob,
+  getOrCreateOpportunityProfile,
+  updateOpportunityProfile,
+  runMultiSourceLeadDiscovery,
+  importLeadsFromCsv,
+  pasteUrlAuditAndSaveLead,
+  generateDraftsForSavedLead,
+  checkOverpassEndpointsHealth,
 } from '../services/csOpportunitiesHub.service.js';
-import { CsOpportunityLead } from '../models/CsOpportunityLead.js';
+import {
+  CsOpportunityLead,
+  LEAD_SOURCES,
+  PIPELINE_STATUSES,
+} from '../models/CsOpportunityLead.js';
+import { sanitizePublicBusinessEmail, sanitizePublicUrl, stripPersonalData } from '../services/leadAdapters/leadSchema.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -1349,8 +1361,63 @@ export const postOpportunitiesOsmSearch = asyncHandler(async (req, res) => {
   const result = await searchOsmBusinesses({
     cityId: req.body?.cityId || 'cotonou_bj',
     category: req.body?.category || 'all',
+    skipCache: Boolean(req.body?.forceRefresh),
   });
   return sendOk(res, 200, result);
+});
+
+export const postDiscoverMultiSourceLeads = asyncHandler(async (req, res) => {
+  const result = await runMultiSourceLeadDiscovery({
+    userId: req.user._id,
+    sources: Array.isArray(req.body?.sources) && req.body.sources.length ? req.body.sources : ['osm_overpass'],
+    cityId: req.body?.cityId || 'cotonou_bj',
+    category: req.body?.category || 'all',
+    limitPerSource: Math.min(50, Math.max(5, Number(req.body?.limitPerSource) || 25)),
+    forceRefresh: Boolean(req.body?.forceRefresh),
+  });
+  return sendOk(res, 200, result);
+});
+
+export const getOpportunitiesTargetProfile = asyncHandler(async (req, res) => {
+  const profile = await getOrCreateOpportunityProfile(req.user._id);
+  return sendOk(res, 200, { profile });
+});
+
+export const patchOpportunitiesTargetProfile = asyncHandler(async (req, res) => {
+  const profile = await updateOpportunityProfile(req.user._id, req.body || {});
+  return sendOk(res, 200, { profile }, 'Target Profile & Rate Card updated');
+});
+
+export const getOpportunitiesOverpassHealth = asyncHandler(async (_req, res) => {
+  const endpoints = await checkOverpassEndpointsHealth();
+  return sendOk(res, 200, { endpoints });
+});
+
+export const postImportOpportunitiesCsv = asyncHandler(async (req, res) => {
+  const result = await importLeadsFromCsv({
+    userId: req.user._id,
+    csvText: req.body?.csvText || '',
+  });
+  return sendOk(res, 201, result, `Imported ${result.importedCount} lead(s) from CSV`);
+});
+
+export const postPasteUrlOpportunitiesLead = asyncHandler(async (req, res) => {
+  const result = await pasteUrlAuditAndSaveLead({
+    userId: req.user._id,
+    websiteUrl: req.body?.websiteUrl || '',
+    businessName: req.body?.businessName || '',
+    country: req.body?.country || 'Nigeria',
+  });
+  return sendOk(res, 201, result, 'Site audited & saved to Lead Pipeline');
+});
+
+export const postGenerateLeadDrafts = asyncHandler(async (req, res) => {
+  const lead = await generateDraftsForSavedLead({
+    userId: req.user._id,
+    leadId: req.params.leadId,
+  });
+  if (!lead) throw ApiError.notFound('Opportunity lead not found');
+  return sendOk(res, 200, { lead }, 'Offers & bilingual EN/FR drafts generated');
 });
 
 export const postOpportunitiesAuditSite = asyncHandler(async (req, res) => {
@@ -1459,15 +1526,35 @@ export const patchOpportunitiesLeadScoreOverride = asyncHandler(async (req, res)
 export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
   const {
     businessName,
+    organisation,
+    roleOrNeed = '',
+    role_or_need = '',
     websiteUrl = '',
+    url = '',
+    publicContactUrl = '',
+    public_contact_url = '',
     publicPhone = '',
+    public_phone = '',
     publicEmail = '',
+    public_email = '',
     country = 'Nigeria',
     city = '',
+    language = 'EN',
     category = 'business',
     externalOsmId = '',
+    externalId = '',
+    id = '',
     source = 'manual',
     leadType = 'business',
+    description = '',
+    postedAt = null,
+    posted_at = null,
+    evidence = [],
+    rawSourceAttribution = '',
+    raw_source_attribution = '',
+    offers = [],
+    notes = '',
+    followUpDate = null,
     jobPostText = '',
     audit = null,
     auditReport = null,
@@ -1479,23 +1566,33 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
     outreachDraftFr = '',
   } = req.body || {};
 
-  if (!String(businessName || '').trim()) {
-    throw ApiError.badRequest('Business name is required to save a lead.');
+  const resolvedName = String(businessName || organisation || '').trim();
+  if (!resolvedName) {
+    throw ApiError.badRequest('Organisation / business name is required to save a lead.');
   }
+
+  const resolvedUrl = sanitizePublicUrl(websiteUrl || url || '');
+  const resolvedContactUrl = sanitizePublicUrl(publicContactUrl || public_contact_url || resolvedUrl);
+  const resolvedEmail = sanitizePublicBusinessEmail(publicEmail || public_email || '');
+  const resolvedPhone = String(publicPhone || public_phone || '').trim().slice(0, 80);
+  const resolvedCountry = String(country || 'Nigeria').trim().slice(0, 80) || 'Nigeria';
+  const resolvedSource = LEAD_SOURCES.includes(source) ? source : 'manual';
+  const resolvedLang = ['EN', 'FR', 'Other'].includes(language) ? language : 'EN';
+  const resolvedExternalId = String(externalId || id || externalOsmId || '').trim().slice(0, 240);
 
   let resolvedVerification = verification;
   let resolvedScores = scores;
-  if (!resolvedVerification && (websiteUrl || jobPostText)) {
+  if (!resolvedVerification && (resolvedUrl || jobPostText || resolvedExternalId)) {
     try {
       const checked = await verifyStandaloneLeadOrJob({
         userId: req.user._id,
         leadType: leadType === 'job' ? 'job' : 'business',
-        businessName: String(businessName).trim(),
-        websiteUrl: String(websiteUrl || '').trim(),
-        country,
+        businessName: resolvedName,
+        websiteUrl: resolvedUrl,
+        country: resolvedCountry,
         jobPostText,
-        contactEmail: publicEmail,
-        contactChannel: publicPhone,
+        contactEmail: resolvedEmail,
+        contactChannel: resolvedPhone,
         auditSiteIfUrlPresent: false,
       });
       resolvedVerification = checked.verification;
@@ -1505,23 +1602,46 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
     }
   }
 
+  const normalizedEvidence = Array.isArray(evidence)
+    ? evidence
+        .filter((e) => e && e.url && e.snippet)
+        .slice(0, 8)
+        .map((e) => ({
+          url: sanitizePublicUrl(e.url) || resolvedContactUrl || 'https://openstreetmap.org',
+          snippet: stripPersonalData(e.snippet).slice(0, 480),
+        }))
+    : [];
+
+  const filterQuery = resolvedExternalId
+    ? { userId: req.user._id, externalId: resolvedExternalId }
+    : { userId: req.user._id, websiteUrl: resolvedUrl, businessName: resolvedName };
+
   const lead = await CsOpportunityLead.findOneAndUpdate(
-    {
-      userId: req.user._id,
-      websiteUrl: String(websiteUrl || '').trim(),
-      businessName: String(businessName).trim(),
-    },
+    filterQuery,
     {
       $set: {
-        source: ['osm_overpass', 'manual', 'job_post'].includes(source) ? source : 'manual',
+        source: resolvedSource,
         leadType: leadType === 'job' ? 'job' : 'business',
-        jobPostText: String(jobPostText || '').slice(0, 8000),
+        externalId: resolvedExternalId,
         externalOsmId,
-        category,
-        country: ['Nigeria', 'Benin', 'Other'].includes(country) ? country : 'Nigeria',
-        city,
-        publicPhone,
-        publicEmail,
+        businessName: resolvedName,
+        roleOrNeed: String(roleOrNeed || role_or_need || category || '').trim().slice(0, 300),
+        category: String(category || 'business').trim().slice(0, 80),
+        country: resolvedCountry,
+        city: String(city || '').trim().slice(0, 100),
+        language: resolvedLang,
+        websiteUrl: resolvedUrl,
+        publicContactUrl: resolvedContactUrl,
+        publicPhone: resolvedPhone,
+        publicEmail: resolvedEmail,
+        description: stripPersonalData(description).slice(0, 4000),
+        postedAt: postedAt || posted_at ? new Date(postedAt || posted_at) : null,
+        jobPostText: stripPersonalData(jobPostText).slice(0, 8000),
+        ...(normalizedEvidence.length ? { evidence: normalizedEvidence } : {}),
+        rawSourceAttribution: String(rawSourceAttribution || raw_source_attribution || '').trim().slice(0, 300),
+        ...(Array.isArray(offers) && offers.length ? { offers: offers.slice(0, 5) } : {}),
+        ...(typeof notes === 'string' && notes ? { notes: notes.trim().slice(0, 3000) } : {}),
+        ...(followUpDate ? { followUpDate: new Date(followUpDate) } : {}),
         ...(audit ? { audit } : {}),
         ...(auditReport ? { auditReport } : {}),
         ...(evidenceSummary ? { evidenceSummary } : {}),
@@ -1530,7 +1650,14 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
         ...(markdownReport ? { markdownReport: String(markdownReport).slice(0, 40000) } : {}),
         ...(outreachDraftEn ? { outreachDraftEn } : {}),
         ...(outreachDraftFr ? { outreachDraftFr } : {}),
-        status: outreachDraftEn || outreachDraftFr ? 'draft_ready' : audit ? 'audited' : 'new',
+        status:
+          outreachDraftEn || outreachDraftFr
+            ? 'drafted'
+            : audit
+              ? 'verified'
+              : resolvedVerification
+                ? 'verified'
+                : 'new',
       },
     },
     { upsert: true, new: true }
@@ -1539,14 +1666,29 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
 });
 
 export const patchOpportunitiesLeadStatus = asyncHandler(async (req, res) => {
-  const allowed = ['new', 'audited', 'draft_ready', 'contacted_by_user', 'archived'];
-  const nextStatus = req.body?.status;
-  if (!allowed.includes(nextStatus)) {
-    throw ApiError.badRequest('Invalid lead status value.');
+  const updateSet = {};
+  if (req.body?.status !== undefined) {
+    if (!PIPELINE_STATUSES.includes(req.body.status)) {
+      throw ApiError.badRequest('Invalid lead status value.');
+    }
+    updateSet.status = req.body.status;
   }
+  if (typeof req.body?.notes === 'string') {
+    updateSet.notes = req.body.notes.trim().slice(0, 3000);
+  }
+  if (req.body?.followUpDate !== undefined) {
+    updateSet.followUpDate = req.body.followUpDate ? new Date(req.body.followUpDate) : null;
+  }
+  if (Array.isArray(req.body?.offers)) {
+    updateSet.offers = req.body.offers.slice(0, 5);
+  }
+  if (Object.keys(updateSet).length === 0) {
+    throw ApiError.badRequest('Nothing to update.');
+  }
+
   const lead = await CsOpportunityLead.findOneAndUpdate(
     { _id: req.params.leadId, userId: req.user._id },
-    { $set: { status: nextStatus } },
+    { $set: updateSet },
     { new: true }
   );
   if (!lead) throw ApiError.notFound('Opportunity lead not found');
