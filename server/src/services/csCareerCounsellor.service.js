@@ -17,6 +17,8 @@ import { performWebResearch } from './csWebResearch.service.js';
 import { screenIllegalOrScamOpportunity } from './csOpportunity.service.js';
 import { callGroqJson } from './groqService.js';
 import { ApiError } from '../utils/ApiError.js';
+import { evaluateAllM8SideHustles } from './csCareerNavigator.service.js';
+import { HONEST_FIVE_YEAR_SCENARIOS } from '../config/careerRubricConfig.js';
 
 export const VALID_BRANCH_FOCUSES = [
   'fullstack_ai_core',
@@ -325,6 +327,8 @@ export async function buildCareerAssessment({
     whatIDoNotKnow,
     adjacentPaths: CAREER_PATHS_CATALOG.adjacentPaths,
     earningRoutes,
+    m8Evaluations: evaluateAllM8SideHustles(),
+    fiveYearView: HONEST_FIVE_YEAR_SCENARIOS,
     sources: liveSources,
     disclaimers,
   };

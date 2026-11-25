@@ -775,6 +775,30 @@ export default function CsInlineCards({
                 </div>
               )}
 
+              {Array.isArray(card.m8Evaluations) && card.m8Evaluations.length > 0 && (
+                <div className="pt-1 border-t border-slate-200/70 dark:border-slate-800 space-y-1">
+                  <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                    Side-Hustle Fit Screening ({card.m8Evaluations.length} user-supplied list items · unverified):
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {card.m8Evaluations.map((h) => (
+                      <span
+                        key={h.id}
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                          h.verdict === 'Park'
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                            : h.verdict === 'Learn now'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                        }`}
+                      >
+                        {h.title}: {h.totalScore}/100 ({h.verdict})
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {Array.isArray(card.sources) && card.sources.length > 0 && (
                 <div className="pt-1 border-t border-slate-200/70 dark:border-slate-800 space-y-1">
                   <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">

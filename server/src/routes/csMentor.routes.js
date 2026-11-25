@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import multer from 'multer';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { LIFE_CATEGORIES } from '../models/PersonalLifeEntry.js';
@@ -136,6 +137,9 @@ import {
   postCvReview,
   getVerifiedCertificates,
   getSessionCadence,
+  getCareerNavigator,
+  postEvaluateCareerOpportunity,
+  postLinkedInReview,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -421,5 +425,28 @@ router.delete('/memories/:memoryId', deleteMentorMemoryItem);
 router.post('/cv-review', postCvReview);
 router.get('/certificates', getVerifiedCertificates);
 router.get('/session-cadence', getSessionCadence);
+
+// Phase A3: Career Navigator (M8 11-Hustle Rubric) & Assisted LinkedIn Review (M12)
+const linkedInPdfMulter = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf' || file.originalname?.toLowerCase().endsWith('.pdf')) {
+      return cb(null, true);
+    }
+    return cb(new Error('Only PDF exports are accepted for LinkedIn file upload.'));
+  },
+}).single('pdf');
+
+function optionalLinkedInPdfUpload(req, res, next) {
+  if (req.is('multipart/form-data')) {
+    return linkedInPdfMulter(req, res, next);
+  }
+  return next();
+}
+
+router.get('/career-navigator', getCareerNavigator);
+router.post('/career-navigator/evaluate', postEvaluateCareerOpportunity);
+router.post('/linkedin-review', optionalLinkedInPdfUpload, postLinkedInReview);
 
 export default router;

@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send, Square, Sparkles, Terminal, Wrench, ChevronDown, ChevronUp, Pin, Brain } from 'lucide-react';
+import { Send, Square, Sparkles, Terminal, Wrench, ChevronDown, ChevronUp, Pin, Brain, Compass } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useNowActions } from '../../context/NowContext';
 import { formatLocalTimeShort, DEFAULT_TIMEZONE } from '../../utils/liveClock';
 import CsMentorMessageRenderer from './CsMentorMessageRenderer';
 import CsInlineCards from './CsInlineCards';
 import CsMemoryPanelModal from './CsMemoryPanelModal';
+import CsCareerNavigatorModal from './CsCareerNavigatorModal';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -62,6 +63,7 @@ export default function CsMentorChatHome({
   const [streamingTools, setStreamingTools] = useState([]);
   const [pinnedExpanded, setPinnedExpanded] = useState(false);
   const [memoryOpen, setMemoryOpen] = useState(false);
+  const [careerOpen, setCareerOpen] = useState(false);
   const abortRef = useRef(null);
   const feedRef = useRef(null);
   const textareaRef = useRef(null);
@@ -265,6 +267,16 @@ export default function CsMentorChatHome({
               {streamStatus}
             </span>
           )}
+          <button
+            type="button"
+            data-testid="cs-career-open-btn"
+            onClick={() => setCareerOpen(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-sky-400 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition-colors"
+            title="Focus/Skip rubric, M8 side-hustle scores & Assisted LinkedIn review"
+          >
+            <Compass className="w-3.5 h-3.5 text-emerald-500" />
+            <span>Career & LinkedIn</span>
+          </button>
           <button
             type="button"
             data-testid="cs-memory-open-btn"
@@ -592,6 +604,7 @@ export default function CsMentorChatHome({
         </div>
       </div>
       <CsMemoryPanelModal isOpen={memoryOpen} onClose={() => setMemoryOpen(false)} />
+      <CsCareerNavigatorModal isOpen={careerOpen} onClose={() => setCareerOpen(false)} />
     </div>
   );
 }

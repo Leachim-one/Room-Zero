@@ -175,6 +175,11 @@ import {
 import { reviewUserCv } from '../services/csCvAndGuidance.service.js';
 import { verifyAndListCertificates } from '../services/csCertificates.service.js';
 import { computeAdaptiveSessionRecommendation } from '../config/csSessionCadence.js';
+import {
+  buildCareerNavigatorSnapshot,
+  evaluateOpportunityWithRubric,
+  reviewLinkedInProfile,
+} from '../services/csCareerNavigator.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -1271,4 +1276,37 @@ export const getSessionCadence = asyncHandler(async (req, res) => {
     dailyAvailableHours: profile.onboarding?.dailyAvailableHours || 3,
   });
   return sendOk(res, 200, { cadence });
+});
+
+// =============================================================================
+// Phase A3: Career Navigator (M8 11-Hustle Rubric) & Assisted LinkedIn Review (M12)
+// =============================================================================
+export const getCareerNavigator = asyncHandler(async (req, res) => {
+  const navigator = await buildCareerNavigatorSnapshot(req.user._id, req.user.timezone);
+  return sendOk(res, 200, { navigator });
+});
+
+export const postEvaluateCareerOpportunity = asyncHandler(async (req, res) => {
+  const evaluation = evaluateOpportunityWithRubric({
+    title: req.body?.title || '',
+    description: req.body?.description || '',
+    customScores: req.body?.customScores || null,
+  });
+  return sendOk(res, 200, { evaluation });
+});
+
+export const postLinkedInReview = asyncHandler(async (req, res) => {
+  const review = await reviewLinkedInProfile({
+    userId: req.user._id,
+    linkedinUrl: req.body?.linkedinUrl || '',
+    headline: req.body?.headline || '',
+    about: req.body?.about || '',
+    experience: req.body?.experience || '',
+    skills: req.body?.skills || '',
+    projects: req.body?.projects || '',
+    pastedFullText: req.body?.pastedFullText || '',
+    pdfBuffer: req.file?.buffer || null,
+    skipLlm: req.body?.skipLlm === true || req.body?.skipLlm === 'true',
+  });
+  return sendOk(res, 200, { review });
 });
