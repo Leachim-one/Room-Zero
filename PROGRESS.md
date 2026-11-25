@@ -1,9 +1,9 @@
 # Room Zero Overnight Run — Progress Checkpoint
 
 - **Branch:** `auto/overnight-run`
-- **Last Green Commit:** committing Phase A6 (`reports/A6.md` passed 10/10 mocked Telegram)
-- **Current Phase:** `A6` -> DONE (`10/10` tests passing, `TELEGRAM_DRY_RUN=true`)
-- **Next Phase:** `A7` (`M14` Real Multi-Module Crucible Pressure Index & Redesigned Dashboard)
+- **Last Green Commit:** committing Phase A7 (`reports/A7.md` passed 5/5 server + 1/1 E2E)
+- **Current Phase:** `A7` -> DONE (`5/5` server, `1/1` Playwright E2E, `2057` modules built)
+- **Next Phase:** `A8` (`M15` Global Design-Token UI Refresh Preserving Protected Layouts)
 
 ## Phase Tracker
 | Phase | Status | Commit | Notes |
@@ -14,8 +14,8 @@
 | A3: Career Navigator & LinkedIn (M8,M12) | DONE | `58a6f89` | 6-dimension 0–100 rubric, all 11 M8 hustles scored with unverified tag, Focus/Skip/Next + 5-yr scenarios, link-only/PDF LinkedIn review; `11/11` tests passing |
 | A4: CS Build Page Upgrade (M9) | DONE | `b34d958` | `BUILD_STANDARDS.md`, 100pt GitHub evidence rubric, Portfolio-Readiness Meter, beginner guide & mentor integration; `9/9` tests passing |
 | A5: Online Opportunities Page (M10) | DONE | `c803824` | 4th CS tab `cs.opportunities`, OSM Overpass Benin/Nigeria lead finder, SSRF-safe audits, NGN/XOF pricing, M8 library, EN/FR drafts, NDPA/Benin compliance; `10/10` server + `1/1` Playwright |
-| A6: Telegram Routines & Interaction (M11,M13,M7) | DONE | pending | Morning/Night routines, `>= 7h` observed sleep scheduler, unified two-way bot (timers/memory/honest limits), Settings controls; `10/10` mocked Telegram tests passing |
-| A7: Crucible Index & Dashboard (M14) | IN_PROGRESS | — | — |
-| A8: Global UI Refresh (M15) | PENDING | — | — |
+| A6: Telegram Routines & Interaction (M11,M13,M7) | DONE | `2e4a99c` | Morning/Night routines, `>= 7h` observed sleep scheduler, unified two-way bot (timers/memory/honest limits), Settings controls; `10/10` mocked Telegram tests passing |
+| A7: Crucible Index & Dashboard (M14) | DONE | pending | `CRUCIBLE_INDEX.md`, renormalized 0–100 index + sleep guardrail, `CrucibleIndexCard`, redesigned Dashboard + Today Plan + Upcoming Calendar; `5/5` server + `1/1` Playwright |
+| A8: Global UI Refresh (M15) | IN_PROGRESS | — | — |
 | A9: Cardio Location Re-Acquisition (M16) | PENDING | — | — |
 | A10: Final Regression & Morning Report | PENDING | — | — |

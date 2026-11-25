@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
+import { useNow } from '../context/NowContext';
 import api from '../api/axios';
 import {
   Flame,
@@ -19,20 +20,25 @@ import {
   Layers,
   Gauge,
   Calendar,
+  MessageSquare,
+  Clock,
+  CheckSquare,
 } from 'lucide-react';
 import { MINI_APPS } from '../config/miniApps';
 import { DashboardSkeleton } from '../components/Skeleton';
-import PressureGauge from '../components/PressureGauge';
+import CrucibleIndexCard from '../components/CrucibleIndexCard';
 import { InstructorCard } from '../components/InstructorCard';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
   const toast = useToast();
+  const { epochMs: liveNowMs } = useNow(30000);
   const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
   const togglesSig = (effectiveDisabledFeatureIds || []).join(',');
   const [health, setHealth] = useState(null);
   const [state, setState] = useState(null);
   const [progressSummary, setProgressSummary] = useState(null);
+  const [crucibleData, setCrucibleData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [closingDay, setClosingDay] = useState(false);
   const [debriefResult, setDebriefResult] = useState(null);
@@ -42,17 +48,19 @@ export const DashboardPage = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const [healthRes, stateRes, instructorRes, summaryRes] = await Promise.all([
+      const [healthRes, stateRes, instructorRes, summaryRes, crucibleRes] = await Promise.all([
         api.get('/health').catch(() => null),
         api.get('/state').catch(() => null),
         api.get('/instructors/latest').catch(() => null),
         api.get('/progress/summary').catch(() => null),
+        api.get('/state/crucible-index').catch(() => null),
       ]);
 
       if (healthRes?.data) setHealth(healthRes.data);
       if (stateRes?.data?.data?.state) setState(stateRes.data.data.state);
       if (instructorRes?.data?.data?.message) setInstructorMessage(instructorRes.data.data.message);
       if (summaryRes?.data?.data) setProgressSummary(summaryRes.data.data);
+      if (crucibleRes?.data?.data) setCrucibleData(crucibleRes.data.data);
     } catch (err) {
       console.warn('Dashboard fetch error:', err);
     } finally {
@@ -125,20 +133,6 @@ export const DashboardPage = () => {
   const topicsDone = state?.todayLog?.topicsCompletedCount || 0;
   const checklist = state?.todayLog?.checklist || {};
 
-  // Compute live Pressure Index: sum of enabled track levels + CS daily quota
-  const trackList = state?.trackStates || [];
-  const mathLevel = isFeatureEnabled('drills')
-    ? trackList.find((t) => t.track === 'maths')?.level || 1
-    : 0;
-  const spellingLevel = isFeatureEnabled('languages.french')
-    ? trackList.find((t) => t.track === 'french_spelling')?.level || 2
-    : 0;
-  const writingLevel = isFeatureEnabled('languages.write')
-    ? trackList.find((t) => t.track === 'french_writing')?.level || 1
-    : 0;
-  const csLevelNum = Math.max(1, (state?.csTrack?.completedLevels?.length || 0) + 1);
-  const pressureIndex = mathLevel + spellingLevel + writingLevel + csLevelNum + csQuota;
-
   const showBodyweightHabit = isFeatureEnabled('bodyweight');
   const showChessHabit = isFeatureEnabled('chess');
   const languagesEnabled = isFeatureEnabled('languages');
@@ -152,91 +146,145 @@ export const DashboardPage = () => {
   const languageOrWritingToday = todayModules.some((m) => ['languages', 'igbo', 'writing'].includes(m));
   const recentEvents = progressSummary?.recentEvents || [];
 
+  const tz = user?.timezone || 'Africa/Lagos';
+  const liveClockFormatted = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(new Date(liveNowMs || Date.now()));
+
   return (
     <div data-testid="dashboard-page" className="space-y-8 animate-fade-in font-mono">
-      {/* Trainee Banner */}
+      {/* Trainee Live Briefing Header */}
       <div
         data-testid="dashboard-hero-card"
         className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 sm:p-8 shadow-card transition-all hover:shadow-elevation"
       >
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2 text-xs uppercase tracking-widest text-slate-500">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest text-slate-500">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Active Trainee Session</span>
+              <span>Day {dayNumber}</span>
               <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span>Day {dayNumber} Clearance</span>
+              <span data-testid="dashboard-live-clock" className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 font-semibold">
+                <Clock className="w-3.5 h-3.5 text-orange-500" />
+                {liveClockFormatted} ({tz})
+              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Welcome to the White Room, {user?.name || 'Trainee'}.
+              Welcome back, {user?.name || 'Trainee'}.
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl font-sans leading-relaxed">
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl font-sans leading-relaxed">
               {totalLoggedEvents > 0
                 ? `Day ${dayNumber} operational — ${totalLoggedEvents} logged event${totalLoggedEvents === 1 ? '' : 's'} across ${streaks.totalActiveDays || 0} active day${(streaks.totalActiveDays || 0) === 1 ? '' : 's'} (current streak: ${streaks.currentStreak || 0}d).`
-                : `Day ${dayNumber} baseline active — No sessions logged yet. Start any training module below to record live progress.`}
+                : `Day ${dayNumber} active — start any block below to record real telemetry and keep your adaptive plan balanced.`}
             </p>
           </div>
 
-          <div className="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-2 border-t sm:border-t-0 pt-4 sm:pt-0 border-slate-100 dark:border-slate-800 text-xs">
-            <div className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
-              <span className="text-slate-400">Timezone: </span>
-              <span className="font-semibold">{user?.timezone || 'Africa/Lagos'}</span>
-            </div>
-            <div className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300">
-              <span className="text-slate-400">Enrolled: </span>
-              <span className="font-semibold">{signupDateFormatted}</span>
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              to="/cs"
+              data-testid="dashboard-open-mentor-btn"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Open CS Mentor</span>
+            </Link>
+            <button
+              type="button"
+              disabled={isDayClosed || closingDay}
+              onClick={() => setShowDebriefModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-orange-500 text-xs font-semibold disabled:opacity-50 transition-colors"
+            >
+              <Moon className="w-3.5 h-3.5 text-orange-500" />
+              <span>{isDayClosed ? 'Day Closed' : 'Close Day'}</span>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Test Mode Banner */}
-      {state?.unlockAll && (
-        <div className="p-4 rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Zap className="w-4 h-4 text-sky-500 shrink-0" />
-            <div>
-              <span className="font-bold uppercase tracking-wider block">
-                Test Mode: Everything Unlocked
-              </span>
-              <span className="text-[11px] opacity-80 font-sans">
-                UNLOCK_ALL is active. All tracks, modules, and levels are unlocked for unrestricted testing.
-              </span>
-            </div>
-          </div>
-          <Link
-            to="/settings"
-            className="px-3 py-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 text-[11px] uppercase font-bold tracking-wider shrink-0 transition-colors"
-          >
-            Settings
-          </Link>
+      {/* Primary Command Grid: Real Crucible Pressure Index + Today's Plan & Calendar */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7">
+          <CrucibleIndexCard crucibleIndex={crucibleData?.index} loading={loading} />
         </div>
-      )}
 
-      {/* Cognitive Pressure Gauge & Status Telemetry Card */}
-      <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div className="space-y-1 text-center lg:text-left">
-            <div className="flex items-center justify-center lg:justify-start gap-2 text-xs uppercase tracking-wider text-slate-500 font-bold mb-1">
-              <Gauge className="w-4 h-4 text-sky-500" />
-              <span>Real-Time Cognitive Load</span>
+        <div className="lg:col-span-5 space-y-5">
+          {/* Today's Cross-Module Plan */}
+          <div
+            data-testid="dashboard-today-plan"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-5 shadow-card space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <CheckSquare className="w-4 h-4 text-emerald-500" />
+                <span>Today&apos;s Assembled Plan</span>
+              </div>
+              <span className="text-[10px] text-slate-400">
+                {(crucibleData?.todayPlan || []).length} active tracks
+              </span>
             </div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Crucible Pressure Index: {pressureIndex}
-            </h2>
-            <p className="text-xs text-slate-500 max-w-lg font-sans leading-relaxed">
-              Calculated as the continuous sum of all active track levels plus your current CS daily quota. Rises as you master tracks and meet targets.
-            </p>
+
+            <div className="space-y-2 text-xs">
+              {(crucibleData?.todayPlan || []).map((item) => (
+                <Link
+                  key={item.moduleKey}
+                  to={item.route}
+                  className="block p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 hover:border-sky-500/40 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                      {item.label}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  </div>
+                  <div className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                    {item.title}
+                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-sans mt-0.5">
+                    {item.detail}
+                  </p>
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="shrink-0">
-            <PressureGauge
-              value={pressureIndex}
-              max={25}
-              label="Pressure Index"
-              sublabel="White Room Adaptive Tension"
-              size={170}
-            />
+          {/* Upcoming Calendar Events (Next 72h) */}
+          <div
+            data-testid="dashboard-upcoming-calendar"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-5 shadow-card space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                <Calendar className="w-4 h-4 text-orange-500" />
+                <span>Upcoming Calendar (72h)</span>
+              </div>
+              <Link to="/calendar" className="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                View Calendar →
+              </Link>
+            </div>
+            {(crucibleData?.upcomingEvents || []).length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                No urgent commitments in the next 72 hours. Add events or reminders on your Calendar anytime.
+              </p>
+            ) : (
+              <div className="space-y-2 text-xs">
+                {crucibleData.upcomingEvents.map((ev) => (
+                  <div
+                    key={ev._id}
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40"
+                  >
+                    <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">{ev.title}</span>
+                    <span className="text-[11px] font-mono text-slate-500 shrink-0">
+                      {ev.date} {ev.time || ''}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
