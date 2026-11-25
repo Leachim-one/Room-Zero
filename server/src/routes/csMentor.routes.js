@@ -144,7 +144,6 @@ import {
   getBuildStandards,
   postInspectBuildRepo,
   getOpportunitiesHubOverview,
-  postOpportunitiesOsmSearch,
   postDiscoverMultiSourceLeads,
   getOpportunitiesTargetProfile,
   patchOpportunitiesTargetProfile,
@@ -152,7 +151,6 @@ import {
   postImportOpportunitiesCsv,
   postPasteUrlOpportunitiesLead,
   postGenerateLeadDrafts,
-  postOpportunitiesAuditSite,
   postStartOpportunitiesAuditJob,
   getOpportunitiesAuditJobStatus,
   postVerifyOpportunityLead,
@@ -545,7 +543,6 @@ const scoreOverrideSchema = z.object({
 });
 
 router.get('/opportunities-hub', requireFeature('cs.opportunities'), getOpportunitiesHubOverview);
-router.post('/opportunities-hub/search', requireFeature('cs.opportunities'), postOpportunitiesOsmSearch);
 router.post(
   '/opportunities-hub/discover',
   requireFeature('cs.opportunities'),
@@ -560,7 +557,6 @@ router.patch(
   validate(targetProfilePatchSchema),
   patchOpportunitiesTargetProfile
 );
-router.post('/opportunities-hub/audit', requireFeature('cs.opportunities'), postOpportunitiesAuditSite);
 router.post(
   '/opportunities-hub/audit/start',
   requireFeature('cs.opportunities'),

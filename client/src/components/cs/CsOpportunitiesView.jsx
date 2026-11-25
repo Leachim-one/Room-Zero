@@ -75,15 +75,20 @@ const SOURCE_LABELS = {
   job_post: 'Job Posting',
 };
 
-function normalizeUiStatus(rawStatus = 'new') {
-  const s = String(rawStatus || 'new').toLowerCase();
-  if (s === 'audited') return 'verified';
-  if (s === 'draft_ready') return 'drafted';
-  if (s === 'contacted_by_user') return 'contacted';
-  if (s === 'archived') return 'lost';
-  if (['new', 'verified', 'drafted', 'contacted', 'replied', 'won', 'lost'].includes(s)) return s;
-  return 'new';
-}
+const DEFAULT_CITY_PRESETS = [
+  { id: 'cotonou_bj', label: 'Cotonou, Benin' },
+  { id: 'porto_novo_bj', label: 'Porto-Novo, Benin' },
+  { id: 'calavi_bj', label: 'Abomey-Calavi, Benin' },
+  { id: 'lagos_ng', label: 'Lagos, Nigeria' },
+  { id: 'abuja_ng', label: 'Abuja, Nigeria' },
+  { id: 'ibadan_ng', label: 'Ibadan, Nigeria' },
+  { id: 'ph_ng', label: 'Port Harcourt, Nigeria' },
+  { id: 'accra_gh', label: 'Accra, Ghana' },
+  { id: 'dakar_sn', label: 'Dakar, Senegal' },
+  { id: 'nairobi_ke', label: 'Nairobi, Kenya' },
+  { id: 'kigali_rw', label: 'Kigali, Rwanda' },
+  { id: 'capetown_za', label: 'Cape Town, South Africa' },
+];
 
 function formatTimeAgo(dateInput) {
   if (!dateInput) return '';
@@ -131,8 +136,13 @@ export default function CsOpportunitiesView({ onAskMentor }) {
   // Editable USD / NGN / XOF Rate Card State
   const [rateCardDraft, setRateCardDraft] = useState([]);
   const [manualFxNote, setManualFxNote] = useState('');
-  const [customQuotes, setCustomQuotes] = useState({});
   const [savingRates, setSavingRates] = useState(false);
+
+  // Side-Hustle Custom Idea Rubric Evaluator State
+  const [evalTitle, setEvalTitle] = useState('');
+  const [evalDesc, setEvalDesc] = useState('');
+  const [evalResult, setEvalResult] = useState(null);
+  const [evaluatingIdea, setEvaluatingIdea] = useState(false);
 
   // Quick Add Tools: Paste-a-URL / Manual Add / CSV Import
   const [quickAddMode, setQuickAddMode] = useState(''); // '' | 'paste' | 'csv' | 'manual'
@@ -233,6 +243,9 @@ export default function CsOpportunitiesView({ onAskMentor }) {
       const hubData = res.data?.data?.hub || null;
       setHub(hubData);
       syncProfileState(hubData);
+      if (hubData?.cities?.length && !hubData.cities.some((c) => c.id === cityId)) {
+        setCityId(hubData.cities[0].id);
+      }
     } catch (err) {
       if (err?.response?.data?.code === 'feature_disabled' || err?.response?.status === 403) {
         setFeatureDisabledMsg(
@@ -253,7 +266,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
   const filteredSavedLeads = useMemo(() => {
     const raw = hub?.savedLeads || [];
     const filtered = raw.filter((l) => {
-      const uiStatus = normalizeUiStatus(l.status);
+      const uiStatus = l.status || 'new';
       if (filterSource !== 'all' && l.source !== filterSource) return false;
       if (filterCountry.trim() && !String(l.country || '').toLowerCase().includes(filterCountry.trim().toLowerCase())) {
         return false;
@@ -781,7 +794,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
           l.websiteUrl || '',
           l.scores?.effectiveScore ?? '',
           l.verification?.trustScore ?? '',
-          normalizeUiStatus(l.status),
+          l.status || 'new',
           l.followUpDate ? new Date(l.followUpDate).toISOString().slice(0, 10) : '',
           (l.offers || []).map((o) => `${o.title} (${o.effort}, ${o.priceLabel})`).join(' | '),
           l.notes || '',
@@ -804,7 +817,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
         const s = (v) => String(v || '').replace(/\|/g, '/').replace(/\r?\n/g, ' ');
         const score = l.scores?.effectiveScore != null ? `${l.scores.effectiveScore}/100` : '—';
         const offers = (l.offers || []).map((o) => `${o.title} (${o.priceLabel})`).join('; ') || '—';
-        return `| ${s(l.businessName)} | ${s(SOURCE_LABELS[l.source] || l.source)} | ${s(l.country)} | ${s(l.language || 'EN')} | ${score} | ${s(normalizeUiStatus(l.status))} | ${s(l.websiteUrl || 'No web presence')} | ${s(offers)} |`;
+        return `| ${s(l.businessName)} | ${s(SOURCE_LABELS[l.source] || l.source)} | ${s(l.country)} | ${s(l.language || 'EN')} | ${score} | ${s(l.status || 'new')} | ${s(l.websiteUrl || 'No web presence')} | ${s(offers)} |`;
       }),
     ];
     downloadBlobFile(lines.join('\n'), 'room-zero-leads-pipeline.md', 'text/markdown;charset=utf-8');
@@ -817,7 +830,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
 
   return (
     <div data-testid="cs-opportunities-view" className="space-y-4 text-xs overflow-x-hidden">
-      {/* Compliance & Honest Header */}
+      {/* 1. HEADER CARD WITH TABS & COMPACT TARGET PROFILE DRAWER */}
       <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
@@ -829,19 +842,31 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               {hub?.complianceNote} Never auto-sends messages — you verify every public audit and outreach draft personally.
             </p>
           </div>
-          {onAskMentor && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() =>
-                onAskMentor(
-                  'Help me evaluate ONE verified client lead or pitch from Online Opportunities that matches my Target Profile without hurting my core learning schedule.'
-                )
-              }
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium shrink-0"
+              data-testid="opps-target-profile-toggle"
+              onClick={() => setShowTargetProfile((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900 font-medium text-slate-800 dark:text-slate-100"
             >
-              <MessageSquare className="w-3.5 h-3.5" /> Ask Mentor
+              <Settings2 className="w-3.5 h-3.5 text-emerald-500" />
+              <span>Target Profile ({(profileForm?.skills || []).length})</span>
+              {showTargetProfile ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
             </button>
-          )}
+            {onAskMentor && (
+              <button
+                type="button"
+                onClick={() =>
+                  onAskMentor(
+                    'Help me evaluate ONE verified client lead or pitch from Online Opportunities that matches my Target Profile without hurting my core learning schedule.'
+                  )
+                }
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium"
+              >
+                <MessageSquare className="w-3.5 h-3.5" /> Ask Mentor
+              </button>
+            )}
+          </div>
         </div>
 
         {/* 5 Section Tabs */}
@@ -868,199 +893,181 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             </button>
           ))}
         </div>
-      </section>
 
-      {/* SECTION 1: MULTI-SOURCE LEAD FINDER, TARGET PROFILE, VERIFIER & PIPELINE TABLE */}
-      {activeTab === 'finder' && (
-        <div className="space-y-4">
-          {/* Target Profile Collapsible Card */}
-          <section
+        {/* Target Profile Collapsible Drawer inside Header Card */}
+        {showTargetProfile && profileForm && (
+          <div
             data-testid="opps-target-profile"
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3"
+            className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <button
-                type="button"
-                data-testid="opps-target-profile-toggle"
-                onClick={() => setShowTargetProfile((v) => !v)}
-                className="inline-flex items-center gap-2 font-semibold text-slate-900 dark:text-white"
-              >
-                <Settings2 className="w-4 h-4 text-emerald-500" />
-                <span>Target Profile (Skills, Regions, Languages &amp; Remote Fit)</span>
-                {showTargetProfile ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
-              </button>
-              <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
-                <span>{(profileForm?.skills || []).slice(0, 4).join(' · ')}</span>
-                {(profileForm?.skills || []).length > 4 && <span>+{profileForm.skills.length - 4} more</span>}
+            {/* Skills Editor */}
+            <div className="space-y-1.5">
+              <div className="font-medium text-slate-700 dark:text-slate-200">
+                Services I Offer (offers &amp; outreach NEVER claim skills missing here):
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {profileForm.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-[11px]"
+                  >
+                    <Tag className="w-2.5 h-2.5" />
+                    {skill}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProfileForm((prev) => ({
+                          ...prev,
+                          skills: prev.skills.filter((s) => s !== skill),
+                        }))
+                      }
+                      className="ml-0.5 text-rose-500 hover:text-rose-700 font-bold"
+                      aria-label={`Remove ${skill}`}
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  data-testid="opps-profile-skill-input"
+                  placeholder="Add skill (e.g. Next.js, Stripe, Tailwind)..."
+                  value={newSkillInput}
+                  onChange={(e) => setNewSkillInput(e.target.value)}
+                  className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                />
+                <button
+                  type="button"
+                  data-testid="opps-profile-add-skill-btn"
+                  onClick={() => {
+                    const clean = newSkillInput.trim();
+                    if (!clean) return;
+                    if (!profileForm.skills.includes(clean)) {
+                      setProfileForm((prev) => ({ ...prev, skills: [...prev.skills, clean] }));
+                    }
+                    setNewSkillInput('');
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" /> Add Skill
+                </button>
               </div>
             </div>
 
-            {showTargetProfile && profileForm && (
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-3">
-                {/* Skills Editor */}
-                <div className="space-y-1.5">
-                  <div className="font-medium text-slate-700 dark:text-slate-200">
-                    Services I Offer (offers &amp; outreach NEVER claim skills missing here):
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {profileForm.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-[11px]"
-                      >
-                        <Tag className="w-2.5 h-2.5" />
-                        {skill}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setProfileForm((prev) => ({
-                              ...prev,
-                              skills: prev.skills.filter((s) => s !== skill),
-                            }))
-                          }
-                          className="ml-0.5 text-rose-500 hover:text-rose-700 font-bold"
-                          aria-label={`Remove ${skill}`}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      data-testid="opps-profile-skill-input"
-                      placeholder="Add skill (e.g. Next.js, Stripe, Tailwind)..."
-                      value={newSkillInput}
-                      onChange={(e) => setNewSkillInput(e.target.value)}
-                      className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
-                    />
-                    <button
-                      type="button"
-                      data-testid="opps-profile-add-skill-btn"
-                      onClick={() => {
-                        const clean = newSkillInput.trim();
-                        if (!clean) return;
-                        if (!profileForm.skills.includes(clean)) {
-                          setProfileForm((prev) => ({ ...prev, skills: [...prev.skills, clean] }));
-                        }
-                        setNewSkillInput('');
-                      }}
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1"
+            {/* Regions + Languages + Flags */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <div className="font-medium text-slate-700 dark:text-slate-200">Target Countries &amp; Regions:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {profileForm.countriesAndRegions.map((reg) => (
+                    <span
+                      key={reg}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-800 dark:text-sky-300 text-[11px]"
                     >
-                      <Plus className="w-3 h-3" /> Add Skill
-                    </button>
-                  </div>
-                </div>
-
-                {/* Regions + Languages + Flags */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <div className="font-medium text-slate-700 dark:text-slate-200">Target Countries &amp; Regions:</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {profileForm.countriesAndRegions.map((reg) => (
-                        <span
-                          key={reg}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-800 dark:text-sky-300 text-[11px]"
-                        >
-                          {reg}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setProfileForm((prev) => ({
-                                ...prev,
-                                countriesAndRegions: prev.countriesAndRegions.filter((r) => r !== reg),
-                              }))
-                            }
-                            className="text-rose-500 font-bold"
-                          >
-                            ×
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Add region/country..."
-                        value={newRegionInput}
-                        onChange={(e) => setNewRegionInput(e.target.value)}
-                        className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1"
-                      />
+                      {reg}
                       <button
                         type="button"
-                        onClick={() => {
-                          const c = newRegionInput.trim();
-                          if (c && !profileForm.countriesAndRegions.includes(c)) {
-                            setProfileForm((prev) => ({ ...prev, countriesAndRegions: [...prev.countriesAndRegions, c] }));
-                          }
-                          setNewRegionInput('');
-                        }}
-                        className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700"
+                        onClick={() =>
+                          setProfileForm((prev) => ({
+                            ...prev,
+                            countriesAndRegions: prev.countriesAndRegions.filter((r) => r !== reg),
+                          }))
+                        }
+                        className="text-rose-500 font-bold"
                       >
-                        Add
+                        ×
                       </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="font-medium text-slate-700 dark:text-slate-200">Languages &amp; Filters:</div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      {['EN', 'FR'].map((lng) => (
-                        <label key={lng} className="inline-flex items-center gap-1.5 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={profileForm.languages.includes(lng)}
-                            onChange={(e) =>
-                              setProfileForm((prev) => ({
-                                ...prev,
-                                languages: e.target.checked
-                                  ? [...new Set([...prev.languages, lng])]
-                                  : prev.languages.filter((x) => x !== lng),
-                              }))
-                            }
-                          />
-                          <span>{lng === 'EN' ? 'English (EN)' : 'Français (FR)'}</span>
-                        </label>
-                      ))}
-                    </div>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={profileForm.contractOrFreelanceOnly}
-                        onChange={(e) =>
-                          setProfileForm((prev) => ({ ...prev, contractOrFreelanceOnly: e.target.checked }))
-                        }
-                      />
-                      <span>Prefer Contract / Freelance engagements</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={profileForm.remoteFriendlyForWestAfrica}
-                        onChange={(e) =>
-                          setProfileForm((prev) => ({ ...prev, remoteFriendlyForWestAfrica: e.target.checked }))
-                        }
-                      />
-                      <span>Filter for West Africa (Nigeria / Benin) remote-friendly roles</span>
-                    </label>
-                  </div>
+                    </span>
+                  ))}
                 </div>
-
-                <div className="flex justify-end">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Add region/country..."
+                    value={newRegionInput}
+                    onChange={(e) => setNewRegionInput(e.target.value)}
+                    className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1"
+                  />
                   <button
                     type="button"
-                    data-testid="opps-profile-save-btn"
-                    disabled={savingProfile}
-                    onClick={handleSaveTargetProfile}
-                    className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                    onClick={() => {
+                      const c = newRegionInput.trim();
+                      if (c && !profileForm.countriesAndRegions.includes(c)) {
+                        setProfileForm((prev) => ({ ...prev, countriesAndRegions: [...prev.countriesAndRegions, c] }));
+                      }
+                      setNewRegionInput('');
+                    }}
+                    className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700"
                   >
-                    {savingProfile ? 'Saving...' : 'Save Target Profile'}
+                    Add
                   </button>
                 </div>
               </div>
-            )}
-          </section>
+
+              <div className="space-y-2">
+                <div className="font-medium text-slate-700 dark:text-slate-200">Languages &amp; Filters:</div>
+                <div className="flex flex-wrap items-center gap-3">
+                  {['EN', 'FR'].map((lng) => (
+                    <label key={lng} className="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={profileForm.languages.includes(lng)}
+                        onChange={(e) =>
+                          setProfileForm((prev) => ({
+                            ...prev,
+                            languages: e.target.checked
+                              ? [...new Set([...prev.languages, lng])]
+                              : prev.languages.filter((x) => x !== lng),
+                          }))
+                        }
+                      />
+                      <span>{lng === 'EN' ? 'English (EN)' : 'Français (FR)'}</span>
+                    </label>
+                  ))}
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={profileForm.contractOrFreelanceOnly}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({ ...prev, contractOrFreelanceOnly: e.target.checked }))
+                    }
+                  />
+                  <span>Prefer Contract / Freelance engagements</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={profileForm.remoteFriendlyForWestAfrica}
+                    onChange={(e) =>
+                      setProfileForm((prev) => ({ ...prev, remoteFriendlyForWestAfrica: e.target.checked }))
+                    }
+                  />
+                  <span>Filter for West Africa (Nigeria / Benin) remote-friendly roles</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                data-testid="opps-profile-save-btn"
+                disabled={savingProfile}
+                onClick={handleSaveTargetProfile}
+                className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+              >
+                {savingProfile ? 'Saving...' : 'Save Target Profile'}
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* SECTION 1: LEAD FINDER TAB (1. Discovery + Direct Add, 2. Verify Lead/Job, 3. Saved Business Leads) */}
+      {activeTab === 'finder' && (
+        <div className="space-y-4">
 
           {/* Multi-Source Lead Discovery Card */}
           <section
@@ -1115,7 +1122,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                 disabled={!selectedSources.includes('osm_overpass')}
                 className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-slate-900 dark:text-slate-100 disabled:opacity-50"
               >
-                {(hub?.cities || []).map((c) => (
+                {(hub?.cities?.length ? hub.cities : DEFAULT_CITY_PRESETS).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>
@@ -1418,7 +1425,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     const score = lead.scores?.effectiveScore;
                     return (
                       <div
-                        key={lead.id || lead.externalOsmId || idx}
+                        key={lead.id || lead.externalId || idx}
                         className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1.5 bg-slate-50/70 dark:bg-slate-900/40"
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -1791,7 +1798,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               <div className="space-y-2.5">
                 {filteredSavedLeads.map((l) => {
                   const isExpanded = expandedSavedLeadId === l._id;
-                  const uiStatus = normalizeUiStatus(l.status);
+                  const uiStatus = l.status || 'new';
                   const editDraft = overrideEdits[l._id] || {
                     score: l.scores?.manualOverride ?? l.scores?.effectiveScore ?? '',
                     reason: l.scores?.overrideReason ?? '',
@@ -2426,16 +2433,6 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                       className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px]"
                     />
                   </div>
-                  <div>
-                    <label className="block text-slate-500">Your local custom quote note:</label>
-                    <input
-                      type="text"
-                      placeholder={`e.g. ${pkg.xofRange?.label}`}
-                      value={customQuotes[pkg.key] || ''}
-                      onChange={(e) => setCustomQuotes((prev) => ({ ...prev, [pkg.key]: e.target.value }))}
-                      className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px]"
-                    />
-                  </div>
                 </div>
               </div>
             ))}
@@ -2443,12 +2440,76 @@ export default function CsOpportunitiesView({ onAskMentor }) {
         </section>
       )}
 
-      {/* SECTION 4: SIDE-HUSTLE LIBRARY (M8 11 RATED) */}
+      {/* SECTION 4: SIDE-HUSTLE LIBRARY (M8 11 RATED + CUSTOM RUBRIC EVALUATOR) */}
       {activeTab === 'hustles' && (
         <section data-testid="opps-hustles-library" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3">
           <div className="font-semibold text-slate-900 dark:text-white">
             M8 AI Side-Hustle Library (User-Supplied Chat List, Deterministically Scored)
           </div>
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!evalTitle.trim()) return;
+              try {
+                setEvaluatingIdea(true);
+                const res = await api.post('/cs-mentor/career-navigator/evaluate', {
+                  title: evalTitle.trim(),
+                  description: evalDesc.trim(),
+                });
+                setEvalResult(res.data?.data?.evaluation || null);
+              } catch (err) {
+                toast.error(err.response?.data?.message || 'Could not evaluate opportunity.');
+              } finally {
+                setEvaluatingIdea(false);
+              }
+            }}
+            className="flex flex-col sm:flex-row gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-3"
+          >
+            <input
+              type="text"
+              data-testid="career-eval-title"
+              placeholder="Test any opportunity or side-hustle idea against the 6-dimension rubric..."
+              value={evalTitle}
+              onChange={(e) => setEvalTitle(e.target.value)}
+              className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-slate-900 dark:text-slate-100"
+            />
+            <input
+              type="text"
+              placeholder="Optional details..."
+              value={evalDesc}
+              onChange={(e) => setEvalDesc(e.target.value)}
+              className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-slate-900 dark:text-slate-100"
+            />
+            <button
+              type="submit"
+              disabled={evaluatingIdea}
+              data-testid="career-eval-submit"
+              className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium shrink-0"
+            >
+              {evaluatingIdea ? 'Scoring...' : 'Evaluate Idea'}
+            </button>
+          </form>
+
+          {evalResult && (
+            <div data-testid="career-eval-result" className="rounded-xl border border-sky-500/35 bg-sky-500/5 p-3 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">{evalResult.title}</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono font-bold text-slate-800 dark:text-slate-100">{evalResult.totalScore}/100</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${VERDICT_BADGE[evalResult.verdict] || ''}`}>
+                    {evalResult.verdict}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px]">
+                    Certainty: {evalResult.certainty}
+                  </span>
+                </div>
+              </div>
+              <p className="text-slate-600 dark:text-slate-300">{evalResult.reason}</p>
+              <p className="text-[10px] text-slate-500">{evalResult.sourceTag}</p>
+            </div>
+          )}
+
           <div className="space-y-2">
             {(hub?.m8SideHustles || []).map((h) => (
               <div key={h.id} className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">

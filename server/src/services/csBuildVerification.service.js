@@ -13,7 +13,7 @@ import { CsMentorProfile } from '../models/CsMentorProfile.js';
 import { getOrCreateProfile } from './csMentorProfile.service.js';
 import { callGroqJson, callGroqVision } from './groqService.js';
 import { safeRecordProgressEvent, toLocalDateString } from './progressEvents.service.js';
-import { isSafePublicHostnameSyntax, safeFetchPublicUrl } from './csSsrfGuard.service.js';
+import { isSafePublicHostnameSyntax, safeFetchPortfolioUrl } from './auditFetcher.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
 
@@ -262,7 +262,7 @@ export async function checkLiveDeployedUrl(
   if (!rawUrl || !String(rawUrl).trim()) {
     return { attempted: false, reachable: false };
   }
-  const res = await safeFetchPublicUrl(rawUrl, {
+  const res = await safeFetchPortfolioUrl(rawUrl, {
     fetchFn,
     lookupFn,
     skipSafetyCheck,

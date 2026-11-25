@@ -41,9 +41,44 @@ function isPrivateOrReservedIpv4(ip) {
   return false;
 }
 
+function parseIpv6ToWords(rawIp) {
+  let clean = String(rawIp || '').trim().toLowerCase();
+  if (clean.startsWith('[') && clean.endsWith(']')) clean = clean.slice(1, -1);
+  const zoneIdx = clean.indexOf('%');
+  if (zoneIdx >= 0) clean = clean.slice(0, zoneIdx);
+
+  const lastColon = clean.lastIndexOf(':');
+  if (lastColon >= 0 && clean.slice(lastColon + 1).includes('.')) {
+    const parts = clean.slice(lastColon + 1).split('.').map(Number);
+    if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+    const v4Int = ((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
+    const hi = ((v4Int >>> 16) & 0xffff).toString(16);
+    const lo = (v4Int & 0xffff).toString(16);
+    clean = `${clean.slice(0, lastColon + 1)}${hi}:${lo}`;
+  }
+
+  const dblParts = clean.split('::');
+  if (dblParts.length > 2) return null;
+  const left = dblParts[0] ? dblParts[0].split(':') : [];
+  const right = dblParts.length === 2 && dblParts[1] ? dblParts[1].split(':') : [];
+  if (dblParts.length === 1 && left.length !== 8) return null;
+  const missingCount = 8 - (left.length + right.length);
+  if (missingCount < 0) return null;
+
+  const fullGroups =
+    dblParts.length === 2 ? [...left, ...Array(missingCount).fill('0'), ...right] : left;
+  if (fullGroups.length !== 8) return null;
+  const words = [];
+  for (const g of fullGroups) {
+    if (!/^[0-9a-f]{1,4}$/i.test(g)) return null;
+    words.push(parseInt(g, 16));
+  }
+  return words;
+}
+
 /**
  * Checks whether an IPv4 or IPv6 address belongs to loopback, private, link-local,
- * carrier-grade NAT, metadata, multicast, or unspecified reserved ranges.
+ * carrier-grade NAT, metadata, NAT64, multicast, or unspecified reserved ranges.
  */
 export function isPrivateOrReservedIp(ip = '') {
   const clean = String(ip || '')
@@ -57,31 +92,135 @@ export function isPrivateOrReservedIp(ip = '') {
     return isPrivateOrReservedIpv4(clean);
   }
 
-  if (clean.startsWith('::ffff:')) {
-    const mapped = clean.slice(7);
-    if (net.isIPv4(mapped)) return isPrivateOrReservedIpv4(mapped);
-    // Hex-encoded IPv4 mapped form e.g. ::ffff:7f00:1
-    const hexMatch = /^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(mapped);
-    if (hexMatch) {
-      const hi = parseInt(hexMatch[1], 16);
-      const lo = parseInt(hexMatch[2], 16);
-      const v4 = `${(hi >> 8) & 255}.${hi & 255}.${(lo >> 8) & 255}.${lo & 255}`;
+  if (net.isIPv6(clean)) {
+    const words = parseIpv6ToWords(clean);
+    if (!words) return true;
+    if (words.every((w) => w === 0)) return true; // ::
+    if (words.slice(0, 7).every((w) => w === 0) && words[7] === 1) return true; // ::1
+    if ((words[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 ULA
+    if ((words[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 Link-local
+    if ((words[0] & 0xff00) === 0xff00) return true; // ff00::/8 Multicast
+    if (words[0] === 0x0100 && words[1] === 0 && words[2] === 0 && words[3] === 0) return true; // 100::/64 Discard-only
+
+    // IPv4-mapped (::ffff:0:0/96) & NAT64 (64:ff9b::/96)
+    const isV4Mapped = words.slice(0, 5).every((w) => w === 0) && words[5] === 0xffff;
+    const isNat64 = words[0] === 0x0064 && words[1] === 0xff9b && words.slice(2, 6).every((w) => w === 0);
+    if (isV4Mapped || isNat64) {
+      const v4 = [
+        (words[6] >>> 8) & 0xff,
+        words[6] & 0xff,
+        (words[7] >>> 8) & 0xff,
+        words[7] & 0xff,
+      ].join('.');
       return isPrivateOrReservedIpv4(v4);
     }
-    return true;
-  }
-
-  if (net.isIPv6(clean)) {
-    if (clean === '::' || clean === '::1') return true;
-    if (/^(?:0{1,4}:){7}0{1,3}[01]$/.test(clean)) return true;
-    if (clean.startsWith('fc') || clean.startsWith('fd')) return true; // fc00::/7 Unique Local
-    if (/^fe[89ab][0-9a-f]:/.test(clean) || /^fe[89ab]$/.test(clean)) return true; // fe80::/10 Link-Local
-    if (clean.startsWith('ff')) return true; // ff00::/8 Multicast
-    if (clean.startsWith('100::')) return true; // Discard-only
     return false;
   }
 
   return false;
+}
+
+export function isBlockedIpAddress(ip = '') {
+  const clean = String(ip || '')
+    .trim()
+    .replace(/^\[|\]$/g, '')
+    .split('%')[0]
+    .toLowerCase();
+  if (!clean || !net.isIP(clean)) return true;
+  return isPrivateOrReservedIp(clean);
+}
+
+/**
+ * Synchronous hostname & protocol safety check (without requiring DNS I/O).
+ */
+export function isSafePublicHostnameSyntax(rawUrl = '') {
+  try {
+    const parsed = new URL(String(rawUrl || '').trim());
+    if (!['http:', 'https:'].includes(parsed.protocol)) return false;
+    if (parsed.username || parsed.password) return false;
+    const cleanHost = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+    if (!cleanHost) return false;
+    if (
+      cleanHost === 'localhost' ||
+      cleanHost.endsWith('.localhost') ||
+      cleanHost.endsWith('.local') ||
+      cleanHost.endsWith('.internal') ||
+      cleanHost.endsWith('.arpa') ||
+      cleanHost === 'metadata' ||
+      cleanHost === 'metadata.google.internal' ||
+      /^\d+$/.test(cleanHost)
+    ) {
+      return false;
+    }
+    if (net.isIP(cleanHost)) return !isPrivateOrReservedIp(cleanHost);
+    return cleanHost.includes('.');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Result-style SSRF + DNS validator (fail-closed if DNS resolves internal or fails).
+ */
+export async function validateUrlWithDns(
+  rawUrl = '',
+  { lookupFn = null, dnsLookupImpl = null, skipDnsLookup = false } = {}
+) {
+  if (!isSafePublicHostnameSyntax(rawUrl)) {
+    return {
+      safe: false,
+      reason:
+        'URL blocked by SSRF security policy (private, loopback, metadata, internal, or non-HTTP target).',
+    };
+  }
+  const parsed = new URL(String(rawUrl || '').trim());
+  const cleanHost = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (net.isIP(cleanHost)) {
+    return {
+      safe: true,
+      normalizedUrl: parsed.toString(),
+      hostname: cleanHost,
+      resolvedIps: [cleanHost],
+    };
+  }
+  if (skipDnsLookup) {
+    return {
+      safe: true,
+      normalizedUrl: parsed.toString(),
+      hostname: cleanHost,
+      resolvedIps: [],
+    };
+  }
+  try {
+    const resolver = lookupFn || dnsLookupImpl || dns.lookup;
+    const records = await resolver(cleanHost, { all: true, verbatim: true });
+    const list = Array.isArray(records) ? records : records ? [records] : [];
+    if (list.length === 0) {
+      return { safe: false, reason: `DNS lookup returned no addresses for "${cleanHost}".` };
+    }
+    const resolvedIps = [];
+    for (const rec of list) {
+      const addr = typeof rec === 'string' ? rec : rec?.address;
+      if (!addr || isPrivateOrReservedIp(addr)) {
+        return {
+          safe: false,
+          reason: `DNS resolution for "${cleanHost}" pointed to a restricted internal IP (${addr || 'unknown'}).`,
+        };
+      }
+      resolvedIps.push(addr);
+    }
+    return {
+      safe: true,
+      normalizedUrl: parsed.toString(),
+      hostname: cleanHost,
+      resolvedIps,
+    };
+  } catch (err) {
+    return {
+      safe: false,
+      reason: `Could not verify public DNS for "${cleanHost}": ${err.message}`,
+    };
+  }
 }
 
 /**
@@ -264,6 +403,7 @@ export async function safeFetchPublicUrl(
     skipDnsLookup = false,
     dnsLookupImpl = dns.lookup,
     accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    headers: extraHeaders = {},
   } = {}
 ) {
   let currentUrl = String(rawUrl || '').trim();
@@ -272,7 +412,16 @@ export async function safeFetchPublicUrl(
   let initialValidated = null;
 
   for (let hop = 0; hop <= maxRedirects; hop += 1) {
-    const validated = await validatePublicUrl(currentUrl, { skipDnsLookup, dnsLookupImpl });
+    let validated;
+    try {
+      validated = await validatePublicUrl(currentUrl, { skipDnsLookup, dnsLookupImpl });
+    } catch (err) {
+      if (err && typeof err === 'object') {
+        err.redirectChain = redirectChain;
+        err.failedUrl = currentUrl;
+      }
+      throw err;
+    }
     if (!initialValidated) initialValidated = validated;
 
     const ctrl = new AbortController();
@@ -286,6 +435,7 @@ export async function safeFetchPublicUrl(
         headers: {
           'User-Agent': HUB_USER_AGENT,
           Accept: accept,
+          ...extraHeaders,
         },
         signal: ctrl.signal,
       });
@@ -351,7 +501,15 @@ export async function safeFetchPublicUrl(
       }
       redirectChain.push({ from: validated.url, to: nextUrl, status });
       // Verify the redirect target right now so SSRF blocks surface immediately
-      await validatePublicUrl(nextUrl, { skipDnsLookup, dnsLookupImpl });
+      try {
+        await validatePublicUrl(nextUrl, { skipDnsLookup, dnsLookupImpl });
+      } catch (err) {
+        if (err && typeof err === 'object') {
+          err.redirectChain = redirectChain;
+          err.failedUrl = nextUrl;
+        }
+        throw err;
+      }
       currentUrl = nextUrl;
       if (status === 303 && currentMethod !== 'HEAD') currentMethod = 'GET';
       continue;
@@ -614,6 +772,119 @@ export async function checkLinksWithConcurrency(
  * Falls back to headless Playwright Chromium strictly when static HTML appears JS-rendered/empty.
  * Reuses SSRF route validation and blocks cookies/credentials.
  */
+/**
+ * Portfolio / build-verification wrapper around safeFetchPublicUrl using result-style return fields.
+ */
+export async function safeFetchPortfolioUrl(
+  rawUrl = '',
+  {
+    fetchFn = fetch,
+    lookupFn = null,
+    skipSafetyCheck = false,
+    maxRedirects = 3,
+    timeoutMs = 8000,
+    maxBodyBytes = 250000,
+    headers = {},
+  } = {}
+) {
+  const clean = String(rawUrl || '').trim();
+  if (!clean) {
+    return {
+      attempted: false,
+      reachable: false,
+      blockedBySsrf: false,
+      redirectChain: [],
+    };
+  }
+
+  const skipDnsLookup = !lookupFn && fetchFn !== fetch;
+  if (!skipSafetyCheck) {
+    const check = await validateUrlWithDns(clean, { lookupFn, skipDnsLookup });
+    if (!check.safe) {
+      return {
+        attempted: true,
+        reachable: false,
+        blockedBySsrf: true,
+        blockReason: check.reason,
+        error: check.reason,
+        initialUrl: clean,
+        finalUrl: clean,
+        redirectChain: [],
+      };
+    }
+  }
+
+  try {
+    const res = await safeFetchPublicUrl(clean, {
+      method: 'GET',
+      maxRedirects,
+      timeoutMs,
+      maxBytes: maxBodyBytes,
+      fetchImpl: fetchFn,
+      skipDnsLookup: skipSafetyCheck || skipDnsLookup,
+      dnsLookupImpl: lookupFn || dns.lookup,
+      headers,
+    });
+
+    if (res.tooManyRedirects) {
+      return {
+        attempted: true,
+        reachable: false,
+        blockedBySsrf: true,
+        blockReason: res.error,
+        error: res.error,
+        initialUrl: clean,
+        finalUrl: res.finalUrl || clean,
+        redirectChain: res.redirectChain || [],
+      };
+    }
+
+    if (!res.ok && res.status === null) {
+      return {
+        attempted: true,
+        reachable: false,
+        blockedBySsrf: false,
+        error: `Failed to fetch live URL: ${res.error || 'network error'}`,
+        initialUrl: clean,
+        finalUrl: res.finalUrl || clean,
+        redirectChain: res.redirectChain || [],
+      };
+    }
+
+    const html = String(res.text || '');
+    const titleMatch = /<title[^>]*>([^<]+)<\/title>/i.exec(html);
+    const hasRootContainer =
+      /id=["']?(root|app|__next)["']?/i.test(html) || html.length > 200;
+
+    return {
+      attempted: true,
+      reachable: Boolean(res.status >= 200 && res.status < 400),
+      blockedBySsrf: false,
+      blockReason: '',
+      httpStatus: res.status,
+      initialUrl: clean,
+      finalUrl: res.finalUrl || clean,
+      redirectChain: res.redirectChain || [],
+      contentType: res.contentType || '',
+      pageTitle: titleMatch ? titleMatch[1].trim().slice(0, 120) : '',
+      bodyBytes: res.byteLength ?? html.length,
+      hasContentOrRoot: hasRootContainer,
+      htmlSnippet: html.slice(0, 1200),
+    };
+  } catch (err) {
+    return {
+      attempted: true,
+      reachable: false,
+      blockedBySsrf: true,
+      blockReason: err?.message || 'Blocked by SSRF policy.',
+      error: err?.message || 'Blocked by SSRF policy.',
+      initialUrl: clean,
+      finalUrl: err?.failedUrl || clean,
+      redirectChain: Array.isArray(err?.redirectChain) ? err.redirectChain : [],
+    };
+  }
+}
+
 export async function renderJsFallbackWithPlaywright(
   rawUrl,
   { timeoutMs = AUDIT_FETCH_LIMITS.REQUEST_TIMEOUT_MS, skipDnsLookup = false, dnsLookupImpl = dns.lookup } = {}

@@ -17,8 +17,8 @@ import {
   isBlockedIpAddress,
   isSafePublicHostnameSyntax,
   validateUrlWithDns,
-  safeFetchPublicUrl,
-} from '../src/services/csSsrfGuard.service.js';
+  safeFetchPortfolioUrl,
+} from '../src/services/auditFetcher.service.js';
 import {
   parseGithubTargetUrl,
   inspectGithubTarget,
@@ -141,7 +141,7 @@ describe('CS-C5: Portfolio Guidance, Config-Driven Standard, Hardened SSRF & Evi
       throw new Error(`SSRF FAILURE: Second fetch should never execute for ${url}`);
     };
 
-    const redirRes = await safeFetchPublicUrl('https://safe-entry.example.com/', {
+    const redirRes = await safeFetchPortfolioUrl('https://safe-entry.example.com/', {
       fetchFn: redirectFetch,
       lookupFn: rebindingLookup,
     });
@@ -166,7 +166,7 @@ describe('CS-C5: Portfolio Guidance, Config-Driven Standard, Hardened SSRF & Evi
       };
     };
 
-    const okRes = await safeFetchPublicUrl('https://app.example.com/', {
+    const okRes = await safeFetchPortfolioUrl('https://app.example.com/', {
       fetchFn: cleanRedirectFetch,
       lookupFn: rebindingLookup,
     });

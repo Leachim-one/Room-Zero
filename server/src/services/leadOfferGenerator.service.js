@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { DEFAULT_RATE_CARD, DEFAULT_TARGET_SKILLS } from '../models/CsOpportunityProfile.js';
+import { DEFAULT_RATE_CARD } from '../config/csPricingTable.js';
+import { DEFAULT_TARGET_SKILLS } from '../models/CsOpportunityProfile.js';
 import { matchProfileSkills } from './leadVerifier.service.js';
 import { aiGateway } from './aiGateway.service.js';
 
@@ -159,10 +160,89 @@ const draftJsonSchema = z.object({
   outreachDraftFr: z.string().min(40).max(3000),
 });
 
+/**
+ * Maps a structured audit finding or lead evidence point to natural business French (vouvoiement).
+ */
+export function mapFindingToFrench(f, websiteUrl = '') {
+  if (typeof f === 'string') {
+    const cleanP = String(f || '').replace(/https?:\/\/\S+/gi, '');
+    if (/no website|no web presence/i.test(cleanP)) {
+      return `Votre entreprise figure sur OpenStreetMap sans site web public associé.`;
+    }
+    if (/404|broken|erreur/i.test(cleanP)) {
+      return `Un ou plusieurs liens publics renvoient une erreur technique (${websiteUrl || 'site public'}).`;
+    }
+    if (/whatsapp/i.test(cleanP)) {
+      return `Aucun bouton d'accès rapide WhatsApp pour vos clients sur mobile n'est visible (${websiteUrl || 'accueil'}).`;
+    }
+    if (/viewport/i.test(cleanP)) {
+      return `La balise mobile viewport manque sur votre page d'accueil (${websiteUrl || 'accueil'}).`;
+    }
+    if (/(?:\bmissing\b|\bplain\b|\binsecure\b|\benforce\b).*\bhttps?\b|\bhsts\b|\bcsp\b|\bx-frame\b/i.test(cleanP)) {
+      return `Le passage en HTTPS complet et le renforcement des en-têtes de sécurité sont recommandés (${websiteUrl || 'site public'}).`;
+    }
+    return `Point relevé : ${f}`;
+  }
+
+  const id = f?.id || '';
+  const refUrl = f?.evidence?.[0]?.url || websiteUrl || 'site public';
+  const cleanTitle = String(f?.title || '').replace(/https?:\/\/\S+/gi, '');
+  const blob = `${id} ${f?.category || ''} ${cleanTitle}`.toLowerCase();
+
+  if (id === 'free_hosted_official_flows' || /vercel|netlify|github\.io|free[\s-]?(?:tier|host)/.test(blob)) {
+    return `Un parcours officiel est hébergé sur un domaine gratuit externe (${refUrl}), ce qui gagnerait à passer sur un sous-domaine officiel.`;
+  }
+  if (id === 'non_standard_ports' || /\bports?\b|8443|8383|4010|raw ip/.test(blob)) {
+    return `Certains liens publics exposent une adresse IP ou des ports réseau non standard (${refUrl}), ce qui nuit à la confiance et bloque l'accès sur certains réseaux mobiles.`;
+  }
+  if (id === 'split_fee_schedules' || /(split|separate|scatter).*(fee|tuition)|(fee|tuition).*(split|separate)/.test(blob)) {
+    return `Les informations de tarifs ou frais sont dispersées sur plusieurs pages (${refUrl}), ce qui complique la lecture rapide sur mobile.`;
+  }
+  if (id === 'stale_nav_year_labels' || /stale|2025|workshop|outdated/.test(blob)) {
+    return `Des libellés d'années passées restent visibles dans la navigation (${refUrl}).`;
+  }
+  if (id === 'job_adverts_in_news' || /news.*(advert|job|staff)|(advert|job|staff).*news/.test(blob)) {
+    return `Des annonces de recrutement sont mélangées au fil d'actualités au lieu d'être regroupées dans une rubrique Carrières dédiée (${refUrl}).`;
+  }
+  if (id === 'unsourced_ranking_or_outcome_claims' || /rank|employment|unsourced|claim|citation/.test(blob)) {
+    return `Certains chiffres ou classements mis en avant gagneraient à afficher clairement l'année et la source officielle (${refUrl}).`;
+  }
+  if (id === 'broken_links_detected' || /broken|404|dead link|erreur/.test(blob)) {
+    return `Un ou plusieurs liens publics renvoient actuellement une erreur (${refUrl}).`;
+  }
+  if (id === 'missing_french_benin' || /french|fran[çc]ais|bilingual/.test(blob)) {
+    return `Le site manque d'une navigation et de pages claires en français pour le public béninois (${refUrl}).`;
+  }
+  if (id === 'missing_mobile_viewport' || /viewport/.test(blob)) {
+    return `La balise <meta name="viewport"> pour un affichage mobile propre manque sur l'accueil (${refUrl}).`;
+  }
+  if (id === 'missing_whatsapp_cta_sme' || /whatsapp/.test(blob)) {
+    return `Aucun bouton d'accès direct WhatsApp pour les demandes clients n'a été détecté sur mobile (${refUrl}).`;
+  }
+  if (id === 'heading_hierarchy_issue' || /\bheading\b|<h1>/i.test(blob)) {
+    return `La hiérarchie des titres (balise <h1>) est à corriger sur ${refUrl}.`;
+  }
+  if (
+    id === 'missing_https' ||
+    id === 'insecure_http_links_or_assets' ||
+    /(?:\bmissing\b|\bplain\b|\binsecure\b|\benforce\b).*\bhttps?\b|\bhttp:\/\//i.test(blob)
+  ) {
+    return `Certaines pages ou certains liens utilisent encore HTTP non chiffré au lieu de HTTPS (${refUrl}).`;
+  }
+  if (id === 'missing_security_headers' || /hsts|csp|x-frame|security header/.test(blob)) {
+    return `Des en-têtes de sécurité HTTP essentiels (HSTS, X-Frame-Options) manquent sur le serveur (${refUrl}).`;
+  }
+  if (id === 'multi_portal_fragmentation' || /fragment|portal/.test(blob)) {
+    return `Le parcours utilisateur est dispersé entre plusieurs portails ou sous-domaines distincts (${refUrl}).`;
+  }
+  return `Point d'amélioration relevé sur ${refUrl} (accessibilité, structure ou fiabilité technique).`;
+}
+
 export async function generateLeadOutreachDrafts({
   lead = {},
   offers = [],
   auditReport = null,
+  packageTitle = '',
   targetProfile = null,
   rateCard = DEFAULT_RATE_CARD,
   skipLlm = false,
@@ -177,57 +257,50 @@ export async function generateLeadOutreachDrafts({
   const country = lead.country || 'Nigeria';
   const currency = resolveCurrencyForCountry(country);
   const priceGuide = offers[0]?.priceLabel || getPriceFromRateCard(rateCard, 'S', currency);
-
-  const findingItems = (auditReport?.findings || []).slice(0, 3).map((f) => ({
-    title: f.title,
-    url: f.evidence?.[0]?.url || targetUrl,
-  }));
-
-  const fallbackPoints =
-    findingItems.length > 0
-      ? findingItems.map((x) => `${x.title}${x.url ? ` (${x.url})` : ''}`)
-      : (lead.evidence || []).slice(0, 3).map((e) => `${e.snippet} (${e.url})`);
+  const topFindings = Array.isArray(auditReport?.findings) ? auditReport.findings.slice(0, 3) : [];
 
   const realPoints =
-    fallbackPoints.length > 0
-      ? fallbackPoints
+    topFindings.length > 0
+      ? topFindings.map((f) => `${f.title}${f.evidence?.[0]?.url || targetUrl ? ` (${f.evidence?.[0]?.url || targetUrl})` : ''}`)
+      : (lead.evidence || []).slice(0, 3).map((e) => `${e.snippet} (${e.url})`) ||
+        [];
+  const safeRealPoints =
+    realPoints.length > 0
+      ? realPoints
       : [`Public listing review for ${org}${targetUrl ? ` (${targetUrl})` : ''}`];
 
   const firstStep =
+    auditReport?.best_first_pitch?.demo_idea ||
     offers[0]?.firstStep ||
     'A low-risk first step: a compact technical review & 1-page mobile interactive prototype before any commitment.';
+
+  const packageSuffix = packageTitle ? ` (${packageTitle})` : ` (${offers[0]?.title || allowedSkills.slice(0, 2).join(' & ')})`;
 
   const deterministicEn = [
     `Hello ${org} team,`,
     '',
-    `I reviewed your public presence${targetUrl ? ` (${targetUrl})` : ''} and noted ${realPoints.length} concrete point(s) grounded directly in what is publicly listed:`,
-    ...realPoints.map((p) => `- ${p}`),
+    `I reviewed your public presence${targetUrl ? ` (${targetUrl})` : ''} and noted ${safeRealPoints.length} concrete point(s) grounded directly in what is publicly listed:`,
+    ...safeRealPoints.map((p) => `- ${p}`),
     '',
-    `Low-risk first step I can prepare (${offers[0]?.title || allowedSkills.slice(0, 2).join(' & ')}): ${firstStep}`,
+    `Low-risk first step I can prepare${packageSuffix}: ${firstStep}`,
     `Indicative starter range: ${priceGuide} (${currency}) depending on scope.`,
     '',
     'For manual review — if exploring this makes sense right now, let me know; otherwise, thank you for your time.',
   ].join('\n');
 
-  const frBullets = realPoints.map((p) => {
-    const cleanP = String(p || '').replace(/https?:\/\/\S+/gi, '');
-    if (/no website|no web presence/i.test(cleanP)) {
-      return `Votre entreprise figure sur OpenStreetMap sans site web public associé${lead.city ? ` (${lead.city})` : ''}.`;
-    }
-    if (/404|broken/i.test(cleanP)) {
-      return `Un ou plusieurs liens publics renvoient une erreur technique (${targetUrl || 'site public'}).`;
-    }
-    if (/whatsapp/i.test(cleanP)) {
-      return `Aucun bouton d'accès rapide WhatsApp pour vos clients sur mobile n'est visible (${targetUrl || 'accueil'}).`;
-    }
-    if (/(?:\bmissing\b|\bplain\b|\binsecure\b).*\bhttp|\bhsts\b|\bcsp\b|\bx-frame\b/i.test(cleanP)) {
-      return `Certains en-têtes HTTPS/sécurité ou liens externes peuvent être renforcés (${targetUrl || 'site public'}).`;
-    }
-    if (['remotive', 'remoteok', 'jobicy', 'hn_whoishiring', 'job_post'].includes(lead.source) || lead.leadType === 'job') {
-      return `Votre offre publique (${lead.role_or_need || lead.roleOrNeed || org}) correspond directement aux compétences de mon profil (${allowedSkills.slice(0, 3).join(', ')}).`;
-    }
-    return `Point relevé : ${p}`;
-  });
+  const isJobLead =
+    ['remotive', 'remoteok', 'jobicy', 'hn_whoishiring', 'job_post'].includes(lead.source) ||
+    lead.leadType === 'job';
+
+  const frBullets =
+    topFindings.length > 0
+      ? topFindings.map((f) => mapFindingToFrench(f, targetUrl))
+      : safeRealPoints.map((p) => {
+          if (isJobLead) {
+            return `Votre offre publique (${lead.role_or_need || lead.roleOrNeed || org}) correspond directement aux compétences de mon profil (${allowedSkills.slice(0, 3).join(', ')}).`;
+          }
+          return mapFindingToFrench(p, targetUrl);
+        });
 
   const deterministicFr = [
     `Bonjour l'équipe ${org},`,
@@ -236,12 +309,12 @@ export async function generateLeadOutreachDrafts({
     ...frBullets.map((b) => `- ${b}`),
     '',
     `Première étape sans risque que je vous propose : une courte maquette de démonstration ou un audit ciblé (compétences : ${allowedSkills.slice(0, 3).join(', ')}).`,
-    `Fourchette indicative : ${priceGuide} (${currency}), ajustable selon vos priorités réelles.`,
+    `Fourchette indicative${packageTitle ? ` pour ${packageTitle}` : ''} : ${priceGuide} (${currency}), ajustable selon vos priorités réelles.`,
     '',
     `Si ce sujet n'est pas prioritaire pour vous en ce moment, aucune obligation — je vous souhaite une excellente continuation.`,
   ].join('\n');
 
-  if (!skipLlm) {
+  if (!skipLlm && (topFindings.length > 0 || safeRealPoints.length > 0)) {
     try {
       const promptPayload = {
         organisation: org,
@@ -250,7 +323,7 @@ export async function generateLeadOutreachDrafts({
         priceGuide,
         url: targetUrl,
         allowedSkills,
-        realFindings: realPoints,
+        realFindings: safeRealPoints,
         recommendedFirstStep: firstStep,
       };
       const aiRes = await gateway.completeWithGracefulFallback({
@@ -274,8 +347,8 @@ export async function generateLeadOutreachDrafts({
         const parsed = draftJsonSchema.safeParse(JSON.parse(cleaned));
         if (parsed.success) {
           return {
-            outreachDraftEn: parsed.data.outreachDraftEn,
-            outreachDraftFr: parsed.data.outreachDraftFr,
+            outreachDraftEn: parsed.data.outreachDraftEn.trim(),
+            outreachDraftFr: parsed.data.outreachDraftFr.trim(),
           };
         }
       }

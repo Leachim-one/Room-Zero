@@ -20,22 +20,7 @@ export const PIPELINE_STATUSES = [
   'replied',
   'won',
   'lost',
-  // Legacy A5 compatibility statuses
-  'audited',
-  'draft_ready',
-  'contacted_by_user',
-  'archived',
 ];
-
-export function normalizeLeadStatus(rawStatus = 'new') {
-  const s = String(rawStatus || 'new').trim().toLowerCase();
-  if (s === 'audited') return 'verified';
-  if (s === 'draft_ready') return 'drafted';
-  if (s === 'contacted_by_user') return 'contacted';
-  if (s === 'archived') return 'lost';
-  if (['new', 'verified', 'drafted', 'contacted', 'replied', 'won', 'lost'].includes(s)) return s;
-  return 'new';
-}
 
 const csOpportunityLeadSchema = new mongoose.Schema(
   {
@@ -60,12 +45,6 @@ const csOpportunityLeadSchema = new mongoose.Schema(
       default: '',
       trim: true,
       maxLength: 240,
-    },
-    externalOsmId: {
-      type: String,
-      default: '',
-      trim: true,
-      maxLength: 160,
     },
     businessName: {
       type: String,

@@ -1,10 +1,10 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import dns from 'dns/promises';
-import { CsOpportunityLead, normalizeLeadStatus } from '../models/CsOpportunityLead.js';
+import { CsOpportunityLead } from '../models/CsOpportunityLead.js';
 import { CsSiteAuditCache } from '../models/CsSiteAuditCache.js';
-import { CsOpportunityProfile, DEFAULT_RATE_CARD, DEFAULT_TARGET_SKILLS } from '../models/CsOpportunityProfile.js';
-import { DEFAULT_PRICING_PACKAGES, PRICING_ESTIMATES_META } from '../config/csPricingTable.js';
+import { CsOpportunityProfile, DEFAULT_TARGET_SKILLS } from '../models/CsOpportunityProfile.js';
+import { DEFAULT_RATE_CARD, PRICING_ESTIMATES_META } from '../config/csPricingTable.js';
 import { evaluateAllM8SideHustles } from './csCareerNavigator.service.js';
 import {
   HUB_USER_AGENT,
@@ -16,23 +16,19 @@ import {
   CITY_PRESETS,
   getConfiguredOverpassEndpoints,
   verifyOverpassEndpointsHealth,
-  buildOverpassBboxQuery,
 } from './overpassClient.service.js';
-import { fetchOsmOverpassLeads } from './leadAdapters/osmOverpass.adapter.js';
 import { parseLeadsCsv } from './leadAdapters/manualCsv.adapter.js';
 import { discoverMultiSourceLeads } from './leadAdapters/index.js';
 import { collectSiteEvidence } from './siteEvidenceCollector.service.js';
 import {
   analyzeAndVerifySiteEvidence,
-  buildEvidenceGroundedBilingualDrafts,
   formatAuditReportMarkdown,
 } from './siteAuditAnalyzer.service.js';
 import { verifyLeadOrJob } from './leadVerifier.service.js';
 import { generateOffersForLead, generateLeadOutreachDrafts } from './leadOfferGenerator.service.js';
 
-export { HUB_USER_AGENT, isPrivateOrReservedIp, validatePublicUrl, validatePublicAuditUrl };
+export { HUB_USER_AGENT, isPrivateOrReservedIp, validatePublicUrl, validatePublicAuditUrl, CITY_PRESETS };
 
-export const CITY_SEARCH_CENTERS = CITY_PRESETS;
 const AUDIT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const LIVE_AUDIT_JOBS = new Map();
 
@@ -43,73 +39,6 @@ export function normalizeUrlForCache(rawUrl = '') {
   u.hash = '';
   const pathPart = u.pathname === '/' ? '' : u.pathname.replace(/\/$/, '');
   return `${u.protocol.toLowerCase()}//${u.host.toLowerCase()}${pathPart}${u.search}`;
-}
-
-export function buildOverpassQueryForCity(citySpec, category = 'all', limit = 100) {
-  return buildOverpassBboxQuery(citySpec, category, limit);
-}
-
-export async function searchOsmBusinesses({
-  cityId = 'cotonou_bj',
-  category = 'all',
-  limit = 100,
-  endpoints = null,
-  fetchImpl = fetch,
-  sleepImpl,
-  backoffScheduleMs,
-  skipCache = false,
-} = {}) {
-  return fetchOsmOverpassLeads({
-    cityId,
-    category,
-    limit,
-    endpoints,
-    fetchImpl,
-    ...(sleepImpl ? { sleepImpl } : {}),
-    ...(backoffScheduleMs ? { backoffScheduleMs } : {}),
-    skipCache,
-  });
-}
-
-export function buildBilingualOutreachDrafts({
-  businessName = 'your team',
-  websiteUrl = '',
-  whatIsWrong = [],
-  whatToFix = [],
-  packageTitle = 'Single-Page Fix Pack',
-  ngnLabel = '₦45,000 – ₦120,000',
-  xofLabel = '25,000 – 75,000 FCFA',
-  country = 'Nigeria',
-}) {
-  const topIssues = (whatIsWrong.length ? whatIsWrong : ['general mobile & contact clarity checks']).slice(0, 3);
-  const topFixes = (whatToFix.length ? whatToFix : ['clean responsive layout & clear navigation']).slice(0, 3);
-  const priceText = country === 'Benin' ? `${xofLabel} (est.)` : `${ngnLabel} / ${xofLabel} (est.)`;
-
-  const outreachDraftEn = [
-    `Hello ${businessName} team,`,
-    '',
-    `I reviewed your public website (${websiteUrl}) and noticed a few concrete things you can improve quickly:`,
-    ...topIssues.map((i) => `- ${i}`),
-    '',
-    `What I can build in a focused first sprint:`,
-    ...topFixes.map((f) => `- ${f}`),
-    '',
-    `Estimated starter range for ${packageTitle}: ${priceText}. Happy to prepare a short prototype demo — if not a priority right now, no problem at all.`,
-  ].join('\n');
-
-  const outreachDraftFr = [
-    `Bonjour l'équipe ${businessName},`,
-    '',
-    `En consultant votre site public (${websiteUrl}), j'ai relevé quelques points concrets à améliorer :`,
-    ...topIssues.map((i) => `- ${i}`),
-    '',
-    `Ce que je peux réaliser dans une première intervention ciblée :`,
-    ...topFixes.map((f) => `- ${f}`),
-    '',
-    `Estimation indicative pour ${packageTitle} : ${priceText}. N'hésitez pas à me dire si vous souhaitez voir une courte démonstration ; sinon, aucune obligation et excellente continuation.`,
-  ].join('\n');
-
-  return { outreachDraftEn, outreachDraftFr };
 }
 
 function buildCompactEvidenceSummary(evidence = {}) {
@@ -261,16 +190,20 @@ export async function auditBusinessWebsite(
   });
 
   const pkg =
-    (report.findings || []).length >= 5 ? DEFAULT_PRICING_PACKAGES[1] : DEFAULT_PRICING_PACKAGES[0];
+    (report.findings || []).length >= 5 ? activeRateCard[Math.min(1, activeRateCard.length - 1)] : activeRateCard[0];
 
-  const drafts = await buildEvidenceGroundedBilingualDrafts({
-    businessName: resolvedBusinessName,
-    websiteUrl: evidence.basics.finalUrl,
-    country: resolvedCountry,
-    report,
-    packageTitle: pkg.title,
-    ngnLabel: pkg.ngnRange.label,
-    xofLabel: pkg.xofRange.label,
+  const drafts = await generateLeadOutreachDrafts({
+    lead: {
+      businessName: resolvedBusinessName,
+      websiteUrl: evidence.basics.finalUrl,
+      country: resolvedCountry,
+      hasWebsite: true,
+    },
+    offers,
+    auditReport: report,
+    packageTitle: pkg?.title || DEFAULT_RATE_CARD[0].title,
+    targetProfile: loadedProfile,
+    rateCard: activeRateCard,
     ...(gateway ? { gateway } : {}),
     skipLlm,
   });
@@ -427,7 +360,7 @@ export async function startSiteAuditJob({
               outreachDraftEn: result.outreachDraftEn,
               outreachDraftFr: result.outreachDraftFr,
               markdownReport: result.markdownReport,
-              status: 'draft_ready',
+              status: 'drafted',
             },
           }
         ).catch(() => {});
@@ -836,7 +769,7 @@ export async function generateDraftsForSavedLead({ userId, leadId, skipLlm = fal
   lead.offers = offers;
   lead.outreachDraftEn = drafts.outreachDraftEn;
   lead.outreachDraftFr = drafts.outreachDraftFr;
-  if (['new', 'verified', 'audited'].includes(lead.status)) {
+  if (['new', 'verified'].includes(lead.status)) {
     lead.status = 'drafted';
   }
   await lead.save();
@@ -854,11 +787,6 @@ export async function getOpportunitiesHubBootstrap(userId) {
     Promise.resolve(evaluateAllM8SideHustles()),
   ]);
 
-  const normalizedLeads = savedLeads.map((l) => ({
-    ...l,
-    normalizedStatus: normalizeLeadStatus(l.status),
-  }));
-
   return {
     cities: CITY_PRESETS,
     availableSources: [
@@ -872,7 +800,7 @@ export async function getOpportunitiesHubBootstrap(userId) {
     profile,
     pricingMeta: PRICING_ESTIMATES_META,
     pricingPackages: profile?.rateCard?.length ? profile.rateCard : DEFAULT_RATE_CARD,
-    savedLeads: normalizedLeads,
+    savedLeads,
     m8SideHustles,
     complianceNote:
       'Protected by Nigeria NDPA (2023) & Benin Loi n° 2017-20 rules: public organisation records only, zero personal data scraping, no auto-sending.',

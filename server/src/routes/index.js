@@ -46,26 +46,16 @@ router.get('/health', (req, res) => {
   });
 });
 
-// AI Gateway health & per-route circuit breaker diagnostics (dev-friendly, zero secrets exposed)
-router.get('/ai/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    data: aiGateway.getHealth(),
-  });
-});
+// Single consolidated AI Gateway + optional Groq connectivity/resilience probe (?probe=1)
+router.get('/ai/health', async (req, res) => {
+  const gatewayHealth = aiGateway.getHealth();
+  if (req.query?.probe !== '1') {
+    return res.status(200).json({
+      success: true,
+      data: gatewayHealth,
+    });
+  }
 
-// Authoritative Server Clock Endpoint for client offset synchronization
-router.get('/time', (req, res) => {
-  const tz = sanitizeTimezone(req.query?.tz || env.DEFAULT_TZ);
-  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-  res.status(200).json({
-    success: true,
-    data: getAuthoritativeNow(tz),
-  });
-});
-
-// AI Diagnostics Health Endpoint (Returns masked telemetry + live connectivity check)
-router.get('/health/ai', async (req, res) => {
   if (env.NODE_ENV === 'production' && !req.cookies?.token && !req.headers?.authorization) {
     return res.status(401).json({
       success: false,
@@ -76,6 +66,8 @@ router.get('/health/ai', async (req, res) => {
   const client = getGroqClient();
   if (!client) {
     return res.status(200).json({
+      success: true,
+      data: gatewayHealth,
       ok: false,
       model: env.GROQ_MODEL,
       reason: 'Groq client uninitialized (GROQ_API_KEY is missing or set to placeholder).',
@@ -86,6 +78,8 @@ router.get('/health/ai', async (req, res) => {
   try {
     const ping = await pingGroqHealth();
     return res.status(200).json({
+      success: true,
+      data: gatewayHealth,
       ...ping,
       resilience: getGroqObservabilityStats(),
     });
@@ -94,12 +88,24 @@ router.get('/health/ai', async (req, res) => {
       error.message || 'Groq API request failed or timed out.'
     );
     return res.status(200).json({
+      success: true,
+      data: gatewayHealth,
       ok: false,
       model: env.GROQ_MODEL,
       reason: sanitizedReason,
       resilience: getGroqObservabilityStats(),
     });
   }
+});
+
+// Authoritative Server Clock Endpoint for client offset synchronization
+router.get('/time', (req, res) => {
+  const tz = sanitizeTimezone(req.query?.tz || env.DEFAULT_TZ);
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.status(200).json({
+    success: true,
+    data: getAuthoritativeNow(tz),
+  });
 });
 
 const progressSchema = z.object({

@@ -6,7 +6,7 @@ import {
   decryptSecretToken,
   scanTextForExposedSecrets,
 } from './csBuildVerification.service.js';
-import { safeFetchPublicUrl } from './csSsrfGuard.service.js';
+import { safeFetchPortfolioUrl } from './auditFetcher.service.js';
 import { callGroqJson } from './groqService.js';
 import { safeRecordProgressEvent, toLocalDateString } from './progressEvents.service.js';
 
@@ -839,7 +839,7 @@ export async function runPortfolioReview(
 
   const [githubEvidence, liveEvidence] = await Promise.all([
     inspectGithubTarget(githubUrl, { token: patToken, fetchFn }),
-    safeFetchPublicUrl(liveUrl, { fetchFn, lookupFn, maxRedirects: 3, timeoutMs: 8000 }),
+    safeFetchPortfolioUrl(liveUrl, { fetchFn, lookupFn, maxRedirects: 3, timeoutMs: 8000 }),
   ]);
 
   const det = computeDeterministicPortfolioChecklist({

@@ -11,11 +11,11 @@ import { CsOpportunityLead } from '../src/models/CsOpportunityLead.js';
 import { MODULE_REGISTRY, CS_USER_SCOPED_MODELS } from '../src/config/modules.js';
 import { getFeatureById, NON_TOGGLEABLE_IDS } from '../src/config/featureRegistry.js';
 import {
-  searchOsmBusinesses,
   auditBusinessWebsite,
   validatePublicAuditUrl,
   HUB_USER_AGENT,
 } from '../src/services/csOpportunitiesHub.service.js';
+import { discoverMultiSourceLeads } from '../src/services/leadAdapters/index.js';
 
 let server;
 let baseUrl;
@@ -92,11 +92,15 @@ test('2. Legitimate OSM Overpass search finds Cotonou & Lagos public businesses 
     };
   };
 
-  const first = await searchOsmBusinesses({
+  const first = await discoverMultiSourceLeads({
+    sources: ['osm_overpass'],
     cityId: 'cotonou_bj',
     category: 'all',
     fetchImpl: mockOsmFetch,
+    sleepImpl: async () => {},
     skipCache: true,
+    skipDnsLookup: true,
+    skipRdapLookup: true,
   });
   assert.equal(first.leads.length, 2);
   assert.equal(first.leads[0].country, 'Benin');
@@ -105,12 +109,16 @@ test('2. Legitimate OSM Overpass search finds Cotonou & Lagos public businesses 
   assert.equal(callCount, 1);
 
   // Second identical query uses cache without hitting Overpass again
-  const cached = await searchOsmBusinesses({
+  const cached = await discoverMultiSourceLeads({
+    sources: ['osm_overpass'],
     cityId: 'cotonou_bj',
     category: 'all',
     fetchImpl: mockOsmFetch,
+    sleepImpl: async () => {},
+    skipDnsLookup: true,
+    skipRdapLookup: true,
   });
-  assert.equal(cached.cached, true);
+  assert.equal(cached.sourceStatuses.osm_overpass.cached, true);
   assert.equal(callCount, 1);
 });
 

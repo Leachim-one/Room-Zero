@@ -101,7 +101,7 @@ export const SettingsPage = () => {
   const checkAiHealth = async () => {
     setCheckingAi(true);
     try {
-      const res = await api.get('/health/ai');
+      const res = await api.get('/ai/health?probe=1');
       setAiHealth(res.data);
     } catch (err) {
       setAiHealth({ ok: false, reason: err.message || 'AI health probe failed' });

@@ -40,7 +40,7 @@ export async function fetchOsmOverpassLeads({
     ].filter(Boolean);
 
     const common = validateAndNormalizeLead({
-      id: `osm:${raw.externalOsmId}`,
+      id: `osm:${raw.externalId}`,
       source: 'osm_overpass',
       organisation: raw.businessName,
       role_or_need: hasWebsite
@@ -68,10 +68,9 @@ export async function fetchOsmOverpassLeads({
       tags: [raw.category, hasWebsite ? 'has-site' : 'no-web-presence'],
     });
 
-    // Preserve legacy A5 response fields seamlessly
     return {
       ...common,
-      externalOsmId: raw.externalOsmId,
+      externalId: raw.externalId,
       businessName: raw.businessName,
       websiteUrl: raw.websiteUrl,
       publicPhone: common.public_phone,

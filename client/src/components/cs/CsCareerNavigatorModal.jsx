@@ -14,23 +14,11 @@ import {
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 
-const VERDICT_BADGE = {
-  'Learn now': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-  Park: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
-  'Do not do': 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
-};
-
 export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = 'focus' }) {
   const toast = useToast();
-  const [tab, setTab] = useState(initialTab);
+  const [tab, setTab] = useState(initialTab === 'hustles' ? 'focus' : initialTab);
   const [nav, setNav] = useState(null);
   const [loading, setLoading] = useState(false);
-
-  // Custom rubric check
-  const [evalTitle, setEvalTitle] = useState('');
-  const [evalDesc, setEvalDesc] = useState('');
-  const [evalResult, setEvalResult] = useState(null);
-  const [evaluating, setEvaluating] = useState(false);
 
   // LinkedIn Review (M12)
   const [linkedinUrl, setLinkedinUrl] = useState('');
@@ -43,7 +31,7 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
   const [reviewingLinkedIn, setReviewingLinkedIn] = useState(false);
 
   useEffect(() => {
-    setTab(initialTab);
+    setTab(initialTab === 'hustles' ? 'focus' : initialTab);
   }, [initialTab]);
 
   useEffect(() => {
@@ -66,23 +54,6 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
   }, [isOpen]);
 
   if (!isOpen) return null;
-
-  const handleEvaluateIdea = async (e) => {
-    e.preventDefault();
-    if (!evalTitle.trim()) return;
-    try {
-      setEvaluating(true);
-      const res = await api.post('/cs-mentor/career-navigator/evaluate', {
-        title: evalTitle.trim(),
-        description: evalDesc.trim(),
-      });
-      setEvalResult(res.data?.data?.evaluation || null);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not evaluate opportunity.');
-    } finally {
-      setEvaluating(false);
-    }
-  };
 
   const handleLinkedInSubmit = async (e) => {
     e.preventDefault();
@@ -155,7 +126,6 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
         <div className="flex items-center gap-1.5 px-4 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
           {[
             { id: 'focus', label: 'Focus / Skip / 5-Year' },
-            { id: 'hustles', label: 'M8 Side-Hustles (11 Rated)' },
             { id: 'linkedin', label: 'LinkedIn Review' },
           ].map((item) => (
             <button
@@ -236,86 +206,9 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
                   </div>
                 </div>
               )}
-            </div>
-          )}
 
-          {!loading && tab === 'hustles' && nav && (
-            <div className="space-y-3">
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
-                Provenance: <strong>{nav.unverifiedM8Tag}</strong>. Scored honestly against your 6 deterministic rubric dimensions (compounding dev skill, AI resilience, Benin/Nigeria + remote demand, ethical income timeline, risk, zero-budget fit).
-              </div>
-
-              <form onSubmit={handleEvaluateIdea} className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  data-testid="career-eval-title"
-                  placeholder="Test any opportunity or hustle idea..."
-                  value={evalTitle}
-                  onChange={(e) => setEvalTitle(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-900 dark:text-slate-100"
-                />
-                <input
-                  type="text"
-                  placeholder="Optional details..."
-                  value={evalDesc}
-                  onChange={(e) => setEvalDesc(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-900 dark:text-slate-100"
-                />
-                <button
-                  type="submit"
-                  disabled={evaluating}
-                  data-testid="career-eval-submit"
-                  className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium shrink-0"
-                >
-                  {evaluating ? 'Scoring...' : 'Evaluate Idea'}
-                </button>
-              </form>
-
-              {evalResult && (
-                <div data-testid="career-eval-result" className="rounded-xl border border-sky-500/35 bg-sky-500/5 p-3 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <span className="font-semibold text-slate-900 dark:text-slate-100">{evalResult.title}</span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-slate-800 dark:text-slate-100">{evalResult.totalScore}/100</span>
-                      <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${VERDICT_BADGE[evalResult.verdict] || ''}`}>
-                        {evalResult.verdict}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px]">
-                        Certainty: {evalResult.certainty}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="text-slate-600 dark:text-slate-300">{evalResult.reason}</p>
-                  <p className="text-[11px] text-slate-500">{evalResult.sourceTag}</p>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                {(nav.m8Evaluations || []).map((h) => (
-                  <div
-                    key={h.id}
-                    data-testid={`m8-hustle-${h.id}`}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-3 space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div>
-                        <span className="font-semibold text-slate-900 dark:text-slate-100 capitalize">{h.title}</span>
-                        <span className="ml-2 text-[10px] text-slate-500">({h.sourceTag})</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-slate-700 dark:text-slate-200">{h.totalScore}/100</span>
-                        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-semibold ${VERDICT_BADGE[h.verdict] || ''}`}>
-                          {h.verdict}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px]">
-                          Certainty: {h.certainty}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="text-slate-600 dark:text-slate-300 leading-relaxed">{h.reason}</p>
-                    <div className="text-[11px] text-slate-500">Dev impact: {h.devCareerImpact}</div>
-                  </div>
-                ))}
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300">
+                Looking for the 11 scored M8 Side-Hustles &amp; Custom Opportunity Evaluator? Open <strong>CS Track → Online Opportunities → Side-Hustle Library</strong>.
               </div>
             </div>
           )}

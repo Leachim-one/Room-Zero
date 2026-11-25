@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
-import { DEFAULT_PRICING_PACKAGES } from '../config/csPricingTable.js';
+import { DEFAULT_RATE_CARD } from '../config/csPricingTable.js';
+
+export { DEFAULT_RATE_CARD };
 
 export const DEFAULT_TARGET_SKILLS = [
   'MERN stack',
@@ -11,26 +13,6 @@ export const DEFAULT_TARGET_SKILLS = [
   'Payment integration',
   'Deployment',
 ];
-
-export const DEFAULT_RATE_CARD = DEFAULT_PRICING_PACKAGES.map((pkg, idx) => {
-  const usdDefaults = [
-    { min: 150, max: 350, currency: 'USD', label: '$150 – $350', effort: 'S' },
-    { min: 450, max: 1200, currency: 'USD', label: '$450 – $1,200', effort: 'M' },
-    { min: 1200, max: 3500, currency: 'USD', label: '$1,200 – $3,500', effort: 'L' },
-  ][idx] || { min: 250, max: 750, currency: 'USD', label: '$250 – $750', effort: 'M' };
-
-  return {
-    key: pkg.key,
-    title: pkg.title,
-    effort: usdDefaults.effort,
-    usdRange: { min: usdDefaults.min, max: usdDefaults.max, currency: 'USD', label: usdDefaults.label },
-    ngnRange: { ...pkg.ngnRange },
-    xofRange: { ...pkg.xofRange },
-    typicalTurnaround: pkg.typicalTurnaround,
-    scopeBullets: [...pkg.scopeBullets],
-    valueReasoning: pkg.valueReasoning,
-  };
-});
 
 const rateRangeSchema = new mongoose.Schema(
   {

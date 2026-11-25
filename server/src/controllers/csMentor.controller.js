@@ -186,8 +186,6 @@ import {
 } from '../services/csBuildRubric.service.js';
 import {
   getOpportunitiesHubBootstrap,
-  searchOsmBusinesses,
-  auditBusinessWebsite,
   startSiteAuditJob,
   getSiteAuditJob,
   verifyStandaloneLeadOrJob,
@@ -1357,15 +1355,6 @@ export const getOpportunitiesHubOverview = asyncHandler(async (req, res) => {
   return sendOk(res, 200, { hub });
 });
 
-export const postOpportunitiesOsmSearch = asyncHandler(async (req, res) => {
-  const result = await searchOsmBusinesses({
-    cityId: req.body?.cityId || 'cotonou_bj',
-    category: req.body?.category || 'all',
-    skipCache: Boolean(req.body?.forceRefresh),
-  });
-  return sendOk(res, 200, result);
-});
-
 export const postDiscoverMultiSourceLeads = asyncHandler(async (req, res) => {
   const result = await runMultiSourceLeadDiscovery({
     userId: req.user._id,
@@ -1418,39 +1407,6 @@ export const postGenerateLeadDrafts = asyncHandler(async (req, res) => {
   });
   if (!lead) throw ApiError.notFound('Opportunity lead not found');
   return sendOk(res, 200, { lead }, 'Offers & bilingual EN/FR drafts generated');
-});
-
-export const postOpportunitiesAuditSite = asyncHandler(async (req, res) => {
-  const auditRes = await auditBusinessWebsite(req.body?.websiteUrl || '', {
-    userId: req.user._id,
-    businessName: req.body?.businessName || 'Business',
-    country: req.body?.country || 'Nigeria',
-    forceRerun: Boolean(req.body?.forceRerun),
-  });
-
-  if (req.body?.leadId) {
-    const updated = await CsOpportunityLead.findOneAndUpdate(
-      { _id: req.body.leadId, userId: req.user._id },
-      {
-        $set: {
-          websiteUrl: auditRes.websiteUrl,
-          audit: auditRes.audit,
-          auditReport: auditRes.report,
-          evidenceSummary: auditRes.evidenceSummary,
-          verification: auditRes.verification,
-          scores: auditRes.scores,
-          outreachDraftEn: auditRes.outreachDraftEn,
-          outreachDraftFr: auditRes.outreachDraftFr,
-          markdownReport: auditRes.markdownReport,
-          status: 'draft_ready',
-        },
-      },
-      { new: true }
-    );
-    return sendOk(res, 200, { ...auditRes, lead: updated });
-  }
-
-  return sendOk(res, 200, auditRes);
 });
 
 export const postStartOpportunitiesAuditJob = asyncHandler(async (req, res) => {
@@ -1541,7 +1497,6 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
     city = '',
     language = 'EN',
     category = 'business',
-    externalOsmId = '',
     externalId = '',
     id = '',
     source = 'manual',
@@ -1578,7 +1533,7 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
   const resolvedCountry = String(country || 'Nigeria').trim().slice(0, 80) || 'Nigeria';
   const resolvedSource = LEAD_SOURCES.includes(source) ? source : 'manual';
   const resolvedLang = ['EN', 'FR', 'Other'].includes(language) ? language : 'EN';
-  const resolvedExternalId = String(externalId || id || externalOsmId || '').trim().slice(0, 240);
+  const resolvedExternalId = String(externalId || id || '').trim().slice(0, 240);
 
   let resolvedVerification = verification;
   let resolvedScores = scores;
@@ -1623,7 +1578,6 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
         source: resolvedSource,
         leadType: leadType === 'job' ? 'job' : 'business',
         externalId: resolvedExternalId,
-        externalOsmId,
         businessName: resolvedName,
         roleOrNeed: String(roleOrNeed || role_or_need || category || '').trim().slice(0, 300),
         category: String(category || 'business').trim().slice(0, 80),

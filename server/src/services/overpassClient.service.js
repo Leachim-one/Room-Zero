@@ -337,7 +337,7 @@ export function mapOverpassElementsToRawLeads(elements = [], citySpec) {
     const centerLng = el?.center?.lon ?? el?.lon ?? null;
 
     mapped.push({
-      externalOsmId: `${el.type || 'node'}:${el.id}`,
+      externalId: `${el.type || 'node'}:${el.id}`,
       osmNodeUrl: `https://www.openstreetmap.org/${el.type || 'node'}/${el.id}`,
       businessName,
       category,
