@@ -7,6 +7,7 @@ import {
   CARDIO_LIVE_CHECKPOINT_KEY,
   haversineDistanceMeters,
   filterGpsFix,
+  isImplausibleJump,
   computeDistanceToPolyline,
   interpolatePointAlongPolyline,
   formatDuration,
@@ -75,6 +76,8 @@ export const CardioLiveScreen = ({
   // Settings & Voice
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [autoPauseEnabled, setAutoPauseEnabled] = useState(true);
+  const [recalibrateNotice, setRecalibrateNotice] = useState(null);
+  const recalibrateTimerRef = useRef(null);
   const [offRouteMeters, setOffRouteMeters] = useState(0);
   const [isOffRoute, setIsOffRoute] = useState(false);
 
@@ -257,6 +260,24 @@ export const CardioLiveScreen = ({
       if (currentStatus === 'paused' || currentStatus === 'finished') return;
 
       const prev = lastFixRef.current;
+      if (!isSimulated && !fix?.isSimulated && prev) {
+        const elapsedSec =
+          prev.timestamp && fix?.timestamp
+            ? Math.max(1, (fix.timestamp - prev.timestamp) / 1000)
+            : 2;
+        const jumpCheck = isImplausibleJump({
+          prevCoords: [prev.lat, prev.lng],
+          nextCoords: [fix.lat, fix.lng],
+          elapsedSec,
+          isInitial: false,
+        });
+        if (jumpCheck.isJump) {
+          console.warn('[CardioLive] Rejected implausible live GPS teleport:', jumpCheck);
+          setRecalibrateNotice(`Ignored GPS jump (${jumpCheck.distanceMeters}m)`);
+          return;
+        }
+      }
+
       const filterResult = filterGpsFix({
         prevFix: prev,
         newFix: fix,
@@ -448,41 +469,76 @@ export const CardioLiveScreen = ({
     return undefined;
   }, [handleNewFix]);
 
+  const startLiveGpsWatch = useCallback(() => {
+    if (isSimulated || typeof window === 'undefined' || !navigator.geolocation) {
+      return;
+    }
+    if (watchIdRef.current !== null && navigator.geolocation.clearWatch) {
+      try {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+      } catch {
+        // Ignore clearWatch errors
+      }
+      watchIdRef.current = null;
+    }
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        handleNewFix({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+          heading: pos.coords.heading,
+          speed: pos.coords.speed,
+          timestamp: pos.timestamp || Date.now(),
+        });
+      },
+      (err) => {
+        console.warn('[CardioLive] Geolocation watchPosition warning:', err.message);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 10000,
+      }
+    );
+  }, [isSimulated, handleNewFix]);
+
+  const handleRecalibrateGps = useCallback(() => {
+    lastFixRef.current = null;
+    stationaryCountRef.current = 0;
+    setAutoFollowMap(true);
+    setRecalibrateNotice('Recalibrating GPS signal…');
+    if (recalibrateTimerRef.current) {
+      clearTimeout(recalibrateTimerRef.current);
+    }
+    recalibrateTimerRef.current = setTimeout(() => {
+      setRecalibrateNotice(null);
+      recalibrateTimerRef.current = null;
+    }, 4000);
+    if (!isSimulated) {
+      startLiveGpsWatch();
+    }
+    announce('Recalibrating GPS position.');
+  }, [isSimulated, startLiveGpsWatch, announce]);
+
   // Setup Real Geolocation Watcher (or simulator)
   useEffect(() => {
     if (isSimulated) {
       return;
     }
-
-    if (typeof window !== 'undefined' && navigator.geolocation) {
-      watchIdRef.current = navigator.geolocation.watchPosition(
-        (pos) => {
-          handleNewFix({
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            accuracy: pos.coords.accuracy,
-            heading: pos.coords.heading,
-            speed: pos.coords.speed,
-            timestamp: pos.timestamp || Date.now(),
-          });
-        },
-        (err) => {
-          console.warn('[CardioLive] Geolocation watchPosition warning:', err.message);
-        },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 0,
-          timeout: 10000,
-        }
-      );
-    }
+    startLiveGpsWatch();
 
     return () => {
+      if (recalibrateTimerRef.current) {
+        clearTimeout(recalibrateTimerRef.current);
+        recalibrateTimerRef.current = null;
+      }
       if (watchIdRef.current !== null && navigator.geolocation) {
         navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
       }
     };
-  }, [isSimulated, handleNewFix]);
+  }, [isSimulated, startLiveGpsWatch]);
 
   // Dev Simulation Step Helper: Replays faithfully along planned route or curved Free Run track
   const handleSimulateStep = useCallback(
@@ -742,6 +798,28 @@ export const CardioLiveScreen = ({
                 <span>Dev: Veer Off</span>
               </button>
             </div>
+          )}
+
+          {recalibrateNotice && (
+            <span
+              data-testid="cardio-recalibrate-notice"
+              className="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-600 dark:text-sky-300 text-[11px] font-mono"
+            >
+              {recalibrateNotice}
+            </span>
+          )}
+
+          {status !== 'finished' && (
+            <button
+              type="button"
+              data-testid="cardio-recalibrate-btn"
+              onClick={handleRecalibrateGps}
+              className="min-h-[48px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-sky-500/50 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-all"
+              title="Clear stale GPS anchor, re-acquire high-accuracy satellite lock, and recenter map"
+            >
+              <Crosshair className="w-4 h-4 text-sky-500" />
+              <span>Recalibrate</span>
+            </button>
           )}
 
           {/* Pause / Resume Controls */}

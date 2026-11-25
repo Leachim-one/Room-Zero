@@ -22,6 +22,10 @@ import {
   classifyGpsFix,
   getCameraSettingsForFix,
   isPlausibleLagosCoords,
+  GPS_ACCURACY_CONFIG,
+  selectBestGpsFix,
+  isImplausibleJump,
+  evaluateGpsLockState,
 } from '../../utils/cardioTrackingUtils.js';
 import {
   Navigation,
@@ -247,7 +251,69 @@ export const CardioShell = () => {
     setWakeLockActive(false);
   }, []);
 
-  // Request browser geolocation
+  const [manualStartPinned, setManualStartPinned] = useState(false);
+  const [gpsJumpCheck, setGpsJumpCheck] = useState(null);
+  const acquisitionWatchIdRef = useRef(null);
+  const acquisitionTimerRef = useRef(null);
+  const acquisitionCandidatesRef = useRef([]);
+  const mapPreviewSectionRef = useRef(null);
+
+  const loadLastGoodCoords = useCallback(() => {
+    try {
+      const raw = localStorage.getItem(GPS_ACCURACY_CONFIG.LAST_GOOD_COORDS_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (
+        Array.isArray(parsed) &&
+        parsed.length === 2 &&
+        Number.isFinite(Number(parsed[0])) &&
+        Number.isFinite(Number(parsed[1]))
+      ) {
+        return [Number(parsed[0]), Number(parsed[1])];
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const persistLastGoodCoords = useCallback((latLng) => {
+    try {
+      if (
+        Array.isArray(latLng) &&
+        latLng.length === 2 &&
+        Number.isFinite(Number(latLng[0])) &&
+        Number.isFinite(Number(latLng[1]))
+      ) {
+        localStorage.setItem(GPS_ACCURACY_CONFIG.LAST_GOOD_COORDS_KEY, JSON.stringify(latLng));
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  const stopLocationAcquisition = useCallback(() => {
+    if (acquisitionTimerRef.current) {
+      clearTimeout(acquisitionTimerRef.current);
+      acquisitionTimerRef.current = null;
+    }
+    if (
+      acquisitionWatchIdRef.current != null &&
+      typeof navigator !== 'undefined' &&
+      navigator.geolocation?.clearWatch
+    ) {
+      try {
+        navigator.geolocation.clearWatch(acquisitionWatchIdRef.current);
+      } catch {
+        // Ignore clearWatch errors
+      }
+      acquisitionWatchIdRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => stopLocationAcquisition(), [stopLocationAcquisition]);
+
+  // Progressive best-fix geolocation acquisition with accuracy lock & jump detection
   const handleRequestLocation = () => {
     if (typeof window === 'undefined' || !navigator.geolocation) {
       setPermissionStatus('unavailable');
@@ -255,56 +321,137 @@ export const CardioShell = () => {
       return;
     }
 
+    stopLocationAcquisition();
+    acquisitionCandidatesRef.current = [];
+    setManualStartPinned(false);
+    setGpsJumpCheck(null);
     setIsLocating(true);
     setPermissionError(null);
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude, accuracy: acc } = position.coords;
-        setCoords([latitude, longitude]);
-        setAccuracy(acc);
-        setPermissionStatus('granted');
-        setIsSimulated(false);
-        setIsLocating(false);
-        requestWakeLock();
-      },
-      (error) => {
-        setIsLocating(false);
-        if (error.code === error.PERMISSION_DENIED) {
-          setPermissionStatus('denied');
-          setPermissionError(
-            'Location access was denied. Please allow location permissions in your browser address bar settings to track outdoor runs, or use the Dev Simulator.'
-          );
-        } else if (error.code === error.POSITION_UNAVAILABLE) {
-          setPermissionStatus('unavailable');
-          setPermissionError(
-            'GPS positioning is currently unavailable. Ensure your device location services are switched on and you have a clear view of the sky.'
-          );
-        } else if (error.code === error.TIMEOUT) {
-          setPermissionStatus('timeout');
-          setPermissionError(
-            'GPS satellite acquisition timed out. Please check signal strength and try again.'
-          );
-        } else {
-          setPermissionStatus('unavailable');
-          setPermissionError(error.message || 'Unable to determine your GPS location.');
+    const routeOriginLatLng =
+      routeData?.geometry?.coordinates?.[0]?.length >= 2
+        ? [routeData.geometry.coordinates[0][1], routeData.geometry.coordinates[0][0]]
+        : null;
+    const anchorCoords = loadLastGoodCoords() || routeOriginLatLng;
+
+    const applyBestCandidate = ({ finishWindow = false } = {}) => {
+      const best = selectBestGpsFix(acquisitionCandidatesRef.current);
+      if (!best) return;
+      const nextPair = [best.lat, best.lng];
+      const jump = anchorCoords
+        ? isImplausibleJump({
+            prevCoords: anchorCoords,
+            nextCoords: nextPair,
+            isInitial: true,
+          })
+        : { isJump: false, distanceMeters: 0, speedMps: null, reason: null };
+
+      setCoords(nextPair);
+      setAccuracy(best.accuracy);
+      setPermissionStatus('granted');
+      setIsSimulated(false);
+      setGpsJumpCheck(jump);
+
+      if (!jump.isJump) {
+        setMapCenterTarget(nextPair);
+        if (best.accuracy <= GPS_ACCURACY_CONFIG.LOCK_THRESHOLD_METERS) {
+          persistLastGoodCoords(nextPair);
         }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 12000,
-        maximumAge: 0,
       }
-    );
+
+      if (finishWindow || (best.accuracy <= 25 && !jump.isJump)) {
+        stopLocationAcquisition();
+        setIsLocating(false);
+        if (!jump.isJump) {
+          requestWakeLock();
+        }
+      }
+    };
+
+    const handleGeoError = (error) => {
+      stopLocationAcquisition();
+      setIsLocating(false);
+      if (error.code === error.PERMISSION_DENIED || error.code === 1) {
+        setPermissionStatus('denied');
+        setPermissionError(
+          'Location access was denied. Please allow location permissions in your browser address bar settings, retry outdoors, or set your start point on the map.'
+        );
+      } else if (error.code === error.POSITION_UNAVAILABLE || error.code === 2) {
+        setPermissionStatus('unavailable');
+        setPermissionError(
+          'GPS positioning is currently unavailable. Ensure your device location services are switched on with a clear view of the sky, or set your start point on the map.'
+        );
+      } else if (error.code === error.TIMEOUT || error.code === 3) {
+        if (acquisitionCandidatesRef.current.length > 0) {
+          applyBestCandidate({ finishWindow: true });
+          return;
+        }
+        setPermissionStatus('timeout');
+        setPermissionError(
+          'GPS satellite acquisition timed out. Tap Retry location outdoors or set your start point on the map.'
+        );
+      } else {
+        setPermissionStatus('unavailable');
+        setPermissionError(error.message || 'Unable to determine your GPS location.');
+      }
+    };
+
+    const handlePosition = (position) => {
+      if (!position?.coords) return;
+      acquisitionCandidatesRef.current.push(position);
+      applyBestCandidate({ finishWindow: false });
+    };
+
+    const geoOptions = {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0,
+    };
+
+    acquisitionTimerRef.current = setTimeout(() => {
+      stopLocationAcquisition();
+      if (acquisitionCandidatesRef.current.length > 0) {
+        applyBestCandidate({ finishWindow: true });
+      } else {
+        setIsLocating(false);
+      }
+    }, GPS_ACCURACY_CONFIG.ACQUISITION_WINDOW_MS);
+
+    if (typeof navigator.geolocation.watchPosition === 'function') {
+      try {
+        acquisitionWatchIdRef.current = navigator.geolocation.watchPosition(
+          handlePosition,
+          (err) => {
+            if (err?.code === err?.PERMISSION_DENIED || err?.code === 1) {
+              handleGeoError(err);
+            } else if (acquisitionCandidatesRef.current.length === 0) {
+              handleGeoError(err);
+            }
+          },
+          geoOptions
+        );
+      } catch {
+        // Fallback to getCurrentPosition below
+      }
+    }
+
+    if (typeof navigator.geolocation.getCurrentPosition === 'function') {
+      navigator.geolocation.getCurrentPosition(handlePosition, handleGeoError, geoOptions);
+    }
   };
 
   // Dev-friendly Simulated GPS Position (Lagos Lekki / VI Corridor)
   const handleUseSimulatedLocation = () => {
+    stopLocationAcquisition();
+    setIsLocating(false);
+    setManualStartPinned(false);
+    setGpsJumpCheck(null);
     setCoords(DEFAULT_LAGOS_COORDS);
     setAccuracy(10);
     setPermissionStatus('granted');
     setIsSimulated(true);
     setPermissionError(null);
+    setMapCenterTarget(DEFAULT_LAGOS_COORDS);
     requestWakeLock();
   };
 
@@ -752,7 +899,16 @@ ${gpxPoints}
 
   // Active position & accuracy state calculations
   const activePosition = coords || DEFAULT_LAGOS_COORDS;
-  const isLowAccuracy = accuracy !== null && accuracy > 25;
+  const gpsLockState = evaluateGpsLockState({
+    permissionStatus,
+    accuracy,
+    isLocating,
+    isSimulated,
+    manualStartPinned,
+    hasCoords: Boolean(coords),
+    jumpCheck: gpsJumpCheck,
+  });
+  const isLowAccuracy = !isSimulated && !manualStartPinned && accuracy !== null && accuracy > 25;
 
   // Insecure context detection (HTTP access outside localhost/127.0.0.1)
   const isInsecureContext =
@@ -761,7 +917,7 @@ ${gpxPoints}
     window.location.hostname !== 'localhost' &&
     window.location.hostname !== '127.0.0.1';
 
-  // 6 Typed GPS Status Pill States
+  // Typed GPS Status Pill States + deterministic accuracy & jump gating
   const getGpsStatus = () => {
     if (isInsecureContext) {
       return {
@@ -772,15 +928,7 @@ ${gpxPoints}
         clickable: true,
         action: 'open_platform_limits',
         title: 'Click to view mobile HTTPS platform constraints',
-      };
-    }
-    if (isLocating) {
-      return {
-        key: 'requesting',
-        label: 'REQUESTING GPS...',
-        dotClass: 'bg-sky-400 animate-ping',
-        textClass: 'text-sky-600 dark:text-sky-400',
-        clickable: false,
+        lockState: gpsLockState,
       };
     }
     if (permissionStatus === 'denied') {
@@ -792,6 +940,7 @@ ${gpxPoints}
         clickable: true,
         action: 'open_denied_modal',
         title: 'Click to view 3-step browser permission fix instructions',
+        lockState: gpsLockState,
       };
     }
     if (isSimulated) {
@@ -801,23 +950,45 @@ ${gpxPoints}
         dotClass: 'bg-sky-500',
         textClass: 'text-sky-600 dark:text-sky-400',
         clickable: false,
+        lockState: gpsLockState,
+      };
+    }
+    if (manualStartPinned && coords) {
+      return {
+        key: 'manual_pin',
+        label: 'START PINNED ON MAP',
+        dotClass: 'bg-emerald-500',
+        textClass: 'text-emerald-600 dark:text-emerald-400',
+        clickable: false,
+        lockState: gpsLockState,
+      };
+    }
+    if (gpsJumpCheck?.isJump && coords) {
+      return {
+        key: 'jump_flagged',
+        label: `LOCATION JUMP (${gpsJumpCheck.distanceMeters}m)`,
+        dotClass: 'bg-amber-500 animate-pulse',
+        textClass: 'text-amber-600 dark:text-amber-400',
+        clickable: false,
+        isCoarse: true,
+        lockState: gpsLockState,
       };
     }
     if (permissionStatus === 'granted' && coords) {
-      const fixClass = classifyGpsFix(accuracy);
-      const isCoarse = fixClass === 'approximate';
       const formattedAcc = formatGpsAccuracy(accuracy || 10);
-      if (isCoarse) {
+      if (!gpsLockState.locked) {
         return {
           key: 'approximate',
-          label: `APPROXIMATE (${formattedAcc})`,
+          label: `LOCKING GPS, ACCURACY ${gpsLockState.accuracyMeters ?? Math.round(accuracy || 0)}m`,
           dotClass: 'bg-amber-500 animate-pulse',
           textClass: 'text-amber-600 dark:text-amber-400',
           clickable: false,
           isCoarse: true,
           formattedAcc,
+          lockState: gpsLockState,
         };
       }
+      const fixClass = classifyGpsFix(accuracy);
       const isAmber = fixClass === 'moderate';
       return {
         key: 'locked',
@@ -828,6 +999,17 @@ ${gpxPoints}
           : 'text-emerald-600 dark:text-emerald-400',
         clickable: false,
         formattedAcc,
+        lockState: gpsLockState,
+      };
+    }
+    if (isLocating) {
+      return {
+        key: 'requesting',
+        label: 'REQUESTING GPS...',
+        dotClass: 'bg-sky-400 animate-ping',
+        textClass: 'text-sky-600 dark:text-sky-400',
+        clickable: false,
+        lockState: gpsLockState,
       };
     }
     return {
@@ -836,6 +1018,7 @@ ${gpxPoints}
       dotClass: 'bg-slate-400',
       textClass: 'text-slate-600 dark:text-slate-400',
       clickable: false,
+      lockState: gpsLockState,
     };
   };
 
@@ -1283,29 +1466,71 @@ ${gpxPoints}
         </div>
       )}
 
-      {/* Low Accuracy Warning Notice */}
-      {isLowAccuracy && permissionStatus === 'granted' && (
-        <div
-          data-testid="cardio-low-accuracy-warning"
-          className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-            <span className="font-sans">
-              <strong>Low GPS Accuracy (±{Math.round(accuracy)}m):</strong> Fixes with uncertainty
-              greater than 25m will be filtered out during live tracking to avoid false distance
-              jumps.
-            </span>
+      {/* GPS Accuracy Guard, Retry Location & Manual Map Pin Strip */}
+      {!isSimulated &&
+        (gpsLockState.warning ||
+          gpsLockState.needsManualOrRetry ||
+          permissionStatus === 'granted' ||
+          isLocating) && (
+          <div
+            data-testid="cardio-gps-advisory-banner"
+            className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              gpsLockState.warning
+                ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                : 'border-emerald-500/25 bg-emerald-500/5 text-slate-800 dark:text-slate-200'
+            }`}
+          >
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+              {gpsLockState.warning ? (
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
+              ) : (
+                <Navigation className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 sm:mt-0" />
+              )}
+              <div className="space-y-0.5 min-w-0 font-sans">
+                <p className="font-semibold text-xs">
+                  {gpsLockState.label}
+                  {coords && !gpsLockState.warning
+                    ? ` (${coords[0].toFixed(4)}°N, ${coords[1].toFixed(4)}°E)`
+                    : ''}
+                </p>
+                {gpsLockState.warning && (
+                  <p className="text-[11px] opacity-90">{gpsLockState.warning}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-testid="cardio-retry-location-btn"
+                onClick={handleRequestLocation}
+                className="min-h-[34px] px-3 py-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:border-orange-500/50 text-slate-800 dark:text-slate-200 text-xs font-mono font-bold transition-colors"
+              >
+                {isLocating ? 'Retrying GPS…' : 'Retry location'}
+              </button>
+              {(gpsLockState.needsManualOrRetry || !gpsLockState.locked) && (
+                <button
+                  type="button"
+                  data-testid="cardio-set-start-map-btn"
+                  onClick={() => {
+                    setIsDrawingMode(false);
+                    mapPreviewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className="min-h-[34px] px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-mono font-bold transition-colors"
+                >
+                  Set my start point on the map
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* ========================================================= */}
       {/* MAIN CARDIO INTERFACE: MAP & CONTROL PANEL                */}
       {/* ========================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px] gap-6 items-start">
         {/* VECTOR MAP VIEW - Sticky desktop layout with full height and zero dead space */}
-        <div className="space-y-3 min-w-0 lg:sticky lg:top-20">
+        <div ref={mapPreviewSectionRef} className="space-y-3 min-w-0 lg:sticky lg:top-20">
           <div className="relative w-full h-[52dvh] sm:h-[580px] lg:h-[calc(100vh-140px)] min-h-[480px] max-h-[920px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-card bg-slate-100 dark:bg-[#070a12]">
             <Suspense fallback={<CardioMapSkeleton className="w-full h-full" />}>
               <CardioVectorMap
@@ -1331,9 +1556,16 @@ ${gpxPoints}
                 onClearDrawing={handleClearDrawing}
                 onRecenter={handleRecenter}
                 onSelectStartLocation={(newLatLng) => {
+                  stopLocationAcquisition();
+                  setIsLocating(false);
                   setCoords(newLatLng);
-                  setAccuracy(15);
+                  setAccuracy(10);
                   setPermissionStatus('granted');
+                  setIsSimulated(false);
+                  setManualStartPinned(true);
+                  setGpsJumpCheck(null);
+                  setPermissionError(null);
+                  setMapCenterTarget(newLatLng);
                 }}
                 heightClass="h-full w-full"
               >
@@ -1418,7 +1650,9 @@ ${gpxPoints}
                             className="pointer-events-auto px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[11px] font-sans shadow-sm flex items-center gap-1.5 animate-in fade-in"
                           >
                             <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                            <span>Coarse GPS fix — tap map to set exact start point</span>
+                            <span>
+                              This looks approximate — Retry location or tap map to pin start
+                            </span>
                           </div>
                         )}
                       </>
@@ -1886,9 +2120,18 @@ ${gpxPoints}
                 <button
                   type="button"
                   data-testid="cardio-start-free-run-btn"
-                  disabled={isLocating}
+                  disabled={
+                    !isSimulated &&
+                    !manualStartPinned &&
+                    (isLocating || (permissionStatus !== 'prompt' && !gpsLockState.canStartRun))
+                  }
                   onClick={() => {
-                    if (permissionStatus === 'granted') {
+                    if (
+                      gpsLockState.canStartRun ||
+                      isSimulated ||
+                      manualStartPinned
+                    ) {
+                      stopLocationAcquisition();
                       setIsLiveTracking(true);
                     } else {
                       handleRequestLocation();
@@ -1899,7 +2142,7 @@ ${gpxPoints}
                   <Play className="w-4 h-4" />
                   <span>Start Free Run Tracking ({targetDistanceKm.toFixed(1)} km)</span>
                 </button>
-                {permissionStatus !== 'granted' && (
+                {permissionStatus !== 'granted' ? (
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center font-sans">
                     Click above to acquire live GPS, or tap{' '}
                     <button
@@ -1911,18 +2154,38 @@ ${gpxPoints}
                     </button>{' '}
                     for indoor testing.
                   </p>
-                )}
+                ) : !gpsLockState.canStartRun ? (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 text-center font-sans">
+                    Waiting for GPS lock (≤50m accuracy) — Retry location or tap map to set start.
+                  </p>
+                ) : null}
               </div>
             ) : (routeData?.geometry?.coordinates?.length >= 2) ? (
-              <button
-                type="button"
-                data-testid="cardio-start-run-btn"
-                onClick={() => setIsLiveTracking(true)}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500"
-              >
-                <Play className="w-4 h-4" />
-                <span>Start Road Work Run</span>
-              </button>
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  data-testid="cardio-start-run-btn"
+                  disabled={
+                    !isSimulated &&
+                    !manualStartPinned &&
+                    permissionStatus !== 'prompt' &&
+                    !gpsLockState.canStartRun
+                  }
+                  onClick={() => {
+                    stopLocationAcquisition();
+                    setIsLiveTracking(true);
+                  }}
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Play className="w-4 h-4" />
+                  <span>Start Road Work Run</span>
+                </button>
+                {!isSimulated && !manualStartPinned && permissionStatus !== 'prompt' && !gpsLockState.canStartRun && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 text-center font-sans">
+                    GPS accuracy must lock within 50m (or tap map to pin start) before launching.
+                  </p>
+                )}
+              </div>
             ) : routeMode === 'custom' ? (
               <button
                 type="button"

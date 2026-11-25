@@ -695,12 +695,237 @@ export const restoreRunCheckpoint = (
   }
 };
 
+export const GPS_ACCURACY_CONFIG = {
+  LOCK_THRESHOLD_METERS: 50,
+  GOOD_LOCK_METERS: 35,
+  COARSE_WARN_METERS: 100,
+  INITIAL_JUMP_METERS: 1500,
+  MAX_LIVE_SPEED_MPS: 12,
+  MIN_TELEPORT_METERS: 60,
+  ACQUISITION_WINDOW_MS: 6500,
+  LAST_GOOD_COORDS_KEY: 'rz_cardio_last_good_coords_v1',
+};
+
+function extractLatLngPair(input) {
+  if (!input) return null;
+  if (Array.isArray(input) && input.length >= 2) {
+    const lat = Number(input[0]);
+    const lng = Number(input[1]);
+    if (Number.isFinite(lat) && Number.isFinite(lng)) return [lat, lng];
+    return null;
+  }
+  if (input.coords && typeof input.coords === 'object') {
+    const lat = Number(input.coords.latitude);
+    const lng = Number(input.coords.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lng)) return [lat, lng];
+  }
+  const lat = Number(input.lat ?? input.latitude);
+  const lng = Number(input.lng ?? input.lon ?? input.longitude);
+  if (Number.isFinite(lat) && Number.isFinite(lng)) return [lat, lng];
+  return null;
+}
+
+/**
+ * Normalizes and selects the lowest-accuracy-radius GPS fix from candidate fixes.
+ */
+export function selectBestGpsFix(candidates = []) {
+  if (!Array.isArray(candidates) || candidates.length === 0) return null;
+  let best = null;
+  for (const raw of candidates) {
+    const pair = extractLatLngPair(raw);
+    if (!pair) continue;
+    const rawAcc = raw?.coords?.accuracy ?? raw?.accuracy;
+    const accuracy = Number.isFinite(Number(rawAcc)) && Number(rawAcc) >= 0 ? Number(rawAcc) : Infinity;
+    const timestamp = Number.isFinite(Number(raw?.timestamp)) ? Number(raw.timestamp) : 0;
+    const normalized = {
+      lat: pair[0],
+      lng: pair[1],
+      accuracy,
+      timestamp,
+    };
+    if (!best) {
+      best = normalized;
+      continue;
+    }
+    if (normalized.accuracy < best.accuracy) {
+      best = normalized;
+    } else if (normalized.accuracy === best.accuracy && normalized.timestamp > best.timestamp) {
+      best = normalized;
+    }
+  }
+  return best;
+}
+
+/**
+ * Detects implausible GPS teleports either against a prior known anchor (initial lock)
+ * or against live movement speed (in-run watch updates).
+ */
+export function isImplausibleJump({
+  prevCoords,
+  nextCoords,
+  elapsedSec = null,
+  isInitial = false,
+  maxInitialJumpMeters = GPS_ACCURACY_CONFIG.INITIAL_JUMP_METERS,
+  maxSpeedMps = GPS_ACCURACY_CONFIG.MAX_LIVE_SPEED_MPS,
+  minTeleportMeters = GPS_ACCURACY_CONFIG.MIN_TELEPORT_METERS,
+} = {}) {
+  const prev = extractLatLngPair(prevCoords);
+  const next = extractLatLngPair(nextCoords);
+  if (!prev || !next) {
+    return { isJump: false, distanceMeters: 0, speedMps: null, reason: null };
+  }
+  const distanceMeters = haversineDistanceMeters(prev, next);
+  if (isInitial || elapsedSec == null) {
+    const isJump = distanceMeters > maxInitialJumpMeters;
+    return {
+      isJump,
+      distanceMeters: Math.round(distanceMeters),
+      speedMps: null,
+      reason: isJump ? 'initial_jump' : null,
+    };
+  }
+  const dt = Math.max(1, Number(elapsedSec) || 1);
+  const speedMps = distanceMeters / dt;
+  const isJump = distanceMeters > minTeleportMeters && speedMps > maxSpeedMps;
+  return {
+    isJump,
+    distanceMeters: Math.round(distanceMeters),
+    speedMps: Number(speedMps.toFixed(2)),
+    reason: isJump ? 'live_teleport' : null,
+  };
+}
+
+/**
+ * Evaluates deterministic GPS lock readiness, status label, and start-run gating.
+ */
+export function evaluateGpsLockState({
+  permissionStatus = 'prompt',
+  accuracy = null,
+  isLocating = false,
+  isSimulated = false,
+  manualStartPinned = false,
+  hasCoords = true,
+  jumpCheck = null,
+} = {}) {
+  const numericAcc = Number(accuracy);
+  const accuracyMeters = Number.isFinite(numericAcc) && numericAcc >= 0 ? Math.round(numericAcc) : null;
+
+  if (isSimulated) {
+    return {
+      locked: true,
+      canStartRun: true,
+      status: 'simulated',
+      accuracyMeters: accuracyMeters ?? 5,
+      label: 'Simulator GPS (mocked)',
+      warning: null,
+      needsManualOrRetry: false,
+    };
+  }
+
+  if (manualStartPinned && hasCoords) {
+    return {
+      locked: true,
+      canStartRun: true,
+      status: 'manual_pin',
+      accuracyMeters: accuracyMeters ?? 10,
+      label: 'Start point pinned on map',
+      warning: null,
+      needsManualOrRetry: false,
+    };
+  }
+
+  if (permissionStatus === 'denied') {
+    return {
+      locked: false,
+      canStartRun: false,
+      status: 'denied',
+      accuracyMeters: null,
+      label: 'Location permission denied',
+      warning: 'Enable location permission or pin your start point on the map.',
+      needsManualOrRetry: true,
+    };
+  }
+
+  if (permissionStatus === 'unavailable' || permissionStatus === 'timeout') {
+    return {
+      locked: false,
+      canStartRun: false,
+      status: permissionStatus,
+      accuracyMeters: null,
+      label: permissionStatus === 'timeout' ? 'GPS timed out' : 'GPS unavailable',
+      warning: 'This looks approximate — move outdoors or enable precise location',
+      needsManualOrRetry: true,
+    };
+  }
+
+  if (jumpCheck?.isJump && hasCoords) {
+    return {
+      locked: false,
+      canStartRun: false,
+      status: 'jump_flagged',
+      accuracyMeters,
+      label: `Location jump detected (${Math.round(jumpCheck.distanceMeters)}m)`,
+      warning: 'This looks approximate — move outdoors or enable precise location',
+      needsManualOrRetry: true,
+    };
+  }
+
+  if (permissionStatus === 'granted' && hasCoords && accuracyMeters != null) {
+    if (accuracyMeters <= GPS_ACCURACY_CONFIG.LOCK_THRESHOLD_METERS) {
+      return {
+        locked: true,
+        canStartRun: true,
+        status: 'locked',
+        accuracyMeters,
+        label: `GPS locked (±${accuracyMeters}m)`,
+        warning: null,
+        needsManualOrRetry: false,
+      };
+    }
+    return {
+      locked: false,
+      canStartRun: false,
+      status: 'locking',
+      accuracyMeters,
+      label: `Locking GPS, accuracy ${accuracyMeters}m`,
+      warning: 'This looks approximate — move outdoors or enable precise location',
+      needsManualOrRetry: true,
+    };
+  }
+
+  if (isLocating) {
+    return {
+      locked: false,
+      canStartRun: false,
+      status: 'locking',
+      accuracyMeters,
+      label: accuracyMeters != null ? `Locking GPS, accuracy ${accuracyMeters}m` : 'Acquiring GPS signal…',
+      warning: null,
+      needsManualOrRetry: false,
+    };
+  }
+
+  return {
+    locked: false,
+    canStartRun: false,
+    status: 'idle',
+    accuracyMeters,
+    label: 'Location not set',
+    warning: null,
+    needsManualOrRetry: false,
+  };
+}
+
 export default {
   TRACKING_CONFIG,
+  GPS_ACCURACY_CONFIG,
   CARDIO_LIVE_CHECKPOINT_KEY,
   haversineDistanceMeters,
   smoothCoordinates,
   filterGpsFix,
+  selectBestGpsFix,
+  isImplausibleJump,
+  evaluateGpsLockState,
   computeDistanceToPolyline,
   computePathDistanceMeters,
   simplifyRamerDouglasPeucker,
