@@ -180,6 +180,10 @@ import {
   evaluateOpportunityWithRubric,
   reviewLinkedInProfile,
 } from '../services/csCareerNavigator.service.js';
+import {
+  getBuildStandardsAndReadiness,
+  inspectGithubRepository,
+} from '../services/csBuildRubric.service.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -1309,4 +1313,17 @@ export const postLinkedInReview = asyncHandler(async (req, res) => {
     skipLlm: req.body?.skipLlm === true || req.body?.skipLlm === 'true',
   });
   return sendOk(res, 200, { review });
+});
+
+// =============================================================================
+// Phase A4: World-Standard CS Build Page Rubric, Standards & GitHub Inspector (M9)
+// =============================================================================
+export const getBuildStandards = asyncHandler(async (req, res) => {
+  const standards = await getBuildStandardsAndReadiness(req.user._id, req.user.timezone);
+  return sendOk(res, 200, { standards });
+});
+
+export const postInspectBuildRepo = asyncHandler(async (req, res) => {
+  const inspection = await inspectGithubRepository(req.body?.repoUrl || '');
+  return sendOk(res, 200, { inspection });
 });

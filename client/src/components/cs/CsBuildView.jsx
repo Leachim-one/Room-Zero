@@ -83,6 +83,13 @@ export default function CsBuildView({
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Phase A4: World-Standard Readiness Meter, Stage Checklists & Live Repo Inspector
+  const [buildStandards, setBuildStandards] = useState(null);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [inspectRepoUrl, setInspectRepoUrl] = useState('');
+  const [inspectingRepo, setInspectingRepo] = useState(false);
+  const [repoInspection, setRepoInspection] = useState(null);
+
   const stagesSig = (stages || []).map((s) => `${s.stageId}:${s.status}`).join('|');
   const masterySig = (conceptMastery || [])
     .map((m) => `${m.conceptId}:${m.masteryScore}`)
@@ -109,6 +116,19 @@ export default function CsBuildView({
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/cs-mentor/build/standards')
+      .then((res) => {
+        if (active) setBuildStandards(res.data?.data?.standards || null);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [stagesSig]);
 
   useEffect(() => {
     let active = true;
@@ -336,8 +356,176 @@ export default function CsBuildView({
     (progress?.archetypeStatus || []).map((a) => [a.key, a])
   );
 
+  const handleInspectRepo = async (e) => {
+    e.preventDefault();
+    if (!inspectRepoUrl.trim()) {
+      toast.info('Paste a public GitHub repo URL like https://github.com/owner/repo');
+      return;
+    }
+    try {
+      setInspectingRepo(true);
+      const res = await api.post('/cs-mentor/build/inspect-repo', {
+        repoUrl: inspectRepoUrl.trim(),
+      });
+      setRepoInspection(res.data?.data?.inspection || null);
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || 'Could not inspect GitHub repository');
+    } finally {
+      setInspectingRepo(false);
+    }
+  };
+
   return (
     <div data-testid="cs-build-view" className="space-y-5 overflow-x-hidden">
+      {/* Phase A4: World-Standard Portfolio Readiness Meter & Automated GitHub Rubric */}
+      {buildStandards && (
+        <section
+          data-testid="cs-build-readiness-meter"
+          className="rounded-2xl border border-sky-500/30 bg-white dark:bg-[#0c1220] p-4 sm:p-5 space-y-4 shadow-sm"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <ShieldCheck className="w-4 h-4 text-sky-500 shrink-0" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Portfolio Readiness Meter
+                </h2>
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                  {buildStandards.readinessMeter?.readinessBand}
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-300">
+                Stage {buildStandards.readinessMeter?.currentStageOrder} ({buildStandards.readinessMeter?.currentStageTitle}) ·{' '}
+                {buildStandards.readinessMeter?.completedStages}/{buildStandards.readinessMeter?.totalStages} stages done ·{' '}
+                {buildStandards.readinessMeter?.verifiedBuildsCount}/{buildStandards.readinessMeter?.targetBuildsCount} builds passed
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                data-testid="cs-readiness-pct"
+                className="font-mono text-xl font-extrabold text-sky-600 dark:text-sky-400"
+              >
+                {buildStandards.readinessMeter?.readinessPct ?? 0}%
+              </span>
+              {onAskMentor && (
+                <button
+                  type="button"
+                  data-testid="cs-build-ask-mentor-btn"
+                  onClick={() =>
+                    onAskMentor(
+                      `Explain my current Build readiness (${buildStandards.readinessMeter?.readinessPct ?? 0}% on ${buildStandards.currentTier?.label}) and what I should focus on next before building a big project.`
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" /> Ask Mentor
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300"
+              style={{ width: `${Math.min(100, Math.max(4, buildStandards.readinessMeter?.readinessPct ?? 0))}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3 space-y-1.5">
+              <div className="font-semibold text-slate-800 dark:text-slate-100">
+                Active Tier Standard: {buildStandards.currentTier?.label}
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {buildStandards.currentTier?.focusNote}
+              </p>
+              <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+                {(buildStandards.currentTier?.items || []).map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3 space-y-2">
+              <div className="font-semibold text-slate-800 dark:text-slate-100">
+                World-Standard Repo Rubric Check (0–100)
+              </div>
+              <form onSubmit={handleInspectRepo} className="flex gap-2">
+                <input
+                  type="url"
+                  data-testid="cs-build-inspect-input"
+                  placeholder="https://github.com/username/project"
+                  value={inspectRepoUrl}
+                  onChange={(e) => setInspectRepoUrl(e.target.value)}
+                  className="flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-slate-900 dark:text-slate-100"
+                />
+                <button
+                  type="submit"
+                  disabled={inspectingRepo}
+                  data-testid="cs-build-inspect-btn"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-sky-600 text-white font-medium shrink-0"
+                >
+                  <SearchCheck className="w-3.5 h-3.5" />
+                  {inspectingRepo ? 'Checking...' : 'Audit Repo'}
+                </button>
+              </form>
+
+              {repoInspection && (
+                <div data-testid="cs-build-inspect-result" className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-2.5 space-y-1.5">
+                  {repoInspection.inspected ? (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold truncate">{repoInspection.repoSummary?.fullName}</span>
+                        <span className="font-mono font-bold text-sky-600 dark:text-sky-400">
+                          {repoInspection.rubric?.totalScore}/100 ({repoInspection.rubric?.band})
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 text-[10px]">
+                        {(repoInspection.rubric?.checks || []).map((c) => (
+                          <span
+                            key={c.key}
+                            className={`px-1.5 py-0.5 rounded ${
+                              c.passed
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                            }`}
+                          >
+                            {c.passed ? '✓' : '×'} {c.label} ({c.earnedPoints}/{c.weight})
+                          </span>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-amber-700 dark:text-amber-300">{repoInspection.reason}</p>
+                  )}
+                </div>
+              )}
+
+              <div className="pt-1">
+                <button
+                  type="button"
+                  data-testid="cs-build-guide-toggle"
+                  onClick={() => setGuideOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 dark:text-sky-400 hover:underline"
+                >
+                  {guideOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  Beginner Step-by-Step Build Guide ({buildStandards.standardsReferences?.length || 4} World Standards)
+                </button>
+                {guideOpen && (
+                  <div className="mt-2 space-y-1.5 border-t border-slate-200 dark:border-slate-800 pt-2">
+                    {(buildStandards.beginnerGuide || []).map((step) => (
+                      <div key={step.step} className="text-[11px]">
+                        <strong>{step.step}. {step.title}:</strong> {step.detail}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Beginner Portfolio Primer & Config-Driven Standard */}
       <section
         data-testid="cs-portfolio-primer"

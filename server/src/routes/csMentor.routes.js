@@ -140,6 +140,8 @@ import {
   getCareerNavigator,
   postEvaluateCareerOpportunity,
   postLinkedInReview,
+  getBuildStandards,
+  postInspectBuildRepo,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -448,5 +450,9 @@ function optionalLinkedInPdfUpload(req, res, next) {
 router.get('/career-navigator', getCareerNavigator);
 router.post('/career-navigator/evaluate', postEvaluateCareerOpportunity);
 router.post('/linkedin-review', optionalLinkedInPdfUpload, postLinkedInReview);
+
+// Phase A4: World-Standard CS Build Page Standards & GitHub Repo Rubric (M9)
+router.get('/build/standards', getBuildStandards);
+router.post('/build/inspect-repo', postInspectBuildRepo);
 
 export default router;
