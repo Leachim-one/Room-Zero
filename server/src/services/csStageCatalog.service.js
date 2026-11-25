@@ -323,7 +323,7 @@ export function computeActiveTimerSnapshot(timerDoc, nowMs = Date.now()) {
       : nowMs;
   const pausedAccumMs = Number(timerDoc.pausedAccumMs || 0);
   const elapsedSec = Math.max(0, Math.floor((refMs - startedMs - pausedAccumMs) / 1000));
-  const targetDurationSec = Math.max(60, Number(timerDoc.targetDurationSec || 1500));
+  const targetDurationSec = Math.max(1, Number(timerDoc.targetDurationSec || 2700));
   const remainingSec = Math.max(0, targetDurationSec - elapsedSec);
   const maxAutoEndSec = Number(timerDoc.maxAutoEndSec || CS_CONFIG.TIMER_MAX_AUTO_END_SEC);
 

@@ -129,6 +129,13 @@ import {
   postEvaluateFriendNote,
   postIncorporateFriendNote,
   patchCareerSettings,
+  getMentorMemories,
+  postMentorMemory,
+  patchMentorMemory,
+  deleteMentorMemoryItem,
+  postCvReview,
+  getVerifiedCertificates,
+  getSessionCadence,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -405,5 +412,14 @@ router.get('/career/friend-notes', getFriendNotes);
 router.post('/career/friend-notes/evaluate', validate(evaluateFriendNoteSchema), postEvaluateFriendNote);
 router.post('/career/friend-notes/:noteId/incorporate', postIncorporateFriendNote);
 router.patch('/career/settings', validate(careerSettingsSchema), patchCareerSettings);
+
+// Phase A2: Layered Unified Memory CRUD, CV/BSc Review, Verified Certificates & Adaptive Cadence
+router.get('/memories', getMentorMemories);
+router.post('/memories', postMentorMemory);
+router.patch('/memories/:memoryId', patchMentorMemory);
+router.delete('/memories/:memoryId', deleteMentorMemoryItem);
+router.post('/cv-review', postCvReview);
+router.get('/certificates', getVerifiedCertificates);
+router.get('/session-cadence', getSessionCadence);
 
 export default router;

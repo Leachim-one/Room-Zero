@@ -18,10 +18,10 @@ export const USER_AMBITION_VERBATIM =
   'I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to be at the very top, to surpass even Aliko Dangote, and to become an Elon Musk, Mark Zuckerberg, Jeff Bezos or Charlie Munger for Africa. This is not about pride, and it is not really about money. I want to prove to myself that I can reach great heights and test my full potential before I die, because it would be a waste to never find out how great I could be. Even if I fall short of the very top, I want to go as far as my abilities can take me.';
 
 export const SECTION_1_TRAINEE_BASELINE = [
-  'Location & Geographic Constraint: Fresh graduate living in Nigeria (Africa). Must stay in Nigeria and will NOT relocate abroad (personally chooses to stay close to his girlfriend). Path must work remotely/online serving global and African markets.',
-  'Baseline Skill Reality: Learning full-stack web development (not strong at frontend or backend yet; built Room Zero as a vehicle); Cloud: beginner (no prior idea); AI/agents: beginner (no prior idea); Investing/stocks: interested; Entrepreneurship: many ideas, needs clarity on what to pick, how to bootstrap capital, and first steps.',
-  'Emotional Reality: Feels behind, overwhelmed by fast-moving AI agents, afraid of being left behind after feeling stuck for years. Needs reassurance + clear, decisive focus without chasing shiny distractions.',
-  'One Goal: Make legitimate money from the skills he is building. Turn into a relentless, shipping-focused builder ("Menace mode") with undeniable proof of work.',
+  'Education & Location Constraint: Completed university with a BSc in Computer Science, living in Nigeria/Benin corridor (Africa). Works remotely/online serving African and international markets while staying local.',
+  'Baseline Skill Reality: Holds a BSc in CS, strengthening practical full-stack web engineering (React, Node, Express, MongoDB, debugging, testing); Cloud & AI agents: beginner.',
+  'Core Purpose to Honor: Wants to build real engineering skills and legitimate sustainable income so he can support his family and repay his dad, who has sacrificed a lot for him. Mentor must be warm, steady, motivating, and realistic — protecting him from scams and never promising get-rich-quick outcomes.',
+  'Engineering Discipline: Learn core fundamentals BY HAND until solid before leaning on AI as a pair programmer & reviewer; always understand and be able to explain every line shipped, and disclose AI assistance honestly.',
 ];
 
 export const SECTION_2B_VISION_RULES = [

@@ -16,7 +16,7 @@ const csActiveTimerSchema = new mongoose.Schema(
     },
     mode: {
       type: String,
-      enum: ['learning', 'building', 'review'],
+      enum: ['learning', 'building', 'review', 'rest'],
       default: 'learning',
     },
     stageId: { type: String, trim: true, default: 's1_js_vars' },
@@ -26,11 +26,11 @@ const csActiveTimerSchema = new mongoose.Schema(
     startedAt: { type: Date, required: true, default: Date.now },
     pausedAt: { type: Date, default: null },
     pausedAccumMs: { type: Number, default: 0, min: 0 },
-    targetDurationSec: { type: Number, required: true, default: 1500, min: 60 },
-    maxAutoEndSec: { type: Number, default: 14400, min: 300 },
+    targetDurationSec: { type: Number, required: true, default: 2700, min: 1, max: 43200 },
+    maxAutoEndSec: { type: Number, default: 14400, min: 60 },
     source: {
       type: String,
-      enum: ['chat_tool', 'today_strip', 'manual'],
+      enum: ['chat_tool', 'today_strip', 'manual', 'telegram'],
       default: 'today_strip',
     },
     autoEnded: { type: Boolean, default: false },

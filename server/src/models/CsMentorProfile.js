@@ -186,6 +186,13 @@ const csMentorProfileSchema = new mongoose.Schema(
       preferredBranchFocus: { type: String, default: 'fullstack_ai_core' },
       lastAssessmentDate: { type: String, default: '' },
     },
+    education: {
+      degree: { type: String, trim: true, default: 'BSc in Computer Science' },
+      completedUniversity: { type: Boolean, default: true },
+      cvStatus: { type: String, enum: ['not_started', 'drafting', 'active'], default: 'not_started' },
+      lastCvReviewScore: { type: Number, default: null },
+    },
+    linkedinUrl: { type: String, trim: true, maxLength: 300, default: '' },
   },
   {
     timestamps: true,

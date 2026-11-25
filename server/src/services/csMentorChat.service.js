@@ -55,6 +55,23 @@ import {
   completeGroqWithTools,
   callGroqJson,
 } from './groqService.js';
+import {
+  classifyUserIntentDeterministic,
+  buildAnswerFirstSystemDirective,
+  buildTinyStage1VariableExercises,
+  buildHonestFiveYearRelevanceAnswer,
+} from './csIntentClassifier.service.js';
+import {
+  buildAuthoritativeTimerConfirmation,
+  reconcileTimerReplyText,
+} from './csTimerParser.service.js';
+import { computeAdaptiveSessionRecommendation } from '../config/csSessionCadence.js';
+import {
+  retrieveRelevantMemories,
+  extractAndSaveMemoriesFromTurn,
+} from './csMemory.service.js';
+import { reviewUserCv } from './csCvAndGuidance.service.js';
+import { verifyAndListCertificates } from './csCertificates.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
 
@@ -385,13 +402,17 @@ function buildDeterministicToolReply({ toolName, execData = {}, execError = '', 
     return `Right now it's **${nowObj.localTime12h}** (${nowObj.localTimeHHMM}) on **${nowObj.weekday}, ${nowObj.formattedDate}** (${nowObj.timezone}). Want to knock out a focused 25-minute block on ${stateSnapshot.currentStage?.title || 'JavaScript Variables'}?`;
   }
   if (toolName === 'start_timer' && ok) {
-    return `Timer started for ${execData?.timer ? Math.round(execData.timer.targetDurationSec / 60) : 25} minutes on **${execData?.timer?.label || 'your stage'}**. Stay on one small idea until the clock wraps — tell me when you want to pause or stop.`;
+    const authLine = buildAuthoritativeTimerConfirmation(execData?.timer, nowObj);
+    return `${authLine} Stay focused on **${execData?.timer?.label || 'this block'}** — tell me whenever you want to pause or stop.`;
   }
   if (toolName === 'pause_timer' && ok) {
     return `Done — your timer is now **${execData?.timer?.status || 'paused'}**. Tell me whenever you want to pick it back up.`;
   }
   if (toolName === 'stop_timer' && ok) {
-    return `Stopped your timer and logged **${execData?.loggedMin || 1} minutes** to **${execData?.label || 'your stage'}**. Nice steady work showing up today.`;
+    const restBit = execData?.restProposal?.shouldSuggestTimer
+      ? `\n\nRecommended rest: **${execData.restProposal.recommendedRestMin} minutes** — ${execData.restProposal.activitySuggestion} (Say "start a ${execData.restProposal.recommendedRestMin} minute rest timer" if you'd like me to track your break.)`
+      : '';
+    return `Stopped your timer and logged **${execData?.loggedMin || 1} minute${execData?.loggedMin === 1 ? '' : 's'}** to **${execData?.label || 'your stage'}**.${restBit}`;
   }
   if (toolName === 'show_plan') {
     return `Here's your active plan card. We're keeping steps small and clear on **${stateSnapshot.currentStage?.title || 'Stage 1'}** — tell me if you want to adjust the days.`;
@@ -493,7 +514,7 @@ export async function streamMentorReply({
   }
 
   // Gather authoritative state snapshot & context in parallel
-  const [aiCtx, stateSnapshot, curriculumState, recentLedgers, historyMsgs, moneyOverview] =
+  const [aiCtx, stateSnapshot, curriculumState, recentLedgers, historyMsgs, moneyOverview, relevantMemories] =
     await Promise.all([
       buildPrivacySafeAiContext(userId, tz),
       buildCompactStateSnapshot(userId, user, new Date(nowObj.epochMs)),
@@ -504,6 +525,7 @@ export async function streamMentorReply({
         .limit(CS_CONFIG.RECENT_MESSAGES_WINDOW + 2)
         .lean(),
       getMoneyOverviewAndLedger(userId, tz).catch(() => null),
+      retrieveRelevantMemories(userId, effectiveText, { limit: 8 }).catch(() => []),
     ]);
 
   const curriculumSummary = curriculumState
@@ -554,9 +576,18 @@ export async function streamMentorReply({
     }).catch(() => null);
   }
 
+  const combinedMemoryFacts = [
+    ...relevantMemories.map((m) => ({ category: m.category, fact: `[${m.source || 'memory'}] ${m.fact}` })),
+    ...(aiCtx.memoryFacts || []),
+  ].slice(0, 16);
+
+  const intentClassification = classifyUserIntentDeterministic(effectiveText, {
+    hasActiveTimer: Boolean(stateSnapshot.runningTimer),
+  });
+
   let systemPrompt = buildCsMentorSystemPrompt({
     profile: aiCtx.profile,
-    memoryFacts: aiCtx.memoryFacts,
+    memoryFacts: combinedMemoryFacts,
     curriculumSummary,
     recentLedgerSummary,
     publicLifeSummary: aiCtx.publicLifeSummary,
@@ -569,6 +600,10 @@ export async function streamMentorReply({
     emotionalState,
     toolsEnabled: emotionalState.level !== 'persistent_low_mood',
   });
+
+  if (emotionalState.level !== 'persistent_low_mood') {
+    systemPrompt += buildAnswerFirstSystemDirective(intentClassification, stateSnapshot.currentStage);
+  }
 
   const effectiveDisabledFeatures = await getEffectiveDisabledFeatures(userId);
   if (effectiveDisabledFeatures.length > 0) {
@@ -663,6 +698,31 @@ export async function streamMentorReply({
       });
       rawAssistantText = streamed.content || '';
       modelUsed = streamed.model || env.GROQ_MODEL;
+    } else if (
+      intentClassification.intent === 'timer_command' &&
+      intentClassification.timerCommand?.needsDurationClarification
+    ) {
+      const adaptiveRec = computeAdaptiveSessionRecommendation({
+        stageOrder: stateSnapshot.currentStage?.order || 1,
+        dailyAvailableHours: stateSnapshot.learner?.dailyAvailableHours || 3,
+      });
+      rawAssistantText =
+        `How long should I set that timer for? Tell me an exact duration (like **"15 seconds"**, **"40 minutes"**, or **"1 hour"**).\n\n` +
+        `For **Stage ${stateSnapshot.currentStage?.order || 1}**, your current adaptive targets are **${adaptiveRec.learnMin} minutes** for studying concepts or **${adaptiveRec.buildMin} minutes** for hands-on building.`;
+      if (typeof onEvent === 'function') onEvent('delta', { delta: rawAssistantText });
+    } else if (intentClassification.intent === 'certificate_request') {
+      const certs = await verifyAndListCertificates({ skipLiveHttp: false }).catch(() =>
+        verifyAndListCertificates({ skipLiveHttp: true })
+      );
+      const topLines = certs
+        .slice(0, 5)
+        .map(
+          (c) =>
+            `- **${c.exactName}** (${c.provider}, ${c.costLabel}, ${c.duration}) — ${c.whyItHelps} ([Official link](${c.officialUrl}), verified ${c.lastVerifiedAt}). *${c.regionalRecognitionOpinion}*`
+        )
+        .join('\n');
+      rawAssistantText = `Here are real, verified full-stack and cloud certificates worth knowing (focus on shipping core projects first before spending exam fees):\n\n${topLines}`;
+      if (typeof onEvent === 'function') onEvent('delta', { delta: rawAssistantText });
     } else {
       const preIntent = detectDeterministicFallbackIntent(effectiveText);
       const fastDeterministicTools = new Set([
@@ -903,10 +963,22 @@ export async function streamMentorReply({
         }
 
         if (!rawAssistantText) {
-          const st = stateSnapshot.currentStage;
-          rawAssistantText =
-            `Live AI models are temporarily busy right now, so I'm answering directly from your saved CS state at **${nowObj.localTime12h} (${nowObj.timezone})**.\n\n` +
-            `You're on **${st?.title || 'JavaScript Basics I: Variables, Types & Strings'}** (Day ${st?.daysElapsed || 1} of ${st?.plannedDays || 4}). Focus on **${st?.nextTopic?.title || 'const vs let'}** and tell me whenever you'd like an exercise or timer.`;
+          if (intentClassification.intent === 'exercise_request') {
+            rawAssistantText = buildTinyStage1VariableExercises({ userMessage: effectiveText });
+          } else if (
+            intentClassification.intent === 'career_question' &&
+            /5\s*years?|five\s+years?|relevant|ai\s+replace/i.test(effectiveText)
+          ) {
+            rawAssistantText = buildHonestFiveYearRelevanceAnswer();
+          } else if (intentClassification.intent === 'cv_advice') {
+            const cvReview = await reviewUserCv({ cvText: '', profile: aiCtx.profile });
+            rawAssistantText = `${cvReview.encouragement}\n\n**By hand vs with AI:** ${cvReview.byHandVsAiPlaybook.summary}`;
+          } else {
+            const st = stateSnapshot.currentStage;
+            rawAssistantText =
+              `Live AI models are temporarily busy right now, so I'm answering directly from your saved CS state at **${nowObj.localTime12h} (${nowObj.timezone})**.\n\n` +
+              `You're on **${st?.title || 'JavaScript Basics I: Variables, Types & Strings'}** (Day ${st?.daysElapsed || 1} of ${st?.plannedDays || 4}). Focus on **${st?.nextTopic?.title || 'const vs let'}** and tell me whenever you'd like tiny exercises or a timer.`;
+          }
         }
       }
 
@@ -918,6 +990,9 @@ export async function streamMentorReply({
 
   const { cleanText, memoryFacts, targetedForm } = parseStructuredMarkers(rawAssistantText);
   let safeContent = (cleanText || rawAssistantText || '').trim();
+  if (latestTimerUpdate && collectedToolLogs.some((t) => t.toolName === 'start_timer' && t.ok)) {
+    safeContent = reconcileTimerReplyText(safeContent, latestTimerUpdate, nowObj);
+  }
   if (!safeContent) {
     if (collectedToolLogs.length > 0) {
       const lastTool = collectedToolLogs[collectedToolLogs.length - 1];
@@ -979,6 +1054,12 @@ export async function streamMentorReply({
   await thread.save();
 
   maybeUpdateRollingSummary(thread, userId).catch(() => {});
+  extractAndSaveMemoriesFromTurn({
+    userId,
+    userMessage: effectiveText,
+    source: 'app',
+    useLlm: false,
+  }).catch(() => {});
 
   return {
     thread: thread.toJSON(),

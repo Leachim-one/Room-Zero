@@ -165,6 +165,17 @@ import {
   migrateExistingUsdToNaira,
 } from '../services/csCurrency.service.js';
 
+import {
+  listMentorMemories,
+  upsertMentorMemory,
+  updateMentorMemory,
+  deleteMentorMemory,
+  MEMORY_ARCHITECTURE_EXPLANATION,
+} from '../services/csMemory.service.js';
+import { reviewUserCv } from '../services/csCvAndGuidance.service.js';
+import { verifyAndListCertificates } from '../services/csCertificates.service.js';
+import { computeAdaptiveSessionRecommendation } from '../config/csSessionCadence.js';
+
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
     success: true,
@@ -1191,4 +1202,73 @@ export const postIncorporateFriendNote = asyncHandler(async (req, res) => {
 export const patchCareerSettings = asyncHandler(async (req, res) => {
   const data = await updateCareerCounsellorSettings(req.user._id, req.body || {});
   return sendOk(res, 200, data, 'Career counsellor settings updated');
+});
+
+// =============================================================================
+// Phase A2: Layered Unified Memory CRUD, CV/BSc Review, Verified Certificates & Adaptive Cadence
+// =============================================================================
+export const getMentorMemories = asyncHandler(async (req, res) => {
+  const memories = await listMentorMemories(req.user._id);
+  return sendOk(res, 200, {
+    memories,
+    howItWorks: MEMORY_ARCHITECTURE_EXPLANATION,
+  });
+});
+
+export const postMentorMemory = asyncHandler(async (req, res) => {
+  const result = await upsertMentorMemory({
+    userId: req.user._id,
+    category: req.body?.category || 'goal',
+    fact: req.body?.fact || '',
+    source: 'manual',
+    explicitSaveRequested: true,
+  });
+  return sendOk(res, 201, result, result.saved ? 'Memory saved' : 'Skipped sensitive or duplicate memory');
+});
+
+export const patchMentorMemory = asyncHandler(async (req, res) => {
+  const memory = await updateMentorMemory(req.user._id, req.params.memoryId, req.body || {});
+  return sendOk(res, 200, { memory }, 'Memory updated');
+});
+
+export const deleteMentorMemoryItem = asyncHandler(async (req, res) => {
+  const result = await deleteMentorMemory(req.user._id, req.params.memoryId);
+  return sendOk(res, 200, result, 'Memory removed');
+});
+
+export const postCvReview = asyncHandler(async (req, res) => {
+  const profile = await getOrCreateProfile(req.user._id, req.user);
+  const review = await reviewUserCv({
+    cvText: req.body?.cvText || '',
+    targetRoles: req.body?.targetRoles,
+    profile,
+  });
+  if (review.hasCvText && Number.isFinite(review.atsReadinessScore)) {
+    profile.education = {
+      ...(profile.education || {}),
+      cvStatus: 'active',
+      lastCvReviewScore: review.atsReadinessScore,
+    };
+    await profile.save();
+  }
+  return sendOk(res, 200, { review });
+});
+
+export const getVerifiedCertificates = asyncHandler(async (req, res) => {
+  const certificates = await verifyAndListCertificates({
+    track: req.query?.track || null,
+    maxCostType: req.query?.maxCostType || null,
+    skipLiveHttp: req.query?.skipLiveHttp === 'true',
+  });
+  return sendOk(res, 200, { certificates });
+});
+
+export const getSessionCadence = asyncHandler(async (req, res) => {
+  const profile = await getOrCreateProfile(req.user._id, req.user);
+  const stageOrder = Number(req.query?.stageOrder || 1);
+  const cadence = computeAdaptiveSessionRecommendation({
+    stageOrder,
+    dailyAvailableHours: profile.onboarding?.dailyAvailableHours || 3,
+  });
+  return sendOk(res, 200, { cadence });
 });

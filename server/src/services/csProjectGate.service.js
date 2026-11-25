@@ -398,6 +398,11 @@ export async function getProjectCatalogForUser(userId, timezone = 'UTC') {
 export function looksLikeProjectBuildIntent(text = '') {
   const clean = String(text || '').toLowerCase();
   if (!clean) return false;
+  if (
+    /\b(exercises?|drills?|practice\s+problems?|instead\s+of|not\s+jumping|rather\s+than)\b/i.test(clean)
+  ) {
+    return false;
+  }
   return /\b(build|create|make|code|start|write|develop|let'?s build|want to build|can i build)\b/.test(
     clean
   ) &&

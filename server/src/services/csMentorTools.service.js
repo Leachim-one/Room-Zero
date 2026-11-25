@@ -37,6 +37,15 @@ import {
 } from './csCareerCounsellor.service.js';
 import { runPortfolioReview } from './csPortfolio.service.js';
 import { resolveUserPortfolioStandard } from '../config/csPortfolioStandard.js';
+import {
+  parseTimerCommand,
+  formatHumanDuration,
+} from './csTimerParser.service.js';
+import {
+  computeAdaptiveSessionRecommendation,
+  computePostBlockRestProposal,
+} from '../config/csSessionCadence.js';
+import { upsertMentorMemory } from './csMemory.service.js';
 import { ApiError } from '../utils/ApiError.js';
 
 /**
@@ -104,12 +113,13 @@ export const MENTOR_TOOL_DEFINITIONS = [
     type: 'function',
     function: {
       name: 'start_timer',
-      description: 'Start a persisted study/coding focus timer synced to the Today strip across reloads.',
+      description: 'Start a persisted study/coding/rest focus timer synced to the Today strip across reloads. Always pass exact durationSec (or durationMin) matching what the user asked for.',
       parameters: {
         type: 'object',
         properties: {
-          mode: { type: 'string', enum: ['learning', 'building', 'review'] },
-          durationMin: { type: 'number' },
+          mode: { type: 'string', enum: ['learning', 'building', 'review', 'rest'] },
+          durationSec: { type: 'number', description: 'Exact duration in seconds (1 to 43200)' },
+          durationMin: { type: 'number', description: 'Duration in minutes (0.016 to 720)' },
           label: { type: 'string' },
           stageId: { type: 'string' },
           topicId: { type: 'string' },
@@ -338,8 +348,9 @@ export const MENTOR_TOOL_ZOD_SCHEMAS = {
       .optional(),
   }),
   start_timer: z.object({
-    mode: z.enum(['learning', 'building', 'review']).optional().default('learning'),
-    durationMin: z.coerce.number().min(1).max(240).optional().default(25),
+    mode: z.enum(['learning', 'building', 'review', 'rest']).optional().default('learning'),
+    durationSec: z.coerce.number().min(1).max(43200).optional(),
+    durationMin: z.coerce.number().min(0.016).max(720).optional(),
     label: z.string().max(200).optional(),
     stageId: z.string().optional(),
     topicId: z.string().optional(),
@@ -438,14 +449,27 @@ export async function runServerTimerAction(userId, action, payload = {}, timezon
     }
 
     const state = await buildCompactStateSnapshot(userId, null, nowDate);
-    const mode = ['learning', 'building', 'review'].includes(payload.mode) ? payload.mode : 'learning';
-    const durationMin = Math.max(1, Math.min(240, Number(payload.durationMin || 25)));
+    const mode = ['learning', 'building', 'review', 'rest'].includes(payload.mode) ? payload.mode : 'learning';
+    const stageOrder = state.currentStage?.order || 1;
+    const adaptiveRec = computeAdaptiveSessionRecommendation({
+      stageOrder,
+      dailyAvailableHours: state.learner?.dailyAvailableHours || 3,
+    });
+    let targetDurationSec;
+    if (Number.isFinite(Number(payload.durationSec)) && Number(payload.durationSec) >= 1) {
+      targetDurationSec = Math.round(Math.min(43200, Math.max(1, Number(payload.durationSec))));
+    } else if (Number.isFinite(Number(payload.durationMin)) && Number(payload.durationMin) > 0) {
+      targetDurationSec = Math.round(Math.min(43200, Math.max(1, Number(payload.durationMin) * 60)));
+    } else {
+      const defaultMin = mode === 'building' ? adaptiveRec.buildMin : mode === 'rest' ? 15 : adaptiveRec.learnMin;
+      targetDurationSec = defaultMin * 60;
+    }
+
     const stageId = payload.stageId || state.currentStage?.stageId || 's1_js_vars';
     const topicId = payload.topicId || state.currentStage?.nextTopic?.id || null;
     const label =
       String(payload.label || '').trim() ||
-      state.currentStage?.nextTopic?.title ||
-      state.currentStage?.title ||
+      (mode === 'rest' ? 'Recovery Rest Break' : state.currentStage?.nextTopic?.title || state.currentStage?.title) ||
       'Focused CS Practice';
 
     const doc = await CsActiveTimer.findOneAndUpdate(
@@ -461,8 +485,8 @@ export async function runServerTimerAction(userId, action, payload = {}, timezon
           startedAt: nowDate,
           pausedAt: null,
           pausedAccumMs: 0,
-          targetDurationSec: durationMin * 60,
-          maxAutoEndSec: CS_CONFIG.TIMER_MAX_AUTO_END_SEC,
+          targetDurationSec,
+          maxAutoEndSec: Math.max(CS_CONFIG.TIMER_MAX_AUTO_END_SEC, targetDurationSec + 600),
           source: payload.source || 'today_strip',
           autoEnded: false,
           autoEndedAt: null,
@@ -471,7 +495,11 @@ export async function runServerTimerAction(userId, action, payload = {}, timezon
       { upsert: true, new: true }
     );
 
-    return { timer: computeActiveTimerSnapshot(doc.toObject(), nowObj.epochMs), now: nowObj };
+    return {
+      timer: computeActiveTimerSnapshot(doc.toObject(), nowObj.epochMs),
+      adaptiveCadence: adaptiveRec,
+      now: nowObj,
+    };
   }
 
   if (action === 'pause' || action === 'resume') {
@@ -502,13 +530,14 @@ export async function runServerTimerAction(userId, action, payload = {}, timezon
     if (!existing) throw ApiError.notFound('No active CS timer to stop.');
 
     const snap = computeActiveTimerSnapshot(existing.toObject(), nowObj.epochMs);
-    const loggedSec = Math.max(60, snap.elapsedSec || existing.targetDurationSec);
+    const floorSec = existing.targetDurationSec < 60 ? 1 : 60;
+    const loggedSec = Math.max(floorSec, snap.elapsedSec || existing.targetDurationSec);
     const loggedHours = Math.round((loggedSec / 3600) * 1000) / 1000;
 
     const sessionRes = await logStudySessionAndWrapUp(
       userId,
       {
-        type: existing.mode === 'review' ? 'review' : existing.mode,
+        type: existing.mode === 'review' ? 'review' : existing.mode === 'rest' ? 'review' : existing.mode,
         startAt: existing.startedAt,
         endAt: nowDate,
         durationSec: loggedSec,
@@ -535,6 +564,14 @@ export async function runServerTimerAction(userId, action, payload = {}, timezon
 
     await CsActiveTimer.deleteOne({ _id: existing._id });
 
+    const restProposal =
+      existing.mode !== 'rest'
+        ? computePostBlockRestProposal({
+            completedDurationSec: loggedSec,
+            blockType: existing.mode,
+          })
+        : null;
+
     return {
       stopped: true,
       timer: null,
@@ -544,6 +581,7 @@ export async function runServerTimerAction(userId, action, payload = {}, timezon
       label: existing.label,
       session: sessionRes.session,
       ledger: sessionRes.ledger,
+      restProposal,
     };
   }
 
@@ -796,7 +834,7 @@ export async function executeMentorTool({
         const res = await runServerTimerAction(
           userId,
           'start',
-          { ...parsedArgs, source: 'chat_tool' },
+          { ...parsedArgs, source: 'chat_tool', replaceExisting: Boolean(parsedArgs.durationSec) },
           tz
         );
         timerUpdate = res.timer;
@@ -806,7 +844,8 @@ export async function executeMentorTool({
           event: 'started',
           timer: res.timer,
         };
-        resultSummary = `Started ${parsedArgs.durationMin}m ${parsedArgs.mode} timer (${res.timer?.label})`;
+        const humanDur = formatHumanDuration(res.timer?.targetDurationSec || 60);
+        resultSummary = `Started ${humanDur} ${parsedArgs.mode} timer (${res.timer?.label})`;
         break;
       }
 
@@ -833,8 +872,11 @@ export async function executeMentorTool({
           timer: null,
           loggedMin: res.loggedMin,
           label: res.label,
+          restProposal: res.restProposal || null,
         };
-        resultSummary = `Stopped timer & logged ${res.loggedMin}m`;
+        resultSummary = res.restProposal?.shouldSuggestTimer
+          ? `Stopped timer & logged ${res.loggedMin}m; suggested ${res.restProposal.recommendedRestMin}m rest`
+          : `Stopped timer & logged ${res.loggedMin}m`;
         break;
       }
 
@@ -1128,16 +1170,15 @@ export async function executeMentorTool({
           resultData = { saved: 'private_life_entry', id: String(entry._id) };
           resultSummary = 'Saved private note (hidden from AI prompts)';
         } else {
-          const profile = await getOrCreateProfile(userId);
-          profile.memoryFacts.unshift({
-            category: parsedArgs.category || 'context',
+          const memRes = await upsertMentorMemory({
+            userId,
+            category: parsedArgs.category === 'life' ? 'goal' : parsedArgs.category === 'blocker' ? 'struggle' : parsedArgs.category === 'context' ? 'preference' : parsedArgs.category,
             fact: parsedArgs.fact,
-            sourceThreadId: threadId || null,
+            source: 'app',
+            explicitSaveRequested: true,
           });
-          profile.memoryFacts = profile.memoryFacts.slice(0, 80);
-          await profile.save();
-          resultData = { saved: 'memory_fact', category: parsedArgs.category };
-          resultSummary = `Saved memory fact [${parsedArgs.category}]`;
+          resultData = { saved: 'memory_fact', category: parsedArgs.category, memory: memRes.memory || null };
+          resultSummary = `Saved durable memory fact [${parsedArgs.category}]`;
         }
         break;
       }
@@ -1186,24 +1227,9 @@ export function detectDeterministicFallbackIntent(userMessage = '') {
   if (/\b(what time|current time|time is it|what day|today'?s date)\b/i.test(lower)) {
     return { toolName: 'get_now', args: {} };
   }
-  if (/\b(pause timer|pause my timer|resume timer|continue timer)\b/i.test(lower)) {
-    return {
-      toolName: 'pause_timer',
-      args: { action: /\bresume|continue\b/i.test(lower) ? 'resume' : 'pause' },
-    };
-  }
-  if (/\b(stop timer|end timer|stop my timer|finish timer)\b/i.test(lower)) {
-    return { toolName: 'stop_timer', args: {} };
-  }
-  if (/\b(start|begin|run)\b.*\btimer\b|\bstudy\b.*\bfor\s+\d+\s*(min|minute|minutes|hour|hours|hr|hrs)\b/i.test(lower)) {
-    const mMatch = /(\d+)\s*(min|minute|minutes|hour|hours|hr|hrs)/i.exec(lower);
-    let mins = 25;
-    if (mMatch) {
-      const val = Number(mMatch[1]);
-      mins = /^h/i.test(mMatch[2]) ? val * 60 : val;
-    }
-    const mode = /\bbuild|code|project\b/i.test(lower) ? 'building' : 'learning';
-    return { toolName: 'start_timer', args: { mode, durationMin: Math.min(240, Math.max(1, mins)) } };
+  const parsedTimer = parseTimerCommand(text);
+  if (parsedTimer.isTimerCommand && !parsedTimer.needsDurationClarification) {
+    return { toolName: parsedTimer.action, args: parsedTimer.args || {} };
   }
   if (/\b(start stage test|take stage test|take my test|start my test|retest)\b/i.test(lower)) {
     return { toolName: 'start_stage_test', args: {} };

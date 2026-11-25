@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Send, Square, Sparkles, Terminal, Wrench, ChevronDown, ChevronUp, Pin } from 'lucide-react';
+import { Send, Square, Sparkles, Terminal, Wrench, ChevronDown, ChevronUp, Pin, Brain } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useNowActions } from '../../context/NowContext';
 import { formatLocalTimeShort, DEFAULT_TIMEZONE } from '../../utils/liveClock';
 import CsMentorMessageRenderer from './CsMentorMessageRenderer';
 import CsInlineCards from './CsInlineCards';
+import CsMemoryPanelModal from './CsMemoryPanelModal';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -60,6 +61,7 @@ export default function CsMentorChatHome({
   const [streamingCards, setStreamingCards] = useState([]);
   const [streamingTools, setStreamingTools] = useState([]);
   const [pinnedExpanded, setPinnedExpanded] = useState(false);
+  const [memoryOpen, setMemoryOpen] = useState(false);
   const abortRef = useRef(null);
   const feedRef = useRef(null);
   const textareaRef = useRef(null);
@@ -257,11 +259,23 @@ export default function CsMentorChatHome({
             · Ask anything, review ideas, manage timers & stages right here
           </span>
         </div>
-        {streaming && streamStatus && (
-          <span className="text-[11px] font-mono text-sky-600 dark:text-sky-400 shrink-0 animate-pulse">
-            {streamStatus}
-          </span>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          {streaming && streamStatus && (
+            <span className="text-[11px] font-mono text-sky-600 dark:text-sky-400 shrink-0 animate-pulse">
+              {streamStatus}
+            </span>
+          )}
+          <button
+            type="button"
+            data-testid="cs-memory-open-btn"
+            onClick={() => setMemoryOpen(true)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-sky-400 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition-colors"
+            title="View & edit what the mentor remembers across web & Telegram"
+          >
+            <Brain className="w-3.5 h-3.5 text-sky-500" />
+            <span>Memory</span>
+          </button>
+        </div>
       </div>
 
       {/* Collapsible Pinned Plan Card inside Chat */}
@@ -577,6 +591,7 @@ export default function CsMentorChatHome({
           )}
         </div>
       </div>
+      <CsMemoryPanelModal isOpen={memoryOpen} onClose={() => setMemoryOpen(false)} />
     </div>
   );
 }
