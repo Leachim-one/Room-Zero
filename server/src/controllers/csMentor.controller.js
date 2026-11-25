@@ -184,6 +184,12 @@ import {
   getBuildStandardsAndReadiness,
   inspectGithubRepository,
 } from '../services/csBuildRubric.service.js';
+import {
+  getOpportunitiesHubBootstrap,
+  searchOsmBusinesses,
+  auditBusinessWebsite,
+} from '../services/csOpportunitiesHub.service.js';
+import { CsOpportunityLead } from '../models/CsOpportunityLead.js';
 
 function sendOk(res, statusCode, data, message = null) {
   return res.status(statusCode).json({
@@ -1326,4 +1332,116 @@ export const getBuildStandards = asyncHandler(async (req, res) => {
 export const postInspectBuildRepo = asyncHandler(async (req, res) => {
   const inspection = await inspectGithubRepository(req.body?.repoUrl || '');
   return sendOk(res, 200, { inspection });
+});
+
+// =============================================================================
+// Phase A5: Online Opportunities 4th CS Hub (OSM Lead Finder, Audits, Pricing, Drafts)
+// =============================================================================
+export const getOpportunitiesHubOverview = asyncHandler(async (req, res) => {
+  const hub = await getOpportunitiesHubBootstrap(req.user._id);
+  return sendOk(res, 200, { hub });
+});
+
+export const postOpportunitiesOsmSearch = asyncHandler(async (req, res) => {
+  const result = await searchOsmBusinesses({
+    cityId: req.body?.cityId || 'cotonou_bj',
+    category: req.body?.category || 'all',
+  });
+  return sendOk(res, 200, result);
+});
+
+export const postOpportunitiesAuditSite = asyncHandler(async (req, res) => {
+  const auditRes = await auditBusinessWebsite(req.body?.websiteUrl || '', {
+    businessName: req.body?.businessName || 'Business',
+    country: req.body?.country || 'Nigeria',
+  });
+
+  if (req.body?.leadId) {
+    const updated = await CsOpportunityLead.findOneAndUpdate(
+      { _id: req.body.leadId, userId: req.user._id },
+      {
+        $set: {
+          websiteUrl: auditRes.websiteUrl,
+          audit: auditRes.audit,
+          outreachDraftEn: auditRes.outreachDraftEn,
+          outreachDraftFr: auditRes.outreachDraftFr,
+          status: 'draft_ready',
+        },
+      },
+      { new: true }
+    );
+    return sendOk(res, 200, { ...auditRes, lead: updated });
+  }
+
+  return sendOk(res, 200, auditRes);
+});
+
+export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
+  const {
+    businessName,
+    websiteUrl = '',
+    publicPhone = '',
+    publicEmail = '',
+    country = 'Nigeria',
+    city = '',
+    category = 'business',
+    externalOsmId = '',
+    source = 'manual',
+    audit = null,
+    outreachDraftEn = '',
+    outreachDraftFr = '',
+  } = req.body || {};
+
+  if (!String(businessName || '').trim()) {
+    throw ApiError.badRequest('Business name is required to save a lead.');
+  }
+
+  const lead = await CsOpportunityLead.findOneAndUpdate(
+    {
+      userId: req.user._id,
+      websiteUrl: String(websiteUrl || '').trim(),
+      businessName: String(businessName).trim(),
+    },
+    {
+      $set: {
+        source,
+        externalOsmId,
+        category,
+        country: ['Nigeria', 'Benin', 'Other'].includes(country) ? country : 'Nigeria',
+        city,
+        publicPhone,
+        publicEmail,
+        ...(audit ? { audit } : {}),
+        ...(outreachDraftEn ? { outreachDraftEn } : {}),
+        ...(outreachDraftFr ? { outreachDraftFr } : {}),
+        status: outreachDraftEn || outreachDraftFr ? 'draft_ready' : 'new',
+      },
+    },
+    { upsert: true, new: true }
+  );
+  return sendOk(res, 201, { lead }, 'Business lead saved');
+});
+
+export const patchOpportunitiesLeadStatus = asyncHandler(async (req, res) => {
+  const allowed = ['new', 'audited', 'draft_ready', 'contacted_by_user', 'archived'];
+  const nextStatus = req.body?.status;
+  if (!allowed.includes(nextStatus)) {
+    throw ApiError.badRequest('Invalid lead status value.');
+  }
+  const lead = await CsOpportunityLead.findOneAndUpdate(
+    { _id: req.params.leadId, userId: req.user._id },
+    { $set: { status: nextStatus } },
+    { new: true }
+  );
+  if (!lead) throw ApiError.notFound('Opportunity lead not found');
+  return sendOk(res, 200, { lead });
+});
+
+export const deleteOpportunitiesLeadItem = asyncHandler(async (req, res) => {
+  const deleted = await CsOpportunityLead.findOneAndDelete({
+    _id: req.params.leadId,
+    userId: req.user._id,
+  });
+  if (!deleted) throw ApiError.notFound('Opportunity lead not found');
+  return sendOk(res, 200, { deleted: true, id: req.params.leadId }, 'Lead deleted');
 });

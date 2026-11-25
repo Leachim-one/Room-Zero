@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import multer from 'multer';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { requireFeature } from '../middleware/requireFeature.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { LIFE_CATEGORIES } from '../models/PersonalLifeEntry.js';
 import { optionalBuildMediaUpload } from '../middleware/csBuildUpload.middleware.js';
@@ -142,6 +143,12 @@ import {
   postLinkedInReview,
   getBuildStandards,
   postInspectBuildRepo,
+  getOpportunitiesHubOverview,
+  postOpportunitiesOsmSearch,
+  postOpportunitiesAuditSite,
+  postOpportunitiesSaveLead,
+  patchOpportunitiesLeadStatus,
+  deleteOpportunitiesLeadItem,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -454,5 +461,13 @@ router.post('/linkedin-review', optionalLinkedInPdfUpload, postLinkedInReview);
 // Phase A4: World-Standard CS Build Page Standards & GitHub Repo Rubric (M9)
 router.get('/build/standards', getBuildStandards);
 router.post('/build/inspect-repo', postInspectBuildRepo);
+
+// Phase A5: Online Opportunities 4th CS Page (protected by user feature toggle 'cs.opportunities')
+router.get('/opportunities-hub', requireFeature('cs.opportunities'), getOpportunitiesHubOverview);
+router.post('/opportunities-hub/search', requireFeature('cs.opportunities'), postOpportunitiesOsmSearch);
+router.post('/opportunities-hub/audit', requireFeature('cs.opportunities'), postOpportunitiesAuditSite);
+router.post('/opportunities-hub/leads', requireFeature('cs.opportunities'), postOpportunitiesSaveLead);
+router.patch('/opportunities-hub/leads/:leadId', requireFeature('cs.opportunities'), patchOpportunitiesLeadStatus);
+router.delete('/opportunities-hub/leads/:leadId', requireFeature('cs.opportunities'), deleteOpportunitiesLeadItem);
 
 export default router;

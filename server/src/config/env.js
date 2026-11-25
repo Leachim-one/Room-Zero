@@ -36,6 +36,7 @@ const envSchema = z.object({
   CARDIO_RATE_LIMIT_MAX: z.coerce.number().int().min(5).max(5000).optional().default(30),
   TELEGRAM_BOT_TOKEN: z.string().trim().optional().default(''),
   TELEGRAM_DRY_RUN: z.coerce.boolean().optional().default(false),
+  PAGESPEED_API_KEY: z.string().trim().optional().default(''),
   TELEGRAM_MODE: z.enum(['polling', 'webhook', 'off']).optional().default('polling'),
   TELEGRAM_WEBHOOK_SECRET: z.string().trim().optional().default(''),
   TELEGRAM_POLL_INTERVAL_MS: z.coerce.number().int().min(1000).max(60000).optional().default(4000),

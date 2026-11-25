@@ -7,6 +7,7 @@ import CsTodayStrip from '../components/cs/CsTodayStrip';
 import CsMentorChatHome from '../components/cs/CsMentorChatHome';
 import CsRoadmapView from '../components/cs/CsRoadmapView';
 import CsBuildView from '../components/cs/CsBuildView';
+import CsOpportunitiesView from '../components/cs/CsOpportunitiesView';
 import CsPreferencesSheet from '../components/cs/CsPreferencesSheet';
 import CsTopicBreakdownDrawer from '../components/cs/CsTopicBreakdownDrawer';
 import CsOnboardingCard from '../components/cs/CsOnboardingCard';
@@ -25,7 +26,7 @@ import {
   formatLocalDateKey,
 } from '../utils/liveClock';
 
-const VALID_VIEWS = new Set(['mentor', 'roadmap', 'build']);
+const VALID_VIEWS = new Set(['mentor', 'roadmap', 'build', 'opportunities']);
 
 export const CSPage = () => {
   const toast = useToast();
@@ -659,6 +660,10 @@ export const CSPage = () => {
           conceptMastery={shell?.conceptMastery || []}
           onAskMentor={handleAskMentorWithPrompt}
         />
+      )}
+
+      {activeView === 'opportunities' && (
+        <CsOpportunitiesView onAskMentor={handleAskMentorWithPrompt} />
       )}
 
       <CsPreferencesSheet

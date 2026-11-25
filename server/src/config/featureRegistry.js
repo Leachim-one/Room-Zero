@@ -351,6 +351,25 @@ export const FEATURE_REGISTRY = Object.freeze([
     mentorTools: [],
     backgroundJobs: [],
   },
+  {
+    id: 'cs.opportunities',
+    label: 'Online Opportunities (CS Hub)',
+    shortLabel: 'Opportunities',
+    mobileLabel: 'Opps',
+    description: 'OSM Overpass business lead finder in Benin & Nigeria, evidence-based site audits, NGN/XOF pricing, and M8 side-hustle library.',
+    category: 'Career & Freelance',
+    parent: null,
+    dependsOn: [],
+    routes: ['/cs?view=opportunities'],
+    apiPrefixes: ['/api/v1/cs-mentor/opportunities-hub'],
+    navEntry: null,
+    dashboardWidgets: [],
+    habitKey: null,
+    statsTracks: [],
+    calendarModules: [],
+    mentorTools: [],
+    backgroundJobs: [],
+  },
 ]);
 
 export const LEGACY_FEATURE_ALIASES = Object.freeze({

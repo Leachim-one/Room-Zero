@@ -3,6 +3,7 @@ import {
   MessageSquare,
   Map,
   Hammer,
+  Briefcase,
   Settings,
   Clock,
   Play,
@@ -12,6 +13,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { formatMMSS } from '../../utils/csTimerAlarm';
+import { useFeatureToggles } from '../../context/FeatureTogglesContext';
 import {
   formatAuthoritativeClock,
   formatAuthoritativeFull,
@@ -22,6 +24,7 @@ const DESTINATIONS = [
   { id: 'mentor', label: 'Mentor', icon: MessageSquare },
   { id: 'roadmap', label: 'Roadmap', icon: Map },
   { id: 'build', label: 'Build', icon: Hammer },
+  { id: 'opportunities', label: 'Opportunities', icon: Briefcase, featureId: 'cs.opportunities' },
 ];
 
 export default function CsTodayStrip({
@@ -50,15 +53,17 @@ export default function CsTodayStrip({
   const isOverdue = Boolean(currentStage?.overdue);
   const daysOverdue = currentStage?.daysOverdue ?? 0;
 
+  const { isFeatureEnabled } = useFeatureToggles();
+
   return (
     <header className="space-y-3" data-testid="cs-shell-header">
-      {/* Row 1: Only 3 clean destinations + Settings gear */}
+      {/* Row 1: Clean CS destinations + Settings gear */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <nav
           aria-label="CS Track views"
-          className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-w-full"
+          className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-w-full overflow-x-auto"
         >
-          {DESTINATIONS.map((dest) => {
+          {DESTINATIONS.filter((dest) => !dest.featureId || isFeatureEnabled(dest.featureId)).map((dest) => {
             const Icon = dest.icon;
             const active = activeView === dest.id;
             return (
