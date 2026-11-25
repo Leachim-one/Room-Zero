@@ -1,9 +1,9 @@
 # Room Zero Overnight Run — Progress Checkpoint
 
 - **Branch:** `auto/overnight-run`
-- **Last Green Commit:** committing Phase A5 (`reports/A5.md` passed 10/10 server + 1/1 E2E)
-- **Current Phase:** `A5` -> DONE (`10/10` server, `1/1` Playwright, `2056` modules built)
-- **Next Phase:** `A6` (`M11`, `M13`, `M7` Telegram Morning/Night Routines, >=7h Sleep Scheduler & Two-Way Bot Interaction)
+- **Last Green Commit:** committing Phase A6 (`reports/A6.md` passed 10/10 mocked Telegram)
+- **Current Phase:** `A6` -> DONE (`10/10` tests passing, `TELEGRAM_DRY_RUN=true`)
+- **Next Phase:** `A7` (`M14` Real Multi-Module Crucible Pressure Index & Redesigned Dashboard)
 
 ## Phase Tracker
 | Phase | Status | Commit | Notes |
@@ -13,9 +13,9 @@
 | A2: Mentor Intelligence (M1,M2,M4,M5,M6,M7) | DONE | `962ae80` | Answer-First 10-intent classifier, exact typo-tolerant `1s+` timer engine, adaptive cadence + rest timers, BSc/CV + By-Hand vs AI, verified certs, layered memory (`CsMentorMemory`); `21/21` tests passing |
 | A3: Career Navigator & LinkedIn (M8,M12) | DONE | `58a6f89` | 6-dimension 0–100 rubric, all 11 M8 hustles scored with unverified tag, Focus/Skip/Next + 5-yr scenarios, link-only/PDF LinkedIn review; `11/11` tests passing |
 | A4: CS Build Page Upgrade (M9) | DONE | `b34d958` | `BUILD_STANDARDS.md`, 100pt GitHub evidence rubric, Portfolio-Readiness Meter, beginner guide & mentor integration; `9/9` tests passing |
-| A5: Online Opportunities Page (M10) | DONE | pending | 4th CS tab `cs.opportunities`, OSM Overpass Benin/Nigeria lead finder, SSRF-safe audits, NGN/XOF pricing, M8 library, EN/FR drafts, NDPA/Benin compliance; `10/10` server + `1/1` Playwright |
-| A6: Telegram Routines & Interaction (M11,M13,M7) | IN_PROGRESS | — | — |
-| A7: Crucible Index & Dashboard (M14) | PENDING | — | — |
+| A5: Online Opportunities Page (M10) | DONE | `c803824` | 4th CS tab `cs.opportunities`, OSM Overpass Benin/Nigeria lead finder, SSRF-safe audits, NGN/XOF pricing, M8 library, EN/FR drafts, NDPA/Benin compliance; `10/10` server + `1/1` Playwright |
+| A6: Telegram Routines & Interaction (M11,M13,M7) | DONE | pending | Morning/Night routines, `>= 7h` observed sleep scheduler, unified two-way bot (timers/memory/honest limits), Settings controls; `10/10` mocked Telegram tests passing |
+| A7: Crucible Index & Dashboard (M14) | IN_PROGRESS | — | — |
 | A8: Global UI Refresh (M15) | PENDING | — | — |
 | A9: Cardio Location Re-Acquisition (M16) | PENDING | — | — |
 | A10: Final Regression & Morning Report | PENDING | — | — |

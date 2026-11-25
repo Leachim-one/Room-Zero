@@ -29,6 +29,23 @@ import {
 } from './calendar.service.js';
 import { buildWorkoutPrescriptionMessage } from './bodyForgeTelegram.service.js';
 import { WEEKLY_SPLIT_TEMPLATE, generateWorkoutSession } from './bodyweight.service.js';
+import { parseTimerCommand, buildAuthoritativeTimerConfirmation } from './csTimerParser.service.js';
+import {
+  classifyUserIntentDeterministic,
+  buildAnswerFirstSystemDirective,
+  buildTinyStage1VariableExercises,
+  buildHonestFiveYearRelevanceAnswer,
+} from './csIntentClassifier.service.js';
+import {
+  retrieveRelevantMemories,
+  extractAndSaveMemoriesFromTurn,
+} from './csMemory.service.js';
+import {
+  buildMorningRoutineBrief,
+  buildGoodNightRecap,
+} from './telegramRoutines.service.js';
+import { getBuildStandardsAndReadiness } from './csBuildRubric.service.js';
+import { getOpportunitiesHubBootstrap } from './csOpportunitiesHub.service.js';
 
 const botReplySchema = z.object({
   reply: z.string().min(4).max(3200),
@@ -638,6 +655,108 @@ async function handleNaturalConversation(auth, rawText, extraOpts = {}) {
   const routed = classifyTelegramIntent(rawText);
   const meta = getTelegramSourceMeta(routed.source);
 
+  // M11: Wake greeting -> congratulate & send cross-module Today plan
+  if (/^(?:good\s+morning|i(?:'m|\s+am)\s+(?:up|awake)|just\s+woke\s+up|morning)[!.\s]*$/i.test(rawText.trim())) {
+    const brief = await buildMorningRoutineBrief(auth.userId, auth.tz, { wokenConfirmed: true });
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'cs_track',
+        title: brief.title,
+        text: brief.text,
+        deepLinkPath: brief.deepLinkPath,
+      },
+      extraOpts
+    );
+  }
+
+  // M11: Bedtime greeting -> warm Good Night recap + tomorrow's #1 first step
+  if (/^(?:good\s*night|going\s+to\s+(?:bed|sleep)|heading\s+to\s+bed|sleep\s+now)[!.\s]*$/i.test(rawText.trim())) {
+    const recap = await buildGoodNightRecap(auth.userId, auth.tz);
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'cs_track',
+        title: recap.title,
+        text: recap.text,
+        deepLinkPath: recap.deepLinkPath,
+      },
+      extraOpts
+    );
+  }
+
+  // M13: Honest impossibility handling — LinkedIn automated reading & native phone OS alarms
+  if (/\blinkedin\b/i.test(rawText) && /\b(check|read|scrape|open|visit|look\s+at|auto)/i.test(rawText)) {
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'cs_track',
+        title: 'LinkedIn Check Limit (Honest Reply)',
+        text: 'I cannot automatically read your logged-in LinkedIn profile because LinkedIn blocks automated access behind a login wall and its Terms of Service prohibit scraping.\n\nClosest alternative: Open CS Track -> Mentor -> Career & LinkedIn, save your profile URL as a link, and paste your Headline/About/Experience (or upload your LinkedIn "Save to PDF" export) for a full prioritized rewrite.',
+        deepLinkPath: '/cs',
+      },
+      extraOpts
+    );
+  }
+
+  if (/\b(phone\s+alarm|os\s+alarm|native\s+alarm|android\s+alarm|iphone\s+alarm|control\s+my\s+alarm|alarm\s+on\s+(?:my\s+)?phone|phone(?:'s)?\s+alarm)\b/i.test(rawText)) {
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'cs_track',
+        title: 'Phone Alarm Limit (Honest Reply)',
+        text: 'A Telegram bot cannot control or trigger your phone’s native OS clock alarm directly.\n\nClosest alternative: Send `/ring <label>` here for persistent Ring Mode Telegram alerts (repeats until tapped Done), or save reminders on your Calendar.',
+        deepLinkPath: '/settings',
+      },
+      extraOpts
+    );
+  }
+
+  // M4: Unified typo-tolerant exact timer execution from Telegram natural text
+  const timerCmd = parseTimerCommand(rawText);
+  if (timerCmd.isTimerCommand) {
+    if (timerCmd.needsDurationClarification) {
+      return sendDirectBotReply(
+        auth,
+        {
+          source: 'cs_track',
+          title: 'Timer Duration Needed',
+          text: 'How long should I set this timer for? Reply with an exact number (for example: "Start a 45 minute timer" or "Start a 10 second timer").',
+          deepLinkPath: '/cs',
+        },
+        extraOpts
+      );
+    }
+
+    const toolRes = await executeMentorTool({
+      userId: auth.userId,
+      user: auth.user,
+      toolName: timerCmd.action,
+      rawArgs: timerCmd.args || {},
+      timezone: auth.tz,
+    });
+    const activeTimerRow =
+      toolRes?.timer ||
+      toolRes?.card?.timer ||
+      (await CsActiveTimer.findOne({ userId: auth.userId }).lean().catch(() => null));
+    const exactReply =
+      timerCmd.action === 'start_timer'
+        ? buildAuthoritativeTimerConfirmation(
+            activeTimerRow || { targetDurationSec: timerCmd.durationSec || timerCmd.args?.durationSec || 60, timezone: auth.tz }
+          )
+        : toolRes?.resultSummary || toolRes?.message || 'Timer updated on your CS Track.';
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'cs_track',
+        title: 'Timer Updated',
+        text: exactReply,
+        deepLinkPath: '/cs',
+      },
+      extraOpts
+    );
+  }
+
   if (
     /\b(remind me|add event|schedule event|create event)\b/i.test(rawText) ||
     (routed.source === 'calendar' && /\b(20\d{2}-\d{2}-\d{2}|tomorrow|in \d+ (day|days|week|weeks)|on (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))\b/i.test(rawText))
@@ -661,16 +780,49 @@ async function handleNaturalConversation(auth, rawText, extraOpts = {}) {
     }
   }
 
-  const contextSummary =
+  // M2 & M1: Extract durable memory + retrieve shared facts + Answer-First routing
+  await extractAndSaveMemoriesFromTurn({
+    userId: auth.userId,
+    userMessage: rawText,
+    source: 'telegram',
+  }).catch(() => {});
+
+  const [relevantMemories, intentObj, contextSummaryBase] = await Promise.all([
+    retrieveRelevantMemories(auth.userId, rawText, 5).catch(() => []),
+    Promise.resolve(classifyUserIntentDeterministic(rawText)),
     routed.source === 'body_forge'
-      ? (await buildWorkoutSummaryText(auth)).text
-      : routed.source === 'calendar'
-      ? await buildTodaySummaryText(auth)
-      : await buildTodaySummaryText(auth);
+      ? buildWorkoutSummaryText(auth).then((w) => w.text)
+      : buildTodaySummaryText(auth),
+  ]);
+
+  let extraWorkContext = '';
+  if (/\b(build|portfolio|readiness|github|repo)\b/i.test(rawText)) {
+    const bStd = await getBuildStandardsAndReadiness(auth.userId, auth.tz).catch(() => null);
+    if (bStd?.readinessMeter) {
+      extraWorkContext += `\nCS Build Readiness: ${bStd.readinessMeter.readinessPct}% (${bStd.readinessMeter.readinessBand}), active tier: ${bStd.currentTier?.label}.`;
+    }
+  }
+  if (/\b(opportunit|lead|ngn|xof|client|cotonou|lagos|benin|nigeria|hustle)\b/i.test(rawText)) {
+    const oppsEnabled = await isFeatureEnabledForUser(auth.userId, 'cs.opportunities');
+    if (oppsEnabled) {
+      const hub = await getOpportunitiesHubBootstrap(auth.userId).catch(() => null);
+      if (hub) {
+        extraWorkContext += `\nOnline Opportunities Hub: ${hub.savedLeads?.length || 0} saved local leads, NGN/XOF packages ready, M8 11 hustles scored.`;
+      }
+    }
+  }
+
+  const memoryBlock =
+    relevantMemories.length > 0
+      ? `\nShared User Memory:\n${relevantMemories.map((m) => `- [${m.category}] ${m.fact}`).join('\n')}`
+      : '';
+  const contextSummary = `${contextSummaryBase}${extraWorkContext}${memoryBlock}`;
+  const answerFirstDirective = buildAnswerFirstSystemDirective(intentObj);
 
   const systemPrompt =
     `You are the Room Zero ${meta.label} assistant replying inside Telegram.\n` +
-    `Keep your reply warm, direct, factual, and concise (2-6 short lines). Never invent data or ignore user state.\n` +
+    `${answerFirstDirective}\n` +
+    `Keep your reply warm, direct, factual, and concise (2-7 short lines). Never invent data or ignore user questions.\n` +
     `Current user context:\n${contextSummary}\n` +
     `Respond ONLY in strict JSON: {"reply": "..."}`;
 
@@ -680,10 +832,11 @@ async function handleNaturalConversation(auth, rawText, extraOpts = {}) {
       ? await extraOpts.llmImpl({ systemPrompt, userPrompt: routed.query || rawText, source: routed.source })
       : await callGroqJson({
           feature: 'general_json',
+          purpose: 'chat_fast',
           systemPrompt,
           userPrompt: routed.query || rawText,
           temperature: 0.4,
-          maxTokens: 400,
+          maxTokens: 450,
           timeoutMs: 7000,
           skipCache: true,
         });
@@ -696,7 +849,13 @@ async function handleNaturalConversation(auth, rawText, extraOpts = {}) {
   }
 
   if (!replyText) {
-    replyText = contextSummary;
+    if (intentObj.intent === 'exercise_request') {
+      replyText = buildTinyStage1VariableExercises();
+    } else if (intentObj.intent === 'career_question' && /\b5\s*years?|five\s+years?|relevant\b/i.test(rawText)) {
+      replyText = buildHonestFiveYearRelevanceAnswer();
+    } else {
+      replyText = contextSummaryBase;
+    }
   }
 
   return sendDirectBotReply(

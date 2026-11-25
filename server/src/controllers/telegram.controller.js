@@ -27,6 +27,10 @@ import {
 } from '../services/telegramRing.service.js';
 import { sendTelegramEncouragement } from '../services/telegramEncouragement.service.js';
 import { processTelegramUpdate } from '../services/telegramBot.service.js';
+import {
+  getTelegramRoutinesOverview,
+  updateTelegramRoutines,
+} from '../services/telegramRoutines.service.js';
 
 export const testTelegramSchema = z.object({
   body: z
@@ -341,4 +345,31 @@ export const postDevTriggerNudge = asyncHandler(async (req, res) => {
   });
 
   return sendOk(res, 200, result, 'Proactive nudge delivery executed');
+});
+
+export const routinePatchSchema = z.object({
+  body: z.object({
+    morningEnabled: z.boolean().optional(),
+    nightEnabled: z.boolean().optional(),
+    wakeTimeHHMM: z.string().regex(/^\d{1,2}:\d{2}$/).optional(),
+    bedtimeHHMM: z.string().regex(/^\d{1,2}:\d{2}$/).optional(),
+    internshipDays: z.array(z.string().max(16)).max(7).optional(),
+    internshipWindow: z.string().max(24).optional(),
+    peakFocusWindow: z.string().max(24).optional(),
+  }),
+});
+
+export const getTelegramRoutines = asyncHandler(async (req, res) => {
+  const data = await getTelegramRoutinesOverview(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const patchTelegramRoutines = asyncHandler(async (req, res) => {
+  const data = await updateTelegramRoutines(req.user._id, req.body || {}, req.user.timezone);
+  return sendOk(
+    res,
+    200,
+    data,
+    data.sleepAdjusted ? data.sleepGuardNote : 'Morning/night routine schedule saved'
+  );
 });

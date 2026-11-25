@@ -22,6 +22,7 @@ import {
   getMuslimObservancesForYear,
   getSubscribedObservancesInRange,
   isNoveltyObservance,
+  addDaysToDateKey,
 } from '../src/services/calendarObservances.service.js';
 import {
   computeReminderTriggerDate,
@@ -56,6 +57,7 @@ describe('Phase Q5 (R10 + R7): Calendar Reminders, Observances & Body Forge Tele
     });
     createdUserIds.push(u._id);
     if (chatId) {
+      await CsNotificationSetting.deleteMany({ 'channels.telegram.chatId': String(chatId) });
       await CsNotificationSetting.create({
         userId: u._id,
         timezone: 'Africa/Lagos',
@@ -208,6 +210,9 @@ describe('Phase Q5 (R10 + R7): Calendar Reminders, Observances & Body Forge Tele
     const { user, token } = await makeUser('cal_api', '711222333');
     const mock = makeMockFetchRecorder();
 
+    const evDate = addDaysToDateKey(new Date().toISOString().slice(0, 10), 2);
+    const prevDate = addDaysToDateKey(evDate, -1);
+
     // API CRUD lifecycle
     const createRes = await fetch(`${apiUrl}/calendar/events`, {
       method: 'POST',
@@ -215,7 +220,7 @@ describe('Phase Q5 (R10 + R7): Calendar Reminders, Observances & Body Forge Tele
       body: JSON.stringify({
         title: 'Nigerian Passport Expiry',
         category: 'document_expiry',
-        date: '2026-11-23',
+        date: evDate,
         time: '14:00',
         allDay: false,
         reminders: [
@@ -228,10 +233,10 @@ describe('Phase Q5 (R10 + R7): Calendar Reminders, Observances & Body Forge Tele
     const createdJson = await createRes.json();
     const evId = createdJson.data.event.id;
 
-    // Trigger catch-up at 2026-11-22 14:30 Lagos (13:30 UTC) -> fires the 1-day-before reminder (14:00 Lagos), not the 2h-before (2026-11-23 12:00 Lagos)
+    // Trigger catch-up 30m after the 1-day-before reminder (14:00 Lagos -> 13:00 UTC), before the 2h-before reminder on evDate
     const sweep1 = await processDueCalendarReminders({
       userId: user._id,
-      now: new Date('2026-11-22T13:30:00.000Z'),
+      now: new Date(`${prevDate}T13:30:00.000Z`),
       fetchImpl: mock.fetchImpl,
       tokenOverride: '999:MockToken',
       skipRatePace: true,
@@ -243,7 +248,7 @@ describe('Phase Q5 (R10 + R7): Calendar Reminders, Observances & Body Forge Tele
     const countBefore = mock.calls.length;
     await processDueCalendarReminders({
       userId: user._id,
-      now: new Date('2026-11-22T13:35:00.000Z'),
+      now: new Date(`${prevDate}T13:35:00.000Z`),
       fetchImpl: mock.fetchImpl,
       tokenOverride: '999:MockToken',
       skipRatePace: true,

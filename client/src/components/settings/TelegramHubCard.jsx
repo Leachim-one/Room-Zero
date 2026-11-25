@@ -67,6 +67,18 @@ export default function TelegramHubCard() {
   });
   const [sendingBfNow, setSendingBfNow] = useState(false);
 
+  // Phase A6: Morning / Good Night Routine & >=7h Sleep Scheduler
+  const [routineState, setRoutineState] = useState({
+    morningEnabled: true,
+    nightEnabled: true,
+    wakeTimeHHMM: '06:30',
+    bedtimeHHMM: '22:30',
+    internshipWindow: '09:00-14:00',
+    peakFocusWindow: '19:00-21:00',
+  });
+  const [routineRec, setRoutineRec] = useState(null);
+  const [savingRoutine, setSavingRoutine] = useState(false);
+
   const [encPreview, setEncPreview] = useState(null);
   const [actionBanner, setActionBanner] = useState(null);
 
@@ -109,13 +121,18 @@ export default function TelegramHubCard() {
 
   const fetchHubState = useCallback(async () => {
     try {
-      const [stRes, ringRes] = await Promise.all([
+      const [stRes, ringRes, rotRes] = await Promise.all([
         api.get('/telegram/status'),
         api.get('/telegram/ring/active'),
+        api.get('/telegram/routines').catch(() => null),
       ]);
       applyServerStatus(stRes.data?.data);
       setActiveRings(ringRes.data?.data?.alerts || []);
       setDisclosure(ringRes.data?.data?.disclosure || null);
+      if (rotRes?.data?.data?.routine) {
+        setRoutineState(rotRes.data.data.routine);
+        setRoutineRec(rotRes.data.data.recommendation || null);
+      }
     } catch {
       // Handled gracefully in card status
     } finally {
@@ -778,6 +795,101 @@ export default function TelegramHubCard() {
             />
           </label>
         </div>
+      </div>
+
+      {/* Phase A6: Morning & Good Night Routines + >=7h Sleep Schedule */}
+      <div
+        data-testid="telegram-routines-panel"
+        className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 space-y-3 text-xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="font-mono font-bold text-slate-800 dark:text-slate-100">
+            Morning / Good Night Routines &amp; &gt;=7h Sleep Schedule
+          </div>
+          {routineRec && (
+            <button
+              type="button"
+              data-testid="telegram-accept-sleep-rec-btn"
+              disabled={savingRoutine}
+              onClick={async () => {
+                setSavingRoutine(true);
+                try {
+                  const res = await api.patch('/telegram/routines', {
+                    wakeTimeHHMM: routineRec.recommendedWakeHHMM,
+                    bedtimeHHMM: routineRec.recommendedBedtimeHHMM,
+                    peakFocusWindow: routineRec.peakFocusWindow,
+                  });
+                  if (res.data?.data?.routine) setRoutineState(res.data.data.routine);
+                  toast.success(res.data?.message || 'Recommended schedule accepted');
+                } catch {
+                  toast.error('Could not save schedule');
+                } finally {
+                  setSavingRoutine(false);
+                }
+              }}
+              className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[10px] font-bold uppercase"
+            >
+              Accept Recommended ({routineRec.recommendedWakeHHMM} / {routineRec.recommendedBedtimeHHMM})
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono">
+          <label className="space-y-1">
+            <span className="text-[10px] uppercase text-slate-500 block">Wake Time</span>
+            <input
+              type="time"
+              data-testid="telegram-routine-wake"
+              value={routineState.wakeTimeHHMM || '06:30'}
+              onChange={(e) => setRoutineState((p) => ({ ...p, wakeTimeHHMM: e.target.value }))}
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="text-[10px] uppercase text-slate-500 block">Bedtime (&gt;=7h rest)</span>
+            <input
+              type="time"
+              data-testid="telegram-routine-bed"
+              value={routineState.bedtimeHHMM || '22:30'}
+              onChange={(e) => setRoutineState((p) => ({ ...p, bedtimeHHMM: e.target.value }))}
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+            />
+          </label>
+          <div className="flex items-end">
+            <button
+              type="button"
+              data-testid="telegram-routine-save-btn"
+              disabled={savingRoutine}
+              onClick={async () => {
+                setSavingRoutine(true);
+                try {
+                  const res = await api.patch('/telegram/routines', {
+                    wakeTimeHHMM: routineState.wakeTimeHHMM,
+                    bedtimeHHMM: routineState.bedtimeHHMM,
+                    morningEnabled: routineState.morningEnabled,
+                    nightEnabled: routineState.nightEnabled,
+                  });
+                  const d = res.data?.data;
+                  if (d?.routine) setRoutineState(d.routine);
+                  toast.success(d?.sleepAdjusted ? d.sleepGuardNote : 'Routine schedule saved');
+                } catch {
+                  toast.error('Could not update routine schedule');
+                } finally {
+                  setSavingRoutine(false);
+                }
+              }}
+              className="w-full px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold"
+            >
+              {savingRoutine ? 'Saving...' : 'Save Sleep Schedule'}
+            </button>
+          </div>
+        </div>
+
+        {routineRec?.reasoning && (
+          <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            {routineRec.reasoning}
+          </p>
+        )}
       </div>
 
       {/* Two-Way Bot Command Quick Reference */}

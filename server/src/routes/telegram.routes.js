@@ -18,6 +18,9 @@ import {
   postSendEncouragement,
   postDevTriggerNudge,
   postTelegramWebhook,
+  routinePatchSchema,
+  getTelegramRoutines,
+  patchTelegramRoutines,
 } from '../controllers/telegram.controller.js';
 
 const router = Router();
@@ -36,5 +39,7 @@ router.post('/ring/test', validate(testRingAlertSchema), postTestRingAlert);
 router.post('/ring/:id/action', validate(ringActionSchema), postRingAlertAction);
 router.post('/encouragement/send', validate(sendEncouragementSchema), postSendEncouragement);
 router.post('/dev/trigger-nudge', validate(devTriggerNudgeSchema), postDevTriggerNudge);
+router.get('/routines', getTelegramRoutines);
+router.patch('/routines', validate(routinePatchSchema), patchTelegramRoutines);
 
 export default router;
