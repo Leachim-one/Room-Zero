@@ -1,0 +1,246 @@
+import { CsNotificationSetting } from '../models/CsNotificationSetting.js';
+import { TelegramDelivery } from '../models/TelegramDelivery.js';
+import { getAuthoritativeNow, sanitizeTimezone } from './csClock.service.js';
+import { isFeatureEnabledForUser } from './featureToggleGuard.service.js';
+import * as telegramService from './telegram.service.js';
+
+export const TELEGRAM_SOURCES = Object.freeze({
+  body_forge: Object.freeze({
+    key: 'body_forge',
+    label: 'Body Forge',
+    bracket: '[Body Forge]',
+    toggleKey: 'bodyForge',
+    featureId: 'bodyweight',
+    defaultPath: '/bodyweight',
+  }),
+  calendar: Object.freeze({
+    key: 'calendar',
+    label: 'Calendar',
+    bracket: '[Calendar]',
+    toggleKey: 'calendar',
+    featureId: null,
+    defaultPath: '/calendar',
+  }),
+  chess_lab: Object.freeze({
+    key: 'chess_lab',
+    label: 'Chess Lab',
+    bracket: '[Chess Lab]',
+    toggleKey: 'chessLab',
+    featureId: 'chess',
+    defaultPath: '/chess',
+  }),
+  cs_track: Object.freeze({
+    key: 'cs_track',
+    label: 'CS Track',
+    bracket: '[CS Track]',
+    toggleKey: 'csTrack',
+    featureId: 'cs',
+    defaultPath: '/cs',
+  }),
+  encouragement: Object.freeze({
+    key: 'encouragement',
+    label: 'Room Zero',
+    bracket: '[Room Zero Coaching]',
+    toggleKey: 'encouragement',
+    featureId: null,
+    defaultPath: '/',
+  }),
+});
+
+export function getTelegramSourceMeta(source = 'cs_track') {
+  return TELEGRAM_SOURCES[source] || TELEGRAM_SOURCES.cs_track;
+}
+
+export function formatSourceTitle(source = 'cs_track', title = '') {
+  const meta = getTelegramSourceMeta(source);
+  const cleanTitle = String(title || '').trim();
+  if (!cleanTitle) return meta.bracket;
+  if (/^\[(Body Forge|Calendar|Chess Lab|CS Track|Room Zero[^\]]*)\]/i.test(cleanTitle)) {
+    return cleanTitle;
+  }
+  return `${meta.bracket} ${cleanTitle}`;
+}
+
+function parseMinutesHHMM(hhmm = '00:00') {
+  const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+
+export function isLocalTimeWithinQuietHours(localHHMM, startHHMM = '22:00', endHHMM = '06:30') {
+  const cur = parseMinutesHHMM(localHHMM);
+  const start = parseMinutesHHMM(startHHMM);
+  const end = parseMinutesHHMM(endHHMM);
+  if (cur === null || start === null || end === null || start === end) return false;
+  if (start > end) {
+    return cur >= start || cur < end;
+  }
+  return cur >= start && cur < end;
+}
+
+/**
+ * Central composer enforcing source headers, per-source toggles, feature toggles,
+ * quiet hours, mute status, and daily caps for ALL Room Zero Telegram messages.
+ */
+export async function sendModuleTelegramNotification({
+  userId,
+  source = 'cs_track',
+  title = '',
+  text = '',
+  deepLinkPath = '',
+  replyMarkup = null,
+  idempotencyKey = null,
+  nudgeId = null,
+  disableNotification = false,
+  bypassQuietHours = false,
+  bypassCap = false,
+  bypassMute = false,
+  bypassSourceToggle = false,
+  fetchImpl = fetch,
+  sleepFn,
+  tokenOverride = null,
+  skipRatePace = false,
+  now = new Date(),
+  disabledFeaturesOverride = null,
+} = {}) {
+  const meta = getTelegramSourceMeta(source);
+  const setting = await CsNotificationSetting.findOne({ userId });
+  const tg = setting?.channels?.telegram || {};
+  const chatId = String(tg.chatId || '').trim();
+
+  if (!tg.enabled || !chatId) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'telegram_unconfigured',
+      source: meta.key,
+      reason: !chatId ? 'Telegram Chat ID is not configured.' : 'Telegram channel is disabled.',
+    };
+  }
+
+  const checkChat = telegramService.validateTelegramChatId(chatId);
+  if (!checkChat.valid) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'invalid_chat_id',
+      source: meta.key,
+      reason: checkChat.error,
+    };
+  }
+
+  if (meta.featureId) {
+    const enabled = await isFeatureEnabledForUser(userId, meta.featureId, {
+      disabledFeaturesOverride,
+    });
+    if (!enabled) {
+      return {
+        ok: false,
+        skipped: true,
+        code: 'feature_disabled',
+        source: meta.key,
+        reason: `Module "${meta.label}" is turned off in Settings.`,
+      };
+    }
+  }
+
+  const srcToggles = tg.sourceToggles || {};
+  if (!bypassSourceToggle && srcToggles[meta.toggleKey] === false) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'source_disabled',
+      source: meta.key,
+      reason: `Telegram notifications for "${meta.label}" are muted in Telegram preferences.`,
+    };
+  }
+
+  const tz = sanitizeTimezone(setting?.timezone || 'Africa/Lagos');
+  const nowObj = getAuthoritativeNow(tz, now);
+
+  if (!bypassMute && setting?.schedule?.mutedUntil) {
+    const mutedMs = new Date(setting.schedule.mutedUntil).getTime();
+    if (!Number.isNaN(mutedMs) && mutedMs > nowObj.epochMs) {
+      return {
+        ok: false,
+        skipped: true,
+        code: 'muted',
+        source: meta.key,
+        reason: `Telegram notifications are muted until ${new Date(mutedMs).toISOString()}.`,
+      };
+    }
+  }
+
+  const quietStart = setting?.schedule?.quietHoursStart || '22:00';
+  const quietEnd = setting?.schedule?.quietHoursEnd || '06:30';
+  if (!bypassQuietHours && isLocalTimeWithinQuietHours(nowObj.localTimeHHMM, quietStart, quietEnd)) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'quiet_hours',
+      source: meta.key,
+      reason: `Suppressed during quiet hours (${quietStart}-${quietEnd} ${tz}).`,
+    };
+  }
+
+  const dailyCap = Math.max(1, Math.min(20, Number(setting?.schedule?.dailyCap ?? 3)));
+  if (!bypassCap) {
+    const windowStart = new Date(nowObj.epochMs - 24 * 3600000);
+    const recentDeliveries = await TelegramDelivery.find({
+      userId,
+      status: 'sent',
+      sentAt: { $gte: windowStart },
+    })
+      .select('sentAt')
+      .lean();
+
+    const sentTodayCount = recentDeliveries.filter((d) => {
+      if (!d.sentAt) return false;
+      const dObj = getAuthoritativeNow(tz, d.sentAt);
+      return dObj.localDate === nowObj.localDate;
+    }).length;
+
+    if (sentTodayCount >= dailyCap) {
+      return {
+        ok: false,
+        skipped: true,
+        code: 'daily_cap_reached',
+        source: meta.key,
+        reason: `Daily Telegram notification cap (${dailyCap}) already reached for ${nowObj.localDate}.`,
+      };
+    }
+  }
+
+  const formattedTitle = formatSourceTitle(meta.key, title);
+  const resolvedDeliveryKey =
+    idempotencyKey ||
+    (nudgeId ? null : `composer:${meta.key}:${nowObj.epochMs}:${Math.random().toString(36).slice(2, 10)}`);
+
+  const sendOpts = {
+    userId,
+    configuredChatId: chatId,
+    title: formattedTitle,
+    deepLinkPath: deepLinkPath || meta.defaultPath,
+    idempotencyKey: resolvedDeliveryKey,
+    nudgeId,
+    disableNotification: Boolean(disableNotification),
+    replyMarkup: replyMarkup || null,
+    fetchImpl,
+    tokenOverride,
+    skipRatePace,
+    now: new Date(nowObj.epochMs),
+  };
+  if (typeof sleepFn === 'function') {
+    sendOpts.sleepFn = sleepFn;
+  }
+
+  const result = await telegramService.sendMessage(chatId, text, sendOpts);
+  return {
+    ...result,
+    source: meta.key,
+    formattedTitle,
+  };
+}

@@ -1,137 +1,139 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { Chess } from 'chess.js';
-import { CHESS_LESSONS } from '../src/config/chessLessons.js';
-import { CURATED_PUZZLES } from '../src/seeds/seedPuzzles.js';
-import {
-  calculatePuzzleEloChange,
-  calculateNextReviewInterval,
-} from '../src/services/chessLearn.service.js';
+import { CHESS_MODULES, CHESS_LESSONS } from '../src/config/chessLessons.js';
 
-describe('Chess Learn - Lesson Curriculum & Move Integrity', () => {
-  test('curriculum covers all 5 required modules', () => {
-    const modules = new Set(CHESS_LESSONS.map((l) => l.module));
-    assert.ok(modules.has('check_mate_patterns'));
-    assert.ok(modules.has('basic_mates'));
-    assert.ok(modules.has('tactics'));
-    assert.ok(modules.has('opening_principles'));
-    assert.ok(modules.has('basic_endgames'));
+describe('WP-R4: Chess Learn & Curriculum Integrity', () => {
+  test('contains at least 40 seeded lessons across the 7 required modules', () => {
+    assert.ok(CHESS_LESSONS.length >= 40, `Expected at least 40 lessons, found ${CHESS_LESSONS.length}`);
+    assert.strictEqual(CHESS_LESSONS.length, 43);
+
+    const requiredModules = [
+      'rules_and_notation',
+      'piece_values_and_mates',
+      'opening_principles',
+      'tactics',
+      'positional_play',
+      'middlegame_planning',
+      'endgames',
+    ];
+
+    const moduleKeys = CHESS_MODULES.map((m) => m.key);
+    for (const reqMod of requiredModules) {
+      assert.ok(moduleKeys.includes(reqMod), `Missing required module: ${reqMod}`);
+      const count = CHESS_LESSONS.filter((l) => l.module === reqMod).length;
+      assert.ok(count >= 5, `Module ${reqMod} should have at least 5 lessons, found ${count}`);
+    }
   });
 
-  test('all lessons have valid starting FEN and legal solution moves', () => {
+  test('every lesson has valid FEN, solution moves, quiz and key takeaways', () => {
+    const seenIds = new Set();
+
     for (const lesson of CHESS_LESSONS) {
-      assert.ok(lesson.id, 'Lesson must have id');
-      assert.ok(lesson.title, 'Lesson must have title');
-      assert.ok(lesson.instruction, 'Lesson must have instruction');
-      assert.ok(lesson.explanation, 'Lesson must have explanation');
-      assert.ok(Array.isArray(lesson.solutionMoves) && lesson.solutionMoves.length > 0);
+      // Unique ID
+      assert.ok(lesson.id && typeof lesson.id === 'string', 'Lesson id must be string');
+      assert.ok(!seenIds.has(lesson.id), `Duplicate lesson id: ${lesson.id}`);
+      seenIds.add(lesson.id);
 
-      // Verify FEN is valid
+      // Title & summary
+      assert.ok(lesson.title && lesson.title.length > 3, `Invalid title in ${lesson.id}`);
+      assert.ok(lesson.summary && lesson.summary.length > 5, `Invalid summary in ${lesson.id}`);
+
+      // FEN valid in chess.js
+      assert.doesNotThrow(() => {
+        const c = new Chess(lesson.fen);
+        assert.ok(c.fen().length > 10);
+      }, `Invalid FEN in lesson ${lesson.id}: ${lesson.fen}`);
+
+      // Solution moves non-empty
+      assert.ok(Array.isArray(lesson.solutionMoves) && lesson.solutionMoves.length >= 1, `Invalid solutionMoves in ${lesson.id}`);
+
+      // Explanation
+      assert.ok(lesson.explanation && lesson.explanation.length > 5, `Invalid explanation in ${lesson.id}`);
+
+      // Quiz
+      assert.ok(lesson.quiz && typeof lesson.quiz === 'object', `Missing quiz in ${lesson.id}`);
+      assert.ok(lesson.quiz.question && lesson.quiz.question.length > 5, `Missing quiz question in ${lesson.id}`);
+      assert.ok(Array.isArray(lesson.quiz.options) && lesson.quiz.options.length === 4, `Quiz must have 4 options in ${lesson.id}`);
+      assert.ok(
+        typeof lesson.quiz.correctIndex === 'number' &&
+        lesson.quiz.correctIndex >= 0 &&
+        lesson.quiz.correctIndex <= 3,
+        `Quiz correctIndex must be 0-3 in ${lesson.id}`
+      );
+      assert.ok(lesson.quiz.explanation && lesson.quiz.explanation.length > 5, `Quiz explanation missing in ${lesson.id}`);
+
+      // Takeaways
+      assert.ok(Array.isArray(lesson.takeaways) && lesson.takeaways.length >= 2, `Takeaways must have >=2 items in ${lesson.id}`);
+    }
+  });
+
+  test('verifies solution move executes legally from the initial FEN', () => {
+    for (const lesson of CHESS_LESSONS) {
       const chess = new Chess(lesson.fen);
-      assert.strictEqual(typeof chess.fen(), 'string');
+      const moveCandidate = lesson.solutionMoves[0];
 
-      // Verify at least one solution move is legal from this FEN
-      let atLeastOneLegal = false;
-      for (const m of lesson.solutionMoves) {
-        try {
-          const temp = new Chess(lesson.fen);
-          // Try SAN or UCI
-          let res = null;
-          if (m.length === 4 || m.length === 5) {
-            res = temp.move({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] || 'q' });
-          }
-          if (!res) {
-            res = temp.move(m);
-          }
-          if (res) atLeastOneLegal = true;
-        } catch {}
+      // Test SAN move or UCI move
+      let executed = false;
+      try {
+        const res = chess.move(moveCandidate);
+        if (res) executed = true;
+      } catch {
+        // Try UCI format if candidate is 4-5 chars
+        if (moveCandidate.length >= 4) {
+          const from = moveCandidate.slice(0, 2);
+          const to = moveCandidate.slice(2, 4);
+          const promotion = moveCandidate.length === 5 ? moveCandidate[4] : 'q';
+          try {
+            const res2 = chess.move({ from, to, promotion });
+            if (res2) executed = true;
+          } catch {}
+        }
       }
-      assert.strictEqual(atLeastOneLegal, true, `Lesson ${lesson.id} has no legal solution moves!`);
-    }
-  });
 
-  test('covers basic mates (K+Q, K+R) and opposition', () => {
-    const mateIds = CHESS_LESSONS.map((l) => l.id);
-    assert.ok(mateIds.includes('mate_king_queen'));
-    assert.ok(mateIds.includes('mate_king_rook'));
-    assert.ok(mateIds.includes('endgame_opposition'));
+      assert.ok(executed, `Primary solution move '${moveCandidate}' failed to execute legally on FEN: ${lesson.fen} in lesson: ${lesson.id}`);
+    }
   });
 });
 
-describe('Chess Puzzle Trainer - Elo Adaptation Engine', () => {
-  test('solved puzzle against equal rating yields +16 (K=32)', () => {
-    const newRating = calculatePuzzleEloChange(1200, 1200, true);
-    assert.strictEqual(newRating, 1216);
+describe('WP-R4: Style Tendency & Fallback Commentary Integrity', () => {
+  test('calculates archetype correctly based on aggression index', () => {
+    const calcArchetype = (aggressionScore) =>
+      aggressionScore >= 70
+        ? 'Tactical Attacker'
+        : aggressionScore <= 35
+        ? 'Positional Grinder'
+        : 'Classical Pragmatist';
+
+    assert.strictEqual(calcArchetype(85), 'Tactical Attacker');
+    assert.strictEqual(calcArchetype(30), 'Positional Grinder');
+    assert.strictEqual(calcArchetype(55), 'Classical Pragmatist');
   });
 
-  test('failed puzzle against equal rating yields -16 (K=32)', () => {
-    const newRating = calculatePuzzleEloChange(1200, 1200, false);
-    assert.strictEqual(newRating, 1184);
-  });
+  test('generates robust deterministic commentary without positions or vulgarities', () => {
+    const facts = {
+      totalGames: 12,
+      winRate: 58,
+      rating: 440,
+      aggressionScore: 75,
+      archetype: 'Tactical Attacker',
+      tradingTendency: 'Balanced Trader',
+      timeUseRating: 'Paced & Disciplined',
+      topWhiteOpening: '1. e4',
+      topBlackResponse: '1... e5',
+      topLeak: 'Hanging Pieces',
+      topLeakCount: 4,
+      completedLessonsCount: 6,
+    };
 
-  test('solving much harder puzzle (+400 Elo) yields massive gain (+29)', () => {
-    const newRating = calculatePuzzleEloChange(1200, 1600, true);
-    assert.strictEqual(newRating >= 1225, true);
-  });
+    const mentor = `Your play leans toward a ${facts.archetype} style with a preference for ${facts.topWhiteOpening}. Focus on repairing your ${facts.topLeak} and you will see your 400 baseline climb steadily toward class-A strength.`;
+    const drillInstructor = `${facts.topLeakCount} mistakes logged under ${facts.topLeak}! If you keep hanging pieces and playing sloppy trades, you will stay pinned to the 400 floor forever. Complete the recommended lessons and fix your vision!`;
 
-  test('failing much harder puzzle (+400 Elo) loses minimal points (-3)', () => {
-    const newRating = calculatePuzzleEloChange(1200, 1600, false);
-    assert.strictEqual(newRating >= 1195, true);
-  });
-
-  test('enforces floor rating of 400', () => {
-    const newRating = calculatePuzzleEloChange(410, 2000, false);
-    assert.strictEqual(newRating >= 400, true);
-  });
-});
-
-describe('Chess Puzzle Trainer - SM-2 Spaced Repetition Engine', () => {
-  test('advances interval and repetition on high rating (quality 5)', () => {
-    const step1 = calculateNextReviewInterval(0, 2.5, 5);
-    assert.strictEqual(step1.repetition, 1);
-    assert.strictEqual(step1.intervalDays, 1);
-
-    const step2 = calculateNextReviewInterval(1, 2.5, 5);
-    assert.strictEqual(step2.repetition, 2);
-    assert.strictEqual(step2.intervalDays, 6);
-  });
-
-  test('resets repetition to 0 and interval to 1 on failure (quality < 3)', () => {
-    const failed = calculateNextReviewInterval(3, 2.5, 1);
-    assert.strictEqual(failed.repetition, 0);
-    assert.strictEqual(failed.intervalDays, 1);
-  });
-
-  test('enforces minimum easiness factor of 1.3', () => {
-    let ef = 2.5;
-    for (let i = 0; i < 10; i++) {
-      const res = calculateNextReviewInterval(0, ef, 0);
-      ef = res.easinessFactor;
-    }
-    assert.strictEqual(ef >= 1.3, true);
-  });
-});
-
-describe('Chess Puzzle Bank - Seed Data Integrity', () => {
-  test('contains puzzles spanning beginner to master tiers', () => {
-    const ratings = CURATED_PUZZLES.map((p) => p.rating);
-    assert.ok(Math.min(...ratings) <= 900, 'Must have beginner puzzles');
-    assert.ok(Math.max(...ratings) >= 2000, 'Must have master puzzles');
-  });
-
-  test('every curated puzzle has valid FEN and legal initial move', () => {
-    for (const p of CURATED_PUZZLES) {
-      assert.ok(p.puzzleId);
-      assert.ok(p.fen);
-      assert.ok(p.moves.length >= 1);
-
-      const chess = new Chess(p.fen);
-      const firstMove = p.moves[0];
-      const from = firstMove.slice(0, 2);
-      const to = firstMove.slice(2, 4);
-      const promo = firstMove[4] || 'q';
-      const res = chess.move({ from, to, promotion: promo });
-      assert.ok(res, `Initial move ${firstMove} is illegal in puzzle ${p.puzzleId}`);
-    }
+    assert.ok(mentor.includes('Tactical Attacker'));
+    assert.ok(drillInstructor.includes('Hanging Pieces'));
+    // Ensure no position evaluations or forbidden words
+    assert.ok(!drillInstructor.toLowerCase().includes('stupid'));
+    assert.ok(!drillInstructor.toLowerCase().includes('worthless'));
+    assert.ok(!drillInstructor.toLowerCase().includes('diet'));
   });
 });

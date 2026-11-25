@@ -12,6 +12,9 @@ export const getPrompt = asyncHandler(async (req, res) => {
   const result = await getActiveWritingPrompt({
     userId: req.user._id,
     promptId: req.query.promptId,
+    mode: req.query.mode,
+    category: req.query.category,
+    excludePromptId: req.query.excludePromptId,
   });
 
   res.status(200).json({
@@ -26,13 +29,14 @@ export const getPrompt = asyncHandler(async (req, res) => {
  * Submits writing composition for 50/50 deterministic and AI grading.
  */
 export const submitWriting = asyncHandler(async (req, res) => {
-  const { promptId, text, clientElapsedMs } = req.body;
+  const { promptId, text, clientElapsedMs, targetWords } = req.body;
 
   const result = await gradeAndRecordWritingSession({
     userId: req.user._id,
     promptId,
     text,
     clientElapsedMs,
+    targetWords,
   });
 
   res.status(200).json({

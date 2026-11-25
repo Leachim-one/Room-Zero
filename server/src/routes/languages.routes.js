@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { requireFeature } from '../middleware/requireFeature.middleware.js';
 import { uploadAudio } from '../middleware/upload.middleware.js';
 import {
   listItems,
@@ -32,8 +33,12 @@ import {
 
 const router = Router();
 
-// All language routes require authenticated user
+// All language routes require authenticated user and enabled Languages module
 router.use(requireAuth);
+router.use(requireFeature('languages'));
+router.use('/igbo', requireFeature('languages.igbo'));
+router.use('/french', requireFeature('languages.french'));
+router.use('/english', requireFeature('languages.english'));
 
 // --- IGBO MINI APP ROUTES ---
 

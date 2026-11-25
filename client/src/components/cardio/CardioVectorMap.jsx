@@ -8,21 +8,24 @@ if (typeof maplibregl.setWorkerUrl === 'function') {
   maplibregl.setWorkerUrl(maplibreWorkerUrl);
 }
 import { useAppTheme } from '../../hooks/useAppTheme.js';
-import { CARDIO_MAP_CONFIG, RASTER_FALLBACK_STYLE } from '../../config/cardioMapConfig.js';
 import {
-  computeDistanceMarkers,
+  CARDIO_MAP_CONFIG,
+  RASTER_FALLBACK_STYLE,
+  createOfflineFallbackStyle,
+} from '../../config/cardioMapConfig.js';
+import {
   haversineDistanceMeters,
   autoCloseLoopCheck,
   computePathDistanceMeters,
   interpolatePointAlongPolyline,
   formatDuration,
   toLngLat,
-  toLatLng,
-  isPlausibleLagosCoords,
-  formatGpsAccuracy,
-  classifyGpsFix,
-  getCameraSettingsForFix,
 } from '../../utils/cardioTrackingUtils.js';
+import {
+  computeExactKmPoints,
+  computeDirectionChevrons,
+  layoutKmPointersForViewport,
+} from '../../utils/cardioKmMarkers.js';
 import {
   Crosshair,
   Compass,
@@ -105,14 +108,14 @@ const createMarkerElement = ({ label, type = 'waypoint', isDraggable = false }) 
 };
 
 /**
- * Creates the pulsing user location GPS puck element
+ * Creates the pulsing user location GPS puck element with directional heading cone
  */
 const createUserPuckElement = (isSimulated = false) => {
   const el = document.createElement('div');
   el.className = 'cardio-user-puck-container cardio-custom-marker cardio-runner-marker';
   el.style.position = 'relative';
-  el.style.width = '32px';
-  el.style.height = '32px';
+  el.style.width = '36px';
+  el.style.height = '36px';
   el.style.display = 'flex';
   el.style.alignItems = 'center';
   el.style.justifyContent = 'center';
@@ -122,6 +125,25 @@ const createUserPuckElement = (isSimulated = false) => {
   const haloColor = isSimulated ? 'rgba(56, 189, 248, 0.45)' : 'rgba(234, 88, 12, 0.45)';
 
   el.innerHTML = `
+    <div class="user-puck-heading-cone" style="
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      pointer-events: none;
+      transform-origin: center center;
+    ">
+      <div style="
+        width: 0;
+        height: 0;
+        margin-top: -2px;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-bottom: 11px solid ${color};
+        filter: drop-shadow(0 0 3px rgba(255,255,255,0.85));
+      "></div>
+    </div>
     <div class="user-puck-halo" style="
       position: absolute;
       width: 28px;
@@ -140,6 +162,93 @@ const createUserPuckElement = (isSimulated = false) => {
     "></div>
   `;
   return el;
+};
+
+/**
+ * Generates high-DPI 2x canvas ImageData for crisp km pointer pill badges (font-glyph independent)
+ */
+const buildKmPillImageData = (labelText, leg = 'loop', isDark = true) => {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const font = '800 22px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+  ctx.font = font;
+  const textWidth = Math.ceil(ctx.measureText(labelText).width);
+  const w = Math.max(82, textWidth + 28);
+  const h = 44;
+  canvas.width = w;
+  canvas.height = h;
+
+  let fill = isDark ? '#0b1220' : '#ffffff';
+  let stroke = '#f97316';
+  let text = isDark ? '#f8fafc' : '#0f172a';
+  if (leg === 'return') {
+    fill = isDark ? '#082f49' : '#f0f9ff';
+    stroke = isDark ? '#38bdf8' : '#0284c7';
+    text = isDark ? '#e0f2fe' : '#0c4a6e';
+  } else if (leg === 'free') {
+    fill = isDark ? '#052e16' : '#ecfdf5';
+    stroke = isDark ? '#34d399' : '#059669';
+    text = isDark ? '#ecfdf5' : '#064e3b';
+  }
+
+  const r = 18;
+  const pad = 3;
+  const rw = w - pad * 2;
+  const rh = h - pad * 2;
+  ctx.clearRect(0, 0, w, h);
+  ctx.beginPath();
+  ctx.moveTo(pad + r, pad);
+  ctx.lineTo(pad + rw - r, pad);
+  ctx.quadraticCurveTo(pad + rw, pad, pad + rw, pad + r);
+  ctx.lineTo(pad + rw, pad + rh - r);
+  ctx.quadraticCurveTo(pad + rw, pad + rh, pad + rw - r, pad + rh);
+  ctx.lineTo(pad + r, pad + rh);
+  ctx.quadraticCurveTo(pad, pad + rh, pad, pad + rh - r);
+  ctx.lineTo(pad, pad + r);
+  ctx.quadraticCurveTo(pad, pad, pad + r, pad);
+  ctx.closePath();
+
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  ctx.shadowBlur = 4;
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+
+  ctx.font = font;
+  ctx.fillStyle = text;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(labelText, w / 2, h / 2 + 1);
+
+  return ctx.getImageData(0, 0, w, h);
+};
+
+/**
+ * Generates crisp 2x directional chevron icon pointing North (rotated by road bearing)
+ */
+const buildChevronImageData = (isDark = true) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 36;
+  canvas.height = 36;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 36, 36);
+  ctx.beginPath();
+  ctx.moveTo(18, 6);
+  ctx.lineTo(29, 27);
+  ctx.lineTo(18, 21);
+  ctx.lineTo(7, 27);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4.5;
+  ctx.strokeStyle = isDark ? '#050811' : '#0f172a';
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  return ctx.getImageData(0, 0, 36, 36);
 };
 
 /**
@@ -164,6 +273,7 @@ export const CardioVectorMap = ({
   zoom = CARDIO_MAP_CONFIG.DEFAULT_ZOOM,
   bounds,
   routeData,
+  routeMode = null,
   userCoords,
   userAccuracy,
   userHeading,
@@ -182,12 +292,18 @@ export const CardioVectorMap = ({
   onClearDrawing,
   onRecenter,
   onSelectStartLocation,
+  onUserDragMap,
   className = '',
   heightClass = 'h-full min-h-[460px] sm:min-h-[540px]',
   breadcrumbTrail = EMPTY_ARRAY,
   autoFollow = false,
+  isLiveMode = false,
+  fullscreenHud = null,
+  onFullscreenChange,
   children,
 }) => {
+  const rootContainerRef = useRef(null);
+  const fullscreenHistoryPushedRef = useRef(false);
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const [mapLoaded, setMapLoaded] = useState(false);
@@ -241,18 +357,46 @@ export const CardioVectorMap = ({
   const theme = useAppTheme();
   const currentThemeRef = useRef(theme);
 
-  // Markers references
+  // Markers & dynamic layout refs
   const userPuckMarkerRef = useRef(null);
   const startMarkerRef = useRef(null);
   const finishMarkerRef = useRef(null);
   const turnaroundMarkerRef = useRef(null);
   const waypointMarkersRef = useRef([]);
+  const tileFailCountRef = useRef(0);
+  const tileOkCountRef = useRef(0);
+  const pointerRafRef = useRef(null);
 
-  // Route data ref for style reload persistence
+  // Latest-state refs for MapLibre event callbacks
   const routeDataRef = useRef(routeData);
+  const routeModeRef = useRef(routeMode);
+  const breadcrumbTrailRef = useRef(breadcrumbTrail);
+  const userCoordsRef = useRef(userCoords);
+  const isDrawingModeRef = useRef(isDrawingMode);
+  const onSelectStartLocationRef = useRef(onSelectStartLocation);
+  const onUserDragMapRef = useRef(onUserDragMap);
+
   useEffect(() => {
     routeDataRef.current = routeData;
   }, [routeData]);
+  useEffect(() => {
+    routeModeRef.current = routeMode;
+  }, [routeMode]);
+  useEffect(() => {
+    breadcrumbTrailRef.current = breadcrumbTrail;
+  }, [breadcrumbTrail]);
+  useEffect(() => {
+    userCoordsRef.current = userCoords;
+  }, [userCoords]);
+  useEffect(() => {
+    isDrawingModeRef.current = isDrawingMode;
+  }, [isDrawingMode]);
+  useEffect(() => {
+    onSelectStartLocationRef.current = onSelectStartLocation;
+  }, [onSelectStartLocation]);
+  useEffect(() => {
+    onUserDragMapRef.current = onUserDragMap;
+  }, [onUserDragMap]);
 
   // Drawing state references for 60fps RAF loop
   const isMouseDownRef = useRef(false);
@@ -290,14 +434,27 @@ export const CardioVectorMap = ({
   }, [center, userCoords]);
 
   /**
-   * Finds the first symbol layer id to insert route layers beneath labels
+   * Finds the first road/place label symbol layer id that sits above all fill/building layers
    */
   const getFirstSymbolLayerId = useCallback((map) => {
     try {
       const layers = map.getStyle()?.layers;
       if (!layers) return undefined;
-      for (const layer of layers) {
-        if (layer.type === 'symbol' && (layer.layout?.['text-field'] || layer.id.includes('label') || layer.id.includes('name'))) {
+      let lastFillIdx = -1;
+      for (let i = 0; i < layers.length; i++) {
+        if (layers[i].type === 'fill' || layers[i].type === 'fill-extrusion') {
+          lastFillIdx = i;
+        }
+      }
+      for (let i = Math.max(0, lastFillIdx + 1); i < layers.length; i++) {
+        const layer = layers[i];
+        if (
+          layer.type === 'symbol' &&
+          !layer.id.startsWith('route-') &&
+          !layer.id.startsWith('km-') &&
+          !layer.id.startsWith('safety-') &&
+          (layer.layout?.['text-field'] || layer.id.includes('label') || layer.id.includes('name'))
+        ) {
           return layer.id;
         }
       }
@@ -408,58 +565,99 @@ export const CardioVectorMap = ({
         );
       }
 
-      // 2. DISTANCE MARKERS SOURCE & LAYER
-      if (!map.getSource('distance-markers-source')) {
-        const step =
-          (currentRoute?.distanceMeters || 0) >
-          CARDIO_MAP_CONFIG.DISTANCE_MARKERS.THRESHOLD_ROUTE_METERS
-            ? CARDIO_MAP_CONFIG.DISTANCE_MARKERS.LONG_ROUTE_STEP_METERS
-            : CARDIO_MAP_CONFIG.DISTANCE_MARKERS.SHORT_ROUTE_STEP_METERS;
+      // 2. DIRECTION CHEVRONS & COLLISION-CLEARED KM POINTERS SOURCES & LAYERS
+      const emptyFc = { type: 'FeatureCollection', features: [] };
 
-        const markersGeo = computeDistanceMarkers(routeCoords, step);
-        map.addSource('distance-markers-source', {
-          type: 'geojson',
-          data: markersGeo,
-        });
-      } else {
-        const step =
-          (currentRoute?.distanceMeters || 0) >
-          CARDIO_MAP_CONFIG.DISTANCE_MARKERS.THRESHOLD_ROUTE_METERS
-            ? CARDIO_MAP_CONFIG.DISTANCE_MARKERS.LONG_ROUTE_STEP_METERS
-            : CARDIO_MAP_CONFIG.DISTANCE_MARKERS.SHORT_ROUTE_STEP_METERS;
-        const markersGeo = computeDistanceMarkers(routeCoords, step);
-        map.getSource('distance-markers-source').setData(markersGeo);
+      if (!map.getSource('route-chevrons-source')) {
+        map.addSource('route-chevrons-source', { type: 'geojson', data: emptyFc });
+      }
+      if (!map.getSource('km-leaders-source')) {
+        map.addSource('km-leaders-source', { type: 'geojson', data: emptyFc });
+      }
+      if (!map.getSource('km-anchors-source')) {
+        map.addSource('km-anchors-source', { type: 'geojson', data: emptyFc });
+      }
+      if (!map.getSource('km-pills-source')) {
+        map.addSource('km-pills-source', { type: 'geojson', data: emptyFc });
       }
 
-      if (!map.getLayer('distance-markers-circle')) {
-        map.addLayer({
-          id: 'distance-markers-circle',
-          type: 'circle',
-          source: 'distance-markers-source',
-          paint: {
-            'circle-radius': 11,
-            'circle-color': isDark ? '#0c1220' : '#ffffff',
-            'circle-stroke-color': '#ea580c',
-            'circle-stroke-width': 2,
-            'circle-opacity': 0.95,
-          },
-        });
+      const chevronImgId = isDark ? 'route-chevron-dark' : 'route-chevron-light';
+      if (!map.hasImage(chevronImgId)) {
+        const chevImg = buildChevronImageData(isDark);
+        map.addImage(chevronImgId, chevImg, { pixelRatio: 2 });
       }
 
-      if (!map.getLayer('distance-markers-label')) {
+      if (!map.getLayer('route-chevrons-layer')) {
         map.addLayer({
-          id: 'distance-markers-label',
+          id: 'route-chevrons-layer',
           type: 'symbol',
-          source: 'distance-markers-source',
+          source: 'route-chevrons-source',
           layout: {
-            'text-field': ['get', 'label'],
-            'text-size': 10,
-            'text-font': ['Noto Sans Regular'],
-            'text-allow-overlap': true,
-            'text-ignore-placement': true,
+            'icon-image': ['get', 'iconId'],
+            'icon-rotate': ['get', 'bearing'],
+            'icon-rotation-alignment': 'map',
+            'icon-size': ['get', 'scale'],
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+          },
+        });
+      }
+
+      if (!map.getLayer('km-leaders-layer')) {
+        map.addLayer({
+          id: 'km-leaders-layer',
+          type: 'line',
+          source: 'km-leaders-source',
+          layout: {
+            'line-cap': 'round',
           },
           paint: {
-            'text-color': isDark ? '#f8fafc' : '#0f172a',
+            'line-color': isDark ? 'rgba(248, 250, 252, 0.55)' : 'rgba(15, 23, 42, 0.45)',
+            'line-width': 1.5,
+          },
+        });
+      }
+
+      if (!map.getLayer('km-anchors-layer')) {
+        map.addLayer({
+          id: 'km-anchors-layer',
+          type: 'circle',
+          source: 'km-anchors-source',
+          paint: {
+            'circle-radius': ['get', 'dotRadius'],
+            'circle-color': [
+              'match',
+              ['get', 'leg'],
+              'return',
+              isDark ? '#38bdf8' : '#0284c7',
+              'free',
+              '#10b981',
+              '#ffffff',
+            ],
+            'circle-stroke-color': [
+              'match',
+              ['get', 'leg'],
+              'return',
+              isDark ? '#082f49' : '#0369a1',
+              'free',
+              '#059669',
+              '#ea580c',
+            ],
+            'circle-stroke-width': 2,
+          },
+        });
+      }
+
+      if (!map.getLayer('km-pills-layer')) {
+        map.addLayer({
+          id: 'km-pills-layer',
+          type: 'symbol',
+          source: 'km-pills-source',
+          layout: {
+            'icon-image': ['get', 'iconId'],
+            'icon-size': ['get', 'scale'],
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
           },
         });
       }
@@ -557,7 +755,7 @@ export const CardioVectorMap = ({
               'line-opacity': 0.95,
             },
           },
-          beforeId
+          map.getLayer('route-chevrons-layer') ? 'route-chevrons-layer' : beforeId
         );
       }
 
@@ -672,6 +870,8 @@ export const CardioVectorMap = ({
       });
 
       // Cursor pointer on hover over POIs
+      map.off('mouseenter', 'safety-pois-circle');
+      map.off('mouseleave', 'safety-pois-circle');
       map.on('mouseenter', 'safety-pois-circle', () => {
         map.getCanvas().style.cursor = 'pointer';
       });
@@ -736,25 +936,257 @@ export const CardioVectorMap = ({
     if (tier === 2) {
       return isDark ? CARDIO_MAP_CONFIG.STYLES.alternateDark : CARDIO_MAP_CONFIG.STYLES.alternateLight;
     }
-    return RASTER_FALLBACK_STYLE;
+    if (tier === 3) {
+      return RASTER_FALLBACK_STYLE;
+    }
+    return createOfflineFallbackStyle(isDark);
   }, []);
 
-  const triggerFallback = useCallback((reason) => {
-    const nextTier = activeTierRef.current + 1;
-    if (nextTier <= 3) {
-      console.warn(`[CardioVectorMap] Switching from Tier ${activeTierRef.current} to Tier ${nextTier}. Reason: ${reason}`);
-      activeTierRef.current = nextTier;
-      setActiveTier(nextTier);
-      setWatchdogTriggered(true);
-      const isDark = document.documentElement.classList.contains('dark');
-      const newStyle = getStyleForTier(nextTier, isDark ? 'dark' : 'light');
-      if (mapRef.current) {
-        mapRef.current.setStyle(newStyle);
+  const updateDynamicPointers = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    try {
+      if (!map.getSource('km-pills-source') || !map.getSource('route-chevrons-source')) {
+        return;
       }
+    } catch {
+      return;
     }
-  }, [getStyleForTier]);
+
+    const isDark = document.documentElement.classList.contains('dark');
+    const currentRoute = routeDataRef.current;
+    const plannedCoords = currentRoute?.geometry?.coordinates || [];
+    const breadcrumbs = (breadcrumbTrailRef.current || [])
+      .map((p) =>
+        Array.isArray(p) ? [Number(p[0]), Number(p[1])] : [Number(p.lng), Number(p.lat)]
+      )
+      .filter(([lng, lat]) => Number.isFinite(lng) && Number.isFinite(lat));
+
+    const usingPlanned = plannedCoords.length >= 2;
+    const sourceCoords = usingPlanned ? plannedCoords : breadcrumbs;
+    const effectiveMode = usingPlanned
+      ? currentRoute?.mode || routeModeRef.current || 'loop'
+      : 'free';
+
+    const emptyFc = { type: 'FeatureCollection', features: [] };
+    if (sourceCoords.length < 2) {
+      map.getSource('km-anchors-source')?.setData(emptyFc);
+      map.getSource('km-leaders-source')?.setData(emptyFc);
+      map.getSource('km-pills-source')?.setData(emptyFc);
+      map.getSource('route-chevrons-source')?.setData(emptyFc);
+      if (typeof window !== 'undefined') {
+        window.__cardioMarkerMetrics = {
+          mode: effectiveMode,
+          zoom: Number((map.getZoom?.() || 15).toFixed(2)),
+          stepKm: 1,
+          totalDistanceKm: 0,
+          visibleMarkers: [],
+          visibleCount: 0,
+          chevronsCount: 0,
+          minPairwisePx: null,
+          minObstaclePx: null,
+          minChevronKmPx: null,
+          allClear48px: true,
+          startFinishMerged: false,
+          activeTier: activeTierRef.current,
+        };
+      }
+      return;
+    }
+
+    const totalDistKm =
+      ((usingPlanned && currentRoute?.distanceMeters) ||
+        computePathDistanceMeters(sourceCoords)) / 1000;
+    const zoom = map.getZoom ? map.getZoom() : 15;
+    const turnaroundIdx = usingPlanned ? currentRoute?.turnaroundIndex ?? null : null;
+
+    const candidates = computeExactKmPoints(sourceCoords, {
+      mode: effectiveMode,
+      turnaroundIndex: turnaroundIdx,
+      stepMeters: 1000,
+    });
+    const chevrons = computeDirectionChevrons(sourceCoords, {
+      zoom,
+      mode: effectiveMode,
+      turnaroundIndex: turnaroundIdx,
+    });
+
+    const startCoord = sourceCoords[0];
+    const endCoord = sourceCoords[sourceCoords.length - 1];
+    const distStartEnd = haversineDistanceMeters(
+      { lat: startCoord[1], lng: startCoord[0] },
+      { lat: endCoord[1], lng: endCoord[0] }
+    );
+    const isCoLocated = usingPlanned && (effectiveMode === 'loop' || distStartEnd < 50);
+
+    const obstacles = [];
+    if (usingPlanned) {
+      if (isCoLocated) {
+        obstacles.push({ kind: 'start-finish', coordinates: startCoord, minSpacingPx: 48 });
+      } else {
+        obstacles.push({ kind: 'start', coordinates: startCoord, minSpacingPx: 48 });
+        obstacles.push({ kind: 'finish', coordinates: endCoord, minSpacingPx: 48 });
+      }
+      if (effectiveMode === 'out-and-back') {
+        const turnaroundCoord =
+          currentRoute?.turnaroundPoint ||
+          sourceCoords[turnaroundIdx || Math.floor(sourceCoords.length / 2)];
+        if (turnaroundCoord) {
+          obstacles.push({ kind: 'turnaround', coordinates: turnaroundCoord, minSpacingPx: 48 });
+        }
+      }
+    } else {
+      obstacles.push({ kind: 'start', coordinates: startCoord, minSpacingPx: 48 });
+    }
+
+    const currentUser = userCoordsRef.current;
+    if (Array.isArray(currentUser) && currentUser.length >= 2) {
+      obstacles.push({
+        kind: 'live-puck',
+        coordinates: [currentUser[1], currentUser[0]],
+        minSpacingPx: 48,
+      });
+    }
+
+    const containerEl = mapContainerRef.current;
+    const viewport = containerEl
+      ? {
+          width: containerEl.clientWidth || 800,
+          height: containerEl.clientHeight || 500,
+        }
+      : null;
+
+    const layout = layoutKmPointersForViewport({
+      candidates,
+      chevrons,
+      projectFn: (lngLat) => map.project(lngLat),
+      unprojectFn: (xy) => map.unproject(xy),
+      zoom,
+      totalDistanceKm: totalDistKm,
+      obstacles,
+      minSpacingPx: 48,
+      chevronClearancePx: 44,
+      viewport,
+    });
+
+    const chevronImgId = isDark ? 'route-chevron-dark' : 'route-chevron-light';
+    if (!map.hasImage(chevronImgId)) {
+      map.addImage(chevronImgId, buildChevronImageData(isDark), { pixelRatio: 2 });
+    }
+
+    const anchorFeatures = [];
+    const leaderFeatures = [];
+    const pillFeatures = [];
+
+    for (const mk of layout.visibleMarkers) {
+      const iconId = `km-pill-${isDark ? 'dark' : 'light'}-${mk.leg}-${mk.km}`;
+      if (!map.hasImage(iconId)) {
+        map.addImage(iconId, buildKmPillImageData(mk.displayText, mk.leg, isDark), {
+          pixelRatio: 2,
+        });
+      }
+      anchorFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: mk.coordinates },
+        properties: { km: mk.km, leg: mk.leg, dotRadius: mk.dotRadius },
+      });
+      leaderFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: [mk.coordinates, mk.labelCoordinates] },
+        properties: { km: mk.km, leg: mk.leg },
+      });
+      pillFeatures.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: mk.labelCoordinates },
+        properties: {
+          km: mk.km,
+          leg: mk.leg,
+          label: mk.displayText,
+          iconId,
+          scale: mk.scale,
+        },
+      });
+    }
+
+    const chevronFeatures = layout.visibleChevrons.map((ch) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: ch.coordinates },
+      properties: {
+        iconId: chevronImgId,
+        bearing: ch.bearingDeg,
+        scale: ch.scale,
+        leg: ch.leg,
+      },
+    }));
+
+    map.getSource('km-anchors-source')?.setData({
+      type: 'FeatureCollection',
+      features: anchorFeatures,
+    });
+    map.getSource('km-leaders-source')?.setData({
+      type: 'FeatureCollection',
+      features: leaderFeatures,
+    });
+    map.getSource('km-pills-source')?.setData({
+      type: 'FeatureCollection',
+      features: pillFeatures,
+    });
+    map.getSource('route-chevrons-source')?.setData({
+      type: 'FeatureCollection',
+      features: chevronFeatures,
+    });
+
+    if (typeof window !== 'undefined') {
+      window.__cardioMarkerMetrics = {
+        mode: effectiveMode,
+        totalDistanceKm: Number(totalDistKm.toFixed(2)),
+        ...layout.metrics,
+        startFinishMerged: isCoLocated,
+        activeTier: activeTierRef.current,
+        visibleMarkers: layout.visibleMarkers.map((m) => ({
+          km: m.km,
+          leg: m.leg,
+          visualSide: m.visualSide,
+          displayText: m.displayText,
+          coordinates: m.coordinates,
+          labelPx: { x: Math.round(m.labelPx.x), y: Math.round(m.labelPx.y) },
+          anchorPx: { x: Math.round(m.anchorPx.x), y: Math.round(m.anchorPx.y) },
+        })),
+      };
+    }
+  }, []);
+
+  const scheduleDynamicPointersUpdate = useCallback(() => {
+    if (pointerRafRef.current) return;
+    pointerRafRef.current = requestAnimationFrame(() => {
+      pointerRafRef.current = null;
+      updateDynamicPointers();
+    });
+  }, [updateDynamicPointers]);
+
+  const triggerFallback = useCallback(
+    (reason) => {
+      const nextTier = activeTierRef.current + 1;
+      if (nextTier <= 4) {
+        console.warn(
+          `[CardioVectorMap] Switching from Tier ${activeTierRef.current} to Tier ${nextTier}. Reason: ${reason}`
+        );
+        activeTierRef.current = nextTier;
+        setActiveTier(nextTier);
+        setWatchdogTriggered(true);
+        const isDark = document.documentElement.classList.contains('dark');
+        const newStyle = getStyleForTier(nextTier, isDark ? 'dark' : 'light');
+        if (mapRef.current) {
+          mapRef.current.setStyle(newStyle);
+        }
+      }
+    },
+    [getStyleForTier]
+  );
 
   const handleRetryPrimaryBasemap = useCallback(() => {
+    tileFailCountRef.current = 0;
+    tileOkCountRef.current = 0;
     setActiveTier(1);
     activeTierRef.current = 1;
     setWatchdogTriggered(false);
@@ -831,6 +1263,7 @@ export const CardioVectorMap = ({
         setLoadError(null);
         attachCustomLayers(map);
         updateDebugState();
+        scheduleDynamicPointersUpdate();
       });
 
       map.on('style.load', () => {
@@ -838,10 +1271,12 @@ export const CardioVectorMap = ({
         setLoadError(null);
         attachCustomLayers(map);
         updateDebugState();
+        scheduleDynamicPointersUpdate();
       });
 
       map.on('data', (e) => {
         if (e.dataType === 'source' && e.isSourceLoaded) {
+          tileOkCountRef.current += 1;
           setTileStats((prev) => ({ ...prev, ok: prev.ok + 1 }));
           if (e.sourceId === 'openmaptiles') {
             clearTimeout(watchdogTimer);
@@ -850,23 +1285,49 @@ export const CardioVectorMap = ({
       });
 
       map.on('error', (e) => {
+        tileFailCountRef.current += 1;
         setTileStats((prev) => ({ ...prev, failed: prev.failed + 1 }));
         if (e && e.error && e.error.status === 404) {
           console.warn('[CardioVectorMap] Tile 404:', e.error.message);
         } else if (e && e.error) {
-          console.error('[CardioVectorMap] MapLibre error:', e.error);
-          if (activeTierRef.current === 1 && (e.error?.message?.includes('Worker') || e.error?.status >= 500)) {
-            triggerFallback(e.error.message);
+          const msg = String(e.error?.message || '');
+          const isTileNetworkFail =
+            msg.includes('Failed to fetch') ||
+            msg.includes('NetworkError') ||
+            msg.includes('AJAXError') ||
+            msg.includes('ERR_FAILED') ||
+            msg.includes('Load failed') ||
+            e.error?.status >= 500 ||
+            e.error?.status === 0;
+          if (isTileNetworkFail || activeTierRef.current >= 2) {
+            console.warn('[CardioVectorMap] Basemap tile warning:', msg || e.error);
+          } else {
+            console.error('[CardioVectorMap] MapLibre error:', e.error);
+          }
+          if (
+            activeTierRef.current < 4 &&
+            (isTileNetworkFail ||
+              msg.includes('Worker') ||
+              (tileFailCountRef.current >= 3 && tileOkCountRef.current === 0))
+          ) {
+            triggerFallback(msg || 'Basemap tile/style failure');
           }
         }
       });
 
-      map.on('moveend', updateDebugState);
+      map.on('zoom', scheduleDynamicPointersUpdate);
+      map.on('moveend', () => {
+        updateDebugState();
+        scheduleDynamicPointersUpdate();
+      });
+      map.on('dragstart', () => {
+        onUserDragMapRef.current?.();
+      });
 
       map.on('click', (e) => {
-        if (isDrawingMode) return;
-        if (onSelectStartLocation) {
-          onSelectStartLocation([e.lngLat.lat, e.lngLat.lng]);
+        if (isDrawingModeRef.current) return;
+        if (onSelectStartLocationRef.current) {
+          onSelectStartLocationRef.current([e.lngLat.lat, e.lngLat.lng]);
         }
       });
 
@@ -879,12 +1340,17 @@ export const CardioVectorMap = ({
       const resizeObserver = new ResizeObserver(() => {
         if (mapRef.current) {
           mapRef.current.resize();
+          scheduleDynamicPointersUpdate();
         }
       });
       resizeObserver.observe(mapContainerRef.current);
 
       return () => {
         clearTimeout(watchdogTimer);
+        if (pointerRafRef.current) {
+          cancelAnimationFrame(pointerRafRef.current);
+          pointerRafRef.current = null;
+        }
         resizeObserver.disconnect();
         if (mapRef.current) {
           mapRef.current.remove();
@@ -962,19 +1428,6 @@ export const CardioVectorMap = ({
       });
     }
 
-    // Update Distance Markers Source
-    const markersSource = map.getSource('distance-markers-source');
-    if (markersSource) {
-      const step =
-        (routeData?.distanceMeters || 0) >
-        CARDIO_MAP_CONFIG.DISTANCE_MARKERS.THRESHOLD_ROUTE_METERS
-          ? CARDIO_MAP_CONFIG.DISTANCE_MARKERS.LONG_ROUTE_STEP_METERS
-          : CARDIO_MAP_CONFIG.DISTANCE_MARKERS.SHORT_ROUTE_STEP_METERS;
-
-      const markersGeo = computeDistanceMarkers(routeCoords, step);
-      markersSource.setData(markersGeo);
-    }
-
     // Fit Bounds if route coordinates exist
     if (routeCoords.length >= 2) {
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -983,11 +1436,13 @@ export const CardioVectorMap = ({
 
       map.fitBounds(bounds, {
         padding: { top: 60, bottom: 60, left: 60, right: 60 },
-        duration: prefersReducedMotion ? 0 : 1000,
+        duration: prefersReducedMotion ? 0 : 800,
         essential: true,
       });
     }
-  }, [routeData]);
+
+    scheduleDynamicPointersUpdate();
+  }, [routeData, mapLoaded, routeMode, scheduleDynamicPointersUpdate]);
 
   /**
    * Updates Live Runner Breadcrumb Trail Source and handles camera auto-follow
@@ -1011,15 +1466,17 @@ export const CardioVectorMap = ({
       });
     }
 
+    scheduleDynamicPointersUpdate();
+
     // Auto-follow active runner position if enabled
     if (autoFollow && userCoords && Array.isArray(userCoords) && userCoords.length >= 2) {
       map.easeTo({
         center: [userCoords[1], userCoords[0]],
-        duration: 600,
+        duration: 500,
         essential: false,
       });
     }
-  }, [breadcrumbTrail, autoFollow, userCoords]);
+  }, [breadcrumbTrail, autoFollow, userCoords, scheduleDynamicPointersUpdate]);
 
   /**
    * Updates Start, Turnaround, and Finish HTML Markers
@@ -1036,7 +1493,7 @@ export const CardioVectorMap = ({
         { lat: startCoord[1], lng: startCoord[0] },
         { lat: endCoord[1], lng: endCoord[0] }
       );
-      const isCoLocated = distStartToEnd < 25; // Loop or Out & Back starts and finishes at same spot
+      const isCoLocated = routeData?.mode === 'loop' || distStartToEnd < 50; // Loop or Out & Back starts and finishes at same spot
 
       // Clean up previous markers before re-creating
       if (startMarkerRef.current) {
@@ -1150,7 +1607,7 @@ export const CardioVectorMap = ({
   }, [waypoints, setWaypoints, onSnapToRoads, mapLoaded]);
 
   /**
-   * Updates User Location GPS Puck
+   * Updates User Location GPS Puck and heading cone
    */
   useEffect(() => {
     const map = mapRef.current;
@@ -1172,7 +1629,20 @@ export const CardioVectorMap = ({
     } else {
       userPuckMarkerRef.current.setLngLat(lngLat);
     }
-  }, [userCoords, isSimulated, mapLoaded]);
+
+    const coneEl = userPuckMarkerRef.current
+      .getElement()
+      ?.querySelector('.user-puck-heading-cone');
+    if (coneEl) {
+      if (Number.isFinite(userHeading)) {
+        coneEl.style.display = 'flex';
+        coneEl.style.transform = `rotate(${Math.round(userHeading)}deg)`;
+      } else {
+        coneEl.style.display = 'none';
+      }
+    }
+    scheduleDynamicPointersUpdate();
+  }, [userCoords, userHeading, isSimulated, mapLoaded, scheduleDynamicPointersUpdate]);
 
   /**
    * Freehand Drawing Interaction Layer (60fps requestAnimationFrame)
@@ -1280,24 +1750,16 @@ export const CardioVectorMap = ({
     const canvas = map.getCanvas();
     if (canvas) {
       canvas.addEventListener('pointerdown', handlePointerDown);
-      canvas.addEventListener('mousedown', handlePointerDown);
     }
-    container.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('mousemove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('mouseup', handlePointerUp);
 
     return () => {
       if (canvas) {
         canvas.removeEventListener('pointerdown', handlePointerDown);
-        canvas.removeEventListener('mousedown', handlePointerDown);
       }
-      container.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('mousemove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('mouseup', handlePointerUp);
       if (rafIdRef.current) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
@@ -1336,22 +1798,130 @@ export const CardioVectorMap = ({
     mapRef.current?.zoomOut();
   };
 
-  // Toggle Fullscreen / Expand Mode
-  const toggleFullscreen = () => {
-    setIsFullscreen((prev) => !prev);
+  // Keep MapLibre canvas & km markers resized cleanly across fullscreen/viewport/orientation shifts
+  const triggerMapResize = useCallback(() => {
+    mapRef.current?.resize();
+    if (typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() => mapRef.current?.resize());
+    }
     setTimeout(() => {
       mapRef.current?.resize();
-    }, 100);
-  };
+    }, 120);
+  }, []);
+
+  const exitFullscreen = useCallback(
+    ({ fromPopState = false } = {}) => {
+      setIsFullscreen(false);
+      onFullscreenChange?.(false);
+      if (typeof document !== 'undefined' && document.fullscreenElement === rootContainerRef.current) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+      if (!fromPopState && fullscreenHistoryPushedRef.current && typeof window !== 'undefined') {
+        fullscreenHistoryPushedRef.current = false;
+        if (window.history?.state?.cardioFullscreen) {
+          window.history.back();
+        }
+      } else {
+        fullscreenHistoryPushedRef.current = false;
+      }
+      triggerMapResize();
+    },
+    [onFullscreenChange, triggerMapResize]
+  );
+
+  const enterFullscreen = useCallback(() => {
+    setIsFullscreen(true);
+    onFullscreenChange?.(true);
+    if (typeof window !== 'undefined' && window.history?.pushState && !fullscreenHistoryPushedRef.current) {
+      try {
+        window.history.pushState(
+          { ...(window.history.state || {}), cardioFullscreen: true },
+          ''
+        );
+        fullscreenHistoryPushedRef.current = true;
+      } catch {
+        // Ignore restricted history state environments
+      }
+    }
+    if (rootContainerRef.current?.requestFullscreen) {
+      rootContainerRef.current.requestFullscreen().catch(() => {});
+    }
+    triggerMapResize();
+  }, [onFullscreenChange, triggerMapResize]);
+
+  const toggleFullscreen = useCallback(() => {
+    if (isFullscreen) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  }, [isFullscreen, enterFullscreen, exitFullscreen]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        e.preventDefault();
+        exitFullscreen();
+      }
+    };
+
+    const handlePopState = () => {
+      if (fullscreenHistoryPushedRef.current || isFullscreen) {
+        fullscreenHistoryPushedRef.current = false;
+        exitFullscreen({ fromPopState: true });
+      }
+    };
+
+    const handleFullscreenChange = () => {
+      const activeEl = document.fullscreenElement;
+      if (!activeEl && isFullscreen && !document.fullscreenElement) {
+        // Keep CSS fallback active only if entered via fallback without native fullscreen;
+        // if browser exited native fullscreen via Escape/OS gesture, exit gracefully.
+        triggerMapResize();
+      }
+    };
+
+    const handleOrientationOrResize = () => {
+      if (isFullscreen) {
+        triggerMapResize();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('resize', handleOrientationOrResize);
+    window.addEventListener('orientationchange', handleOrientationOrResize);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('resize', handleOrientationOrResize);
+      window.removeEventListener('orientationchange', handleOrientationOrResize);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, [isFullscreen, exitFullscreen, triggerMapResize]);
 
   return (
     <div
-      className={`relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#070a12] shadow-card transition-all ${
+      ref={rootContainerRef}
+      className={
         isFullscreen
-          ? 'fixed inset-4 z-50 rounded-2xl border-orange-500/40 shadow-2xl h-[calc(100vh-2rem)]'
-          : `${heightClass} ${className}`
-      }`}
+          ? 'fixed inset-0 z-[100] w-screen h-[100dvh] rounded-none border-0 bg-slate-100 dark:bg-[#070a12] overflow-hidden shadow-none'
+          : `relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#070a12] shadow-card transition-all ${heightClass} ${className}`
+      }
+      style={
+        isFullscreen
+          ? {
+              paddingTop: 'env(safe-area-inset-top)',
+              paddingBottom: 'env(safe-area-inset-bottom)',
+            }
+          : undefined
+      }
       data-testid="cardio-vector-map-root"
+      data-fullscreen={isFullscreen ? 'true' : 'false'}
     >
       {/* SKELETON / LOADING OVERLAY */}
       {!mapLoaded && !loadError && (
@@ -1495,11 +2065,11 @@ export const CardioVectorMap = ({
         </div>
       )}
 
-      {/* DEV-ONLY CARTOGRAPHY TELEMETRY STRIP (Step 4 Requirement) */}
+      {/* DEV-ONLY CARTOGRAPHY TELEMETRY STRIP */}
       {import.meta.env.DEV && (
         <div
           data-testid="cardio-dev-debug-strip"
-          className="absolute top-4 left-4 z-20 pointer-events-auto bg-slate-900/90 text-slate-300 border border-slate-700/80 rounded-lg px-2.5 py-1.5 font-mono text-[9px] shadow-lg backdrop-blur-md max-w-[280px] space-y-0.5 select-none"
+          className="hidden sm:block absolute top-4 left-4 z-20 pointer-events-auto bg-slate-900/90 text-slate-300 border border-slate-700/80 rounded-lg px-2.5 py-1.5 font-mono text-[9px] shadow-lg backdrop-blur-md max-w-[280px] space-y-0.5 select-none"
         >
           <div className="flex items-center justify-between text-[10px] font-bold text-white border-b border-slate-700/60 pb-0.5">
             <span>MAP DEBUG // TIER {activeTier}</span>
@@ -1513,12 +2083,19 @@ export const CardioVectorMap = ({
           </div>
           <div>ZOOM: {mapStateDebug.zoom.toFixed(2)} | LAYERS: {mapStateDebug.layerCount}</div>
           <div className="text-[8px] text-slate-400">
-            BASEMAP: {activeTier === 1 ? 'OpenFreeMap Vector' : activeTier === 2 ? 'Alternate Vector' : 'OSM Raster Fallback'}
+            BASEMAP:{' '}
+            {activeTier === 1
+              ? 'OpenFreeMap Vector'
+              : activeTier === 2
+              ? 'Alternate Vector'
+              : activeTier === 3
+              ? 'OSM Raster Fallback'
+              : 'Offline Canvas Fallback'}
           </div>
         </div>
       )}
 
-      {/* MAP FALLBACK ALERT BANNER (Step 4 Watchdog & Fallback Tier) */}
+      {/* MAP FALLBACK ALERT BANNER (Watchdog & Fallback Tiers 2-4) */}
       {(watchdogTriggered || activeTier > 1) && (
         <div
           data-testid="cardio-map-fallback-banner"
@@ -1526,7 +2103,9 @@ export const CardioVectorMap = ({
         >
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
           <span>
-            {activeTier === 3
+            {activeTier >= 4
+              ? 'Offline basemap — route geometry & live GPS remain active'
+              : activeTier === 3
               ? 'Vector service unavailable — operating on OSM Raster Fallback'
               : 'Vector tiles delayed — alternate basemap active'}
           </span>
@@ -1620,8 +2199,31 @@ export const CardioVectorMap = ({
         </button>
       </div>
 
-      {/* INTERACTIVE POLYLINE DISTANCE SCRUB TOOLTIP BAR */}
-      {!isDrawingMode && totalRouteMeters > 0 && routeCoords.length >= 2 && (
+      {/* PROMINENT EXIT FULLSCREEN ACTION WHEN EXPANDED */}
+      {isFullscreen && (
+        <button
+          type="button"
+          data-testid="cardio-exit-fullscreen-btn"
+          onClick={() => exitFullscreen()}
+          className="absolute top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 border border-slate-700/60 dark:border-slate-200 shadow-xl backdrop-blur-md text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 hover:opacity-90 transition-opacity"
+        >
+          <Minimize2 className="w-4 h-4 text-orange-500" />
+          <span>Exit Fullscreen</span>
+        </button>
+      )}
+
+      {/* LIVE FULLSCREEN HUD OVERLAY (Supplied cleanly by CardioLiveScreen when expanded) */}
+      {isFullscreen && fullscreenHud && (
+        <div
+          data-testid="cardio-fullscreen-live-hud"
+          className="absolute top-16 left-3 right-3 sm:left-4 sm:right-auto sm:w-[420px] z-30 pointer-events-auto"
+        >
+          {fullscreenHud}
+        </div>
+      )}
+
+      {/* INTERACTIVE POLYLINE DISTANCE SCRUB TOOLTIP BAR (hidden in live run mode) */}
+      {!isDrawingMode && !isLiveMode && totalRouteMeters > 0 && routeCoords.length >= 2 && (
         <div
           data-testid="cardio-route-scrub-bar"
           className="absolute bottom-12 left-3 right-3 sm:left-4 sm:right-auto sm:w-80 z-20 pointer-events-auto bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-lg space-y-1.5"

@@ -16,6 +16,10 @@ import {
   Clock,
   HelpCircle,
   Loader2,
+  Lightbulb,
+  SkipForward,
+  Eye,
+  TrendingUp,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
@@ -24,6 +28,7 @@ import {
   extractPromotionPiece,
   usePromotionKeyboard,
 } from '../utils/chessPromotion.js';
+import { getBoardTheme } from '../config/chessBoardThemes.js';
 
 // ─── State Machine Reducer ────────────────────────────────────────────────────
 
@@ -144,7 +149,8 @@ function puzzleReducer(state, action) {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-export default function ChessPuzzleTrainer({ onRatingUpdate }) {
+export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }) {
+  const activeBoardTheme = boardTheme || getBoardTheme();
   const toast = useToast();
   const toastRef = useRef(toast);
   toastRef.current = toast;
@@ -164,7 +170,7 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
   const [isOpponentMoving, setIsOpponentMoving] = useState(false);
   const [feedback, setFeedback] = useState(null); // { type: 'error' | 'success' | 'info', text: string }
   const [loadWatchdog, setLoadWatchdog] = useState(false);
-  const [showDebugStrip, setShowDebugStrip] = useState(true);
+  const [showDebugStrip, setShowDebugStrip] = useState(false);
   const [lastAttempt, setLastAttempt] = useState(null); // { move, success, reason }
   const [reqCounts, setReqCounts] = useState({ next: 0, attempt: 0 });
 
@@ -173,6 +179,15 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
   const selectedSquareRef = useRef(null);
   selectedSquareRef.current = selectedSquare;
   const [highlightSquares, setHighlightSquares] = useState({});
+
+  // Hint, Arrows, Streak & Rating Change (CH-6 Defect D16)
+  const [hintLevel, setHintLevel] = useState(0); // 0 = none, 1 = piece highlight, 2 = target arrow
+  const [hintInfo, setHintInfo] = useState(null); // { from, to, piece, text }
+  const [hintSquares, setHintSquares] = useState({});
+  const [customArrows, setCustomArrows] = useState([]);
+  const [puzzleStreak, setPuzzleStreak] = useState(0);
+  const [latestRatingChange, setLatestRatingChange] = useState(null); // { delta, before, after }
+  const isNextLoading = state.status === 'loading-next';
 
   // Promotion modal state
   const [promotionDialog, setPromotionDialog] = useState(null);
@@ -215,6 +230,10 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
     selectedSquareRef.current = null;
     setSelectedSquare(null);
     setHighlightSquares({});
+    setHintLevel(0);
+    setHintInfo(null);
+    setHintSquares({});
+    setCustomArrows([]);
     pendingPromoRef.current = null;
     setPromotionDialog(null);
     attemptSubmittedRef.current = false;
@@ -244,6 +263,10 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
       chessRef.current = instance;
 
       const attemptId = `att_${p.puzzleId}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+      if (p.puzzleStreak !== undefined) {
+        setPuzzleStreak(p.puzzleStreak);
+      }
 
       // Successfully reached player's turn: clear watchdog
       if (watchdogTimerRef.current) {
@@ -469,6 +492,11 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
 
     // Immediate optimistic state transition for instant UI feedback
     dispatch({ type: solved ? 'SOLVE_SUCCESS' : 'SOLVE_FAILURE', puzzleId: targetPuzzleId });
+    if (solved) {
+      setPuzzleStreak((prev) => prev + 1);
+    } else {
+      setPuzzleStreak(0);
+    }
 
     const durationMs = Math.max(500, Date.now() - startTimeRef.current);
     console.log('[finishPuzzle dispatching attempt]', {
@@ -494,11 +522,27 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
       console.log('[finishPuzzle attempt response]', data);
       if (solved) {
         dispatch({ type: 'SOLVE_SUCCESS', puzzleId: targetPuzzleId, payload: data });
+        if (data.puzzleStreak !== undefined) {
+          setPuzzleStreak(data.puzzleStreak);
+        } else {
+          setPuzzleStreak((prev) => prev + 1);
+        }
+        setLatestRatingChange({
+          delta: data.ratingChange,
+          before: currentPuzzleRef.current?.userPuzzleRating || 400,
+          after: data.newPuzzleRating,
+        });
         toastRef.current?.success(
           `Puzzle solved! Rating: ${data.newPuzzleRating} (+${data.ratingChange})`
         );
       } else {
         dispatch({ type: 'SOLVE_FAILURE', puzzleId: targetPuzzleId, payload: data });
+        setPuzzleStreak(0);
+        setLatestRatingChange({
+          delta: data.ratingChange,
+          before: currentPuzzleRef.current?.userPuzzleRating || 400,
+          after: data.newPuzzleRating,
+        });
         toastRef.current?.error('Incorrect line. Theme logged to Tactical Leaks.');
       }
       onRatingUpdate?.(data.newPuzzleRating);
@@ -509,8 +553,20 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
       }
       if (solved) {
         dispatch({ type: 'SOLVE_SUCCESS', puzzleId: targetPuzzleId, payload: { ratingChange: 16 } });
+        setPuzzleStreak((prev) => prev + 1);
+        setLatestRatingChange({
+          delta: 16,
+          before: currentPuzzleRef.current?.userPuzzleRating || 400,
+          after: (currentPuzzleRef.current?.userPuzzleRating || 400) + 16,
+        });
       } else {
         dispatch({ type: 'SOLVE_FAILURE', puzzleId: targetPuzzleId, payload: { ratingChange: -16 } });
+        setPuzzleStreak(0);
+        setLatestRatingChange({
+          delta: -16,
+          before: currentPuzzleRef.current?.userPuzzleRating || 400,
+          after: Math.max(100, (currentPuzzleRef.current?.userPuzzleRating || 400) - 16),
+        });
       }
     }
   };
@@ -525,6 +581,10 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
     selectedSquareRef.current = null;
     setSelectedSquare(null);
     setHighlightSquares({});
+    setHintLevel(0);
+    setHintInfo(null);
+    setHintSquares({});
+    setCustomArrows([]);
     setFeedback(null);
     setIsOpponentMoving(false);
     attemptSubmittedRef.current = false;
@@ -532,8 +592,97 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
   };
 
   const revealSolution = () => {
+    const firstMove = state.puzzle?.solutionMoves[0];
+    if (firstMove && firstMove.length >= 4) {
+      const from = firstMove.slice(0, 2);
+      const to = firstMove.slice(2, 4);
+      setCustomArrows([[from, to, 'rgb(16, 185, 129)']]);
+      setHintSquares({
+        [from]: { background: 'rgba(16, 185, 129, 0.3)' },
+        [to]: {
+          background: 'radial-gradient(circle, rgba(16, 185, 129, 0.6) 35%, transparent 40%)',
+          borderRadius: '50%',
+        },
+      });
+    }
     dispatch({ type: 'REVEAL_SOLUTION' });
   };
+
+  const handleHint = useCallback(() => {
+    if (state.status !== 'playing' || !chessRef.current || !state.puzzle || isOpponentMoving) return;
+
+    const currentExpectedMove = state.puzzle.solutionMoves[state.stepIndex];
+    if (!currentExpectedMove || currentExpectedMove.length < 4) return;
+
+    const fromSquare = currentExpectedMove.slice(0, 2);
+    const toSquare = currentExpectedMove.slice(2, 4);
+    const piece = chessRef.current.get(fromSquare);
+    const pieceMap = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' };
+    const pieceName = piece ? pieceMap[piece.type] : 'piece';
+
+    if (hintLevel === 0) {
+      setHintLevel(1);
+      setHintSquares({
+        [fromSquare]: {
+          background: 'radial-gradient(circle, rgba(245, 158, 11, 0.7) 35%, transparent 40%)',
+          borderRadius: '50%',
+        },
+      });
+      setHintInfo({
+        from: fromSquare,
+        to: toSquare,
+        piece: pieceName,
+        text: `Hint: Look for a tactical move with your ${pieceName} on ${fromSquare.toUpperCase()}.`,
+      });
+    } else {
+      setHintLevel(2);
+      setCustomArrows([[fromSquare, toSquare, 'rgb(245, 158, 11)']]);
+      setHintSquares({
+        [fromSquare]: { background: 'rgba(245, 158, 11, 0.4)' },
+        [toSquare]: {
+          background: 'radial-gradient(circle, rgba(245, 158, 11, 0.7) 35%, transparent 40%)',
+          borderRadius: '50%',
+        },
+      });
+      setHintInfo({
+        from: fromSquare,
+        to: toSquare,
+        piece: pieceName,
+        text: `Target: Move ${pieceName} from ${fromSquare.toUpperCase()} to ${toSquare.toUpperCase()}.`,
+      });
+    }
+  }, [state.status, state.puzzle, state.stepIndex, isOpponentMoving, hintLevel]);
+
+  const handleSkip = useCallback(() => {
+    if (isNextLoading || isOpponentMoving) return;
+    toastRef.current?.info('Puzzle skipped');
+    fetchNextPuzzle();
+  }, [isNextLoading, isOpponentMoving, fetchNextPuzzle]);
+
+  const handleSolutionClick = useCallback(() => {
+    if (!state.puzzle || isNextLoading || isOpponentMoving) return;
+
+    const firstMove = state.puzzle.solutionMoves[0];
+    if (firstMove && firstMove.length >= 4) {
+      const from = firstMove.slice(0, 2);
+      const to = firstMove.slice(2, 4);
+      setCustomArrows([[from, to, 'rgb(16, 185, 129)']]);
+      setHintSquares({
+        [from]: { background: 'rgba(16, 185, 129, 0.3)' },
+        [to]: {
+          background: 'radial-gradient(circle, rgba(16, 185, 129, 0.6) 35%, transparent 40%)',
+          borderRadius: '50%',
+        },
+      });
+    }
+
+    if (state.status === 'playing') {
+      finishPuzzle(false);
+      dispatch({ type: 'REVEAL_SOLUTION' });
+    } else {
+      dispatch({ type: 'REVEAL_SOLUTION' });
+    }
+  }, [state.puzzle, state.status, isNextLoading, isOpponentMoving, finishPuzzle]);
 
   // ─── Interaction Handlers ─────────────────────────────────────────────────
 
@@ -610,6 +759,13 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
         playMove: (from, to, promo) => attemptPuzzleMove(from, to, promo),
         getLegalMoves: () => (chessRef.current ? chessRef.current.moves({ verbose: true }) : []),
         nextPuzzle: () => fetchNextPuzzle(),
+        clickHint: () => handleHint(),
+        clickSkip: () => handleSkip(),
+        clickSolution: () => handleSolutionClick(),
+        getHintLevel: () => hintLevel,
+        getStreak: () => puzzleStreak,
+        getLatestRatingChange: () => latestRatingChange,
+        getCustomArrows: () => customArrows,
         getState: () => state,
         getLastAttempt: () => lastAttempt,
         getWatchdog: () => loadWatchdog,
@@ -617,7 +773,22 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
         isOpponentMoving: () => isOpponentMoving,
       };
     }
-  }, [state, promotionDialog, fetchNextPuzzle, lastAttempt, loadWatchdog, reqCounts, isOpponentMoving]);
+  }, [
+    state,
+    promotionDialog,
+    fetchNextPuzzle,
+    lastAttempt,
+    loadWatchdog,
+    reqCounts,
+    isOpponentMoving,
+    handleHint,
+    handleSkip,
+    handleSolutionClick,
+    hintLevel,
+    puzzleStreak,
+    latestRatingChange,
+    customArrows,
+  ]);
 
   // ─── Initial & Error State Renders ────────────────────────────────────────
 
@@ -635,7 +806,11 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
       <div className="p-8 text-center space-y-3 font-mono text-xs">
         <AlertTriangle className="w-6 h-6 text-rose-500 mx-auto" />
         <p className="text-rose-500">Failed to load tactical puzzle.</p>
-        <button onClick={fetchNextPuzzle} className="btn btn-outline py-1.5 px-4">
+        <button
+          type="button"
+          onClick={fetchNextPuzzle}
+          className="py-2 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold transition-colors"
+        >
           Retry
         </button>
       </div>
@@ -645,7 +820,6 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
   if (!state.puzzle) return null;
 
   const puzzle = state.puzzle;
-  const isNextLoading = state.status === 'loading-next';
 
   // Determine user-facing status label & badge styling
   const getStatusDisplay = () => {
@@ -689,7 +863,7 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
   // ─── Main Interface ───────────────────────────────────────────────────────
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-mono text-xs">
+    <div className="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start font-mono text-xs pt-2">
       {/* Board Column - sized so whole board fits vertically on screen */}
       <div className="lg:col-span-7 max-w-[min(440px,calc(100vh-210px))] sm:max-w-[min(460px,calc(100vh-220px))] mx-auto w-full space-y-3">
         {/* User-Facing Status Line Above Board */}
@@ -748,25 +922,29 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
               <span>Board did not reach your turn within 3 seconds.</span>
             </div>
             <button
+              type="button"
               onClick={() => {
                 setLoadWatchdog(false);
                 fetchNextPuzzle();
               }}
-              className="btn btn-xs btn-primary shrink-0"
+              className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 font-bold text-xs shrink-0 transition-colors"
             >
               Retry
             </button>
           </div>
         )}
 
-        <div className="relative overflow-visible">
+        <div className="relative overflow-visible rounded-xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-800">
           <Chessboard
             position={state.fen}
             boardOrientation={puzzle.turn}
             onPieceDrop={handlePieceDrop}
             onPieceClick={(piece, square) => onSquareClick(square)}
             onSquareClick={onSquareClick}
-            customSquareStyles={highlightSquares}
+            customSquareStyles={{ ...highlightSquares, ...hintSquares }}
+            customArrows={customArrows}
+            customDarkSquareStyle={{ backgroundColor: activeBoardTheme.darkSquare }}
+            customLightSquareStyle={{ backgroundColor: activeBoardTheme.lightSquare }}
             promotionDialogVariant="vertical"
             promotionToSquare={promotionDialog?.to || null}
             onPromotionCheck={handlePromotionCheck}
@@ -774,8 +952,8 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
             showPromotionDialog={Boolean(promotionDialog)}
             arePiecesDraggable={state.status === 'playing' && !isOpponentMoving}
             customBoardStyle={{
-              borderRadius: '8px',
-              boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
+              borderRadius: '10px',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
             }}
           />
         </div>
@@ -820,19 +998,78 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
 
       {/* Info & Controls Column */}
       <div className="lg:col-span-5 space-y-4">
-        {/* Rating & Themes Card */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
+        {/* Rating, Streak & Performance Card (CH-6 Defect D16) */}
+        <div
+          data-testid="puzzle-header-card"
+          className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm space-y-3 font-mono"
+        >
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-amber-500" />
-              <span className="font-bold uppercase tracking-wider">Tactics Trainer</span>
+              <span className="font-bold uppercase tracking-wider text-xs">Tactics Trainer</span>
             </div>
-            <span className="text-amber-500 font-bold">
-              Puzzle Elo: {puzzle.rating}
+
+            {/* Live Streak Counter */}
+            <div
+              data-testid="puzzle-streak-counter"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border transition-all bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 shadow-2xs"
+            >
+              <span className="text-sm">🔥</span>
+              <span>{puzzleStreak} in a row</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between text-xs border-t border-slate-100 dark:border-slate-800/80 pt-2.5">
+            <span className="text-slate-500 dark:text-slate-400 font-mono">
+              Your Elo: <strong data-testid="puzzle-user-rating" className="text-amber-500 text-sm">{puzzle.userPuzzleRating ?? 400}</strong>
+            </span>
+            <span data-testid="puzzle-level" className="text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
+              Puzzle Level: {puzzle.rating}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
+          {/* Rating Change Panel (First Viewport) */}
+          <div
+            data-testid="puzzle-rating-change-panel"
+            className={`p-2.5 rounded-lg border text-xs flex items-center justify-between transition-all ${
+              latestRatingChange && latestRatingChange.delta > 0
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                : latestRatingChange && latestRatingChange.delta < 0
+                ? 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/50 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <TrendingUp
+                className={`w-3.5 h-3.5 ${
+                  latestRatingChange && latestRatingChange.delta > 0
+                    ? 'text-emerald-500'
+                    : latestRatingChange && latestRatingChange.delta < 0
+                    ? 'text-rose-500 rotate-180'
+                    : 'text-slate-400'
+                }`}
+              />
+              <span className="font-bold">
+                {latestRatingChange
+                  ? (latestRatingChange.delta > 0 ? `+${latestRatingChange.delta}` : `${latestRatingChange.delta}`)
+                  : '±0'}
+              </span>
+              {latestRatingChange && (
+                <span className="text-[11px] opacity-80">
+                  ({latestRatingChange.before} → {latestRatingChange.after})
+                </span>
+              )}
+            </div>
+            <span className="text-[10px] uppercase font-bold tracking-wider">
+              {latestRatingChange && latestRatingChange.delta > 0
+                ? 'Rating Gain'
+                : latestRatingChange && latestRatingChange.delta < 0
+                ? 'Rating Drop'
+                : 'Steady Session'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
             {puzzle.themes?.map((t) => (
               <span
                 key={t}
@@ -844,21 +1081,97 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
           </div>
         </div>
 
+        {/* First-Viewport Interactive Action Bar (CH-6 Defect D16) */}
+        <div data-testid="puzzle-action-bar" className="grid grid-cols-3 gap-2.5">
+          <button
+            data-testid="puzzle-hint-btn"
+            type="button"
+            onClick={handleHint}
+            disabled={state.status !== 'playing' || isOpponentMoving}
+            className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-mono font-bold transition-all ${
+              hintLevel > 0
+                ? 'border-amber-500 bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 hover:border-amber-500 hover:text-amber-500'
+            } disabled:opacity-40`}
+            title="Get tactical hint"
+          >
+            <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
+            <span>{hintLevel === 0 ? 'Hint' : hintLevel === 1 ? 'Target' : 'Hinting'}</span>
+          </button>
+
+          <button
+            data-testid="puzzle-skip-btn"
+            type="button"
+            onClick={handleSkip}
+            disabled={isNextLoading || isOpponentMoving}
+            className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 text-xs font-mono font-bold hover:border-sky-500 hover:text-sky-500 transition-colors disabled:opacity-40"
+            title="Skip to next puzzle without rating penalty"
+          >
+            <SkipForward className="w-3.5 h-3.5 text-sky-500" />
+            <span>Skip</span>
+          </button>
+
+          <button
+            data-testid="puzzle-solution-btn"
+            type="button"
+            onClick={handleSolutionClick}
+            disabled={isNextLoading || isOpponentMoving}
+            className={`py-2.5 px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-mono font-bold transition-all ${
+              state.revealed
+                ? 'border-rose-500 bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 text-slate-700 dark:text-slate-200 hover:border-rose-500 hover:text-rose-500'
+            } disabled:opacity-40`}
+            title={state.status === 'playing' ? 'Surrender and reveal solution' : 'View solution line'}
+          >
+            <Eye className="w-3.5 h-3.5 text-rose-500" />
+            <span>Solution</span>
+          </button>
+        </div>
+
+        {/* Active Hint Banner */}
+        {hintInfo && state.status === 'playing' && (
+          <div
+            data-testid="puzzle-hint-banner"
+            className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs font-sans flex items-start justify-between gap-2 animate-in fade-in"
+          >
+            <div className="flex items-start gap-2">
+              <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+              <span>{hintInfo.text}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setHintLevel(0);
+                setHintInfo(null);
+                setHintSquares({});
+                setCustomArrows([]);
+              }}
+              className="text-amber-600 dark:text-amber-400 hover:opacity-80 font-bold text-xs"
+              aria-label="Dismiss hint"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {/* Solved Card */}
         {(state.status === 'solved' || (isNextLoading && state.resultData?.solved)) && (
-          <div className="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 space-y-3">
+          <div data-testid="puzzle-solved-card" className="p-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 space-y-3 font-mono">
             <div className="flex items-center gap-2 font-bold text-sm">
               <CheckCircle2 className="w-5 h-5 text-emerald-500" />
               <span>Tactical Mastery! (+{state.resultData?.ratingChange || 16})</span>
             </div>
             <p className="font-sans text-xs leading-relaxed">
-              You found the decisive sequence in {state.timeSpentSec}s. Your tactical rating is now{' '}
-              <strong>{state.resultData?.newPuzzleRating || puzzle.userPuzzleRating}</strong>.
+              Decisive sequence found in {state.timeSpentSec}s! Your tactical rating is now{' '}
+              <strong>{state.resultData?.newPuzzleRating || puzzle.userPuzzleRating}</strong>. Current streak:{' '}
+              <strong className="text-emerald-600 dark:text-emerald-400">🔥 {puzzleStreak} in a row</strong>.
             </p>
             <button
+              data-testid="puzzle-next-btn"
+              type="button"
               onClick={fetchNextPuzzle}
               disabled={isNextLoading}
-              className={`w-full btn btn-primary flex items-center justify-center gap-2 py-2 transition-all ${
+              className={`w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center justify-center gap-2 transition-all shadow-sm ${
                 isNextLoading ? 'opacity-70 cursor-wait' : ''
               }`}
             >
@@ -879,42 +1192,45 @@ export default function ChessPuzzleTrainer({ onRatingUpdate }) {
 
         {/* Failed Card */}
         {(state.status === 'failed' || (isNextLoading && !state.resultData?.solved)) && (
-          <div className="p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 space-y-3">
+          <div data-testid="puzzle-failed-card" className="p-4 rounded-2xl border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 space-y-3 font-mono">
             <div className="flex items-center gap-2 font-bold text-sm">
               <AlertTriangle className="w-5 h-5 text-rose-500" />
               <span>Incorrect Line ({state.resultData?.ratingChange || -16})</span>
             </div>
             <p className="font-sans text-xs leading-relaxed">
-              That move allowed the defense to hold. This theme has been logged into your Tactical Leaks profile for spaced repetition.
+              That move allowed the defense to hold. Streak reset to 0. Logged into Tactical Leaks for spaced repetition.
             </p>
 
             {state.revealed && (
-              <div className="p-2.5 rounded bg-rose-500/20 text-[11px] font-mono">
+              <div className="p-2.5 rounded-lg bg-rose-500/20 text-[11px] font-mono">
                 Solution: {puzzle.solutionMoves.join(' ')}
               </div>
             )}
 
             <div className="flex gap-2">
               <button
+                type="button"
                 onClick={handleRetry}
                 disabled={isNextLoading}
-                className="flex-1 btn btn-ghost py-2 flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold flex items-center justify-center gap-1.5 transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Retry
               </button>
               {!state.revealed && (
                 <button
+                  type="button"
                   onClick={revealSolution}
                   disabled={isNextLoading}
-                  className="flex-1 btn btn-outline py-2 flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2 px-3 rounded-xl border border-rose-500/40 hover:bg-rose-500/15 font-bold flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <HelpCircle className="w-3.5 h-3.5" /> Solution
                 </button>
               )}
               <button
+                type="button"
                 onClick={fetchNextPuzzle}
                 disabled={isNextLoading}
-                className={`flex-1 btn btn-primary py-2 flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 font-bold flex items-center justify-center gap-1.5 transition-all ${
                   isNextLoading ? 'opacity-70 cursor-wait' : ''
                 }`}
               >

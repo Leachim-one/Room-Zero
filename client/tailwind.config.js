@@ -34,6 +34,7 @@ export default {
           700: '#075985',
           800: '#0c4a6e',
           900: '#082f49',
+          950: '#031c2d',
         },
         // Design Tokens: The Drill Instructor (Demanding Crimson / Red)
         drill: {
@@ -47,6 +48,7 @@ export default {
           700: '#b91c1c',
           800: '#991b1b',
           900: '#7f1d1d',
+          950: '#450a0a',
         },
         // State Tokens
         state: {

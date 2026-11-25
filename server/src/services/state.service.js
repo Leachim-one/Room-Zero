@@ -4,6 +4,7 @@ import { TrackState } from '../models/TrackState.js';
 import { getTodayLog } from './day.service.js';
 import { getOrCreateCsTrackState } from './curriculum.service.js';
 import { env } from '../config/env.js';
+import { getUserFeaturePreferences } from './featureToggleGuard.service.js';
 
 /**
  * Pure schedule resolver: computes list of unlocked tracks for a given day number
@@ -53,14 +54,19 @@ export const getUserFullState = async (user) => {
   // Fetch all track states for user
   const trackStates = await TrackState.find({ userId: user._id });
 
-  // Get today's log
-  const todayLog = await getTodayLog(user._id, user.signupDate, user.timezone);
+  // Get today's log & user feature toggles
+  const [todayLog, featurePrefs] = await Promise.all([
+    getTodayLog(user._id, user.signupDate, user.timezone),
+    getUserFeaturePreferences(user._id),
+  ]);
 
   return {
     dayNumber,
     timezone: user.timezone,
     unlockedTracks,
     unlockAll: Boolean(env.UNLOCK_ALL),
+    disabledFeatureIds: featurePrefs.disabledFeatureIds,
+    effectiveDisabledFeatureIds: featurePrefs.effectiveDisabledFeatureIds,
     csTrack: {
       currentLevelId: csState.currentLevelId,
       csQuota: csState.csQuota,

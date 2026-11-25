@@ -1,0 +1,978 @@
+[
+  {
+    "key": "archer_pushup",
+    "name": "Archer Push-Up",
+    "primaryMuscles": "chest",
+    "steps": [
+      "Wide hand placement",
+      "Lower body toward one arm while opposite arm straightens fully like a bow",
+      "Alternate sides each rep"
+    ],
+    "mistakes": [
+      "Bending the straight support arm",
+      "Twisting hips sideways"
+    ]
+  },
+  {
+    "key": "arm_circles_warmup",
+    "name": "Calisthenic Dynamic Arm Circles",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Keep arms rigidly straight parallel to floor",
+      "Perform small 6-inch circles accelerating gradually into larger arcs",
+      "Complete full forward cadence, then reverse into backward circumduction"
+    ],
+    "mistakes": [
+      "Dropping arms below shoulder horizontal",
+      "Shrugging shoulders toward ears"
+    ]
+  },
+  {
+    "key": "backpack_biceps_curl",
+    "name": "Loaded Backpack Concentric Biceps Curl",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Pin elbows firmly against side of torso",
+      "Curl backpack upward in smooth arc toward chin level",
+      "Squeeze biceps hard at top contraction for 1 full second"
+    ],
+    "mistakes": [
+      "Swinging torso or using momentum",
+      "Allowing elbows to drift behind body"
+    ]
+  },
+  {
+    "key": "bench_dips",
+    "name": "Chair / Edge Dips",
+    "primaryMuscles": "triceps",
+    "steps": [
+      "Hands on sturdy edge behind hips",
+      "Legs bent at 90 degrees or straight for more load",
+      "Lower until upper arms are parallel to floor"
+    ],
+    "mistakes": [
+      "Shrugging shoulders into neck",
+      "Dipping too deep past 90 degrees"
+    ]
+  },
+  {
+    "key": "bench_seated_knee_tuck",
+    "name": "Seated Bench Knee Tuck (In-and-Outs)",
+    "primaryMuscles": "rectus_abdominis",
+    "steps": [
+      "Sit on bench edge gripping sides behind hips with chest up.",
+      "Lean torso back ~40 degrees while extending legs outward.",
+      "Pull knees smoothly toward chest while crunching abs.",
+      "Pause at peak contraction without letting feet touch ground.",
+      "Extend legs under strict control back to starting position."
+    ],
+    "mistakes": [
+      "Swinging legs using hip momentum instead of abdominal flexion",
+      "Rounding the lower back excessively or losing grip support",
+      "Letting heels drop and rest on floor between reps"
+    ]
+  },
+  {
+    "key": "bodyweight_squat",
+    "name": "Deep Bodyweight Squat",
+    "primaryMuscles": "legs",
+    "steps": [
+      "Feet shoulder-width apart slightly turned out",
+      "Break at hips and knees simultaneously",
+      "Full depth below parallel with chest upright"
+    ],
+    "mistakes": [
+      "Knees caving inward (valgus collapse)",
+      "Heels rising off floor"
+    ]
+  },
+  {
+    "key": "bodyweight_triceps_extension",
+    "name": "Floor / Table Triceps Extension",
+    "primaryMuscles": "triceps",
+    "steps": [
+      "Kneeling or plank position with hands forward",
+      "Lower forearms to floor by bending only elbows",
+      "Extend elbows forcefully to press back up"
+    ],
+    "mistakes": [
+      "Pushing from shoulders instead of triceps",
+      "Dropping hips"
+    ]
+  },
+  {
+    "key": "bulgarian_split_squat",
+    "name": "Bulgarian Split Squat (Rear Foot Elevated)",
+    "primaryMuscles": "legs",
+    "steps": [
+      "Rear foot on chair or bed ledge",
+      "Lower front thigh until parallel to floor",
+      "Drive through front heel"
+    ],
+    "mistakes": [
+      "Front heel lifting",
+      "Torso collapsing forward"
+    ]
+  },
+  {
+    "key": "burpee_no_pushup",
+    "name": "Calisthenic Burpee (Chest to Floor)",
+    "primaryMuscles": "conditioning",
+    "steps": [
+      "Drop hands to floor and kick feet back into plank",
+      "Drop chest to floor, snap back to feet",
+      "Jump straight up clapping hands overhead"
+    ],
+    "mistakes": [
+      "Landing stiff-legged",
+      "Flapping hips"
+    ]
+  },
+  {
+    "key": "chinup_negatives",
+    "name": "Eccentric Chin-Up Negatives (5-8s Descent)",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Lock in top position with chin cleared and biceps fully compressed",
+      "Lower body over 6-8 strict seconds, fighting gravity every inch of the descent",
+      "Reach full dead hang at bottom before dropping feet to floor"
+    ],
+    "mistakes": [
+      "Dropping quickly through bottom half of range",
+      "Kicking legs or swinging"
+    ]
+  },
+  {
+    "key": "chin_up_strict",
+    "name": "Strict Bodyweight Supinated Chin-Up",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Start from dead hang with elbows fully extended and scapulae engaged",
+      "Pull elbows down and back, driving chest toward bar until chin clears cleanly",
+      "Pause for a fraction of a second at peak, then lower under full control"
+    ],
+    "mistakes": [
+      "Kicking legs (kipping)",
+      "Short-changing the bottom lockout"
+    ]
+  },
+  {
+    "key": "close_grip_table_row",
+    "name": "Close-Grip Inverted Table Row",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Place hands close together (inside shoulder width) with supinated grip",
+      "Keep body in straight rigid plank from heels to shoulders",
+      "Pull chest up until it touches underside of table, driving elbows straight down"
+    ],
+    "mistakes": [
+      "Sagging at waist",
+      "Flaring elbows outward"
+    ]
+  },
+  {
+    "key": "cossack_squat",
+    "name": "Cossack Squat (Frontal Plane)",
+    "primaryMuscles": "legs",
+    "steps": [
+      "Very wide stance",
+      "Squat deeply to one side while opposite leg stays straight with toes pointing up",
+      "Chest tall"
+    ],
+    "mistakes": [
+      "Squatting heel peeling off floor",
+      "Rounding back"
+    ]
+  },
+  {
+    "key": "curtsy_lunge",
+    "name": "Dynamic Curtsy Lunge (Rotational Hip Stability)",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Step rear leg back and across behind lead leg as if performing a deep royal curtsy",
+      "Bend both knees smoothly, tracking lead knee strictly over second toe",
+      "Drive powerfully through lead heel and outer glute to return to starting position"
+    ],
+    "mistakes": [
+      "Twisting hips excessively instead of stepping across",
+      "Letting lead heel leave floor"
+    ]
+  },
+  {
+    "key": "deadbug",
+    "name": "Deadbug Spinal Neutral",
+    "primaryMuscles": "abs",
+    "steps": [
+      "Lie on back pressing lumbar spine into floor with zero gap",
+      "Extend opposite arm and leg slowly",
+      "Return and switch sides"
+    ],
+    "mistakes": [
+      "Lower back arching off floor",
+      "Rushing tempo"
+    ]
+  },
+  {
+    "key": "decline_pike_pushup",
+    "name": "Chair Decline Pike Push-Up (Steep Angle)",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Create 90-degree bend at hips with torso near vertical",
+      "Lower crown of head diagonally forward creating tripod triangle with hands",
+      "Press upward and backward to push head through arms at lockout"
+    ],
+    "mistakes": [
+      "Dropping forehead between hands instead of forward",
+      "Elbows flaring wider than 45 degrees"
+    ]
+  },
+  {
+    "key": "diamond_pushup",
+    "name": "Diamond Close-Grip Push-Up",
+    "primaryMuscles": "chest",
+    "steps": [
+      "Index fingers and thumbs forming diamond shape",
+      "Keep elbows tucked tightly to ribs",
+      "Press through palms to scorch triceps and inner chest"
+    ],
+    "mistakes": [
+      "Elbow flare putting torque on joints",
+      "Incomplete lockout"
+    ]
+  },
+  {
+    "key": "dive_bomber_pushup",
+    "name": "Dive-Bomber Dynamic Arc Push-Up",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Bend elbows and swoop forehead and chest 1 inch above floor between hands",
+      "Glide through into upward dog with chest proud and hips low",
+      "Reverse the exact swoop arc backward returning to inverted V"
+    ],
+    "mistakes": [
+      "Skipping the reverse return path",
+      "Flaring elbows outward"
+    ]
+  },
+  {
+    "key": "donkey_kicks",
+    "name": "Quadruped Donkey Kicks",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Maintain 90-degree angle at knee with foot flexed (toes to shin)",
+      "Drive heel straight upward toward ceiling using pure glute extension",
+      "Do not rotate hips or arch lower back to gain false range of motion"
+    ],
+    "mistakes": [
+      "Kicking leg backward instead of upward",
+      "Excessive lumbar arching"
+    ]
+  },
+  {
+    "key": "doorframe_biceps_curl",
+    "name": "Bodyweight Doorframe Biceps Curl",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Hold doorframe with underhand grip close to face",
+      "Lean back slightly and curl forehead to hand using isolated biceps flex",
+      "Pause at peak contraction without losing body tension.",
+      "Return under strict control to starting position and reset."
+    ],
+    "mistakes": [
+      "Using shoulder momentum",
+      "Moving elbow position"
+    ]
+  },
+  {
+    "key": "doorframe_row",
+    "name": "Doorframe Calisthenic Row",
+    "primaryMuscles": "back",
+    "steps": [
+      "Grip sturdy doorframe with both hands at chest height",
+      "Lean back at 45 degrees with straight arms",
+      "Pull chest smoothly to doorframe squeezing shoulder blades"
+    ],
+    "mistakes": [
+      "Leading with hips rather than chest",
+      "Loose grip"
+    ]
+  },
+  {
+    "key": "doorframe_row_curl",
+    "name": "Doorframe Isometric Arm Flexion",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Lean back 20 degrees with straight arm",
+      "Pull torso forward into the frame using pure bicep elbow flexion",
+      "Hold peak contraction against immovable frame for 8 seconds"
+    ],
+    "mistakes": [
+      "Pulling with latissimus instead of flexing at elbow joint",
+      "Jerking on doorframe"
+    ]
+  },
+  {
+    "key": "dragon_flag_negatives",
+    "name": "Dragon Flag Negatives",
+    "primaryMuscles": "abs",
+    "steps": [
+      "Anchor hands behind head to sturdy couch or post",
+      "Lift entire body in straight rod onto upper shoulder blades",
+      "Lower rigid body as slow as humanly possible"
+    ],
+    "mistakes": [
+      "Bending at hips during descent",
+      "Dropping fast"
+    ]
+  },
+  {
+    "key": "elevated_hip_thrust",
+    "name": "Sofa / Bench Elevated Hip Thrust",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Sinks hips down toward floor to achieve deep pre-stretch across glutes",
+      "Drive through heels, locking hips out horizontally with knees at 90 degrees",
+      "Keep chin tucked toward chest (do not hyperextend neck or gaze up)"
+    ],
+    "mistakes": [
+      "Hyperextending lumbar spine at top",
+      "Pushing through toes instead of heels"
+    ]
+  },
+  {
+    "key": "elevated_pike_pushup",
+    "name": "Feet-Elevated Pike Push-Up",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Toes elevated on chair or bed",
+      "Torso as vertical over hands as mobility allows",
+      "Lower crown of head gently toward floor"
+    ],
+    "mistakes": [
+      "Rushing bottom reversal",
+      "Loose core"
+    ]
+  },
+  {
+    "key": "fire_hydrants",
+    "name": "Quadruped Lateral Fire Hydrants",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Maintain 90-degree bend in working knee",
+      "Abduct leg directly out to the side until thigh is parallel to floor",
+      "Keep torso and shoulders level; resist leaning into support side"
+    ],
+    "mistakes": [
+      "Leaning body sideways to heave leg up",
+      "Rushing reps without 1-sec peak hold"
+    ]
+  },
+  {
+    "key": "floor_lat_pulldown",
+    "name": "Floor Prone Lat Slide",
+    "primaryMuscles": "back",
+    "steps": [
+      "Lie face down on smooth floor with socks or towel under palms",
+      "Press palms into floor and pull body forward using pure lats",
+      "Slide backward under control"
+    ],
+    "mistakes": [
+      "Using feet to push body",
+      "Not pressing into floor"
+    ]
+  },
+  {
+    "key": "freestanding_handstand_hold",
+    "name": "Freestanding Handstand Balance Hold",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Finger pads grip floor actively (cambré) to make fine balance micro-adjustments",
+      "Push shoulders tall into ears (elevated scapulae)",
+      "Stack wrists, shoulders, hips, and pointed toes in single vertical kinetic line"
+    ],
+    "mistakes": [
+      "Relaxing finger pressure",
+      "Arching back instead of holding hollow body"
+    ]
+  },
+  {
+    "key": "frog_pumps",
+    "name": "Supine High-Rep Frog Pumps",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Keep soles of feet pressed firmly together throughout entire set",
+      "Bridge hips toward ceiling by driving through outer edges of feet",
+      "Squeeze gluteus maximus hard at top lockout for 1 full second"
+    ],
+    "mistakes": [
+      "Lifting head or shoulders off floor",
+      "Separating soles of feet at peak bridge"
+    ]
+  },
+  {
+    "key": "glute_bridge",
+    "name": "Glute Bridge with 2-Second Squeeze",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Lie on back feet flat on floor near hips",
+      "Drive through heels lifting hips into full hip extension",
+      "Squeeze glutes maximally at top for 2 seconds"
+    ],
+    "mistakes": [
+      "Hyperextending lower back",
+      "Pushing with toes"
+    ]
+  },
+  {
+    "key": "glute_march",
+    "name": "Alternating Glute Bridge March",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Maintain hips at full extension; pelvis must not tilt or drop",
+      "Lift right foot, driving right knee toward chest at 90 degrees",
+      "Plant right foot and immediately mirror march with left leg"
+    ],
+    "mistakes": [
+      "Hips dropping toward floor on single-leg transfer",
+      "Overarching lumbar spine"
+    ]
+  },
+  {
+    "key": "handstand_shoulder_taps",
+    "name": "Wall Handstand Alternating Shoulder Taps",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Shift bodyweight slightly onto left hand while pushing floor away aggressively",
+      "Briefly tap right shoulder with right fingertips without collapsing",
+      "Return palm to floor and shift weight to opposite side"
+    ],
+    "mistakes": [
+      "Bending support arm during transfer",
+      "Violent hip banging against wall"
+    ]
+  },
+  {
+    "key": "hollow_body_hold",
+    "name": "Gymnastic Hollow Body Hold",
+    "primaryMuscles": "abs",
+    "steps": [
+      "Lower back glued to floor",
+      "Arms overhead pointing back and legs extended 6 inches off ground",
+      "Form an unbroken banana-shaped arc"
+    ],
+    "mistakes": [
+      "Gap under lower back",
+      "Chin buried in chest"
+    ]
+  },
+  {
+    "key": "incline_pushup",
+    "name": "Incline Push-Up (Counter / Bench)",
+    "primaryMuscles": "pectoralis_major, triceps_brachii",
+    "steps": [
+      "Place hands shoulder-width on bench edge with locked arms.",
+      "Step feet back into a rigid 40-degree plank line.",
+      "Lower sternum smoothly to bench by bending elbows back at 45 degrees.",
+      "Pause briefly with chest hovering just above the cushion.",
+      "Drive aggressively through palms to full lockout."
+    ],
+    "mistakes": [
+      "Sagging hips or hyperextending lumbar spine during descent",
+      "Flaring elbows out at 90 degrees, stressing the shoulder joint",
+      "Cutting depth short before chest approaches bench"
+    ]
+  },
+  {
+    "key": "knee_pushup",
+    "name": "Knee Push-Up",
+    "primaryMuscles": "chest",
+    "steps": [
+      "Pivot from knees on soft mat",
+      "Maintain straight line from knees through shoulders",
+      "Elbows track back like an arrow"
+    ],
+    "mistakes": [
+      "Butt sticking up in the air",
+      "Short-changing depth"
+    ]
+  },
+  {
+    "key": "lsit_floor",
+    "name": "Floor L-Sit Progression",
+    "primaryMuscles": "abs",
+    "steps": [
+      "Hands on floor beside hips with locked elbows",
+      "Depress shoulders downward hard to lift hips and legs",
+      "Tuck knees or extend straight legs parallel to floor"
+    ],
+    "mistakes": [
+      "Bent elbows",
+      "Hips resting on floor"
+    ]
+  },
+  {
+    "key": "lying_leg_raise",
+    "name": "Lying Leg Raise with Hip Lift",
+    "primaryMuscles": "abs",
+    "steps": [
+      "Lie flat with hands beside hips",
+      "Raise straight legs to 90 degrees then lift hips 2 inches off floor",
+      "Lower under strict 3-second negative without arching back"
+    ],
+    "mistakes": [
+      "Using swing momentum",
+      "Arching back on descent"
+    ]
+  },
+  {
+    "key": "mountain_climbers",
+    "name": "Pacing Mountain Climbers",
+    "primaryMuscles": "conditioning",
+    "steps": [
+      "Pushup position",
+      "Drive knees alternately toward chest with rhythmic cadence",
+      "Keep hips level with shoulders"
+    ],
+    "mistakes": [
+      "Hips bouncing high in air",
+      "Short strides"
+    ]
+  },
+  {
+    "key": "one_arm_pushup",
+    "name": "One-Arm Push-Up Progression",
+    "primaryMuscles": "chest",
+    "steps": [
+      "Feet set wide for tripod stability",
+      "Single working arm placed directly under chest center",
+      "Resist rotational torque with intense core anti-rotation brace"
+    ],
+    "mistakes": [
+      "Twisting torso toward floor",
+      "Short depth"
+    ]
+  },
+  {
+    "key": "pike_pushup",
+    "name": "Floor Pike Push-Up",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Hips high in air forming an inverted V",
+      "Head moves forward of hands in a tripod trajectory",
+      "Press back and upward through ears"
+    ],
+    "mistakes": [
+      "Dropping hips into standard pushup",
+      "Flaring elbows outward"
+    ]
+  },
+  {
+    "key": "pistol_squat_progression",
+    "name": "Pistol Squat (Single-Leg Full Squat)",
+    "primaryMuscles": "legs",
+    "steps": [
+      "Balance on one leg extending opposite leg straight ahead",
+      "Squat all the way down until hamstring touches calf",
+      "Drive upward through heel to stand"
+    ],
+    "mistakes": [
+      "Falling backward on heel",
+      "Knee collapsing inward"
+    ]
+  },
+  {
+    "key": "plank_hold",
+    "name": "Rigid Forearm Plank Hold",
+    "primaryMuscles": "abs",
+    "steps": [
+      "Forearms parallel on floor",
+      "Posterior pelvic tilt: tuck pelvis under and squeeze glutes hard",
+      "Pull elbows toward toes isometrically"
+    ],
+    "mistakes": [
+      "Sagging lumbar spine",
+      "Piking hips upward"
+    ]
+  },
+  {
+    "key": "plank_shoulder_taps",
+    "name": "Alternating Plank Shoulder Taps",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Brace core hard as if preparing for impact; zero hip sway",
+      "Lift right palm smoothly to tap left shoulder with control",
+      "Plant hand softly, shift center of gravity, and repeat opposite side"
+    ],
+    "mistakes": [
+      "Twisting hips side to side",
+      "Allowing hands to drift ahead of shoulder line"
+    ]
+  },
+  {
+    "key": "prone_cobra",
+    "name": "Prone Cobra & Scapular Squeeze",
+    "primaryMuscles": "back",
+    "steps": [
+      "Lie flat on stomach",
+      "Lift chest and hands off floor, rotating thumbs toward ceiling",
+      "Pinch shoulder blades hard together and down"
+    ],
+    "mistakes": [
+      "Craning neck backward",
+      "Holding breath"
+    ]
+  },
+  {
+    "key": "prone_ytw_raises",
+    "name": "Prone Floor Y-T-W Scapular Raises",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Thumbs pointed toward ceiling throughout all three letters",
+      "Y-position: Arms 45 degrees overhead, lift thumbs 3 inches off floor",
+      "T-position: Arms lateral 90 degrees, squeeze shoulder blades together",
+      "W-position: Elbows tucked to ribs, lift forearms squeezing rear deltoids"
+    ],
+    "mistakes": [
+      "Hyperextending cervical spine (craning neck)",
+      "Using momentum instead of muscular hold"
+    ]
+  },
+  {
+    "key": "pseudo_planche_lean_hold",
+    "name": "Pseudo-Planche Isometric Lean",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Lock arms rigidly straight with elbows rotated forward (biceps facing forward)",
+      "Lean body forward until shoulders are 4-6 inches ahead of wrists",
+      "Protracted upper back, depressed scapulae, and maximal anterior deltoid tension"
+    ],
+    "mistakes": [
+      "Bending elbows to relieve tension",
+      "Piking hips or sagging lower back"
+    ]
+  },
+  {
+    "key": "pseudo_planche_pushup",
+    "name": "Pseudo-Planche Push-Up",
+    "primaryMuscles": "chest",
+    "steps": [
+      "Hands at waist level fingers pointing backward or sideways",
+      "Lean forward aggressively over hands",
+      "Maintain protracted scapula at top"
+    ],
+    "mistakes": [
+      "Losing the forward lean at the bottom",
+      "Spinal extension"
+    ]
+  },
+  {
+    "key": "reverse_lunge",
+    "name": "Strict Bodyweight Reverse Lunge",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Step smoothly backward with right leg landing on ball of foot",
+      "Lower hips until front thigh is parallel to floor and rear knee hovers 1 inch above ground",
+      "Drive through front heel to return to tall standing posture"
+    ],
+    "mistakes": [
+      "Banging rear knee against hard floor",
+      "Front knee caving inward (valgus)"
+    ]
+  },
+  {
+    "key": "scapular_pushup",
+    "name": "Scapular Push-Up (Protraction / Retraction)",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Keep elbows locked completely straight throughout entire movement",
+      "Pinch shoulder blades together allowing chest to sink 2-3 inches",
+      "Push floor away forcefully, doming upper back into maximal protraction"
+    ],
+    "mistakes": [
+      "Bending elbows to mimic standard push-up",
+      "Sagging hips into lumbar lordosis"
+    ]
+  },
+  {
+    "key": "scapular_wall_slides",
+    "name": "Scapular Wall Slides (Goalpost to Overhead Y)",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Maintain full contact between wrists, elbows, and wall at all times",
+      "Start in goalpost 90-degree W position at shoulder height",
+      "Slide forearms vertically upward into Y without arching lower back"
+    ],
+    "mistakes": [
+      "Wrists pulling away from wall",
+      "Arching lower back away from wall surface"
+    ]
+  },
+  {
+    "key": "seated_towel_hammer_curl",
+    "name": "Seated Foot-Looped Towel Hammer Curl",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Lock elbows tightly against your ribcage",
+      "Pull towel upward with maximum muscular effort while using leg to provide calibrated resistance",
+      "Hold peak 90-degree bicep contraction for 5 strict seconds each rep"
+    ],
+    "mistakes": [
+      "Allowing elbows to flare forward away from ribs",
+      "Using back extension instead of arm pull"
+    ]
+  },
+  {
+    "key": "side_lying_leg_raise",
+    "name": "Side-Lying Leg Raise with Toe-Down",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Rotate top toes slightly downward toward floor (internal rotation)",
+      "Lift top leg 45 degrees backward and upward along hip line",
+      "Hold 1 second at top contraction before lowering with control"
+    ],
+    "mistakes": [
+      "Pointing toes upward (shifts work to hip flexors)",
+      "Rolling hips backward"
+    ]
+  },
+  {
+    "key": "single_leg_glute_bridge",
+    "name": "Single-Leg Elevated Glute Bridge",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "One foot flat, other leg extended straight in line with thigh",
+      "Drive single heel to lift pelvis level",
+      "Control descent"
+    ],
+    "mistakes": [
+      "Pelvis tilting toward unweighted side",
+      "Rushing tempo"
+    ]
+  },
+  {
+    "key": "single_leg_rdl",
+    "name": "Bodyweight Single-Leg Romanian Deadlift",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Hinge at hip by reaching rear heel straight back toward rear wall",
+      "Keep back flat in straight line from head through heel of rear leg",
+      "Drive hips forward through support heel to return to tall posture"
+    ],
+    "mistakes": [
+      "Rounding lumbar spine",
+      "Opening hips up toward the side instead of facing floor"
+    ]
+  },
+  {
+    "key": "skater_jumps",
+    "name": "Lateral Plyometric Skater Jumps",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Bound powerfully sideways off right foot landing on left foot 4-5 feet away",
+      "Absorb impact instantly on bent left knee and deep glute hip hinge",
+      "Sweep free leg behind without touching floor, hold 1 second, then bound back"
+    ],
+    "mistakes": [
+      "Landing stiff-legged (high knee joint shock)",
+      "Uncontrolled tumbling lateral bounds"
+    ]
+  },
+  {
+    "key": "slow_eccentric_table_curl",
+    "name": "5-Second Slow Eccentric Inverted Curl",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Reach peak contraction under table",
+      "Lower your torso backward over 5 full, agonizing, disciplined seconds",
+      "Resist gravity with biceps until arms reach dead lockout at the bottom"
+    ],
+    "mistakes": [
+      "Rushing the eccentric descent (dropping quickly)",
+      "Losing elbow supination"
+    ]
+  },
+  {
+    "key": "standard_pushup",
+    "name": "Standard Military Push-Up",
+    "primaryMuscles": "chest",
+    "steps": [
+      "Hands slightly wider than shoulder width",
+      "Squeeze glutes and brace core hard",
+      "Chest touches floor, full lockout at top"
+    ],
+    "mistakes": [
+      "Anterior pelvic tilt / sagging hips",
+      "Head drooping forward"
+    ]
+  },
+  {
+    "key": "step_ups_explosive",
+    "name": "Explosive Single-Leg Step-Up Drive",
+    "primaryMuscles": "glutes",
+    "steps": [
+      "Do not push off bottom foot; all drive must originate from lead heel",
+      "Explode upward driving opposite knee high into air",
+      "Control the 3-second descent softly back to floor"
+    ],
+    "mistakes": [
+      "Vaulting off back toe",
+      "Letting lead knee cave inward"
+    ]
+  },
+  {
+    "key": "supinated_inverted_row_elevated",
+    "name": "Feet-Elevated Underhand Table Row",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Grip table edge with shoulder-width underhand grip",
+      "Keep body completely parallel to floor from heels to head",
+      "Pull sternum smoothly to table edge, squeezing biceps and upper back"
+    ],
+    "mistakes": [
+      "Hips sagging below horizontal line",
+      "Incomplete range of motion"
+    ]
+  },
+  {
+    "key": "table_inverted_row",
+    "name": "Table Inverted Row (Under Sturdy Table)",
+    "primaryMuscles": "back",
+    "steps": [
+      "Lie under strong table gripping outer edge",
+      "Keep body in rigid plank with heels on floor",
+      "Pull sternum up to touch bottom of table"
+    ],
+    "mistakes": [
+      "Sagging hips",
+      "Using lightweight unanchored table"
+    ]
+  },
+  {
+    "key": "table_underhand_curl",
+    "name": "Sturdy Table Underhand Biceps Curl",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Grip table edge firmly with palms supinated toward your face",
+      "Lean backward until arms are extended, keeping feet or knees planted",
+      "Curl your forehead and chest up toward table underside by flexing at elbows"
+    ],
+    "mistakes": [
+      "Table not heavy enough (check table stability first!)",
+      "Turning movement into broad row"
+    ]
+  },
+  {
+    "key": "tiger_bend_pushup",
+    "name": "Tiger Bend Push-Up",
+    "primaryMuscles": "triceps",
+    "steps": [
+      "Lower into bottom pushup",
+      "Rock back onto forearms",
+      "Shift forward and explode upward through triceps lockout"
+    ],
+    "mistakes": [
+      "Losing body plank tension",
+      "Momentum jerking"
+    ]
+  },
+  {
+    "key": "towel_door_hammer_row",
+    "name": "Towel-in-Door Neutral Grip Arm Curl",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Walk feet forward towards door so body leans back at a steep 45-degree angle",
+      "Keep body in straight rigid plank with elbows pinned forward",
+      "Flex arms pulling your chest directly into the towel knot at the door"
+    ],
+    "mistakes": [
+      "Door opening toward you (always pull against door frame closure)",
+      "Slack towel knot"
+    ]
+  },
+  {
+    "key": "towel_door_row",
+    "name": "Towel-in-Door Horizontal Row",
+    "primaryMuscles": "back",
+    "steps": [
+      "Knot two bath towels through opposite side of closed door",
+      "Lean back deeply with straight arms",
+      "Row chest to door edge pulling elbows back"
+    ],
+    "mistakes": [
+      "Door opening toward you (must close AWAY from you)",
+      "Loose knot"
+    ]
+  },
+  {
+    "key": "towel_isometric_curl",
+    "name": "Towel Maximal Biceps Isometric",
+    "primaryMuscles": "biceps",
+    "steps": [
+      "Stand on middle of sturdy bath towel with elbows pinned at 90 degrees",
+      "Pull upward against towel with 100% maximal effort",
+      "Squeeze biceps with violent contraction"
+    ],
+    "mistakes": [
+      "Leaning backward to cheat angle",
+      "Relaxing before timer ends"
+    ]
+  },
+  {
+    "key": "wall_handstand_hold",
+    "name": "Wall Handstand Hold",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Kick or walk up wall facing wall or away",
+      "Push floor away actively to elevate shoulder girdle",
+      "Squeeze hollow body shape"
+    ],
+    "mistakes": [
+      "Banana back arching",
+      "Collapsing into shoulders"
+    ]
+  },
+  {
+    "key": "wall_handstand_pushup",
+    "name": "Wall Handstand Push-Up",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Inverted against wall",
+      "Tripod lowering path with elbows tucked 45 degrees",
+      "Drive through palms to full overhead lockout"
+    ],
+    "mistakes": [
+      "Head slamming on floor",
+      "Flared elbows"
+    ]
+  },
+  {
+    "key": "wall_pushup",
+    "name": "Wall Push-Up",
+    "primaryMuscles": "pectoralis_major",
+    "steps": [
+      "Stand facing wall about arm’s length away with feet flat.",
+      "Place palms flat on wall at chest height and shoulder-width.",
+      "Bend elbows to lower nose and chest smoothly toward wall.",
+      "Pause momentarily as chest approaches the surface.",
+      "Press firmly through palms to push back to starting position."
+    ],
+    "mistakes": [
+      "Allowing heels to lift and bouncing off the wall",
+      "Hiking shoulders upward toward ears instead of depressing them"
+    ]
+  },
+  {
+    "key": "wall_walks",
+    "name": "Chest-to-Wall Handstand Walk",
+    "primaryMuscles": "shoulders",
+    "steps": [
+      "Take controlled steps up the wall with feet while walking hands backward toward wall",
+      "Maintain hollow body posture; do not arch lumbar spine (banana back)",
+      "Reach closest vertical distance comfortable, hold 2 seconds, and walk hands back down"
+    ],
+    "mistakes": [
+      "Collapsing or jumping down carelessly",
+      "Losing core tension and peeling belly against wall"
+    ]
+  }
+]

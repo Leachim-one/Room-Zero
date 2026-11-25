@@ -179,12 +179,15 @@ export async function getFrenchFrequencyMap(fetcher = defaultFetchJson) {
 
 function normalizePos(rawPos = '') {
   const p = String(rawPos).toLowerCase();
-  if (p === 'n' || p.includes('noun') || p.includes('nom')) return 'noun';
-  if (p === 'v' || p.includes('verb')) return 'verb';
-  if (p === 'adj' || p.includes('adj')) return 'adjective';
+  if (p.includes('interj') || p.includes('exclam') || p.includes('salut')) return 'interjection';
   if (p === 'adv' || p.includes('adv')) return 'adverb';
+  if (p === 'n' || p.includes('noun') || p.includes('nom')) return 'noun';
+  if (p === 'v' || p.includes('verb') || p.includes('verbe')) return 'verb';
+  if (p === 'adj' || p.includes('adj')) return 'adjective';
   if (p.includes('prep') || p.includes('préposition')) return 'preposition';
   if (p.includes('conj')) return 'conjunction';
+  if (p.includes('pron')) return 'pronoun';
+  if (p.includes('det') || p.includes('article')) return 'determiner';
   return 'noun';
 }
 

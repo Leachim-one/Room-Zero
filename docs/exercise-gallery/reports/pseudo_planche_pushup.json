@@ -1,35 +1,11 @@
 {
   "exerciseKey": "pseudo_planche_pushup",
   "name": "Pseudo-Planche Push-Up",
-  "passed": false,
-  "issues": [
-    "Floor Penetration: Body segment dipped to Y = -5.6cm (below floor plane 0.0)",
-    "Right Hand Pinned Violation: Hand slid 6.7cm across surface",
-    "Left Hand Pinned Violation: Hand slid 6.7cm across surface",
-    "Right Hand Pinned Violation: Hand slid 10.0cm across surface",
-    "Left Hand Pinned Violation: Hand slid 10.0cm across surface",
-    "Right Hand Pinned Violation: Hand slid 14.3cm across surface",
-    "Left Hand Pinned Violation: Hand slid 14.3cm across surface",
-    "Right Hand Pinned Violation: Hand slid 18.5cm across surface",
-    "Left Hand Pinned Violation: Hand slid 18.5cm across surface",
-    "Right Hand Pinned Violation: Hand slid 21.8cm across surface",
-    "Left Hand Pinned Violation: Hand slid 21.8cm across surface",
-    "Right Hand Pinned Violation: Hand slid 24.3cm across surface",
-    "Left Hand Pinned Violation: Hand slid 24.3cm across surface",
-    "Right Hand Pinned Violation: Hand slid 26.1cm across surface",
-    "Left Hand Pinned Violation: Hand slid 26.1cm across surface",
-    "Right Hand Pinned Violation: Hand slid 27.3cm across surface",
-    "Left Hand Pinned Violation: Hand slid 27.3cm across surface",
-    "Right Hand Pinned Violation: Hand slid 28.1cm across surface",
-    "Left Hand Pinned Violation: Hand slid 28.1cm across surface",
-    "Right Hand Pinned Violation: Hand slid 28.4cm across surface",
-    "Left Hand Pinned Violation: Hand slid 28.4cm across surface",
-    "Right Hand Pinned Violation: Hand slid 28.6cm across surface",
-    "Left Hand Pinned Violation: Hand slid 28.6cm across surface"
-  ],
+  "passed": true,
+  "issues": [],
   "fileSizes": {
-    "mp4Kb": 58,
-    "posterKb": 7
+    "mp4Kb": 75,
+    "posterKb": 6
   },
-  "timestamp": "2026-11-12T16:52:11.285Z"
+  "timestamp": "2026-11-12T21:42:45.079Z"
 }

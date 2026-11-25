@@ -1,0 +1,463 @@
+{
+  "towel_isometric_curl": {
+    "key": "towel_isometric_curl",
+    "exerciseId": "towel_isometric_curl",
+    "name": "Towel Maximal Biceps Isometric",
+    "version": "2.0",
+    "view": "side",
+    "mode": "hold",
+    "tempo": "HOLD",
+    "isIsometric": true,
+    "environment": "towel",
+    "props": [
+      "floor",
+      "towel"
+    ],
+    "primaryMuscle": "biceps",
+    "muscleRegion": {
+      "label": "Biceps Brachii Peak",
+      "cx": 120,
+      "cy": 92,
+      "rx": 9,
+      "ry": 13
+    },
+    "cues": [
+      "Stand on middle of sturdy bath towel with elbows pinned at 90 degrees",
+      "Pull upward against towel with 100% maximal effort",
+      "Squeeze biceps with violent contraction"
+    ],
+    "startPose": {
+      "head": [
+        128,
+        42
+      ],
+      "neck": [
+        128,
+        54
+      ],
+      "shoulder": [
+        128,
+        68
+      ],
+      "elbow": [
+        128,
+        96
+      ],
+      "wrist": [
+        112,
+        85
+      ],
+      "hip": [
+        128,
+        108
+      ],
+      "knee": [
+        128,
+        128
+      ],
+      "ankle": [
+        128,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        128,
+        42
+      ],
+      "neck": [
+        128,
+        54
+      ],
+      "shoulder": [
+        128,
+        68
+      ],
+      "elbow": [
+        126,
+        96
+      ],
+      "wrist": [
+        110,
+        83
+      ],
+      "hip": [
+        128,
+        108
+      ],
+      "knee": [
+        128,
+        128
+      ],
+      "ankle": [
+        128,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            128,
+            42
+          ],
+          "neck": [
+            128,
+            54
+          ],
+          "shoulder": [
+            128,
+            68
+          ],
+          "elbow": [
+            128,
+            96
+          ],
+          "wrist": [
+            112,
+            85
+          ],
+          "hip": [
+            128,
+            108
+          ],
+          "knee": [
+            128,
+            128
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.5,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            128,
+            42
+          ],
+          "neck": [
+            128,
+            54
+          ],
+          "shoulder": [
+            128,
+            68
+          ],
+          "elbow": [
+            126,
+            96
+          ],
+          "wrist": [
+            110,
+            83
+          ],
+          "hip": [
+            128,
+            108
+          ],
+          "knee": [
+            128,
+            128
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            128,
+            42
+          ],
+          "neck": [
+            128,
+            54
+          ],
+          "shoulder": [
+            128,
+            68
+          ],
+          "elbow": [
+            128,
+            96
+          ],
+          "wrist": [
+            112,
+            85
+          ],
+          "hip": [
+            128,
+            108
+          ],
+          "knee": [
+            128,
+            128
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "doorframe_biceps_curl": {
+    "key": "doorframe_biceps_curl",
+    "exerciseId": "doorframe_biceps_curl",
+    "name": "Bodyweight Doorframe Biceps Curl",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "door",
+    "props": [
+      "floor",
+      "door"
+    ],
+    "primaryMuscle": "biceps",
+    "muscleRegion": {
+      "label": "Biceps Hypertrophy",
+      "cx": 105,
+      "cy": 78,
+      "rx": 9,
+      "ry": 12
+    },
+    "cues": [
+      "Hold doorframe with underhand grip close to face",
+      "Lean back slightly and curl forehead to hand using isolated biceps flex"
+    ],
+    "startPose": {
+      "head": [
+        136,
+        46
+      ],
+      "neck": [
+        128,
+        56
+      ],
+      "shoulder": [
+        118,
+        68
+      ],
+      "elbow": [
+        92,
+        80
+      ],
+      "wrist": [
+        55,
+        85
+      ],
+      "hip": [
+        140,
+        104
+      ],
+      "knee": [
+        148,
+        126
+      ],
+      "ankle": [
+        156,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        85,
+        48
+      ],
+      "neck": [
+        77,
+        58
+      ],
+      "shoulder": [
+        68,
+        70
+      ],
+      "elbow": [
+        78,
+        90
+      ],
+      "wrist": [
+        55,
+        85
+      ],
+      "hip": [
+        95,
+        104
+      ],
+      "knee": [
+        125,
+        126
+      ],
+      "ankle": [
+        156,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            136,
+            46
+          ],
+          "neck": [
+            128,
+            56
+          ],
+          "shoulder": [
+            118,
+            68
+          ],
+          "elbow": [
+            92,
+            80
+          ],
+          "wrist": [
+            55,
+            85
+          ],
+          "hip": [
+            140,
+            104
+          ],
+          "knee": [
+            148,
+            126
+          ],
+          "ankle": [
+            156,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Pull",
+        "pose": {
+          "head": [
+            85,
+            48
+          ],
+          "neck": [
+            77,
+            58
+          ],
+          "shoulder": [
+            68,
+            70
+          ],
+          "elbow": [
+            78,
+            90
+          ],
+          "wrist": [
+            55,
+            85
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            125,
+            126
+          ],
+          "ankle": [
+            156,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            85,
+            48
+          ],
+          "neck": [
+            77,
+            58
+          ],
+          "shoulder": [
+            68,
+            70
+          ],
+          "elbow": [
+            78,
+            90
+          ],
+          "wrist": [
+            55,
+            85
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            125,
+            126
+          ],
+          "ankle": [
+            156,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Reset",
+        "pose": {
+          "head": [
+            136,
+            46
+          ],
+          "neck": [
+            128,
+            56
+          ],
+          "shoulder": [
+            118,
+            68
+          ],
+          "elbow": [
+            92,
+            80
+          ],
+          "wrist": [
+            55,
+            85
+          ],
+          "hip": [
+            140,
+            104
+          ],
+          "knee": [
+            148,
+            126
+          ],
+          "ankle": [
+            156,
+            148
+          ]
+        }
+      }
+    ]
+  }
+}

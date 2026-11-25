@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { useNowActions } from '../../context/NowContext';
 import CsMentorMessageRenderer from './CsMentorMessageRenderer';
 
 const API_BASE = api.defaults.baseURL || 'http://localhost:5000/api/v1';
@@ -24,6 +25,7 @@ export default function CsMentorDrawer({
   currentContext = null, // { currentLevelTitle, currentTopic, activeTab }
 }) {
   const toast = useToast();
+  const { getNowMs } = useNowActions();
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -139,13 +141,14 @@ export default function CsMentorDrawer({
     const trimmed = String(text || '').trim();
     if (!trimmed && !quickActionId) return;
 
-    const tempUserId = `temp-u-${Date.now()}`;
+    const nowMs = getNowMs();
+    const tempUserId = `temp-u-${nowMs}`;
     const qaObj = quickActions.find((q) => q.id === quickActionId);
     const visiblePrompt = trimmed || qaObj?.label || '';
 
     setMessages((prev) => [
       ...prev,
-      { _id: tempUserId, role: 'user', content: visiblePrompt, createdAt: new Date().toISOString() },
+      { _id: tempUserId, role: 'user', content: visiblePrompt, createdAt: new Date(nowMs).toISOString() },
     ]);
     setInput('');
     setStreaming(true);

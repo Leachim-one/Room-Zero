@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { useNowActions } from '../../context/NowContext';
+import { DEFAULT_TIMEZONE, formatLocalDateKey } from '../../utils/liveClock';
 
 const LIFE_CATEGORY_LABELS = {
   event: 'Life Event',
@@ -30,6 +32,7 @@ const LIFE_CATEGORY_LABELS = {
 
 export default function CsProfileAndLifePanel() {
   const toast = useToast();
+  const { getNowMs } = useNowActions();
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const [visionVerbatim, setVisionVerbatim] = useState('');
@@ -87,8 +90,8 @@ export default function CsProfileAndLifePanel() {
   });
 
   // Personal Life Log form state
-  const [lifeForm, setLifeForm] = useState({
-    date: new Date().toISOString().slice(0, 10),
+  const [lifeForm, setLifeForm] = useState(() => ({
+    date: formatLocalDateKey(getNowMs(), DEFAULT_TIMEZONE),
     category: 'event',
     title: '',
     notes: '',
@@ -96,7 +99,7 @@ export default function CsProfileAndLifePanel() {
     energyLevel: 7,
     impactOnStudy: 'none',
     isPrivate: false,
-  });
+  }));
 
   const [saving, setSaving] = useState(false);
 
@@ -246,7 +249,7 @@ export default function CsProfileAndLifePanel() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `room-zero-cs-mentor-export-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `room-zero-cs-mentor-export-${formatLocalDateKey(getNowMs(), DEFAULT_TIMEZONE)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       toast.success('Full data export downloaded.');

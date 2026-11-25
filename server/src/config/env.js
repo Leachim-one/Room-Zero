@@ -20,12 +20,25 @@ const envSchema = z.object({
   GROQ_API_KEYS: z.string().optional().default(''),
   GROQ_MODEL: z.string().min(1, 'GROQ_MODEL is required (e.g. llama-3.3-70b-versatile; check Groq docs)'),
   GROQ_FAST_MODEL: z.string().optional().default(''),
+  GEMINI_API_KEY: z.string().trim().optional().default(''),
+  GEMINI_VISION_MODEL: z.string().trim().optional().default('gemini-2.5-flash'),
   DEFAULT_TZ: z.string().default('Africa/Lagos'),
   UNLOCK_ALL: z.coerce.boolean().default(true),
   AUTO_SEED: z.coerce.boolean().default(true),
   ORS_API_KEY: z.string().optional().default(''),
   ORS_BASE_URL: z.string().url().optional().default('https://api.heigit.org/openrouteservice/v2'),
   OPEN_ELEVATION_URL: z.string().url().optional().default('https://api.heigit.org/openelevationservice/v0'),
+  CARDIO_RATE_LIMIT_MAX: z.coerce.number().int().min(5).max(5000).optional().default(30),
+  TELEGRAM_BOT_TOKEN: z.string().trim().optional().default(''),
+  TELEGRAM_MODE: z.enum(['polling', 'webhook', 'off']).optional().default('polling'),
+  TELEGRAM_WEBHOOK_SECRET: z.string().trim().optional().default(''),
+  TELEGRAM_POLL_INTERVAL_MS: z.coerce.number().int().min(1000).max(60000).optional().default(4000),
+  APP_BASE_URL: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((v) => !v || /^https?:\/\//i.test(v), 'APP_BASE_URL must be a valid http(s) URL'),
 });
 
 const parseEnv = () => {

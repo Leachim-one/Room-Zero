@@ -1,0 +1,1496 @@
+{
+  "bodyweight_squat": {
+    "key": "bodyweight_squat",
+    "exerciseId": "bodyweight_squat",
+    "name": "Deep Bodyweight Squat",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "legs",
+    "muscleRegion": {
+      "label": "Quadriceps Femoris",
+      "cx": 130,
+      "cy": 115,
+      "rx": 14,
+      "ry": 10
+    },
+    "cues": [
+      "Feet shoulder-width apart slightly turned out",
+      "Break at hips and knees simultaneously",
+      "Full depth below parallel with chest upright"
+    ],
+    "startPose": {
+      "head": [
+        128,
+        38
+      ],
+      "neck": [
+        128,
+        50
+      ],
+      "shoulder": [
+        128,
+        64
+      ],
+      "elbow": [
+        110,
+        72
+      ],
+      "wrist": [
+        95,
+        75
+      ],
+      "hip": [
+        128,
+        98
+      ],
+      "knee": [
+        128,
+        124
+      ],
+      "ankle": [
+        128,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        115,
+        80
+      ],
+      "neck": [
+        115,
+        92
+      ],
+      "shoulder": [
+        115,
+        104
+      ],
+      "elbow": [
+        92,
+        102
+      ],
+      "wrist": [
+        72,
+        102
+      ],
+      "hip": [
+        95,
+        126
+      ],
+      "knee": [
+        136,
+        124
+      ],
+      "ankle": [
+        128,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            128,
+            38
+          ],
+          "neck": [
+            128,
+            50
+          ],
+          "shoulder": [
+            128,
+            64
+          ],
+          "elbow": [
+            110,
+            72
+          ],
+          "wrist": [
+            95,
+            75
+          ],
+          "hip": [
+            128,
+            98
+          ],
+          "knee": [
+            128,
+            124
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            115,
+            80
+          ],
+          "neck": [
+            115,
+            92
+          ],
+          "shoulder": [
+            115,
+            104
+          ],
+          "elbow": [
+            92,
+            102
+          ],
+          "wrist": [
+            72,
+            102
+          ],
+          "hip": [
+            95,
+            126
+          ],
+          "knee": [
+            136,
+            124
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            115,
+            80
+          ],
+          "neck": [
+            115,
+            92
+          ],
+          "shoulder": [
+            115,
+            104
+          ],
+          "elbow": [
+            92,
+            102
+          ],
+          "wrist": [
+            72,
+            102
+          ],
+          "hip": [
+            95,
+            126
+          ],
+          "knee": [
+            136,
+            124
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Drive",
+        "pose": {
+          "head": [
+            128,
+            38
+          ],
+          "neck": [
+            128,
+            50
+          ],
+          "shoulder": [
+            128,
+            64
+          ],
+          "elbow": [
+            110,
+            72
+          ],
+          "wrist": [
+            95,
+            75
+          ],
+          "hip": [
+            128,
+            98
+          ],
+          "knee": [
+            128,
+            124
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "bulgarian_split_squat": {
+    "key": "bulgarian_split_squat",
+    "exerciseId": "bulgarian_split_squat",
+    "name": "Bulgarian Split Squat (Rear Foot Elevated)",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "legs",
+    "muscleRegion": {
+      "label": "Front Quad & Glute",
+      "cx": 105,
+      "cy": 110,
+      "rx": 12,
+      "ry": 14
+    },
+    "cues": [
+      "Rear foot on chair or bed ledge",
+      "Lower front thigh until parallel to floor",
+      "Drive through front heel"
+    ],
+    "startPose": {
+      "head": [
+        110,
+        42
+      ],
+      "neck": [
+        110,
+        54
+      ],
+      "shoulder": [
+        110,
+        68
+      ],
+      "elbow": [
+        110,
+        88
+      ],
+      "wrist": [
+        110,
+        105
+      ],
+      "hip": [
+        110,
+        102
+      ],
+      "knee": [
+        108,
+        125
+      ],
+      "ankle": [
+        108,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        105,
+        72
+      ],
+      "neck": [
+        105,
+        84
+      ],
+      "shoulder": [
+        105,
+        96
+      ],
+      "elbow": [
+        105,
+        114
+      ],
+      "wrist": [
+        105,
+        130
+      ],
+      "hip": [
+        105,
+        122
+      ],
+      "knee": [
+        112,
+        138
+      ],
+      "ankle": [
+        108,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            110,
+            42
+          ],
+          "neck": [
+            110,
+            54
+          ],
+          "shoulder": [
+            110,
+            68
+          ],
+          "elbow": [
+            110,
+            88
+          ],
+          "wrist": [
+            110,
+            105
+          ],
+          "hip": [
+            110,
+            102
+          ],
+          "knee": [
+            108,
+            125
+          ],
+          "ankle": [
+            108,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            105,
+            72
+          ],
+          "neck": [
+            105,
+            84
+          ],
+          "shoulder": [
+            105,
+            96
+          ],
+          "elbow": [
+            105,
+            114
+          ],
+          "wrist": [
+            105,
+            130
+          ],
+          "hip": [
+            105,
+            122
+          ],
+          "knee": [
+            112,
+            138
+          ],
+          "ankle": [
+            108,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            105,
+            72
+          ],
+          "neck": [
+            105,
+            84
+          ],
+          "shoulder": [
+            105,
+            96
+          ],
+          "elbow": [
+            105,
+            114
+          ],
+          "wrist": [
+            105,
+            130
+          ],
+          "hip": [
+            105,
+            122
+          ],
+          "knee": [
+            112,
+            138
+          ],
+          "ankle": [
+            108,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Drive",
+        "pose": {
+          "head": [
+            110,
+            42
+          ],
+          "neck": [
+            110,
+            54
+          ],
+          "shoulder": [
+            110,
+            68
+          ],
+          "elbow": [
+            110,
+            88
+          ],
+          "wrist": [
+            110,
+            105
+          ],
+          "hip": [
+            110,
+            102
+          ],
+          "knee": [
+            108,
+            125
+          ],
+          "ankle": [
+            108,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "cossack_squat": {
+    "key": "cossack_squat",
+    "exerciseId": "cossack_squat",
+    "name": "Cossack Squat (Frontal Plane)",
+    "version": "2.0",
+    "view": "front",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "legs",
+    "muscleRegion": {
+      "label": "Adductor & Quad Mobility",
+      "cx": 100,
+      "cy": 115,
+      "rx": 14,
+      "ry": 9
+    },
+    "cues": [
+      "Very wide stance",
+      "Squat deeply to one side while opposite leg stays straight with toes pointing up",
+      "Chest tall"
+    ],
+    "startPose": {
+      "head": [
+        128,
+        42
+      ],
+      "neck": [
+        128,
+        54
+      ],
+      "shoulder": [
+        128,
+        68
+      ],
+      "elbow": [
+        112,
+        75
+      ],
+      "wrist": [
+        96,
+        75
+      ],
+      "hip": [
+        128,
+        100
+      ],
+      "knee": [
+        128,
+        124
+      ],
+      "ankle": [
+        128,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        92,
+        85
+      ],
+      "neck": [
+        92,
+        96
+      ],
+      "shoulder": [
+        92,
+        108
+      ],
+      "elbow": [
+        80,
+        110
+      ],
+      "wrist": [
+        65,
+        110
+      ],
+      "hip": [
+        85,
+        130
+      ],
+      "knee": [
+        98,
+        138
+      ],
+      "ankle": [
+        98,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            128,
+            42
+          ],
+          "neck": [
+            128,
+            54
+          ],
+          "shoulder": [
+            128,
+            68
+          ],
+          "elbow": [
+            112,
+            75
+          ],
+          "wrist": [
+            96,
+            75
+          ],
+          "hip": [
+            128,
+            100
+          ],
+          "knee": [
+            128,
+            124
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            92,
+            85
+          ],
+          "neck": [
+            92,
+            96
+          ],
+          "shoulder": [
+            92,
+            108
+          ],
+          "elbow": [
+            80,
+            110
+          ],
+          "wrist": [
+            65,
+            110
+          ],
+          "hip": [
+            85,
+            130
+          ],
+          "knee": [
+            98,
+            138
+          ],
+          "ankle": [
+            98,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            92,
+            85
+          ],
+          "neck": [
+            92,
+            96
+          ],
+          "shoulder": [
+            92,
+            108
+          ],
+          "elbow": [
+            80,
+            110
+          ],
+          "wrist": [
+            65,
+            110
+          ],
+          "hip": [
+            85,
+            130
+          ],
+          "knee": [
+            98,
+            138
+          ],
+          "ankle": [
+            98,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Drive",
+        "pose": {
+          "head": [
+            128,
+            42
+          ],
+          "neck": [
+            128,
+            54
+          ],
+          "shoulder": [
+            128,
+            68
+          ],
+          "elbow": [
+            112,
+            75
+          ],
+          "wrist": [
+            96,
+            75
+          ],
+          "hip": [
+            128,
+            100
+          ],
+          "knee": [
+            128,
+            124
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "glute_bridge": {
+    "key": "glute_bridge",
+    "exerciseId": "glute_bridge",
+    "name": "Glute Bridge with 2-Second Squeeze",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "glutes",
+    "muscleRegion": {
+      "label": "Gluteus Maximus",
+      "cx": 125,
+      "cy": 116,
+      "rx": 14,
+      "ry": 10
+    },
+    "cues": [
+      "Lie on back feet flat on floor near hips",
+      "Drive through heels lifting hips into full hip extension",
+      "Squeeze glutes maximally at top for 2 seconds"
+    ],
+    "startPose": {
+      "head": [
+        60,
+        144
+      ],
+      "neck": [
+        75,
+        144
+      ],
+      "shoulder": [
+        90,
+        144
+      ],
+      "elbow": [
+        105,
+        146
+      ],
+      "wrist": [
+        120,
+        148
+      ],
+      "hip": [
+        135,
+        144
+      ],
+      "knee": [
+        160,
+        120
+      ],
+      "ankle": [
+        180,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        60,
+        144
+      ],
+      "neck": [
+        75,
+        144
+      ],
+      "shoulder": [
+        90,
+        144
+      ],
+      "elbow": [
+        105,
+        146
+      ],
+      "wrist": [
+        120,
+        148
+      ],
+      "hip": [
+        125,
+        112
+      ],
+      "knee": [
+        160,
+        118
+      ],
+      "ankle": [
+        180,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            75,
+            144
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            135,
+            144
+          ],
+          "knee": [
+            160,
+            120
+          ],
+          "ankle": [
+            180,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            75,
+            144
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            125,
+            112
+          ],
+          "knee": [
+            160,
+            118
+          ],
+          "ankle": [
+            180,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            75,
+            144
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            125,
+            112
+          ],
+          "knee": [
+            160,
+            118
+          ],
+          "ankle": [
+            180,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Drive",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            75,
+            144
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            135,
+            144
+          ],
+          "knee": [
+            160,
+            120
+          ],
+          "ankle": [
+            180,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "single_leg_glute_bridge": {
+    "key": "single_leg_glute_bridge",
+    "exerciseId": "single_leg_glute_bridge",
+    "name": "Single-Leg Elevated Glute Bridge",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "glutes",
+    "muscleRegion": {
+      "label": "Unilateral Glute Peak",
+      "cx": 122,
+      "cy": 112,
+      "rx": 13,
+      "ry": 9
+    },
+    "cues": [
+      "One foot flat, other leg extended straight in line with thigh",
+      "Drive single heel to lift pelvis level",
+      "Control descent"
+    ],
+    "startPose": {
+      "head": [
+        60,
+        144
+      ],
+      "neck": [
+        75,
+        144
+      ],
+      "shoulder": [
+        90,
+        144
+      ],
+      "elbow": [
+        105,
+        146
+      ],
+      "wrist": [
+        120,
+        148
+      ],
+      "hip": [
+        135,
+        144
+      ],
+      "knee": [
+        160,
+        120
+      ],
+      "ankle": [
+        180,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        60,
+        144
+      ],
+      "neck": [
+        75,
+        144
+      ],
+      "shoulder": [
+        90,
+        144
+      ],
+      "elbow": [
+        105,
+        146
+      ],
+      "wrist": [
+        120,
+        148
+      ],
+      "hip": [
+        125,
+        110
+      ],
+      "knee": [
+        160,
+        118
+      ],
+      "ankle": [
+        180,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            75,
+            144
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            135,
+            144
+          ],
+          "knee": [
+            160,
+            120
+          ],
+          "ankle": [
+            180,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            75,
+            144
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            125,
+            110
+          ],
+          "knee": [
+            160,
+            118
+          ],
+          "ankle": [
+            180,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            75,
+            144
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            125,
+            110
+          ],
+          "knee": [
+            160,
+            118
+          ],
+          "ankle": [
+            180,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Drive",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            75,
+            144
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            135,
+            144
+          ],
+          "knee": [
+            160,
+            120
+          ],
+          "ankle": [
+            180,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "pistol_squat_progression": {
+    "key": "pistol_squat_progression",
+    "exerciseId": "pistol_squat_progression",
+    "name": "Pistol Squat (Single-Leg Full Squat)",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "legs",
+    "muscleRegion": {
+      "label": "Unilateral Quad & Stabilizers",
+      "cx": 108,
+      "cy": 118,
+      "rx": 13,
+      "ry": 11
+    },
+    "cues": [
+      "Balance on one leg extending opposite leg straight ahead",
+      "Squat all the way down until hamstring touches calf",
+      "Drive upward through heel to stand"
+    ],
+    "startPose": {
+      "head": [
+        128,
+        38
+      ],
+      "neck": [
+        128,
+        50
+      ],
+      "shoulder": [
+        128,
+        64
+      ],
+      "elbow": [
+        110,
+        70
+      ],
+      "wrist": [
+        92,
+        70
+      ],
+      "hip": [
+        128,
+        98
+      ],
+      "knee": [
+        128,
+        124
+      ],
+      "ankle": [
+        128,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        112,
+        92
+      ],
+      "neck": [
+        112,
+        102
+      ],
+      "shoulder": [
+        112,
+        112
+      ],
+      "elbow": [
+        90,
+        106
+      ],
+      "wrist": [
+        70,
+        106
+      ],
+      "hip": [
+        95,
+        134
+      ],
+      "knee": [
+        128,
+        134
+      ],
+      "ankle": [
+        128,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            128,
+            38
+          ],
+          "neck": [
+            128,
+            50
+          ],
+          "shoulder": [
+            128,
+            64
+          ],
+          "elbow": [
+            110,
+            70
+          ],
+          "wrist": [
+            92,
+            70
+          ],
+          "hip": [
+            128,
+            98
+          ],
+          "knee": [
+            128,
+            124
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            112,
+            92
+          ],
+          "neck": [
+            112,
+            102
+          ],
+          "shoulder": [
+            112,
+            112
+          ],
+          "elbow": [
+            90,
+            106
+          ],
+          "wrist": [
+            70,
+            106
+          ],
+          "hip": [
+            95,
+            134
+          ],
+          "knee": [
+            128,
+            134
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            112,
+            92
+          ],
+          "neck": [
+            112,
+            102
+          ],
+          "shoulder": [
+            112,
+            112
+          ],
+          "elbow": [
+            90,
+            106
+          ],
+          "wrist": [
+            70,
+            106
+          ],
+          "hip": [
+            95,
+            134
+          ],
+          "knee": [
+            128,
+            134
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Drive",
+        "pose": {
+          "head": [
+            128,
+            38
+          ],
+          "neck": [
+            128,
+            50
+          ],
+          "shoulder": [
+            128,
+            64
+          ],
+          "elbow": [
+            110,
+            70
+          ],
+          "wrist": [
+            92,
+            70
+          ],
+          "hip": [
+            128,
+            98
+          ],
+          "knee": [
+            128,
+            124
+          ],
+          "ankle": [
+            128,
+            148
+          ]
+        }
+      }
+    ]
+  }
+}

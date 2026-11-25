@@ -9,6 +9,52 @@ import { getTodayDateString } from '../utils/dates.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getOrCreateProgressionState, calibrateUserPlacement } from './progressionLedger.service.js';
 import { MOVEMENT_LADDERS, arePrerequisitesMet } from '../config/movementLadders.js';
+import { computePhysiqueGapAnalysis } from './hypertrophyTrainer.service.js';
+
+export function isExerciseContraindicated(exerciseKey, userInjuries = []) {
+  if (!exerciseKey || !Array.isArray(userInjuries) || userInjuries.length === 0) return false;
+  const map = PROGRAM_CONFIG.INJURY_CONTRAINDICATIONS || {};
+  for (const inj of userInjuries) {
+    const blocked = map[inj];
+    if (Array.isArray(blocked) && blocked.includes(exerciseKey)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function calculateWeeklyMuscleFrequency(schedule = []) {
+  const freq = {
+    chest: 0,
+    back: 0,
+    shoulders: 0,
+    biceps: 0,
+    triceps: 0,
+    legs: 0,
+    glutes: 0,
+    abs: 0,
+    conditioning: 0,
+    mobility: 0,
+  };
+  for (const day of schedule || []) {
+    if (day.isRest) {
+      freq.mobility += 1;
+      continue;
+    }
+    const dayMuscles = new Set();
+    for (const ex of day.exercises || []) {
+      if (ex?.muscleGroup && freq[ex.muscleGroup] !== undefined) {
+        dayMuscles.add(ex.muscleGroup);
+      }
+    }
+    for (const m of dayMuscles) {
+      freq[m] += 1;
+    }
+    if (day.cardioBlock && day.cardioBlock.type !== 'none') freq.conditioning += 1;
+    if (day.mobilityBlock && day.mobilityBlock.drills?.length > 0) freq.mobility += 1;
+  }
+  return freq;
+}
 
 /**
  * Calculates consistency score (planned vs completed sessions over last 28 days / 4 weeks).
@@ -65,7 +111,11 @@ export function calculateWeeklyMuscleCoverage(schedule = []) {
         coverageMap[primary].sets += ex.targetSets || 3;
       }
       // Synergist secondary muscles
-      if (primary === 'chest' && coverageMap.triceps) coverageMap.triceps.sets += 1;
+      if (primary === 'chest') {
+        if (coverageMap.triceps) coverageMap.triceps.sets += 1;
+        if (coverageMap.shoulders) coverageMap.shoulders.sets += 1;
+      }
+      if (primary === 'shoulders' && coverageMap.triceps) coverageMap.triceps.sets += 1;
       if (primary === 'back' && coverageMap.biceps) coverageMap.biceps.sets += 1;
       if (primary === 'legs' && coverageMap.glutes) coverageMap.glutes.sets += 1;
     }
@@ -111,7 +161,7 @@ export function calculateWeeklyMuscleCoverage(schedule = []) {
 /**
  * Generates an individualized weekly program matching trainee profile, goal, combine, and constraints.
  */
-export async function generateWeeklyProgram({ userId }) {
+export async function generateWeeklyProgram({ userId, previousWeeklySets = null }) {
   let profile = await BodyForgeProfile.findOne({ userId });
   if (!profile) {
     profile = new BodyForgeProfile({ userId });
@@ -137,12 +187,90 @@ export async function generateWeeklyProgram({ userId }) {
   }
   const masteredKeys = progState.masteredExerciseKeys || [];
 
-  // 2. Consistency & deload check
+  // 2. Consistency, deload check & physique gap priority scoring
   const consistency = await calculateConsistencyScore(userId, daysPerWeek);
   const totalSessionsAllTime = states.reduce((sum, s) => sum + (s.sessionsCompleted || 0), 0);
   const isDeloadWeek = totalSessionsAllTime > 0 && (totalSessionsAllTime + 1) % PROGRAM_CONFIG.DELOAD_CADENCE_SESSIONS === 0;
+  const recentSessions = await WorkoutSession.find({ userId, status: 'completed' })
+    .sort({ completedAt: -1, date: -1 })
+    .limit(16)
+    .lean();
+  const gapAnalysis = computePhysiqueGapAnalysis({
+    profile,
+    states,
+    recentSessions,
+  });
+  const topPrioritySet = new Set(gapAnalysis.topPriorityGroups || ['shoulders', 'chest', 'back', 'triceps']);
 
-  // 3. Assemble weekly schedule based on internship split
+  const allCatalogueExercises = await Exercise.find({}).sort({ progressionOrder: 1 });
+  const exercisesByMuscle = new Map();
+  for (const ex of allCatalogueExercises) {
+    for (const mg of ex.muscleGroups || [ex.primaryMuscle]) {
+      if (!mg) continue;
+      if (!exercisesByMuscle.has(mg)) exercisesByMuscle.set(mg, []);
+      exercisesByMuscle.get(mg).push(ex);
+    }
+  }
+
+  const DAY_HYBRID_SLOTS = {
+    1: ['chest', 'triceps', 'shoulders', 'abs'], // Mon (30m Internship: Push + Triceps + Delts + Core)
+    2: ['back', 'biceps', 'legs', 'glutes'], // Tue (45m Deep: Pull + Biceps + Quads + Glutes)
+    3: ['legs', 'glutes', 'shoulders', 'triceps'], // Wed (35m Internship: Legs + Glutes + V-Taper Delts + Triceps)
+    4: ['shoulders', 'chest', 'back', 'biceps'], // Thu (45m Deep: Overhead Delts + Upper Chest + Lats + Biceps)
+    5: ['abs', 'chest', 'back', 'triceps'], // Fri (30m Internship: Core + Upper Push/Pull + Triceps)
+    6: ['conditioning', 'legs', 'glutes', 'biceps'], // Sat (40m Conditioning + Lower & Biceps Finisher)
+    0: [], // Sun (Mandatory Rest)
+  };
+
+  const tierMap = { 1: 'beginner', 2: 'intermediate', 3: 'advanced', 4: 'elite' };
+
+  const pickSafeExerciseForMuscle = (slotMuscle, pickedKeysOnDay) => {
+    const mState = stateMap[slotMuscle] || { level: 1, volumeScale: 1.0 };
+    const currentTier = tierMap[mState.level] || 'beginner';
+
+    const matchingPatternIds = Object.values(MOVEMENT_LADDERS)
+      .filter((l) => l.muscleGroups?.includes(slotMuscle))
+      .map((l) => l.patternId);
+    const activeRungKeys = new Set(
+      matchingPatternIds.map((pId) => plainPatterns[pId]?.exerciseKey).filter(Boolean)
+    );
+
+    const pool = (exercisesByMuscle.get(slotMuscle) || []).filter(
+      (ex) => !pickedKeysOnDay.has(ex.key) && !isExerciseContraindicated(ex.key, userInjuries)
+    );
+    if (pool.length === 0) return null;
+
+    // Sort pool: active DAG rung first, then primaryMuscle === slotMuscle, then matching tier, then progressionOrder
+    const ordered = [...pool].sort((a, b) => {
+      const aActive = activeRungKeys.has(a.key) ? 0 : 1;
+      const bActive = activeRungKeys.has(b.key) ? 0 : 1;
+      if (aActive !== bActive) return aActive - bActive;
+      const aPrimary = a.primaryMuscle === slotMuscle ? 0 : 1;
+      const bPrimary = b.primaryMuscle === slotMuscle ? 0 : 1;
+      if (aPrimary !== bPrimary) return aPrimary - bPrimary;
+      const aTier = a.tier === currentTier ? 0 : a.tier === 'beginner' ? 1 : 2;
+      const bTier = b.tier === currentTier ? 0 : b.tier === 'beginner' ? 1 : 2;
+      if (aTier !== bTier) return aTier - bTier;
+      return (a.progressionOrder || 1) - (b.progressionOrder || 1);
+    });
+
+    const prereqUnlocked = ordered.filter(
+      (ex) => arePrerequisitesMet(plainPatterns, masteredKeys, ex.key).met
+    );
+    if (prereqUnlocked.length > 0) {
+      return prereqUnlocked[0];
+    }
+
+    // Beginner-safe entry fallback (lowest progressionOrder injury-safe exercise for this muscle group)
+    const beginnerEntry = [...pool].sort(
+      (a, b) =>
+        (a.primaryMuscle === slotMuscle ? 0 : 1) - (b.primaryMuscle === slotMuscle ? 0 : 1) ||
+        (a.progressionOrder || 1) - (b.progressionOrder || 1)
+    );
+    return beginnerEntry[0] || null;
+  };
+
+  // 3. Assemble weekly schedule based on full-body >=2x/week internship hybrid split
   const schedule = [];
 
   for (const day of WEEKLY_SPLIT_TEMPLATE) {
@@ -175,85 +303,63 @@ export async function generateWeeklyProgram({ userId }) {
       continue;
     }
 
-    const mState = stateMap[day.muscleGroup] || { level: 1, volumeScale: 1.0 };
-    const tierMap = { 1: 'beginner', 2: 'intermediate', 3: 'advanced', 4: 'elite' };
-    const currentTier = tierMap[mState.level] || 'beginner';
+    const slotMuscles = DAY_HYBRID_SLOTS[day.dayIndex] || [day.muscleGroup, day.secondaryMuscle || 'abs'];
+    const pickedKeysOnDay = new Set();
+    const chosenSlots = [];
 
-    // Find catalogue exercises matching muscle and tier, led by active R4 DAG rung
-    const matchingPatternIds = Object.values(MOVEMENT_LADDERS)
-      .filter((l) => l.muscleGroups?.includes(day.muscleGroup))
-      .map((l) => l.patternId);
-    const activeRungKeys = matchingPatternIds.map((pId) => plainPatterns[pId]?.exerciseKey).filter(Boolean);
-
-    let availableExercises = await Exercise.find({
-      muscleGroups: day.muscleGroup,
-      tier: currentTier,
-    }).sort({ progressionOrder: 1 });
-
-    if (activeRungKeys.length > 0) {
-      const activeDocs = await Exercise.find({ key: { $in: activeRungKeys } });
-      const seen = new Set(activeDocs.map((d) => d.key));
-      availableExercises = [...activeDocs, ...availableExercises.filter((d) => !seen.has(d.key))];
+    for (const slotMuscle of slotMuscles) {
+      const picked = pickSafeExerciseForMuscle(slotMuscle, pickedKeysOnDay);
+      if (picked) {
+        pickedKeysOnDay.add(picked.key);
+        chosenSlots.push({ ex: picked, slotMuscle });
+      }
     }
 
-    if (availableExercises.length < 2) {
-      const fallbackAll = await Exercise.find({ muscleGroups: day.muscleGroup }).sort({ progressionOrder: 1 });
-      const seen = new Set(availableExercises.map((d) => d.key));
-      availableExercises = [...availableExercises, ...fallbackAll.filter((d) => !seen.has(d.key))];
-    }
+    const plannedExercises = chosenSlots.map(({ ex, slotMuscle }) => {
+      const mState = stateMap[slotMuscle] || stateMap[day.muscleGroup] || { level: 1, volumeScale: 1.0 };
+      const isFocusMuscle =
+        focusAreas.includes(slotMuscle) ||
+        (focusAreas.includes('arms') && (slotMuscle === 'biceps' || slotMuscle === 'triceps')) ||
+        topPrioritySet.has(slotMuscle);
 
-    // Filter out exercises conflicting with injuries OR locked by DAG prerequisites
-    const safeExercises = availableExercises.filter((ex) => {
-      if (!arePrerequisitesMet(plainPatterns, masteredKeys, ex.key).met) return false;
-      if (userInjuries.includes('wrists') && ['diamond_pushup', 'pseudo_planche_pushup'].includes(ex.key)) return false;
-      if (userInjuries.includes('shoulders') && ['pike_pushup', 'wall_handstand_pushup'].includes(ex.key)) return false;
-      if (userInjuries.includes('knees') && ['pistol_squat_progression', 'cossack_squat'].includes(ex.key)) return false;
-      if (userInjuries.includes('lower_back') && ['superman_hold'].includes(ex.key)) return false;
-      return true;
-    });
+      const volumeMultiplier = isDeloadWeek
+        ? 1.0 - PROGRAM_CONFIG.DELOAD_VOLUME_REDUCTION_PERCENT / 100
+        : goalBlueprint.volumeMultiplier * (isFocusMuscle ? 1.08 : 1.0);
 
-    const chosenExercises = safeExercises.length >= 2 ? safeExercises.slice(0, 3) : availableExercises.slice(0, 3);
-
-    // Apply goal multipliers and internship durations
-    const isFocusDay = focusAreas.includes(day.muscleGroup);
-    const volumeMultiplier = isDeloadWeek
-      ? (1.0 - PROGRAM_CONFIG.DELOAD_VOLUME_REDUCTION_PERCENT / 100)
-      : goalBlueprint.volumeMultiplier * (isFocusDay ? 1.1 : 1.0);
-
-    const plannedExercises = chosenExercises.map((ex) => {
       const patternMatch = Object.values(plainPatterns).find((p) => p?.exerciseKey === ex.key);
-      let targetSets = Math.min(5, Math.max(2, Math.round(ex.defaultSets * volumeMultiplier)));
+      let targetSets = Math.min(4, Math.max(2, Math.round((ex.defaultSets || 3) * volumeMultiplier)));
+      if (day.isInternshipDay && targetSets > 3) targetSets = 3;
       if (isDeloadWeek) targetSets = Math.max(2, targetSets - 1);
 
       let targetReps = ex.isIsometric
         ? 0
         : patternMatch?.prescriptionReps
         ? Math.max(3, Math.round(patternMatch.prescriptionReps * (isDeloadWeek ? 0.85 : 1.0)))
-        : Math.max(4, Math.round(ex.defaultReps * mState.volumeScale));
+        : Math.max(4, Math.round((ex.defaultReps || 10) * (mState.volumeScale || 1.0)));
       let targetHoldSec = ex.isIsometric
         ? patternMatch?.prescriptionHoldSec
           ? Math.max(8, Math.round(patternMatch.prescriptionHoldSec * (isDeloadWeek ? 0.85 : 1.0)))
-          : Math.max(10, Math.round(ex.defaultHoldSec * mState.volumeScale))
+          : Math.max(10, Math.round((ex.defaultHoldSec || 30) * (mState.volumeScale || 1.0)))
         : 0;
 
       // Rest times from config
       let restSec = PROGRAM_CONFIG.REST_TIMES_SEC.default;
-      if (ex.primaryMuscle === 'chest') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.compound_push;
-      else if (ex.primaryMuscle === 'back') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.compound_pull;
-      else if (ex.primaryMuscle === 'legs') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.legs_compound;
-      else if (ex.primaryMuscle === 'shoulders') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.shoulders_overhead;
-      else if (ex.primaryMuscle === 'abs') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.core_isometric;
+      if (slotMuscle === 'chest') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.compound_push;
+      else if (slotMuscle === 'back') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.compound_pull;
+      else if (slotMuscle === 'legs' || slotMuscle === 'glutes') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.legs_compound;
+      else if (slotMuscle === 'shoulders') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.shoulders_overhead;
+      else if (slotMuscle === 'abs') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.core_isometric;
+      else if (slotMuscle === 'biceps' || slotMuscle === 'triceps') restSec = PROGRAM_CONFIG.REST_TIMES_SEC.isolation_arms;
 
       // Tempo from config
-      let tempo = PROGRAM_CONFIG.TEMPO_PRESETS.standard;
-      if (primaryGoal === 'bulk' || primaryGoal === 'lean_bulk') tempo = PROGRAM_CONFIG.TEMPO_PRESETS.hypertrophy;
-      else if (primaryGoal === 'strength_calisthenics') tempo = PROGRAM_CONFIG.TEMPO_PRESETS.skill_stability;
+      let tempo = PROGRAM_CONFIG.TEMPO_PRESETS.hypertrophy;
+      if (primaryGoal === 'strength_calisthenics') tempo = PROGRAM_CONFIG.TEMPO_PRESETS.skill_stability;
       else if (ex.isIsometric) tempo = PROGRAM_CONFIG.TEMPO_PRESETS.isometric_hold;
 
       return {
         exerciseKey: ex.key,
         name: ex.name,
-        muscleGroup: ex.primaryMuscle,
+        muscleGroup: slotMuscle,
         tier: ex.tier,
         isIsometric: ex.isIsometric,
         targetSets,
@@ -303,10 +409,38 @@ export async function generateWeeklyProgram({ userId }) {
     });
   }
 
-  // 4. Compute weekly muscle coverage
+  // 4. Enforce <= 10% weekly volume growth cap when previousWeeklySets baseline is provided
+  if (Number(previousWeeklySets) > 0) {
+    const maxAllowedSets = Math.floor(
+      Number(previousWeeklySets) * (1 + PROGRAM_CONFIG.VOLUME_GROWTH_WEEKLY_CAP_PERCENT / 100)
+    );
+    const countTotalDirectSets = () =>
+      schedule.reduce(
+        (sum, d) => sum + (d.exercises || []).reduce((s, e) => s + (e.targetSets || 0), 0),
+        0
+      );
+    let guard = 0;
+    while (countTotalDirectSets() > maxAllowedSets && guard < 40) {
+      let trimmed = false;
+      for (let dIdx = schedule.length - 1; dIdx >= 0; dIdx -= 1) {
+        const day = schedule[dIdx];
+        if (day.isRest) continue;
+        for (let eIdx = day.exercises.length - 1; eIdx >= 0; eIdx -= 1) {
+          if (day.exercises[eIdx].targetSets > 2 && countTotalDirectSets() > maxAllowedSets) {
+            day.exercises[eIdx].targetSets -= 1;
+            trimmed = true;
+          }
+        }
+      }
+      if (!trimmed) break;
+      guard += 1;
+    }
+  }
+
+  // 5. Compute weekly muscle coverage
   const muscleCoverage = calculateWeeklyMuscleCoverage(schedule);
 
-  // 5. Build weekly review
+  // 6. Build weekly review
   const changesApplied = [];
   if (isDeloadWeek) {
     changesApplied.push({
@@ -314,6 +448,14 @@ export async function generateWeeklyProgram({ userId }) {
       exerciseName: 'Full Weekly Plan',
       action: 'deload',
       reason: 'Deload milestone (16th session cycle reached). Volume eased 15% for connective tissue repair.',
+    });
+  }
+  for (const stall of (gapAnalysis.stallAlerts || []).slice(0, 2)) {
+    changesApplied.push({
+      exerciseKey: stall.exerciseKey,
+      exerciseName: stall.name,
+      action: 'held',
+      reason: `Stall detected (${stall.plateauValue} x${stall.exposuresStalled}): ${stall.prescriptionLever}`,
     });
   }
 
@@ -363,7 +505,13 @@ export async function getActiveProgram(userId) {
 
   const promise = (async () => {
     let program = await BodyweightProgram.findOne({ userId, isActive: true });
-    if (!program) {
+    const hasLegacyNeglected =
+      program &&
+      Array.isArray(program.muscleCoverage?.neglectedGroups) &&
+      program.muscleCoverage.neglectedGroups.length > 0 &&
+      (!program.weeklyReview?.changesApplied || program.weeklyReview.changesApplied.length === 0);
+
+    if (!program || hasLegacyNeglected) {
       try {
         program = await generateWeeklyProgram({ userId });
       } catch (err) {

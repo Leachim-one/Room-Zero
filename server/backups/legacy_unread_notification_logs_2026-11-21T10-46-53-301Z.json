@@ -1,0 +1,1445 @@
+{
+  "exportedAt": "2026-11-21T10:46:53.301Z",
+  "collection": "CsNotificationLog",
+  "filter": {
+    "readAt": null
+  },
+  "count": 35,
+  "docs": [
+    {
+      "_id": "6b0098b84ffd315a092df359",
+      "userId": "6b00157d703c2e499d3c955a",
+      "localDate": "2026-11-20",
+      "triggerType": "test",
+      "title": "Scheduled Study Reminder",
+      "body": "Review variables notes after dinner",
+      "whyQuoteIncluded": false,
+      "isTest": true,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T19:00:08.680Z",
+      "updatedAt": "2026-11-20T19:00:08.680Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7b3f664271f2da30a1f",
+      "userId": "6afff326b4324d3409832fc4",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C3 Trainee — Time Is Moving",
+      "body": "Quota today: 3/2 topics (Streak: 0/3 days). Next up: Learn \"Type coercion, and why === beats == (strict vs loose equality)\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:33:07.293Z",
+      "updatedAt": "2026-11-20T07:33:07.293Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7b1f664271f2da30a11",
+      "userId": "6afff2ebb4324d3409832d42",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 2/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:33:05.565Z",
+      "updatedAt": "2026-11-20T07:33:05.565Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7aff664271f2da30a03",
+      "userId": "6afff2bcb4324d3409832b20",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:33:03.843Z",
+      "updatedAt": "2026-11-20T07:33:03.843Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7aef664271f2da309f5",
+      "userId": "6afff256f30e3ab7b59ad7dd",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C3 Trainee — Time Is Moving",
+      "body": "Quota today: 3/2 topics (Streak: 0/3 days). Next up: Learn \"Type coercion, and why === beats == (strict vs loose equality)\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:33:02.065Z",
+      "updatedAt": "2026-11-20T07:33:02.065Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7acf664271f2da309e7",
+      "userId": "6afff213f30e3ab7b59ad603",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 2/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:33:00.065Z",
+      "updatedAt": "2026-11-20T07:33:00.065Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7a9f664271f2da309d9",
+      "userId": "6afff1e9f30e3ab7b59ad3bb",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:57.879Z",
+      "updatedAt": "2026-11-20T07:32:57.879Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7a7f664271f2da309cb",
+      "userId": "6afff199f30e3ab7b59ad17d",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:55.906Z",
+      "updatedAt": "2026-11-20T07:32:55.906Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7a5f664271f2da309bd",
+      "userId": "6afff161f30e3ab7b59acf3e",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:53.820Z",
+      "updatedAt": "2026-11-20T07:32:53.820Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7a3f664271f2da309af",
+      "userId": "6afff07985133789a00a78ae",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C3 Trainee — Time Is Moving",
+      "body": "Quota today: 3/2 topics (Streak: 0/3 days). Next up: Learn \"Type coercion, and why === beats == (strict vs loose equality)\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:51.903Z",
+      "updatedAt": "2026-11-20T07:32:51.903Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7a2f664271f2da309a1",
+      "userId": "6afff03e85133789a00a7640",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 2/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:50.170Z",
+      "updatedAt": "2026-11-20T07:32:50.170Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff7a0f664271f2da30993",
+      "userId": "6afff00885133789a00a74f8",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:48.408Z",
+      "updatedAt": "2026-11-20T07:32:48.408Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff79ef664271f2da30985",
+      "userId": "6affeebc36109de153e982ee",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C3 Trainee — Time Is Moving",
+      "body": "Quota today: 3/2 topics (Streak: 0/3 days). Next up: Learn \"Type coercion, and why === beats == (strict vs loose equality)\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:46.268Z",
+      "updatedAt": "2026-11-20T07:32:46.268Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff79cf664271f2da30977",
+      "userId": "6affee7f36109de153e9808b",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 2/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:44.392Z",
+      "updatedAt": "2026-11-20T07:32:44.392Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff79af664271f2da30969",
+      "userId": "6affee5236109de153e97e67",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:42.539Z",
+      "updatedAt": "2026-11-20T07:32:42.539Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff797f664271f2da3095b",
+      "userId": "6affedb184a3f467de6666a4",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C3 Trainee — Time Is Moving",
+      "body": "Quota today: 3/2 topics (Streak: 0/3 days). Next up: Learn \"Type coercion, and why === beats == (strict vs loose equality)\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:39.664Z",
+      "updatedAt": "2026-11-20T07:32:39.664Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff795f664271f2da3094d",
+      "userId": "6affed6c84a3f467de6664d3",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 2/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:37.094Z",
+      "updatedAt": "2026-11-20T07:32:37.094Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff793f664271f2da3093f",
+      "userId": "6affed3884a3f467de666391",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:35.144Z",
+      "updatedAt": "2026-11-20T07:32:35.144Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff791f664271f2da30931",
+      "userId": "6affe869cd9266895210c5d2",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 2/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:33.750Z",
+      "updatedAt": "2026-11-20T07:32:33.750Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff790f664271f2da30923",
+      "userId": "6affe83dcd9266895210c3bc",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:32.532Z",
+      "updatedAt": "2026-11-20T07:32:32.532Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff78ff664271f2da30915",
+      "userId": "6affe76dcd9266895210c1b2",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:31.080Z",
+      "updatedAt": "2026-11-20T07:32:31.080Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff78df664271f2da30907",
+      "userId": "6affe73ecd9266895210bfc2",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:29.227Z",
+      "updatedAt": "2026-11-20T07:32:29.227Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff78bf664271f2da308f9",
+      "userId": "6affe646c7910b805361094c",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:27.723Z",
+      "updatedAt": "2026-11-20T07:32:27.723Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff789f664271f2da308eb",
+      "userId": "6affe618c7910b80536107f5",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:25.858Z",
+      "updatedAt": "2026-11-20T07:32:25.858Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff787f664271f2da308dd",
+      "userId": "6affe5bec7910b8053610411",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 2/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:23.523Z",
+      "updatedAt": "2026-11-20T07:32:23.523Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff785f664271f2da308cf",
+      "userId": "6affe5bec7910b8053610413",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:21.670Z",
+      "updatedAt": "2026-11-20T07:32:21.670Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff783f664271f2da308c1",
+      "userId": "6affe4d3e5a70793af9988a2",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:19.543Z",
+      "updatedAt": "2026-11-20T07:32:19.543Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff781f664271f2da308b3",
+      "userId": "6affe4d3e5a70793af9988a0",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C2 Trainee — Time Is Moving",
+      "body": "Quota today: 2/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:17.439Z",
+      "updatedAt": "2026-11-20T07:32:17.439Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff77ff664271f2da308a5",
+      "userId": "6aff86d148ad397cd24098b6",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:32:15.594Z",
+      "updatedAt": "2026-11-20T07:32:15.594Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff711f6a0d20a95662bf0",
+      "userId": "6aff863548ad397cd24095d8",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:30:25.790Z",
+      "updatedAt": "2026-11-20T07:30:25.790Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff70ff6a0d20a95662be2",
+      "userId": "6aff85aa80533432ee0b5109",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:30:23.893Z",
+      "updatedAt": "2026-11-20T07:30:23.893Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff70ef6a0d20a95662bd4",
+      "userId": "6aff851a458a3a2152e06ca0",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:30:22.165Z",
+      "updatedAt": "2026-11-20T07:30:22.165Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff70cf6a0d20a95662bc6",
+      "userId": "6aff84ce0bd498edc13d603d",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, C1 Beginner — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "skipped_disabled",
+          "detail": "webPush disabled in settings"
+        },
+        {
+          "channel": "email",
+          "status": "skipped_disabled",
+          "detail": "email disabled in settings"
+        },
+        {
+          "channel": "telegram",
+          "status": "skipped_disabled",
+          "detail": "telegram disabled in settings"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:30:20.099Z",
+      "updatedAt": "2026-11-20T07:30:20.099Z",
+      "__v": 0
+    },
+    {
+      "_id": "6afff70af6a0d20a95662bb8",
+      "userId": "6ae529f5add8afdddfa85a94",
+      "localDate": "2026-11-20",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, Oji Michael — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "unconfigured",
+          "detail": "Missing VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY in server/.env"
+        },
+        {
+          "channel": "email",
+          "status": "unconfigured",
+          "detail": "Set RESEND_API_KEY, SENDGRID_API_KEY, or SMTP_* in server/.env"
+        },
+        {
+          "channel": "telegram",
+          "status": "unconfigured",
+          "detail": "Set TELEGRAM_BOT_TOKEN in server/.env (see 2-min @BotFather steps below)"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-20T07:30:18.113Z",
+      "updatedAt": "2026-11-20T07:30:18.113Z",
+      "__v": 0
+    },
+    {
+      "_id": "6aff3941b1f0ff872df42ce9",
+      "userId": "6ae529f5add8afdddfa85a94",
+      "localDate": "2026-11-19",
+      "triggerType": "daily_lockin",
+      "title": "Lock In, Oji Michael — Time Is Moving",
+      "body": "Quota today: 0/2 topics (Streak: 0/3 days). Next up: Learn \"var vs let vs const — and why const is the default\", then build \"Grade & Tip Calculator\".\nWealth Ladder: Rung 0: Foundation & Proof of Work -> Next: Rung 1: First Online Naira Earned\nYour Why (2B.A): \"I am aiming extremely high. I want to break the cycle for Nigerian Gen Z and become a billionaire, the first of my generation to do it. I want to...\"",
+      "whyQuoteIncluded": true,
+      "isTest": false,
+      "readAt": null,
+      "channelsAttempted": [
+        {
+          "channel": "inApp",
+          "status": "queued_in_app",
+          "detail": "Saved to In-App Inbox"
+        },
+        {
+          "channel": "webPush",
+          "status": "unconfigured",
+          "detail": "Missing VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY in server/.env"
+        },
+        {
+          "channel": "email",
+          "status": "unconfigured",
+          "detail": "Set RESEND_API_KEY, SENDGRID_API_KEY, or SMTP_* in server/.env"
+        },
+        {
+          "channel": "telegram",
+          "status": "unconfigured",
+          "detail": "Set TELEGRAM_BOT_TOKEN in server/.env (see 2-min @BotFather steps below)"
+        },
+        {
+          "channel": "whatsapp",
+          "status": "skipped_disabled",
+          "detail": "whatsapp disabled in settings"
+        }
+      ],
+      "createdAt": "2026-11-19T18:00:33.644Z",
+      "updatedAt": "2026-11-19T18:00:33.644Z",
+      "__v": 0
+    }
+  ]
+}

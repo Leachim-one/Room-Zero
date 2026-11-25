@@ -1,24 +1,11 @@
 {
   "exerciseKey": "doorframe_row",
   "name": "Doorframe Calisthenic Row",
-  "passed": false,
-  "issues": [
-    "Right Foot Pinned Violation: Foot slid 5.1cm across surface",
-    "Left Foot Pinned Violation: Foot slid 5.1cm across surface",
-    "Right Foot Pinned Violation: Foot slid 6.0cm across surface",
-    "Left Foot Pinned Violation: Foot slid 6.0cm across surface",
-    "Right Foot Pinned Violation: Foot slid 6.6cm across surface",
-    "Left Foot Pinned Violation: Foot slid 6.6cm across surface",
-    "Right Foot Pinned Violation: Foot slid 6.9cm across surface",
-    "Left Foot Pinned Violation: Foot slid 6.9cm across surface",
-    "Right Foot Pinned Violation: Foot slid 7.1cm across surface",
-    "Left Foot Pinned Violation: Foot slid 7.1cm across surface",
-    "Right Foot Pinned Violation: Foot slid 7.2cm across surface",
-    "Left Foot Pinned Violation: Foot slid 7.2cm across surface"
-  ],
+  "passed": true,
+  "issues": [],
   "fileSizes": {
-    "mp4Kb": 85,
+    "mp4Kb": 99,
     "posterKb": 10
   },
-  "timestamp": "2026-11-12T16:53:22.597Z"
+  "timestamp": "2026-11-12T21:48:36.144Z"
 }

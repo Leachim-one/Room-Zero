@@ -500,6 +500,116 @@ export function createGroqResilienceEngine({
   }
 
   /**
+   * Executes a single tool-capable Groq completion through the pooled key manager
+   * with fast-fail TPD checks, Retry-After backoff, and clean key rotation.
+   */
+  async function completeWithTools({
+    feature = 'cs_mentor_chat',
+    messages,
+    tools = [],
+    toolChoice = 'auto',
+    model: overrideModel,
+    temperature: overrideTemp,
+    maxTokens: overrideMaxTokens,
+    timeoutMs: overrideTimeoutMs,
+  }) {
+    if (keyPool.length === 0) {
+      throw new Error('Groq client uninitialized (no valid GROQ_API_KEY configured).');
+    }
+    const budget = featureConfigs[feature] || featureConfigs.cs_mentor_chat || featureConfigs.general_json;
+    const model = overrideModel || budget.model;
+    const temperature = overrideTemp ?? 0.25;
+    const maxTokens = overrideMaxTokens ?? budget.maxTokens;
+    const timeoutMs = overrideTimeoutMs ?? budget.timeoutMs;
+    const excludedIndices = new Set();
+    let lastError = null;
+
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      const keyEntry = pickAvailableKeyEntry(excludedIndices);
+      if (!keyEntry) throw new Error('No Groq API keys available.');
+
+      const now = nowFn();
+      if (keyEntry.cooldownUntil > now && attempt > 0) {
+        const remaining = Math.min(keyEntry.cooldownUntil - now, 10000);
+        if (remaining > 0) await sleepFn(remaining);
+      }
+
+      const controller = new AbortController();
+      const timerId = setTimeout(() => controller.abort(), timeoutMs);
+
+      try {
+        keyEntry.calls += 1;
+        keyEntry.lastUsedAt = new Date(nowFn()).toISOString();
+        metrics.upstreamCalls += 1;
+
+        const body = {
+          model,
+          messages,
+          temperature,
+          max_tokens: maxTokens,
+        };
+        if (Array.isArray(tools) && tools.length > 0) {
+          body.tools = tools;
+          body.tool_choice = toolChoice;
+        }
+
+        const resp = await keyEntry.client.chat.completions.create(body, {
+          signal: controller.signal,
+        });
+        clearTimeout(timerId);
+
+        const msg = resp?.choices?.[0]?.message || {};
+        keyEntry.successes += 1;
+        keyEntry.cooldownUntil = 0;
+        keyEntry.lastError = null;
+
+        return {
+          message: msg,
+          content: msg.content || '',
+          toolCalls: Array.isArray(msg.tool_calls) ? msg.tool_calls : [],
+          finishReason: resp?.choices?.[0]?.finish_reason || null,
+          model,
+        };
+      } catch (err) {
+        clearTimeout(timerId);
+        keyEntry.errors += 1;
+        const safeMsg = sanitizeSecrets(err?.message || 'Groq tool call error');
+        keyEntry.lastError = safeMsg;
+        lastError = new Error(safeMsg);
+        lastError.status = err?.status ?? err?.statusCode ?? err?.response?.status;
+
+        const status = lastError.status;
+        const retryable = isRetryableStatusError(err);
+        if (status === 429 || (typeof status === 'number' && status >= 500)) {
+          const retryAfterMs = parseRetryAfterMs(err);
+          keyEntry.cooldownUntil = nowFn() + (retryAfterMs !== null ? retryAfterMs : keyCooldownMs);
+          if (status === 429) keyEntry.rateLimits += 1;
+          excludedIndices.add(keyEntry.index);
+        }
+
+        if (!retryable || attempt >= maxRetries) throw lastError;
+
+        metrics.retriesAttempted += 1;
+        const readyAlternate = keyPool.find((k) => k.index !== keyEntry.index && k.cooldownUntil <= nowFn());
+        if (!readyAlternate) {
+          const isDailyQuotaLimit = /tokens per day|\bTPD\b/i.test(safeMsg);
+          const retryAfterMs = parseRetryAfterMs(err);
+          if (isDailyQuotaLimit || (retryAfterMs !== null && retryAfterMs > 5000) || retryAfterMs === null && attempt >= 1) {
+            throw lastError;
+          }
+          const jitter = Math.floor(Math.random() * 100);
+          const backoff =
+            retryAfterMs !== null
+              ? retryAfterMs
+              : Math.min(2000, baseBackoffMs * Math.pow(2, attempt) + jitter);
+          await sleepFn(backoff);
+        }
+      }
+    }
+    throw lastError || new Error('Groq tool completion failed.');
+  }
+
+  /**
    * Streams tokens from Groq chat completions through the pooled key manager.
    */
   async function streamChat({
@@ -525,8 +635,14 @@ export function createGroqResilienceEngine({
       const keyEntry = pickAvailableKeyEntry(excludedIndices);
       if (!keyEntry) throw new Error('No Groq API keys available.');
 
+      const now = nowFn();
+      if (keyEntry.cooldownUntil > now && attempt > 0) {
+        const remaining = Math.min(keyEntry.cooldownUntil - now, 10000);
+        if (remaining > 0) await sleepFn(remaining);
+      }
+
       keyEntry.calls += 1;
-      keyEntry.lastUsedAt = nowFn();
+      keyEntry.lastUsedAt = new Date(nowFn()).toISOString();
       metrics.upstreamCalls += 1;
       let fullText = '';
 
@@ -554,17 +670,44 @@ export function createGroqResilienceEngine({
         }
 
         keyEntry.successes += 1;
+        keyEntry.cooldownUntil = 0;
         keyEntry.lastError = null;
         return { content: fullText, model };
       } catch (err) {
         if (signal?.aborted) throw err;
-        lastError = err;
         keyEntry.errors += 1;
-        keyEntry.lastError = sanitizeSecrets(err?.message || 'Stream error');
+        const safeMsg = sanitizeSecrets(err?.message || 'Stream error');
+        keyEntry.lastError = safeMsg;
+        lastError = new Error(safeMsg);
+        lastError.status = err?.status ?? err?.statusCode ?? err?.response?.status;
         excludedIndices.add(keyEntry.index);
-        if (err?.status === 429) {
-          keyEntry.rateLimits += 1;
-          keyEntry.cooldownUntil = nowFn() + keyCooldownMs;
+
+        const status = lastError.status;
+        const retryable = isRetryableStatusError(err);
+        if (status === 429 || (typeof status === 'number' && status >= 500)) {
+          const retryAfterMs = parseRetryAfterMs(err);
+          keyEntry.cooldownUntil = nowFn() + (retryAfterMs !== null ? retryAfterMs : keyCooldownMs);
+          if (status === 429) keyEntry.rateLimits += 1;
+        }
+
+        if (!retryable || attempt >= maxRetries) {
+          throw lastError;
+        }
+
+        metrics.retriesAttempted += 1;
+        const readyAlternate = keyPool.find((k) => k.index !== keyEntry.index && k.cooldownUntil <= nowFn());
+        if (!readyAlternate) {
+          const isDailyQuotaLimit = /tokens per day|\bTPD\b/i.test(safeMsg);
+          const retryAfterMs = parseRetryAfterMs(err);
+          if (isDailyQuotaLimit || (retryAfterMs !== null && retryAfterMs > 5000) || retryAfterMs === null && attempt >= 1) {
+            throw lastError;
+          }
+          const jitter = Math.floor(Math.random() * 100);
+          const backoff =
+            retryAfterMs !== null
+              ? retryAfterMs
+              : Math.min(2000, baseBackoffMs * Math.pow(2, attempt) + jitter);
+          await sleepFn(backoff);
         }
       }
     }
@@ -574,6 +717,7 @@ export function createGroqResilienceEngine({
 
   return {
     completeChat,
+    completeWithTools,
     streamChat,
     getActiveClient,
     getStats,
@@ -590,6 +734,7 @@ export const getGroqClient = () => defaultEngine.getActiveClient();
 export const getGroqObservabilityStats = () => defaultEngine.getStats();
 export const resetGroqCache = () => defaultEngine.clearCache();
 export const streamGroqChat = (opts) => defaultEngine.streamChat(opts);
+export const completeGroqWithTools = (opts) => defaultEngine.completeWithTools(opts);
 
 /**
  * Live ping helper routed through the resilience pool so Overseer diagnostics
@@ -623,6 +768,16 @@ export const instructorResponseSchema = z.object({
 // Zod validation schema for writing grader output
 export const writingGradeSchema = z.object({
   score: z.number().min(0).max(100),
+  wordUsage: z
+    .array(
+      z.object({
+        word: z.string(),
+        usedCorrectly: z.boolean(),
+        note: z.string(),
+      })
+    )
+    .optional()
+    .default([]),
   corrections: z.array(
     z.object({
       original: z.string(),
@@ -630,8 +785,8 @@ export const writingGradeSchema = z.object({
       reason: z.string(),
     })
   ),
-  strengths: z.array(z.string()),
-  rewrite: z.string(),
+  strengths: z.array(z.string()).optional().default([]),
+  rewrite: z.string().optional().default(''),
 });
 
 /**
@@ -680,23 +835,43 @@ Output format:
 /**
  * Requests structured French writing grading and orthographic analysis through the resilience layer.
  */
-export const requestWritingGrade = async ({ promptText, requiredWords = [], minWords = 15, studentText }) => {
+export const requestWritingGrade = async ({
+  promptText,
+  requiredWords = [],
+  targetWords = [],
+  tenseLabel = '',
+  minWords = 15,
+  studentText,
+}) => {
+  const targetListStr =
+    Array.isArray(targetWords) && targetWords.length > 0
+      ? targetWords
+          .map((t) =>
+            typeof t === 'string'
+              ? t
+              : `${t.word} (${t.partOfSpeech || 'word'}: ${t.english || ''})`
+          )
+          .join('; ')
+      : 'None';
+
   const promptMessage = `
 Evaluate the following student submission against the prompt and requirements.
 
 PROMPT:
 ${promptText}
 
+TARGET TENSE / GRAMMAR FOCUS: ${tenseLabel || 'Natural French matching the prompt'}
 MINIMUM WORDS REQUIRED: ${minWords}
-REQUIRED WORDS / PHRASES TO INCLUDE: ${requiredWords.length > 0 ? requiredWords.join(', ') : 'None'}
+MANDATORY EXPRESSIONS: ${requiredWords.length > 0 ? requiredWords.join(', ') : 'None'}
+3 TARGET VOCABULARY WORDS TO WEAVE NATURALLY INTO THE TEXT: ${targetListStr}
 
 STUDENT SUBMISSION:
 """
 ${studentText}
 """
 
-Evaluate strictly for French orthography, accents, verb forms, and agreement.
-Explain all correction reasons IN ENGLISH.
+Evaluate strictly for French orthography, accents, verb forms, tense control, agreement, and natural contextual usage of the 3 target words.
+Explain all correction reasons and wordUsage notes IN ENGLISH.
 Output ONLY a single valid JSON object matching the required schema.
 `;
 

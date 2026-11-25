@@ -1,9 +1,13 @@
 export class ApiError extends Error {
-  constructor(statusCode, message, errors = [], isOperational = true, stack = '') {
+  constructor(statusCode, message, errors = [], isOperational = true, stack = '', extra = {}) {
     super(message);
     this.statusCode = statusCode;
     this.errors = errors;
     this.isOperational = isOperational;
+    if (extra && typeof extra === 'object') {
+      if (extra.code) this.code = extra.code;
+      if (extra.details && typeof extra.details === 'object') this.details = extra.details;
+    }
 
     if (stack) {
       this.stack = stack;
@@ -12,16 +16,18 @@ export class ApiError extends Error {
     }
   }
 
-  static badRequest(message, errors = []) {
-    return new ApiError(400, message, errors);
+  static badRequest(message, errors = [], extra = {}) {
+    const resolvedErrors = Array.isArray(errors) ? errors : [];
+    const resolvedExtra = Array.isArray(errors) ? extra : errors || {};
+    return new ApiError(400, message, resolvedErrors, true, '', resolvedExtra);
   }
 
   static unauthorized(message = 'Authentication required') {
     return new ApiError(401, message);
   }
 
-  static forbidden(message = 'Access forbidden') {
-    return new ApiError(403, message);
+  static forbidden(message = 'Access forbidden', extra = {}) {
+    return new ApiError(403, message, [], true, '', extra);
   }
 
   static notFound(message = 'Resource not found') {

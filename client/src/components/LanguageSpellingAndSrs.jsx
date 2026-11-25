@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
+import TimePressureChip from './TimePressureChip';
+import voiceAudioService from '../services/voiceAudioService';
 
 const FRENCH_ACCENTS = ['é', 'è', 'ê', 'à', 'ç', 'ù', 'î', 'ô', 'â', 'ë', 'ï', 'œ', '’'];
 
@@ -68,21 +70,8 @@ export default function LanguageSpellingAndSrs({ language = 'french' }) {
         // fallback to SpeechSynthesis
       }
     }
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = isFrench ? 'fr-FR' : 'en-US';
-      utterance.rate = 0.88;
-      const prefix = isFrench ? 'fr' : 'en';
-      const voice = window.speechSynthesis
-        .getVoices()
-        .find((v) => v.lang.toLowerCase().startsWith(prefix));
-      if (voice) utterance.voice = voice;
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      // ignore TTS errors
-    }
+    if (!text) return;
+    voiceAudioService.speakLanguageWord(text, isFrench ? 'french' : 'english');
   };
 
   const fetchSrsQueue = async () => {
@@ -286,10 +275,15 @@ export default function LanguageSpellingAndSrs({ language = 'french' }) {
         </div>
 
         {session && subMode === 'drill' && (
-          <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
-            <span>Lv {session.level}</span>
-            <span>•</span>
-            <span>{session.timePressurePct}% pressure</span>
+          <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-slate-400 font-mono">
+            <span className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
+              Lv {session.level}
+            </span>
+            <TimePressureChip
+              pressurePct={session.timePressurePct}
+              variant="compact"
+              testId="spelling-pressure-chip"
+            />
             {session.offlineFallback && (
               <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-semibold">
                 Cached Offline Mode

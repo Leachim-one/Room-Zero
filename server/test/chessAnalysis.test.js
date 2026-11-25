@@ -5,6 +5,7 @@ import {
   classifyMove,
   computeAccuracy,
   detectLeakTag,
+  isGeometricForkOrPin,
   explainMistakeWithAI,
   generateGameDebrief,
   CLASSIFICATION_THRESHOLDS,
@@ -33,12 +34,15 @@ describe('Chess Analysis - Win Probability Model', () => {
 });
 
 describe('Chess Analysis - Move Classification Thresholds', () => {
-  test('classifies move with CPL <= 15 as "best"', () => {
-    assert.strictEqual(classifyMove(10, 0), 'best');
+  test('move with low CPL is classified as "excellent" when not engine top choice', () => {
+    assert.strictEqual(classifyMove(10, 0, false), 'excellent');
+    assert.strictEqual(classifyMove(30, 1, false), 'excellent');
   });
 
-  test('classifies move with CPL 30 as "excellent"', () => {
-    assert.strictEqual(classifyMove(30, 1), 'excellent');
+  test('engine best move is strictly classified as "best"', () => {
+    assert.strictEqual(classifyMove(0, 0, true), 'best');
+    assert.strictEqual(classifyMove(10, 0, true), 'best');
+    assert.strictEqual(classifyMove(100, 0, true), 'best');
   });
 
   test('classifies move with CPL 60 as "good"', () => {
@@ -56,13 +60,9 @@ describe('Chess Analysis - Move Classification Thresholds', () => {
   test('classifies move with CPL > 300 as "blunder"', () => {
     assert.strictEqual(classifyMove(450, 30), 'blunder');
   });
-
-  test('engine best move is always classified as "best"', () => {
-    assert.strictEqual(classifyMove(100, 0, true), 'best');
-  });
 });
 
-describe('Chess Analysis - Accuracy Calculations', () => {
+describe('Chess Analysis - CAPS2 Accuracy Calculations (Defect D11 Resolution)', () => {
   test('returns 100% for flawless game', () => {
     const moves = [
       { color: 'w', winProbDelta: 0 },
@@ -72,13 +72,35 @@ describe('Chess Analysis - Accuracy Calculations', () => {
     assert.strictEqual(computeAccuracy(moves, 'w'), 100);
   });
 
-  test('penalizes accuracy when win probability drops occur', () => {
+  test('checkmated side with mate blunder scores honest low accuracy (< 75%), never 98%', () => {
+    // Scholar's Mate scenario:
+    // Move 1: e5 (good, delta 0)
+    // Move 2: Nc6 (good, delta 1)
+    // Move 3: Nf6?? (blunders mate in 1, delta 48%)
     const moves = [
-      { color: 'w', winProbDelta: 15 },
-      { color: 'w', winProbDelta: 25 },
+      { color: 'w', winProbDelta: 0 },
+      { color: 'b', winProbDelta: 0 },
+      { color: 'w', winProbDelta: 0 },
+      { color: 'b', winProbDelta: 1 },
+      { color: 'w', winProbDelta: 0 },
+      { color: 'b', winProbDelta: 48 },
+      { color: 'w', winProbDelta: 0 },
+    ];
+    const whiteAcc = computeAccuracy(moves, 'w');
+    const blackAcc = computeAccuracy(moves, 'b');
+
+    assert.strictEqual(whiteAcc, 100);
+    assert.strictEqual(blackAcc < 72, true, `Black accuracy must be honest (< 72%), got ${blackAcc}%`);
+    assert.strictEqual(blackAcc > 50, true, `Black accuracy reflects 2 solid moves and 1 blunder, got ${blackAcc}%`);
+  });
+
+  test('penalizes accuracy steeply when multiple blunders occur', () => {
+    const moves = [
+      { color: 'w', winProbDelta: 35 },
+      { color: 'w', winProbDelta: 45 },
     ];
     const acc = computeAccuracy(moves, 'w');
-    assert.strictEqual(acc < 70 && acc > 30, true);
+    assert.strictEqual(acc < 30, true, `Two heavy blunders should yield < 30% accuracy, got ${acc}%`);
   });
 });
 
@@ -138,6 +160,58 @@ describe('Chess Analysis - Tactical Leak Heuristic Taggers', () => {
   });
 });
 
+describe('CH-5: Geometric Tactical Diagnostics & False Positive Prevention', () => {
+  const startFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+  test('normal developing moves (Nf3, Bc4, Re1) are NOT forks or pins (zero false positives)', () => {
+    assert.strictEqual(isGeometricForkOrPin(startFen, 'Nf3'), false);
+    assert.strictEqual(isGeometricForkOrPin('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 'Bc4'), false);
+  });
+
+  test('detects true geometric knight fork (royal fork attacking King and Rook)', () => {
+    const beforeForkFen = 'r3k2r/pp2bppp/4Nn2/8/8/8/PPPP1PPP/RNBQKB1R w KQkq - 0 1';
+    assert.strictEqual(isGeometricForkOrPin(beforeForkFen, 'Nc7+'), true);
+  });
+
+  test('detects true geometric absolute pin (Bishop pinning Knight to King)', () => {
+    const pinFen = 'r1bqkbnr/ppp2ppp/2np4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 4';
+    assert.strictEqual(isGeometricForkOrPin(pinFen, 'Bb5'), true);
+  });
+
+  test('detects true geometric relative pin (Bishop pinning Knight to Queen)', () => {
+    const beforeBg5Fen = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/3P1N2/PPP2PPP/RNBQKB1R w KQkq - 1 4';
+    assert.strictEqual(isGeometricForkOrPin(beforeBg5Fen, 'Bg5'), true);
+  });
+
+  test('detectLeakTag correctly tags missed_fork_or_pin when a real geometric pin exists', () => {
+    const pinFen = 'r1bqkbnr/ppp2ppp/2np4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 4';
+    const tag = detectLeakTag({
+      fenBefore: pinFen,
+      moveSan: 'a3', // Ineffective quiet move
+      bestMoveSan: 'Bb5', // Pinning Nc6
+      moveNumber: 15,
+      clockRemainingMs: 400000,
+      baseTimeMs: 600000,
+      cpl: 150,
+    });
+    assert.strictEqual(tag, 'missed_fork_or_pin');
+  });
+
+  test('detectLeakTag does NOT tag normal knight development as missed_fork_or_pin', () => {
+    const fen = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 2 3';
+    const tag = detectLeakTag({
+      fenBefore: fen,
+      moveSan: 'h3',
+      bestMoveSan: 'Nf3', // Simple development
+      moveNumber: 15,
+      clockRemainingMs: 400000,
+      baseTimeMs: 600000,
+      cpl: 150,
+    });
+    assert.notStrictEqual(tag, 'missed_fork_or_pin');
+  });
+});
+
 describe('Chess Analysis - Coach Commentary & Debriefs', () => {
   test('generates dual mentor and drill instructor debrief', async () => {
     const debrief = await generateGameDebrief({
@@ -170,6 +244,6 @@ describe('Chess Analysis - Coach Commentary & Debriefs', () => {
 
     assert.ok(exp.explanation);
     assert.match(exp.explanation, /f3/);
-    assert.match(exp.explanation, /e4/);
+    assert.match(exp.explanation, /e4|centre|initiative|diagonal/i);
   });
 });

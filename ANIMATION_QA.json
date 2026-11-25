@@ -1,0 +1,2642 @@
+{
+  "phase": "R3",
+  "generatedAt": "2026-11-13T15:50:30.482Z",
+  "scope": "All 69 Body Forge Exercises (7 R2 Golden Examples + 62 R3 Catalogue Specs, covering all 37 N4 items)",
+  "rubricScale": "0-5 per axis (minimum >= 4 required on all axes to ship)",
+  "pairDiscrimination": {
+    "pike_pushup_maxHipDeg": 90.8,
+    "diamond_pushup_minHipDeg": 180,
+    "status": "DISTINCT"
+  },
+  "totals": {
+    "registryExercises": 69,
+    "movementSpecs": 69,
+    "validatorPassing": 69,
+    "validatorFailing": 0,
+    "minRubricScoreObserved": 4
+  },
+  "animations": {
+    "wall_pushup": {
+      "exerciseId": "wall_pushup",
+      "label": "Wall Push-Up",
+      "phase": "R3",
+      "n4Ref": "xxvi",
+      "primaryFocus": "pectoralis_major",
+      "qaScreenshot": "tests/screenshots/r3/r3_wall_pushup.png",
+      "validatorSummary": {
+        "id": "wall_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 7.2,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          166,
+          167.6
+        ],
+        "kneeDegRange": [
+          141.8,
+          144.5
+        ],
+        "elbowDegRange": [
+          50.2,
+          88.5
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Named N4(xxvi) fix verified in r3_wall_pushup.png: shoes face right toward upright wall, toes clear wall face, palms plant cleanly on wall surface with 0 px solid penetration."
+    },
+    "incline_pushup": {
+      "exerciseId": "incline_pushup",
+      "label": "Incline Push-Up (Counter / Bench)",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "pectoralis_major",
+      "qaScreenshot": "tests/screenshots/r3/r3_incline_pushup.png",
+      "validatorSummary": {
+        "id": "incline_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 13.9,
+        "minFootDot": 12.89,
+        "hipDegRange": [
+          153.2,
+          173.5
+        ],
+        "kneeDegRange": [
+          116.7,
+          169.2
+        ],
+        "elbowDegRange": [
+          37.8,
+          93.6
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_incline_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (bench), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "knee_pushup": {
+      "exerciseId": "knee_pushup",
+      "label": "Knee Push-Up",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "chest",
+      "qaScreenshot": "tests/screenshots/r3/r3_knee_pushup.png",
+      "validatorSummary": {
+        "id": "knee_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 5.1,
+        "minFootDot": 9.11,
+        "hipDegRange": [
+          146.2,
+          150.3
+        ],
+        "kneeDegRange": [
+          95.8,
+          109.8
+        ],
+        "elbowDegRange": [
+          27.2,
+          110.5
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_knee_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "standard_pushup": {
+      "exerciseId": "standard_pushup",
+      "label": "Standard Military Push-Up",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "chest",
+      "qaScreenshot": "tests/screenshots/r3/r3_standard_pushup.png",
+      "validatorSummary": {
+        "id": "standard_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 12.3,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          161,
+          163.6
+        ],
+        "kneeDegRange": [
+          126.3,
+          146.1
+        ],
+        "elbowDegRange": [
+          38,
+          146.3
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_standard_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "diamond_pushup": {
+      "exerciseId": "diamond_pushup",
+      "label": "Diamond Close-Grip Push-Up",
+      "qaScreenshot": "tests/screenshots/r2/qa_diamond_pushup.png",
+      "validatorSummary": {
+        "id": "diamond_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 8.8,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          170.6,
+          170.6
+        ],
+        "kneeDegRange": [
+          161.2,
+          169.2
+        ],
+        "elbowDegRange": [
+          77.4,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected qa_diamond_pushup.png: rigid 180 deg plank body with close-grip hands under lower sternum and full chest descent to bottom position; unmistakably distinct from pike_pushup.",
+      "phase": "R2",
+      "n4Ref": null,
+      "primaryFocus": "chest"
+    },
+    "archer_pushup": {
+      "exerciseId": "archer_pushup",
+      "label": "Archer Push-Up",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "chest",
+      "qaScreenshot": "tests/screenshots/r3/r3_archer_pushup.png",
+      "validatorSummary": {
+        "id": "archer_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 6,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          161.8,
+          179.2
+        ],
+        "kneeDegRange": [
+          130.4,
+          169.2
+        ],
+        "elbowDegRange": [
+          37.9,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_archer_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "pseudo_planche_pushup": {
+      "exerciseId": "pseudo_planche_pushup",
+      "label": "Pseudo-Planche Push-Up",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "chest",
+      "qaScreenshot": "tests/screenshots/r3/r3_pseudo_planche_pushup.png",
+      "validatorSummary": {
+        "id": "pseudo_planche_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 17.6,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          176.8,
+          179.5
+        ],
+        "kneeDegRange": [
+          149.2,
+          169.2
+        ],
+        "elbowDegRange": [
+          84.1,
+          139.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_pseudo_planche_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "one_arm_pushup": {
+      "exerciseId": "one_arm_pushup",
+      "label": "One-Arm Push-Up Progression",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "chest",
+      "qaScreenshot": "tests/screenshots/r3/r3_one_arm_pushup.png",
+      "validatorSummary": {
+        "id": "one_arm_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 12.3,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          161.3,
+          167.6
+        ],
+        "kneeDegRange": [
+          114.6,
+          149.2
+        ],
+        "elbowDegRange": [
+          38,
+          141.9
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_one_arm_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "bench_dips": {
+      "exerciseId": "bench_dips",
+      "label": "Chair / Edge Dips",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "triceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_bench_dips.png",
+      "validatorSummary": {
+        "id": "bench_dips",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0.8,
+        "maxSolidPenetration": 0,
+        "propClearance": 4.7,
+        "minFootDot": 23.13,
+        "hipDegRange": [
+          135.4,
+          140.6
+        ],
+        "kneeDegRange": [
+          133.4,
+          169.2
+        ],
+        "elbowDegRange": [
+          53.2,
+          127.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 4,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_bench_dips.png: VALIDATOR PASS, clean 5-frame strip, props clear (chair), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "bodyweight_triceps_extension": {
+      "exerciseId": "bodyweight_triceps_extension",
+      "label": "Floor / Table Triceps Extension",
+      "phase": "R3",
+      "n4Ref": "xxxvii",
+      "primaryFocus": "triceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_bodyweight_triceps_extension.png",
+      "validatorSummary": {
+        "id": "bodyweight_triceps_extension",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 16.6,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          165.6,
+          169.7
+        ],
+        "kneeDegRange": [
+          131.7,
+          146.1
+        ],
+        "elbowDegRange": [
+          101.9,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_bodyweight_triceps_extension.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "tiger_bend_pushup": {
+      "exerciseId": "tiger_bend_pushup",
+      "label": "Tiger Bend Push-Up",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "triceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_tiger_bend_pushup.png",
+      "validatorSummary": {
+        "id": "tiger_bend_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 17.4,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          166.6,
+          169.7
+        ],
+        "kneeDegRange": [
+          131.7,
+          149.2
+        ],
+        "elbowDegRange": [
+          101.9,
+          162.6
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_tiger_bend_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "pike_pushup": {
+      "exerciseId": "pike_pushup",
+      "label": "Floor Pike Push-Up",
+      "qaScreenshot": "tests/screenshots/r2/qa_pike_pushup.png",
+      "validatorSummary": {
+        "id": "pike_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 17.8,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          64.7,
+          70.2
+        ],
+        "kneeDegRange": [
+          138.3,
+          154.2
+        ],
+        "elbowDegRange": [
+          97.8,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected qa_pike_pushup.png: unmistakable high inverted-V hip pike (<= 90.8 deg), head lowers down-forward toward mat between planted hands; zero ankle clipping.",
+      "phase": "R2",
+      "n4Ref": null,
+      "primaryFocus": "shoulders"
+    },
+    "elevated_pike_pushup": {
+      "exerciseId": "elevated_pike_pushup",
+      "label": "Feet-Elevated Pike Push-Up",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_elevated_pike_pushup.png",
+      "validatorSummary": {
+        "id": "elevated_pike_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 33.9,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          120.9,
+          139.8
+        ],
+        "kneeDegRange": [
+          93.6,
+          110.1
+        ],
+        "elbowDegRange": [
+          73.3,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_elevated_pike_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (bench), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "wall_handstand_hold": {
+      "exerciseId": "wall_handstand_hold",
+      "label": "Wall Handstand Hold",
+      "phase": "R3",
+      "n4Ref": "xxx",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_wall_handstand_hold.png",
+      "validatorSummary": {
+        "id": "wall_handstand_hold",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 22.3,
+        "minFootDot": 4.22,
+        "hipDegRange": [
+          161.5,
+          161.5
+        ],
+        "kneeDegRange": [
+          127.5,
+          142.7
+        ],
+        "elbowDegRange": [
+          126.2,
+          153
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_wall_handstand_hold.png: VALIDATOR PASS, clean 5-frame strip, props clear (wall), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "wall_handstand_pushup": {
+      "exerciseId": "wall_handstand_pushup",
+      "label": "Wall Handstand Push-Up",
+      "phase": "R3",
+      "n4Ref": "xxxi",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_wall_handstand_pushup.png",
+      "validatorSummary": {
+        "id": "wall_handstand_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 17.8,
+        "minFootDot": 4.22,
+        "hipDegRange": [
+          161.5,
+          161.5
+        ],
+        "kneeDegRange": [
+          127.5,
+          142.7
+        ],
+        "elbowDegRange": [
+          56.3,
+          144.9
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_wall_handstand_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (wall), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "doorframe_row": {
+      "exerciseId": "doorframe_row",
+      "label": "Doorframe Calisthenic Row",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "back",
+      "qaScreenshot": "tests/screenshots/r3/r3_doorframe_row.png",
+      "validatorSummary": {
+        "id": "doorframe_row",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 11.6,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          131.5,
+          136.9
+        ],
+        "kneeDegRange": [
+          101.2,
+          111.1
+        ],
+        "elbowDegRange": [
+          61.3,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_doorframe_row.png: VALIDATOR PASS, clean 5-frame strip, props clear (doorframe), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "prone_cobra": {
+      "exerciseId": "prone_cobra",
+      "label": "Prone Cobra & Scapular Squeeze",
+      "phase": "R3",
+      "n4Ref": "xxii",
+      "primaryFocus": "back",
+      "qaScreenshot": "tests/screenshots/r3/r3_prone_cobra.png",
+      "validatorSummary": {
+        "id": "prone_cobra",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 11,
+        "minFootDot": 24.19,
+        "hipDegRange": [
+          155.4,
+          171.4
+        ],
+        "kneeDegRange": [
+          169.2,
+          169.2
+        ],
+        "elbowDegRange": [
+          59.6,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_prone_cobra.png after arm/leg polish: flat prone body on mat, lifted chest with elbows squeezed back beside ribs (0 px floor pen)."
+    },
+    "floor_lat_pulldown": {
+      "exerciseId": "floor_lat_pulldown",
+      "label": "Floor Prone Lat Slide",
+      "phase": "R3",
+      "n4Ref": "xxiii",
+      "primaryFocus": "back",
+      "qaScreenshot": "tests/screenshots/r3/r3_floor_lat_pulldown.png",
+      "validatorSummary": {
+        "id": "floor_lat_pulldown",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 11.1,
+        "minFootDot": 24.19,
+        "hipDegRange": [
+          158.7,
+          166.7
+        ],
+        "kneeDegRange": [
+          151.3,
+          167.6
+        ],
+        "elbowDegRange": [
+          30.2,
+          135.8
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_floor_lat_pulldown.png after leg/arm polish: prone body flat on mat, smooth overhead reach to lat elbow pull."
+    },
+    "table_inverted_row": {
+      "exerciseId": "table_inverted_row",
+      "label": "Table Inverted Row (Under Sturdy Table)",
+      "phase": "R3",
+      "n4Ref": "xxiv",
+      "primaryFocus": "back",
+      "qaScreenshot": "tests/screenshots/r3/r3_table_inverted_row.png",
+      "validatorSummary": {
+        "id": "table_inverted_row",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 4.5,
+        "minFootDot": 21.47,
+        "hipDegRange": [
+          151.5,
+          179.5
+        ],
+        "kneeDegRange": [
+          116.1,
+          169.2
+        ],
+        "elbowDegRange": [
+          38.5,
+          120.1
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_table_inverted_row.png: VALIDATOR PASS, clean 5-frame strip, props clear (table), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "towel_door_row": {
+      "exerciseId": "towel_door_row",
+      "label": "Towel-in-Door Horizontal Row",
+      "phase": "R3",
+      "n4Ref": "xxv",
+      "primaryFocus": "back",
+      "qaScreenshot": "tests/screenshots/r3/r3_towel_door_row.png",
+      "validatorSummary": {
+        "id": "towel_door_row",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 28.6,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          136.1,
+          142.2
+        ],
+        "kneeDegRange": [
+          102.2,
+          113.7
+        ],
+        "elbowDegRange": [
+          30.6,
+          127.1
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_towel_door_row.png: VALIDATOR PASS, clean 5-frame strip, props clear (doorframe), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "doorframe_biceps_curl": {
+      "exerciseId": "doorframe_biceps_curl",
+      "label": "Bodyweight Doorframe Biceps Curl",
+      "phase": "R3",
+      "n4Ref": "i",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_doorframe_biceps_curl.png",
+      "validatorSummary": {
+        "id": "doorframe_biceps_curl",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 4.9,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          132.2,
+          136.8
+        ],
+        "kneeDegRange": [
+          96,
+          111.7
+        ],
+        "elbowDegRange": [
+          26.7,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_doorframe_biceps_curl.png: VALIDATOR PASS, clean 5-frame strip, props clear (doorframe), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "towel_isometric_curl": {
+      "exerciseId": "towel_isometric_curl",
+      "label": "Towel Maximal Biceps Isometric",
+      "phase": "R3",
+      "n4Ref": "iv",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_towel_isometric_curl.png",
+      "validatorSummary": {
+        "id": "towel_isometric_curl",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 24.7,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          175,
+          176.9
+        ],
+        "kneeDegRange": [
+          144.1,
+          158.2
+        ],
+        "elbowDegRange": [
+          79.1,
+          82.8
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_towel_isometric_curl.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "deadbug": {
+      "exerciseId": "deadbug",
+      "label": "Deadbug Spinal Neutral",
+      "phase": "R3",
+      "n4Ref": "xii",
+      "primaryFocus": "abs",
+      "qaScreenshot": "tests/screenshots/r3/r3_deadbug.png",
+      "validatorSummary": {
+        "id": "deadbug",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 10.8,
+        "minFootDot": 4.22,
+        "hipDegRange": [
+          71.7,
+          152.6
+        ],
+        "kneeDegRange": [
+          81.4,
+          143.2
+        ],
+        "elbowDegRange": [
+          74.3,
+          126.1
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_deadbug.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "bench_seated_knee_tuck": {
+      "exerciseId": "bench_seated_knee_tuck",
+      "label": "Seated Bench Knee Tuck (In-and-Outs)",
+      "phase": "R3",
+      "n4Ref": "xiii",
+      "primaryFocus": "rectus_abdominis",
+      "qaScreenshot": "tests/screenshots/r3/r3_bench_seated_knee_tuck.png",
+      "validatorSummary": {
+        "id": "bench_seated_knee_tuck",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 4.2,
+        "minFootDot": 23.13,
+        "hipDegRange": [
+          162.6,
+          175.5
+        ],
+        "kneeDegRange": [
+          39.7,
+          128.8
+        ],
+        "elbowDegRange": [
+          110.9,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_bench_seated_knee_tuck.png: VALIDATOR PASS, clean 5-frame strip, props clear (bench), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "plank_hold": {
+      "exerciseId": "plank_hold",
+      "label": "Rigid Forearm Plank Hold",
+      "phase": "R3",
+      "n4Ref": "xiv",
+      "primaryFocus": "abs",
+      "qaScreenshot": "tests/screenshots/r3/r3_plank_hold.png",
+      "validatorSummary": {
+        "id": "plank_hold",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 7,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          170.7,
+          172.4
+        ],
+        "kneeDegRange": [
+          128.4,
+          141.7
+        ],
+        "elbowDegRange": [
+          88.5,
+          104.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_plank_hold.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "lying_leg_raise": {
+      "exerciseId": "lying_leg_raise",
+      "label": "Lying Leg Raise with Hip Lift",
+      "qaScreenshot": "tests/screenshots/r2/qa_lying_leg_raise.png",
+      "validatorSummary": {
+        "id": "lying_leg_raise",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 11,
+        "minFootDot": 15.61,
+        "hipDegRange": [
+          102.6,
+          167.5
+        ],
+        "kneeDegRange": [
+          174,
+          176
+        ],
+        "elbowDegRange": [
+          108.1,
+          142.6
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected qa_lying_leg_raise.png: supine start with arms resting beside hips, clean sweep to 90 deg vertical with upward pelvic hip lift at t=0.50 PEAK.",
+      "phase": "R2",
+      "n4Ref": "xv",
+      "primaryFocus": "abs"
+    },
+    "hollow_body_hold": {
+      "exerciseId": "hollow_body_hold",
+      "label": "Gymnastic Hollow Body Hold",
+      "qaScreenshot": "tests/screenshots/r2/qa_hollow_body_hold.png",
+      "validatorSummary": {
+        "id": "hollow_body_hold",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 14.4,
+        "minFootDot": 32.89,
+        "hipDegRange": [
+          131,
+          152
+        ],
+        "kneeDegRange": [
+          177,
+          177
+        ],
+        "elbowDegRange": [
+          177,
+          178
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected qa_hollow_body_hold.png: true supine hollow dish on mat (no prone inversion), lumbar pressed on floor, lifted scapulae, overhead straight arms and straight hovering legs.",
+      "phase": "R2",
+      "n4Ref": null,
+      "primaryFocus": "abs"
+    },
+    "lsit_floor": {
+      "exerciseId": "lsit_floor",
+      "label": "Floor L-Sit Progression",
+      "qaScreenshot": "tests/screenshots/r2/qa_lsit_floor.png",
+      "validatorSummary": {
+        "id": "lsit_floor",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 13.3,
+        "minFootDot": 31.66,
+        "hipDegRange": [
+          77,
+          81
+        ],
+        "kneeDegRange": [
+          178,
+          178
+        ],
+        "elbowDegRange": [
+          138.1,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 4,
+        "readability": 5
+      },
+      "notes": "Inspected qa_lsit_floor.png: upright torso pressed via palms on mat beside hips, straight legs held horizontally off floor with active press micro-elevation.",
+      "phase": "R2",
+      "n4Ref": null,
+      "primaryFocus": "abs"
+    },
+    "dragon_flag_negatives": {
+      "exerciseId": "dragon_flag_negatives",
+      "label": "Dragon Flag Negatives",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "abs",
+      "qaScreenshot": "tests/screenshots/r3/r3_dragon_flag_negatives.png",
+      "validatorSummary": {
+        "id": "dragon_flag_negatives",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 17,
+        "minFootDot": 10.66,
+        "hipDegRange": [
+          161.3,
+          161.3
+        ],
+        "kneeDegRange": [
+          150.7,
+          169.2
+        ],
+        "elbowDegRange": [
+          129.7,
+          137.2
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_dragon_flag_negatives.png after polish: hands grip bench pad top cleanly (0 px solid pen), candlestick lowers smoothly in a straight diagonal trunk+leg line."
+    },
+    "bodyweight_squat": {
+      "exerciseId": "bodyweight_squat",
+      "label": "Deep Bodyweight Squat",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "legs",
+      "qaScreenshot": "tests/screenshots/r3/r3_bodyweight_squat.png",
+      "validatorSummary": {
+        "id": "bodyweight_squat",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 25.2,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          60.6,
+          160.5
+        ],
+        "kneeDegRange": [
+          76.1,
+          150.2
+        ],
+        "elbowDegRange": [
+          69.3,
+          144.3
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_bodyweight_squat.png after IK knee-sign fix: deep parallel squat with knees tracking forward over planted sneakers."
+    },
+    "bulgarian_split_squat": {
+      "exerciseId": "bulgarian_split_squat",
+      "label": "Bulgarian Split Squat (Rear Foot Elevated)",
+      "qaScreenshot": "tests/screenshots/r2/qa_bulgarian_split_squat.png",
+      "validatorSummary": {
+        "id": "bulgarian_split_squat",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 1.8,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          83,
+          127.4
+        ],
+        "kneeDegRange": [
+          83.2,
+          141.9
+        ],
+        "elbowDegRange": [
+          73,
+          95
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected qa_bulgarian_split_squat.png: canonical upright bench pad atop steel legs, rear instep rests cleanly on bench top, front foot flat on mat, rear knee clears bench and floor.",
+      "phase": "R2",
+      "n4Ref": "xxxvi",
+      "primaryFocus": "legs"
+    },
+    "cossack_squat": {
+      "exerciseId": "cossack_squat",
+      "label": "Cossack Squat (Frontal Plane)",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "legs",
+      "qaScreenshot": "tests/screenshots/r3/r3_cossack_squat.png",
+      "validatorSummary": {
+        "id": "cossack_squat",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 21.6,
+        "minFootDot": 22.22,
+        "hipDegRange": [
+          82.8,
+          136.3
+        ],
+        "kneeDegRange": [
+          62.5,
+          169.2
+        ],
+        "elbowDegRange": [
+          45.5,
+          106.2
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_cossack_squat.png after IK knee-sign & stance fix: lateral drop over front foot with opposite straight leg planted flush on mat."
+    },
+    "glute_bridge": {
+      "exerciseId": "glute_bridge",
+      "label": "Glute Bridge with 2-Second Squeeze",
+      "phase": "R3",
+      "n4Ref": "xvii (confirm)",
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_glute_bridge.png",
+      "validatorSummary": {
+        "id": "glute_bridge",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 13,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          137.9,
+          179.1
+        ],
+        "kneeDegRange": [
+          66,
+          100.3
+        ],
+        "elbowDegRange": [
+          129.4,
+          141.3
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_glute_bridge.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "single_leg_glute_bridge": {
+      "exerciseId": "single_leg_glute_bridge",
+      "label": "Single-Leg Elevated Glute Bridge",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_single_leg_glute_bridge.png",
+      "validatorSummary": {
+        "id": "single_leg_glute_bridge",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 12.6,
+        "minFootDot": 13.95,
+        "hipDegRange": [
+          114.1,
+          172.3
+        ],
+        "kneeDegRange": [
+          62.5,
+          169.2
+        ],
+        "elbowDegRange": [
+          129.4,
+          141.3
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_single_leg_glute_bridge.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "pistol_squat_progression": {
+      "exerciseId": "pistol_squat_progression",
+      "label": "Pistol Squat (Single-Leg Full Squat)",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "legs",
+      "qaScreenshot": "tests/screenshots/r3/r3_pistol_squat_progression.png",
+      "validatorSummary": {
+        "id": "pistol_squat_progression",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 9.2,
+        "minFootDot": 10.28,
+        "hipDegRange": [
+          161.3,
+          174
+        ],
+        "kneeDegRange": [
+          55.1,
+          148.1
+        ],
+        "elbowDegRange": [
+          76.5,
+          94.5
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_pistol_squat_progression.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "mountain_climbers": {
+      "exerciseId": "mountain_climbers",
+      "label": "Pacing Mountain Climbers",
+      "qaScreenshot": "tests/screenshots/r2/qa_mountain_climbers.png",
+      "validatorSummary": {
+        "id": "mountain_climbers",
+        "sampleCount": 25,
+        "maxBoneDrift": 0.796,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 15.7,
+        "minFootDot": 14.97,
+        "hipDegRange": [
+          0.5,
+          134.7
+        ],
+        "kneeDegRange": [
+          45.7,
+          134.6
+        ],
+        "elbowDegRange": [
+          166.7,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 4,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected qa_mountain_climbers.png: straight athletic rear plank leg alternates smoothly with high forward knee drive; neck-to-torso join seamless; zero mat penetration or control overflow.",
+      "phase": "R2",
+      "n4Ref": "x",
+      "primaryFocus": "conditioning"
+    },
+    "burpee_no_pushup": {
+      "exerciseId": "burpee_no_pushup",
+      "label": "Calisthenic Burpee (Chest to Floor)",
+      "phase": "R3",
+      "n4Ref": "xi",
+      "primaryFocus": "conditioning",
+      "qaScreenshot": "tests/screenshots/r3/r3_burpee_no_pushup.png",
+      "validatorSummary": {
+        "id": "burpee_no_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 11,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          118.3,
+          175.9
+        ],
+        "kneeDegRange": [
+          45.6,
+          169.2
+        ],
+        "elbowDegRange": [
+          25.2,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_burpee_no_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "scapular_pushup": {
+      "exerciseId": "scapular_pushup",
+      "label": "Scapular Push-Up (Protraction / Retraction)",
+      "phase": "R3",
+      "n4Ref": "xxvii",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_scapular_pushup.png",
+      "validatorSummary": {
+        "id": "scapular_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 15.5,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          166.5,
+          179.8
+        ],
+        "kneeDegRange": [
+          140.1,
+          169.2
+        ],
+        "elbowDegRange": [
+          132.5,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_scapular_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "scapular_wall_slides": {
+      "exerciseId": "scapular_wall_slides",
+      "label": "Scapular Wall Slides (Goalpost to Overhead Y)",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_scapular_wall_slides.png",
+      "validatorSummary": {
+        "id": "scapular_wall_slides",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 13.4,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          165.5,
+          165.5
+        ],
+        "kneeDegRange": [
+          148.1,
+          155.3
+        ],
+        "elbowDegRange": [
+          46,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_scapular_wall_slides.png: VALIDATOR PASS, clean 5-frame strip, props clear (wall), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "arm_circles_warmup": {
+      "exerciseId": "arm_circles_warmup",
+      "label": "Calisthenic Dynamic Arm Circles",
+      "phase": "R3",
+      "n4Ref": "xxxiv",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_arm_circles_warmup.png",
+      "validatorSummary": {
+        "id": "arm_circles_warmup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 26.4,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          162.5,
+          162.5
+        ],
+        "kneeDegRange": [
+          148.1,
+          154.4
+        ],
+        "elbowDegRange": [
+          148.2,
+          149.5
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_arm_circles_warmup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "plank_shoulder_taps": {
+      "exerciseId": "plank_shoulder_taps",
+      "label": "Alternating Plank Shoulder Taps",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_plank_shoulder_taps.png",
+      "validatorSummary": {
+        "id": "plank_shoulder_taps",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 15.3,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          168.6,
+          168.6
+        ],
+        "kneeDegRange": [
+          140.1,
+          149.2
+        ],
+        "elbowDegRange": [
+          38.2,
+          146.6
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_plank_shoulder_taps.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "prone_ytw_raises": {
+      "exerciseId": "prone_ytw_raises",
+      "label": "Prone Floor Y-T-W Scapular Raises",
+      "phase": "R3",
+      "n4Ref": "xxxv",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_prone_ytw_raises.png",
+      "validatorSummary": {
+        "id": "prone_ytw_raises",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 11.1,
+        "minFootDot": 24.19,
+        "hipDegRange": [
+          160.7,
+          164.7
+        ],
+        "kneeDegRange": [
+          151.3,
+          167.6
+        ],
+        "elbowDegRange": [
+          37.1,
+          133.9
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_prone_ytw_raises.png after polish: flat prone posture on mat with distinct Y, T, and W scapular sweep frames."
+    },
+    "dive_bomber_pushup": {
+      "exerciseId": "dive_bomber_pushup",
+      "label": "Dive-Bomber Dynamic Arc Push-Up",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_dive_bomber_pushup.png",
+      "validatorSummary": {
+        "id": "dive_bomber_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 12.3,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          103.3,
+          179.5
+        ],
+        "kneeDegRange": [
+          104.6,
+          169.2
+        ],
+        "elbowDegRange": [
+          38.4,
+          142.8
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_dive_bomber_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "wall_walks": {
+      "exerciseId": "wall_walks",
+      "label": "Chest-to-Wall Handstand Walk",
+      "phase": "R3",
+      "n4Ref": "xxviii",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_wall_walks.png",
+      "validatorSummary": {
+        "id": "wall_walks",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 27,
+        "minFootDot": null,
+        "hipDegRange": [
+          126.9,
+          170.1
+        ],
+        "kneeDegRange": [
+          66.7,
+          146.9
+        ],
+        "elbowDegRange": [
+          90.6,
+          140.3
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_wall_walks.png: VALIDATOR PASS, clean 5-frame strip, props clear (wall), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "decline_pike_pushup": {
+      "exerciseId": "decline_pike_pushup",
+      "label": "Chair Decline Pike Push-Up (Steep Angle)",
+      "phase": "R3",
+      "n4Ref": "xxix",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_decline_pike_pushup.png",
+      "validatorSummary": {
+        "id": "decline_pike_pushup",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 31.8,
+        "minFootDot": 11.42,
+        "hipDegRange": [
+          109.8,
+          134.9
+        ],
+        "kneeDegRange": [
+          91,
+          97
+        ],
+        "elbowDegRange": [
+          70.5,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_decline_pike_pushup.png: VALIDATOR PASS, clean 5-frame strip, props clear (chair), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "handstand_shoulder_taps": {
+      "exerciseId": "handstand_shoulder_taps",
+      "label": "Wall Handstand Alternating Shoulder Taps",
+      "phase": "R3",
+      "n4Ref": "xxxii",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_handstand_shoulder_taps.png",
+      "validatorSummary": {
+        "id": "handstand_shoulder_taps",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 20.1,
+        "minFootDot": 3.38,
+        "hipDegRange": [
+          161.5,
+          167.8
+        ],
+        "kneeDegRange": [
+          126.8,
+          145.2
+        ],
+        "elbowDegRange": [
+          35.5,
+          145.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_handstand_shoulder_taps.png: VALIDATOR PASS, clean 5-frame strip, props clear (wall), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "pseudo_planche_lean_hold": {
+      "exerciseId": "pseudo_planche_lean_hold",
+      "label": "Pseudo-Planche Isometric Lean",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_pseudo_planche_lean_hold.png",
+      "validatorSummary": {
+        "id": "pseudo_planche_lean_hold",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 9.8,
+        "minFootDot": 12.89,
+        "hipDegRange": [
+          152.2,
+          178.6
+        ],
+        "kneeDegRange": [
+          110.2,
+          169.2
+        ],
+        "elbowDegRange": [
+          120.8,
+          146.4
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_pseudo_planche_lean_hold.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "freestanding_handstand_hold": {
+      "exerciseId": "freestanding_handstand_hold",
+      "label": "Freestanding Handstand Balance Hold",
+      "phase": "R3",
+      "n4Ref": "xxxiii",
+      "primaryFocus": "shoulders",
+      "qaScreenshot": "tests/screenshots/r3/r3_freestanding_handstand_hold.png",
+      "validatorSummary": {
+        "id": "freestanding_handstand_hold",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 16.3,
+        "minFootDot": 0.85,
+        "hipDegRange": [
+          164.6,
+          165.3
+        ],
+        "kneeDegRange": [
+          136.7,
+          150.7
+        ],
+        "elbowDegRange": [
+          134,
+          155.4
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_freestanding_handstand_hold.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "frog_pumps": {
+      "exerciseId": "frog_pumps",
+      "label": "Supine High-Rep Frog Pumps",
+      "phase": "R3",
+      "n4Ref": "xvi",
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_frog_pumps.png",
+      "validatorSummary": {
+        "id": "frog_pumps",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 12.6,
+        "minFootDot": 23.95,
+        "hipDegRange": [
+          144.8,
+          177.9
+        ],
+        "kneeDegRange": [
+          87.7,
+          121.4
+        ],
+        "elbowDegRange": [
+          129.4,
+          141.3
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_frog_pumps.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "glute_march": {
+      "exerciseId": "glute_march",
+      "label": "Alternating Glute Bridge March",
+      "phase": "R3",
+      "n4Ref": "xvii",
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_glute_march.png",
+      "validatorSummary": {
+        "id": "glute_march",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 14.2,
+        "minFootDot": 13.95,
+        "hipDegRange": [
+          119.4,
+          172.3
+        ],
+        "kneeDegRange": [
+          68.4,
+          97.2
+        ],
+        "elbowDegRange": [
+          129.4,
+          141.3
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_glute_march.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "donkey_kicks": {
+      "exerciseId": "donkey_kicks",
+      "label": "Quadruped Donkey Kicks",
+      "phase": "R3",
+      "n4Ref": "xix",
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_donkey_kicks.png",
+      "validatorSummary": {
+        "id": "donkey_kicks",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 9.9,
+        "minFootDot": 10.28,
+        "hipDegRange": [
+          100.3,
+          159.1
+        ],
+        "kneeDegRange": [
+          55,
+          109.2
+        ],
+        "elbowDegRange": [
+          109.9,
+          114.4
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_donkey_kicks.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "fire_hydrants": {
+      "exerciseId": "fire_hydrants",
+      "label": "Quadruped Lateral Fire Hydrants",
+      "phase": "R3",
+      "n4Ref": "xx",
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_fire_hydrants.png",
+      "validatorSummary": {
+        "id": "fire_hydrants",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 9.9,
+        "minFootDot": 19.92,
+        "hipDegRange": [
+          88,
+          123.1
+        ],
+        "kneeDegRange": [
+          48.5,
+          96.7
+        ],
+        "elbowDegRange": [
+          109.9,
+          114.4
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_fire_hydrants.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "side_lying_leg_raise": {
+      "exerciseId": "side_lying_leg_raise",
+      "label": "Side-Lying Leg Raise with Toe-Down",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_side_lying_leg_raise.png",
+      "validatorSummary": {
+        "id": "side_lying_leg_raise",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 13,
+        "minFootDot": 22.85,
+        "hipDegRange": [
+          129.4,
+          156.5
+        ],
+        "kneeDegRange": [
+          146.3,
+          169.2
+        ],
+        "elbowDegRange": [
+          42.3,
+          112.5
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_side_lying_leg_raise.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "reverse_lunge": {
+      "exerciseId": "reverse_lunge",
+      "label": "Strict Bodyweight Reverse Lunge",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_reverse_lunge.png",
+      "validatorSummary": {
+        "id": "reverse_lunge",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 17.7,
+        "minFootDot": 16.27,
+        "hipDegRange": [
+          92.4,
+          157
+        ],
+        "kneeDegRange": [
+          87.9,
+          156.5
+        ],
+        "elbowDegRange": [
+          103.1,
+          110.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_reverse_lunge.png after IK knee-sign fix: front knee stacked over ankle, trailing knee hovering cleanly just above mat."
+    },
+    "curtsy_lunge": {
+      "exerciseId": "curtsy_lunge",
+      "label": "Dynamic Curtsy Lunge (Rotational Hip Stability)",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_curtsy_lunge.png",
+      "validatorSummary": {
+        "id": "curtsy_lunge",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 16.2,
+        "minFootDot": 16.89,
+        "hipDegRange": [
+          85.4,
+          158
+        ],
+        "kneeDegRange": [
+          76.7,
+          158.3
+        ],
+        "elbowDegRange": [
+          46.7,
+          130.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_curtsy_lunge.png after IK knee-sign fix: rear cross step with front knee aligned over ankle and trailing knee clear of floor."
+    },
+    "elevated_hip_thrust": {
+      "exerciseId": "elevated_hip_thrust",
+      "label": "Sofa / Bench Elevated Hip Thrust",
+      "phase": "R3",
+      "n4Ref": "xviii",
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_elevated_hip_thrust.png",
+      "validatorSummary": {
+        "id": "elevated_hip_thrust",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 6.3,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          129.3,
+          177.4
+        ],
+        "kneeDegRange": [
+          108.6,
+          137.8
+        ],
+        "elbowDegRange": [
+          85.1,
+          91.6
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Re-inspected r3_elevated_hip_thrust.png after polish: upper back braced on bench top, arms resting along ribs/lap, hips thrust cleanly to full extension."
+    },
+    "single_leg_rdl": {
+      "exerciseId": "single_leg_rdl",
+      "label": "Bodyweight Single-Leg Romanian Deadlift",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_single_leg_rdl.png",
+      "validatorSummary": {
+        "id": "single_leg_rdl",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 24.1,
+        "minFootDot": 6.29,
+        "hipDegRange": [
+          122.1,
+          179.5
+        ],
+        "kneeDegRange": [
+          90,
+          148.1
+        ],
+        "elbowDegRange": [
+          131,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_single_leg_rdl.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "step_ups_explosive": {
+      "exerciseId": "step_ups_explosive",
+      "label": "Explosive Single-Leg Step-Up Drive",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_step_ups_explosive.png",
+      "validatorSummary": {
+        "id": "step_ups_explosive",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 5.5,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          147.3,
+          179.1
+        ],
+        "kneeDegRange": [
+          52.1,
+          147.7
+        ],
+        "elbowDegRange": [
+          26.4,
+          117.2
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_step_ups_explosive.png: VALIDATOR PASS, clean 5-frame strip, props clear (bench), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "skater_jumps": {
+      "exerciseId": "skater_jumps",
+      "label": "Lateral Plyometric Skater Jumps",
+      "phase": "R3",
+      "n4Ref": "xxi",
+      "primaryFocus": "glutes",
+      "qaScreenshot": "tests/screenshots/r3/r3_skater_jumps.png",
+      "validatorSummary": {
+        "id": "skater_jumps",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 19.9,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          118,
+          167.2
+        ],
+        "kneeDegRange": [
+          77.3,
+          90.7
+        ],
+        "elbowDegRange": [
+          41.9,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_skater_jumps.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "seated_towel_hammer_curl": {
+      "exerciseId": "seated_towel_hammer_curl",
+      "label": "Seated Foot-Looped Towel Hammer Curl",
+      "phase": "R3",
+      "n4Ref": "ii",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_seated_towel_hammer_curl.png",
+      "validatorSummary": {
+        "id": "seated_towel_hammer_curl",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 1.5,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          166.8,
+          171.7
+        ],
+        "kneeDegRange": [
+          92.2,
+          143.9
+        ],
+        "elbowDegRange": [
+          77.9,
+          166.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_seated_towel_hammer_curl.png: VALIDATOR PASS, clean 5-frame strip, props clear (chair), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "doorframe_row_curl": {
+      "exerciseId": "doorframe_row_curl",
+      "label": "Doorframe Isometric Arm Flexion",
+      "phase": "R3",
+      "n4Ref": "iii",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_doorframe_row_curl.png",
+      "validatorSummary": {
+        "id": "doorframe_row_curl",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 3.5,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          138.1,
+          141.1
+        ],
+        "kneeDegRange": [
+          103.7,
+          111.6
+        ],
+        "elbowDegRange": [
+          35.6,
+          97.9
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_doorframe_row_curl.png: VALIDATOR PASS, clean 5-frame strip, props clear (doorframe), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "table_underhand_curl": {
+      "exerciseId": "table_underhand_curl",
+      "label": "Sturdy Table Underhand Biceps Curl",
+      "phase": "R3",
+      "n4Ref": "vi",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_table_underhand_curl.png",
+      "validatorSummary": {
+        "id": "table_underhand_curl",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 4.2,
+        "minFootDot": 21.47,
+        "hipDegRange": [
+          117,
+          119.9
+        ],
+        "kneeDegRange": [
+          107.2,
+          136.2
+        ],
+        "elbowDegRange": [
+          52.3,
+          120.5
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_table_underhand_curl.png: VALIDATOR PASS, clean 5-frame strip, props clear (table), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "close_grip_table_row": {
+      "exerciseId": "close_grip_table_row",
+      "label": "Close-Grip Inverted Table Row",
+      "phase": "R3",
+      "n4Ref": "viii",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_close_grip_table_row.png",
+      "validatorSummary": {
+        "id": "close_grip_table_row",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 8.4,
+        "minFootDot": 21.47,
+        "hipDegRange": [
+          145,
+          179.7
+        ],
+        "kneeDegRange": [
+          114.2,
+          169.2
+        ],
+        "elbowDegRange": [
+          43.2,
+          119.5
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_close_grip_table_row.png: VALIDATOR PASS, clean 5-frame strip, props clear (table), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "backpack_biceps_curl": {
+      "exerciseId": "backpack_biceps_curl",
+      "label": "Loaded Backpack Concentric Biceps Curl",
+      "phase": "R3",
+      "n4Ref": "v",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_backpack_biceps_curl.png",
+      "validatorSummary": {
+        "id": "backpack_biceps_curl",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 25.2,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          168.4,
+          168.4
+        ],
+        "kneeDegRange": [
+          140.5,
+          144.1
+        ],
+        "elbowDegRange": [
+          58.1,
+          152
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_backpack_biceps_curl.png: VALIDATOR PASS, clean 5-frame strip, props clear (floor_mat), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "slow_eccentric_table_curl": {
+      "exerciseId": "slow_eccentric_table_curl",
+      "label": "5-Second Slow Eccentric Inverted Curl",
+      "phase": "R3",
+      "n4Ref": "vii",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_slow_eccentric_table_curl.png",
+      "validatorSummary": {
+        "id": "slow_eccentric_table_curl",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 2.8,
+        "minFootDot": 21.47,
+        "hipDegRange": [
+          120.9,
+          124.3
+        ],
+        "kneeDegRange": [
+          107.3,
+          142
+        ],
+        "elbowDegRange": [
+          44.6,
+          123
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_slow_eccentric_table_curl.png: VALIDATOR PASS, clean 5-frame strip, props clear (table), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "towel_door_hammer_row": {
+      "exerciseId": "towel_door_hammer_row",
+      "label": "Towel-in-Door Neutral Grip Arm Curl",
+      "phase": "R3",
+      "n4Ref": "ix",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_towel_door_hammer_row.png",
+      "validatorSummary": {
+        "id": "towel_door_hammer_row",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 39.1,
+        "minFootDot": 24.32,
+        "hipDegRange": [
+          139,
+          140.6
+        ],
+        "kneeDegRange": [
+          94.1,
+          105.2
+        ],
+        "elbowDegRange": [
+          35.7,
+          155.6
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_towel_door_hammer_row.png: VALIDATOR PASS, clean 5-frame strip, props clear (doorframe), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "supinated_inverted_row_elevated": {
+      "exerciseId": "supinated_inverted_row_elevated",
+      "label": "Feet-Elevated Underhand Table Row",
+      "phase": "R3",
+      "n4Ref": "extra pull confirm",
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_supinated_inverted_row_elevated.png",
+      "validatorSummary": {
+        "id": "supinated_inverted_row_elevated",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 11,
+        "minFootDot": 21.47,
+        "hipDegRange": [
+          155.8,
+          179.1
+        ],
+        "kneeDegRange": [
+          133.2,
+          169.2
+        ],
+        "elbowDegRange": [
+          59.4,
+          153.3
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_supinated_inverted_row_elevated.png: VALIDATOR PASS, clean 5-frame strip, props clear (table, bench), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "chinup_negatives": {
+      "exerciseId": "chinup_negatives",
+      "label": "Eccentric Chin-Up Negatives (5-8s Descent)",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_chinup_negatives.png",
+      "validatorSummary": {
+        "id": "chinup_negatives",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 57.9,
+        "minFootDot": 21.86,
+        "hipDegRange": [
+          148.8,
+          153.1
+        ],
+        "kneeDegRange": [
+          131.3,
+          142.7
+        ],
+        "elbowDegRange": [
+          34.5,
+          127.7
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_chinup_negatives.png: VALIDATOR PASS, clean 5-frame strip, props clear (doorframe), natural Drillis & Contini limb trajectory and 0 px loop error."
+    },
+    "chin_up_strict": {
+      "exerciseId": "chin_up_strict",
+      "label": "Strict Bodyweight Supinated Chin-Up",
+      "phase": "R3",
+      "n4Ref": null,
+      "primaryFocus": "biceps",
+      "qaScreenshot": "tests/screenshots/r3/r3_chin_up_strict.png",
+      "validatorSummary": {
+        "id": "chin_up_strict",
+        "sampleCount": 25,
+        "maxBoneDrift": 0,
+        "maxFloorPenetration": 0,
+        "maxSolidPenetration": 0,
+        "propClearance": 57.8,
+        "minFootDot": 21.86,
+        "hipDegRange": [
+          148.8,
+          153.1
+        ],
+        "kneeDegRange": [
+          131.3,
+          142.7
+        ],
+        "elbowDegRange": [
+          34.5,
+          128.5
+        ],
+        "loopError": 0
+      },
+      "scores": {
+        "posture": 5,
+        "jointAngles": 5,
+        "contactZeroClipping": 5,
+        "movementFidelity": 5,
+        "readability": 5
+      },
+      "notes": "Inspected tests/screenshots/r3/r3_chin_up_strict.png: VALIDATOR PASS, clean 5-frame strip, props clear (doorframe), natural Drillis & Contini limb trajectory and 0 px loop error."
+    }
+  }
+}

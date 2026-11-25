@@ -16,6 +16,8 @@ import {
   ArrowRight,
   Bot,
 } from 'lucide-react';
+import { InstructorCard } from './InstructorCard';
+import { getBoardTheme } from '../config/chessBoardThemes.js';
 
 const CLASSIFICATION_META = {
   best: { label: 'Best', color: '#22c55e', bg: 'rgba(34,197,94,0.15)', badge: '★ Best' },
@@ -37,7 +39,22 @@ const LEAK_NAMES = {
   time_trouble: 'Time Trouble Scramble',
 };
 
-export default function ChessGameReview({ game, onClose }) {
+function formatEvaluation(evalCp) {
+  if (evalCp === undefined || evalCp === null) return '0.0';
+  if (evalCp >= 9000) {
+    const mateInMoves = Math.max(1, Math.round((10000 - evalCp) / 10));
+    return mateInMoves <= 1 ? '+M1' : `+M${mateInMoves}`;
+  }
+  if (evalCp <= -9000) {
+    const mateInMoves = Math.max(1, Math.round((10000 + evalCp) / 10));
+    return mateInMoves <= 1 ? '-M1' : `-M${mateInMoves}`;
+  }
+  const pawns = (evalCp / 100).toFixed(1);
+  return evalCp > 0 ? `+${pawns}` : `${pawns}`;
+}
+
+export default function ChessGameReview({ game, onClose, boardTheme = null }) {
+  const activeBoardTheme = boardTheme || getBoardTheme();
   const analysis = game.analysis;
   const analyzedMoves = analysis?.moves || [];
 
@@ -108,11 +125,12 @@ export default function ChessGameReview({ game, onClose }) {
   const squareStyles = useMemo(() => {
     if (!currentPos.move) return {};
     const { from, to } = currentPos.move;
+    const bg = activeBoardTheme.lastMove || 'rgba(255, 215, 0, 0.4)';
     return {
-      [from]: { background: 'rgba(255, 215, 0, 0.4)' },
-      [to]: { background: 'rgba(255, 215, 0, 0.4)' },
+      [from]: { background: bg },
+      [to]: { background: bg },
     };
-  }, [currentPos]);
+  }, [currentPos, activeBoardTheme]);
 
   // Critical moments (mistakes / blunders)
   const criticalMoments = useMemo(() => {
@@ -130,8 +148,13 @@ export default function ChessGameReview({ game, onClose }) {
     return counts;
   }, [analyzedMoves]);
 
-  const currentEvalPawns = activeAnalyzed ? (activeAnalyzed.eval / 100).toFixed(1) : '0.0';
-  const evalSign = activeAnalyzed && activeAnalyzed.eval > 0 ? '+' : '';
+  const currentEvalText = activeAnalyzed ? formatEvaluation(activeAnalyzed.eval) : '0.0';
+  const evalColorClass =
+    !activeAnalyzed || activeAnalyzed.eval === 0
+      ? 'text-slate-400'
+      : activeAnalyzed.eval > 0
+      ? 'text-emerald-500'
+      : 'text-rose-500';
 
   return (
     <div className="chess-review-modal space-y-4">
@@ -141,7 +164,7 @@ export default function ChessGameReview({ game, onClose }) {
           <Bot className="w-5 h-5 text-sky-500" />
           <div>
             <h2 className="text-base font-bold font-mono uppercase tracking-wider">
-              Tactical Game Analysis // Depth {analysis?.depth || 14}
+              Tactical Game Analysis // Depth {analysis?.depth || 12}
             </h2>
             <span className="text-xs text-slate-500 font-mono">
               Result: {game.result} ({game.outcomeReason?.replace('_', ' ')}) • {game.timeControl}
@@ -149,7 +172,11 @@ export default function ChessGameReview({ game, onClose }) {
           </div>
         </div>
         {onClose && (
-          <button onClick={onClose} className="btn btn-ghost text-xs font-mono uppercase">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-mono font-bold uppercase text-slate-600 dark:text-slate-300 transition-colors"
+          >
             Close Review
           </button>
         )}
@@ -161,16 +188,16 @@ export default function ChessGameReview({ game, onClose }) {
           <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
             {game.color === 'white' ? 'Your Accuracy (White)' : 'Engine Accuracy (White)'}
           </span>
-          <span className="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">
-            {analysis?.accuracyWhite || 0}%
+          <span data-testid="accuracy-white" className="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">
+            {analysis?.accuracyWhite ?? 0}%
           </span>
         </div>
         <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
           <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
             {game.color === 'black' ? 'Your Accuracy (Black)' : 'Engine Accuracy (Black)'}
           </span>
-          <span className="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">
-            {analysis?.accuracyBlack || 0}%
+          <span data-testid="accuracy-black" className="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">
+            {analysis?.accuracyBlack ?? 0}%
           </span>
         </div>
         <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
@@ -178,11 +205,10 @@ export default function ChessGameReview({ game, onClose }) {
             Current Eval
           </span>
           <span
-            className={`text-xl font-black mt-0.5 block ${
-              parseFloat(currentEvalPawns) > 0 ? 'text-emerald-500' : parseFloat(currentEvalPawns) < 0 ? 'text-rose-500' : 'text-slate-400'
-            }`}
+            data-testid="current-eval-display"
+            className={`text-xl font-black mt-0.5 block ${evalColorClass}`}
           >
-            {evalSign}{currentEvalPawns}
+            {currentEvalText}
           </span>
         </div>
         <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
@@ -206,28 +232,54 @@ export default function ChessGameReview({ game, onClose }) {
               arePiecesDraggable={false}
               customArrows={customArrows}
               customSquareStyles={squareStyles}
+              customDarkSquareStyle={{ backgroundColor: activeBoardTheme.darkSquare }}
+              customLightSquareStyle={{ backgroundColor: activeBoardTheme.lightSquare }}
               customBoardStyle={{
-                borderRadius: '8px',
-                boxShadow: '0 6px 20px rgba(0,0,0,0.15)',
+                borderRadius: '10px',
+                boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
               }}
             />
           </div>
 
           {/* Stepper Controls */}
           <div className="flex items-center justify-center gap-2 font-mono">
-            <button onClick={firstMove} disabled={currentStep === 0} className="btn btn-ghost p-2" title="First move (Home)">
+            <button
+              type="button"
+              onClick={firstMove}
+              disabled={currentStep === 0}
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 transition-colors"
+              title="First move (Home)"
+            >
               <ChevronsLeft className="w-4 h-4" />
             </button>
-            <button onClick={prevMove} disabled={currentStep === 0} className="btn btn-ghost p-2" title="Previous move (Left arrow)">
+            <button
+              type="button"
+              onClick={prevMove}
+              disabled={currentStep === 0}
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 transition-colors"
+              title="Previous move (Left arrow)"
+            >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <span className="px-4 py-1 text-xs font-bold text-slate-600 dark:text-slate-300">
               {currentStep === 0 ? 'Start' : `Move ${Math.ceil(currentStep / 2)} (${currentPos.move?.san})`}
             </span>
-            <button onClick={nextMove} disabled={currentStep === positions.length - 1} className="btn btn-ghost p-2" title="Next move (Right arrow)">
+            <button
+              type="button"
+              onClick={nextMove}
+              disabled={currentStep === positions.length - 1}
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 transition-colors"
+              title="Next move (Right arrow)"
+            >
               <ChevronRight className="w-4 h-4" />
             </button>
-            <button onClick={lastMove} disabled={currentStep === positions.length - 1} className="btn btn-ghost p-2" title="Last move (End)">
+            <button
+              type="button"
+              onClick={lastMove}
+              disabled={currentStep === positions.length - 1}
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 transition-colors"
+              title="Last move (End)"
+            >
               <ChevronsRight className="w-4 h-4" />
             </button>
           </div>
@@ -271,8 +323,10 @@ export default function ChessGameReview({ game, onClose }) {
               </div>
 
               {/* Best move suggestion & PV */}
-              {activeAnalyzed.bestMoveSan && activeAnalyzed.bestMoveSan !== activeAnalyzed.san && (
-                <div className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 space-y-1">
+              {activeAnalyzed.bestMoveSan &&
+                activeAnalyzed.classification !== 'best' &&
+                activeAnalyzed.bestMoveSan !== activeAnalyzed.san && (
+                <div data-testid="engine-best-card" className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 space-y-1">
                   <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold">
                     <Lightbulb className="w-3.5 h-3.5" />
                     <span>Engine Best: {activeAnalyzed.bestMoveSan}</span>
@@ -305,20 +359,20 @@ export default function ChessGameReview({ game, onClose }) {
           {analysis?.coachDebrief && (
             <div className="space-y-2">
               {analysis.coachDebrief.mentor && (
-                <div className="p-3.5 rounded-xl border border-sky-500/30 bg-sky-500/5 text-xs font-sans text-sky-900 dark:text-sky-200">
-                  <div className="font-mono font-bold text-[10px] uppercase text-sky-500 mb-0.5">
-                    The Mentor // Strategic Review
-                  </div>
-                  {analysis.coachDebrief.mentor}
-                </div>
+                <InstructorCard
+                  type="mentor"
+                  variant="inline"
+                  title="The Mentor // Strategic Review"
+                  quote={analysis.coachDebrief.mentor}
+                />
               )}
               {analysis.coachDebrief.drill && (
-                <div className="p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/5 text-xs font-sans text-rose-900 dark:text-rose-200">
-                  <div className="font-mono font-bold text-[10px] uppercase text-rose-500 mb-0.5">
-                    The Drill Instructor // Tactical Assessment
-                  </div>
-                  {analysis.coachDebrief.drill}
-                </div>
+                <InstructorCard
+                  type="drill"
+                  variant="inline"
+                  title="The Drill Instructor // Tactical Assessment"
+                  quote={analysis.coachDebrief.drill}
+                />
               )}
             </div>
           )}

@@ -1,0 +1,1382 @@
+{
+  "deadbug": {
+    "key": "deadbug",
+    "exerciseId": "deadbug",
+    "name": "Deadbug Spinal Neutral",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "abs",
+    "muscleRegion": {
+      "label": "Transverse Abdominis",
+      "cx": 120,
+      "cy": 135,
+      "rx": 15,
+      "ry": 8
+    },
+    "cues": [
+      "Lie on back pressing lumbar spine into floor with zero gap",
+      "Extend opposite arm and leg slowly",
+      "Return and switch sides"
+    ],
+    "startPose": {
+      "head": [
+        60,
+        140
+      ],
+      "neck": [
+        75,
+        142
+      ],
+      "shoulder": [
+        90,
+        144
+      ],
+      "elbow": [
+        90,
+        115
+      ],
+      "wrist": [
+        90,
+        85
+      ],
+      "hip": [
+        140,
+        144
+      ],
+      "knee": [
+        140,
+        108
+      ],
+      "ankle": [
+        170,
+        108
+      ]
+    },
+    "endPose": {
+      "head": [
+        60,
+        140
+      ],
+      "neck": [
+        75,
+        142
+      ],
+      "shoulder": [
+        90,
+        144
+      ],
+      "elbow": [
+        70,
+        130
+      ],
+      "wrist": [
+        50,
+        120
+      ],
+      "hip": [
+        140,
+        144
+      ],
+      "knee": [
+        175,
+        138
+      ],
+      "ankle": [
+        215,
+        138
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            60,
+            140
+          ],
+          "neck": [
+            75,
+            142
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            90,
+            115
+          ],
+          "wrist": [
+            90,
+            85
+          ],
+          "hip": [
+            140,
+            144
+          ],
+          "knee": [
+            140,
+            108
+          ],
+          "ankle": [
+            170,
+            108
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            60,
+            140
+          ],
+          "neck": [
+            75,
+            142
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            70,
+            130
+          ],
+          "wrist": [
+            50,
+            120
+          ],
+          "hip": [
+            140,
+            144
+          ],
+          "knee": [
+            175,
+            138
+          ],
+          "ankle": [
+            215,
+            138
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            60,
+            140
+          ],
+          "neck": [
+            75,
+            142
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            70,
+            130
+          ],
+          "wrist": [
+            50,
+            120
+          ],
+          "hip": [
+            140,
+            144
+          ],
+          "knee": [
+            175,
+            138
+          ],
+          "ankle": [
+            215,
+            138
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            60,
+            140
+          ],
+          "neck": [
+            75,
+            142
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            90,
+            115
+          ],
+          "wrist": [
+            90,
+            85
+          ],
+          "hip": [
+            140,
+            144
+          ],
+          "knee": [
+            140,
+            108
+          ],
+          "ankle": [
+            170,
+            108
+          ]
+        }
+      }
+    ]
+  },
+  "plank_hold": {
+    "key": "plank_hold",
+    "exerciseId": "plank_hold",
+    "name": "Rigid Forearm Plank Hold",
+    "version": "2.0",
+    "view": "side",
+    "mode": "hold",
+    "tempo": "HOLD",
+    "isIsometric": true,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "abs",
+    "muscleRegion": {
+      "label": "Core Anterior Shield",
+      "cx": 130,
+      "cy": 120,
+      "rx": 20,
+      "ry": 8
+    },
+    "cues": [
+      "Forearms parallel on floor",
+      "Posterior pelvic tilt: tuck pelvis under and squeeze glutes hard",
+      "Pull elbows toward toes isometrically"
+    ],
+    "startPose": {
+      "head": [
+        65,
+        108
+      ],
+      "neck": [
+        78,
+        114
+      ],
+      "shoulder": [
+        92,
+        120
+      ],
+      "elbow": [
+        92,
+        148
+      ],
+      "wrist": [
+        108,
+        148
+      ],
+      "hip": [
+        150,
+        118
+      ],
+      "knee": [
+        186,
+        133
+      ],
+      "ankle": [
+        222,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        65,
+        107
+      ],
+      "neck": [
+        78,
+        113
+      ],
+      "shoulder": [
+        92,
+        119
+      ],
+      "elbow": [
+        92,
+        148
+      ],
+      "wrist": [
+        108,
+        148
+      ],
+      "hip": [
+        150,
+        117
+      ],
+      "knee": [
+        186,
+        132
+      ],
+      "ankle": [
+        222,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            65,
+            108
+          ],
+          "neck": [
+            78,
+            114
+          ],
+          "shoulder": [
+            92,
+            120
+          ],
+          "elbow": [
+            92,
+            148
+          ],
+          "wrist": [
+            108,
+            148
+          ],
+          "hip": [
+            150,
+            118
+          ],
+          "knee": [
+            186,
+            133
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.5,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            65,
+            107
+          ],
+          "neck": [
+            78,
+            113
+          ],
+          "shoulder": [
+            92,
+            119
+          ],
+          "elbow": [
+            92,
+            148
+          ],
+          "wrist": [
+            108,
+            148
+          ],
+          "hip": [
+            150,
+            117
+          ],
+          "knee": [
+            186,
+            132
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            65,
+            108
+          ],
+          "neck": [
+            78,
+            114
+          ],
+          "shoulder": [
+            92,
+            120
+          ],
+          "elbow": [
+            92,
+            148
+          ],
+          "wrist": [
+            108,
+            148
+          ],
+          "hip": [
+            150,
+            118
+          ],
+          "knee": [
+            186,
+            133
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "lying_leg_raise": {
+    "key": "lying_leg_raise",
+    "exerciseId": "lying_leg_raise",
+    "name": "Lying Leg Raise with Hip Lift",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "abs",
+    "muscleRegion": {
+      "label": "Lower Rectus Abdominis",
+      "cx": 130,
+      "cy": 136,
+      "rx": 16,
+      "ry": 9
+    },
+    "cues": [
+      "Lie flat with hands beside hips",
+      "Raise straight legs to 90 degrees then lift hips 2 inches off floor",
+      "Lower under strict 3-second negative without arching back"
+    ],
+    "startPose": {
+      "head": [
+        60,
+        140
+      ],
+      "neck": [
+        75,
+        142
+      ],
+      "shoulder": [
+        90,
+        144
+      ],
+      "elbow": [
+        105,
+        146
+      ],
+      "wrist": [
+        120,
+        148
+      ],
+      "hip": [
+        140,
+        144
+      ],
+      "knee": [
+        175,
+        144
+      ],
+      "ankle": [
+        215,
+        144
+      ]
+    },
+    "endPose": {
+      "head": [
+        60,
+        140
+      ],
+      "neck": [
+        75,
+        142
+      ],
+      "shoulder": [
+        90,
+        144
+      ],
+      "elbow": [
+        105,
+        146
+      ],
+      "wrist": [
+        120,
+        148
+      ],
+      "hip": [
+        136,
+        138
+      ],
+      "knee": [
+        136,
+        100
+      ],
+      "ankle": [
+        136,
+        62
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            60,
+            140
+          ],
+          "neck": [
+            75,
+            142
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            140,
+            144
+          ],
+          "knee": [
+            175,
+            144
+          ],
+          "ankle": [
+            215,
+            144
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            60,
+            140
+          ],
+          "neck": [
+            75,
+            142
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            136,
+            138
+          ],
+          "knee": [
+            136,
+            100
+          ],
+          "ankle": [
+            136,
+            62
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            60,
+            140
+          ],
+          "neck": [
+            75,
+            142
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            136,
+            138
+          ],
+          "knee": [
+            136,
+            100
+          ],
+          "ankle": [
+            136,
+            62
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            60,
+            140
+          ],
+          "neck": [
+            75,
+            142
+          ],
+          "shoulder": [
+            90,
+            144
+          ],
+          "elbow": [
+            105,
+            146
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            140,
+            144
+          ],
+          "knee": [
+            175,
+            144
+          ],
+          "ankle": [
+            215,
+            144
+          ]
+        }
+      }
+    ]
+  },
+  "hollow_body_hold": {
+    "key": "hollow_body_hold",
+    "exerciseId": "hollow_body_hold",
+    "name": "Gymnastic Hollow Body Hold",
+    "version": "2.0",
+    "view": "side",
+    "mode": "hold",
+    "tempo": "HOLD",
+    "isIsometric": true,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "abs",
+    "muscleRegion": {
+      "label": "Full Core Compression",
+      "cx": 125,
+      "cy": 130,
+      "rx": 18,
+      "ry": 8
+    },
+    "cues": [
+      "Lower back glued to floor",
+      "Arms overhead pointing back and legs extended 6 inches off ground",
+      "Form an unbroken banana-shaped arc"
+    ],
+    "startPose": {
+      "head": [
+        50,
+        118
+      ],
+      "neck": [
+        65,
+        125
+      ],
+      "shoulder": [
+        80,
+        132
+      ],
+      "elbow": [
+        65,
+        120
+      ],
+      "wrist": [
+        45,
+        110
+      ],
+      "hip": [
+        135,
+        144
+      ],
+      "knee": [
+        175,
+        134
+      ],
+      "ankle": [
+        215,
+        124
+      ]
+    },
+    "endPose": {
+      "head": [
+        50,
+        119
+      ],
+      "neck": [
+        65,
+        126
+      ],
+      "shoulder": [
+        80,
+        133
+      ],
+      "elbow": [
+        65,
+        121
+      ],
+      "wrist": [
+        45,
+        111
+      ],
+      "hip": [
+        135,
+        144
+      ],
+      "knee": [
+        175,
+        135
+      ],
+      "ankle": [
+        215,
+        125
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            50,
+            118
+          ],
+          "neck": [
+            65,
+            125
+          ],
+          "shoulder": [
+            80,
+            132
+          ],
+          "elbow": [
+            65,
+            120
+          ],
+          "wrist": [
+            45,
+            110
+          ],
+          "hip": [
+            135,
+            144
+          ],
+          "knee": [
+            175,
+            134
+          ],
+          "ankle": [
+            215,
+            124
+          ]
+        }
+      },
+      {
+        "t": 0.5,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            50,
+            119
+          ],
+          "neck": [
+            65,
+            126
+          ],
+          "shoulder": [
+            80,
+            133
+          ],
+          "elbow": [
+            65,
+            121
+          ],
+          "wrist": [
+            45,
+            111
+          ],
+          "hip": [
+            135,
+            144
+          ],
+          "knee": [
+            175,
+            135
+          ],
+          "ankle": [
+            215,
+            125
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            50,
+            118
+          ],
+          "neck": [
+            65,
+            125
+          ],
+          "shoulder": [
+            80,
+            132
+          ],
+          "elbow": [
+            65,
+            120
+          ],
+          "wrist": [
+            45,
+            110
+          ],
+          "hip": [
+            135,
+            144
+          ],
+          "knee": [
+            175,
+            134
+          ],
+          "ankle": [
+            215,
+            124
+          ]
+        }
+      }
+    ]
+  },
+  "lsit_floor": {
+    "key": "lsit_floor",
+    "exerciseId": "lsit_floor",
+    "name": "Floor L-Sit Progression",
+    "version": "2.0",
+    "view": "side",
+    "mode": "hold",
+    "tempo": "HOLD",
+    "isIsometric": true,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "abs",
+    "muscleRegion": {
+      "label": "Core & Hip Flexors",
+      "cx": 105,
+      "cy": 110,
+      "rx": 14,
+      "ry": 10
+    },
+    "cues": [
+      "Hands on floor beside hips with locked elbows",
+      "Depress shoulders downward hard to lift hips and legs",
+      "Tuck knees or extend straight legs parallel to floor"
+    ],
+    "startPose": {
+      "head": [
+        105,
+        55
+      ],
+      "neck": [
+        105,
+        68
+      ],
+      "shoulder": [
+        105,
+        82
+      ],
+      "elbow": [
+        105,
+        115
+      ],
+      "wrist": [
+        105,
+        148
+      ],
+      "hip": [
+        110,
+        135
+      ],
+      "knee": [
+        155,
+        130
+      ],
+      "ankle": [
+        205,
+        125
+      ]
+    },
+    "endPose": {
+      "head": [
+        105,
+        56
+      ],
+      "neck": [
+        105,
+        69
+      ],
+      "shoulder": [
+        105,
+        83
+      ],
+      "elbow": [
+        105,
+        115
+      ],
+      "wrist": [
+        105,
+        148
+      ],
+      "hip": [
+        110,
+        135
+      ],
+      "knee": [
+        155,
+        130
+      ],
+      "ankle": [
+        205,
+        125
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            105,
+            55
+          ],
+          "neck": [
+            105,
+            68
+          ],
+          "shoulder": [
+            105,
+            82
+          ],
+          "elbow": [
+            105,
+            115
+          ],
+          "wrist": [
+            105,
+            148
+          ],
+          "hip": [
+            110,
+            135
+          ],
+          "knee": [
+            155,
+            130
+          ],
+          "ankle": [
+            205,
+            125
+          ]
+        }
+      },
+      {
+        "t": 0.5,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            105,
+            56
+          ],
+          "neck": [
+            105,
+            69
+          ],
+          "shoulder": [
+            105,
+            83
+          ],
+          "elbow": [
+            105,
+            115
+          ],
+          "wrist": [
+            105,
+            148
+          ],
+          "hip": [
+            110,
+            135
+          ],
+          "knee": [
+            155,
+            130
+          ],
+          "ankle": [
+            205,
+            125
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            105,
+            55
+          ],
+          "neck": [
+            105,
+            68
+          ],
+          "shoulder": [
+            105,
+            82
+          ],
+          "elbow": [
+            105,
+            115
+          ],
+          "wrist": [
+            105,
+            148
+          ],
+          "hip": [
+            110,
+            135
+          ],
+          "knee": [
+            155,
+            130
+          ],
+          "ankle": [
+            205,
+            125
+          ]
+        }
+      }
+    ]
+  },
+  "dragon_flag_negatives": {
+    "key": "dragon_flag_negatives",
+    "exerciseId": "dragon_flag_negatives",
+    "name": "Dragon Flag Negatives",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "4-0-1-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "abs",
+    "muscleRegion": {
+      "label": "Maximal Core Anti-Extension",
+      "cx": 110,
+      "cy": 110,
+      "rx": 18,
+      "ry": 9
+    },
+    "cues": [
+      "Anchor hands behind head to sturdy couch or post",
+      "Lift entire body in straight rod onto upper shoulder blades",
+      "Lower rigid body as slow as humanly possible"
+    ],
+    "startPose": {
+      "head": [
+        60,
+        144
+      ],
+      "neck": [
+        70,
+        142
+      ],
+      "shoulder": [
+        80,
+        140
+      ],
+      "elbow": [
+        65,
+        125
+      ],
+      "wrist": [
+        50,
+        120
+      ],
+      "hip": [
+        115,
+        95
+      ],
+      "knee": [
+        145,
+        65
+      ],
+      "ankle": [
+        175,
+        35
+      ]
+    },
+    "endPose": {
+      "head": [
+        60,
+        144
+      ],
+      "neck": [
+        70,
+        142
+      ],
+      "shoulder": [
+        80,
+        140
+      ],
+      "elbow": [
+        65,
+        125
+      ],
+      "wrist": [
+        50,
+        120
+      ],
+      "hip": [
+        125,
+        130
+      ],
+      "knee": [
+        165,
+        124
+      ],
+      "ankle": [
+        205,
+        118
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            70,
+            142
+          ],
+          "shoulder": [
+            80,
+            140
+          ],
+          "elbow": [
+            65,
+            125
+          ],
+          "wrist": [
+            50,
+            120
+          ],
+          "hip": [
+            115,
+            95
+          ],
+          "knee": [
+            145,
+            65
+          ],
+          "ankle": [
+            175,
+            35
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            70,
+            142
+          ],
+          "shoulder": [
+            80,
+            140
+          ],
+          "elbow": [
+            65,
+            125
+          ],
+          "wrist": [
+            50,
+            120
+          ],
+          "hip": [
+            125,
+            130
+          ],
+          "knee": [
+            165,
+            124
+          ],
+          "ankle": [
+            205,
+            118
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            70,
+            142
+          ],
+          "shoulder": [
+            80,
+            140
+          ],
+          "elbow": [
+            65,
+            125
+          ],
+          "wrist": [
+            50,
+            120
+          ],
+          "hip": [
+            125,
+            130
+          ],
+          "knee": [
+            165,
+            124
+          ],
+          "ankle": [
+            205,
+            118
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            60,
+            144
+          ],
+          "neck": [
+            70,
+            142
+          ],
+          "shoulder": [
+            80,
+            140
+          ],
+          "elbow": [
+            65,
+            125
+          ],
+          "wrist": [
+            50,
+            120
+          ],
+          "hip": [
+            115,
+            95
+          ],
+          "knee": [
+            145,
+            65
+          ],
+          "ankle": [
+            175,
+            35
+          ]
+        }
+      }
+    ]
+  }
+}

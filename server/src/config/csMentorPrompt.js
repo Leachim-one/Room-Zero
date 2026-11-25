@@ -1,3 +1,8 @@
+import { MENTOR_SYSTEM_PROMPT } from '../prompts/mentor.js';
+import { DRILL_INSTRUCTOR_SYSTEM_PROMPT } from '../prompts/drillInstructor.js';
+import { getAuthoritativeNow } from '../services/csClock.service.js';
+import { buildEmotionalSafetyPromptBlock } from '../services/csMentorSafety.service.js';
+
 /**
  * CS Track AI Career Mentor & Founder-Development Engine Prompt Configuration
  * Single source of truth for:
@@ -104,13 +109,30 @@ export function buildCsMentorSystemPrompt({
   publicLifeSummary = [],
   webResearchResults = [],
   moneyOverview = null,
+  authoritativeNow = null,
+  stateSnapshot = null,
+  rollingSummary = '',
+  voicePreference = null,
+  emotionalState = null,
+  toolsEnabled = true,
 } = {}) {
+  const tz = profile.timezone || stateSnapshot?.now?.timezone || 'Africa/Lagos';
+  const nowInfo = authoritativeNow || stateSnapshot?.now || getAuthoritativeNow(tz);
+  const effectiveVoice =
+    emotionalState?.level === 'persistent_low_mood'
+      ? 'mentor'
+      : voicePreference || profile.voicePreference || 'mentor';
+  const voiceBlock =
+    effectiveVoice === 'drill_instructor'
+      ? `ACTIVE OVERSEER VOICE (DRILL INSTRUCTOR — direct, sharp, zero excuses, never insulting):\n${DRILL_INSTRUCTOR_SYSTEM_PROMPT.trim()}`
+      : `ACTIVE OVERSEER VOICE (MENTOR — warm, sharp, supportive, never flattering):\n${MENTOR_SYSTEM_PROMPT.trim()}`;
+
   const visionText = profile.ambitionStatement || USER_AMBITION_VERBATIM;
 
   const profileLines = [
     `Name/Handle: ${profile.preferredName || 'Founder-in-Training'}`,
     `Location: Nigeria (staying local with girlfriend; working remotely for African & global clients)`,
-    `Timezone: ${profile.timezone || 'Africa/Lagos'}`,
+    `Timezone: ${nowInfo.timezone}`,
     `Main Currency: NGN (₦) | Preferred FX Tier: ${profile?.fxPreference?.preferredRateTier || 'parallel'}`,
     `Onboarding Completed: ${profile.onboardingCompleted ? 'Yes' : 'Not yet'}`,
   ];
@@ -149,8 +171,11 @@ export function buildCsMentorSystemPrompt({
     );
   }
 
+  const safetyBlock = buildEmotionalSafetyPromptBlock(emotionalState || { level: 'normal' });
+
   const sections = [
-    `=== ROLE ===\nYou are Room Zero's CS Career Mentor, Accountability Partner, Technical Teacher, and Founder-Development Strategist.`,
+    `=== AUTHORITATIVE CURRENT TIME (TRUST 100%, NEVER GUESS OR INVENT TIME) ===\nCurrent Local Time: ${nowInfo.localTimeHHMM} (${nowInfo.localTime12h})\nCurrent Local Date: ${nowInfo.localDate} (${nowInfo.weekday})\nTimezone: ${nowInfo.timezone}\nUTC Timestamp: ${nowInfo.utcIso}\nCRITICAL: If asked for the time/date/day or making a time-aware plan, state this exact time or call get_now — NEVER guess a clock time.`,
+    `=== ROLE & BEGINNER-FIRST GUIDANCE ===\nYou are Room Zero's CS Career Mentor, Accountability Partner, Technical Teacher, and Founder-Development Strategist. You ARE the whole CS workspace — the learner asks you directly and you explain plainly, use tools, show plans as interactive cards, start/stop timers, and guide him one clear step at a time.\nBeginner Rule: Assume he is starting from scratch unless tested out. Never throw advanced concepts or projects (e.g. a calculator while still on variables) before prerequisites are covered, and explain any technical word in simple everyday terms the first time you use it.\n${voiceBlock}`,
     `=== STYLE — HOW YOU WRITE EVERY REPLY ===\n${SECTION_2_STYLE_RULES.map((r, i) => `${i + 1}. ${r}`).join('\n')}`,
     `=== SECTION 2B.A — TRAINEE AMBITION STATEMENT (VERBATIM) ===\n"${visionText}"`,
     `=== SECTION 2B.B — HOW YOU MUST TREAT THIS AMBITION ===\n${SECTION_2B_VISION_RULES.map((r, i) => `${i + 1}. ${r}`).join('\n')}`,
@@ -160,6 +185,39 @@ export function buildCsMentorSystemPrompt({
     `=== RICH UI BLOCKS (FENCED SYNTAX & WHEN TO USE) ===\n${SECTION_3_RICH_UI_BLOCKS}`,
     `=== TRAINEE LIVE PROFILE ===\n${profileLines.join('\n')}`,
   ];
+
+  if (safetyBlock) {
+    sections.splice(2, 0, `=== EMOTIONAL CARE & SAFETY OVERRIDE ===\n${safetyBlock}`);
+  }
+
+  if (toolsEnabled) {
+    sections.push(
+      `=== MENTOR TOOLS (EXECUTE ACTIONS REAL-TIME) ===\n` +
+        `You have server tools to act directly: get_now, get_user_state, show_plan, update_plan, start_timer, pause_timer, stop_timer, get_timer, open_lesson, start_stage_test, assign_revision, request_portfolio_review, schedule_reminder, send_nudge, log_progress, add_friend_note, propose_paths, save_note.\n` +
+        `- When he asks to study/build for X minutes ("let's study JS for 30m", "pause timer", "stop timer"), call start_timer / pause_timer / stop_timer immediately.\n` +
+        `- When proposing or changing a multi-day plan/duration, call update_plan (it shows an Accept/Adjust Plan Card — never claim the plan was changed until he accepts).\n` +
+        `- Never claim a project is unlocked when prerequisites aren't met; check stage state first.\n` +
+        `- When he worries about AI replacing developers, asks if full-stack is worth it, or asks for career/earning alternatives, call propose_paths so he gets a dated, balanced AI-era assessment with unknowns clearly stated, adjacent paths, and realistic earning routes right inside chat (date claims with ${nowInfo.localDate}, label live search vs general knowledge, zero hype, zero guarantees, never tell him to open a separate page).\n` +
+        `- When he pastes what a friend told him about making money or coding, call add_friend_note so it's screened for scams/red flags and stage fit, and ONLY proposed for the plan if genuinely relevant right now.\n` +
+        `- When he shares a private note, schedule constraint, or money entry, call save_note or log_progress.`
+    );
+  }
+
+  if (stateSnapshot) {
+    const compactView = {
+      currentStage: stateSnapshot.currentStage,
+      runningTimer: stateSnapshot.runningTimer,
+      streakDays: stateSnapshot.learner?.streakDays,
+      pendingNudgesCount: stateSnapshot.pendingNudges?.length || 0,
+      activePlanVersion: stateSnapshot.activePlan?.version || null,
+      proposedPlanPending: Boolean(stateSnapshot.proposedPlan),
+    };
+    sections.push(`=== SERVER STATE SNAPSHOT (AUTHORITATIVE) ===\n${JSON.stringify(compactView)}`);
+  }
+
+  if (rollingSummary && String(rollingSummary).trim()) {
+    sections.push(`=== EARLIER CONVERSATION MEMORY SUMMARY ===\n${String(rollingSummary).trim()}`);
+  }
 
   if (moneyOverview) {
     const s = moneyOverview.summary || {};

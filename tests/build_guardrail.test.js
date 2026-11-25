@@ -1,21 +1,29 @@
 import fs from 'fs';
 import path from 'path';
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
-import { EXERCISE_METADATA } from '../tools/exercise-studio/exerciseMetadata.js';
+import { EXERCISE_REGISTRY, resolveExerciseKey } from '../client/src/config/exerciseRegistry.js';
+import { MOVEMENT_SPECS_2D, R2_GOLDEN_IDS, getMovementSpec2D } from '../client/src/animation2d/specs/index.js';
+import { validateMovementSpec, validateExercisePairDiscrimination } from '../client/src/animation2d/validators.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '../');
 
-describe('Production Bundle Leak Guardrail & Catalogue Verification', () => {
+describe('Production Bundle Leak Guardrail & 2D SSOT Verification', () => {
   const distDir = path.join(rootDir, 'client/dist');
 
-  test('Client bundle must not contain Three.js studio loaders or dev baker code', () => {
-    console.log('Running client production build verification...');
-    execSync('npm --prefix client run build', { cwd: rootDir, stdio: 'pipe' });
+  test('Legacy 3D media & studio directories are decommissioned and absent', () => {
+    assert.equal(fs.existsSync(path.join(rootDir, 'client/public/media/exercises')), false);
+    assert.equal(fs.existsSync(path.join(rootDir, 'tools/exercise-studio')), false);
+    assert.equal(fs.existsSync(path.join(rootDir, 'client/src/utils/videoConcurrency.js')), false);
+  });
 
-    expect(fs.existsSync(distDir)).toBe(true);
+  test('Client production bundle has zero Three.js / studio / /media/exercises leaks', () => {
+    execSync('npm --prefix client run build', { cwd: rootDir, stdio: 'pipe' });
+    assert.equal(fs.existsSync(distDir), true);
 
     const jsFiles = [];
     function scanDir(dir) {
@@ -26,8 +34,7 @@ describe('Production Bundle Leak Guardrail & Catalogue Verification', () => {
       }
     }
     scanDir(distDir);
-
-    expect(jsFiles.length).toBeGreaterThan(0);
+    assert.ok(jsFiles.length > 0);
 
     const forbiddenTokens = [
       'GLTFLoader',
@@ -36,57 +43,53 @@ describe('Production Bundle Leak Guardrail & Catalogue Verification', () => {
       'male_base_mesh',
       'athlete.glb',
       'tools/exercise-studio',
+      '/media/exercises/',
+      'VideoConcurrencyManager',
     ];
 
     for (const file of jsFiles) {
       const content = fs.readFileSync(file, 'utf8');
       for (const token of forbiddenTokens) {
-        expect(content.includes(token)).toBe(false);
+        assert.equal(content.includes(token), false, `Forbidden token "${token}" in ${path.basename(file)}`);
       }
     }
   });
 
-  test('All 69 exercises satisfy asset budget and metadata schema constraints', () => {
-    const exerciseKeys = Object.keys(EXERCISE_METADATA);
-    expect(exerciseKeys.length).toBe(69);
+  test('EXERCISE_REGISTRY SSOT contains 69 exercises with strict identity resolution and <=18 word steps', () => {
+    const keys = Object.keys(EXERCISE_REGISTRY);
+    assert.equal(keys.length, 69);
 
-    const maxMp4Bytes = 300 * 1024; // 300 KB budget
-    const maxPosterBytes = 40 * 1024; // 40 KB budget
+    assert.equal(resolveExerciseKey('pike'), null); // substring no longer matches arbitrarily
+    assert.equal(resolveExerciseKey('pushup'), null);
+    assert.equal(resolveExerciseKey('pike_pushup'), 'pike_pushup');
+    assert.equal(resolveExerciseKey('Pike Push-Up'), 'pike_pushup');
+    assert.equal(getMovementSpec2D('unauthored_exercise_xyz'), null);
 
-    for (const key of exerciseKeys) {
-      const dir = path.join(rootDir, 'client/public/media/exercises', key);
-      expect(fs.existsSync(dir)).toBe(true);
-
-      const mp4Path = path.join(dir, 'loop.mp4');
-      const posterPath = path.join(dir, 'poster.webp');
-      const startPath = path.join(dir, 'start.webp');
-      const peakPath = path.join(dir, 'peak.webp');
-      const manifestPath = path.join(dir, 'manifest.json');
-
-      expect(fs.existsSync(mp4Path)).toBe(true);
-      expect(fs.existsSync(posterPath)).toBe(true);
-      expect(fs.existsSync(startPath)).toBe(true);
-      expect(fs.existsSync(peakPath)).toBe(true);
-      expect(fs.existsSync(manifestPath)).toBe(true);
-
-      const mp4Size = fs.statSync(mp4Path).size;
-      const posterSize = fs.statSync(posterPath).size;
-
-      expect(mp4Size).toBeLessThanOrEqual(maxMp4Bytes);
-      expect(posterSize).toBeLessThanOrEqual(maxPosterBytes);
-
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      expect(manifest.exerciseId).toBe(key);
-      expect(Array.isArray(manifest.phases)).toBe(true);
-      expect(manifest.phases.length).toBeGreaterThanOrEqual(3);
-      expect(Array.isArray(manifest.steps)).toBe(true);
-      expect(manifest.steps.length).toBeGreaterThanOrEqual(3);
-
-      // Verify strict <= 18 words per step
-      for (const step of manifest.steps) {
+    for (const key of keys) {
+      const ex = EXERCISE_REGISTRY[key];
+      assert.equal(ex.key || key, key);
+      assert.ok(Array.isArray(ex.steps) && ex.steps.length >= 3, `Steps missing for ${key}`);
+      for (const step of ex.steps) {
         const wordCount = step.trim().split(/\s+/).filter(Boolean).length;
-        expect(wordCount).toBeLessThanOrEqual(18);
+        assert.ok(wordCount <= 18, `Step exceeds 18 words for ${key}`);
       }
     }
+  });
+
+  test('All 69 catalogue exercises have 2D specs passing kinematic, collision, and pair checks', () => {
+    assert.equal(R2_GOLDEN_IDS.length, 7);
+    const keys = Object.keys(EXERCISE_REGISTRY);
+    assert.equal(keys.length, 69);
+    for (const id of keys) {
+      const spec = getMovementSpec2D(id);
+      assert.ok(spec, `Missing 2D spec for "${id}"`);
+      const res = validateMovementSpec(spec);
+      assert.equal(res.valid, true, `${id} failed validation: ${res.issues.join('; ')}`);
+    }
+    const pair = validateExercisePairDiscrimination(
+      MOVEMENT_SPECS_2D.pike_pushup,
+      MOVEMENT_SPECS_2D.diamond_pushup
+    );
+    assert.equal(pair.valid, true, pair.issues.join('; '));
   });
 });

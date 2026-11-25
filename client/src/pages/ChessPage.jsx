@@ -33,9 +33,11 @@ import {
 } from 'lucide-react';
 import api from '../api/axios';
 import { useStockfish } from '../hooks/useStockfish.js';
+import { useFeatureToggles } from '../context/FeatureTogglesContext.jsx';
 import {
   ENGINE_LEVELS,
   CHESS_CHARACTERS,
+  ALL_CHESS_MASTERS,
   MAX_ENGINE_LEVEL,
   MAX_RATING_BAR_ELO,
   getEngineConfig,
@@ -44,6 +46,13 @@ import {
   resolvePlayerSide,
   getBoardOrientationConfig,
 } from '../config/chessEngineConfig.js';
+import {
+  getBoardTheme,
+  loadStoredBoardTheme,
+  saveStoredBoardTheme,
+  loadApplyThemeToLearn,
+  saveApplyThemeToLearn,
+} from '../config/chessBoardThemes.js';
 import { useChessClock, formatClock, parseTimeControl } from '../hooks/useChessClock.js';
 import { useToast } from '../context/ToastContext';
 import { analyzeFullGame } from '../services/chessAnalyzer.js';
@@ -52,6 +61,8 @@ import ChessLessonPlayer from '../components/ChessLessonPlayer.jsx';
 import ChessStyleViewer from '../components/ChessStyleViewer.jsx';
 import ChessPuzzleTrainer from '../components/ChessPuzzleTrainer.jsx';
 import ChessCharactersView from '../components/chess/ChessCharacterModal.jsx';
+import BoardThemePicker from '../components/chess/BoardThemePicker.jsx';
+import MasterAvatarSvg from '../components/chess/MasterAvatarSvg.jsx';
 import {
   isLegalPromotion,
   extractPromotionPiece,
@@ -124,19 +135,19 @@ function materialAdvantage(captured) {
   return { white: whiteGain - blackGain, black: blackGain - whiteGain };
 }
 
-function getHighlightSquares(chess, sq) {
+function getHighlightSquares(chess, sq, theme = null) {
   if (!sq) return {};
   const moves = chess.moves({ square: sq, verbose: true });
   const highlights = {};
   for (const m of moves) {
     highlights[m.to] = {
       background: chess.get(m.to)
-        ? 'radial-gradient(circle, rgba(0,0,0,0.2) 85%, transparent 85%)'
-        : 'radial-gradient(circle, rgba(0,0,0,0.15) 30%, transparent 30%)',
+        ? 'radial-gradient(circle, rgba(0,0,0,0.22) 85%, transparent 85%)'
+        : 'radial-gradient(circle, rgba(0,0,0,0.18) 30%, transparent 30%)',
       borderRadius: '50%',
     };
   }
-  highlights[sq] = { background: 'rgba(255, 255, 0, 0.4)' };
+  highlights[sq] = { background: theme?.selected || 'rgba(255, 255, 0, 0.4)' };
   return highlights;
 }
 
@@ -164,6 +175,11 @@ export default function ChessPage() {
   selectedSideRef.current = selectedSide;
   const userInteractedStrengthRef = useRef(false);
   const userInteractedAdaptiveRef = useRef(false);
+  const userInteractedBoardThemeRef = useRef(false);
+  const userInteractedLearnThemeRef = useRef(false);
+  const [boardThemeId, setBoardThemeId] = useState(() => loadStoredBoardTheme());
+  const [applyBoardThemeToLearn, setApplyBoardThemeToLearn] = useState(() => loadApplyThemeToLearn());
+  const activeBoardTheme = getBoardTheme(boardThemeId);
   const [autoOrient, setAutoOrient] = useState(() => {
     return localStorage.getItem('room_zero_chess_auto_orient') !== 'false';
   });
@@ -203,6 +219,16 @@ export default function ChessPage() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [takebackEnabled, setTakebackEnabled] = useState(true);
   const [view, setView] = useState('game'); // game | masters | puzzles | learn | style | history | leaks | profile
+  const { isFeatureEnabled } = useFeatureToggles();
+  const puzzlesEnabled = isFeatureEnabled('chess.puzzles');
+  const learnEnabled = isFeatureEnabled('chess.learn');
+  const styleEnabled = isFeatureEnabled('chess.style');
+
+  useEffect(() => {
+    if (view === 'puzzles' && !puzzlesEnabled) setView('game');
+    else if (view === 'learn' && !learnEnabled) setView('game');
+    else if ((view === 'style' || view === 'leaks') && !styleEnabled) setView('game');
+  }, [view, puzzlesEnabled, learnEnabled, styleEnabled]);
   const [selectedLessonId, setSelectedLessonId] = useState(null);
   const [selectedCharacterId, setSelectedCharacterId] = useState(() => {
     return localStorage.getItem('room_zero_chess_character_id') || null;
@@ -266,6 +292,15 @@ export default function ChessPage() {
         if (!userInteractedAdaptiveRef.current && typeof data?.profile?.adaptiveMode === 'boolean') {
           setAdaptiveMode(data.profile.adaptiveMode);
           localStorage.setItem('room_zero_chess_adaptive_mode', String(data.profile.adaptiveMode));
+        }
+        if (!userInteractedBoardThemeRef.current && data?.profile?.boardTheme) {
+          const resolvedTheme = getBoardTheme(data.profile.boardTheme).id;
+          setBoardThemeId(resolvedTheme);
+          saveStoredBoardTheme(resolvedTheme);
+        }
+        if (!userInteractedLearnThemeRef.current && typeof data?.profile?.applyBoardThemeToLearn === 'boolean') {
+          setApplyBoardThemeToLearn(data.profile.applyBoardThemeToLearn);
+          saveApplyThemeToLearn(data.profile.applyBoardThemeToLearn);
         }
       })
       .catch(() => {})
@@ -387,6 +422,22 @@ export default function ChessPage() {
     }
   };
 
+  const handleSelectBoardTheme = (themeId) => {
+    userInteractedBoardThemeRef.current = true;
+    const normalized = getBoardTheme(themeId).id;
+    setBoardThemeId(normalized);
+    saveStoredBoardTheme(normalized);
+    api.put('/chess/settings', { boardTheme: normalized }).catch(() => {});
+  };
+
+  const handleToggleApplyThemeToLearn = (checked) => {
+    userInteractedLearnThemeRef.current = true;
+    const flag = Boolean(checked);
+    setApplyBoardThemeToLearn(flag);
+    saveApplyThemeToLearn(flag);
+    api.put('/chess/settings', { applyBoardThemeToLearn: flag }).catch(() => {});
+  };
+
   const handleTimeControlChange = (tc) => {
     setTimeControl(tc);
     if (adaptiveMode && profile?.profile) {
@@ -441,7 +492,10 @@ export default function ChessPage() {
       const newFen = gameRef.current.fen();
       setFen(newFen);
       setHistory([...gameRef.current.history({ verbose: true })]);
-      setLastMoveSquares({ [from]: { background: 'rgba(255,215,0,0.45)' }, [to]: { background: 'rgba(255,215,0,0.45)' } });
+      setLastMoveSquares({
+        [from]: { background: activeBoardTheme.lastMove },
+        [to]: { background: activeBoardTheme.lastMove },
+      });
       setSelectedSquare(null);
       setHighlightSquares({});
 
@@ -452,7 +506,7 @@ export default function ChessPage() {
     } finally {
       setEngineThinking(false);
     }
-  }, [playerColor, stockfish, timeControl, clock]);
+  }, [playerColor, stockfish, timeControl, clock, activeBoardTheme.lastMove]);
 
   // ─── Game over check ─────────────────────────────────────────────────────
   const checkGameOver = useCallback((currentFen) => {
@@ -525,9 +579,9 @@ export default function ChessPage() {
       lastSelectTsRef.current = Date.now();
       selectedSquareRef.current = square;
       setSelectedSquare(square);
-      setHighlightSquares(getHighlightSquares(gameRef.current, square));
+      setHighlightSquares(getHighlightSquares(gameRef.current, square, activeBoardTheme));
     }
-  }, [gameStatus, playerColor, promotionDialog, handleCancelPromotion]);
+  }, [gameStatus, playerColor, promotionDialog, handleCancelPromotion, activeBoardTheme]);
 
   const handlePromotionCheck = useCallback((sourceSquare, targetSquare, piece) => {
     if (gameStatus !== 'playing') return false;
@@ -579,7 +633,10 @@ export default function ChessPage() {
     const newFen = g.fen();
     setFen(newFen);
     setHistory([...g.history({ verbose: true })]);
-    setLastMoveSquares({ [from]: { background: 'rgba(255,215,0,0.45)' }, [to]: { background: 'rgba(255,215,0,0.45)' } });
+    setLastMoveSquares({
+      [from]: { background: activeBoardTheme.lastMove },
+      [to]: { background: activeBoardTheme.lastMove },
+    });
     selectedSquareRef.current = null;
     setSelectedSquare(null);
     setHighlightSquares({});
@@ -984,7 +1041,7 @@ export default function ChessPage() {
           </button>
         </div>
       ) : (
-        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pt-1 pb-3 mb-3 shrink-0 font-mono">
+        <header className={`${view === 'learn' ? '' : 'max-w-6xl mx-auto w-full '}flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pt-1 pb-3 mb-3 shrink-0 font-mono`}>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20 shadow-xs">
               <Crown size={22} />
@@ -1022,27 +1079,33 @@ export default function ChessPage() {
             >
               <Crown size={15} /> Masters
             </button>
-            <button
-              type="button"
-              className={`chess-tab-btn ${view === 'puzzles' ? 'active' : ''}`}
-              onClick={() => setView('puzzles')}
-            >
-              <Target size={15} /> Puzzles
-            </button>
-            <button
-              type="button"
-              className={`chess-tab-btn ${view === 'learn' ? 'active' : ''}`}
-              onClick={() => setView('learn')}
-            >
-              <BookOpen size={15} /> Learn
-            </button>
-            <button
-              type="button"
-              className={`chess-tab-btn ${view === 'style' ? 'active' : ''}`}
-              onClick={() => setView('style')}
-            >
-              <Compass size={15} /> My Style
-            </button>
+            {puzzlesEnabled && (
+              <button
+                type="button"
+                className={`chess-tab-btn ${view === 'puzzles' ? 'active' : ''}`}
+                onClick={() => setView('puzzles')}
+              >
+                <Target size={15} /> Puzzles
+              </button>
+            )}
+            {learnEnabled && (
+              <button
+                type="button"
+                className={`chess-tab-btn ${view === 'learn' ? 'active' : ''}`}
+                onClick={() => setView('learn')}
+              >
+                <BookOpen size={15} /> Learn
+              </button>
+            )}
+            {styleEnabled && (
+              <button
+                type="button"
+                className={`chess-tab-btn ${view === 'style' ? 'active' : ''}`}
+                onClick={() => setView('style')}
+              >
+                <Compass size={15} /> My Style
+              </button>
+            )}
             <button
               type="button"
               className={`chess-tab-btn ${view === 'history' ? 'active' : ''}`}
@@ -1050,13 +1113,15 @@ export default function ChessPage() {
             >
               <Clock size={15} /> History
             </button>
-            <button
-              type="button"
-              className={`chess-tab-btn ${view === 'leaks' ? 'active' : ''}`}
-              onClick={() => setView('leaks')}
-            >
-              <ShieldAlert size={15} /> Your Leaks
-            </button>
+            {styleEnabled && (
+              <button
+                type="button"
+                className={`chess-tab-btn ${view === 'leaks' ? 'active' : ''}`}
+                onClick={() => setView('leaks')}
+              >
+                <ShieldAlert size={15} /> Your Leaks
+              </button>
+            )}
             <button
               type="button"
               className={`chess-tab-btn ${view === 'profile' ? 'active' : ''}`}
@@ -1085,9 +1150,10 @@ export default function ChessPage() {
 
       {/* Interactive Review Modal */}
       {reviewingGame && (
-        <div className="my-4 mx-3 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card flex-1 min-h-0 overflow-y-auto">
+        <div className="max-w-6xl mx-auto w-full my-4 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card flex-1 min-h-0 overflow-y-auto">
           <ChessGameReview
             game={reviewingGame}
+            boardTheme={activeBoardTheme}
             onClose={() => setReviewingGame(null)}
           />
         </div>
@@ -1140,6 +1206,8 @@ export default function ChessPage() {
                           onSquareClick={onSquareClick}
                           boardOrientation={effectiveOrientation}
                           customSquareStyles={{ ...lastMoveSquares, ...highlightSquares }}
+                          customDarkSquareStyle={{ backgroundColor: activeBoardTheme.darkSquare }}
+                          customLightSquareStyle={{ backgroundColor: activeBoardTheme.lightSquare }}
                           promotionDialogVariant="vertical"
                           promotionToSquare={promotionDialog?.to || null}
                           onPromotionCheck={handlePromotionCheck}
@@ -1147,8 +1215,8 @@ export default function ChessPage() {
                           showPromotionDialog={Boolean(promotionDialog)}
                           arePiecesDraggable={isPlayerTurn}
                           customBoardStyle={{
-                            borderRadius: '6px',
-                            boxShadow: '0 4px 20px rgba(0,0,0,0.18)',
+                            borderRadius: '8px',
+                            boxShadow: '0 6px 24px rgba(0,0,0,0.2)',
                           }}
                         />
                       </div>
@@ -1367,6 +1435,8 @@ export default function ChessPage() {
                         onSquareClick={onSquareClick}
                         boardOrientation={effectiveOrientation}
                         customSquareStyles={{ ...lastMoveSquares, ...highlightSquares }}
+                        customDarkSquareStyle={{ backgroundColor: activeBoardTheme.darkSquare }}
+                        customLightSquareStyle={{ backgroundColor: activeBoardTheme.lightSquare }}
                         promotionDialogVariant="vertical"
                         promotionToSquare={promotionDialog?.to || null}
                         onPromotionCheck={handlePromotionCheck}
@@ -1374,8 +1444,8 @@ export default function ChessPage() {
                         showPromotionDialog={Boolean(promotionDialog)}
                         arePiecesDraggable={isPlayerTurn}
                         customBoardStyle={{
-                          borderRadius: '6px',
-                          boxShadow: '0 4px 20px rgba(0,0,0,0.18)',
+                          borderRadius: '8px',
+                          boxShadow: '0 6px 24px rgba(0,0,0,0.2)',
                         }}
                       />
                     </div>
@@ -1511,15 +1581,21 @@ export default function ChessPage() {
                     position={STARTING_FEN}
                     boardOrientation={effectiveOrientation}
                     arePiecesDraggable={false}
+                    customDarkSquareStyle={{ backgroundColor: activeBoardTheme.darkSquare }}
+                    customLightSquareStyle={{ backgroundColor: activeBoardTheme.lightSquare }}
                     customBoardStyle={{
-                      borderRadius: '8px',
-                      boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+                      borderRadius: '12px',
+                      boxShadow: '0 10px 28px rgba(0,0,0,0.22)',
                     }}
                   />
                 </div>
 
-                <div className="w-full mt-4 space-y-2" style={{ maxWidth: `${setupBoardSize}px` }}>
-                  <button className="btn btn-primary w-full py-3 flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider" onClick={startGame}>
+                <div className="w-full mt-4 space-y-2.5" style={{ maxWidth: `${setupBoardSize}px` }}>
+                  <button
+                    type="button"
+                    className="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                    onClick={startGame}
+                  >
                     <Swords size={18} />
                     <span>Start Crucible Match</span>
                   </button>
@@ -1664,10 +1740,10 @@ export default function ChessPage() {
                   </div>
 
                   {/* Grandmaster Characters Quick Bar */}
-                  <div className="pt-1 space-y-1.5">
+                  <div className="pt-2 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">
-                        Grandmaster Characters (FIDE Classical)
+                        Grandmaster Characters ({ALL_CHESS_MASTERS.length} Masters)
                       </span>
                       <button
                         type="button"
@@ -1678,10 +1754,10 @@ export default function ChessPage() {
                         }}
                         className="text-[11px] font-mono font-bold text-sky-500 hover:underline"
                       >
-                        View Roster →
+                        Browse {ALL_CHESS_MASTERS.length} Masters →
                       </button>
                     </div>
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-3 gap-2">
                       {CHESS_CHARACTERS.map((gm) => {
                         const isSelected = selectedCharacterId === gm.id;
                         const stars = Number(profile?.profile?.botStars?.[`char_${gm.id}`] || 0);
@@ -1691,25 +1767,33 @@ export default function ChessPage() {
                             type="button"
                             data-testid={`setup-char-${gm.id}`}
                             onClick={() => handleSelectCharacter(isSelected ? null : gm.id)}
-                            className={`px-2 py-1.5 rounded-lg border text-left transition-all text-[11px] font-mono ${
+                            className={`px-2 py-2 rounded-xl border text-left transition-all text-[11px] font-mono flex items-center gap-2 ${
                               isSelected
-                                ? 'border-amber-500 bg-amber-500/15 text-amber-500 font-bold'
-                                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 hover:border-amber-500/40'
+                                ? 'border-amber-500 bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold shadow-xs'
+                                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:border-amber-500/40'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="truncate font-bold">{gm.shortName}</span>
-                              {stars > 0 && <span className="text-amber-500 text-[10px]">{'★'.repeat(stars)}</span>}
+                            <MasterAvatarSvg characterId={gm.id} size={28} className="rounded-lg" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="truncate font-bold">{gm.shortName}</span>
+                              </div>
+                              <div className="text-[10px] opacity-75 flex items-center gap-1">
+                                <span>{gm.rating}</span>
+                                {stars > 0 && <span className="text-amber-500">{'★'.repeat(stars)}</span>}
+                              </div>
                             </div>
-                            <div className="text-[10px] opacity-75">{gm.rating}</div>
                           </button>
                         );
                       })}
                     </div>
                     {activeCharacter && (
-                      <div className="flex items-center justify-between text-[11px] font-mono px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-300">
-                        <span>Playing GM {activeCharacter.name} ({activeCharacter.rating} FIDE)</span>
-                        <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-between text-[11px] font-mono px-2.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-300">
+                        <span className="flex items-center gap-2 min-w-0">
+                          <MasterAvatarSvg characterId={activeCharacter.id} size={22} className="rounded-md" />
+                          <span className="truncate">Playing {activeCharacter.title} {activeCharacter.name} ({activeCharacter.rating})</span>
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0 ml-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -1730,6 +1814,17 @@ export default function ChessPage() {
                         </div>
                       </div>
                     )}
+                  </div>
+
+                  {/* Board Theme Picker */}
+                  <div className="pt-3 mt-1 border-t border-slate-100 dark:border-slate-800/80">
+                    <BoardThemePicker
+                      selectedThemeId={boardThemeId}
+                      onSelectTheme={handleSelectBoardTheme}
+                      applyToLearn={applyBoardThemeToLearn}
+                      onToggleApplyToLearn={handleToggleApplyThemeToLearn}
+                      compact
+                    />
                   </div>
 
                   {/* Dev Engine Debug Line (gated behind devtools) */}
@@ -1959,6 +2054,14 @@ export default function ChessPage() {
                   <div className="text-[10px] text-slate-500">Enable undoing moves against the engine (unrated / unlimited only)</div>
                 </div>
               </label>
+
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+                <BoardThemePicker
+                  selectedThemeId={boardThemeId}
+                  onSelectTheme={handleSelectBoardTheme}
+                  compact
+                />
+              </div>
             </div>
 
             <div className="mt-5 flex justify-end">
@@ -1986,13 +2089,23 @@ export default function ChessPage() {
           }}
         />
       )}
-      {view === 'puzzles' && (
-        <ChessPuzzleTrainer onRatingUpdate={() => fetchProfile()} />
+      {view === 'puzzles' && puzzlesEnabled && (
+        <ChessPuzzleTrainer
+          boardTheme={activeBoardTheme}
+          onRatingUpdate={() => fetchProfile()}
+        />
       )}
-      {view === 'learn' && <ChessLessonPlayer initialLessonId={selectedLessonId} />}
-      {view === 'style' && (
+      {view === 'learn' && learnEnabled && (
+        <ChessLessonPlayer
+          initialLessonId={selectedLessonId}
+          boardTheme={applyBoardThemeToLearn ? activeBoardTheme : null}
+          onProgressUpdate={() => fetchProfile()}
+        />
+      )}
+      {view === 'style' && styleEnabled && (
         <ChessStyleViewer
           onSelectLesson={(lessonId) => {
+            if (!learnEnabled) return;
             setSelectedLessonId(lessonId);
             setView('learn');
           }}
@@ -2004,9 +2117,10 @@ export default function ChessPage() {
           onReviewGame={(game) => handleAnalyzeGame(game)}
         />
       )}
-      {view === 'leaks' && (
+      {view === 'leaks' && styleEnabled && (
         <LeaksPanel
           onSelectLesson={(lessonId) => {
+            if (!learnEnabled) return;
             setSelectedLessonId(lessonId);
             setView('learn');
           }}
@@ -2036,68 +2150,76 @@ function GameHistory({ profile, onReviewGame }) {
     } catch {}
   };
 
-  if (loading) return <div className="chess-loading">Loading game history…</div>;
+  if (loading) return <div className="chess-loading max-w-6xl mx-auto w-full">Loading game history…</div>;
   if (!games.length) return (
-    <div className="chess-empty-state">
-      <Clock size={32} />
-      <p>No games yet. Play your first game!</p>
+    <div className="max-w-6xl mx-auto w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-10 text-center space-y-2 shadow-sm">
+      <Clock size={32} className="mx-auto text-slate-400" />
+      <p className="text-sm font-mono text-slate-500 dark:text-slate-400">No games yet. Play your first game!</p>
     </div>
   );
 
   return (
-    <div className="chess-history">
-      <h3 className="chess-section-title">Recent Games</h3>
-      <table className="chess-history-table">
-        <thead>
-          <tr>
-            <th>Result</th>
-            <th>Color</th>
-            <th>Opponent Elo</th>
-            <th>Time</th>
-            <th>Reason</th>
-            <th>Elo Δ</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {games.map((g) => {
-            const won = (g.result === '1-0' && g.color === 'white') || (g.result === '0-1' && g.color === 'black');
-            const draw = g.result === '1/2-1/2';
-            const cls = won ? 'win' : draw ? 'draw' : 'loss';
-            const label = won ? 'Win' : draw ? 'Draw' : 'Loss';
-            const sign = g.eloChange >= 0 ? '+' : '';
-            const hasAnalysis = Boolean(g.analysis?.completedAt);
-            const oppText = g.opponentName ? `${g.opponentName} (${g.opponentElo})` : `${g.opponentElo}`;
-            return (
-              <tr key={g._id} className={`chess-history-row ${cls}`}>
-                <td><span className={`chess-result-badge ${cls}`}>{label}</span></td>
-                <td style={{ textTransform: 'capitalize' }}>{g.color}</td>
-                <td>
-                  <span>{oppText}</span>
-                  {g.starsEarned > 0 && (
-                    <span className="ml-1.5 text-amber-500 font-bold" title={`${g.starsEarned} star(s) earned`}>
-                      {'★'.repeat(g.starsEarned)}
-                    </span>
-                  )}
-                </td>
-                <td>{g.timeControl}</td>
-                <td style={{ textTransform: 'capitalize' }}>{g.outcomeReason?.replace('_', ' ')}</td>
-                <td className={`chess-elo-delta ${g.eloChange >= 0 ? 'positive' : 'negative'}`}>
-                  {sign}{g.eloChange}
-                </td>
-                <td>
-                  <button
-                    onClick={() => openGameForReview(g._id)}
-                    className="px-2 py-1 rounded text-xs font-mono font-bold bg-sky-500/10 text-sky-500 hover:bg-sky-500/20 border border-sky-500/30"
-                  >
-                    {hasAnalysis ? 'Review' : 'Analyze'}
-                  </button>
-                </td>
+    <div className="chess-history max-w-6xl mx-auto w-full space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="chess-section-title mb-0">Recent Games</h3>
+        <span className="text-xs font-mono text-slate-500">{games.length} Recorded</span>
+      </div>
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="chess-history-table">
+            <thead>
+              <tr>
+                <th>Result</th>
+                <th>Color</th>
+                <th>Opponent Elo</th>
+                <th>Time</th>
+                <th>Reason</th>
+                <th>Elo Δ</th>
+                <th>Action</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            </thead>
+            <tbody>
+              {games.map((g) => {
+                const won = (g.result === '1-0' && g.color === 'white') || (g.result === '0-1' && g.color === 'black');
+                const draw = g.result === '1/2-1/2';
+                const cls = won ? 'win' : draw ? 'draw' : 'loss';
+                const label = won ? 'Win' : draw ? 'Draw' : 'Loss';
+                const sign = g.eloChange >= 0 ? '+' : '';
+                const hasAnalysis = Boolean(g.analysis?.completedAt);
+                const oppText = g.opponentName ? `${g.opponentName} (${g.opponentElo})` : `${g.opponentElo}`;
+                return (
+                  <tr key={g._id} className={`chess-history-row ${cls} hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors`}>
+                    <td><span className={`chess-result-badge ${cls}`}>{label}</span></td>
+                    <td style={{ textTransform: 'capitalize' }}>{g.color}</td>
+                    <td>
+                      <span>{oppText}</span>
+                      {g.starsEarned > 0 && (
+                        <span className="ml-1.5 text-amber-500 font-bold" title={`${g.starsEarned} star(s) earned`}>
+                          {'★'.repeat(g.starsEarned)}
+                        </span>
+                      )}
+                    </td>
+                    <td>{g.timeControl}</td>
+                    <td style={{ textTransform: 'capitalize' }}>{g.outcomeReason?.replace('_', ' ')}</td>
+                    <td className={`chess-elo-delta ${g.eloChange >= 0 ? 'positive' : 'negative'}`}>
+                      {sign}{g.eloChange}
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => openGameForReview(g._id)}
+                        className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 border border-sky-500/30 transition-colors"
+                      >
+                        {hasAnalysis ? 'Review' : 'Analyze'}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   );
 }
@@ -2114,12 +2236,14 @@ function LeaksPanel({ onSelectLesson }) {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="chess-loading">Analyzing recurring tactical leaks…</div>;
+  if (loading) return <div className="chess-loading max-w-6xl mx-auto w-full">Analyzing recurring tactical leaks…</div>;
   if (!leaksData || leaksData.totalMistakesAnalyzed === 0) {
     return (
-      <div className="chess-empty-state">
-        <ShieldAlert size={32} />
-        <p>No mistakes detected yet. Play and review games to build your tactical leaks profile.</p>
+      <div className="max-w-6xl mx-auto w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-10 text-center space-y-2 shadow-sm">
+        <ShieldAlert size={32} className="mx-auto text-slate-400" />
+        <p className="text-sm font-mono text-slate-500 dark:text-slate-400">
+          No mistakes detected yet. Play and review games to build your tactical leaks profile.
+        </p>
       </div>
     );
   }
@@ -2127,7 +2251,7 @@ function LeaksPanel({ onSelectLesson }) {
   const { top3, rankedLeaks, totalMistakesAnalyzed } = leaksData;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-6xl mx-auto w-full">
       {/* Top 3 Leaks Banner */}
       <div className="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/5 shadow-sm space-y-4 font-mono">
         <div className="flex items-center justify-between">
@@ -2179,28 +2303,32 @@ function LeaksPanel({ onSelectLesson }) {
       </div>
 
       {/* Full Leak Distribution Table */}
-      <div className="chess-history">
-        <h3 className="chess-section-title">All Tracked Tactical Mistake Patterns</h3>
-        <table className="chess-history-table">
-          <thead>
-            <tr>
-              <th>Pattern Category</th>
-              <th>Frequency</th>
-              <th>Actionable Prescription</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rankedLeaks.map((l) => (
-              <tr key={l.key} className="chess-history-row">
-                <td className="font-bold text-slate-800 dark:text-slate-200">{l.label}</td>
-                <td>
-                  <span className="font-bold text-rose-500">{l.count} occurrences</span>
-                </td>
-                <td className="text-xs font-sans text-slate-600 dark:text-slate-400">{l.tip}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="chess-history space-y-3">
+        <h3 className="chess-section-title mb-0">All Tracked Tactical Mistake Patterns</h3>
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="chess-history-table">
+              <thead>
+                <tr>
+                  <th>Pattern Category</th>
+                  <th>Frequency</th>
+                  <th>Actionable Prescription</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rankedLeaks.map((l) => (
+                  <tr key={l.key} className="chess-history-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                    <td className="font-bold text-slate-800 dark:text-slate-200">{l.label}</td>
+                    <td>
+                      <span className="font-bold text-rose-500">{l.count} occurrences</span>
+                    </td>
+                    <td className="text-xs font-sans text-slate-600 dark:text-slate-400">{l.tip}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -2208,11 +2336,11 @@ function LeaksPanel({ onSelectLesson }) {
 
 // ─── Profile Panel Sub-view ───────────────────────────────────────────────────
 function ProfilePanel({ profile, loading }) {
-  if (loading) return <div className="chess-loading">Loading profile…</div>;
+  if (loading) return <div className="chess-loading max-w-6xl mx-auto w-full">Loading profile…</div>;
   if (!profile) return (
-    <div className="chess-empty-state">
-      <User size={32} />
-      <p>No profile yet — play a game first!</p>
+    <div className="max-w-6xl mx-auto w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-10 text-center space-y-2 shadow-sm">
+      <User size={32} className="mx-auto text-slate-400" />
+      <p className="text-sm font-mono text-slate-500 dark:text-slate-400">No profile yet — play a game first!</p>
     </div>
   );
 
@@ -2229,12 +2357,64 @@ function ProfilePanel({ profile, loading }) {
     bestPuzzleRating,
     puzzlesSolved,
     masteredLessonsCount,
+    totalLessonsCount,
+    totalStars,
+    bullet,
+    blitz,
+    rapid,
   } = profile.profile;
 
+  const lessonDenom = totalLessonsCount || 43;
+
   return (
-    <div className="chess-profile-panel" data-testid="profile-overview-card">
-      <h3 className="chess-section-title"><Trophy size={18} /> Chess Profile</h3>
-      <div className="chess-profile-grid">
+    <div className="chess-profile-panel max-w-6xl mx-auto w-full space-y-5" data-testid="profile-overview-card">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 className="chess-section-title mb-0"><Trophy size={18} className="text-amber-500" /> Chess Profile</h3>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-mono font-bold self-start sm:self-auto">
+          <Star size={14} className="fill-amber-400 text-amber-400" />
+          <span>{totalStars || 0} Bot &amp; GM Stars Earned</span>
+        </div>
+      </div>
+
+      {/* Category Ratings Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono">
+        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Bullet (1+1)</span>
+            <span className="text-xl font-black text-slate-900 dark:text-white">
+              {bullet?.rating ?? 400}{(bullet?.rd ?? 350) > 110 ? '?' : ''}
+            </span>
+          </div>
+          <span className="text-[11px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 font-bold">
+            {bullet?.gamesPlayed || 0}G
+          </span>
+        </div>
+        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Blitz (3+2 / 5+0)</span>
+            <span className="text-xl font-black text-slate-900 dark:text-white">
+              {blitz?.rating ?? 400}{(blitz?.rd ?? 350) > 110 ? '?' : ''}
+            </span>
+          </div>
+          <span className="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-500 font-bold">
+            {blitz?.gamesPlayed || 0}G
+          </span>
+        </div>
+        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Rapid (10+0 / 15+10)</span>
+            <span className="text-xl font-black text-slate-900 dark:text-white">
+              {rapid?.rating ?? rating ?? 400}{(rapid?.rd ?? 350) > 110 ? '?' : ''}
+            </span>
+          </div>
+          <span className="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 font-bold">
+            {rapid?.gamesPlayed || 0}G
+          </span>
+        </div>
+      </div>
+
+      {/* Balanced 3 x 4 Metrics Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
         <div className="chess-stat-card">
           <span className="chess-stat-label">Game Rating</span>
           <span className="chess-stat-value">{rating || 400}</span>
@@ -2257,11 +2437,17 @@ function ProfilePanel({ profile, loading }) {
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Lessons Mastered</span>
-          <span className="chess-stat-value text-emerald-500">{masteredLessonsCount || 0} / 42</span>
+          <span className="chess-stat-value text-emerald-500" data-testid="profile-lessons-mastered">
+            {masteredLessonsCount || 0} / {lessonDenom}
+          </span>
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Games Played</span>
           <span className="chess-stat-value">{gamesPlayed}</span>
+        </div>
+        <div className="chess-stat-card">
+          <span className="chess-stat-label">Win Rate</span>
+          <span className="chess-stat-value">{winRate}%</span>
         </div>
         <div className="chess-stat-card win">
           <span className="chess-stat-label">Wins</span>
@@ -2276,21 +2462,13 @@ function ProfilePanel({ profile, loading }) {
           <span className="chess-stat-value">{draws}</span>
         </div>
         <div className="chess-stat-card">
-          <span className="chess-stat-label">Win Rate</span>
-          <span className="chess-stat-value">{winRate}%</span>
-        </div>
-        <div className="chess-stat-card">
           <span className="chess-stat-label">Streak</span>
           <span className="chess-stat-value">{currentStreak} 🔥</span>
-        </div>
-        <div className="chess-stat-card">
-          <span className="chess-stat-label">Bot & GM Stars</span>
-          <span className="chess-stat-value text-amber-500">{profile.profile.totalStars || 0} ★</span>
         </div>
       </div>
 
       {/* Rating Ladder Progress Bar (calibrated past 2400 up to 3000) */}
-      <div className="mt-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 space-y-2 font-mono">
+      <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm space-y-2.5 font-mono">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-slate-700 dark:text-slate-200">
             Rating Scale Progress (400 – {MAX_RATING_BAR_ELO} Elo)

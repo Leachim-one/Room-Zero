@@ -55,4 +55,10 @@ describe('Room Zero - Statistics & Cognitive Pressure Index', () => {
     assert.strictEqual(getRequiredUnlockDay('chess'), 8);
     assert.strictEqual(getRequiredUnlockDay('biology'), 15);
   });
+
+  test('calculates Pressure Index defensively with undefined/null/empty tracks', () => {
+    assert.strictEqual(calculatePressureIndex(null, null), 2);
+    assert.strictEqual(calculatePressureIndex({}, undefined), 2);
+    assert.strictEqual(calculatePressureIndex({ cs: undefined, maths: null }, 3), 5);
+  });
 });

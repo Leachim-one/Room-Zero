@@ -112,6 +112,14 @@ const chessProfileSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    boardTheme: {
+      type: String,
+      default: 'slate_blue',
+    },
+    applyBoardThemeToLearn: {
+      type: Boolean,
+      default: false,
+    },
     oneTimeRatingResetUsed: {
       type: Boolean,
       default: false,
@@ -171,6 +179,12 @@ const chessProfileSchema = new mongoose.Schema(
           quizPassed: { type: Boolean, default: false },
           mastered: { type: Boolean, default: false },
           attempts: { type: Number, default: 0 },
+          challengesCompleted: { type: Number, default: 0 },
+          masteryPoints: { type: Number, default: 0 },
+          bestEfficiency: { type: Number, default: 0 },
+          hintsUsedTotal: { type: Number, default: 0 },
+          lastPlayedAt: { type: Date, default: null },
+          completedVariants: { type: [Number], default: [] },
         },
         { _id: false }
       ),

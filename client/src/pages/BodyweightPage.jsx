@@ -35,6 +35,7 @@ import {
   Activity,
   HelpCircle,
   Sliders,
+  Send,
 } from 'lucide-react';
 import ExerciseFigure from '../components/ExerciseFigure.jsx';
 import ExerciseSwapModal from '../components/ExerciseSwapModal.jsx';
@@ -54,12 +55,15 @@ import WellbeingHistoryCard from '../components/wellbeing/WellbeingHistoryCard.j
 import CardioShell from '../components/cardio/CardioShell.jsx';
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import BodyForgeLevelBar from '../components/BodyForgeLevelBar.jsx';
+import SkillTreePage from '../components/SkillTreePage.jsx';
 import { computeLiveSetCoachFeedback } from '../services/bodyForgeCoachClient.js';
 import {
   isWithinQuietHours,
   filterSessionForQuietMode,
 } from '../services/exerciseAlternatives.js';
 import { usePreferences } from '../context/PreferencesContext.jsx';
+import { useNowActions } from '../context/NowContext.jsx';
+import { useFeatureToggles } from '../context/FeatureTogglesContext.jsx';
 import {
   buildGuidedExerciseScript,
   formatRestAnnouncement,
@@ -170,6 +174,8 @@ const TAB_SLUG_TO_MODE = {
   macros: 'fuel',
   wellbeing: 'wellbeing',
   recovery: 'wellbeing',
+  skills: 'skills',
+  ladders: 'skills',
 };
 
 const MODE_TO_SLUG = {
@@ -181,11 +187,27 @@ const MODE_TO_SLUG = {
   profile: 'profile',
   fuel: 'fuel',
   wellbeing: 'wellbeing',
+  skills: 'skills',
 };
 
 export const BodyweightPage = () => {
   const toast = useToast();
   const { preferences } = usePreferences();
+  const { getNowMs } = useNowActions();
+  const { isFeatureEnabled } = useFeatureToggles();
+  const cardioEnabled = isFeatureEnabled('bodyweight.cardio');
+  const fuelEnabled = isFeatureEnabled('bodyweight.fuel');
+  const wellbeingEnabled = isFeatureEnabled('bodyweight.wellbeing');
+  const visibleTabSections = TAB_SECTIONS.map((section) => ({
+    ...section,
+    tabs: section.tabs.filter((t) => {
+      if (t.key === 'cardio') return cardioEnabled;
+      if (t.key === 'fuel') return fuelEnabled;
+      if (t.key === 'wellbeing') return wellbeingEnabled;
+      return true;
+    }),
+  })).filter((s) => s.tabs.length > 0);
+  const visibleAllTabs = visibleTabSections.flatMap((s) => s.tabs);
   const { tab, exerciseKey } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -261,26 +283,26 @@ export const BodyweightPage = () => {
   }, [viewMode]);
 
   const handleTabKeyDown = (e, currentKey) => {
-    const currentIndex = ALL_TABS.findIndex((t) => t.key === currentKey);
+    const currentIndex = visibleAllTabs.findIndex((t) => t.key === currentKey);
     if (currentIndex === -1) return;
 
     let targetIndex = -1;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
-      targetIndex = (currentIndex + 1) % ALL_TABS.length;
+      targetIndex = (currentIndex + 1) % visibleAllTabs.length;
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
       e.preventDefault();
-      targetIndex = (currentIndex - 1 + ALL_TABS.length) % ALL_TABS.length;
+      targetIndex = (currentIndex - 1 + visibleAllTabs.length) % visibleAllTabs.length;
     } else if (e.key === 'Home') {
       e.preventDefault();
       targetIndex = 0;
     } else if (e.key === 'End') {
       e.preventDefault();
-      targetIndex = ALL_TABS.length - 1;
+      targetIndex = visibleAllTabs.length - 1;
     }
 
     if (targetIndex !== -1) {
-      const nextTab = ALL_TABS[targetIndex];
+      const nextTab = visibleAllTabs[targetIndex];
       handleTabClick(nextTab.key);
       setTimeout(() => {
         const btn = document.querySelector(`[data-testid="${nextTab.testId}"]`);
@@ -446,6 +468,8 @@ export const BodyweightPage = () => {
     setSelectedDetailExercise(null);
     if (origin === 'weekly') {
       navigate('/bodyweight/weekly');
+    } else if (origin === 'skills') {
+      navigate('/bodyweight/skills');
     } else if (origin === 'workout') {
       navigate('/bodyweight/workout');
     } else {
@@ -456,6 +480,8 @@ export const BodyweightPage = () => {
 
   // BF-2 Hands-Free Voice Player State & R1 C4 Exertion Settings
   const [showPreWorkoutModal, setShowPreWorkoutModal] = useState(false);
+  const [sendingTelegramBrief, setSendingTelegramBrief] = useState(false);
+  const [telegramBriefStatus, setTelegramBriefStatus] = useState(null);
   const [pendingSession, setPendingSession] = useState(null);
   const [isHandsFreeActive, setIsHandsFreeActive] = useState(false);
   const [resumableCheckpoint, setResumableCheckpoint] = useState(() => readActiveWorkoutCheckpoint());
@@ -467,6 +493,8 @@ export const BodyweightPage = () => {
     return localStorage.getItem('bf_rpe_mode') === 'detailed' ? 'detailed' : 'quick';
   });
   const [showExertionHelp, setShowExertionHelp] = useState(false);
+  const [showSafetyProtocol, setShowSafetyProtocol] = useState(false);
+  const [showCustomFocus, setShowCustomFocus] = useState(false);
 
   const handleChangeRpeMode = async (nextMode) => {
     const cleanMode = nextMode === 'detailed' ? 'detailed' : 'quick';
@@ -481,13 +509,34 @@ export const BodyweightPage = () => {
     }
   };
 
+  const handleSendTodayTelegram = async () => {
+    setSendingTelegramBrief(true);
+    setTelegramBriefStatus(null);
+    try {
+      const res = await api.post('/bodyweight/telegram/send-today');
+      const d = res.data?.data;
+      const msg =
+        res.data?.message ||
+        (d?.ok ? "Sent today's exercises & rest times to Telegram!" : 'Link Telegram Chat ID in Settings first.');
+      setTelegramBriefStatus({ ok: Boolean(d?.ok), text: msg });
+      if (d?.ok) toast.success(msg);
+      else toast.info(msg);
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Could not send workout to Telegram.';
+      setTelegramBriefStatus({ ok: false, text: msg });
+      toast.error(msg);
+    } finally {
+      setSendingTelegramBrief(false);
+    }
+  };
+
   // Player state
   const [repInput, setRepInput] = useState(10);
   const [holdInput, setHoldInput] = useState(0);
   const [setVolumeError, setSetVolumeError] = useState('');
   const [liveCoachNote, setLiveCoachNote] = useState('');
   const [quietMode, setQuietMode] = useState(() =>
-    isWithinQuietHours(new Date(), preferences?.quietHours)
+    isWithinQuietHours(new Date(getNowMs()), preferences?.quietHours)
   );
   const [spaceAvailable, setSpaceAvailable] = useState('standard');
   const [availableEquipment, setAvailableEquipment] = useState('all');
@@ -700,9 +749,17 @@ export const BodyweightPage = () => {
     fetchCatalogue();
     fetchProgram();
     fetchProgression();
-    fetchTodayCheckIn();
+    if (wellbeingEnabled) {
+      fetchTodayCheckIn();
+    }
     fetchProfileRpeMode();
-  }, []);
+  }, [wellbeingEnabled]);
+
+  useEffect(() => {
+    if (viewMode !== 'skills' && !visibleAllTabs.some((t) => t.key === viewMode)) {
+      setViewMode('planner');
+    }
+  }, [cardioEnabled, fuelEnabled, wellbeingEnabled, viewMode]);
 
   const handleSelectVariation = (replacement) => {
     if (!activeSession) return;
@@ -1408,25 +1465,33 @@ export const BodyweightPage = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in font-mono max-w-full">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+      {/* Top Header (Streamlined Chrome) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
               Module 04 // Body Forge
             </span>
-            <span className="text-xs text-slate-400">Zero Equipment Progressive Calisthenics</span>
+            <button
+              type="button"
+              data-testid="safety-protocol-toggle-btn"
+              onClick={() => setShowSafetyProtocol((prev) => !prev)}
+              className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors flex items-center gap-1"
+            >
+              <ShieldAlert className="w-3 h-3" />
+              <span>{showSafetyProtocol ? 'Hide Safety Protocol' : 'Safety Protocol'}</span>
+            </button>
           </div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
-            Body Forge // Calisthenic Overload
+            Body Forge
           </h1>
-          <p className="text-xs text-slate-500 max-w-2xl mt-1 font-sans">
-            Progressive zero-equipment bodyweight training built around your Lagos internship
-            schedule. Auto-completes your daily habit checklist upon logging.
+          <p className="text-xs text-slate-500 max-w-2xl mt-0.5 font-sans">
+            Zero-equipment progressive calisthenics calibrated to your schedule and recovery.
           </p>
         </div>
 
         {/* Quick Wellbeing Action Buttons */}
+        {wellbeingEnabled && (
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <button
             type="button"
@@ -1454,15 +1519,40 @@ export const BodyweightPage = () => {
             <span>I Feel Down</span>
           </button>
         </div>
+        )}
       </div>
 
-      {/* Body Forge Calisthenics Level Bar & Unified DAG Progression Engine (R4) */}
-      <BodyForgeLevelBar
-        progressionData={progressionData}
-        isLoading={isProgressionLoading}
-        onCalibrate={handleCalibrateProgression}
-        onInspectExercise={(exKey) => openExerciseDetail(exKey, 'catalogue')}
-      />
+      {/* Collapsible Safety Guardrail Banner (hidden behind toggle to keep chrome focused) */}
+      {showSafetyProtocol && (
+        <div
+          data-testid="safety-protocol-banner"
+          className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-3"
+        >
+          <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+          <div className="space-y-0.5 font-sans">
+            <span className="font-bold uppercase tracking-wider block font-mono">
+              Safety &amp; Biomechanical Guardrail
+            </span>
+            <p className="leading-relaxed text-[11px] opacity-90">
+              Stop immediately if you experience sharp or stabbing joint pain. The Crucible pushes
+              intense muscular effort, never reckless joint strain. Sunday is a mandatory full rest
+              day for central nervous system restoration.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Body Forge Calisthenics Level Bar -> routes cleanly to /bodyweight/skills */}
+      {viewMode !== 'skills' && (
+        <BodyForgeLevelBar
+          progressionData={progressionData}
+          isLoading={isProgressionLoading}
+          compact={viewMode !== 'stats'}
+          onOpenSkillTree={() => changeViewMode('skills')}
+          onCalibrate={handleCalibrateProgression}
+          onInspectExercise={(exKey) => openExerciseDetail(exKey, 'catalogue')}
+        />
+      )}
 
       {/* Mobile / Tablet Horizontal Tab Strip (< 1100px) */}
       {!isDesktop && (
@@ -1477,7 +1567,7 @@ export const BodyweightPage = () => {
               aria-label="Body Forge Navigation"
               className="flex items-center gap-1.5 overflow-x-auto min-w-0 w-full max-w-full snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-1 py-1"
             >
-              {ALL_TABS.map((tabItem) => {
+              {visibleAllTabs.map((tabItem) => {
                 const isActive = viewMode === tabItem.key;
                 return (
                   <button
@@ -1513,7 +1603,7 @@ export const BodyweightPage = () => {
             className="flex flex-col sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto w-[232px] shrink-0 space-y-6 pr-2 [scrollbar-width:thin]"
             aria-label="Body Forge Left Navigation Rail"
           >
-            {TAB_SECTIONS.map((section) => (
+            {visibleTabSections.map((section) => (
               <div key={section.title} className="space-y-1.5">
                 <h4 className="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 font-mono">
                   {section.title}
@@ -1553,21 +1643,6 @@ export const BodyweightPage = () => {
 
         {/* Content Column */}
         <main className="min-w-0 w-full space-y-6">
-
-      {/* Safety Guardrail Banner */}
-      <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-3">
-        <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-        <div className="space-y-0.5 font-sans">
-          <span className="font-bold uppercase tracking-wider block font-mono">
-            Safety & Biomechanical Guardrail
-          </span>
-          <p className="leading-relaxed text-[11px] opacity-90">
-            Stop immediately if you experience sharp or stabbing joint pain. The Crucible pushes
-            intense muscular effort, never reckless joint strain. Sunday is a mandatory full rest
-            day for central nervous system restoration.
-          </p>
-        </div>
-      </div>
 
       {/* BF-7 Dynamic Wellbeing & Volume Calibration Banner */}
       {todayCheckIn && (todayCheckIn.intensityReduction > 0 || todayCheckIn.sessionAdjustment !== 'normal' || todayCheckIn.drillInstructorSilenced) && (
@@ -1612,7 +1687,7 @@ export const BodyweightPage = () => {
       )}
 
       {/* TG9: Cardio-to-Body-Forge Lower-Body Recovery Awareness */}
-      {analytics?.cardioRecoveryAdvisory?.needsLowerBodyRecovery && (
+      {cardioEnabled && analytics?.cardioRecoveryAdvisory?.needsLowerBodyRecovery && (
         <div
           data-testid="cardio-recovery-advisory-banner"
           className={`p-4 rounded-xl border text-xs flex items-start gap-3 transition-all ${
@@ -1723,7 +1798,7 @@ export const BodyweightPage = () => {
               </div>
               <button
                 type="button"
-                onClick={() => handleTabSwitch('stats')}
+                onClick={() => changeViewMode('stats')}
                 className="text-[11px] font-mono font-bold text-orange-600 dark:text-orange-400 hover:underline shrink-0 text-left sm:text-right"
               >
                 Inspect PRs & Volume →
@@ -1788,6 +1863,19 @@ export const BodyweightPage = () => {
                         <Sliders className="w-4 h-4 shrink-0" />
                         <span className="hidden sm:inline">Voice Settings</span>
                       </button>
+                      <button
+                        type="button"
+                        data-testid="bf-send-telegram-btn"
+                        onClick={handleSendTodayTelegram}
+                        disabled={sendingTelegramBrief}
+                        className="min-h-[44px] min-w-[44px] py-2.5 px-3 rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-300 hover:bg-sky-500/20 font-bold text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
+                        title="Send today's exercises, rest timers & missed-exercise status to Telegram"
+                      >
+                        <Send className="w-3.5 h-3.5 shrink-0" />
+                        <span className="hidden md:inline">
+                          {sendingTelegramBrief ? 'Sending...' : 'Send to Telegram'}
+                        </span>
+                      </button>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
@@ -1816,10 +1904,35 @@ export const BodyweightPage = () => {
                       >
                         <Sliders className="w-3.5 h-3.5 shrink-0" />
                       </button>
+                      <button
+                        type="button"
+                        data-testid="bf-send-telegram-btn"
+                        onClick={handleSendTodayTelegram}
+                        disabled={sendingTelegramBrief}
+                        className="min-h-[44px] min-w-[44px] py-2 px-3 rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-300 hover:bg-sky-500/20 font-bold text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
+                        title="Send today's rest/workout brief to Telegram"
+                      >
+                        <Send className="w-3.5 h-3.5 shrink-0" />
+                        <span className="hidden md:inline">
+                          {sendingTelegramBrief ? 'Sending...' : 'Send to Telegram'}
+                        </span>
+                      </button>
                     </div>
                   )}
                 </div>
               </div>
+              {telegramBriefStatus && (
+                <div
+                  data-testid="bf-send-telegram-status"
+                  className={`px-3 py-2 rounded-xl border text-xs font-mono ${
+                    telegramBriefStatus.ok
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
+                      : 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                  }`}
+                >
+                  {telegramBriefStatus.text}
+                </div>
+              )}
             </div>
           )}
 
@@ -1832,101 +1945,53 @@ export const BodyweightPage = () => {
             isLoading={isProgramLoading}
           />
 
-          {/* 7-Day Internship Calibrated Calendar */}
-          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-orange-500" />
-                <span>Internship Schedule Matrix (Lagos Protocol)</span>
-              </h3>
-              <span className="text-xs text-slate-400">Adaptive Weekly Rhythm</span>
-            </div>
+          {/* Custom Muscle-Group Focus Disclosure (Progressive Disclosure) */}
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card overflow-hidden">
+            <button
+              type="button"
+              data-testid="toggle-custom-focus-btn"
+              onClick={() => setShowCustomFocus((prev) => !prev)}
+              className="w-full p-5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors"
+            >
+              <div>
+                <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-wider">
+                  Custom Muscle-Group Focus Session
+                </h3>
+                <p className="text-xs text-slate-500 font-sans mt-0.5">
+                  Need an extra targeted calisthenic block outside today&apos;s prescribed split? Pick any focus group.
+                </p>
+              </div>
+              <span className="px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
+                {showCustomFocus ? 'Hide Focus Grid' : 'Choose Focus'}
+              </span>
+            </button>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-              {scheduleData?.schedule?.map((item) => (
-                <div
-                  key={item.dayIndex}
-                  className={`p-3.5 rounded-xl border text-xs flex flex-col justify-between transition-all ${
-                    item.isToday
-                      ? 'border-orange-500 bg-orange-500/5 ring-1 ring-orange-500 shadow-sm'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-black text-xs uppercase text-slate-900 dark:text-white">
-                        {item.dayName.slice(0, 3)}
-                      </span>
-                      {item.isToday && (
-                        <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
-                      )}
-                    </div>
-                    <span className="font-bold text-[11px] block text-orange-600 dark:text-orange-400 truncate">
-                      {item.sessionType.split(' ')[0]}
+            {showCustomFocus && (
+              <div className="p-5 pt-0 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+                {MUSCLE_GROUPS.map((mg) => (
+                  <button
+                    key={mg.key}
+                    type="button"
+                    onClick={() => {
+                      setSelectedMuscle(mg.key);
+                      handleLaunchSession(mg.key);
+                    }}
+                    className={`p-4 rounded-xl border text-left transition-all hover:border-orange-500/50 hover:shadow-sm ${
+                      selectedMuscle === mg.key
+                        ? 'border-orange-500 bg-orange-500/10'
+                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40'
+                    }`}
+                  >
+                    <span className="font-bold text-xs text-slate-900 dark:text-white block">
+                      {mg.label}
                     </span>
-                    <span className="text-[10px] text-slate-400 block font-sans">
-                      {item.targetDurationMin} min
+                    <span className="text-[10px] text-slate-400 font-sans block mt-1">
+                      Zero equipment progression chain
                     </span>
-                  </div>
-
-                  <div className="mt-3 pt-2 border-t border-slate-200/60 dark:border-slate-800/60 text-[10px]">
-                    {item.isCompleted ? (
-                      <span className="text-emerald-500 font-bold flex items-center gap-1">
-                        <Check className="w-3 h-3" /> Done
-                      </span>
-                    ) : item.focus === 'rest' ? (
-                      <span className="text-slate-400 italic">Rest & Mobility</span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleLaunchSession(item.muscleGroup)}
-                        className="text-orange-500 hover:underline font-bold"
-                      >
-                        Start →
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Muscle-Group Selector for Targeted Custom Workouts */}
-          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
-            <div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-wider">
-                Select Muscle-Group Focus Program
-              </h3>
-              <p className="text-xs text-slate-500 font-sans mt-0.5">
-                Pick any calisthenic discipline. The adaptive engine calibrates progression tier
-                (Beginner to Elite) automatically.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3">
-              {MUSCLE_GROUPS.map((mg) => (
-                <button
-                  key={mg.key}
-                  type="button"
-                  onClick={() => {
-                    setSelectedMuscle(mg.key);
-                    handleLaunchSession(mg.key);
-                  }}
-                  className={`p-4 rounded-xl border text-left transition-all hover:border-orange-500/50 hover:shadow-sm ${
-                    selectedMuscle === mg.key
-                      ? 'border-orange-500 bg-orange-500/10'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40'
-                  }`}
-                >
-                  <span className="font-bold text-xs text-slate-900 dark:text-white block">
-                    {mg.label}
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-sans block mt-1">
-                    Zero equipment progression chain
-                  </span>
-                </button>
-              ))}
-            </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         </ErrorBoundary>
@@ -2895,7 +2960,7 @@ export const BodyweightPage = () => {
               <span className="text-xs text-slate-400">Peak Performance</span>
             </div>
 
-            {analytics?.personalRecords?.length === 0 ? (
+            {!analytics?.personalRecords?.length ? (
               <p className="text-xs text-slate-400 italic py-4">
                 No Personal Records recorded yet. Complete a workout session to establish baseline records.
               </p>
@@ -3502,10 +3567,28 @@ export const BodyweightPage = () => {
         </ErrorBoundary>
       )}
 
+      {/* ── R6: Skill Tree & Movement Ladders Dedicated Sub-Page ── */}
+      {viewMode === 'skills' && (
+        <ErrorBoundary variant="section" name="Skill Tree & Movement Ladders">
+          <SkillTreePage
+            progressionData={progressionData}
+            isLoading={isProgressionLoading}
+            onCalibrate={handleCalibrateProgression}
+            onInspectExercise={(exKey) => openExerciseDetail(exKey, 'skills')}
+            onBack={() => navigate('/bodyweight/weekly')}
+          />
+        </ErrorBoundary>
+      )}
+
       {/* ── BF-3: Trainee Profile, Goals, Photos & Timeline Roadmap View ── */}
       {viewMode === 'profile' && (
         <ErrorBoundary variant="section" name="Profile & Goals">
-          <ProfileGoalsTab />
+          <ProfileGoalsTab
+            onProfileUpdated={() => {
+              fetchSchedule();
+              fetchProgram();
+            }}
+          />
         </ErrorBoundary>
       )}
 

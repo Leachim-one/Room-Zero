@@ -8,6 +8,7 @@ import { env } from '../config/env.js';
  * Finds the earliest day number on which a track becomes unlocked.
  */
 export const getRequiredUnlockDay = (track) => {
+  if (track === 'english_spelling') return 1;
   for (const [dayStr, tracks] of Object.entries(ENGINE_CONFIG.UNLOCK_SCHEDULE)) {
     if (tracks.includes(track)) {
       return Number(dayStr);

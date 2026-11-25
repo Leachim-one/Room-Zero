@@ -1,48 +1,11 @@
 {
   "exerciseKey": "dragon_flag_negatives",
   "name": "Dragon Flag Negatives",
-  "passed": false,
-  "issues": [
-    "Floating Athlete: Lowest body point Y = 42.7cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 42.6cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 42.4cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 42.1cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 41.5cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 40.7cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 39.5cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 37.9cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 35.8cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 33.2cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 29.9cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 26.0cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 27.7cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 29.2cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 31.2cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 32.8cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 34.4cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 36.1cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 39.8cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 38.3cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 35.3cm is hovering ungrounded",
-    "Right Elbow over-flexed: 151.9° exceeds physiological limit 150°",
-    "Left Elbow over-flexed: 151.9° exceeds physiological limit 150°",
-    "Right Elbow over-flexed: 153.1° exceeds physiological limit 150°",
-    "Left Elbow over-flexed: 153.1° exceeds physiological limit 150°",
-    "Floating Athlete: Lowest body point Y = 31.0cm is hovering ungrounded",
-    "Right Elbow over-flexed: 153.8° exceeds physiological limit 150°",
-    "Left Elbow over-flexed: 153.8° exceeds physiological limit 150°",
-    "Floating Athlete: Lowest body point Y = 29.8cm is hovering ungrounded",
-    "Right Elbow over-flexed: 154.2° exceeds physiological limit 150°",
-    "Left Elbow over-flexed: 154.2° exceeds physiological limit 150°",
-    "Floating Athlete: Lowest body point Y = 29.1cm is hovering ungrounded",
-    "Right Elbow over-flexed: 154.4° exceeds physiological limit 150°",
-    "Left Elbow over-flexed: 154.4° exceeds physiological limit 150°",
-    "Floating Athlete: Lowest body point Y = 28.7cm is hovering ungrounded",
-    "Floating Athlete: Lowest body point Y = 28.6cm is hovering ungrounded"
-  ],
+  "passed": true,
+  "issues": [],
   "fileSizes": {
-    "mp4Kb": 94,
-    "posterKb": 10
+    "mp4Kb": 166,
+    "posterKb": 9
   },
-  "timestamp": "2026-11-12T16:55:12.103Z"
+  "timestamp": "2026-11-12T21:48:27.842Z"
 }

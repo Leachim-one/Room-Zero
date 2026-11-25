@@ -1,9 +1,58 @@
 import { env } from '../config/env.js';
 import { CARDIO_CONFIG } from '../config/cardioConfig.js';
+import { CardioRoute } from '../models/CardioRoute.js';
 import { ApiError } from '../utils/ApiError.js';
 
 // In-memory route cache: Key -> { data, expiresAt }
 const routeCache = new Map();
+
+// Per-provider unhealthy circuit-breaker cooldown (prevents timeout storms across retries)
+const PROVIDER_COOLDOWN_MS = 45000;
+const providerCooldownUntil = new Map();
+
+export function resetProviderHealthState() {
+  providerCooldownUntil.clear();
+}
+
+const NETWORK_FATAL_REGEX = /aborted|timeout|timed out|fetch failed|econnreset|etimedout|enotfound|eai_again|socket/i;
+
+export function isProviderFatalError(err) {
+  if (!err) return false;
+  if (err.name === 'AbortError') return true;
+  if (
+    err.statusCode === 429 ||
+    err.statusCode === 403 ||
+    err.statusCode === 503 ||
+    err.statusCode === 504 ||
+    (err.statusCode === 400 && !String(err.message || '').toLowerCase().includes('roundtrip'))
+  ) {
+    return true;
+  }
+  if (err.httpStatus === 429 || (Number.isFinite(err.httpStatus) && err.httpStatus >= 500)) {
+    return true;
+  }
+  return NETWORK_FATAL_REGEX.test(String(err.message || ''));
+}
+
+const shouldCooldownProvider = (err) => {
+  if (!err) return false;
+  if (err.name === 'AbortError') return true;
+  if (err.statusCode === 429 || err.statusCode === 503 || err.statusCode === 504) return true;
+  if (err.httpStatus === 429 || (Number.isFinite(err.httpStatus) && err.httpStatus >= 500)) {
+    return true;
+  }
+  return NETWORK_FATAL_REGEX.test(String(err.message || ''));
+};
+
+const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+const toCoordPair = (p) => {
+  if (!p) return null;
+  const lng = Array.isArray(p) ? Number(p[0]) : Number(p.lng);
+  const lat = Array.isArray(p) ? Number(p[1]) : Number(p.lat);
+  if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
+  return [lng, lat];
+};
 
 export function haversineDistanceMetersBackend(p1, p2) {
   if (!p1 || !p2) return 0;
@@ -11,6 +60,15 @@ export function haversineDistanceMetersBackend(p1, p2) {
   const lat1 = Array.isArray(p1) ? Number(p1[1]) : Number(p1.lat);
   const lng2 = Array.isArray(p2) ? Number(p2[0]) : Number(p2.lng);
   const lat2 = Array.isArray(p2) ? Number(p2[1]) : Number(p2.lat);
+
+  if (
+    !Number.isFinite(lng1) ||
+    !Number.isFinite(lat1) ||
+    !Number.isFinite(lng2) ||
+    !Number.isFinite(lat2)
+  ) {
+    return 0;
+  }
 
   const R = 6371000;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
@@ -32,6 +90,205 @@ export function measurePolylineMeters(coordinates = []) {
     sum += haversineDistanceMetersBackend(coordinates[i], coordinates[i + 1]);
   }
   return sum;
+}
+
+export function computeBearingDeg(p1, p2) {
+  const c1 = toCoordPair(p1);
+  const c2 = toCoordPair(p2);
+  if (!c1 || !c2) return 0;
+  const lon1 = (c1[0] * Math.PI) / 180;
+  const lat1 = (c1[1] * Math.PI) / 180;
+  const lon2 = (c2[0] * Math.PI) / 180;
+  const lat2 = (c2[1] * Math.PI) / 180;
+  const dLon = lon2 - lon1;
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x =
+    Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  const deg = (Math.atan2(y, x) * 180) / Math.PI;
+  return (deg + 360) % 360;
+}
+
+const angularDiffDeg = (a, b) => {
+  const diff = Math.abs(((a - b + 540) % 360) - 180);
+  return diff;
+};
+
+/**
+ * Trims a [lng, lat] GeoJSON polyline cleanly to exact cumulative targetMeters.
+ */
+export function trimPolylineToDistance(coordinates = [], targetMeters = 0) {
+  if (!Array.isArray(coordinates) || coordinates.length < 2 || targetMeters <= 0) {
+    return {
+      coordinates: coordinates || [],
+      distanceMeters: Math.round(measurePolylineMeters(coordinates || [])),
+      endPoint: coordinates?.[coordinates.length - 1] || null,
+    };
+  }
+
+  const trimmed = [[coordinates[0][0], coordinates[0][1]]];
+  let accumulated = 0;
+
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const p1 = coordinates[i];
+    const p2 = coordinates[i + 1];
+    const segDist = haversineDistanceMetersBackend(p1, p2);
+    if (segDist <= 0.01) continue;
+
+    if (accumulated + segDist >= targetMeters) {
+      const ratio = clamp((targetMeters - accumulated) / segDist, 0, 1);
+      const endLng = Number((p1[0] + ratio * (p2[0] - p1[0])).toFixed(6));
+      const endLat = Number((p1[1] + ratio * (p2[1] - p1[1])).toFixed(6));
+      const endPt = [endLng, endLat];
+      const prevPt = trimmed[trimmed.length - 1];
+      if (!prevPt || prevPt[0] !== endPt[0] || prevPt[1] !== endPt[1]) {
+        trimmed.push(endPt);
+      }
+      return {
+        coordinates: trimmed,
+        distanceMeters: Math.round(measurePolylineMeters(trimmed)),
+        endPoint: endPt,
+      };
+    }
+
+    trimmed.push([p2[0], p2[1]]);
+    accumulated += segDist;
+  }
+
+  return {
+    coordinates: trimmed,
+    distanceMeters: Math.round(accumulated),
+    endPoint: trimmed[trimmed.length - 1] || null,
+  };
+}
+
+/**
+ * Estimates fraction of route distance spent immediately doubling back along the opposite bearing.
+ */
+export function computeBacktrackingRatio(coordinates = []) {
+  if (!Array.isArray(coordinates) || coordinates.length < 4) return 0;
+
+  const cellMeters = 25;
+  const degPerCellLat = cellMeters / 111320;
+  const midLat = coordinates[0]?.[1] ?? 6.45;
+  const degPerCellLng = cellMeters / (111320 * Math.max(0.2, Math.cos((midLat * Math.PI) / 180)));
+
+  const segments = [];
+  let totalMeters = 0;
+
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const a = coordinates[i];
+    const b = coordinates[i + 1];
+    const len = haversineDistanceMetersBackend(a, b);
+    totalMeters += len;
+    if (len < 3) continue;
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const bearing = computeBearingDeg(a, b);
+    segments.push({ idx: i, len, mid, bearing });
+  }
+
+  if (totalMeters <= 0 || segments.length < 4) return 0;
+
+  const grid = new Map();
+  let backtrackedMeters = 0;
+
+  for (const seg of segments) {
+    const gx = Math.floor(seg.mid[0] / degPerCellLng);
+    const gy = Math.floor(seg.mid[1] / degPerCellLat);
+    let matchedOpposite = false;
+
+    for (let dx = -1; dx <= 1 && !matchedOpposite; dx++) {
+      for (let dy = -1; dy <= 1 && !matchedOpposite; dy++) {
+        const bucket = grid.get(`${gx + dx}:${gy + dy}`);
+        if (!bucket) continue;
+        for (const prev of bucket) {
+          if (Math.abs(seg.idx - prev.idx) < 3) continue;
+          const midDist = haversineDistanceMetersBackend(seg.mid, prev.mid);
+          if (midDist < 18 && angularDiffDeg(seg.bearing, prev.bearing) >= 140) {
+            matchedOpposite = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (matchedOpposite) {
+      backtrackedMeters += seg.len;
+    }
+
+    const key = `${gx}:${gy}`;
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key).push(seg);
+  }
+
+  return Number(clamp(backtrackedMeters / totalMeters, 0, 1).toFixed(3));
+}
+
+/**
+ * Counts significant directional turns (>= 35 deg across >= 25m chords) and turns/km.
+ */
+export function computeTurnsMetrics(coordinates = [], maneuverCount = null) {
+  const distKm = measurePolylineMeters(coordinates) / 1000;
+  if (!Array.isArray(coordinates) || coordinates.length < 3 || distKm <= 0) {
+    return { turnsCount: 0, turnsPerKm: 0 };
+  }
+
+  let geometryTurns = 0;
+  let lastBearing = null;
+  let chordStart = coordinates[0];
+
+  for (let i = 1; i < coordinates.length; i++) {
+    const segLen = haversineDistanceMetersBackend(chordStart, coordinates[i]);
+    if (segLen < 25 && i < coordinates.length - 1) continue;
+    if (segLen >= 8) {
+      const brg = computeBearingDeg(chordStart, coordinates[i]);
+      if (lastBearing !== null && angularDiffDeg(brg, lastBearing) >= 35) {
+        geometryTurns += 1;
+      }
+      lastBearing = brg;
+      chordStart = coordinates[i];
+    }
+  }
+
+  const turnsCount =
+    Number.isFinite(maneuverCount) && maneuverCount > 0 ? maneuverCount : geometryTurns;
+  return {
+    turnsCount,
+    turnsPerKm: Number((turnsCount / Math.max(0.25, distKm)).toFixed(1)),
+  };
+}
+
+const perpDistanceMeters = (pt, lineStart, lineEnd) => {
+  const midLatRad = (((lineStart[1] + lineEnd[1]) / 2) * Math.PI) / 180;
+  const cosLat = Math.max(0.2, Math.cos(midLatRad));
+  const x = (pt[0] - lineStart[0]) * cosLat * 111320;
+  const y = (pt[1] - lineStart[1]) * 111320;
+  const dx = (lineEnd[0] - lineStart[0]) * cosLat * 111320;
+  const dy = (lineEnd[1] - lineStart[1]) * 111320;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq <= 0.0001) return Math.hypot(x, y);
+  const t = clamp((x * dx + y * dy) / lenSq, 0, 1);
+  return Math.hypot(x - t * dx, y - t * dy);
+};
+
+export function simplifyCoordinatesRdp(coordsLngLat = [], epsilonMeters = 4) {
+  if (!Array.isArray(coordsLngLat) || coordsLngLat.length <= 2) return coordsLngLat || [];
+  let maxDist = 0;
+  let maxIdx = 0;
+  const start = coordsLngLat[0];
+  const end = coordsLngLat[coordsLngLat.length - 1];
+  for (let i = 1; i < coordsLngLat.length - 1; i++) {
+    const d = perpDistanceMeters(coordsLngLat[i], start, end);
+    if (d > maxDist) {
+      maxDist = d;
+      maxIdx = i;
+    }
+  }
+  if (maxDist > epsilonMeters) {
+    const left = simplifyCoordinatesRdp(coordsLngLat.slice(0, maxIdx + 1), epsilonMeters);
+    const right = simplifyCoordinatesRdp(coordsLngLat.slice(maxIdx), epsilonMeters);
+    return left.slice(0, -1).concat(right);
+  }
+  return [start, end];
 }
 
 /**
@@ -108,9 +365,6 @@ export function decodePolyline(encoded = '', precision = 6) {
   return coords;
 }
 
-/**
- * Clean up expired cache items periodically or when limit is reached
- */
 const pruneCache = () => {
   const now = Date.now();
   for (const [key, entry] of routeCache.entries()) {
@@ -119,41 +373,105 @@ const pruneCache = () => {
     }
   }
   if (routeCache.size > CARDIO_CONFIG.CACHE_MAX_ENTRIES) {
-    // Drop oldest entries
     const keys = Array.from(routeCache.keys()).slice(0, 50);
     keys.forEach((k) => routeCache.delete(k));
   }
 };
 
-/**
- * Calculate destination point given distance and bearing using spherical trigonometry
- */
-export const getDestinationPoint = (start, distanceMeters, bearingDeg) => {
-  const R = 6371000; // Earth radius in meters
-  const δ = distanceMeters / R;
-  const θ = (bearingDeg * Math.PI) / 180;
-  const φ1 = (start.lat * Math.PI) / 180;
-  const λ1 = (start.lng * Math.PI) / 180;
+const computeBbox = (coordinates = []) => {
+  if (!coordinates.length) return [0, 0, 0, 0];
+  let minLng = Infinity;
+  let minLat = Infinity;
+  let maxLng = -Infinity;
+  let maxLat = -Infinity;
+  for (const [lng, lat] of coordinates) {
+    if (lng < minLng) minLng = lng;
+    if (lng > maxLng) maxLng = lng;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  }
+  return [minLng, minLat, maxLng, maxLat];
+};
 
-  const sinφ1 = Math.sin(φ1);
-  const cosφ1 = Math.cos(φ1);
-  const sinδ = Math.sin(δ);
-  const cosδ = Math.cos(δ);
-
-  const sinφ2 = sinφ1 * cosδ + cosφ1 * sinδ * Math.cos(θ);
-  const φ2 = Math.asin(sinφ2);
-  const y = Math.sin(θ) * sinδ * cosφ1;
-  const x = cosδ - sinφ1 * sinφ2;
-  const λ2 = λ1 + Math.atan2(y, x);
+const buildRouteMetrics = ({
+  coordinates = [],
+  distanceMeters,
+  providerDistanceMeters = null,
+  targetMeters = 0,
+  provider = 'cached-circuit',
+  isSynthetic = false,
+  streetNames = [],
+  maneuverCount = null,
+  backtrackingRatio = null,
+  latencyMs = null,
+}) => {
+  const geometryLengthMeters = Math.round(measurePolylineMeters(coordinates));
+  const resolvedDist = Math.round(distanceMeters || geometryLengthMeters);
+  const resolvedProviderDist = Math.round(providerDistanceMeters || resolvedDist);
+  const effectiveTarget = Math.max(1, targetMeters || resolvedDist);
+  const distanceErrorPercent = Number(
+    ((Math.abs(resolvedDist - effectiveTarget) / effectiveTarget) * 100).toFixed(2)
+  );
+  const geometryDriftPercent =
+    geometryLengthMeters > 0
+      ? Number(
+          (
+            (Math.abs(resolvedDist - geometryLengthMeters) / geometryLengthMeters) *
+            100
+          ).toFixed(2)
+        )
+      : 0;
+  const computedBacktrack =
+    backtrackingRatio !== null && backtrackingRatio !== undefined
+      ? backtrackingRatio
+      : computeBacktrackingRatio(coordinates);
+  const { turnsCount, turnsPerKm } = computeTurnsMetrics(coordinates, maneuverCount);
+  const uniqueStreets = Array.from(new Set((streetNames || []).filter(Boolean)));
 
   return {
-    lat: (φ2 * 180) / Math.PI,
-    lng: (((λ2 * 180) / Math.PI + 540) % 360) - 180,
+    geometryLengthMeters,
+    providerDistanceMeters: resolvedProviderDist,
+    distanceErrorPercent,
+    geometryDriftPercent,
+    isSnappedToNetwork: !isSynthetic && provider !== 'cached-circuit',
+    streetCount: uniqueStreets.length,
+    sampleStreets: uniqueStreets.slice(0, 6),
+    backtrackingRatio: computedBacktrack,
+    turnsCount,
+    turnsPerKm,
+    latencyMs: latencyMs !== null ? Math.round(latencyMs) : null,
   };
 };
 
 /**
- * Generate a synthetic road work circuit (Used in Dev/Test when ORS key is not set)
+ * Calculate destination point given distance and bearing using spherical trigonometry.
+ */
+export const getDestinationPoint = (start, distanceMeters, bearingDeg) => {
+  const R = 6371000;
+  const d = distanceMeters / R;
+  const t = (bearingDeg * Math.PI) / 180;
+  const p1 = (start.lat * Math.PI) / 180;
+  const l1 = (start.lng * Math.PI) / 180;
+
+  const sinP1 = Math.sin(p1);
+  const cosP1 = Math.cos(p1);
+  const sinD = Math.sin(d);
+  const cosD = Math.cos(d);
+
+  const sinP2 = sinP1 * cosD + cosP1 * sinD * Math.cos(t);
+  const p2 = Math.asin(sinP2);
+  const y = Math.sin(t) * sinD * cosP1;
+  const x = cosD - sinP1 * sinP2;
+  const l2 = l1 + Math.atan2(y, x);
+
+  return {
+    lat: (p2 * 180) / Math.PI,
+    lng: (((l2 * 180) / Math.PI + 540) % 360) - 180,
+  };
+};
+
+/**
+ * Generate a calibrated offline/test synthetic circuit (used strictly in offline unit tests).
  */
 export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) => {
   const coordinates = [];
@@ -166,9 +484,8 @@ export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) 
   let turnaroundIndex = null;
 
   if (mode === 'out-and-back') {
-    // Out & Back: Out to targetMeters / 2 along bearing, then reversed back to start
     const halfDist = targetMeters / 2;
-    const bearingDeg = ((seed * 47) % 360);
+    const bearingDeg = (seed * 47) % 360;
     const turnaround = getDestinationPoint(start, halfDist, bearingDeg);
     turnaroundPoint = [Number(turnaround.lng.toFixed(6)), Number(turnaround.lat.toFixed(6))];
 
@@ -176,7 +493,6 @@ export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) 
     const forwardCoords = [];
     for (let i = 0; i <= numSegments; i++) {
       const frac = i / numSegments;
-      // Slight sinusoidal curve to mimic urban road network
       const lateralWiggleMeters = Math.sin(frac * Math.PI) * (halfDist * 0.08) * Math.sin(seed);
       const perpAngle = ((bearingDeg + 90) * Math.PI) / 180;
       const dLatWiggle = (lateralWiggleMeters * Math.cos(perpAngle)) / metersPerDegLat;
@@ -201,8 +517,6 @@ export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) 
     const returnCoords = [...forwardCoords].reverse().slice(1);
     coordinates.push(...forwardCoords, ...returnCoords);
   } else {
-    // Loop mode: organic circle circuit starting and ending at `start` on the perimeter,
-    // calibrated iteratively so cumulative geodesic distance matches targetMeters within +-1%.
     let radius = targetMeters / (2 * Math.PI);
     const numPoints = 24;
     const rotationOffset = ((seed * 37) % 360) * (Math.PI / 180);
@@ -219,7 +533,10 @@ export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) 
           const rWiggle = r * (1 + 0.04 * Math.sin(angle * 3 + seed));
           const dLat = (rWiggle * Math.cos(angle)) / metersPerDegLat;
           const dLng = (rWiggle * Math.sin(angle)) / metersPerDegLng;
-          pts.push([Number((centerLng + dLng).toFixed(6)), Number((centerLat + dLat).toFixed(6))]);
+          pts.push([
+            Number((centerLng + dLng).toFixed(6)),
+            Number((centerLat + dLat).toFixed(6)),
+          ]);
         }
       }
       return pts;
@@ -240,20 +557,20 @@ export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) 
     ((Math.abs(finalMeters - targetMeters) / Math.max(1, targetMeters)) * 100).toFixed(2)
   );
   const distanceMarkers = computeCumulativeDistanceMarkers(coordinates, 1000);
-
-  // Calculate bbox: [minLng, minLat, maxLng, maxLat]
-  const lngs = coordinates.map((c) => c[0]);
-  const lats = coordinates.map((c) => c[1]);
-  const bbox = [
-    Math.min(...lngs),
-    Math.min(...lats),
-    Math.max(...lngs),
-    Math.max(...lats),
-  ];
-
+  const bbox = computeBbox(coordinates);
   const estimatedDurationSec = Math.round(
     (finalMeters / 1000) * CARDIO_CONFIG.DEFAULT_PACE_SEC_PER_KM
   );
+  const metrics = buildRouteMetrics({
+    coordinates,
+    distanceMeters: finalMeters,
+    providerDistanceMeters: finalMeters,
+    targetMeters,
+    provider: 'cached-circuit',
+    isSynthetic: true,
+    backtrackingRatio: mode === 'out-and-back' ? 0 : 0,
+    latencyMs: 1,
+  });
 
   return {
     routeId: `route_sim_${Date.now()}_${seed}`,
@@ -273,14 +590,12 @@ export const generateSyntheticRoute = ({ start, targetMeters, mode, seed = 1 }) 
     turnaroundPoint,
     turnaroundIndex,
     bbox,
-    attribution: 'Calibrated Geodesic Circuit | © OpenStreetMap contributors',
+    attribution: 'Offline Test Circuit | © OpenStreetMap contributors',
     isSynthetic: true,
+    metrics,
   };
 };
 
-/**
- * Generate synthetic loop alternatives (for dev/test or multi-candidate preview)
- */
 export const generateSyntheticAlternatives = ({ start, targetMeters, mode, baseSeed = 42 }) => {
   const seeds = [baseSeed, (baseSeed + 19) % 10000, (baseSeed + 41) % 10000];
   const labels = ['Loop A', 'Loop B', 'Loop C'];
@@ -295,13 +610,15 @@ export const generateSyntheticAlternatives = ({ start, targetMeters, mode, baseS
       estimatedDurationSec: syn.estimatedDurationSec,
       geometry: syn.geometry,
       bbox: syn.bbox,
-      tolerancePercent: 0,
+      tolerancePercent: syn.tolerancePercent,
+      provider: syn.provider,
+      metrics: syn.metrics,
     };
   });
 };
 
 /**
- * Execute call to OpenRouteService Directions API with timeout
+ * Execute call to OpenRouteService Directions API with timeout.
  */
 const callOrsDirections = async (body, apiKey) => {
   const controller = new AbortController();
@@ -325,7 +642,7 @@ const callOrsDirections = async (body, apiKey) => {
       let parsed = {};
       try {
         parsed = JSON.parse(errText);
-      } catch (e) {}
+      } catch {}
 
       const errorCode = parsed.error?.code;
 
@@ -363,7 +680,9 @@ const callOrsDirections = async (body, apiKey) => {
           'OpenRouteService is temporarily unavailable. You can continue road work with Free Run mode.'
         );
       } else {
-        throw ApiError.badRequest(parsed.error?.message || 'OpenRouteService route generation error.');
+        throw ApiError.badRequest(
+          parsed.error?.message || 'OpenRouteService route generation error.'
+        );
       }
     }
 
@@ -380,18 +699,38 @@ const callOrsDirections = async (body, apiKey) => {
   }
 };
 
+const loopPointsCountForTarget = (targetMeters = 3000) => {
+  if (targetMeters <= 3500) return 4;
+  if (targetMeters <= 12000) return 5;
+  return 6;
+};
+
 /**
- * Builds closed polygon waypoints [lng, lat] around `start` for pedestrian loop solving.
+ * Builds perimeter polygon waypoints [lng, lat] with `start` strictly on the loop perimeter.
  */
-export function buildLoopWaypoints({ start, radiusMeters, pointsCount = 4, seed = 1 }) {
+export function buildLoopWaypoints({
+  start,
+  radiusMeters,
+  pointsCount = 4,
+  seed = 1,
+  bearingDeg = null,
+  direction = 1,
+  elongation = 1.0,
+}) {
+  const safeCount = Math.max(3, Math.min(6, pointsCount));
+  const heading =
+    bearingDeg !== null && bearingDeg !== undefined
+      ? ((bearingDeg % 360) + 360) % 360
+      : (seed * 37) % 360;
+  const loopCenter = getDestinationPoint(start, radiusMeters * elongation, heading);
+  const startAngleOnCircle = (heading + 180) % 360;
+  const dirSign = direction < 0 ? -1 : 1;
+
   const waypoints = [[Number(start.lng), Number(start.lat)]];
-  const baseBearingDeg = ((seed * 37) % 360);
-  // Start stepping radially out around a closed polygon starting/returning to `start`
-  for (let k = 0; k < pointsCount; k++) {
-    const bearingDeg = (baseBearingDeg + (k * 360) / pointsCount) % 360;
-    // Offset loop center perpendicular to initial direction so `start` sits on perimeter
-    const spokeMeters = k === pointsCount - 1 ? radiusMeters * 0.85 : radiusMeters * (1 + 0.08 * Math.sin(k + seed));
-    const pt = getDestinationPoint(start, spokeMeters, bearingDeg);
+  for (let k = 1; k < safeCount; k++) {
+    const angleDeg = (startAngleOnCircle + dirSign * ((k * 360) / safeCount) + 360) % 360;
+    const wiggle = 1 + 0.04 * Math.sin(k * 1.7 + seed);
+    const pt = getDestinationPoint(loopCenter, radiusMeters * wiggle, angleDeg);
     waypoints.push([Number(pt.lng.toFixed(6)), Number(pt.lat.toFixed(6))]);
   }
   waypoints.push([Number(start.lng), Number(start.lat)]);
@@ -406,22 +745,54 @@ export async function fetchOsrmFootRoute(
   { timeoutMs = CARDIO_CONFIG.PROVIDER_TIMEOUT_MS, fetchImpl = fetch } = {}
 ) {
   const coordStr = coordsLngLat.map((c) => `${c[0]},${c[1]}`).join(';');
-  const url = `${CARDIO_CONFIG.OSRM_FOOT_URL}/${coordStr}?overview=full&geometries=geojson&steps=false`;
+  const url = `${CARDIO_CONFIG.OSRM_FOOT_URL}/${coordStr}?overview=full&geometries=geojson&steps=true&continue_straight=true`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetchImpl(url, { method: 'GET', signal: controller.signal });
     clearTimeout(timer);
-    if (!res.ok) throw new Error(`OSRM Foot HTTP ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(`OSRM Foot HTTP ${res.status}`);
+      err.httpStatus = res.status;
+      if (res.status === 429 && res.headers?.get) {
+        const ra = parseInt(res.headers.get('retry-after') || '', 10);
+        if (Number.isFinite(ra)) err.retryAfter = ra;
+      }
+      throw err;
+    }
     const data = await res.json();
     const route = data?.routes?.[0];
     if (!route?.geometry?.coordinates?.length) {
       throw new Error('OSRM Foot returned empty route geometry');
     }
+    const coordinates = route.geometry.coordinates;
+    const streetNames = [];
+    let maneuverCount = 0;
+    for (const leg of route.legs || []) {
+      for (const step of leg.steps || []) {
+        if (step.name && typeof step.name === 'string' && step.name.trim()) {
+          streetNames.push(step.name.trim());
+        }
+        const mType = step.maneuver?.type;
+        if (mType && mType !== 'depart' && mType !== 'arrive') {
+          maneuverCount += 1;
+        }
+      }
+    }
+    const providerDistanceMeters = Math.round(route.distance || 0);
+    const geometryLengthMeters = Math.round(measurePolylineMeters(coordinates));
+    const distanceMeters =
+      coordinates.length > 4
+        ? geometryLengthMeters
+        : providerDistanceMeters || geometryLengthMeters;
+
     return {
-      coordinates: route.geometry.coordinates,
-      distanceMeters: Math.round(route.distance || measurePolylineMeters(route.geometry.coordinates)),
+      coordinates,
+      distanceMeters,
+      providerDistanceMeters: providerDistanceMeters || distanceMeters,
       durationSec: Math.round(route.duration || 0),
+      streetNames,
+      maneuverCount,
       provider: 'osrm-foot',
       attribution: 'OSRM Foot | © OpenStreetMap contributors',
     };
@@ -447,30 +818,62 @@ export async function fetchValhallaPedestrianRoute(
       body: JSON.stringify({
         locations: coordsLngLat.map(([lon, lat]) => ({ lon, lat })),
         costing: 'pedestrian',
+        costing_options: {
+          pedestrian: {
+            walkway_factor: 0.85,
+            use_ferry: 0,
+            use_hills: 0.3,
+          },
+        },
         directions_options: { units: 'kilometers' },
       }),
       signal: controller.signal,
     });
     clearTimeout(timer);
-    if (!res.ok) throw new Error(`Valhalla HTTP ${res.status}`);
+    if (!res.ok) {
+      const err = new Error(`Valhalla HTTP ${res.status}`);
+      err.httpStatus = res.status;
+      if (res.status === 429 && res.headers?.get) {
+        const ra = parseInt(res.headers.get('retry-after') || '', 10);
+        if (Number.isFinite(ra)) err.retryAfter = ra;
+      }
+      throw err;
+    }
     const data = await res.json();
     const legs = data?.trip?.legs || [];
     if (legs.length === 0) throw new Error('Valhalla returned empty trip legs');
     const coords = [];
+    const streetNames = [];
+    let maneuverCount = 0;
     for (const leg of legs) {
       if (leg.shape) {
         const decoded = decodePolyline(leg.shape, 6);
         if (coords.length > 0 && decoded.length > 0) coords.push(...decoded.slice(1));
         else coords.push(...decoded);
       }
+      for (const m of leg.maneuvers || []) {
+        if (Array.isArray(m.street_names)) {
+          m.street_names.forEach((s) => s && streetNames.push(String(s).trim()));
+        }
+        if (m.type > 1 && m.type < 25) maneuverCount += 1;
+      }
     }
     if (coords.length < 2) throw new Error('Valhalla decoded empty polyline');
     const summaryKm = data?.trip?.summary?.length;
-    const distMeters = summaryKm ? Math.round(summaryKm * 1000) : Math.round(measurePolylineMeters(coords));
+    const providerDistanceMeters = summaryKm ? Math.round(summaryKm * 1000) : 0;
+    const geometryLengthMeters = Math.round(measurePolylineMeters(coords));
+    const distanceMeters =
+      coords.length > 4
+        ? geometryLengthMeters
+        : providerDistanceMeters || geometryLengthMeters;
+
     return {
       coordinates: coords,
-      distanceMeters: distMeters,
+      distanceMeters,
+      providerDistanceMeters: providerDistanceMeters || distanceMeters,
       durationSec: Math.round(data?.trip?.summary?.time || 0),
+      streetNames,
+      maneuverCount,
       provider: 'valhalla-pedestrian',
       attribution: 'Valhalla Pedestrian | © OpenStreetMap contributors',
     };
@@ -481,58 +884,317 @@ export async function fetchValhallaPedestrianRoute(
 }
 
 /**
- * Iteratively calibrates loop radius until actual routed distance lands within +-5% of targetMeters.
+ * Tier 2b: BRouter OSM pedestrian/shortest router (reliable OSM GeoJSON waypoints router).
+ */
+export async function fetchBrouterRoute(
+  coordsLngLat = [],
+  { timeoutMs = CARDIO_CONFIG.PROVIDER_TIMEOUT_MS, fetchImpl = fetch } = {}
+) {
+  const lonlats = coordsLngLat.map((c) => `${c[0]},${c[1]}`).join('|');
+  const params = new URLSearchParams({
+    lonlats,
+    profile: 'shortest',
+    alternativeidx: '0',
+    format: 'geojson',
+  });
+  const url = `${CARDIO_CONFIG.BROUTER_URL}?${params.toString()}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(url, { method: 'GET', signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) {
+      const err = new Error(`BRouter HTTP ${res.status}`);
+      err.httpStatus = res.status;
+      if (res.status === 429 && res.headers?.get) {
+        const ra = parseInt(res.headers.get('retry-after') || '', 10);
+        if (Number.isFinite(ra)) err.retryAfter = ra;
+      }
+      throw err;
+    }
+
+    const data = await res.json();
+    const feat = data?.features?.[0];
+    const props = feat?.properties || {};
+    const hasBrouterSignature =
+      props['track-length'] !== undefined || String(props.creator || '').includes('BRouter');
+    if (!hasBrouterSignature) {
+      throw new Error('Not a BRouter GeoJSON response');
+    }
+
+    const rawCoords = feat?.geometry?.coordinates || [];
+    const coordinates = rawCoords
+      .map((c) => [Number(c[0]), Number(c[1])])
+      .filter((c) => Number.isFinite(c[0]) && Number.isFinite(c[1]));
+    if (coordinates.length < 2) {
+      throw new Error('BRouter returned empty geometry');
+    }
+
+    const streetNames = [];
+    const messages = Array.isArray(props.messages) ? props.messages : [];
+    if (messages.length > 1) {
+      const header = messages[0].map((col) => String(col || '').toLowerCase());
+      const tagsIdx = header.indexOf('waytags');
+      for (let i = 1; i < messages.length; i++) {
+        const row = messages[i];
+        const wayTags = String((tagsIdx >= 0 ? row[tagsIdx] : row[row.length - 2]) || '');
+        if (!wayTags) continue;
+        const nameMatch = wayTags.match(/(?:^|\s)name=([^\s].*?)(?=\s+[a-z0-9_:-]+=|$)/i);
+        const highwayMatch = wayTags.match(/(?:^|\s)highway=([^\s]+)/i);
+        if (nameMatch?.[1]) streetNames.push(nameMatch[1].trim());
+        else if (highwayMatch?.[1]) streetNames.push(`osm:${highwayMatch[1].trim()}`);
+      }
+    }
+
+    const providerDistanceMeters = Math.round(Number(props['track-length']) || 0);
+    const geometryLengthMeters = Math.round(measurePolylineMeters(coordinates));
+    const distanceMeters =
+      coordinates.length > 4
+        ? geometryLengthMeters
+        : providerDistanceMeters || geometryLengthMeters;
+
+    return {
+      coordinates,
+      distanceMeters,
+      providerDistanceMeters: providerDistanceMeters || distanceMeters,
+      durationSec: Math.round(Number(props['total-time']) || 0),
+      streetNames,
+      maneuverCount: null,
+      provider: 'brouter-pedestrian',
+      attribution: 'BRouter | © OpenStreetMap contributors',
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    throw err;
+  }
+}
+
+/**
+ * Multi-sector quality-aware loop solver: calibrates street loop radius and compares compass sectors
+ * so loops follow real walkable streets cleanly with low distance error and low backtracking.
  */
 export async function solveCalibratedLoopCircuit({
   start,
   targetMeters,
   seed = 1,
+  bearingDeg = null,
+  direction = 1,
   routeWaypointsFn,
-  maxIterations = 5,
+  maxIterations = 4,
   tolerancePercentLimit = CARDIO_CONFIG.LOOP_TOLERANCE_PRIMARY || 5,
+  maxSectors = 3,
 }) {
-  // Initial radial estimate (~1.35 urban road detour factor)
-  let radiusMeters = Math.max(80, targetMeters / (2 * Math.PI * 1.35));
+  const baseHeading =
+    bearingDeg !== null && bearingDeg !== undefined
+      ? ((bearingDeg % 360) + 360) % 360
+      : (seed * 37) % 360;
+  const sectorOffsets = [0, 90, 180, 270, 45, 225];
+  const pointsCount = loopPointsCountForTarget(targetMeters);
+
   let best = null;
-  let bestDiff = Infinity;
+  let bestScore = Infinity;
+  let sectorsSucceeded = 0;
+  let lastLoopError = null;
 
-  for (let iter = 0; iter < maxIterations; iter++) {
-    const loopWaypoints = buildLoopWaypoints({
-      start,
-      radiusMeters,
-      pointsCount: 4,
-      seed: seed + iter * 7,
-    });
-    const routed = await routeWaypointsFn(loopWaypoints, radiusMeters, iter);
-    if (!routed?.coordinates?.length || !routed.distanceMeters) continue;
+  for (let sIdx = 0; sIdx < sectorOffsets.length && sectorsSucceeded < maxSectors; sIdx++) {
+    const sectorBearing = (baseHeading + sectorOffsets[sIdx]) % 360;
+    let radiusMeters = Math.max(80, targetMeters / (2 * Math.PI * 1.42));
+    let sectorHadRoute = false;
 
-    const diff = Math.abs(routed.distanceMeters - targetMeters);
-    const pctDiff = (diff / Math.max(1, targetMeters)) * 100;
+    for (let iter = 0; iter < maxIterations; iter++) {
+      const loopWaypoints = buildLoopWaypoints({
+        start,
+        radiusMeters,
+        pointsCount,
+        seed: seed + iter * 7 + sIdx * 11,
+        bearingDeg: sectorBearing,
+        direction,
+      });
 
-    if (diff < bestDiff) {
-      bestDiff = diff;
-      best = {
-        ...routed,
-        tolerancePercent: Number(pctDiff.toFixed(2)),
-        iterationsUsed: iter + 1,
-      };
+      let routed;
+      try {
+        routed = await routeWaypointsFn(loopWaypoints, radiusMeters, iter);
+      } catch (err) {
+        lastLoopError = err;
+        // Hard API, timeout, or network errors propagate immediately without wasting retries across sectors.
+        if (isProviderFatalError(err)) {
+          throw err;
+        }
+        // Retry once on transient roundtrip/400 before advancing sectors
+        if (sIdx === 0 && iter === 0) {
+          radiusMeters = Math.max(80, radiusMeters * 0.8);
+          continue;
+        }
+        break;
+      }
+
+      if (!routed?.coordinates?.length || !routed.distanceMeters) continue;
+      sectorHadRoute = true;
+
+      const diff = Math.abs(routed.distanceMeters - targetMeters);
+      const pctDiff = (diff / Math.max(1, targetMeters)) * 100;
+      const backtrackingRatio =
+        routed.coordinates.length > 4 ? computeBacktrackingRatio(routed.coordinates) : 0;
+      const score = pctDiff + backtrackingRatio * 45;
+
+      if (score < bestScore) {
+        bestScore = score;
+        best = {
+          ...routed,
+          tolerancePercent: Number(pctDiff.toFixed(2)),
+          backtrackingRatio,
+          iterationsUsed: iter + 1,
+          sectorBearing,
+        };
+      }
+
+      if (pctDiff <= tolerancePercentLimit && backtrackingRatio <= 0.22) {
+        return best;
+      }
+
+      const scaleFactor = clamp(targetMeters / Math.max(1, routed.distanceMeters), 0.4, 2.5);
+      radiusMeters = Math.max(80, radiusMeters * scaleFactor);
     }
 
-    if (pctDiff <= tolerancePercentLimit) {
-      break;
+    if (sectorHadRoute) {
+      sectorsSucceeded += 1;
+      if (
+        best &&
+        best.tolerancePercent <= tolerancePercentLimit * 1.5 &&
+        (best.backtrackingRatio ?? 0) <= 0.25
+      ) {
+        break;
+      }
     }
+  }
 
-    // Multiplicative proportional correction clamped cleanly
-    const scaleFactor = Math.max(0.55, Math.min(1.8, targetMeters / Math.max(1, routed.distanceMeters)));
-    radiusMeters = Math.max(80, radiusMeters * scaleFactor);
+  if (!best && lastLoopError) {
+    throw lastLoopError;
   }
 
   return best;
 }
 
 /**
- * Executes 4-tier Nigerian OSM Pedestrian Routing Fallback Chain:
- * Tier 1: OSRM Foot -> Tier 2: Valhalla Pedestrian -> Tier 3: OpenRouteService (if key) -> Tier 4: Calibrated Geodesic Cache
+ * Calibrates a pedestrian Out & Back route along real streets and trims the outbound leg to exact
+ * targetMeters / 2 so turnaround `T` sits cleanly on the street network with minimal target error.
+ */
+export async function solveCalibratedOutAndBack({
+  start,
+  targetMeters,
+  destination = null,
+  bearing = null,
+  seed = 1,
+  routeWaypointsFn,
+}) {
+  const halfTarget = Math.max(50, targetMeters / 2);
+
+  if (destination && destination.lat !== undefined && destination.lng !== undefined) {
+    const oneWay = await routeWaypointsFn([
+      [Number(start.lng), Number(start.lat)],
+      [Number(destination.lng), Number(destination.lat)],
+    ]);
+    if (!oneWay?.coordinates?.length || oneWay.coordinates.length < 2) return null;
+    const rev = [...oneWay.coordinates].reverse().slice(1);
+    const fullCoords = [...oneWay.coordinates, ...rev];
+    const measuredFull =
+      fullCoords.length > 4
+        ? Math.round(measurePolylineMeters(fullCoords))
+        : Math.round(oneWay.distanceMeters * 2);
+    return {
+      ...oneWay,
+      coordinates: fullCoords,
+      distanceMeters: measuredFull,
+      providerDistanceMeters: Math.round((oneWay.providerDistanceMeters || oneWay.distanceMeters) * 2),
+      turnaroundPoint: oneWay.coordinates[oneWay.coordinates.length - 1],
+      turnaroundIndex: oneWay.coordinates.length - 1,
+      backtrackingRatio: 0,
+    };
+  }
+
+  const baseBearing =
+    bearing !== null && bearing !== undefined ? ((bearing % 360) + 360) % 360 : (seed * 47) % 360;
+  const candidateBearings = [0, 75, 160, 250].map((off) => (baseBearing + off) % 360);
+
+  let bestOneWay = null;
+  let bestScore = Infinity;
+  let lastOutError = null;
+
+  for (const brg of candidateBearings) {
+    let crowMeters = Math.max(80, halfTarget / 1.12);
+    let reachedHalf = false;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const dest = getDestinationPoint(start, crowMeters, brg);
+      let oneWay;
+      try {
+        oneWay = await routeWaypointsFn([
+          [Number(start.lng), Number(start.lat)],
+          [Number(dest.lng.toFixed(6)), Number(dest.lat.toFixed(6))],
+        ]);
+      } catch (err) {
+        lastOutError = err;
+        if (isProviderFatalError(err)) {
+          throw err;
+        }
+        break;
+      }
+
+      if (!oneWay?.coordinates?.length || oneWay.coordinates.length < 2) break;
+      const polyLen = measurePolylineMeters(oneWay.coordinates) || oneWay.distanceMeters;
+      const shortfall = polyLen < halfTarget ? halfTarget - polyLen : 0;
+      const excessPenalty = polyLen > halfTarget * 2.5 ? polyLen * 0.05 : 0;
+      const score = shortfall + excessPenalty;
+
+      if (score < bestScore) {
+        bestScore = score;
+        bestOneWay = oneWay;
+      }
+
+      if (polyLen >= halfTarget) {
+        bestOneWay = oneWay;
+        reachedHalf = true;
+        break;
+      }
+
+      crowMeters = clamp(crowMeters * (halfTarget / Math.max(50, polyLen)) * 1.18, 100, halfTarget * 1.8);
+    }
+
+    if (reachedHalf) break;
+  }
+
+  if (!bestOneWay?.coordinates?.length || bestOneWay.coordinates.length < 2) {
+    if (lastOutError) throw lastOutError;
+    return null;
+  }
+
+  const outboundLen = measurePolylineMeters(bestOneWay.coordinates);
+  const outboundCoords =
+    outboundLen > halfTarget
+      ? trimPolylineToDistance(bestOneWay.coordinates, halfTarget).coordinates
+      : bestOneWay.coordinates;
+
+  const returnCoords = [...outboundCoords].reverse().slice(1);
+  const fullCoords = [...outboundCoords, ...returnCoords];
+  const fullDist =
+    fullCoords.length > 4
+      ? Math.round(measurePolylineMeters(fullCoords))
+      : Math.round((bestOneWay.distanceMeters || outboundLen) * 2);
+
+  return {
+    ...bestOneWay,
+    coordinates: fullCoords,
+    distanceMeters: fullDist,
+    providerDistanceMeters: fullDist,
+    turnaroundPoint: outboundCoords[outboundCoords.length - 1],
+    turnaroundIndex: outboundCoords.length - 1,
+    backtrackingRatio: 0,
+  };
+}
+
+/**
+ * Executes 3-provider live OSM pedestrian routing chain (OSRM Foot -> Valhalla Pedestrian -> OpenRouteService),
+ * falling back to deterministic geodesic routes ONLY when `skipLiveNetwork === true` in offline tests.
  */
 export async function routeViaFallbackChain({
   start,
@@ -541,12 +1203,17 @@ export async function routeViaFallbackChain({
   waypoints = [],
   destination = null,
   bearing = null,
+  direction = 1,
   seed = 1,
   preferences = {},
   fetchImpl = fetch,
   skipLiveNetwork = false,
   customProviders = null,
+  allowSyntheticFallback = null,
+  loopMaxIterations = 4,
+  loopMaxSectors = 3,
 } = {}) {
+  const startedMs = Date.now();
   const apiKey = env.ORS_API_KEY;
   const hasOrsKey = Boolean(apiKey && apiKey.trim() !== '' && apiKey !== 'your_ors_api_key_here');
   const chainTried = [];
@@ -557,10 +1224,22 @@ export async function routeViaFallbackChain({
 
   const osrmCaller =
     customProviders?.osrm ||
-    ((coords) => fetchOsrmFootRoute(coords, { timeoutMs: CARDIO_CONFIG.PROVIDER_TIMEOUT_MS, fetchImpl }));
+    ((coords) =>
+      fetchOsrmFootRoute(coords, { timeoutMs: CARDIO_CONFIG.PROVIDER_TIMEOUT_MS, fetchImpl }));
   const valhallaCaller =
     customProviders?.valhalla ||
-    ((coords) => fetchValhallaPedestrianRoute(coords, { timeoutMs: CARDIO_CONFIG.PROVIDER_TIMEOUT_MS, fetchImpl }));
+    ((coords) =>
+      fetchValhallaPedestrianRoute(coords, {
+        timeoutMs: CARDIO_CONFIG.PROVIDER_TIMEOUT_MS,
+        fetchImpl,
+      }));
+  const brouterCaller =
+    customProviders?.brouter ||
+    ((coords) =>
+      fetchBrouterRoute(coords, {
+        timeoutMs: CARDIO_CONFIG.PROVIDER_TIMEOUT_MS,
+        fetchImpl,
+      }));
   const orsCaller =
     customProviders?.ors ||
     (async (coords, extraBody = {}) => {
@@ -573,46 +1252,98 @@ export async function routeViaFallbackChain({
       );
       const feat = geojson?.features?.[0];
       if (!feat) throw new Error('ORS empty feature');
+      const coordsOut = feat.geometry?.coordinates || [];
+      const summaryDist = Math.round(feat.properties?.summary?.distance || 0);
+      const geomDist = Math.round(measurePolylineMeters(coordsOut));
+      const streetNames = [];
+      for (const seg of feat.properties?.segments || []) {
+        for (const st of seg.steps || []) {
+          if (st.name && st.name !== '-') streetNames.push(st.name);
+        }
+      }
       return {
-        coordinates: feat.geometry.coordinates,
-        distanceMeters: Math.round(feat.properties.summary.distance),
+        coordinates: coordsOut,
+        distanceMeters: coordsOut.length > 4 ? geomDist : summaryDist || geomDist,
+        providerDistanceMeters: summaryDist || geomDist,
+        streetNames,
         provider: 'ors-foot',
         attribution: 'openrouteservice.org | © OpenStreetMap contributors',
       };
     });
 
-  const buildDirectCoords = () => {
-    if (mode === 'custom' && Array.isArray(waypoints) && waypoints.length > 0) {
-      return [
-        [start.lng, start.lat],
-        ...waypoints.filter((w) => w?.lng !== undefined && w?.lat !== undefined).map((w) => [w.lng, w.lat]),
-      ];
-    }
-    const halfDist = targetMeters / 2;
-    const chosenBearing = bearing !== null ? bearing : (seed * 47) % 360;
-    const dest = destination || getDestinationPoint(start, halfDist, chosenBearing);
-    return [
-      [start.lng, start.lat],
-      [Number(dest.lng.toFixed(6)), Number(dest.lat.toFixed(6))],
+  const buildCustomCoords = () => {
+    const raw = [
+      [Number(start.lng), Number(start.lat)],
+      ...(waypoints || [])
+        .filter((w) => w?.lng !== undefined && w?.lat !== undefined)
+        .map((w) => [Number(w.lng), Number(w.lat)]),
     ];
+    const deduped = [];
+    for (const pt of raw) {
+      if (
+        deduped.length === 0 ||
+        haversineDistanceMetersBackend(deduped[deduped.length - 1], pt) >= 5
+      ) {
+        deduped.push(pt);
+      }
+    }
+    return deduped;
   };
 
-  const providerEntries = [
-    { name: 'osrm-foot', enabled: !skipLiveNetwork || Boolean(customProviders?.osrm), caller: osrmCaller },
-    {
-      name: 'valhalla-pedestrian',
-      enabled: !skipLiveNetwork || Boolean(customProviders?.valhalla),
-      caller: valhallaCaller,
-    },
-    {
-      name: 'ors-foot',
-      enabled: (hasOrsKey && !skipLiveNetwork) || Boolean(customProviders?.ors),
-      caller: orsCaller,
-    },
-  ];
+  if (skipLiveNetwork) {
+    chainTried.push('cached-circuit');
+    const fallbackRoute = generateSyntheticRoute({ start, targetMeters, mode, seed });
+    return {
+      ...fallbackRoute,
+      provider: 'cached-circuit',
+      fallbackChainTried: chainTried,
+    };
+  }
+
+  const hasCustom = Boolean(customProviders && Object.keys(customProviders).length > 0);
+  const useCooldown =
+    !hasCustom && fetchImpl === fetch && env.ORS_API_KEY !== 'mock_ors_key_for_testing_123';
+
+  const providerMap = {
+    osrm: { name: 'osrm-foot', caller: osrmCaller },
+    valhalla: { name: 'valhalla-pedestrian', caller: valhallaCaller },
+    brouter: { name: 'brouter-pedestrian', caller: brouterCaller },
+    ors: { name: 'ors-foot', caller: orsCaller },
+  };
+
+  let providerEntries;
+  if (hasCustom) {
+    providerEntries = Object.keys(customProviders)
+      .filter((k) => Boolean(customProviders[k]) && Boolean(providerMap[k]))
+      .map((k) => providerMap[k]);
+  } else {
+    const baseEntries = [
+      { name: 'valhalla-pedestrian', enabled: true, caller: valhallaCaller },
+      { name: 'brouter-pedestrian', enabled: true, caller: brouterCaller },
+      { name: 'osrm-foot', enabled: true, caller: osrmCaller },
+      { name: 'ors-foot', enabled: Boolean(hasOrsKey), caller: orsCaller },
+    ].filter((p) => p.enabled);
+
+    if (useCooldown) {
+      const now = Date.now();
+      const healthy = baseEntries.filter((p) => (providerCooldownUntil.get(p.name) || 0) <= now);
+      const cooled = baseEntries
+        .filter((p) => (providerCooldownUntil.get(p.name) || 0) > now)
+        .sort(
+          (a, b) =>
+            (providerCooldownUntil.get(a.name) || 0) - (providerCooldownUntil.get(b.name) || 0)
+        );
+      providerEntries = [...healthy, ...cooled];
+    } else {
+      providerEntries = baseEntries;
+    }
+  }
+
+  let lastApiError = null;
+  let lastRateLimitRetryAfter = null;
+  let lastError = null;
 
   for (const provider of providerEntries) {
-    if (!provider.enabled) continue;
     chainTried.push(provider.name);
 
     try {
@@ -622,35 +1353,50 @@ export async function routeViaFallbackChain({
           start,
           targetMeters,
           seed,
+          bearingDeg: bearing,
+          direction,
+          routeWaypointsFn: async (coords) => provider.caller(coords),
+          maxIterations: loopMaxIterations,
+          maxSectors: loopMaxSectors,
+        });
+      } else if (mode === 'out-and-back') {
+        rawResult = await solveCalibratedOutAndBack({
+          start,
+          targetMeters,
+          destination,
+          bearing,
+          seed,
           routeWaypointsFn: async (coords) => provider.caller(coords),
         });
       } else {
-        const directCoords = buildDirectCoords();
-        const oneWay = await provider.caller(directCoords);
-        if (oneWay?.coordinates?.length >= 2) {
-          if (mode === 'out-and-back') {
-            const rev = [...oneWay.coordinates].reverse().slice(1);
-            const fullCoords = [...oneWay.coordinates, ...rev];
-            rawResult = {
-              ...oneWay,
-              coordinates: fullCoords,
-              distanceMeters: Math.round(oneWay.distanceMeters * 2),
-              turnaroundPoint: oneWay.coordinates[oneWay.coordinates.length - 1],
-              turnaroundIndex: oneWay.coordinates.length - 1,
-            };
-          } else {
-            rawResult = oneWay;
-          }
+        const directCoords = buildCustomCoords();
+        if (directCoords.length >= 2) {
+          rawResult = await provider.caller(directCoords);
         }
       }
 
       if (rawResult?.coordinates?.length >= 2) {
-        const lngs = rawResult.coordinates.map((c) => c[0]);
-        const lats = rawResult.coordinates.map((c) => c[1]);
+        if (useCooldown) {
+          providerCooldownUntil.delete(provider.name);
+        }
+        const bbox = computeBbox(rawResult.coordinates);
         const distanceMeters = Math.round(rawResult.distanceMeters);
         const tolerancePercent = Number(
           ((Math.abs(distanceMeters - targetMeters) / Math.max(1, targetMeters)) * 100).toFixed(2)
         );
+        const metrics = buildRouteMetrics({
+          coordinates: rawResult.coordinates,
+          distanceMeters,
+          providerDistanceMeters: rawResult.providerDistanceMeters || distanceMeters,
+          targetMeters,
+          provider: provider.name,
+          isSynthetic: false,
+          streetNames: rawResult.streetNames || [],
+          maneuverCount: rawResult.maneuverCount ?? null,
+          backtrackingRatio: rawResult.backtrackingRatio ?? null,
+          latencyMs: Date.now() - startedMs,
+        });
+
         return {
           routeId: `route_${provider.name}_${Date.now()}_${seed}`,
           mode,
@@ -671,27 +1417,60 @@ export async function routeViaFallbackChain({
           distanceMarkers: computeCumulativeDistanceMarkers(rawResult.coordinates, 1000),
           turnaroundPoint: rawResult.turnaroundPoint || null,
           turnaroundIndex: rawResult.turnaroundIndex ?? null,
-          bbox: [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)],
+          bbox,
           attribution: rawResult.attribution,
+          isSynthetic: false,
+          metrics,
         };
       }
-    } catch {
-      // Advance cleanly to next provider in chain
+    } catch (err) {
+      lastError = err;
+      if (useCooldown && shouldCooldownProvider(err)) {
+        providerCooldownUntil.set(provider.name, Date.now() + PROVIDER_COOLDOWN_MS);
+      }
+      if (err instanceof ApiError || err?.statusCode) {
+        lastApiError = err;
+      }
+      if (err?.httpStatus === 429 || err?.statusCode === 429) {
+        lastRateLimitRetryAfter = err.retryAfter || 30;
+      }
     }
   }
 
-  // Tier 4: Calibrated Geodesic Cache/Fallback Circuit
-  chainTried.push('cached-circuit');
-  const fallbackRoute = generateSyntheticRoute({ start, targetMeters, mode, seed });
-  return {
-    ...fallbackRoute,
-    provider: 'cached-circuit',
-    fallbackChainTried: chainTried,
-  };
+  if (lastApiError) {
+    throw lastApiError;
+  }
+  if (lastRateLimitRetryAfter !== null) {
+    const rateErr = new ApiError(
+      429,
+      'Public pedestrian routing servers are temporarily rate-limited. Wait a moment or continue in Free Run mode.'
+    );
+    rateErr.retryAfter = lastRateLimitRetryAfter;
+    throw rateErr;
+  }
+
+  const useSyntheticFallback =
+    allowSyntheticFallback === true || (hasCustom && allowSyntheticFallback !== false);
+  if (useSyntheticFallback) {
+    chainTried.push('cached-circuit');
+    const fallbackRoute = generateSyntheticRoute({ start, targetMeters, mode, seed });
+    return {
+      ...fallbackRoute,
+      provider: 'cached-circuit',
+      fallbackChainTried: chainTried,
+    };
+  }
+
+  throw new ApiError(
+    503,
+    `Walkable routing services (${chainTried.join(', ') || 'OSM'}) are temporarily unreachable${
+      lastError?.message ? `: ${lastError.message}` : ''
+    }. Switch to Free Run mode or retry shortly.`
+  );
 }
 
 /**
- * Main Route Generation Service
+ * Main Route Generation Service.
  */
 export const generateCardioRoute = async ({
   start,
@@ -704,13 +1483,13 @@ export const generateCardioRoute = async ({
   bearing = null,
   fetchImpl = fetch,
   customProviders = null,
+  includeAlternatives = true,
 }) => {
   pruneCache();
 
-  // Cache lookup key
   const cacheKey = `${start.lat.toFixed(4)}_${start.lng.toFixed(4)}_${targetMeters}_${mode}_${seed}_${Boolean(
     preferences.avoidSteps
-  )}_${Boolean(preferences.green)}`;
+  )}_${Boolean(preferences.green)}_${bearing ?? ''}_${(waypoints || []).length}`;
 
   if (!customProviders && routeCache.has(cacheKey)) {
     const cached = routeCache.get(cacheKey);
@@ -723,7 +1502,13 @@ export const generateCardioRoute = async ({
     }
   }
 
-  const skipLiveNetwork = env.NODE_ENV === 'test' && !customProviders;
+  const hasOrsKey = Boolean(
+    env.ORS_API_KEY &&
+      env.ORS_API_KEY.trim() !== '' &&
+      env.ORS_API_KEY !== 'your_ors_api_key_here'
+  );
+  const skipLiveNetwork = env.NODE_ENV === 'test' && !customProviders && !hasOrsKey;
+
   const primary = await routeViaFallbackChain({
     start,
     targetMeters,
@@ -731,6 +1516,7 @@ export const generateCardioRoute = async ({
     waypoints,
     destination,
     bearing,
+    direction: 1,
     seed,
     preferences,
     fetchImpl,
@@ -738,14 +1524,64 @@ export const generateCardioRoute = async ({
     customProviders,
   });
 
-  if (mode === 'loop' && !primary.alternatives) {
-    primary.alternatives = generateSyntheticAlternatives({
-      start,
-      targetMeters,
-      mode,
-      baseSeed: seed,
-    });
-    primary.selectedAlternativeIndex = 0;
+  if (mode === 'loop' && includeAlternatives && !primary.alternatives) {
+    if (skipLiveNetwork || primary.isSynthetic) {
+      primary.alternatives = generateSyntheticAlternatives({
+        start,
+        targetMeters,
+        mode,
+        baseSeed: seed,
+      });
+      primary.selectedAlternativeIndex = 0;
+    } else {
+      const baseHeading =
+        bearing !== null && bearing !== undefined ? bearing : (seed * 37) % 360;
+      const altSpecs = [
+        { label: 'Loop B', bearing: (baseHeading + 120) % 360, direction: -1, seed: (seed + 19) % 10000 },
+        { label: 'Loop C', bearing: (baseHeading + 240) % 360, direction: 1, seed: (seed + 41) % 10000 },
+      ];
+      const settled = await Promise.allSettled(
+        altSpecs.map((spec) =>
+          routeViaFallbackChain({
+            start,
+            targetMeters,
+            mode: 'loop',
+            preferences,
+            bearing: spec.bearing,
+            direction: spec.direction,
+            seed: spec.seed,
+            fetchImpl,
+            skipLiveNetwork: false,
+            customProviders,
+            loopMaxIterations: 3,
+            loopMaxSectors: 1,
+          })
+        )
+      );
+
+      const toAltEntry = (route, idx, label) => ({
+        id: `alt_${idx}_${route.seed}`,
+        label,
+        seed: route.seed,
+        distanceMeters: route.distanceMeters,
+        distanceKm: route.distanceKm,
+        estimatedDurationSec: route.estimatedDurationSec,
+        geometry: route.geometry,
+        bbox: route.bbox,
+        tolerancePercent: route.tolerancePercent,
+        provider: route.provider,
+        metrics: route.metrics,
+      });
+
+      const realAlts = [toAltEntry(primary, 0, 'Loop A')];
+      settled.forEach((res, idx) => {
+        if (res.status === 'fulfilled' && res.value?.geometry?.coordinates?.length >= 2) {
+          realAlts.push(toAltEntry(res.value, idx + 1, altSpecs[idx].label));
+        }
+      });
+      primary.alternatives = realAlts;
+      primary.selectedAlternativeIndex = 0;
+    }
   }
 
   routeCache.set(cacheKey, {
@@ -756,109 +1592,208 @@ export const generateCardioRoute = async ({
   return primary;
 };
 
-/**
- * Snap coordinates to nearest walkable road using HeiGIT Snap API
- * Handles batch snapping up to 50 coordinates; falls back gracefully if point > 350m
- */
-export const snapCoordinatesToRoads = async ({ coordinates = [], radius = 350 }) => {
-  if (!Array.isArray(coordinates) || coordinates.length === 0) {
-    return { snappedCoordinates: [], snappedCount: 0, originalCount: 0 };
-  }
-
-  // Cap at 50 coordinates max as per ORS limits
-  const inputCoords = coordinates.slice(0, 50);
-  const apiKey = env.ORS_API_KEY;
-  const isKeyMissingOrPlaceholder =
-    !apiKey || apiKey.trim() === '' || apiKey === 'your_ors_api_key_here';
-
-  if (isKeyMissingOrPlaceholder || env.NODE_ENV === 'test') {
-    return {
-      snappedCoordinates: inputCoords,
-      snappedCount: inputCoords.length,
-      originalCount: inputCoords.length,
-      isSynthetic: true,
-    };
-  }
-
+const snapPointOsrm = async (coord, radius, fetchImpl) => {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), CARDIO_CONFIG.ORS_TIMEOUT_MS);
-
+  const timer = setTimeout(() => controller.abort(), 4000);
   try {
-    const res = await fetch(CARDIO_CONFIG.ORS_SNAP_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: apiKey,
-      },
-      body: JSON.stringify({
-        locations: inputCoords,
-        radius,
-      }),
-      signal: controller.signal,
-    });
-
-    clearTimeout(timeoutId);
-
-    if (!res.ok) {
-      console.warn(`[snapCoordinatesToRoads] ORS Snap returned status ${res.status}. Falling back to original coords.`);
-      return {
-        snappedCoordinates: inputCoords,
-        snappedCount: inputCoords.length,
-        originalCount: inputCoords.length,
-        fallback: true,
-      };
+    const res = await fetchImpl(
+      `${CARDIO_CONFIG.OSRM_NEAREST_URL}/${coord[0]},${coord[1]}?number=1`,
+      { method: 'GET', signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const wp = data?.waypoints?.[0];
+    if (
+      Array.isArray(wp?.location) &&
+      wp.location.length >= 2 &&
+      (wp.distance === undefined || wp.distance <= radius)
+    ) {
+      return [Number(wp.location[0].toFixed(6)), Number(wp.location[1].toFixed(6))];
     }
-
-    const geojson = await res.json();
-    const snapped = [];
-    let snappedCount = 0;
-
-    if (geojson.features && Array.isArray(geojson.features)) {
-      for (let i = 0; i < inputCoords.length; i++) {
-        const feat = geojson.features[i];
-        if (feat && feat.geometry && Array.isArray(feat.geometry.coordinates)) {
-          snapped.push(feat.geometry.coordinates);
-          snappedCount++;
-        } else {
-          snapped.push(inputCoords[i]);
-        }
-      }
-    } else {
-      return {
-        snappedCoordinates: inputCoords,
-        snappedCount: 0,
-        originalCount: inputCoords.length,
-        fallback: true,
-      };
-    }
-
-    return {
-      snappedCoordinates: snapped,
-      snappedCount,
-      originalCount: inputCoords.length,
-    };
-  } catch (err) {
-    clearTimeout(timeoutId);
-    console.warn('[snapCoordinatesToRoads] Snap error, falling back to originals:', err.message);
-    return {
-      snappedCoordinates: inputCoords,
-      snappedCount: inputCoords.length,
-      originalCount: inputCoords.length,
-      fallback: true,
-    };
+    return null;
+  } catch {
+    clearTimeout(timer);
+    return null;
   }
 };
 
 /**
- * Progressive enhancement: Get elevation profile for a route
- * If HeiGIT openelevationservice is unavailable, degrades gracefully without failing
+ * Snap coordinates to nearest walkable street using Valhalla Locate (batch) -> OSRM Foot Nearest -> ORS Snap.
+ */
+export const snapCoordinatesToRoads = async ({
+  coordinates = [],
+  radius = 350,
+  fetchImpl = fetch,
+}) => {
+  if (!Array.isArray(coordinates) || coordinates.length === 0) {
+    return { snappedCoordinates: [], snappedCount: 0, originalCount: 0 };
+  }
+
+  const inputCoords = coordinates.slice(0, 50);
+  const apiKey = env.ORS_API_KEY;
+  const hasOrsKey = Boolean(apiKey && apiKey.trim() !== '' && apiKey !== 'your_ors_api_key_here');
+
+  if (env.NODE_ENV === 'test' && !hasOrsKey) {
+    return {
+      snappedCoordinates: inputCoords,
+      snappedCount: inputCoords.length,
+      originalCount: inputCoords.length,
+      provider: 'test-synthetic',
+      isSynthetic: true,
+    };
+  }
+
+  const useSnapCooldown =
+    fetchImpl === fetch && env.ORS_API_KEY !== 'mock_ors_key_for_testing_123';
+
+  // Tier 1: Valhalla Locate (single batch POST request for up to 50 points)
+  if (!useSnapCooldown || (providerCooldownUntil.get('valhalla-pedestrian') || 0) <= Date.now()) {
+    const vController = new AbortController();
+    const vTimer = setTimeout(() => vController.abort(), CARDIO_CONFIG.PROVIDER_TIMEOUT_MS);
+    try {
+      const res = await fetchImpl(CARDIO_CONFIG.VALHALLA_LOCATE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          locations: inputCoords.map(([lon, lat]) => ({ lon, lat })),
+          costing: 'pedestrian',
+        }),
+        signal: vController.signal,
+      });
+      clearTimeout(vTimer);
+      if (res.ok) {
+        const locateData = await res.json();
+        if (Array.isArray(locateData)) {
+          const vSnapped = [];
+          let vCount = 0;
+          locateData.forEach((item, idx) => {
+            const edge = item?.edges?.[0];
+            const snapLat = edge?.correlated_lat;
+            const snapLon = edge?.correlated_lon;
+            if (Number.isFinite(snapLat) && Number.isFinite(snapLon)) {
+              const pt = [Number(snapLon.toFixed(6)), Number(snapLat.toFixed(6))];
+              if (haversineDistanceMetersBackend(pt, inputCoords[idx]) <= radius) {
+                vSnapped.push(pt);
+                vCount += 1;
+                return;
+              }
+            }
+            vSnapped.push(inputCoords[idx]);
+          });
+          if (vCount > 0) {
+            if (useSnapCooldown) providerCooldownUntil.delete('valhalla-pedestrian');
+            return {
+              snappedCoordinates: vSnapped,
+              snappedCount: vCount,
+              originalCount: inputCoords.length,
+              provider: 'valhalla-locate',
+            };
+          }
+        }
+      } else if (useSnapCooldown && (res.status === 429 || res.status >= 500)) {
+        providerCooldownUntil.set('valhalla-pedestrian', Date.now() + PROVIDER_COOLDOWN_MS);
+      }
+    } catch (err) {
+      clearTimeout(vTimer);
+      if (useSnapCooldown && shouldCooldownProvider(err)) {
+        providerCooldownUntil.set('valhalla-pedestrian', Date.now() + PROVIDER_COOLDOWN_MS);
+      }
+    }
+  }
+
+  // Tier 2: OSRM Foot Nearest batched at concurrency 5 (skip when osrm-foot is in cooldown)
+  if (!useSnapCooldown || (providerCooldownUntil.get('osrm-foot') || 0) <= Date.now()) {
+    const snapped = new Array(inputCoords.length);
+    let snappedCount = 0;
+    const batchSize = 5;
+    for (let i = 0; i < inputCoords.length; i += batchSize) {
+      const batch = inputCoords.slice(i, i + batchSize);
+      const settled = await Promise.all(batch.map((pt) => snapPointOsrm(pt, radius, fetchImpl)));
+      settled.forEach((resPt, offset) => {
+        if (resPt) {
+          snapped[i + offset] = resPt;
+          snappedCount += 1;
+        } else {
+          snapped[i + offset] = inputCoords[i + offset];
+        }
+      });
+      // Abort early if first batch got zero snaps so we don't stall on a down server
+      if (i === 0 && snappedCount === 0) break;
+    }
+
+    if (snappedCount > 0) {
+      if (useSnapCooldown) providerCooldownUntil.delete('osrm-foot');
+      return {
+        snappedCoordinates: snapped,
+        snappedCount,
+        originalCount: inputCoords.length,
+        provider: 'osrm-nearest',
+      };
+    }
+  }
+
+  // Tier 3: ORS Snap (when configured)
+  if (hasOrsKey) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), CARDIO_CONFIG.ORS_TIMEOUT_MS);
+    try {
+      const res = await fetchImpl(CARDIO_CONFIG.ORS_SNAP_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: apiKey,
+        },
+        body: JSON.stringify({
+          locations: inputCoords,
+          radius,
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        const geojson = await res.json();
+        if (geojson.features && Array.isArray(geojson.features)) {
+          const orsSnapped = [];
+          let orsCount = 0;
+          for (let i = 0; i < inputCoords.length; i++) {
+            const feat = geojson.features[i];
+            if (feat?.geometry && Array.isArray(feat.geometry.coordinates)) {
+              orsSnapped.push(feat.geometry.coordinates);
+              orsCount += 1;
+            } else {
+              orsSnapped.push(inputCoords[i]);
+            }
+          }
+          return {
+            snappedCoordinates: orsSnapped,
+            snappedCount: orsCount,
+            originalCount: inputCoords.length,
+            provider: 'ors-snap',
+          };
+        }
+      }
+    } catch {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  return {
+    snappedCoordinates: inputCoords,
+    snappedCount: 0,
+    originalCount: inputCoords.length,
+    fallback: true,
+  };
+};
+
+/**
+ * Progressive enhancement: Get elevation profile for a route.
  */
 export const getRouteElevation = async ({ coordinates = [] }) => {
   if (!Array.isArray(coordinates) || coordinates.length < 2) {
     return { available: false, elevationGainMeters: 0, profile: [] };
   }
 
-  // Downsample to max 100 points for elevation request efficiency
   const step = Math.max(1, Math.floor(coordinates.length / 100));
   const sampleCoords = [];
   for (let i = 0; i < coordinates.length; i += step) {
@@ -928,10 +1863,121 @@ export const getRouteElevation = async ({ coordinates = [] }) => {
       elevationGainMeters,
       profile,
     };
-  } catch (e) {
+  } catch {
     clearTimeout(timeoutId);
     return { available: false, elevationGainMeters: 0, profile: [] };
   }
+};
+
+const formatSavedRouteDoc = (doc) => {
+  const coords = doc.geometry?.coordinates || [];
+  const distanceMeters = Math.round(doc.distanceMeters || measurePolylineMeters(coords));
+  return {
+    _id: doc._id?.toString(),
+    id: doc._id?.toString(),
+    routeId: doc._id?.toString(),
+    name: doc.name,
+    mode: doc.mode || 'loop',
+    distanceMeters,
+    distanceKm: Number((distanceMeters / 1000).toFixed(2)),
+    estimatedDurationSec: Math.round(
+      (distanceMeters / 1000) * CARDIO_CONFIG.DEFAULT_PACE_SEC_PER_KM
+    ),
+    geometry: {
+      type: 'LineString',
+      coordinates: coords,
+    },
+    start: doc.start,
+    bbox: doc.bbox?.length === 4 ? doc.bbox : computeBbox(coords),
+    seed: doc.seed || 0,
+    provider: doc.provider || 'saved-route',
+    attribution: doc.attribution || 'Saved Road Work Route | © OpenStreetMap contributors',
+    turnaroundPoint: doc.turnaroundPoint || null,
+    turnaroundIndex: doc.turnaroundIndex ?? null,
+    metrics: doc.metrics || null,
+    savedAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : new Date().toISOString(),
+  };
+};
+
+/**
+ * Persists a generated or adequately long Free Run track as a reusable CardioRoute.
+ */
+export const saveUserCardioRoute = async ({ userId, payload }) => {
+  const rawCoords = (payload.geometry?.coordinates || [])
+    .map(toCoordPair)
+    .filter(Boolean);
+
+  if (rawCoords.length < 2) {
+    throw ApiError.badRequest('Route geometry must contain at least 2 valid [lng, lat] points.');
+  }
+
+  const mode = payload.mode || 'loop';
+  const rawMeasuredMeters = Math.round(measurePolylineMeters(rawCoords));
+
+  if (mode === 'free') {
+    if (
+      rawCoords.length < CARDIO_CONFIG.FREE_RUN_MIN_SAVE_POINTS ||
+      rawMeasuredMeters < CARDIO_CONFIG.FREE_RUN_MIN_SAVE_METERS
+    ) {
+      throw ApiError.badRequest(
+        `Free Run track must cover at least ${CARDIO_CONFIG.FREE_RUN_MIN_SAVE_METERS}m across ${CARDIO_CONFIG.FREE_RUN_MIN_SAVE_POINTS}+ GPS fixes before saving as a route.`
+      );
+    }
+  }
+
+  const cleanCoords =
+    rawCoords.length > 400 ? simplifyCoordinatesRdp(rawCoords, 4) : rawCoords;
+  const distanceMeters = Math.round(measurePolylineMeters(cleanCoords) || rawMeasuredMeters);
+  const startCoord = cleanCoords[0];
+  const bbox = computeBbox(cleanCoords);
+  const metrics =
+    payload.metrics ||
+    buildRouteMetrics({
+      coordinates: cleanCoords,
+      distanceMeters,
+      providerDistanceMeters: distanceMeters,
+      targetMeters: distanceMeters,
+      provider: payload.provider || (mode === 'free' ? 'free-run-gps' : 'saved-route'),
+      isSynthetic: false,
+    });
+
+  const created = await CardioRoute.create({
+    user: userId,
+    name: String(payload.name || '').trim() || `${(distanceMeters / 1000).toFixed(2)} km ${mode} Route`,
+    distanceMeters,
+    geometry: {
+      type: 'LineString',
+      coordinates: cleanCoords,
+    },
+    start: payload.start || { lat: startCoord[1], lng: startCoord[0] },
+    mode,
+    seed: Number(payload.seed) || 0,
+    bbox,
+    provider: payload.provider || (mode === 'free' ? 'free-run-gps' : 'saved-route'),
+    attribution:
+      payload.attribution ||
+      (mode === 'free'
+        ? 'Saved Free Run GPS Track | © OpenStreetMap contributors'
+        : 'Saved Road Work Route | © OpenStreetMap contributors'),
+    turnaroundPoint: payload.turnaroundPoint || null,
+    turnaroundIndex: payload.turnaroundIndex ?? null,
+    metrics,
+  });
+
+  return formatSavedRouteDoc(created);
+};
+
+export const getUserSavedCardioRoutes = async (userId) => {
+  const docs = await CardioRoute.find({ user: userId }).sort({ createdAt: -1 }).lean();
+  return docs.map(formatSavedRouteDoc);
+};
+
+export const deleteUserSavedCardioRoute = async (userId, routeId) => {
+  const deleted = await CardioRoute.findOneAndDelete({ _id: routeId, user: userId });
+  if (!deleted) {
+    throw ApiError.notFound('Saved cardio route not found or not authorized to delete.');
+  }
+  return { deleted: true, routeId };
 };
 
 export default {
@@ -943,6 +1989,19 @@ export default {
   getRouteElevation,
   routeViaFallbackChain,
   solveCalibratedLoopCircuit,
+  solveCalibratedOutAndBack,
+  buildLoopWaypoints,
+  computeBearingDeg,
+  trimPolylineToDistance,
+  computeBacktrackingRatio,
+  computeTurnsMetrics,
+  simplifyCoordinatesRdp,
   computeCumulativeDistanceMarkers,
   decodePolyline,
+  saveUserCardioRoute,
+  getUserSavedCardioRoutes,
+  deleteUserSavedCardioRoute,
+  fetchBrouterRoute,
+  isProviderFatalError,
+  resetProviderHealthState,
 };

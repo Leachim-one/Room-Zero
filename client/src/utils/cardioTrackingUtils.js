@@ -84,7 +84,13 @@ export const filterGpsFix = ({
     };
   }
 
-  // 3. Implausible jump velocity check
+  // 3. Out-of-order timestamp & implausible jump velocity check
+  if (Number.isFinite(timeDeltaSec) && timeDeltaSec <= 0) {
+    return {
+      valid: false,
+      reason: `Out-of-order or duplicate GPS fix timestamp (dt=${timeDeltaSec.toFixed(2)}s)`,
+    };
+  }
   if (timeDeltaSec > 0) {
     const impliedSpeed = rawDist / timeDeltaSec;
     if (impliedSpeed > maxSpeed) {

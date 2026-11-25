@@ -1,0 +1,332 @@
+[
+  {
+    "key": "knee_pushup",
+    "generator": "createPushupRig",
+    "params": "{ kneePushup: true }"
+  },
+  {
+    "key": "standard_pushup",
+    "generator": "createPushupRig",
+    "params": "{ handX: 0.25 }"
+  },
+  {
+    "key": "diamond_pushup",
+    "generator": "createPushupRig",
+    "params": "{ handX: 0.08, elbowFlare: 0.22, primary: ['triceps'], secondary: ['chest'] }"
+  },
+  {
+    "key": "archer_pushup",
+    "generator": "createPushupRig",
+    "params": "{ handX: 0.48, elbowFlare: 0.35 }"
+  },
+  {
+    "key": "pseudo_planche_pushup",
+    "generator": "createPushupRig",
+    "params": "{ handZ: 0.12, primary: ['frontDelts', 'chest'], secondary: ['triceps'] }"
+  },
+  {
+    "key": "one_arm_pushup",
+    "generator": "createPushupRig",
+    "params": "{ oneArm: true }"
+  },
+  {
+    "key": "scapular_pushup",
+    "generator": "createPushupRig",
+    "params": "{ scapularOnly: true, primary: ['upperBack'], secondary: ['chest'] }"
+  },
+  {
+    "key": "tiger_bend_pushup",
+    "generator": "createPushupRig",
+    "params": "{ handY: 0.08, primary: ['triceps'] }"
+  },
+  {
+    "key": "dive_bomber_pushup",
+    "generator": "createPushupRig",
+    "params": "{ handZ: 0.28, primary: ['frontDelts', 'chest'] }"
+  },
+  {
+    "key": "bench_dips",
+    "generator": "createDipRig",
+    "params": "{ prop: 'bench' }"
+  },
+  {
+    "key": "bodyweight_triceps_extension",
+    "generator": "createPushupRig",
+    "params": "{ handZ: 0.60, primary: ['triceps'] }"
+  },
+  {
+    "key": "pike_pushup",
+    "generator": "createPikeHandstandRig",
+    "params": "{ isPushup: true }"
+  },
+  {
+    "key": "elevated_pike_pushup",
+    "generator": "createPikeHandstandRig",
+    "params": "{ prop: 'bench', isElevated: true, isPushup: true }"
+  },
+  {
+    "key": "decline_pike_pushup",
+    "generator": "createPikeHandstandRig",
+    "params": "{ prop: 'bench', isElevated: true, isPushup: true }"
+  },
+  {
+    "key": "wall_handstand_hold",
+    "generator": "createPikeHandstandRig",
+    "params": "{ prop: 'wall', isHandstand: true, isIsometric: true }"
+  },
+  {
+    "key": "wall_handstand_pushup",
+    "generator": "createPikeHandstandRig",
+    "params": "{ prop: 'wall', isHandstand: true, isPushup: true }"
+  },
+  {
+    "key": "wall_walks",
+    "generator": "createPikeHandstandRig",
+    "params": "{ prop: 'wall', isHandstand: true, isPushup: false }"
+  },
+  {
+    "key": "handstand_shoulder_taps",
+    "generator": "createPikeHandstandRig",
+    "params": "{ prop: 'wall', isHandstand: true, isIsometric: true }"
+  },
+  {
+    "key": "freestanding_handstand_hold",
+    "generator": "createPikeHandstandRig",
+    "params": "{ isHandstand: true, isIsometric: true }"
+  },
+  {
+    "key": "scapular_wall_slides",
+    "generator": "createPikeHandstandRig",
+    "params": "{ prop: 'wall', isHandstand: false, isIsometric: true, primary: ['upperBack'] }"
+  },
+  {
+    "key": "arm_circles_warmup",
+    "generator": "createCurlRig",
+    "params": "{ isStanding: true, primary: ['frontDelts', 'sideDelts'] }"
+  },
+  {
+    "key": "pseudo_planche_lean_hold",
+    "generator": "createPushupRig",
+    "params": "{ handZ: 0.08, primary: ['frontDelts', 'abs'] }"
+  },
+  {
+    "key": "doorframe_row",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'wall', isStanding: true }"
+  },
+  {
+    "key": "prone_cobra",
+    "generator": "createRowPullRig",
+    "params": "{ isProne: true, primary: ['upperBack', 'lowerBack'] }"
+  },
+  {
+    "key": "floor_lat_pulldown",
+    "generator": "createRowPullRig",
+    "params": "{ isProne: true, primary: ['lats'] }"
+  },
+  {
+    "key": "table_inverted_row",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'table' }"
+  },
+  {
+    "key": "close_grip_table_row",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'table' }"
+  },
+  {
+    "key": "towel_door_row",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'wall', isStanding: true }"
+  },
+  {
+    "key": "towel_door_hammer_row",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'wall', isStanding: true, secondary: ['forearms'] }"
+  },
+  {
+    "key": "prone_ytw_raises",
+    "generator": "createRowPullRig",
+    "params": "{ isProne: true, primary: ['upperBack', 'rearDelts'] }"
+  },
+  {
+    "key": "supinated_inverted_row_elevated",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'table', secondary: ['biceps'] }"
+  },
+  {
+    "key": "doorframe_biceps_curl",
+    "generator": "createCurlRig",
+    "params": "{ prop: 'wall', isStanding: true }"
+  },
+  {
+    "key": "towel_isometric_curl",
+    "generator": "createCurlRig",
+    "params": "{ isStanding: true, isIsometric: true }"
+  },
+  {
+    "key": "seated_towel_hammer_curl",
+    "generator": "createCurlRig",
+    "params": "{ prop: 'bench', isStanding: false }"
+  },
+  {
+    "key": "doorframe_row_curl",
+    "generator": "createCurlRig",
+    "params": "{ prop: 'wall', isStanding: true }"
+  },
+  {
+    "key": "table_underhand_curl",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'table', secondary: ['biceps'] }"
+  },
+  {
+    "key": "backpack_biceps_curl",
+    "generator": "createCurlRig",
+    "params": "{ isStanding: true }"
+  },
+  {
+    "key": "slow_eccentric_table_curl",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'table', secondary: ['biceps'] }"
+  },
+  {
+    "key": "chinup_negatives",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'bar', isChinup: true, cameraPreset: CAMERA_PRESETS.overheadBar }"
+  },
+  {
+    "key": "chin_up_strict",
+    "generator": "createRowPullRig",
+    "params": "{ prop: 'bar', isChinup: true, cameraPreset: CAMERA_PRESETS.overheadBar }"
+  },
+  {
+    "key": "deadbug",
+    "generator": "createCoreRig",
+    "params": "{ isLegRaise: true }"
+  },
+  {
+    "key": "plank_hold",
+    "generator": "createCoreRig",
+    "params": "{ isPlank: true, isIsometric: true }"
+  },
+  {
+    "key": "lying_leg_raise",
+    "generator": "createCoreRig",
+    "params": "{ isLegRaise: true }"
+  },
+  {
+    "key": "hollow_body_hold",
+    "generator": "createCoreRig",
+    "params": "{ isHollow: true, isIsometric: true }"
+  },
+  {
+    "key": "lsit_floor",
+    "generator": "createCoreRig",
+    "params": "{ isLsit: true, isIsometric: true }"
+  },
+  {
+    "key": "dragon_flag_negatives",
+    "generator": "createCoreRig",
+    "params": "{ prop: 'bench', isHollow: true }"
+  },
+  {
+    "key": "plank_shoulder_taps",
+    "generator": "createCoreRig",
+    "params": "{ isPlank: true, isIsometric: true }"
+  },
+  {
+    "key": "bodyweight_squat",
+    "generator": "createSquatLungeRig",
+    "params": "{ isSquat: true }"
+  },
+  {
+    "key": "bulgarian_split_squat",
+    "generator": "createSquatLungeRig",
+    "params": "{ prop: 'bench', isLunge: true, isBulgarian: true }"
+  },
+  {
+    "key": "cossack_squat",
+    "generator": "createSquatLungeRig",
+    "params": "{ isSquat: true, secondary: ['adductors'] }"
+  },
+  {
+    "key": "glute_bridge",
+    "generator": "createSquatLungeRig",
+    "params": "{ isBridge: true, primary: ['glutes'], secondary: ['hams'] }"
+  },
+  {
+    "key": "single_leg_glute_bridge",
+    "generator": "createSquatLungeRig",
+    "params": "{ isBridge: true, primary: ['glutes'] }"
+  },
+  {
+    "key": "elevated_hip_thrust",
+    "generator": "createSquatLungeRig",
+    "params": "{ prop: 'bench', isBridge: true, primary: ['glutes'] }"
+  },
+  {
+    "key": "frog_pumps",
+    "generator": "createSquatLungeRig",
+    "params": "{ isBridge: true, primary: ['glutes', 'abductors'] }"
+  },
+  {
+    "key": "glute_march",
+    "generator": "createSquatLungeRig",
+    "params": "{ isBridge: true, primary: ['glutes'] }"
+  },
+  {
+    "key": "donkey_kicks",
+    "generator": "createSquatLungeRig",
+    "params": "{ isBridge: true, primary: ['glutes'] }"
+  },
+  {
+    "key": "fire_hydrants",
+    "generator": "createSquatLungeRig",
+    "params": "{ isBridge: true, primary: ['abductors', 'glutes'] }"
+  },
+  {
+    "key": "side_lying_leg_raise",
+    "generator": "createSquatLungeRig",
+    "params": "{ isBridge: true, primary: ['abductors'] }"
+  },
+  {
+    "key": "reverse_lunge",
+    "generator": "createSquatLungeRig",
+    "params": "{ isLunge: true }"
+  },
+  {
+    "key": "curtsy_lunge",
+    "generator": "createSquatLungeRig",
+    "params": "{ isLunge: true, secondary: ['abductors'] }"
+  },
+  {
+    "key": "single_leg_rdl",
+    "generator": "createSquatLungeRig",
+    "params": "{ isLunge: true, primary: ['hams', 'glutes'] }"
+  },
+  {
+    "key": "step_ups_explosive",
+    "generator": "createSquatLungeRig",
+    "params": "{ prop: 'bench', isLunge: true }"
+  },
+  {
+    "key": "skater_jumps",
+    "generator": "createSquatLungeRig",
+    "params": "{ isSquat: true }"
+  },
+  {
+    "key": "pistol_squat_progression",
+    "generator": "createSquatLungeRig",
+    "params": "{ isSquat: true }"
+  },
+  {
+    "key": "mountain_climbers",
+    "generator": "createCoreRig",
+    "params": "{ isPlank: true, isIsometric: true }"
+  },
+  {
+    "key": "burpee_no_pushup",
+    "generator": "createSquatLungeRig",
+    "params": "{ isSquat: true, primary: ['quads', 'frontDelts'] }"
+  }
+]

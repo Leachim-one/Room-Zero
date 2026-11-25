@@ -11,6 +11,7 @@ import {
   calibrateUserPlacement,
 } from '../services/progressionLedger.service.js';
 import { computeExercisePrescription } from '../services/bodyForgeCoach.service.js';
+import { sendBodyForgeWorkoutBrief } from '../services/bodyForgeTelegram.service.js';
 import { WorkoutSession } from '../models/WorkoutSession.js';
 import { Exercise } from '../models/Exercise.js';
 
@@ -193,5 +194,27 @@ export const postCalibrateProgression = asyncHandler(async (req, res) => {
     success: true,
     message: snapshot.calibration?.summary || 'Placement calibrated.',
     data: snapshot,
+  });
+});
+
+/**
+ * POST /api/v1/bodyweight/telegram/send-today
+ * Sends today's prescribed Body Forge exercises + rest times to linked Telegram on demand.
+ */
+export const postSendTodayTelegram = asyncHandler(async (req, res) => {
+  const result = await sendBodyForgeWorkoutBrief({
+    userId: req.user._id,
+    kind: 'morning',
+    bypassScheduleDedup: true,
+    bypassQuietHours: true,
+    bypassCap: true,
+  });
+
+  res.status(200).json({
+    success: Boolean(result?.ok),
+    message: result?.ok
+      ? "Sent today's workout & rest times to your Telegram!"
+      : result?.reason || result?.message || 'Link your Telegram Chat ID in Settings to receive workout messages.',
+    data: result,
   });
 });

@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { Star, ShieldAlert, HeartHandshake, CheckCircle2, ChevronRight, Zap } from 'lucide-react';
+import { Star, ShieldAlert, HeartHandshake, CheckCircle2, ChevronRight, Zap, HelpCircle } from 'lucide-react';
+import {
+  computeDurationWeightedRPE,
+  computeFosterTrainingLoad,
+  EXERTION_HELP_COPY,
+} from '../../utils/exertion.js';
 
 const BODY_AREAS = [
   'wrists',
@@ -41,26 +46,14 @@ export const PostWorkoutFeedbackModal = ({
     return initial;
   });
 
-  const [overallRPE, setOverallRPE] = useState(() => {
-    if (session.overallRPE) return session.overallRPE;
-    // Volume-weighted average of set RPEs
-    let totalReps = 0;
-    let totalRpeVol = 0;
-    for (const ex of exercises) {
-      for (const s of ex.sets || []) {
-        if (s.reps && s.rpe) {
-          totalReps += s.reps;
-          totalRpeVol += s.reps * s.rpe;
-        }
-      }
-    }
-    if (totalReps > 0) {
-      return Math.max(1, Math.min(10, Math.round(totalRpeVol / totalReps)));
-    }
-    return 7;
-  });
+  const [overallRPE, setOverallRPE] = useState(() =>
+    computeDurationWeightedRPE(exercises, session.overallRPE || 7)
+  );
   const [overallEnergy, setOverallEnergy] = useState(3);
   const [notes, setNotes] = useState(session.notes || '');
+  const [showExertionHelp, setShowExertionHelp] = useState(false);
+
+  const fosterTrainingLoad = computeFosterTrainingLoad(overallRPE, session.durationMin || 30);
 
   const updateExField = (exKey, field, val) => {
     setExerciseFeedbacks((prev) => ({
@@ -126,13 +119,28 @@ export const PostWorkoutFeedbackModal = ({
                   data-testid={`feedback-card-${ex.exerciseKey}`}
                   className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-3 text-xs"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong className="text-sm font-bold text-slate-900 dark:text-white">
                       {ex.name}
                     </strong>
-                    <span className="text-[11px] font-mono text-slate-400">
-                      {ex.muscleGroup}
-                    </span>
+                    <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                      {ex.exerciseEffort != null && (
+                        <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold">
+                          Effort {ex.exerciseEffort}/10
+                        </span>
+                      )}
+                      {ex.formBrokeDown && (
+                        <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-500 font-bold">
+                          Form broke down
+                        </span>
+                      )}
+                      {ex.verificationStatus === 'unverified_as_prescribed' && (
+                        <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 font-bold">
+                          Unverified: as prescribed
+                        </span>
+                      )}
+                      <span className="text-slate-400">{ex.muscleGroup}</span>
+                    </div>
                   </div>
 
                   {/* Difficulty Chips */}
@@ -271,14 +279,35 @@ export const PostWorkoutFeedbackModal = ({
               2. Overall Exertion & Energy
             </span>
 
-            {/* RPE Selector (1-10) */}
+            {/* RPE Selector (1-10) + Foster Training Load */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  Crucible Exertion (Borg CR10 · Auto-Calculated, 1-tap edit):
-                </span>
-                <span className="font-mono font-bold text-orange-500">{overallRPE} / 10</span>
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    Overall Session RPE (Duration-Weighted Prefill · 1-tap edit):
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowExertionHelp((p) => !p)}
+                    className="text-slate-400 hover:text-orange-500 transition-colors"
+                    title="How Exertion & Foster Load Work"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="flex items-center gap-2 font-mono font-bold">
+                  <span className="text-orange-500">{overallRPE} / 10</span>
+                  <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 text-[10px]">
+                    Load: {fosterTrainingLoad} AU
+                  </span>
+                </div>
               </div>
+              {showExertionHelp && (
+                <div className="p-2.5 rounded-xl border border-orange-500/20 bg-orange-500/5 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+                  <p className="font-semibold text-slate-800 dark:text-slate-100">{EXERTION_HELP_COPY.title}</p>
+                  <p>{EXERTION_HELP_COPY.whyTwoLevels}</p>
+                </div>
+              )}
               <div className="flex items-center gap-1">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                   <button

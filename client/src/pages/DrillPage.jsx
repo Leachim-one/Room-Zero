@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
 import { DrillSkeleton } from '../components/Skeleton';
 import { InstructorCard } from '../components/InstructorCard';
+import TimePressureChip from '../components/TimePressureChip';
 import {
   Flame,
   Zap,
@@ -16,7 +16,6 @@ import {
   TrendingUp,
   TrendingDown,
   AlertCircle,
-  Languages,
   Brain,
   Cpu,
 } from 'lucide-react';
@@ -202,17 +201,6 @@ export const DrillPage = () => {
     if (e.key === 'Enter') {
       e.preventDefault();
       handleAnswerSubmit(false);
-    } else if (e.ctrlKey && e.code === 'Space') {
-      // Shortcut Ctrl+Space to repeat pronunciation
-      e.preventDefault();
-      const currentQ = session?.questions[currentIdx];
-      if (currentQ?.spokenWord) {
-        if (activeTrack === 'french_spelling') {
-          speakFrenchWord(currentQ.spokenWord);
-        } else if (activeTrack === 'english_spelling') {
-          speakEnglishWord(currentQ.spokenWord);
-        }
-      }
     }
   };
 
@@ -255,8 +243,8 @@ export const DrillPage = () => {
   }
 
   return (
-    <div className="max-w-3xl w-full min-w-0 mx-auto space-y-8 animate-fadeIn font-mono overflow-x-hidden">
-      {/* Cognitive Track Selector Tabs + Link to Languages */}
+    <div className="max-w-3xl w-full min-w-0 mx-auto space-y-6 animate-fadeIn font-mono overflow-x-hidden">
+      {/* Cognitive Track Selector Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -317,31 +305,17 @@ export const DrillPage = () => {
         </div>
 
         {session && (
-          <div className="flex items-center gap-3 text-xs">
-            <div className="px-3 py-1 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] self-start">
               <span className="text-slate-400">Level: </span>
               <span className="font-bold text-amber-500">{session.level}</span>
             </div>
-            <div className="px-3 py-1 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-slate-400">Pressure: </span>
-              <span className="font-bold text-sky-500">{session.timePressurePct}%</span>
-            </div>
+            <TimePressureChip
+              pressurePct={session.timePressurePct}
+              testId="drill-pressure-chip"
+            />
           </div>
         )}
-      </div>
-
-      {/* Clear separation notice for French/English spelling */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-xs">
-        <span className="text-slate-500">
-          Drills is dedicated to non-language mental training. Looking for French or English spelling?
-        </span>
-        <Link
-          to="/languages"
-          className="inline-flex items-center gap-1.5 font-bold text-sky-600 dark:text-sky-400 hover:underline"
-        >
-          <Languages className="w-3.5 h-3.5" />
-          <span>Go to Languages →</span>
-        </Link>
       </div>
 
       {/* General Error Alert */}
@@ -553,7 +527,7 @@ export const DrillPage = () => {
         <div className="space-y-6">
           {/* Outcome Header Banner */}
           <div
-            className={`p-5 rounded-xl border flex items-center justify-between ${
+            className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
               getOutcomeBadge(result.outcome).color
             }`}
           >
@@ -569,10 +543,11 @@ export const DrillPage = () => {
               </div>
             </div>
 
-            <div className="text-right text-xs">
-              <span className="block opacity-75">Time Pressure</span>
-              <span className="font-bold text-sm">{result.timePressurePct}%</span>
-            </div>
+            <TimePressureChip
+              pressurePct={result.timePressurePct}
+              variant="compact"
+              testId="drill-result-pressure-chip"
+            />
           </div>
 
           {/* Performance Metrics Grid */}

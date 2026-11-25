@@ -1,0 +1,316 @@
+{
+  "key": "plank_shoulder_taps",
+  "name": "Alternating Plank Shoulder Tap",
+  "allPassed": true,
+  "checks": {
+    "boneLengthsOk": true,
+    "maxBoneDevPct": 0,
+    "worstBone": null,
+    "contactSlideOk": true,
+    "contactSlide": {
+      "footR": 0,
+      "footL": 0
+    },
+    "floorClipOk": true,
+    "worstMinY": -0.0031,
+    "validatorOk": true,
+    "validatorIssuesCount": 0,
+    "validatorIssues": [],
+    "angleChecksOk": true,
+    "angleViolations": [],
+    "loopPoseOk": true,
+    "loopPoseDeltaM": 0,
+    "loopVelOk": true,
+    "loopVelJump": 0,
+    "symmetryOk": true,
+    "symViolations": [],
+    "tempoOk": true,
+    "actualDuration": 4.4,
+    "expectedDuration": 4.4,
+    "actualTempo": "ALTERNATING",
+    "expectedTempo": "ALTERNATING"
+  },
+  "phaseTelemetry": {
+    "start": {
+      "t": 0,
+      "angles": {
+        "elbowR": 173.1,
+        "elbowL": 173.1,
+        "shoulderR": 76.3,
+        "shoulderL": 76.3,
+        "hipR": 163.6,
+        "hipL": 163.6,
+        "kneeR": 168.8,
+        "kneeL": 168.8,
+        "ankleR": 73,
+        "ankleL": 73,
+        "spineInclinationDeg": 18.9,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 49.6
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.1611,
+          "y": 0.0639,
+          "z": 0.1476
+        },
+        "handL": {
+          "x": 0.1611,
+          "y": 0.0639,
+          "z": 0.1476
+        },
+        "footR": {
+          "x": -0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "footL": {
+          "x": 0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "toeR": {
+          "x": -0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        },
+        "toeL": {
+          "x": 0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        }
+      },
+      "com": {
+        "x": 0,
+        "y": 0.4564,
+        "z": -0.2817
+      },
+      "minY": -0.0031
+    },
+    "mid-concentric": {
+      "t": 0.25,
+      "angles": {
+        "elbowR": 74.4,
+        "elbowL": 173.1,
+        "shoulderR": 105.8,
+        "shoulderL": 75.5,
+        "hipR": 161.8,
+        "hipL": 166.2,
+        "kneeR": 173.9,
+        "kneeL": 166,
+        "ankleR": 70.3,
+        "ankleL": 74.2,
+        "spineInclinationDeg": 18.9,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 49.6
+      },
+      "contacts": {
+        "handR": {
+          "x": 0.155,
+          "y": 0.54,
+          "z": 0.12
+        },
+        "handL": {
+          "x": 0.1621,
+          "y": 0.0658,
+          "z": 0.1474
+        },
+        "footR": {
+          "x": -0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "footL": {
+          "x": 0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "toeR": {
+          "x": -0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        },
+        "toeL": {
+          "x": 0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        }
+      },
+      "com": {
+        "x": 0.0251,
+        "y": 0.4625,
+        "z": -0.2788
+      },
+      "minY": -0.0031
+    },
+    "peak": {
+      "t": 0.5,
+      "angles": {
+        "elbowR": 173.1,
+        "elbowL": 173.1,
+        "shoulderR": 76.3,
+        "shoulderL": 76.3,
+        "hipR": 163.6,
+        "hipL": 163.6,
+        "kneeR": 168.8,
+        "kneeL": 168.8,
+        "ankleR": 73,
+        "ankleL": 73,
+        "spineInclinationDeg": 18.9,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 49.6
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.1611,
+          "y": 0.0639,
+          "z": 0.1476
+        },
+        "handL": {
+          "x": 0.1611,
+          "y": 0.0639,
+          "z": 0.1476
+        },
+        "footR": {
+          "x": -0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "footL": {
+          "x": 0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "toeR": {
+          "x": -0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        },
+        "toeL": {
+          "x": 0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        }
+      },
+      "com": {
+        "x": 0,
+        "y": 0.4564,
+        "z": -0.2817
+      },
+      "minY": -0.0031
+    },
+    "mid-eccentric": {
+      "t": 0.75,
+      "angles": {
+        "elbowR": 173.1,
+        "elbowL": 74.4,
+        "shoulderR": 75.5,
+        "shoulderL": 105.8,
+        "hipR": 166.2,
+        "hipL": 161.8,
+        "kneeR": 166,
+        "kneeL": 173.9,
+        "ankleR": 74.2,
+        "ankleL": 70.3,
+        "spineInclinationDeg": 18.9,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 49.6
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.1621,
+          "y": 0.0658,
+          "z": 0.1474
+        },
+        "handL": {
+          "x": -0.155,
+          "y": 0.54,
+          "z": 0.12
+        },
+        "footR": {
+          "x": -0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "footL": {
+          "x": 0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "toeR": {
+          "x": -0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        },
+        "toeL": {
+          "x": 0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        }
+      },
+      "com": {
+        "x": -0.0251,
+        "y": 0.4625,
+        "z": -0.2788
+      },
+      "minY": -0.0031
+    },
+    "end": {
+      "t": 0.99,
+      "angles": {
+        "elbowR": 173.1,
+        "elbowL": 173.1,
+        "shoulderR": 76.3,
+        "shoulderL": 76.3,
+        "hipR": 163.6,
+        "hipL": 163.6,
+        "kneeR": 168.8,
+        "kneeL": 168.8,
+        "ankleR": 73,
+        "ankleL": 73,
+        "spineInclinationDeg": 18.9,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 49.6
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.1611,
+          "y": 0.0639,
+          "z": 0.1476
+        },
+        "handL": {
+          "x": 0.1611,
+          "y": 0.0639,
+          "z": 0.1476
+        },
+        "footR": {
+          "x": -0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "footL": {
+          "x": 0.21,
+          "y": 0.14,
+          "z": -1.22
+        },
+        "toeR": {
+          "x": -0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        },
+        "toeL": {
+          "x": 0.2141,
+          "y": 0.0319,
+          "z": -1.1186
+        }
+      },
+      "com": {
+        "x": 0,
+        "y": 0.4564,
+        "z": -0.2817
+      },
+      "minY": -0.0031
+    }
+  },
+  "gridPath": "docs/exercise-20-fix/verify/plank_shoulder_taps_grid.png"
+}

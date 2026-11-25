@@ -2,6 +2,8 @@ import { env } from './config/env.js';
 import { connectDB } from './config/db.js';
 import app from './app.js';
 import { CurriculumLevel } from './models/CurriculumLevel.js';
+import { CsStageDefinition } from './models/CsStageDefinition.js';
+import { CsLessonCache } from './models/CsLessonCache.js';
 import { Word } from './models/Word.js';
 import { WritingPrompt } from './models/WritingPrompt.js';
 import { IgboItem } from './models/IgboItem.js';
@@ -10,6 +12,8 @@ import { Exercise } from './models/Exercise.js';
 import { ChessPuzzle } from './models/ChessPuzzle.js';
 import { EnglishWord } from './models/EnglishWord.js';
 import { seedCurriculum } from './seeds/seedCurriculum.js';
+import { seedCsStageDefinitions } from './seeds/seedCsStages.js';
+import { seedPreseededLessons } from './services/csLesson.service.js';
 import { seedWords } from './seeds/seedWords.js';
 import { seedWritingPrompts } from './seeds/seedPrompts.js';
 import { seedIgbo } from './seeds/seedIgbo.js';
@@ -18,9 +22,25 @@ import { seedExercises } from './seeds/seedExercises.js';
 import { seedPuzzles } from './seeds/seedPuzzles.js';
 import { seedEnglishWords } from './seeds/seedEnglishWords.js';
 import {
-  startNotificationScheduler,
-  stopNotificationScheduler,
-} from './services/csNotifications.service.js';
+  startProactiveNudgeScheduler,
+  stopProactiveNudgeScheduler,
+} from './services/csProactiveNudges.service.js';
+import {
+  startTelegramRingScheduler,
+  stopTelegramRingScheduler,
+} from './services/telegramRing.service.js';
+import {
+  startTelegramBotPoller,
+  stopTelegramBotPoller,
+} from './services/telegramBot.service.js';
+import {
+  startCalendarReminderScheduler,
+  stopCalendarReminderScheduler,
+} from './services/calendar.service.js';
+import {
+  startBodyForgeTelegramScheduler,
+  stopBodyForgeTelegramScheduler,
+} from './services/bodyForgeTelegram.service.js';
 
 const boot = async () => {
   try {
@@ -34,6 +54,21 @@ const boot = async () => {
         if (levelsCount === 0) {
           console.log('🌱 AUTO_SEED: Seeding curriculum levels on boot...');
           await seedCurriculum();
+        }
+
+        const stageDefCount = await CsStageDefinition.countDocuments();
+        if (stageDefCount < 42) {
+          console.log('🌱 AUTO_SEED: Seeding 42 CS Stage Definitions on boot...');
+          await seedCsStageDefinitions();
+        }
+
+        const preseededLessonsCount = await CsLessonCache.countDocuments({
+          generatedBy: 'pre_seeded',
+          depthLevel: 'standard',
+        });
+        if (preseededLessonsCount < 8) {
+          console.log('🌱 AUTO_SEED: Seeding 8 flagship beginner CS lessons on boot...');
+          await seedPreseededLessons();
         }
 
         const wordsCount = await Word.countDocuments();
@@ -98,13 +133,21 @@ const boot = async () => {
     });
 
     if (env.NODE_ENV !== 'test') {
-      startNotificationScheduler();
+      startProactiveNudgeScheduler();
+      startTelegramRingScheduler();
+      startTelegramBotPoller();
+      startCalendarReminderScheduler();
+      startBodyForgeTelegramScheduler();
     }
 
     // Graceful shutdown handling
     const shutdown = async (signal) => {
       console.log(`\nReceived ${signal}. Shutting down Room Zero server gracefully...`);
-      stopNotificationScheduler();
+      stopProactiveNudgeScheduler();
+      stopTelegramRingScheduler();
+      stopTelegramBotPoller();
+      stopCalendarReminderScheduler();
+      stopBodyForgeTelegramScheduler();
       server.close(() => {
         console.log('HTTP server closed.');
         process.exit(0);

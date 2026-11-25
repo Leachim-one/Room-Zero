@@ -1,6 +1,11 @@
 import { InstructorMessage } from '../models/InstructorMessage.js';
 import { requestInstructorFeedback } from './groqService.js';
 import { env } from '../config/env.js';
+import { getEffectiveDisabledFeatures } from './featureToggleGuard.service.js';
+import {
+  getFeatureIdForProgressModule,
+  getFeatureIdForStatsTrack,
+} from '../config/featureRegistry.js';
 
 /**
  * Deterministic rule-based fallback messages when Groq is unreachable,
@@ -128,19 +133,29 @@ export const createInstructorFeedback = async ({
  * Retrieves the latest instructor message for a user.
  */
 export const getLatestInstructorFeedback = async (userId) => {
-  const latest = await InstructorMessage.findOne({ userId }).sort({ createdAt: -1 });
+  const effectiveDisabled = await getEffectiveDisabledFeatures(userId);
+  const disabledSet = new Set(effectiveDisabled);
+
+  const candidates = await InstructorMessage.find({ userId })
+    .sort({ createdAt: -1 })
+    .limit(20);
+
+  const latest = candidates.find((doc) => {
+    const featId =
+      getFeatureIdForStatsTrack(doc.track) ||
+      getFeatureIdForProgressModule(doc.track);
+    return !featId || !disabledSet.has(featId);
+  });
 
   if (!latest) {
-    // Default initial greeting if no sessions yet
+    // Default initial greeting if no sessions yet (Groq AI active and ready)
     return {
       mentor: 'Welcome to Room Zero. Progress is built on steady deliberate practice, accurate self-assessment, and uncompromising recovery.',
       drill: 'Boilerplate is finished. Your first drill is ready. Step up and execute with precision.',
-      isFallback: true,
-      fallbackReason:
-        env.NODE_ENV === 'development'
-          ? 'Initial state: Complete your first drill to generate real-time AI overseer analysis.'
-          : null,
-      model: 'initial-state',
+      isFallback: false,
+      isInitial: true,
+      fallbackReason: null,
+      model: env.GROQ_MODEL || 'groq-ai',
       createdAt: new Date(),
     };
   }

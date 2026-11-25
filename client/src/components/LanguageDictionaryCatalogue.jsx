@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
+import voiceAudioService from '../services/voiceAudioService';
 import {
   BookOpen,
   Search,
@@ -41,6 +42,7 @@ const PARTS_OF_SPEECH = [
   { id: 'verb', label: 'Verb' },
   { id: 'adjective', label: 'Adjective' },
   { id: 'adverb', label: 'Adverb' },
+  { id: 'interjection', label: 'Interjection' },
   { id: 'preposition', label: 'Preposition' },
   { id: 'conjunction', label: 'Conjunction' },
 ];
@@ -108,22 +110,10 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
   });
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
 
-  // Unified SpeechSynthesis
+  // Unified SpeechSynthesis routed through Natural/Neural Voice Ranking
   const speakWord = (text) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = isFrench ? 'fr-FR' : 'en-US';
-      utterance.rate = 0.9;
-      const targetPrefix = isFrench ? 'fr' : 'en';
-      const voices = window.speechSynthesis.getVoices();
-      const voice = voices.find((v) => v.lang.toLowerCase().startsWith(targetPrefix));
-      if (voice) utterance.voice = voice;
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      console.warn('SpeechSynthesis error:', e);
-    }
+    if (!text) return;
+    voiceAudioService.speakLanguageWord(text, isFrench ? 'french' : 'english');
   };
 
   // Fetch words from backend

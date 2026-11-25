@@ -1,0 +1,8 @@
+BF-6: FOOD GUIDE AND SUPPLEMENTS
+- Food database: seed from open sources (check licences for USDA FoodData Central and any open West African / Nigerian food composition tables) plus a curated list of common Nigerian foods with typical portions (jollof rice, eba, amala, pounded yam, egusi, efo riro, moi moi, akara, beans, plantain, yam, suya, fish, eggs, pap/ogi, garri, bread, indomie, zobo, soft drinks, chin chin, puff puff, meat pie, and so on). Mark estimated values.
+- Deterministic grader: scores protein density, fibre, added sugar, saturated fat, energy density, processing level and portion, then maps to Very good / Good / Okay / Bad / Very bad FOR MY CURRENT GOAL (for example, calorie-dense foods can be Good when bulking and Bad when losing weight). Show the reasons and healthier swaps. The "avoid list" is the Bad and Very bad items. Groq only explains the numbers it is given.
+- UI: food search, "grade this meal" with several items, my frequent foods, color chips.
+- Targets: protein and energy ranges only when the safety guardrails allow.
+- Supplements and healthy returns: allow-list cards for protein powder and creatine monohydrate. Each shows what it does, who should skip it (kidney problems, medication, pregnancy, under 18: ask a doctor or pharmacist), how to buy safely (sealed, reputable seller, check the NAFDAC registration) and food-first alternatives (eggs, beans, fish, milk or soya, groundnuts). No brand endorsements and no affiliate links.
+Acceptance: search a Nigerian meal and get a goal-aware grade with reasons and swaps; the grade changes when I change goal.
+

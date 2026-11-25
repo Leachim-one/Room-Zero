@@ -1,0 +1,1638 @@
+[
+  {
+    "id": "chicken_breast_cooked",
+    "name": "Chicken Breast (Grilled / Baked)",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "100g (cooked)",
+    "servingWeightGrams": 100,
+    "calories": 165,
+    "protein": 31,
+    "carbs": 0,
+    "fat": 3.6,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0.9,
+    "energyDensityKcalPer100g": 165,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "lean_bulk",
+      "fat_loss"
+    ]
+  },
+  {
+    "id": "turkey_breast",
+    "name": "Turkey Breast (Lean)",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "100g (cooked)",
+    "servingWeightGrams": 100,
+    "calories": 135,
+    "protein": 30,
+    "carbs": 0,
+    "fat": 1,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0.3,
+    "energyDensityKcalPer100g": 135,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "fat_loss"
+    ]
+  },
+  {
+    "id": "eggs_whole",
+    "name": "Whole Eggs (2 Large)",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "2 large eggs (100g)",
+    "servingWeightGrams": 100,
+    "calories": 143,
+    "protein": 12.6,
+    "carbs": 0.8,
+    "fat": 9.5,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 2.4,
+    "energyDensityKcalPer100g": 143,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "superhuman",
+      "bulk"
+    ]
+  },
+  {
+    "id": "egg_whites",
+    "name": "Liquid Egg Whites",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "100ml (~3 whites)",
+    "servingWeightGrams": 100,
+    "calories": 52,
+    "protein": 11,
+    "carbs": 0.7,
+    "fat": 0.2,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 52,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "fat_loss"
+    ]
+  },
+  {
+    "id": "canned_tuna",
+    "name": "Canned Tuna in Water (Drained)",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "1 can (120g drained)",
+    "servingWeightGrams": 120,
+    "calories": 132,
+    "protein": 30,
+    "carbs": 0,
+    "fat": 1,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0.3,
+    "energyDensityKcalPer100g": 110,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "fat_loss",
+      "lean_bulk"
+    ]
+  },
+  {
+    "id": "salmon_fillet",
+    "name": "Atlantic Salmon Fillet (Cooked)",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "100g (cooked)",
+    "servingWeightGrams": 100,
+    "calories": 206,
+    "protein": 22,
+    "carbs": 0,
+    "fat": 12.3,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 3.1,
+    "energyDensityKcalPer100g": 206,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "omega3",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "ground_beef_93_7",
+    "name": "Lean Ground Beef (93/7)",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "100g (cooked)",
+    "servingWeightGrams": 100,
+    "calories": 172,
+    "protein": 26,
+    "carbs": 0,
+    "fat": 7,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 1.8,
+    "energyDensityKcalPer100g": 172,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "bulk",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "greek_yogurt_0",
+    "name": "Greek Yogurt (Nonfat Plain)",
+    "category": "dairy",
+    "region": "global",
+    "servingSize": "1 cup (170g)",
+    "servingWeightGrams": 170,
+    "calories": 100,
+    "protein": 17,
+    "carbs": 6,
+    "fat": 0.5,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 59,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "gut_health",
+      "fat_loss"
+    ]
+  },
+  {
+    "id": "cottage_cheese_lowfat",
+    "name": "Cottage Cheese (2% Low Fat)",
+    "category": "dairy",
+    "region": "global",
+    "servingSize": "1/2 cup (113g)",
+    "servingWeightGrams": 113,
+    "calories": 90,
+    "protein": 13,
+    "carbs": 4.5,
+    "fat": 2.5,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0.6,
+    "energyDensityKcalPer100g": 80,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "slow_release"
+    ]
+  },
+  {
+    "id": "whey_isolate_powder",
+    "name": "Whey Protein Isolate (1 Scoop)",
+    "category": "supplements",
+    "region": "global",
+    "servingSize": "1 scoop (30g)",
+    "servingWeightGrams": 30,
+    "calories": 115,
+    "protein": 25,
+    "carbs": 1,
+    "fat": 0.5,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 383,
+    "processingLevel": "processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "post_workout",
+      "allowed_supp"
+    ]
+  },
+  {
+    "id": "plant_protein_powder",
+    "name": "Plant Protein Powder (Pea & Rice Blend)",
+    "category": "supplements",
+    "region": "global",
+    "servingSize": "1 scoop (32g)",
+    "servingWeightGrams": 32,
+    "calories": 120,
+    "protein": 24,
+    "carbs": 2,
+    "fat": 1.5,
+    "fiber": 1,
+    "addedSugar": 0,
+    "saturatedFat": 0.4,
+    "energyDensityKcalPer100g": 375,
+    "processingLevel": "processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "vegan",
+      "allowed_supp"
+    ]
+  },
+  {
+    "id": "creatine_monohydrate_powder",
+    "name": "Creatine Monohydrate (Pure Creapure)",
+    "category": "supplements",
+    "region": "global",
+    "servingSize": "1 tsp (5g)",
+    "servingWeightGrams": 5,
+    "calories": 0,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 0,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0,
+    "energyDensityKcalPer100g": 0,
+    "processingLevel": "processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "atp_power",
+      "allowed_supp",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "tofu_firm",
+    "name": "Firm Tofu (Pressed)",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "100g",
+    "servingWeightGrams": 100,
+    "calories": 83,
+    "protein": 10,
+    "carbs": 2,
+    "fat": 5,
+    "fiber": 1,
+    "addedSugar": 0,
+    "saturatedFat": 1.3,
+    "energyDensityKcalPer100g": 83,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "vegan",
+      "high_protein",
+      "calcium"
+    ]
+  },
+  {
+    "id": "tempeh",
+    "name": "Tempeh (Fermented Soy)",
+    "category": "protein",
+    "region": "global",
+    "servingSize": "100g",
+    "servingWeightGrams": 100,
+    "calories": 192,
+    "protein": 20.3,
+    "carbs": 7.6,
+    "fat": 10.8,
+    "fiber": 4.5,
+    "addedSugar": 0,
+    "saturatedFat": 2.7,
+    "energyDensityKcalPer100g": 192,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "vegan",
+      "high_protein",
+      "gut_health"
+    ]
+  },
+  {
+    "id": "lentils_cooked",
+    "name": "Brown / Green Lentils (Cooked)",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "1 cup (198g)",
+    "servingWeightGrams": 198,
+    "calories": 230,
+    "protein": 18,
+    "carbs": 40,
+    "fat": 0.8,
+    "fiber": 15.6,
+    "addedSugar": 0,
+    "saturatedFat": 0.2,
+    "energyDensityKcalPer100g": 116,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_fiber",
+      "vegan",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "black_beans_cooked",
+    "name": "Black Beans (Cooked)",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "1/2 cup (86g)",
+    "servingWeightGrams": 86,
+    "calories": 114,
+    "protein": 7.6,
+    "carbs": 20.4,
+    "fat": 0.5,
+    "fiber": 7.5,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 133,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_fiber",
+      "vegan"
+    ]
+  },
+  {
+    "id": "chickpeas_cooked",
+    "name": "Chickpeas / Garbanzo (Cooked)",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "1/2 cup (82g)",
+    "servingWeightGrams": 82,
+    "calories": 134,
+    "protein": 7.3,
+    "carbs": 22.5,
+    "fat": 2.1,
+    "fiber": 6.2,
+    "addedSugar": 0,
+    "saturatedFat": 0.5,
+    "energyDensityKcalPer100g": 163,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_fiber",
+      "vegan"
+    ]
+  },
+  {
+    "id": "rolled_oats",
+    "name": "Rolled Oats (Dry)",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "1/2 cup (40g dry)",
+    "servingWeightGrams": 40,
+    "calories": 150,
+    "protein": 5,
+    "carbs": 27,
+    "fat": 2.5,
+    "fiber": 4,
+    "addedSugar": 0,
+    "saturatedFat": 0.6,
+    "energyDensityKcalPer100g": 375,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "complex_carb",
+      "superhuman",
+      "clean_bulk"
+    ]
+  },
+  {
+    "id": "jasmine_rice_cooked",
+    "name": "White Jasmine Rice (Cooked)",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "1 cup (158g)",
+    "servingWeightGrams": 158,
+    "calories": 205,
+    "protein": 4.2,
+    "carbs": 44.5,
+    "fat": 0.4,
+    "fiber": 0.6,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 130,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "post_workout",
+      "bulk",
+      "rapid_glycogen"
+    ]
+  },
+  {
+    "id": "brown_rice_cooked",
+    "name": "Brown Rice (Cooked)",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "1 cup (195g)",
+    "servingWeightGrams": 195,
+    "calories": 218,
+    "protein": 4.5,
+    "carbs": 45.8,
+    "fat": 1.6,
+    "fiber": 3.5,
+    "addedSugar": 0,
+    "saturatedFat": 0.4,
+    "energyDensityKcalPer100g": 112,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "complex_carb",
+      "clean_bulk"
+    ]
+  },
+  {
+    "id": "sweet_potato_baked",
+    "name": "Sweet Potato (Baked with skin)",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "1 medium (150g)",
+    "servingWeightGrams": 150,
+    "calories": 135,
+    "protein": 3,
+    "carbs": 31,
+    "fat": 0.2,
+    "fiber": 4.5,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 90,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "complex_carb",
+      "micronutrients",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "quinoa_cooked",
+    "name": "Quinoa (Cooked)",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "1 cup (185g)",
+    "servingWeightGrams": 185,
+    "calories": 222,
+    "protein": 8.1,
+    "carbs": 39.4,
+    "fat": 3.6,
+    "fiber": 5.2,
+    "addedSugar": 0,
+    "saturatedFat": 0.9,
+    "energyDensityKcalPer100g": 120,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "complete_protein",
+      "complex_carb"
+    ]
+  },
+  {
+    "id": "whole_wheat_bread",
+    "name": "100% Whole Wheat Bread",
+    "category": "carbs",
+    "region": "global",
+    "servingSize": "2 slices (64g)",
+    "servingWeightGrams": 64,
+    "calories": 160,
+    "protein": 8,
+    "carbs": 26,
+    "fat": 2,
+    "fiber": 4,
+    "addedSugar": 0,
+    "saturatedFat": 0.5,
+    "energyDensityKcalPer100g": 250,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "complex_carb",
+      "convenient"
+    ]
+  },
+  {
+    "id": "banana_medium",
+    "name": "Banana (Fresh)",
+    "category": "produce",
+    "region": "global",
+    "servingSize": "1 medium (118g)",
+    "servingWeightGrams": 118,
+    "calories": 105,
+    "protein": 1.3,
+    "carbs": 27,
+    "fat": 0.3,
+    "fiber": 3.1,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 89,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "potassium",
+      "pre_workout",
+      "quick_energy"
+    ]
+  },
+  {
+    "id": "apple_medium",
+    "name": "Apple (Fresh with skin)",
+    "category": "produce",
+    "region": "global",
+    "servingSize": "1 medium (182g)",
+    "servingWeightGrams": 182,
+    "calories": 95,
+    "protein": 0.5,
+    "carbs": 25,
+    "fat": 0.3,
+    "fiber": 4.4,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 52,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_fiber",
+      "satiety",
+      "fat_loss"
+    ]
+  },
+  {
+    "id": "blueberries_fresh",
+    "name": "Blueberries (Fresh)",
+    "category": "produce",
+    "region": "global",
+    "servingSize": "1 cup (148g)",
+    "servingWeightGrams": 148,
+    "calories": 84,
+    "protein": 1.1,
+    "carbs": 21.4,
+    "fat": 0.5,
+    "fiber": 3.6,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 57,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "antioxidants",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "broccoli_steamed",
+    "name": "Broccoli (Steamed)",
+    "category": "produce",
+    "region": "global",
+    "servingSize": "1 cup (150g)",
+    "servingWeightGrams": 150,
+    "calories": 55,
+    "protein": 3.7,
+    "carbs": 11.2,
+    "fat": 0.6,
+    "fiber": 5.1,
+    "addedSugar": 0,
+    "saturatedFat": 0.2,
+    "energyDensityKcalPer100g": 37,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "micronutrients",
+      "fat_loss",
+      "satiety"
+    ]
+  },
+  {
+    "id": "spinach_fresh",
+    "name": "Baby Spinach (Raw)",
+    "category": "produce",
+    "region": "global",
+    "servingSize": "2 cups (60g)",
+    "servingWeightGrams": 60,
+    "calories": 14,
+    "protein": 1.7,
+    "carbs": 2.2,
+    "fat": 0.2,
+    "fiber": 1.3,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 23,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "iron",
+      "micronutrients",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "extra_virgin_olive_oil",
+    "name": "Extra Virgin Olive Oil",
+    "category": "fats",
+    "region": "global",
+    "servingSize": "1 tbsp (14g / 15ml)",
+    "servingWeightGrams": 14,
+    "calories": 119,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 13.5,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 3.4,
+    "energyDensityKcalPer100g": 850,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "monounsaturated",
+      "hormonal_health"
+    ]
+  },
+  {
+    "id": "avocado_raw",
+    "name": "Avocado (Fresh)",
+    "category": "fats",
+    "region": "global",
+    "servingSize": "1/2 medium (100g)",
+    "servingWeightGrams": 100,
+    "calories": 160,
+    "protein": 2,
+    "carbs": 8.5,
+    "fat": 14.7,
+    "fiber": 6.7,
+    "addedSugar": 0,
+    "saturatedFat": 3.7,
+    "energyDensityKcalPer100g": 160,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_fiber",
+      "healthy_fats",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "peanut_butter_natural",
+    "name": "Natural Peanut Butter",
+    "category": "fats",
+    "region": "global",
+    "servingSize": "2 tbsp (32g)",
+    "servingWeightGrams": 32,
+    "calories": 190,
+    "protein": 8,
+    "carbs": 7,
+    "fat": 16,
+    "fiber": 2,
+    "addedSugar": 0,
+    "saturatedFat": 4,
+    "energyDensityKcalPer100g": 594,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "bulk",
+      "dense_energy"
+    ]
+  },
+  {
+    "id": "raw_almonds",
+    "name": "Raw Almonds",
+    "category": "fats",
+    "region": "global",
+    "servingSize": "1 oz (28g / ~23 nuts)",
+    "servingWeightGrams": 28,
+    "calories": 164,
+    "protein": 6,
+    "carbs": 6.1,
+    "fat": 14.2,
+    "fiber": 3.5,
+    "addedSugar": 0,
+    "saturatedFat": 3.6,
+    "energyDensityKcalPer100g": 586,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "vitamin_e",
+      "magnesium",
+      "superhuman"
+    ]
+  },
+  {
+    "id": "chia_seeds",
+    "name": "Chia Seeds",
+    "category": "fats",
+    "region": "global",
+    "servingSize": "1 tbsp (12g)",
+    "servingWeightGrams": 12,
+    "calories": 58,
+    "protein": 2,
+    "carbs": 5,
+    "fat": 3.7,
+    "fiber": 4.1,
+    "addedSugar": 0,
+    "saturatedFat": 0.9,
+    "energyDensityKcalPer100g": 483,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Standard Nutrition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "omega3",
+      "high_fiber"
+    ]
+  },
+  {
+    "id": "jollof_rice_nigerian",
+    "name": "Nigerian Jollof Rice (Party / Home Style)",
+    "category": "carbs",
+    "region": "nigerian",
+    "servingSize": "1 standard plate (~300g)",
+    "servingWeightGrams": 300,
+    "calories": 450,
+    "protein": 8.5,
+    "carbs": 72,
+    "fat": 14.5,
+    "fiber": 3.2,
+    "addedSugar": 1.5,
+    "saturatedFat": 3.2,
+    "energyDensityKcalPer100g": 150,
+    "processingLevel": "processed",
+    "isEstimated": true,
+    "source": "FAO/INFOODS West African Food Composition Table (2019) & Curated Nigerian Kitchen Standards",
+    "healthySwaps": [
+      {
+        "targetId": "beans_porridge_honey_beans",
+        "name": "Honey Beans Porridge",
+        "reason": "Triples dietary fiber and provides +11g bioavailable plant protein"
+      },
+      {
+        "targetId": "brown_rice_cooked",
+        "name": "Brown Rice & Steamed Vegetables",
+        "reason": "Lower glycemic response with higher micronutrient retention"
+      }
+    ],
+    "fitTags": [
+      "staple",
+      "cultural",
+      "carbs",
+      "energy"
+    ]
+  },
+  {
+    "id": "eba_garri",
+    "name": "Eba (Garri Swallow)",
+    "category": "swallow_soup",
+    "region": "nigerian",
+    "servingSize": "1 medium wrap (~250g prepared)",
+    "servingWeightGrams": 250,
+    "calories": 330,
+    "protein": 2.5,
+    "carbs": 76,
+    "fat": 1,
+    "fiber": 3.5,
+    "addedSugar": 0,
+    "saturatedFat": 0.2,
+    "energyDensityKcalPer100g": 132,
+    "processingLevel": "processed",
+    "isEstimated": false,
+    "source": "FAO/INFOODS West African Food Composition Table (WAFCT)",
+    "healthySwaps": [
+      {
+        "targetId": "amala_yam_flour",
+        "name": "Amala (Yam Flour Swallow)",
+        "reason": "Higher fiber (6.5g vs 3.5g) with lower glycemic index and fewer calories"
+      },
+      {
+        "targetId": "oatmeal_rolled_oats",
+        "name": "Oat Swallow",
+        "reason": "Significantly higher beta-glucan soluble fiber and protein"
+      }
+    ],
+    "fitTags": [
+      "swallow",
+      "cassava",
+      "staple"
+    ]
+  },
+  {
+    "id": "amala_yam_flour",
+    "name": "Amala (Elubo / Yam Flour Swallow)",
+    "category": "swallow_soup",
+    "region": "nigerian",
+    "servingSize": "1 medium wrap (~250g prepared)",
+    "servingWeightGrams": 250,
+    "calories": 260,
+    "protein": 3.5,
+    "carbs": 60,
+    "fat": 0.6,
+    "fiber": 6.5,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 104,
+    "processingLevel": "processed",
+    "isEstimated": false,
+    "source": "FAO/INFOODS WAFCT & NIH West African Starchy Roots Studies",
+    "healthySwaps": [
+      {
+        "targetId": "efo_riro_vegetable_soup",
+        "name": "Pair with Efo Riro",
+        "reason": "Adds high micronutrient density, iron, and lean protein"
+      }
+    ],
+    "fitTags": [
+      "swallow",
+      "high_fiber",
+      "traditional"
+    ]
+  },
+  {
+    "id": "pounded_yam",
+    "name": "Pounded Yam (Iyan)",
+    "category": "swallow_soup",
+    "region": "nigerian",
+    "servingSize": "1 medium wrap (~250g prepared)",
+    "servingWeightGrams": 250,
+    "calories": 340,
+    "protein": 4,
+    "carbs": 78,
+    "fat": 0.8,
+    "fiber": 4,
+    "addedSugar": 0,
+    "saturatedFat": 0.2,
+    "energyDensityKcalPer100g": 136,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "FAO/INFOODS West African Food Composition Table (2019)",
+    "healthySwaps": [
+      {
+        "targetId": "boiled_yam",
+        "name": "Boiled White Yam",
+        "reason": "Whole tuber structure preserves slower digestion and higher fullness per gram"
+      },
+      {
+        "targetId": "amala_yam_flour",
+        "name": "Amala Swallow",
+        "reason": "24% fewer calories and 60% more dietary fiber for body composition control"
+      }
+    ],
+    "fitTags": [
+      "swallow",
+      "energy_dense",
+      "bulk",
+      "traditional"
+    ]
+  },
+  {
+    "id": "egusi_soup",
+    "name": "Egusi Soup (Melon Seed with Spinach & Palm Oil)",
+    "category": "swallow_soup",
+    "region": "nigerian",
+    "servingSize": "1 standard bowl (~180g)",
+    "servingWeightGrams": 180,
+    "calories": 420,
+    "protein": 16,
+    "carbs": 9,
+    "fat": 36,
+    "fiber": 4.5,
+    "addedSugar": 0,
+    "saturatedFat": 9.5,
+    "energyDensityKcalPer100g": 233,
+    "processingLevel": "processed_culinary",
+    "isEstimated": true,
+    "source": "Curated Nigerian Food Composition / WAFCT Melon Seed Composite",
+    "healthySwaps": [
+      {
+        "targetId": "efo_riro_vegetable_soup",
+        "name": "Efo Riro (Vegetable Stew)",
+        "reason": "Cuts total fat and calories by ~50% while delivering similar protein and more antioxidants"
+      },
+      {
+        "targetId": "catfish_pepper_soup",
+        "name": "Catfish Pepper Soup",
+        "reason": "Ultra-lean protein soup without concentrated palm oil calories"
+      }
+    ],
+    "fitTags": [
+      "soup",
+      "healthy_fats",
+      "bulk",
+      "protein"
+    ]
+  },
+  {
+    "id": "efo_riro_vegetable_soup",
+    "name": "Efo Riro (Yoruba Rich Spinach Stew with Fish/Meat)",
+    "category": "swallow_soup",
+    "region": "nigerian",
+    "servingSize": "1 standard bowl (~180g)",
+    "servingWeightGrams": 180,
+    "calories": 220,
+    "protein": 15,
+    "carbs": 7,
+    "fat": 14.5,
+    "fiber": 5.5,
+    "addedSugar": 0,
+    "saturatedFat": 3.5,
+    "energyDensityKcalPer100g": 122,
+    "processingLevel": "minimally_processed",
+    "isEstimated": true,
+    "source": "FAO/INFOODS WAFCT African Leafy Vegetables Studies",
+    "healthySwaps": [],
+    "fitTags": [
+      "micronutrients",
+      "iron",
+      "high_fiber",
+      "superhuman",
+      "lean_bulk"
+    ]
+  },
+  {
+    "id": "moi_moi_steamed",
+    "name": "Moi Moi (Steamed Black-Eyed Bean Pudding with Egg/Fish)",
+    "category": "protein",
+    "region": "nigerian",
+    "servingSize": "1 medium wrap / container (~200g)",
+    "servingWeightGrams": 200,
+    "calories": 275,
+    "protein": 18,
+    "carbs": 32,
+    "fat": 9,
+    "fiber": 7.5,
+    "addedSugar": 0,
+    "saturatedFat": 2.1,
+    "energyDensityKcalPer100g": 138,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "FAO/INFOODS WAFCT Legumes & Composite Dishes",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "high_fiber",
+      "steamed",
+      "superhuman",
+      "fat_loss"
+    ]
+  },
+  {
+    "id": "akara_bean_cakes",
+    "name": "Akara (Fried Bean Fritters / Kosai)",
+    "category": "protein",
+    "region": "nigerian",
+    "servingSize": "4 medium balls (~150g)",
+    "servingWeightGrams": 150,
+    "calories": 320,
+    "protein": 14,
+    "carbs": 28,
+    "fat": 17,
+    "fiber": 6,
+    "addedSugar": 0,
+    "saturatedFat": 3.8,
+    "energyDensityKcalPer100g": 213,
+    "processingLevel": "processed_culinary",
+    "isEstimated": true,
+    "source": "FAO/INFOODS WAFCT & Nigerian Street Food Analysis",
+    "healthySwaps": [
+      {
+        "targetId": "moi_moi_steamed",
+        "name": "Moi Moi (Steamed)",
+        "reason": "Same bean base steamed rather than deep fried; cuts fat in half while boosting protein density"
+      }
+    ],
+    "fitTags": [
+      "protein",
+      "breakfast",
+      "traditional"
+    ]
+  },
+  {
+    "id": "beans_porridge_honey_beans",
+    "name": "Nigerian Honey Beans Porridge (Ewa Oloyin)",
+    "category": "protein",
+    "region": "nigerian",
+    "servingSize": "1 standard bowl (~250g)",
+    "servingWeightGrams": 250,
+    "calories": 330,
+    "protein": 19.5,
+    "carbs": 52,
+    "fat": 5.5,
+    "fiber": 14,
+    "addedSugar": 0,
+    "saturatedFat": 1.1,
+    "energyDensityKcalPer100g": 132,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "FAO/INFOODS West African Food Composition Table (2019)",
+    "healthySwaps": [],
+    "fitTags": [
+      "superhuman",
+      "high_fiber",
+      "high_protein",
+      "lean_bulk",
+      "fat_loss"
+    ]
+  },
+  {
+    "id": "fried_plantain_dodo",
+    "name": "Fried Plantain (Dodo)",
+    "category": "carbs",
+    "region": "nigerian",
+    "servingSize": "1 medium plantain fried (~150g)",
+    "servingWeightGrams": 150,
+    "calories": 310,
+    "protein": 2,
+    "carbs": 58,
+    "fat": 10.5,
+    "fiber": 3.5,
+    "addedSugar": 0,
+    "saturatedFat": 2.2,
+    "energyDensityKcalPer100g": 207,
+    "processingLevel": "processed_culinary",
+    "isEstimated": true,
+    "source": "FAO/INFOODS WAFCT (Musa paradisiaca analysis)",
+    "healthySwaps": [
+      {
+        "targetId": "boiled_plantain",
+        "name": "Boiled Ripe or Semi-Ripe Plantain",
+        "reason": "Eliminates 10g of frying oil, saves ~125 kcal, preserves potassium and natural enzymes"
+      }
+    ],
+    "fitTags": [
+      "comfort",
+      "staple",
+      "bulk",
+      "high_energy"
+    ]
+  },
+  {
+    "id": "boiled_plantain",
+    "name": "Boiled Plantain (Ripe / Semi-Ripe)",
+    "category": "carbs",
+    "region": "nigerian",
+    "servingSize": "1 medium plantain boiled (~150g)",
+    "servingWeightGrams": 150,
+    "calories": 185,
+    "protein": 1.8,
+    "carbs": 45,
+    "fat": 0.5,
+    "fiber": 3.5,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 123,
+    "processingLevel": "unprocessed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central & FAO/INFOODS WAFCT",
+    "healthySwaps": [],
+    "fitTags": [
+      "potassium",
+      "clean_carbs",
+      "superhuman",
+      "glycogen"
+    ]
+  },
+  {
+    "id": "boiled_yam",
+    "name": "Boiled White Yam (Pona)",
+    "category": "carbs",
+    "region": "nigerian",
+    "servingSize": "2 thick slices (~200g)",
+    "servingWeightGrams": 200,
+    "calories": 236,
+    "protein": 3,
+    "carbs": 55,
+    "fat": 0.4,
+    "fiber": 5.4,
+    "addedSugar": 0,
+    "saturatedFat": 0.1,
+    "energyDensityKcalPer100g": 118,
+    "processingLevel": "unprocessed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central / Dioscorea rotundata analysis",
+    "healthySwaps": [],
+    "fitTags": [
+      "complex_carbs",
+      "superhuman",
+      "clean_energy"
+    ]
+  },
+  {
+    "id": "fried_yam_dundu",
+    "name": "Fried Yam (Dundu)",
+    "category": "snacks_street_food",
+    "region": "nigerian",
+    "servingSize": "1 street portion (~200g)",
+    "servingWeightGrams": 200,
+    "calories": 390,
+    "protein": 3,
+    "carbs": 54,
+    "fat": 18,
+    "fiber": 5,
+    "addedSugar": 0,
+    "saturatedFat": 3.2,
+    "energyDensityKcalPer100g": 195,
+    "processingLevel": "processed_culinary",
+    "isEstimated": true,
+    "source": "Curated Nigerian Street Food Energy Densities",
+    "healthySwaps": [
+      {
+        "targetId": "boiled_yam",
+        "name": "Boiled White Yam with Eggs",
+        "reason": "Cuts 150+ calories from frying oil while providing sustained complex carbohydrate release"
+      }
+    ],
+    "fitTags": [
+      "street_food",
+      "dense_energy",
+      "bulk"
+    ]
+  },
+  {
+    "id": "suya_beef_skewer",
+    "name": "Beef Suya (Spiced Skewered Grilled Beef with Yaji)",
+    "category": "protein",
+    "region": "nigerian",
+    "servingSize": "2 large skewers (~160g cooked)",
+    "servingWeightGrams": 160,
+    "calories": 320,
+    "protein": 39,
+    "carbs": 4.5,
+    "fat": 16.5,
+    "fiber": 1.5,
+    "addedSugar": 0,
+    "saturatedFat": 5.2,
+    "energyDensityKcalPer100g": 200,
+    "processingLevel": "minimally_processed",
+    "isEstimated": true,
+    "source": "FAO/INFOODS WAFCT Meat & Spices Composition Tables",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "superhuman",
+      "lean_bulk",
+      "calisthenics_fuel"
+    ]
+  },
+  {
+    "id": "catfish_pepper_soup",
+    "name": "Fresh Catfish Pepper Soup (Point & Kill)",
+    "category": "protein",
+    "region": "nigerian",
+    "servingSize": "1 large bowl with fish cutlet (~300g)",
+    "servingWeightGrams": 300,
+    "calories": 245,
+    "protein": 29,
+    "carbs": 2,
+    "fat": 13,
+    "fiber": 1,
+    "addedSugar": 0,
+    "saturatedFat": 3.1,
+    "energyDensityKcalPer100g": 82,
+    "processingLevel": "minimally_processed",
+    "isEstimated": true,
+    "source": "FAO/INFOODS WAFCT Freshwater Fish & Pepper Soup Broth",
+    "healthySwaps": [],
+    "fitTags": [
+      "high_protein",
+      "omega3",
+      "low_carb",
+      "superhuman",
+      "fat_loss"
+    ]
+  },
+  {
+    "id": "ogi_pap_fermented",
+    "name": "Ogi / Akamu / Pap (Fermented Maize Pudding, Plain)",
+    "category": "carbs",
+    "region": "nigerian",
+    "servingSize": "1 standard bowl (~250g prepared with water)",
+    "servingWeightGrams": 250,
+    "calories": 160,
+    "protein": 3.2,
+    "carbs": 35,
+    "fat": 1,
+    "fiber": 2,
+    "addedSugar": 0,
+    "saturatedFat": 0.2,
+    "energyDensityKcalPer100g": 64,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "FAO/INFOODS WAFCT Fermented Cereals (Zea mays)",
+    "healthySwaps": [
+      {
+        "targetId": "beans_porridge_honey_beans",
+        "name": "Pair with Honey Beans or Akara",
+        "reason": "Adds necessary protein and amino acids missing from corn pap"
+      }
+    ],
+    "fitTags": [
+      "digestible",
+      "breakfast",
+      "probiotic_ferment"
+    ]
+  },
+  {
+    "id": "garri_soaking_groundnuts",
+    "name": "Drinking Garri with Roasted Groundnuts",
+    "category": "snacks_street_food",
+    "region": "nigerian",
+    "servingSize": "1 bowl (50g garri + 30g groundnuts + water)",
+    "servingWeightGrams": 280,
+    "calories": 345,
+    "protein": 9.5,
+    "carbs": 49,
+    "fat": 14.5,
+    "fiber": 4.2,
+    "addedSugar": 2,
+    "saturatedFat": 2.6,
+    "energyDensityKcalPer100g": 123,
+    "processingLevel": "processed",
+    "isEstimated": true,
+    "source": "Curated Nigerian Student / Quick Meal Nutritional Composition",
+    "healthySwaps": [
+      {
+        "targetId": "oatmeal_rolled_oats",
+        "name": "Rolled Oats with Peanut Butter",
+        "reason": "More soluble beta-glucan fiber, steady glycemic release, and higher mineral retention"
+      }
+    ],
+    "fitTags": [
+      "student_staple",
+      "quick_energy",
+      "nostalgia"
+    ]
+  },
+  {
+    "id": "agege_bread",
+    "name": "Agege White Bread",
+    "category": "carbs",
+    "region": "nigerian",
+    "servingSize": "1 thick slice (~100g)",
+    "servingWeightGrams": 100,
+    "calories": 285,
+    "protein": 8,
+    "carbs": 53,
+    "fat": 4.2,
+    "fiber": 2,
+    "addedSugar": 6.5,
+    "saturatedFat": 1.2,
+    "energyDensityKcalPer100g": 285,
+    "processingLevel": "ultra_processed",
+    "isEstimated": true,
+    "source": "Lagos Bakery Analysis & Refined Flour Standards",
+    "healthySwaps": [
+      {
+        "targetId": "boiled_yam",
+        "name": "Boiled White Yam",
+        "reason": "Unprocessed complex tuber without refined flour, seed oils, or added industrial sugars"
+      },
+      {
+        "targetId": "boiled_plantain",
+        "name": "Boiled Plantain",
+        "reason": "Whole food carbohydrate rich in bioavailable potassium and dietary fiber"
+      }
+    ],
+    "fitTags": [
+      "refined_carbs",
+      "soft_bread",
+      "street_staple"
+    ]
+  },
+  {
+    "id": "indomie_instant_noodles",
+    "name": "Indomie Instant Noodles (Single Pack with Seasoning & Oil)",
+    "category": "snacks_street_food",
+    "region": "nigerian",
+    "servingSize": "1 pack prepared (~70g dry / 180g cooked)",
+    "servingWeightGrams": 180,
+    "calories": 360,
+    "protein": 7,
+    "carbs": 48,
+    "fat": 16,
+    "fiber": 2,
+    "addedSugar": 2,
+    "saturatedFat": 7.5,
+    "energyDensityKcalPer100g": 200,
+    "processingLevel": "ultra_processed",
+    "isEstimated": false,
+    "source": "Manufacturer Nutritional Facts Panel & Laboratory Composition",
+    "healthySwaps": [
+      {
+        "targetId": "brown_rice_cooked",
+        "name": "Brown Rice with Steamed Fish",
+        "reason": "Eliminates deep-fried noodle palm fat (7.5g sat fat) and excessive sodium"
+      },
+      {
+        "targetId": "boiled_yam",
+        "name": "Boiled Yam with 2 Whole Eggs",
+        "reason": "Clean unrefined carbohydrates paired with complete animal protein"
+      }
+    ],
+    "fitTags": [
+      "ultra_processed",
+      "high_sodium",
+      "quick_prep"
+    ]
+  },
+  {
+    "id": "zobo_unsweetened",
+    "name": "Zobo Drink (Unsweetened Hibiscus & Ginger Infusion)",
+    "category": "beverages",
+    "region": "nigerian",
+    "servingSize": "1 large glass (~300ml)",
+    "servingWeightGrams": 300,
+    "calories": 15,
+    "protein": 0.5,
+    "carbs": 3.5,
+    "fat": 0.1,
+    "fiber": 0.5,
+    "addedSugar": 0,
+    "saturatedFat": 0,
+    "energyDensityKcalPer100g": 5,
+    "processingLevel": "minimally_processed",
+    "isEstimated": false,
+    "source": "USDA Hibiscus Tea Database & West African Herbal Composition",
+    "healthySwaps": [],
+    "fitTags": [
+      "antioxidants",
+      "hydration",
+      "superhuman",
+      "blood_pressure",
+      "zero_added_sugar"
+    ]
+  },
+  {
+    "id": "zobo_sweetened",
+    "name": "Zobo Drink (Commercially Sweetened with Sugar/Flavoring)",
+    "category": "beverages",
+    "region": "nigerian",
+    "servingSize": "1 large bottle (~350ml)",
+    "servingWeightGrams": 350,
+    "calories": 160,
+    "protein": 0.5,
+    "carbs": 39,
+    "fat": 0.1,
+    "fiber": 0.5,
+    "addedSugar": 36,
+    "saturatedFat": 0,
+    "energyDensityKcalPer100g": 46,
+    "processingLevel": "processed",
+    "isEstimated": true,
+    "source": "Lagos Commercial Beverage Analysis",
+    "healthySwaps": [
+      {
+        "targetId": "zobo_unsweetened",
+        "name": "Unsweetened Zobo with Ginger & Cloves",
+        "reason": "Zero added sugar, saves 145 empty kcal, preserves cellular hydration and polyphenols"
+      },
+      {
+        "targetId": "water_pure",
+        "name": "Pure Hydration Water",
+        "reason": "Optimal zero-calorie intracellular cellular transport"
+      }
+    ],
+    "fitTags": [
+      "high_added_sugar",
+      "beverage"
+    ]
+  },
+  {
+    "id": "carbonated_soft_drink_coke",
+    "name": "Carbonated Soft Drink (Coke / Malt Drink / Soda)",
+    "category": "beverages",
+    "region": "global",
+    "servingSize": "1 standard bottle / can (~330ml)",
+    "servingWeightGrams": 330,
+    "calories": 140,
+    "protein": 0,
+    "carbs": 35,
+    "fat": 0,
+    "fiber": 0,
+    "addedSugar": 35,
+    "saturatedFat": 0,
+    "energyDensityKcalPer100g": 42,
+    "processingLevel": "ultra_processed",
+    "isEstimated": false,
+    "source": "USDA FoodData Central #174852 (Carbonated Beverage, Cola)",
+    "healthySwaps": [
+      {
+        "targetId": "zobo_unsweetened",
+        "name": "Unsweetened Chilled Zobo",
+        "reason": "Natural hibiscus polyphenols without 35g of liver-taxing fructose syrup"
+      },
+      {
+        "targetId": "water_pure",
+        "name": "Pure Cold Water",
+        "reason": "Zero sugar, optimal neuromuscular recovery and hydration"
+      }
+    ],
+    "fitTags": [
+      "liquid_sugar",
+      "empty_calories",
+      "ultra_processed"
+    ]
+  },
+  {
+    "id": "puff_puff",
+    "name": "Puff Puff (Sweet Deep-Fried Yeast Dough Balls)",
+    "category": "snacks_street_food",
+    "region": "nigerian",
+    "servingSize": "3 medium balls (~120g)",
+    "servingWeightGrams": 120,
+    "calories": 420,
+    "protein": 5.5,
+    "carbs": 64,
+    "fat": 18,
+    "fiber": 1.8,
+    "addedSugar": 24,
+    "saturatedFat": 4.5,
+    "energyDensityKcalPer100g": 350,
+    "processingLevel": "ultra_processed",
+    "isEstimated": true,
+    "source": "Curated Nigerian Street Confectionery Studies",
+    "healthySwaps": [
+      {
+        "targetId": "boiled_plantain",
+        "name": "Boiled Ripe Plantain",
+        "reason": "Natural whole-food sweetness with zero trans fats, zero frying oils, and 3.5g natural fiber"
+      },
+      {
+        "targetId": "moi_moi_steamed",
+        "name": "Moi Moi",
+        "reason": "Replaces empty sugar/oil with 18g muscle-building protein and complex legume carbohydrates"
+      }
+    ],
+    "fitTags": [
+      "sweet_snack",
+      "deep_fried",
+      "street_treat"
+    ]
+  },
+  {
+    "id": "chin_chin",
+    "name": "Chin Chin (Deep-Fried Crunchy Wheat Snack)",
+    "category": "snacks_street_food",
+    "region": "nigerian",
+    "servingSize": "1 small pack (~100g)",
+    "servingWeightGrams": 100,
+    "calories": 495,
+    "protein": 6.5,
+    "carbs": 66,
+    "fat": 23,
+    "fiber": 2,
+    "addedSugar": 22,
+    "saturatedFat": 7.2,
+    "energyDensityKcalPer100g": 495,
+    "processingLevel": "ultra_processed",
+    "isEstimated": true,
+    "source": "Laboratory Analysis of Nigerian Fried Wheat Snacks",
+    "healthySwaps": [
+      {
+        "targetId": "raw_almonds",
+        "name": "Raw Almonds or Roasted Peanuts",
+        "reason": "Replaces hydrogenated frying fats with heart-protective monounsaturated fats and magnesium"
+      },
+      {
+        "targetId": "boiled_plantain",
+        "name": "Boiled Sweet Plantain",
+        "reason": "Significantly lower caloric density with natural whole-food carbohydrates"
+      }
+    ],
+    "fitTags": [
+      "crunchy_snack",
+      "high_calorie_density",
+      "ultra_processed"
+    ]
+  },
+  {
+    "id": "nigerian_meat_pie",
+    "name": "Nigerian Meat Pie (Flaky Shortcrust with Minced Beef & Potatoes)",
+    "category": "snacks_street_food",
+    "region": "nigerian",
+    "servingSize": "1 medium pie (~160g)",
+    "servingWeightGrams": 160,
+    "calories": 430,
+    "protein": 13,
+    "carbs": 46,
+    "fat": 22.5,
+    "fiber": 2.8,
+    "addedSugar": 2.5,
+    "saturatedFat": 9.8,
+    "energyDensityKcalPer100g": 269,
+    "processingLevel": "ultra_processed",
+    "isEstimated": true,
+    "source": "Fast Food Pastry Analysis (Lagos Standards)",
+    "healthySwaps": [
+      {
+        "targetId": "suya_beef_skewer",
+        "name": "Beef Suya Skewers",
+        "reason": "Triples protein (39g vs 13g) while cutting pastry shortening and saturated fat by 50%"
+      },
+      {
+        "targetId": "moi_moi_steamed",
+        "name": "Steamed Moi Moi with Boiled Egg",
+        "reason": "High-protein whole legume meal with zero refined pastry margarine"
+      }
+    ],
+    "fitTags": [
+      "pastry",
+      "street_food",
+      "high_fat"
+    ]
+  },
+  {
+    "id": "water_pure",
+    "name": "Pure Drinking Water",
+    "category": "beverages",
+    "region": "global",
+    "servingSize": "1 glass / bottle (500ml)",
+    "servingWeightGrams": 500,
+    "calories": 0,
+    "protein": 0,
+    "carbs": 0,
+    "fat": 0,
+    "fiber": 0,
+    "addedSugar": 0,
+    "saturatedFat": 0,
+    "energyDensityKcalPer100g": 0,
+    "processingLevel": "unprocessed",
+    "isEstimated": false,
+    "source": "WHO & USDA Dietary Guidelines",
+    "healthySwaps": [],
+    "fitTags": [
+      "zero_calorie",
+      "essential",
+      "hydration",
+      "superhuman"
+    ]
+  }
+]

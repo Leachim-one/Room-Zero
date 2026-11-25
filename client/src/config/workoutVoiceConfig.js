@@ -15,7 +15,7 @@ import {
 export const DEFAULT_GUIDED_SETTINGS = {
   voiceEnabled: true,
   captionsEnabled: true,
-  speechRate: 1.05,
+  speechRate: 1.0,
   speechPitch: 1.0,
   speechVolume: 1.0,
   repByRepVoice: true,
@@ -28,6 +28,10 @@ export const DEFAULT_GUIDED_SETTINGS = {
   restExtendStepSec: 15,
   manualModeOptIn: false,
   selectedVoiceURI: '',
+  voiceEngine: 'browser_natural', // 'browser_natural' | 'groq_orpheus' | 'kokoro_wasm' | 'piper_wasm'
+  voicePersona: 'workout_guide', // 'mentor' | 'drill_instructor' | 'workout_guide' | 'calm_coach'
+  telegramVoiceNotesEnabled: false,
+  allowLegacyRoboticVoice: false,
 };
 
 export const WORKOUT_VOICE_CONFIG = {

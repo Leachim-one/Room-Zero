@@ -3,7 +3,9 @@ import path from 'path';
 import assert from 'assert';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
-import { EXERCISE_METADATA } from '../tools/exercise-studio/exerciseMetadata.js';
+import { EXERCISE_REGISTRY, resolveExerciseKey } from '../client/src/config/exerciseRegistry.js';
+import { MOVEMENT_SPECS_2D, R2_GOLDEN_IDS, getMovementSpec2D } from '../client/src/animation2d/specs/index.js';
+import { validateMovementSpec, validateExercisePairDiscrimination } from '../client/src/animation2d/validators.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,6 +15,23 @@ const distDir = path.join(rootDir, 'client/dist');
 console.log('======================================================');
 console.log('🧪 RUNNING PRODUCTION BUNDLE LEAK GUARDRAIL TEST');
 console.log('======================================================');
+
+// 0. Ensure deprecated 3D assets & baker tools are completely removed
+assert.strictEqual(
+  fs.existsSync(path.join(rootDir, 'client/public/media/exercises')),
+  false,
+  'Legacy client/public/media/exercises must remain decommissioned'
+);
+assert.strictEqual(
+  fs.existsSync(path.join(rootDir, 'tools/exercise-studio')),
+  false,
+  'Legacy tools/exercise-studio must remain decommissioned'
+);
+assert.strictEqual(
+  fs.existsSync(path.join(rootDir, 'client/src/utils/videoConcurrency.js')),
+  false,
+  'Legacy VideoConcurrencyManager must remain decommissioned'
+);
 
 // 1. Build client
 console.log('Executing "npm --prefix client run build"...');
@@ -38,6 +57,8 @@ const forbiddenTokens = [
   'male_base_mesh',
   'athlete.glb',
   'tools/exercise-studio',
+  '/media/exercises/',
+  'VideoConcurrencyManager',
 ];
 
 for (const file of jsFiles) {
@@ -50,73 +71,45 @@ for (const file of jsFiles) {
     );
   }
 }
-console.log('✅ PASS: Zero bytes of Three.js / studio / GLTFLoader leaked into client/dist.');
+console.log('✅ PASS: Zero bytes of Three.js / studio / legacy /media/exercises leaked into client/dist.');
 
 console.log('\n======================================================');
-console.log('🧪 VERIFYING ALL 69 EXERCISES IN MEDIA CATALOGUE');
+console.log('🧪 VERIFYING IDENTITY SSOT & GOLDEN 2D SPECS');
 console.log('======================================================');
 
-const exerciseKeys = Object.keys(EXERCISE_METADATA);
+const exerciseKeys = Object.keys(EXERCISE_REGISTRY);
 assert.strictEqual(exerciseKeys.length, 69, 'Catalogue must contain exactly 69 exercises');
 
-const maxMp4Bytes = 300 * 1024; // 300 KB budget
-const maxPosterBytes = 40 * 1024; // 40 KB budget
-
-let totalMp4Bytes = 0;
-let totalPosterBytes = 0;
+// Strict SSOT invariants (C1 prevention)
+assert.strictEqual(resolveExerciseKey('pushup'), null, 'Substring match must never return an exercise');
+assert.strictEqual(resolveExerciseKey('pike_pushup'), 'pike_pushup');
+assert.strictEqual(resolveExerciseKey('diamond_pushup'), 'diamond_pushup');
+assert.strictEqual(getMovementSpec2D('missing_exercise_key'), null, 'Missing 2D spec must return null');
 
 for (const key of exerciseKeys) {
-  const dir = path.join(rootDir, 'client/public/media/exercises', key);
-  assert.ok(fs.existsSync(dir), `Media directory missing for ${key}`);
-
-  const mp4Path = path.join(dir, 'loop.mp4');
-  const posterPath = path.join(dir, 'poster.webp');
-  const startPath = path.join(dir, 'start.webp');
-  const peakPath = path.join(dir, 'peak.webp');
-  const manifestPath = path.join(dir, 'manifest.json');
-
-  assert.ok(fs.existsSync(mp4Path), `loop.mp4 missing for ${key}`);
-  assert.ok(fs.existsSync(posterPath), `poster.webp missing for ${key}`);
-  assert.ok(fs.existsSync(startPath), `start.webp missing for ${key}`);
-  assert.ok(fs.existsSync(peakPath), `peak.webp missing for ${key}`);
-  assert.ok(fs.existsSync(manifestPath), `manifest.json missing for ${key}`);
-
-  const mp4Size = fs.statSync(mp4Path).size;
-  const posterSize = fs.statSync(posterPath).size;
-  totalMp4Bytes += mp4Size;
-  totalPosterBytes += posterSize;
-
-  assert.ok(
-    mp4Size <= maxMp4Bytes,
-    `Budget exceeded: ${key} loop.mp4 is ${Math.round(mp4Size / 1024)} KB (> 300 KB)`
-  );
-  assert.ok(
-    posterSize <= maxPosterBytes,
-    `Budget exceeded: ${key} poster.webp is ${Math.round(posterSize / 1024)} KB (> 40 KB)`
-  );
-
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.exerciseId, key);
-  assert.ok(Array.isArray(manifest.phases) && manifest.phases.length >= 3, `Phases missing for ${key}`);
-  assert.ok(Array.isArray(manifest.steps) && manifest.steps.length >= 3, `Steps missing for ${key}`);
-
-  for (let s = 0; s < manifest.steps.length; s++) {
-    const wordCount = manifest.steps[s].trim().split(/\s+/).filter(Boolean).length;
+  const ex = EXERCISE_REGISTRY[key];
+  assert.ok(Array.isArray(ex.steps) && ex.steps.length >= 3, `Steps missing for ${key}`);
+  for (let s = 0; s < ex.steps.length; s++) {
+    const wordCount = ex.steps[s].trim().split(/\s+/).filter(Boolean).length;
     assert.ok(
       wordCount <= 18,
-      `Step ${s + 1} of ${key} exceeds 18 words (${wordCount} words): "${manifest.steps[s]}"`
+      `Step ${s + 1} of ${key} exceeds 18 words (${wordCount} words): "${ex.steps[s]}"`
     );
   }
 }
 
-const avgMp4Kb = Math.round(totalMp4Bytes / 69 / 1024);
-const avgPosterKb = Math.round(totalPosterBytes / 69 / 1024);
-const totalCatalogueMb = ((totalMp4Bytes + totalPosterBytes) / (1024 * 1024)).toFixed(2);
+assert.strictEqual(R2_GOLDEN_IDS.length, 7, 'Golden 2D specs count must remain 7');
+for (const id of exerciseKeys) {
+  const spec = getMovementSpec2D(id);
+  assert.ok(spec, `Missing 2D MovementSpec for catalogue exercise "${id}"`);
+  const res = validateMovementSpec(spec);
+  assert.ok(res.valid, `2D validation failed for ${id}: ${res.issues.join(' | ')}`);
+}
 
-console.log(`✅ PASS: All 69 exercises verified!`);
-console.log(`   • Total catalogue payload (69 exercises): ${totalCatalogueMb} MB (well under 20 MB cap!)`);
-console.log(`   • Average loop.mp4 size:    ${avgMp4Kb} KB (Budget: <= 300 KB)`);
-console.log(`   • Average poster.webp size: ${avgPosterKb} KB (Budget: <= 40 KB)`);
-console.log(`   • All steps <= 18 words:    100% compliant`);
-console.log(`   • All callout tracks:       Present & screen-space projected`);
-console.log('\n🎉 ALL GUARDRAILS & MEDIA BUDGET AUDITS PASSED WITH ZERO VIOLATIONS!');
+const pairCheck = validateExercisePairDiscrimination(
+  MOVEMENT_SPECS_2D.pike_pushup,
+  MOVEMENT_SPECS_2D.diamond_pushup
+);
+assert.ok(pairCheck.valid, `Pair check failed: ${pairCheck.issues.join(' | ')}`);
+
+console.log(`✅ PASS: All ${exerciseKeys.length} SSOT records valid, 0 Three.js/media leaks, and 69/69 2D specs validated!`);

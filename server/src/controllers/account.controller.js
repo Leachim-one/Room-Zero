@@ -9,6 +9,20 @@ import { WorkoutSession } from '../models/WorkoutSession.js';
 import { CardioRun } from '../models/CardioRun.js';
 import { ChessProfile } from '../models/ChessProfile.js';
 import { DayLog } from '../models/DayLog.js';
+import { CsMentorProfile } from '../models/CsMentorProfile.js';
+import { CsStageProgress } from '../models/CsStageProgress.js';
+import { CsPlanVersion } from '../models/CsPlanVersion.js';
+import { CsStudySession } from '../models/CsStudySession.js';
+import { CsMoneyLogEntry } from '../models/CsMoneyLogEntry.js';
+import { CsFailedTestLog } from '../models/CsFailedTestLog.js';
+import { CsRevisionTask } from '../models/CsRevisionTask.js';
+import { CsConceptMastery } from '../models/CsConceptMastery.js';
+import { CsPortfolioReview } from '../models/CsPortfolioReview.js';
+import { CsFriendNote } from '../models/CsFriendNote.js';
+import { CsNudge } from '../models/CsNudge.js';
+import { UserFeaturePreference } from '../models/UserFeaturePreference.js';
+import { CalendarEvent } from '../models/CalendarEvent.js';
+import { CalendarSubscription } from '../models/CalendarSubscription.js';
 import { recordProgressEvent } from '../services/progressEvents.service.js';
 
 /**
@@ -17,7 +31,7 @@ import { recordProgressEvent } from '../services/progressEvents.service.js';
  * Requires confirmation = 'RESET'.
  */
 export const resetAccount = asyncHandler(async (req, res) => {
-  const { scope = 'everything', confirmation } = req.body;
+  const { scope = 'everything', confirmation, resetSettings = false } = req.body;
 
   if (confirmation !== 'RESET') {
     throw ApiError.badRequest('Confirmation must be exactly "RESET" to confirm data wipe');
@@ -26,6 +40,7 @@ export const resetAccount = asyncHandler(async (req, res) => {
   const result = await resetUserAccountScope({
     userId: req.user._id,
     scope,
+    resetSettings: Boolean(resetSettings),
   });
 
   res.status(200).json({
@@ -51,6 +66,16 @@ export const exportAccountData = asyncHandler(async (req, res) => {
     cardioRuns,
     chessProfile,
     dayLogs,
+    csMentorProfile,
+    csStageProgress,
+    csPlanVersions,
+    csStudySessions,
+    csMoneyLogs,
+    csFailedTests,
+    csRevisionTasks,
+    csConceptMastery,
+    csPortfolioReviews,
+    csFriendNotes,
   ] = await Promise.all([
     User.findById(userId).select('name email timezone signupDate').lean(),
     TrackState.find({ userId }).select('-_id -userId -__v').lean(),
@@ -60,6 +85,28 @@ export const exportAccountData = asyncHandler(async (req, res) => {
     CardioRun.find({ user: userId }).sort({ completedAt: -1 }).limit(500).select('-_id -user -__v').lean(),
     ChessProfile.findOne({ userId }).select('-_id -userId -__v').lean(),
     DayLog.find({ userId }).sort({ date: -1 }).limit(730).select('-_id -userId -__v').lean(),
+    CsMentorProfile.findOne({ userId }).select('-_id -userId -__v -githubIntegration.encryptedToken').lean(),
+    CsStageProgress.find({ userId }).sort({ order: 1 }).select('-_id -userId -__v').lean(),
+    CsPlanVersion.find({ userId }).sort({ version: -1 }).limit(20).select('-_id -userId -__v').lean(),
+    CsStudySession.find({ userId }).sort({ startAt: -1 }).limit(500).select('-_id -userId -__v').lean(),
+    CsMoneyLogEntry.find({ userId }).sort({ date: -1 }).limit(500).select('-_id -userId -__v').lean(),
+    CsFailedTestLog.find({ userId }).sort({ createdAt: -1 }).limit(100).select('-_id -userId -__v').lean(),
+    CsRevisionTask.find({ userId }).sort({ createdAt: -1 }).limit(100).select('-_id -userId -__v').lean(),
+    CsConceptMastery.find({ userId }).select('-_id -userId -__v').lean(),
+    CsPortfolioReview.find({ userId }).sort({ createdAt: -1 }).limit(100).select('-_id -userId -__v').lean(),
+    CsFriendNote.find({ userId }).sort({ createdAt: -1 }).limit(100).select('-_id -userId -__v').lean(),
+  ]);
+  const csNudges = await CsNudge.find({ userId })
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .select('-_id -userId -__v')
+    .lean();
+  const featurePreferences = await UserFeaturePreference.findOne({ userId })
+    .select('-_id -userId -__v')
+    .lean();
+  const [calendarEvents, calendarSubscription] = await Promise.all([
+    CalendarEvent.find({ userId }).sort({ date: 1 }).select('-_id -userId -__v').lean(),
+    CalendarSubscription.findOne({ userId }).select('-_id -userId -__v').lean(),
   ]);
 
   res.status(200).json({
@@ -83,6 +130,22 @@ export const exportAccountData = asyncHandler(async (req, res) => {
       cardioRuns,
       chessProfile: chessProfile || null,
       dayLogs,
+      featurePreferences: featurePreferences || null,
+      calendarEvents,
+      calendarSubscription: calendarSubscription || null,
+      csMentor: {
+        profile: csMentorProfile || null,
+        stageProgress: csStageProgress,
+        planVersions: csPlanVersions,
+        studySessions: csStudySessions,
+        moneyLogs: csMoneyLogs,
+        failedTests: csFailedTests,
+        revisionTasks: csRevisionTasks,
+        conceptMastery: csConceptMastery,
+        portfolioReviews: csPortfolioReviews,
+        friendNotes: csFriendNotes,
+        nudges: csNudges,
+      },
     },
   });
 });

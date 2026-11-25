@@ -10,6 +10,8 @@ export const ENGINE_CONFIG = {
     MAX_TIME_SCALE: 1.2,
     INITIAL_TIME_SCALE: 1.0,
     INITIAL_LEVEL: 1,
+    BASELINE_TIME_PRESSURE_PCT: 100,
+    MAX_TIME_PRESSURE_PCT: 200,
 
     // Accuracy thresholds
     ACCURACY_THRESHOLD_UP: 0.9,
@@ -76,11 +78,41 @@ export const ENGINE_CONFIG = {
   // French Writing Track Config
   FRENCH_WRITING: {
     LEVELS: {
-      1: { minWords: 15, requiredWords: [] },
-      2: { minWords: 50, requiredWords: [] },
-      3: { minWords: 120, requiredWords: ['parce que', 'apprends'] },
-      4: { minWords: 250, requiredWords: [] },
-      5: { minWords: 400, requiredWords: [] },
+      1: {
+        minWords: 15,
+        requiredWords: [],
+        tenseKey: 'present',
+        tenseLabel: 'Présent de l’indicatif',
+        tenseHintEn: 'Narrate your current day using the present tense (e.g., je travaille, je vais).',
+      },
+      2: {
+        minWords: 50,
+        requiredWords: [],
+        tenseKey: 'passe_compose',
+        tenseLabel: 'Passé composé',
+        tenseHintEn: 'Narrate completed events from today or yesterday using passé composé (avoir/être + past participle).',
+      },
+      3: {
+        minWords: 120,
+        requiredWords: ['parce que', 'apprends'],
+        tenseKey: 'imparfait_passe_compose',
+        tenseLabel: 'Imparfait + Passé composé',
+        tenseHintEn: 'Combine scene-setting descriptions in imparfait with specific actions in passé composé.',
+      },
+      4: {
+        minWords: 250,
+        requiredWords: [],
+        tenseKey: 'passe_present_futur',
+        tenseLabel: 'Passé, Présent + Futur simple',
+        tenseHintEn: 'Connect what happened today/yesterday, current reflections, and clear next plans in futur simple.',
+      },
+      5: {
+        minWords: 400,
+        requiredWords: [],
+        tenseKey: 'conditionnel_subjonctif',
+        tenseLabel: 'Conditionnel + Subjonctif',
+        tenseHintEn: 'Weave nuanced reflection across tenses, including conditionnel and subjonctif clauses.',
+      },
     },
     DETERMINISTIC_WEIGHT: 0.5,
     AI_WEIGHT: 0.5,

@@ -1508,11 +1508,11 @@
       "order": 9,
       "phase": 1,
       "track": "core",
-      "title": "Testing & Security",
-      "tagline": "PHASE 1 — Hireable MVP · Untested code is a liability, not a shortcut.",
+      "title": "Secure System Architecture & Defensive Engineering",
+      "tagline": "PHASE 1 — Hireable MVP · Untested code is a liability. Unsecured systems are a catastrophe.",
       "priority": "HIGH",
       "hours": "35-50",
-      "employTip": "<b>The senior dev differentiator:</b> Juniors write code that works. Seniors write code that is provably correct. Testing + security knowledge is how you justify $80K+ instead of $30K.",
+      "employTip": "<b>The Senior Security Differentiator:</b> Anyone can write an API that responds 200 OK. Senior engineers build systems that withstand active adversarial attack. Understanding zero-trust, token rotation, and injection prevention sets you apart from 95% of candidates.",
       "topics": [
         {
           "id": "l9:t:0",
@@ -1568,6 +1568,57 @@
           "id": "l9:t:10",
           "text": "Brute-force protection (rate limiting, revisited)",
           "tags": []
+        },
+        {
+          "id": "l9:t:11",
+          "text": "Threat modeling fundamentals (STRIDE) and defensive architecture: designing for zero-trust",
+          "tags": [
+            "security",
+            "architecture",
+            "interview"
+          ]
+        },
+        {
+          "id": "l9:t:12",
+          "text": "Modern authentication security: Argon2id password hashing parameters, JWT in-memory vs rotating refresh tokens in httpOnly/Secure/SameSite cookies",
+          "tags": [
+            "security",
+            "auth",
+            "interview"
+          ]
+        },
+        {
+          "id": "l9:t:13",
+          "text": "Preventing token replay & session theft: Refresh Token Rotation (RTR) and Redis token revocation lists",
+          "tags": [
+            "security",
+            "auth"
+          ]
+        },
+        {
+          "id": "l9:t:14",
+          "text": "Defensive data pipelines: parameterized queries, NoSQL operator injection defense, and context-aware XSS sanitization (DOMPurify, strict CSP)",
+          "tags": [
+            "security",
+            "owasp"
+          ]
+        },
+        {
+          "id": "l9:t:15",
+          "text": "API & network hardening: TLS 1.3 enforcement, HSTS preload, Helmet security headers, fine-grained CORS origin locking, and Redis sliding-window rate limiting",
+          "tags": [
+            "security",
+            "api"
+          ]
+        },
+        {
+          "id": "l9:t:16",
+          "text": "Cryptographic protection of secrets: AES-256-GCM authenticated encryption for sensitive PII at rest and HMAC webhook signatures",
+          "tags": [
+            "security",
+            "crypto",
+            "interview"
+          ]
         }
       ],
       "projects": [
@@ -1656,6 +1707,36 @@
             "Test your own login form with something like `' OR 1=1 --` in the email field — if an ORM/parameterized query is used correctly this does nothing, which is exactly what you're confirming"
           ],
           "stretch": "Add automated dependency vulnerability scanning (npm audit or equivalent) to CI."
+        },
+        {
+          "id": "l9:p:3",
+          "tier": "Tier III",
+          "name": "Enterprise Hardened Auth & Security Gateway",
+          "brief": "Architect and implement a production-grade, hardened authentication & security gateway service with multi-factor authentication (MFA/TOTP), sliding-window rate limiting, IP throttling, account lockout, and immutable security audit logging.",
+          "portfolio": true,
+          "reqs": [
+            {
+              "id": "l9:p:3:r:0",
+              "text": "Hardened JWT auth pipeline with short-lived access tokens (15m) and rotating refresh tokens in httpOnly, SameSite=Strict cookies with replay detection"
+            },
+            {
+              "id": "l9:p:3:r:1",
+              "text": "Two-factor authentication (2FA/TOTP) flow with QR code pairing and RFC 6238 time-based verification"
+            },
+            {
+              "id": "l9:p:3:r:2",
+              "text": "Redis-backed sliding-window rate limiter per IP and account that throttles brute-force attempts and triggers automatic account lockout after 5 failures"
+            },
+            {
+              "id": "l9:p:3:r:3",
+              "text": "Security audit log capturing auth events, IP addresses, user agents, and security anomalies with tamper-evident hashing"
+            }
+          ],
+          "hints": [
+            "Store refresh tokens as cryptographically hashed tokens in database or Redis; when a refresh token is reused after already being rotated, immediately revoke all active sessions for that user as a compromise mitigation",
+            "Use speakeasy or otplib for RFC 6238 TOTP generation and verification, ensuring time drift windows are tightly constrained"
+          ],
+          "stretch": "Implement WebAuthn / Passkeys support for passwordless hardware security key authentication."
         }
       ],
       "resources": [
@@ -1911,6 +1992,23 @@
           "tags": [
             "portfolio"
           ]
+        },
+        {
+          "id": "l22:t:7",
+          "text": "Modern developer portfolio architecture: showcasing code craftsmanship, live interactive demos, and system metrics",
+          "tags": [
+            "portfolio",
+            "career",
+            "frontend"
+          ]
+        },
+        {
+          "id": "l22:t:8",
+          "text": "Dynamic CV & resume engineering: single-source-of-truth JSON resume schema and automated PDF compilation",
+          "tags": [
+            "portfolio",
+            "career"
+          ]
         }
       ],
       "projects": [
@@ -1943,6 +2041,40 @@
             "If you don't have real numbers (users, latency), it's fine — describe the constraint instead, e.g. \"had to work on 3G speeds\" is still concrete"
           ],
           "stretch": "Write a second, much shorter version (3-4 sentences) for use in cold outreach emails."
+        },
+        {
+          "id": "l22:p:1",
+          "tier": "Tier II",
+          "name": "Interactive Modern Portfolio & Dynamic CV Page",
+          "brief": "Build an ultra-responsive, accessible personal developer portfolio and interactive CV web application with live project showcases, dynamic PDF CV generation, dark/light themes, and 95+ Lighthouse metrics.",
+          "portfolio": true,
+          "reqs": [
+            {
+              "id": "l22:p:1:r:0",
+              "text": "Responsive, accessible design with zero layout shift (CLS < 0.05), full keyboard navigation, and WCAG AA contrast compliance"
+            },
+            {
+              "id": "l22:p:1:r:1",
+              "text": "Interactive project showcase: filterable by tech stack (MERN, WebSockets, Security, Systems), live demo links, and architecture diagrams"
+            },
+            {
+              "id": "l22:p:1:r:2",
+              "text": "Dynamic CV & Resume view with downloadable PDF generation rendered directly from structured JSON resume data"
+            },
+            {
+              "id": "l22:p:1:r:3",
+              "text": "Functional contact channel with client-side validation, anti-spam honeypot, and rate-limited backend notification handler"
+            },
+            {
+              "id": "l22:p:1:r:4",
+              "text": "Verified 95+ score on Google Lighthouse across Performance, Accessibility, Best Practices, and SEO"
+            }
+          ],
+          "hints": [
+            "Use @react-pdf/renderer or html2canvas/jspdf for PDF generation, or headless Chrome print to PDF for pixel-perfect document export",
+            "Keep initial bundle size minimal with code-splitting and responsive WebP/SVG assets to achieve maximum Lighthouse performance scores"
+          ],
+          "stretch": "Add an interactive terminal mode where visitors can type Unix commands (cat about.txt, skills, projects) to navigate your portfolio."
         }
       ],
       "resources": [
@@ -2764,6 +2896,23 @@
           "id": "l11:t:5",
           "text": "Presence & typing-indicator patterns",
           "tags": []
+        },
+        {
+          "id": "l11:t:6",
+          "text": "Real-time state synchronization & optimistic reconciliation: authoritative server vs client prediction",
+          "tags": [
+            "realtime",
+            "architecture"
+          ]
+        },
+        {
+          "id": "l11:t:7",
+          "text": "Engine orchestration: interfacing Node.js backend with external engine binaries or native libraries (Stockfish UCI via ChildProcess)",
+          "tags": [
+            "realtime",
+            "engines",
+            "chess"
+          ]
         }
       ],
       "projects": [
@@ -2822,6 +2971,40 @@
             "Test by literally running two separate `node server.js` processes on two ports locally before assuming you need real infrastructure to verify it"
           ],
           "stretch": "Add notes on how this would sit behind a load balancer in production."
+        },
+        {
+          "id": "l11:p:2",
+          "tier": "Tier III",
+          "name": "Full-Stack Real-Time Multiplayer Chess Application",
+          "brief": "Build a full-stack real-time chess platform with server-authoritative move validation, millisecond chess clocks, WebSocket multiplayer room synchronization, and Stockfish AI engine integration.",
+          "portfolio": true,
+          "reqs": [
+            {
+              "id": "l11:p:2:r:0",
+              "text": "Authoritative WebSocket room engine: matchmaking, room join/leave, spectator mode, and real-time state synchronization using Socket.io"
+            },
+            {
+              "id": "l11:p:2:r:1",
+              "text": "Board state & rules validation with chess.js ensuring legal moves, check, checkmate, stalemate, draw by repetition, and 50-move rule"
+            },
+            {
+              "id": "l11:p:2:r:2",
+              "text": "Synchronized countdown chess clocks (Bullet, Blitz, Rapid) with server-authoritative time decrement and timeout forfeit handling"
+            },
+            {
+              "id": "l11:p:2:r:3",
+              "text": "Single-player vs AI mode integrating Stockfish UCI engine via background process with configurable difficulty levels (400 to 2200 Elo)"
+            },
+            {
+              "id": "l11:p:2:r:4",
+              "text": "Interactive game review: FEN / PGN serialization, move history navigation, captured pieces tally, and Elo rating update persistence"
+            }
+          ],
+          "hints": [
+            "Never trust client move declarations; the server must validate each move using chess.js before broadcasting to the opponent and decrementing the server-tracked millisecond clock",
+            "Spawn Stockfish with node:child_process, talk to it via standard UCI protocol (position fen ..., go depth ...), and sanitize all commands sent to stdin"
+          ],
+          "stretch": "Add move evaluation bar showing centipawn win-probability and blunder detection directly on the game review board."
         }
       ],
       "resources": [
@@ -3155,11 +3338,11 @@
       "order": 22,
       "phase": 2,
       "track": "specialize",
-      "title": "Caching Patterns — Redis Beyond Jobs & Rate Limiting",
-      "tagline": "PHASE 2 — Differentiators · \"Why is this slow?\" is one of the most common production and interview questions — and it's currently unanswered.",
+      "title": "Expanding & Scaling Systems — Redis Caching, Load Distribution & High Throughput",
+      "tagline": "PHASE 2 — Senior Capabilities · Moving from single-server prototypes to horizontally scalable, resilient systems.",
       "priority": "MEDIUM",
       "hours": "15-25",
-      "employTip": "<b>The interview question you can't dodge:</b> \"How would you speed this up?\" almost always wants caching as part of the answer. This is a half-day skill that closes a real gap.",
+      "employTip": "<b>Why scaling knowledge commands senior compensation:</b> Writing code for 10 users is easy. Keeping latency under 50ms for 100,000 concurrent users across distributed nodes requires deliberate architecture, caching tiers, and asynchronous queues.",
       "topics": [
         {
           "id": "l24:t:0",
@@ -3204,6 +3387,49 @@
           "id": "l24:t:7",
           "text": "Avoiding the \"thundering herd\" problem when a hot key expires",
           "tags": []
+        },
+        {
+          "id": "l24:t:8",
+          "text": "Scaling from monolith to distributed systems: modular monolith boundaries, microservices trade-offs, and service decomposition",
+          "tags": [
+            "scaling",
+            "architecture",
+            "interview"
+          ]
+        },
+        {
+          "id": "l24:t:9",
+          "text": "Stateless compute & session externalization: 12-factor principles, horizontal scaling behind reverse proxies (Nginx/Traefik)",
+          "tags": [
+            "scaling",
+            "devops"
+          ]
+        },
+        {
+          "id": "l24:t:10",
+          "text": "Database scaling: read replicas, read/write query splitting, connection pooling (PgBouncer), database partitioning, and query plan profiling with EXPLAIN ANALYZE",
+          "tags": [
+            "scaling",
+            "database",
+            "interview"
+          ]
+        },
+        {
+          "id": "l24:t:11",
+          "text": "High-throughput asynchronous event architectures: BullMQ, RabbitMQ, Kafka, consumer group concurrency, idempotent consumer design, and dead-letter queues",
+          "tags": [
+            "scaling",
+            "queues",
+            "interview"
+          ]
+        },
+        {
+          "id": "l24:t:12",
+          "text": "High availability & resilience patterns: circuit breakers, exponential backoff with jitter, health check probes, and zero-downtime rolling/canary deployments",
+          "tags": [
+            "scaling",
+            "resilience"
+          ]
         }
       ],
       "projects": [
@@ -3236,6 +3462,36 @@
             "A cache with no invalidation path for writes is a bug waiting to serve stale data — decide up front how each write path clears or updates the relevant key"
           ],
           "stretch": "Simulate and demonstrate a thundering-herd scenario, then fix it with a lock or early-refresh strategy."
+        },
+        {
+          "id": "l24:p:1",
+          "tier": "Tier III",
+          "name": "High-Throughput Scalable Task & Event Processing Engine",
+          "brief": "Build a distributed, high-throughput background job processing engine capable of processing 10,000+ jobs/minute with Redis BullMQ, worker concurrency, idempotent tasks, dead-letter queues, and real-time telemetry.",
+          "portfolio": true,
+          "reqs": [
+            {
+              "id": "l24:p:1:r:0",
+              "text": "Distributed job queue architecture using Redis and BullMQ with separate producer and worker process pools"
+            },
+            {
+              "id": "l24:p:1:r:1",
+              "text": "Idempotent job execution using unique idempotency keys to ensure exactly-once side-effects even under worker crashes or network retries"
+            },
+            {
+              "id": "l24:p:1:r:2",
+              "text": "Configurable retry policy with exponential backoff, jitter, and dead-letter queue (DLQ) isolation for persistently failing tasks"
+            },
+            {
+              "id": "l24:p:1:r:3",
+              "text": "Real-time telemetry and monitoring dashboard showing job throughput, queue latency, active workers, failure rates, and memory utilization"
+            }
+          ],
+          "hints": [
+            "Separate your producer web server process from your consumer worker processes so CPU-heavy background work never blocks HTTP request response loops",
+            "Use Redis transactions (MULTI/EXEC) or Lua scripts to ensure atomic state updates during job acquisition and acknowledgment"
+          ],
+          "stretch": "Add dynamic horizontal worker autoscaling based on queue depth metrics."
         }
       ],
       "resources": [
@@ -4946,11 +5202,11 @@
     "order": 999,
     "phase": 4,
     "track": "boss",
-    "title": "Final Boss — The Reclaim Project",
-    "tagline": "The only way out of a forfeit.",
+    "title": "Final Boss — The Sovereign Enterprise Full-Stack System",
+    "tagline": "PHASE 4 — The Crucible Capstone · A production-grade, hardened, horizontally scaled enterprise system.",
     "priority": "FORFEIT",
     "hours": "80-120",
-    "employTip": "<b>The ultimate portfolio piece:</b> This project should be the first thing on your GitHub. It demonstrates everything: full-stack, auth, testing, deployment, and real features. Build this well and you skip junior roles entirely.",
+    "employTip": "<b>The Ultimate Proof of Competence:</b> This is your magnum opus. When an engineering director asks what you can build, you demonstrate this system: secure by design, real-time responsive, distributed, and observable.",
     "desc": "Unlocked the moment a stake is forfeited. Must be visibly harder than whatever project cost you the stage — and cleared within the window you both agree on.",
     "topics": [
       {
@@ -4996,7 +5252,42 @@
         "tags": []
       }
     ],
-    "projects": [],
+    "projects": [
+      {
+        "id": "boss:p:0",
+        "tier": "Tier Boss",
+        "name": "The Sovereign Enterprise Full-Stack System",
+        "brief": "The culmination of the White Room engineering track: architect, implement, harden, and scale an enterprise-grade full-stack platform integrating defensive security, real-time multiplayer orchestration, scalable background pipelines, and a developer portfolio showcase.",
+        "portfolio": true,
+        "reqs": [
+          {
+            "id": "boss:p:0:r:0",
+            "text": "Zero-trust hardened authentication & authorization gateway with MFA, JWT+RTR, rate limiting, and security audit log"
+          },
+          {
+            "id": "boss:p:0:r:1",
+            "text": "Real-time engine subsystem with server-authoritative state sync, WebSockets, and low-latency client reconciliation"
+          },
+          {
+            "id": "boss:p:0:r:2",
+            "text": "High-throughput distributed background pipeline with Redis job queues, idempotent processing, and dead-letter fault isolation"
+          },
+          {
+            "id": "boss:p:0:r:3",
+            "text": "Production-ready DevOps containerization with Docker Compose, automated CI test suites, health probes, and structured JSON observability"
+          },
+          {
+            "id": "boss:p:0:r:4",
+            "text": "Comprehensive architectural case study and interactive live deployment showcasing system metrics, trade-offs, and live benchmarks"
+          }
+        ],
+        "hints": [
+          "Treat this system as your flagship engineering artifact. Every architecture decision should have documented rationale, trade-offs, and verification tests.",
+          "Ensure end-to-end integration tests prove all subsystems communicate correctly under simulated failure conditions."
+        ],
+        "stretch": "Deploy across multiple geographic cloud regions with latency-based routing and automated database failover."
+      }
+    ],
     "resources": []
   }
 }

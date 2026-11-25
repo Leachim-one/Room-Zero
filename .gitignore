@@ -35,3 +35,5 @@ Thumbs.db
 
 # User media & audio uploads
 server/uploads/
+server/private_storage/
+test-results/

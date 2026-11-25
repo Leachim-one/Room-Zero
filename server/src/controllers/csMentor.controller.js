@@ -21,7 +21,56 @@ import {
   getThreadMessages,
   deleteMemoryFact,
   streamMentorReply,
+  getCsShellBootstrap,
+  updateMentorPreferences,
 } from '../services/csMentorChat.service.js';
+import {
+  runServerTimerAction,
+  acceptOrRejectPlanVersion,
+  executeMentorTool,
+} from '../services/csMentorTools.service.js';
+import {
+  completeConversationalOnboarding,
+  getOptionalDiagnosticQuestions,
+  submitOptionalDiagnostic,
+  skipOptionalDiagnostic,
+  transitionStageStatus,
+} from '../services/csStageEngine.service.js';
+import {
+  startStageTest,
+  getActiveStageTest,
+  getStageTestHistoryAndMastery,
+  gradeAndSubmitStageTest,
+  completeRevisionTask,
+} from '../services/csStageTest.service.js';
+import {
+  getOrBuildLesson,
+  stampLessonCodeExampleVerified,
+  submitLessonRecapQuiz,
+} from '../services/csLesson.service.js';
+import {
+  getProjectCatalogForUser,
+  checkProjectRequestGate,
+} from '../services/csProjectGate.service.js';
+import {
+  getPortfolioOverviewForUser,
+  updatePortfolioStandardOverride,
+  runPortfolioReview,
+} from '../services/csPortfolio.service.js';
+import {
+  buildCareerAssessment,
+  maybeEmitProactiveCareerCheckIn,
+  proposeAdjacentPathPlan,
+  evaluateAndSaveFriendNote,
+  incorporateFriendNoteIntoPlan,
+  listFriendNotes,
+  updateCareerCounsellorSettings,
+} from '../services/csCareerCounsellor.service.js';
+import { CsPortfolioReview } from '../models/CsPortfolioReview.js';
+import { ApiError } from '../utils/ApiError.js';
+import { CsPlanVersion } from '../models/CsPlanVersion.js';
+import { CsNudge } from '../models/CsNudge.js';
+import { CsToolAuditLog } from '../models/CsToolAuditLog.js';
 import {
   getDayLedger,
   logStudySessionAndWrapUp,
@@ -80,6 +129,13 @@ import {
   markNotificationRead,
   runScheduledNotificationSweep,
 } from '../services/csNotifications.service.js';
+import {
+  getWebPushCapabilityReport,
+  deliverProactiveNudge,
+  runProactiveNudgeSweep,
+  handleNudgeUserAction,
+  markAllNudgesRead,
+} from '../services/csProactiveNudges.service.js';
 import {
   getMindsetAndMenaceOverview,
   listEntrepreneurIdeas,
@@ -225,7 +281,13 @@ export const streamMentorChat = async (req, res) => {
   };
 
   const controller = new AbortController();
-  req.on('close', () => controller.abort());
+  let streamCompleted = false;
+  res.on('close', () => {
+    if (!streamCompleted && !res.writableFinished) {
+      console.warn('[CS SSE] Client closed SSE before stream completed');
+      controller.abort();
+    }
+  });
 
   try {
     const result = await streamMentorReply({
@@ -239,8 +301,10 @@ export const streamMentorChat = async (req, res) => {
       signal: controller.signal,
       onEvent: (evt, data) => sendSse(evt, data),
     });
+    streamCompleted = true;
     sendSse('done', result);
   } catch (err) {
+    console.error('[CS SSE Error]', err?.message || err);
     if (!controller.signal.aborted) {
       sendSse('error', { message: err?.message || 'Mentor stream error' });
     }
@@ -693,4 +757,438 @@ export const deleteMoneyLogEntry = asyncHandler(async (req, res) => {
 export const postMigrateMoneyToNaira = asyncHandler(async (req, res) => {
   const data = await migrateExistingUsdToNaira({ userId: req.user._id, timezone: req.user.timezone });
   return sendOk(res, 200, data, 'Migrated dollar values to Naira (₦)');
+});
+
+// =============================================================================
+// Phase C1: Chat-First Shell Bootstrap, Server Timer, Plan Versions, Nudges & Audit
+// =============================================================================
+export const getShellBootstrap = asyncHandler(async (req, res) => {
+  const data = await getCsShellBootstrap(req.user._id, req.user);
+  return sendOk(res, 200, data);
+});
+
+export const patchMentorPreferences = asyncHandler(async (req, res) => {
+  const data = await updateMentorPreferences(req.user._id, req.body || {}, req.user);
+  return sendOk(res, 200, data, 'Preferences saved');
+});
+
+export const getServerTimer = asyncHandler(async (req, res) => {
+  const data = await runServerTimerAction(req.user._id, 'get', {}, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const postStartServerTimer = asyncHandler(async (req, res) => {
+  const data = await runServerTimerAction(
+    req.user._id,
+    'start',
+    { ...(req.body || {}), source: 'today_strip' },
+    req.user.timezone
+  );
+  return sendOk(res, 200, data, 'Timer started');
+});
+
+export const postPauseServerTimer = asyncHandler(async (req, res) => {
+  const action = req.body?.action === 'resume' ? 'resume' : 'pause';
+  const data = await runServerTimerAction(req.user._id, action, {}, req.user.timezone);
+  return sendOk(res, 200, data, `Timer ${action}d`);
+});
+
+export const postStopServerTimer = asyncHandler(async (req, res) => {
+  const data = await runServerTimerAction(req.user._id, 'stop', req.body || {}, req.user.timezone);
+  return sendOk(res, 200, data, 'Study session logged');
+});
+
+export const getPlanVersions = asyncHandler(async (req, res) => {
+  const plans = await CsPlanVersion.find({ userId: req.user._id }).sort({ version: -1 }).limit(20).lean();
+  return sendOk(res, 200, { plans });
+});
+
+export const postDecidePlanVersion = asyncHandler(async (req, res) => {
+  const decision = req.body?.decision === 'reject' ? 'reject' : 'accept';
+  const data = await acceptOrRejectPlanVersion(
+    req.user._id,
+    req.params.planId,
+    { decision },
+    req.user.timezone
+  );
+  return sendOk(res, 200, data, decision === 'accept' ? 'Plan accepted & applied' : 'Plan adjustment kept unchanged');
+});
+
+export const getNudgesInbox = asyncHandler(async (req, res) => {
+  const [nudges, unreadNudgeCount] = await Promise.all([
+    CsNudge.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(30).lean(),
+    CsNudge.countDocuments({ userId: req.user._id, status: 'delivered', readAt: null }),
+  ]);
+  return sendOk(res, 200, {
+    nudges,
+    unreadNudgeCount,
+    webPushStatus: getWebPushCapabilityReport(),
+  });
+});
+
+export const postNudgeAction = asyncHandler(async (req, res) => {
+  const action = req.body?.action || 'dismiss';
+  const result = await handleNudgeUserAction({
+    userId: req.user._id,
+    nudgeId: req.params.nudgeId,
+    action,
+    snoozeHours: req.body?.snoozeHours,
+    muteHours: req.body?.muteHours,
+  });
+  return sendOk(res, 200, result);
+});
+
+export const postNudgeTrigger = asyncHandler(async (req, res) => {
+  const result = await deliverProactiveNudge({
+    userId: req.user._id,
+    user: req.user,
+    nudgeType: req.body?.nudgeType || null,
+    explicitNow: req.body?.explicitNow || null,
+    title: req.body?.title || '',
+    messageText: req.body?.messageText || '',
+    triggerReason: req.body?.triggerReason || '',
+    bypassSleepingHours: Boolean(req.body?.bypassSleepingHours),
+    bypassCap: Boolean(req.body?.bypassCap),
+    bypassMute: Boolean(req.body?.bypassMute),
+    bypassTypeToggle: Boolean(req.body?.bypassTypeToggle),
+  });
+  return sendOk(res, 200, result);
+});
+
+export const postNudgeSweep = asyncHandler(async (req, res) => {
+  const result = await runProactiveNudgeSweep({
+    userId: req.user._id,
+    nowDate: req.body?.explicitNow || null,
+  });
+  return sendOk(res, 200, result);
+});
+
+export const postMarkAllNudgesRead = asyncHandler(async (req, res) => {
+  const result = await markAllNudgesRead(req.user._id);
+  return sendOk(res, 200, result);
+});
+
+export const getNudgesVapidStatus = asyncHandler(async (req, res) => {
+  return sendOk(res, 200, { webPushStatus: getWebPushCapabilityReport() });
+});
+
+export const getToolAuditLogs = asyncHandler(async (req, res) => {
+  const logs = await CsToolAuditLog.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(40).lean();
+  return sendOk(res, 200, { logs });
+});
+
+// =============================================================================
+// Phase C2: Stages State Machine, Conversational Onboarding, Diagnostic & Plans
+// =============================================================================
+export const postConversationalOnboarding = asyncHandler(async (req, res) => {
+  const data = await completeConversationalOnboarding(
+    req.user._id,
+    req.body || {},
+    req.user.timezone,
+    req.user
+  );
+  return sendOk(res, 200, data, 'Starter plan generated for your review');
+});
+
+export const getOptionalDiagnostic = asyncHandler(async (req, res) => {
+  const data = getOptionalDiagnosticQuestions();
+  return sendOk(res, 200, data);
+});
+
+export const postSubmitDiagnostic = asyncHandler(async (req, res) => {
+  const answers = req.body?.answers !== undefined ? req.body.answers : req.body || {};
+  const data = await submitOptionalDiagnostic(req.user._id, answers, req.user.timezone, req.user);
+  return sendOk(res, 200, data, 'Placement check completed');
+});
+
+export const postSkipDiagnostic = asyncHandler(async (req, res) => {
+  const data = await skipOptionalDiagnostic(req.user._id);
+  return sendOk(res, 200, data, 'Skipped placement check — starting at Stage 1');
+});
+
+export const postProposePlanVersion = asyncHandler(async (req, res) => {
+  const result = await executeMentorTool({
+    userId: req.user._id,
+    user: req.user,
+    toolName: 'update_plan',
+    rawArgs: req.body || {},
+    timezone: req.user.timezone,
+  });
+  if (!result.ok) {
+    throw ApiError.badRequest(result.error || 'Could not propose plan');
+  }
+  return sendOk(
+    res,
+    201,
+    { plan: result.data?.proposedPlan || null, card: result.card || null },
+    'Proposed plan created — awaiting Accept/Adjust'
+  );
+});
+
+export const postStageTransition = asyncHandler(async (req, res) => {
+  const { nextStatus, scorePct, missedConcepts, passMarkPct, reason } = req.body || {};
+  const data = await transitionStageStatus(req.user._id, req.params.stageId, nextStatus, {
+    scorePct,
+    missedConcepts,
+    passMarkPct,
+    reason,
+    timezone: req.user.timezone,
+  });
+  return sendOk(res, 200, data, `Stage updated to ${data.stage?.status}`);
+});
+
+// =============================================================================
+// Phase C3: Non-Repeating Stage Tests, Revision Loop & Concept Mastery
+// =============================================================================
+export const postStartStageTest = asyncHandler(async (req, res) => {
+  const { stageId, useLlm } = req.body || {};
+  const data = await startStageTest(req.user._id, stageId || null, {
+    timezone: req.user.timezone,
+    useLlm: useLlm === true,
+  });
+  return sendOk(res, 200, data, 'Stage test ready');
+});
+
+export const getActiveTest = asyncHandler(async (req, res) => {
+  const data = await getActiveStageTest(req.user._id, req.query?.stageId || null);
+  return sendOk(res, 200, data);
+});
+
+export const getTestHistory = asyncHandler(async (req, res) => {
+  const data = await getStageTestHistoryAndMastery(req.user._id, req.query?.stageId || null);
+  return sendOk(res, 200, data);
+});
+
+export const postSubmitStageTest = asyncHandler(async (req, res) => {
+  const { answers, useLlm } = req.body || {};
+  const data = await gradeAndSubmitStageTest(
+    req.user._id,
+    req.params.attemptId,
+    { answers: answers || [] },
+    {
+      timezone: req.user.timezone,
+      useLlm: useLlm !== false,
+    }
+  );
+  return sendOk(
+    res,
+    200,
+    data,
+    data.passed ? `Stage passed with ${data.scorePct}%!` : `Scored ${data.scorePct}% — targeted revision assigned`
+  );
+});
+
+export const postCompleteRevisionTask = asyncHandler(async (req, res) => {
+  const data = await completeRevisionTask(req.user._id, req.params.taskId, req.body || {}, {
+    timezone: req.user.timezone,
+  });
+  return sendOk(
+    res,
+    200,
+    data,
+    data.completed
+      ? data.readyForRetest
+        ? 'All revisions finished — fresh retest unlocked!'
+        : 'Revision task completed'
+      : 'Check question needs another try'
+  );
+});
+
+// =============================================================================
+// Phase C4: Plain-Language Lessons, Code Sandbox Verification & Project Gates
+// =============================================================================
+export const postOpenPlainLesson = asyncHandler(async (req, res) => {
+  const { topicKey, topicId, topicTitle, depthLevel, stageId, useLlm, forceRefresh } =
+    req.body || {};
+  const data = await getOrBuildLesson({
+    topicKey: topicKey || topicId || '',
+    topicTitle: topicTitle || '',
+    depthLevel: depthLevel || 'standard',
+    stageId: stageId || '',
+    useLlm: useLlm !== false,
+    forceRefresh: forceRefresh === true,
+    userId: req.user._id,
+  });
+  return sendOk(res, 200, data, 'Lesson loaded');
+});
+
+export const postVerifyLessonExample = asyncHandler(async (req, res) => {
+  const { topicKey, topicId, depthLevel, exampleId, actualOutput, sandboxVersion } =
+    req.body || {};
+  if (!exampleId) {
+    throw ApiError.badRequest('exampleId is required to verify code example output');
+  }
+  const data = await stampLessonCodeExampleVerified({
+    topicKey: topicKey || topicId || '',
+    depthLevel: depthLevel || 'standard',
+    exampleId,
+    actualOutput: actualOutput ?? '',
+    sandboxVersion,
+  });
+  return sendOk(
+    res,
+    200,
+    data,
+    data.matched
+      ? 'Code output matched expected output — verified!'
+      : 'Output differed from expected output'
+  );
+});
+
+export const postSubmitLessonQuiz = asyncHandler(async (req, res) => {
+  const { topicKey, topicId, depthLevel, answers } = req.body || {};
+  const data = await submitLessonRecapQuiz({
+    userId: req.user._id,
+    topicKey: topicKey || topicId || '',
+    depthLevel: depthLevel || 'standard',
+    answers: answers || [],
+  });
+  return sendOk(
+    res,
+    200,
+    data,
+    data.passed
+      ? `Recap passed (${data.scorePct}%) — concept mastery updated`
+      : `Scored ${data.scorePct}% — review the explanations and retry`
+  );
+});
+
+export const getGatedProjectCatalog = asyncHandler(async (req, res) => {
+  const data = await getProjectCatalogForUser(req.user._id, req.user.timezone);
+  return sendOk(res, 200, data);
+});
+
+export const postCheckProjectGate = asyncHandler(async (req, res) => {
+  const { projectId, query } = req.body || {};
+  const data = await checkProjectRequestGate(req.user._id, {
+    projectId: projectId || '',
+    query: query || '',
+    timezone: req.user.timezone,
+  });
+  return sendOk(res, 200, data);
+});
+
+// =============================================================================
+// Phase C5: Portfolio Guidance, Config Standard & Evidence-Based Review
+// =============================================================================
+export const getPortfolioOverview = asyncHandler(async (req, res) => {
+  const data = await getPortfolioOverviewForUser(req.user._id);
+  return sendOk(res, 200, data);
+});
+
+export const patchPortfolioStandard = asyncHandler(async (req, res) => {
+  const data = await updatePortfolioStandardOverride(req.user._id, req.body || {});
+  return sendOk(res, 200, data, 'Portfolio standard updated');
+});
+
+export const postPortfolioReview = asyncHandler(async (req, res) => {
+  const {
+    targetType,
+    archetypeKey,
+    projectTitle,
+    githubUrl,
+    liveUrl,
+    notes,
+    useLlm,
+  } = req.body || {};
+
+  if (!githubUrl && !liveUrl && !notes) {
+    throw ApiError.badRequest(
+      'Provide a GitHub profile/repo URL, a live demo URL, or build notes to review.'
+    );
+  }
+
+  const data = await runPortfolioReview(
+    req.user._id,
+    {
+      targetType: targetType || '',
+      archetypeKey: archetypeKey || 'general',
+      projectTitle: projectTitle || '',
+      githubUrl: githubUrl || '',
+      liveUrl: liveUrl || '',
+      notes: notes || '',
+      useLlm: useLlm !== false,
+    },
+    { timezone: req.user.timezone }
+  );
+
+  return sendOk(
+    res,
+    201,
+    data,
+    data.review?.isGoodYet
+      ? `Portfolio-ready (${data.review.deterministicScore}/100)!`
+      : `Honest review complete (${data.review?.deterministicScore ?? 0}/100 — ${data.review?.verdictLabel})`
+  );
+});
+
+export const getPortfolioReviews = asyncHandler(async (req, res) => {
+  const reviews = await CsPortfolioReview.find({ userId: req.user._id })
+    .sort({ createdAt: -1 })
+    .limit(30)
+    .lean();
+  return sendOk(res, 200, { reviews });
+});
+
+// =============================================================================
+// Phase C6: Career Counsellor in Chat & Friend Advice Evaluation
+// =============================================================================
+export const getCareerAssessment = asyncHandler(async (req, res) => {
+  const data = await buildCareerAssessment({
+    userId: req.user._id,
+    user: req.user,
+    concern: req.query?.concern || '',
+    focusArea: req.query?.focusArea || '',
+    timezone: req.user.timezone,
+    useLiveSearch: req.query?.useLiveSearch !== 'false',
+  });
+  return sendOk(res, 200, data);
+});
+
+export const postProactiveCareerCheckIn = asyncHandler(async (req, res) => {
+  const data = await maybeEmitProactiveCareerCheckIn(req.user._id, req.user, null, {
+    force: req.body?.force === true,
+    reason: req.body?.reason || '',
+    useLiveSearch: req.body?.useLiveSearch === true,
+  });
+  return sendOk(res, 200, data, data.sent ? 'Proactive career check-in posted to chat' : 'No proactive check-in due');
+});
+
+export const postProposeAdjacentPath = asyncHandler(async (req, res) => {
+  const data = await proposeAdjacentPathPlan(req.user._id, {
+    pathKey: req.body?.pathKey,
+    threadId: req.body?.threadId || null,
+    timezone: req.user.timezone,
+  });
+  return sendOk(res, 201, data, 'Career path focus plan proposed for your approval');
+});
+
+export const getFriendNotes = asyncHandler(async (req, res) => {
+  const notes = await listFriendNotes(req.user._id);
+  return sendOk(res, 200, { notes });
+});
+
+export const postEvaluateFriendNote = asyncHandler(async (req, res) => {
+  const data = await evaluateAndSaveFriendNote({
+    userId: req.user._id,
+    user: req.user,
+    noteText: req.body?.noteText,
+    sourceLabel: req.body?.sourceLabel || 'Friend',
+    threadId: req.body?.threadId || null,
+    timezone: req.user.timezone,
+    useLlm: req.body?.useLlm !== false,
+  });
+  return sendOk(res, 201, data, `Friend note screened (${data.friendNote.relevanceVerdict})`);
+});
+
+export const postIncorporateFriendNote = asyncHandler(async (req, res) => {
+  const data = await incorporateFriendNoteIntoPlan(req.user._id, req.params.noteId, {
+    timezone: req.user.timezone,
+  });
+  return sendOk(res, 201, data, 'Proposed updated plan card from friend advice');
+});
+
+export const patchCareerSettings = asyncHandler(async (req, res) => {
+  const data = await updateCareerCounsellorSettings(req.user._id, req.body || {});
+  return sendOk(res, 200, data, 'Career counsellor settings updated');
 });

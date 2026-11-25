@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from 
 import CardioMapSkeleton from './CardioMapSkeleton.jsx';
 const CardioVectorMap = lazy(() => import('./CardioVectorMap.jsx'));
 import voiceAudioService from '../../services/voiceAudioService.js';
+import { computeBearingDeg, destinationPointLngLat } from '../../utils/cardioKmMarkers.js';
 import {
   CARDIO_LIVE_CHECKPOINT_KEY,
   haversineDistanceMeters,
@@ -63,6 +64,7 @@ export const CardioLiveScreen = ({
   const [elapsedSec, setElapsedSec] = useState(restoredCheckpoint?.timers?.elapsedSec || 0);
   const [movingSec, setMovingSec] = useState(restoredCheckpoint?.timers?.movingSec || 0);
   const [currentPaceSec, setCurrentPaceSec] = useState(330); // rolling pace
+  const [userHeading, setUserHeading] = useState(null);
   const [autoFollowMap, setAutoFollowMap] = useState(true);
   const [splits, setSplits] = useState(restoredCheckpoint?.splits || []);
 
@@ -82,6 +84,19 @@ export const CardioLiveScreen = ({
   const pauseStartedAtEpochMsRef = useRef(restoredCheckpoint?.activePauseStartedAtMs ?? null);
   const stoppedAtEpochMsRef = useRef(null);
   const statusRef = useRef(restoredCheckpoint?.status || 'running');
+  const currentCoordsRef = useRef(restoredCheckpoint?.currentCoords || initialCoords);
+  const coveredMetersRef = useRef(restoredCheckpoint?.coveredMeters || 0);
+  const trackPointsRef = useRef(
+    restoredCheckpoint?.trackPoints?.length
+      ? restoredCheckpoint.trackPoints
+      : [{ lat: initialCoords[0], lng: initialCoords[1], timestamp: Date.now() }]
+  );
+  const splitsRef = useRef(restoredCheckpoint?.splits || []);
+  const modeRef = useRef(mode);
+  const targetDistanceMetersRef = useRef(targetDistanceMeters);
+  const routeDataRef = useRef(routeData);
+  const freeGoalAnnouncedRef = useRef(false);
+  const lastCheckpointSaveMsRef = useRef(0);
 
   // Milestone triggers (announced only once)
   const announcedKmRef = useRef(new Set((restoredCheckpoint?.splits || []).map((s) => s.km)));
@@ -100,6 +115,16 @@ export const CardioLiveScreen = ({
     timestamp: Date.now(),
   });
   const stationaryCountRef = useRef(0);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+  useEffect(() => {
+    targetDistanceMetersRef.current = targetDistanceMeters;
+  }, [targetDistanceMeters]);
+  useEffect(() => {
+    routeDataRef.current = routeData;
+  }, [routeData]);
 
   const syncTimers = useCallback((now = Date.now()) => {
     const timers = computeWallClockTimers({
@@ -123,31 +148,48 @@ export const CardioLiveScreen = ({
     }
   }, []);
 
-  useEffect(() => {
-    statusRef.current = status;
-  }, [status]);
-
-  // Persist lightweight checkpoint so mobile tab reloads can resume cleanly
-  useEffect(() => {
-    if (typeof window === 'undefined' || status === 'finished') return;
+  const flushCheckpoint = useCallback(() => {
+    if (typeof window === 'undefined' || statusRef.current === 'finished') return;
     try {
       const json = buildRunCheckpoint({
         startedAtEpochMs: startedAtEpochMsRef.current,
         accumulatedPausedMs: accumulatedPausedMsRef.current,
         activePauseStartedAtMs: pauseStartedAtEpochMsRef.current,
-        status,
-        currentCoords,
-        coveredMeters,
-        trackPoints,
-        splits,
-        mode,
-        targetDistanceMeters,
+        status: statusRef.current,
+        currentCoords: currentCoordsRef.current,
+        coveredMeters: coveredMetersRef.current,
+        trackPoints: trackPointsRef.current,
+        splits: splitsRef.current,
+        mode: modeRef.current,
+        targetDistanceMeters: targetDistanceMetersRef.current,
         isSimulated,
-        routeData,
+        routeData: routeDataRef.current,
       });
       localStorage.setItem(CARDIO_LIVE_CHECKPOINT_KEY, json);
+      lastCheckpointSaveMsRef.current = Date.now();
     } catch {}
-  }, [status, currentCoords, coveredMeters, trackPoints, splits, mode, targetDistanceMeters, isSimulated, routeData]);
+  }, [isSimulated]);
+
+  useEffect(() => {
+    statusRef.current = status;
+    flushCheckpoint();
+  }, [status, flushCheckpoint]);
+
+  // Persist throttled checkpoint on fix movement + immediate flush on page unload
+  useEffect(() => {
+    if (typeof window === 'undefined' || status === 'finished') return;
+    const now = Date.now();
+    if (now - lastCheckpointSaveMsRef.current >= 1500) {
+      flushCheckpoint();
+    }
+  }, [currentCoords, coveredMeters, splits, status, flushCheckpoint]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleBeforeUnload = () => flushCheckpoint();
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [flushCheckpoint]);
 
   // Speak announcement helper
   const announce = useCallback(
@@ -194,6 +236,7 @@ export const CardioLiveScreen = ({
   useEffect(() => {
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
+        flushCheckpoint();
         lastFixRef.current = null;
       } else if (document.visibilityState === 'visible') {
         if (statusRef.current !== 'finished') {
@@ -205,12 +248,13 @@ export const CardioLiveScreen = ({
 
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [syncTimers]);
+  }, [syncTimers, flushCheckpoint]);
 
-  // Process incoming GPS fix
+  // Process incoming GPS fix cleanly using refs (zero stale closures)
   const handleNewFix = useCallback(
     (fix) => {
-      if (status === 'paused' || status === 'finished') return;
+      const currentStatus = statusRef.current;
+      if (currentStatus === 'paused' || currentStatus === 'finished') return;
 
       const prev = lastFixRef.current;
       const filterResult = filterGpsFix({
@@ -223,10 +267,11 @@ export const CardioLiveScreen = ({
         console.warn('[CardioLive] Filter discarded fix:', filterResult.reason);
         if (filterResult.isStationaryDrift && autoPauseEnabled) {
           stationaryCountRef.current += 1;
-          if (stationaryCountRef.current >= 4 && status === 'running') {
+          if (stationaryCountRef.current >= 4 && currentStatus === 'running') {
             if (!pauseStartedAtEpochMsRef.current) {
               pauseStartedAtEpochMsRef.current = Date.now();
             }
+            statusRef.current = 'auto_paused';
             setStatus('auto_paused');
           }
         }
@@ -238,7 +283,7 @@ export const CardioLiveScreen = ({
       const distDelta = filterResult.distanceDelta || 0;
 
       // Resume from auto-pause if user started moving
-      if (status === 'auto_paused') {
+      if (currentStatus === 'auto_paused') {
         if (pauseStartedAtEpochMsRef.current) {
           accumulatedPausedMsRef.current += Math.max(
             0,
@@ -246,62 +291,81 @@ export const CardioLiveScreen = ({
           );
           pauseStartedAtEpochMsRef.current = null;
         }
+        statusRef.current = 'running';
         setStatus('running');
       }
       stationaryCountRef.current = 0;
 
+      if (Number.isFinite(fix?.heading) && (fix.speed === undefined || fix.speed > 0.5)) {
+        setUserHeading(fix.heading);
+      } else if (prev && distDelta >= 2) {
+        setUserHeading(
+          computeBearingDeg([prev.lng, prev.lat], [smoothed.lng, smoothed.lat])
+        );
+      }
+
       lastFixRef.current = smoothed;
-      setCurrentCoords([smoothed.lat, smoothed.lng]);
+      const nextCoordPair = [smoothed.lat, smoothed.lng];
+      currentCoordsRef.current = nextCoordPair;
+      setCurrentCoords(nextCoordPair);
       setAccuracy(smoothed.accuracy || 10);
 
-      setCoveredMeters((prevTotal) => {
-        const updatedTotal = prevTotal + distDelta;
+      const updatedTotal = coveredMetersRef.current + distDelta;
+      coveredMetersRef.current = updatedTotal;
+      setCoveredMeters(updatedTotal);
 
-        // 1. Milestone: Kilometre Split Check
-        const currentKm = Math.floor(updatedTotal / 1000);
-        if (currentKm > 0 && !announcedKmRef.current.has(currentKm)) {
-          announcedKmRef.current.add(currentKm);
-          const currentMovingSec = movingSecRef.current;
-          const splitDurationSec = Math.max(1, currentMovingSec - lastSplitMovingSecRef.current);
-          lastSplitMovingSecRef.current = currentMovingSec;
+      const activeTarget = targetDistanceMetersRef.current;
+      const activeMode = modeRef.current;
 
-          setSplits((prevSplits) => [
-            ...prevSplits,
-            {
-              km: currentKm,
-              splitTimeSec: splitDurationSec,
-              splitPaceSecPerKm: splitDurationSec,
-              cumulativeDistanceMeters: currentKm * 1000,
-            },
-          ]);
+      // 1. Milestone: Kilometre Split Check
+      const currentKm = Math.floor(updatedTotal / 1000);
+      if (currentKm > 0 && !announcedKmRef.current.has(currentKm)) {
+        announcedKmRef.current.add(currentKm);
+        const currentMovingSec = movingSecRef.current;
+        const splitDurationSec = Math.max(1, currentMovingSec - lastSplitMovingSecRef.current);
+        lastSplitMovingSecRef.current = currentMovingSec;
 
-          announce(`Kilometre ${currentKm} complete. Pace steady.`);
-        }
+        const nextSplits = [
+          ...splitsRef.current,
+          {
+            km: currentKm,
+            splitTimeSec: splitDurationSec,
+            splitPaceSecPerKm: splitDurationSec,
+            cumulativeDistanceMeters: currentKm * 1000,
+          },
+        ];
+        splitsRef.current = nextSplits;
+        setSplits(nextSplits);
+        announce(`Kilometre ${currentKm} complete. Pace steady.`);
+      }
 
-        // 2. Milestone: Halfway Mark (50% target)
-        if (
-          !announcedHalfwayRef.current &&
-          targetDistanceMeters > 0 &&
-          updatedTotal >= targetDistanceMeters * 0.5
-        ) {
-          announcedHalfwayRef.current = true;
-          const remainingKm = ((targetDistanceMeters - updatedTotal) / 1000).toFixed(1);
-          announce(`Halfway mark reached. ${remainingKm} kilometres remaining.`);
-        }
+      // 2. Milestone: Halfway Mark (50% target)
+      if (!announcedHalfwayRef.current && activeTarget > 0 && updatedTotal >= activeTarget * 0.5) {
+        announcedHalfwayRef.current = true;
+        const remainingKm = Math.max(0, (activeTarget - updatedTotal) / 1000).toFixed(1);
+        announce(`Halfway mark reached. ${remainingKm} kilometres remaining.`);
+      }
 
-        // 3. Milestone: Final 500 Meters
-        if (
-          !announcedLast500Ref.current &&
-          targetDistanceMeters > 1000 &&
-          targetDistanceMeters - updatedTotal <= 500 &&
-          targetDistanceMeters - updatedTotal > 50
-        ) {
-          announcedLast500Ref.current = true;
-          announce('Final 500 metres. Push cadence to the finish line!');
-        }
+      // 3. Milestone: Final 500 Meters (planned routes only)
+      if (
+        activeMode !== 'free' &&
+        !announcedLast500Ref.current &&
+        activeTarget > 1000 &&
+        activeTarget - updatedTotal <= 500 &&
+        activeTarget - updatedTotal > 50
+      ) {
+        announcedLast500Ref.current = true;
+        announce('Final 500 metres. Push cadence to the finish line!');
+      }
 
-        // 4. Milestone: Target Distance Reached
-        if (targetDistanceMeters > 0 && updatedTotal >= targetDistanceMeters && status !== 'finished') {
+      // 4. Milestone: Goal reached behavior (Free Run continues until manual Finish; planned routes finish)
+      if (activeTarget > 0 && updatedTotal >= activeTarget) {
+        if (activeMode === 'free') {
+          if (!freeGoalAnnouncedRef.current) {
+            freeGoalAnnouncedRef.current = true;
+            announce('Goal distance reached! Keep running or tap Finish Run when ready.');
+          }
+        } else if (statusRef.current !== 'finished') {
           if (pauseStartedAtEpochMsRef.current) {
             accumulatedPausedMsRef.current += Math.max(
               0,
@@ -310,49 +374,46 @@ export const CardioLiveScreen = ({
             pauseStartedAtEpochMsRef.current = null;
           }
           stoppedAtEpochMsRef.current = Date.now();
+          statusRef.current = 'finished';
           clearCheckpoint();
           setStatus('finished');
           announce('Road work complete! Target distance achieved. Outstanding effort.');
         }
+      }
 
-        return updatedTotal;
-      });
+      // Append to track points & compute rolling 30s pace cleanly outside state updater
+      const pointTimestamp = Number.isFinite(fix?.timestamp) ? fix.timestamp : Date.now();
+      const nextTrack = [
+        ...trackPointsRef.current,
+        { lat: smoothed.lat, lng: smoothed.lng, timestamp: pointTimestamp },
+      ];
+      trackPointsRef.current = nextTrack;
+      setTrackPoints(nextTrack);
 
-      // Append to track points
-      setTrackPoints((prev) => [
-        ...prev,
-        { lat: smoothed.lat, lng: smoothed.lng, timestamp: Date.now() },
-      ]);
-
-      // Calculate rolling current pace (last 30s)
-      setTrackPoints((currentPoints) => {
-        const recentCutoff = Date.now() - TRACKING_CONFIG.ROLLING_PACE_WINDOW_SEC * 1000;
-        const recentPoints = currentPoints.filter((p) => p.timestamp >= recentCutoff);
-        if (recentPoints.length >= 2) {
-          let recentDist = 0;
-          for (let i = 0; i < recentPoints.length - 1; i++) {
-            recentDist += haversineDistanceMeters(recentPoints[i], recentPoints[i + 1]);
-          }
-          const recentTimeSec =
-            (recentPoints[recentPoints.length - 1].timestamp - recentPoints[0].timestamp) / 1000;
-          if (recentDist > 10 && recentTimeSec > 3) {
-            const rollingPace = computePaceSecPerKm(recentDist, recentTimeSec);
-            setCurrentPaceSec(rollingPace);
-          }
+      const recentCutoff = pointTimestamp - TRACKING_CONFIG.ROLLING_PACE_WINDOW_SEC * 1000;
+      const recentPoints = nextTrack.filter((p) => p.timestamp >= recentCutoff);
+      if (recentPoints.length >= 2) {
+        let recentDist = 0;
+        for (let i = 0; i < recentPoints.length - 1; i++) {
+          recentDist += haversineDistanceMeters(recentPoints[i], recentPoints[i + 1]);
         }
-        return currentPoints;
-      });
+        const recentTimeSec =
+          (recentPoints[recentPoints.length - 1].timestamp - recentPoints[0].timestamp) / 1000;
+        if (recentDist > 10 && recentTimeSec > 3) {
+          setCurrentPaceSec(computePaceSecPerKm(recentDist, recentTimeSec));
+        }
+      }
 
       // Check Off-Route Deviation (if planned route polyline exists)
       // Debounce: must sustain > 40m deviation for >= 10s before triggering alert
-      if (routeData?.geometry?.coordinates?.length) {
+      const plannedCoords = routeDataRef.current?.geometry?.coordinates;
+      if (plannedCoords?.length >= 2) {
         const offDist = computeDistanceToPolyline(
           { lat: smoothed.lat, lng: smoothed.lng },
-          routeData.geometry.coordinates
+          plannedCoords
         );
         const roundedOffDist = Math.round(offDist);
         setOffRouteMeters(roundedOffDist);
-        console.log('[DevSim] Fix received, offDist:', roundedOffDist, 'smoothed:', smoothed);
 
         if (offDist > TRACKING_CONFIG.OFF_ROUTE_THRESHOLD_METERS) {
           if (!offRouteStartTimeRef.current) {
@@ -362,7 +423,6 @@ export const CardioLiveScreen = ({
             TRACKING_CONFIG.OFF_ROUTE_DURATION_SEC * 1000
           ) {
             setIsOffRoute(true);
-            // Voice alert (throttled to once every 35s)
             if (Date.now() - lastOffRouteAnnounceRef.current > 35000) {
               lastOffRouteAnnounceRef.current = Date.now();
               announce(`Off route by ${roundedOffDist} metres. Rejoin circuit path.`);
@@ -374,13 +434,23 @@ export const CardioLiveScreen = ({
         }
       }
     },
-    [status, autoPauseEnabled, targetDistanceMeters, routeData, announce]
+    [autoPauseEnabled, announce, clearCheckpoint]
   );
+
+  // Dev/Test GPS injection bridge for deterministic Playwright simulation
+  useEffect(() => {
+    if (typeof window !== 'undefined' && import.meta.env.DEV) {
+      window.__injectCardioGpsFix = (fix) => handleNewFix(fix);
+      return () => {
+        if (window.__injectCardioGpsFix) delete window.__injectCardioGpsFix;
+      };
+    }
+    return undefined;
+  }, [handleNewFix]);
 
   // Setup Real Geolocation Watcher (or simulator)
   useEffect(() => {
     if (isSimulated) {
-      // In simulator mode, coordinates are driven by manual controls or auto-stepper
       return;
     }
 
@@ -391,6 +461,8 @@ export const CardioLiveScreen = ({
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
             accuracy: pos.coords.accuracy,
+            heading: pos.coords.heading,
+            speed: pos.coords.speed,
             timestamp: pos.timestamp || Date.now(),
           });
         },
@@ -412,45 +484,68 @@ export const CardioLiveScreen = ({
     };
   }, [isSimulated, handleNewFix]);
 
-  // Dev Simulation Step Helper: Replays faithfully along the active route LineString
-  const handleSimulateStep = (metersToAdvance = 150, options = {}) => {
-    const prev = lastFixRef.current;
-    const nextCovered = coveredMeters + metersToAdvance;
+  // Dev Simulation Step Helper: Replays faithfully along planned route or curved Free Run track
+  const handleSimulateStep = useCallback(
+    (metersToAdvance = 150, options = {}) => {
+      const prev = lastFixRef.current;
+      const curMeters = coveredMetersRef.current;
+      const curCoords = currentCoordsRef.current;
+      const plannedCoords = routeDataRef.current?.geometry?.coordinates;
+      const nextCovered = curMeters + metersToAdvance;
 
-    let targetLat, targetLng;
+      let targetLat;
+      let targetLng;
 
-    if (options.veerOffRoute) {
-      // Intentionally deviate perpendicular to route by ~190m North-East for testing off-route warning
-      targetLat = currentCoords[0] + 0.0012;
-      targetLng = currentCoords[1] + 0.0012;
-    } else if (routeData?.geometry?.coordinates?.length) {
-      // Replay strictly along the active road-snapped route geometry
-      const pt = interpolatePointAlongPolyline(routeData.geometry.coordinates, nextCovered);
-      targetLat = pt.lat;
-      targetLng = pt.lng;
-    } else {
-      // Free Run: project forward along latitude
-      const latOffset = metersToAdvance / 111320;
-      targetLat = currentCoords[0] + latOffset;
-      targetLng = currentCoords[1];
-    }
+      if (options.veerOffRoute) {
+        const candidates = [
+          [curCoords[0] + 0.0015, curCoords[1] + 0.0015],
+          [curCoords[0] - 0.0015, curCoords[1] - 0.0015],
+          [curCoords[0] + 0.0015, curCoords[1] - 0.0015],
+          [curCoords[0] - 0.0015, curCoords[1] + 0.0015],
+        ];
+        const bestOff =
+          plannedCoords?.length >= 2
+            ? candidates.reduce((best, c) =>
+                computeDistanceToPolyline({ lat: c[0], lng: c[1] }, plannedCoords) >
+                computeDistanceToPolyline({ lat: best[0], lng: best[1] }, plannedCoords)
+                  ? c
+                  : best
+              )
+            : candidates[0];
+        targetLat = bestOff[0];
+        targetLng = bestOff[1];
+      } else if (plannedCoords?.length >= 2) {
+        const pt = interpolatePointAlongPolyline(plannedCoords, nextCovered);
+        targetLat = pt.lat;
+        targetLng = pt.lng;
+      } else {
+        // Curved urban block progression for realistic Free Run tracking
+        const headingDeg = (36 + Math.sin(curMeters / 280) * 32 + 360) % 360;
+        const [nextLng, nextLat] = destinationPointLngLat(
+          [curCoords[1], curCoords[0]],
+          metersToAdvance,
+          headingDeg
+        );
+        targetLat = nextLat;
+        targetLng = nextLng;
+      }
 
-    // Accurately compute metric displacement from previous fix and scale simulated timestamp
-    // so implied speed is always a natural running pace of ~3.2 m/s (strictly below the 9.0 m/s filter)
-    const displacement = prev
-      ? haversineDistanceMeters(prev, { lat: targetLat, lng: targetLng })
-      : metersToAdvance;
-    const simTimeDeltaMs = Math.max(1000, Math.ceil((displacement / 3.2) * 1000) + 500);
-    const simulatedTimestamp = (prev?.timestamp || Date.now()) + simTimeDeltaMs;
+      const displacement = prev
+        ? haversineDistanceMeters(prev, { lat: targetLat, lng: targetLng })
+        : metersToAdvance;
+      const simTimeDeltaMs = Math.max(1000, Math.ceil((displacement / 3.2) * 1000) + 500);
+      const simulatedTimestamp = (prev?.timestamp || Date.now()) + simTimeDeltaMs;
 
-    handleNewFix({
-      lat: targetLat,
-      lng: targetLng,
-      accuracy: 6,
-      timestamp: simulatedTimestamp,
-      isSimulated: true,
-    });
-  };
+      handleNewFix({
+        lat: targetLat,
+        lng: targetLng,
+        accuracy: 6,
+        timestamp: simulatedTimestamp,
+        isSimulated: true,
+      });
+    },
+    [handleNewFix]
+  );
 
   // Auto-Replay Stepper for Dev Simulator
   useEffect(() => {
@@ -461,7 +556,7 @@ export const CardioLiveScreen = ({
     }, intervalMs);
 
     return () => clearInterval(timer);
-  }, [isAutoReplaying, status, isSimulated, replayMultiplier]);
+  }, [isAutoReplaying, status, isSimulated, replayMultiplier, handleSimulateStep]);
 
   // Average Pace
   const avgPaceSec = computePaceSecPerKm(coveredMeters, movingSec);
@@ -479,6 +574,7 @@ export const CardioLiveScreen = ({
 
   // Complete Run and Finalize Splits
   const handleFinishRun = useCallback(() => {
+    statusRef.current = 'finished';
     announce('Finishing road work session.');
 
     if (watchIdRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
@@ -493,9 +589,11 @@ export const CardioLiveScreen = ({
     const finalTimers = syncTimers(stoppedAtEpochMsRef.current);
     clearCheckpoint();
 
-    let finalSplits = [...splits];
+    const finalCovered = coveredMetersRef.current;
+    const finalTrack = trackPointsRef.current;
+    let finalSplits = [...splitsRef.current];
     const completedKmDist = finalSplits.length * 1000;
-    const residualDist = coveredMeters - completedKmDist;
+    const residualDist = finalCovered - completedKmDist;
 
     if (residualDist >= 50) {
       const residualTimeSec = Math.max(1, finalTimers.movingSec - lastSplitMovingSecRef.current);
@@ -504,31 +602,28 @@ export const CardioLiveScreen = ({
         km: finalSplits.length + 1,
         splitTimeSec: residualTimeSec,
         splitPaceSecPerKm: residualPaceSecPerKm,
-        cumulativeDistanceMeters: coveredMeters,
+        cumulativeDistanceMeters: finalCovered,
         isPartial: true,
       });
     }
 
     if (onFinishRun) {
       onFinishRun({
-        coveredMeters,
+        coveredMeters: finalCovered,
         movingSec: finalTimers.movingSec,
         elapsedSec: finalTimers.elapsedSec,
-        avgPaceSec: computePaceSecPerKm(coveredMeters, finalTimers.movingSec),
-        trackPoints,
+        avgPaceSec: computePaceSecPerKm(finalCovered, finalTimers.movingSec),
+        trackPoints: finalTrack,
         splits: finalSplits,
         routeData,
         mode,
-        completed: targetDistanceMeters > 0 ? coveredMeters >= targetDistanceMeters * 0.95 : true,
+        completed: targetDistanceMeters > 0 ? finalCovered >= targetDistanceMeters * 0.95 : true,
       });
     }
   }, [
     announce,
     clearCheckpoint,
     syncTimers,
-    splits,
-    coveredMeters,
-    trackPoints,
     routeData,
     mode,
     targetDistanceMeters,
@@ -658,6 +753,7 @@ export const CardioLiveScreen = ({
                 if (!pauseStartedAtEpochMsRef.current) {
                   pauseStartedAtEpochMsRef.current = Date.now();
                 }
+                statusRef.current = 'paused';
                 setStatus('paused');
                 syncTimers(Date.now());
                 announce('Road work paused.');
@@ -679,6 +775,7 @@ export const CardioLiveScreen = ({
                   );
                   pauseStartedAtEpochMsRef.current = null;
                 }
+                statusRef.current = 'running';
                 setStatus('running');
                 syncTimers(Date.now());
                 announce('Resuming road work.');
@@ -873,35 +970,141 @@ export const CardioLiveScreen = ({
         <Suspense fallback={<CardioMapSkeleton className="w-full h-full" />}>
           <CardioVectorMap
             center={currentCoords}
-            zoom={16}
+            zoom={14.6}
             routeData={routeData}
+            routeMode={mode}
             userCoords={currentCoords}
             userAccuracy={accuracy}
+            userHeading={userHeading}
+            isSimulated={isSimulated}
             breadcrumbTrail={trackPoints}
             autoFollow={autoFollowMap}
+            isLiveMode={true}
             onRecenter={() => setAutoFollowMap(true)}
+            onUserDragMap={() => setAutoFollowMap(false)}
             heightClass="h-full w-full"
-          >
-            {/* Floating Map Re-Center / Auto-Follow Toggle */}
-            <div className="absolute top-4 right-4 z-20 flex flex-col gap-2 pointer-events-auto">
-              <button
-                type="button"
-                data-testid="live-recenter-btn"
-                onClick={() => setAutoFollowMap((prev) => !prev)}
-                className={`w-10 h-10 rounded-xl border shadow-md flex items-center justify-center transition-colors ${
-                  autoFollowMap
-                    ? 'bg-emerald-600 text-white border-emerald-500'
-                    : 'bg-white dark:bg-[#0c1220] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200'
-                }`}
-                title={autoFollowMap ? 'Auto-Following Active Runner' : 'Click to Auto-Follow'}
-              >
-                <Crosshair className="w-5 h-5" />
-              </button>
-            </div>
+            fullscreenHud={
+              <div className="rounded-2xl bg-white/92 dark:bg-[#0c1220]/92 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xl p-3 space-y-2.5 text-xs font-mono">
+                <div className="grid grid-cols-4 gap-2 text-center">
+                  <div>
+                    <span className="text-[9px] uppercase text-slate-400 block">Dist</span>
+                    <span className="font-black text-slate-900 dark:text-white">
+                      {(coveredMeters / 1000).toFixed(2)}/{(targetDistanceMeters / 1000).toFixed(1)}k
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[9px] uppercase text-slate-400 block">Pace</span>
+                    <span className="font-black text-orange-600 dark:text-orange-400">
+                      {formatPace(currentPaceSec)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[9px] uppercase text-slate-400 block">Elapsed</span>
+                    <span className="font-bold text-slate-900 dark:text-white">
+                      {formatDuration(elapsedSec)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[9px] uppercase text-slate-400 block">Next km</span>
+                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                      {Math.max(
+                        0,
+                        Math.round(
+                          Math.min(targetDistanceMeters, (Math.floor(coveredMeters / 1000) + 1) * 1000) -
+                            coveredMeters
+                        )
+                      )}m
+                    </span>
+                  </div>
+                </div>
 
-            {/* Live GPS Lock Indicator Pill */}
+                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-800">
+                  <button
+                    type="button"
+                    data-testid="live-fullscreen-follow-btn"
+                    onClick={() => setAutoFollowMap((prev) => !prev)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border transition-colors ${
+                      autoFollowMap
+                        ? 'bg-emerald-600 text-white border-emerald-500'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    <Crosshair className="w-3.5 h-3.5" />
+                    <span>{autoFollowMap ? 'Following' : 'Follow'}</span>
+                  </button>
+
+                  {status === 'running' ? (
+                    <button
+                      type="button"
+                      data-testid="live-fullscreen-pause-btn"
+                      onClick={() => {
+                        if (!pauseStartedAtEpochMsRef.current) {
+                          pauseStartedAtEpochMsRef.current = Date.now();
+                        }
+                        statusRef.current = 'paused';
+                        setStatus('paused');
+                        syncTimers(Date.now());
+                        announce('Road work paused.');
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold flex items-center gap-1"
+                    >
+                      <Pause className="w-3.5 h-3.5" />
+                      <span>Pause</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="live-fullscreen-resume-btn"
+                      onClick={() => {
+                        if (pauseStartedAtEpochMsRef.current) {
+                          accumulatedPausedMsRef.current += Math.max(
+                            0,
+                            Date.now() - pauseStartedAtEpochMsRef.current
+                          );
+                          pauseStartedAtEpochMsRef.current = null;
+                        }
+                        statusRef.current = 'running';
+                        setStatus('running');
+                        syncTimers(Date.now());
+                        announce('Resuming road work.');
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      <span>Resume</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    data-testid="live-fullscreen-finish-btn"
+                    onClick={handleFinishRun}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[11px] font-bold flex items-center gap-1"
+                  >
+                    <Square className="w-3 h-3 fill-current" />
+                    <span>Finish</span>
+                  </button>
+                </div>
+              </div>
+            }
+          >
+            {/* Bottom Live Telemetry Pill + Non-Colliding Follow Toggle */}
             <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex justify-center">
-              <div className="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-3 text-[11px] font-mono">
+              <div className="pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-2.5 text-[11px] font-mono">
+                <button
+                  type="button"
+                  data-testid="live-recenter-btn"
+                  onClick={() => setAutoFollowMap((prev) => !prev)}
+                  className={`px-2 py-0.5 rounded-full border text-[10px] font-bold flex items-center gap-1 transition-colors ${
+                    autoFollowMap
+                      ? 'bg-emerald-600 text-white border-emerald-500'
+                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                  }`}
+                  title={autoFollowMap ? 'Auto-Following Active Runner' : 'Click to Auto-Follow'}
+                >
+                  <Crosshair className="w-3 h-3" />
+                  <span>{autoFollowMap ? 'Follow ON' : 'Follow'}</span>
+                </button>
                 <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   LIVE RUNNER TELEMETRY

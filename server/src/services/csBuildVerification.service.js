@@ -13,6 +13,7 @@ import { CsMentorProfile } from '../models/CsMentorProfile.js';
 import { getOrCreateProfile } from './csMentorProfile.service.js';
 import { callGroqJson, callGroqVision } from './groqService.js';
 import { safeRecordProgressEvent, toLocalDateString } from './progressEvents.service.js';
+import { isSafePublicHostnameSyntax, safeFetchPublicUrl } from './csSsrfGuard.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
 
@@ -92,28 +93,7 @@ export function scanTextForExposedSecrets(text = '', filename = '') {
 }
 
 export function isSafePublicHttpUrl(rawUrl = '') {
-  try {
-    const parsed = new URL(String(rawUrl || '').trim());
-    if (!['http:', 'https:'].includes(parsed.protocol)) return false;
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
-      host === '::1' ||
-      host === '[::1]' ||
-      host.startsWith('10.') ||
-      host.startsWith('192.168.') ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
-      host.startsWith('169.254.') ||
-      host.endsWith('.local')
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
+  return isSafePublicHostnameSyntax(rawUrl);
 }
 
 export async function inspectGithubRepository(
@@ -277,46 +257,30 @@ export async function inspectGithubRepository(
 
 export async function checkLiveDeployedUrl(
   rawUrl,
-  { fetchFn = fetch, skipSafetyCheck = false } = {}
+  { fetchFn = fetch, lookupFn = null, skipSafetyCheck = false } = {}
 ) {
   if (!rawUrl || !String(rawUrl).trim()) {
     return { attempted: false, reachable: false };
   }
-  const clean = String(rawUrl).trim();
-  if (!skipSafetyCheck && !isSafePublicHttpUrl(clean)) {
-    return {
-      attempted: true,
-      reachable: false,
-      error: 'URL blocked by public-URL safety check (must be public http:// or https://).',
-    };
-  }
-
-  try {
-    const resp = await fetchFn(clean, {
-      method: 'GET',
-      redirect: 'follow',
-      signal: AbortSignal.timeout(8000),
-      headers: { 'User-Agent': 'RoomZero-LiveUrlChecker/1.0' },
-    });
-    const html = await resp.text();
-    const titleMatch = /<title[^>]*>([^<]+)<\/title>/i.exec(html);
-    const hasRootContainer = /id=["']?(root|app|__next)["']?/i.test(html) || html.length > 200;
-
-    return {
-      attempted: true,
-      reachable: resp.status >= 200 && resp.status < 400,
-      httpStatus: resp.status,
-      pageTitle: titleMatch ? titleMatch[1].trim().slice(0, 120) : '',
-      bodyBytes: html.length,
-      hasContentOrRoot: hasRootContainer,
-    };
-  } catch (err) {
-    return {
-      attempted: true,
-      reachable: false,
-      error: `Failed to fetch live URL: ${err.message}`,
-    };
-  }
+  const res = await safeFetchPublicUrl(rawUrl, {
+    fetchFn,
+    lookupFn,
+    skipSafetyCheck,
+    maxRedirects: 3,
+    timeoutMs: 8000,
+  });
+  return {
+    attempted: Boolean(res.attempted),
+    reachable: Boolean(res.reachable),
+    blockedBySsrf: Boolean(res.blockedBySsrf),
+    httpStatus: res.httpStatus,
+    finalUrl: res.finalUrl,
+    redirectChain: res.redirectChain || [],
+    pageTitle: res.pageTitle || '',
+    bodyBytes: res.bodyBytes || 0,
+    hasContentOrRoot: Boolean(res.hasContentOrRoot),
+    error: res.error,
+  };
 }
 
 function resolveFfmpegPath() {

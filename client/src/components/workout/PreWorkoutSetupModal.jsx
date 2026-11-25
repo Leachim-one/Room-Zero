@@ -7,7 +7,7 @@ import {
   Shield,
   Save,
 } from 'lucide-react';
-import voiceAudioService from '../../services/voiceAudioService.js';
+import voiceAudioService, { classifyVoiceQualityTier } from '../../services/voiceAudioService.js';
 import { DEFAULT_GUIDED_SETTINGS } from '../../config/workoutVoiceConfig.js';
 
 export default function PreWorkoutSetupModal({
@@ -61,10 +61,10 @@ export default function PreWorkoutSetupModal({
 
   useEffect(() => {
     const updateVoices = () => {
-      const vList = voiceAudioService.getAvailableVoices();
+      const vList = voiceAudioService.getAvailableVoices('en');
       setVoices(vList);
       if (vList.length > 0 && !selectedVoiceURI) {
-        const defaultVoice = vList.find((v) => v.lang?.startsWith('en')) || vList[0];
+        const defaultVoice = voiceAudioService.getBestHumanVoice('en') || vList[0];
         if (defaultVoice) {
           setSelectedVoiceURI(defaultVoice.voiceURI);
           voiceAudioService.setVoice(defaultVoice);
@@ -248,13 +248,16 @@ export default function PreWorkoutSetupModal({
                 className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 text-xs font-mono focus:outline-none focus:border-orange-500"
               >
                 {voices.length === 0 ? (
-                  <option value="">Default System Voice</option>
+                  <option value="">Default Natural Human Voice</option>
                 ) : (
-                  voices.map((v) => (
-                    <option key={v.voiceURI} value={v.voiceURI}>
-                      {v.name} ({v.lang}) {v.default ? '★' : ''}
-                    </option>
-                  ))
+                  voices.map((v) => {
+                    const tierInfo = classifyVoiceQualityTier(v, 'en');
+                    return (
+                      <option key={v.voiceURI} value={v.voiceURI}>
+                        {v.name} ({v.lang}) — [{tierInfo.badgeLabel}]
+                      </option>
+                    );
+                  })
                 )}
               </select>
             </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
+import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import api from '../api/axios';
 import {
   Flame,
@@ -27,6 +28,8 @@ import { InstructorCard } from '../components/InstructorCard';
 export const DashboardPage = () => {
   const { user } = useAuth();
   const toast = useToast();
+  const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
+  const togglesSig = (effectiveDisabledFeatureIds || []).join(',');
   const [health, setHealth] = useState(null);
   const [state, setState] = useState(null);
   const [progressSummary, setProgressSummary] = useState(null);
@@ -59,7 +62,7 @@ export const DashboardPage = () => {
 
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [togglesSig]);
 
   const handleToggleChecklist = async (item, currentVal) => {
     const nextVal = !currentVal;
@@ -122,13 +125,26 @@ export const DashboardPage = () => {
   const topicsDone = state?.todayLog?.topicsCompletedCount || 0;
   const checklist = state?.todayLog?.checklist || {};
 
-  // Compute live Pressure Index: sum of track levels + CS daily quota
+  // Compute live Pressure Index: sum of enabled track levels + CS daily quota
   const trackList = state?.trackStates || [];
-  const mathLevel = trackList.find((t) => t.track === 'maths')?.level || 1;
-  const spellingLevel = trackList.find((t) => t.track === 'french_spelling')?.level || 2;
-  const writingLevel = trackList.find((t) => t.track === 'french_writing')?.level || 1;
+  const mathLevel = isFeatureEnabled('drills')
+    ? trackList.find((t) => t.track === 'maths')?.level || 1
+    : 0;
+  const spellingLevel = isFeatureEnabled('languages.french')
+    ? trackList.find((t) => t.track === 'french_spelling')?.level || 2
+    : 0;
+  const writingLevel = isFeatureEnabled('languages.write')
+    ? trackList.find((t) => t.track === 'french_writing')?.level || 1
+    : 0;
   const csLevelNum = Math.max(1, (state?.csTrack?.completedLevels?.length || 0) + 1);
   const pressureIndex = mathLevel + spellingLevel + writingLevel + csLevelNum + csQuota;
+
+  const showBodyweightHabit = isFeatureEnabled('bodyweight');
+  const showChessHabit = isFeatureEnabled('chess');
+  const languagesEnabled = isFeatureEnabled('languages');
+  const writingEnabled = isFeatureEnabled('languages.write');
+  const showLanguagesHabit = languagesEnabled;
+  const visibleMiniApps = MINI_APPS.filter((app) => isFeatureEnabled(app.key));
 
   const totalLoggedEvents = progressSummary?.totalEvents ?? 0;
   const streaks = progressSummary?.streaks || { currentStreak: 0, longestStreak: 0, totalActiveDays: 0 };
@@ -237,8 +253,8 @@ export const DashboardPage = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {MINI_APPS.map((app) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="dashboard-mini-apps-grid">
+          {visibleMiniApps.map((app) => {
             const isUnlocked = state?.unlockAll || dayNumber >= app.unlockDay;
             const isAvailable = app.status === 'active';
 
@@ -384,124 +400,138 @@ export const DashboardPage = () => {
 
             <div className="space-y-3 text-xs">
               {/* Bodyweight (Body Forge) */}
-              <div
-                className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
-                  checklist.bodyweight
-                    ? 'border-emerald-500/40 bg-emerald-500/5'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                }`}
-              >
-                <Link
-                  to="/bodyweight"
-                  className="flex items-center gap-2.5 flex-1 hover:text-orange-500 transition-colors"
-                >
-                  <Dumbbell className="w-4 h-4 text-orange-500" />
-                  <div>
-                    <span
-                      className={
-                        checklist.bodyweight
-                          ? 'font-semibold block text-xs'
-                          : 'text-slate-600 dark:text-slate-400 block text-xs'
-                      }
-                    >
-                      Body Forge (Bodyweight Training)
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-sans block">
-                      Auto-completes when you log a workout session
-                    </span>
-                  </div>
-                </Link>
+              {showBodyweightHabit && (
                 <div
-                  onClick={() => handleToggleChecklist('bodyweight', checklist.bodyweight)}
-                  className="cursor-pointer pl-3"
-                  title="Toggle status"
+                  className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
+                    checklist.bodyweight
+                      ? 'border-emerald-500/40 bg-emerald-500/5'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
                 >
-                  {checklist.bodyweight ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  ) : (
-                    <Circle className="w-4 h-4 text-slate-400 hover:text-slate-600" />
-                  )}
+                  <Link
+                    to="/bodyweight"
+                    className="flex items-center gap-2.5 flex-1 hover:text-orange-500 transition-colors"
+                  >
+                    <Dumbbell className="w-4 h-4 text-orange-500" />
+                    <div>
+                      <span
+                        className={
+                          checklist.bodyweight
+                            ? 'font-semibold block text-xs'
+                            : 'text-slate-600 dark:text-slate-400 block text-xs'
+                        }
+                      >
+                        Body Forge (Bodyweight Training)
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-sans block">
+                        Auto-completes when you log a workout session
+                      </span>
+                    </div>
+                  </Link>
+                  <div
+                    onClick={() => handleToggleChecklist('bodyweight', checklist.bodyweight)}
+                    className="cursor-pointer pl-3"
+                    title="Toggle status"
+                  >
+                    {checklist.bodyweight ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-slate-400 hover:text-slate-600" />
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Chess (Chess Lab) */}
-              <div
-                data-testid="dashboard-checklist-chess"
-                className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
-                  checklist.chess
-                    ? 'border-emerald-500/40 bg-emerald-500/5'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                }`}
-              >
-                <Link
-                  to="/chess"
-                  className="flex items-center gap-2.5 flex-1 hover:text-emerald-500 transition-colors"
-                >
-                  <Crown className="w-4 h-4 text-emerald-500" />
-                  <div>
-                    <span
-                      className={
-                        checklist.chess
-                          ? 'font-semibold block text-xs'
-                          : 'text-slate-600 dark:text-slate-400 block text-xs'
-                      }
-                    >
-                      Chess Lab (Tactics / Chess)
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-sans block">
-                      Auto-completes when you play a match or solve a lesson
-                    </span>
-                  </div>
-                </Link>
+              {showChessHabit && (
                 <div
-                  data-testid="dashboard-checklist-chess-toggle"
-                  onClick={() => handleToggleChecklist('chess', checklist.chess)}
-                  className="cursor-pointer pl-3"
-                  title="Toggle status"
+                  data-testid="dashboard-checklist-chess"
+                  className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
+                    checklist.chess
+                      ? 'border-emerald-500/40 bg-emerald-500/5'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
                 >
-                  {checklist.chess ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  ) : (
-                    <Circle className="w-4 h-4 text-slate-400 hover:text-slate-600" />
-                  )}
+                  <Link
+                    to="/chess"
+                    className="flex items-center gap-2.5 flex-1 hover:text-emerald-500 transition-colors"
+                  >
+                    <Crown className="w-4 h-4 text-emerald-500" />
+                    <div>
+                      <span
+                        className={
+                          checklist.chess
+                            ? 'font-semibold block text-xs'
+                            : 'text-slate-600 dark:text-slate-400 block text-xs'
+                        }
+                      >
+                        Chess Lab (Tactics / Chess)
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-sans block">
+                        Auto-completes when you play a match or solve a lesson
+                      </span>
+                    </div>
+                  </Link>
+                  <div
+                    data-testid="dashboard-checklist-chess-toggle"
+                    onClick={() => handleToggleChecklist('chess', checklist.chess)}
+                    className="cursor-pointer pl-3"
+                    title="Toggle status"
+                  >
+                    {checklist.chess ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-slate-400 hover:text-slate-600" />
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Languages & Writing Today (Live ProgressEvent signal) */}
-              <Link
-                to="/languages"
-                data-testid="dashboard-checklist-languages"
-                className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
-                  languageOrWritingToday
-                    ? 'border-emerald-500/40 bg-emerald-500/5'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Languages className="w-4 h-4 text-sky-500" />
-                  <div>
-                    <span
-                      className={
-                        languageOrWritingToday
-                          ? 'font-semibold block text-xs'
-                          : 'text-slate-600 dark:text-slate-400 block text-xs'
-                      }
-                    >
-                      Languages & Writing Studio
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-sans block">
-                      {languageOrWritingToday
-                        ? 'Auto-verified from today’s progress events'
-                        : 'Pending today — open EN / FR / Igbo or Writing'}
-                    </span>
+              {showLanguagesHabit && (
+                <Link
+                  to="/languages"
+                  data-testid="dashboard-checklist-languages"
+                  className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
+                    languageOrWritingToday
+                      ? 'border-emerald-500/40 bg-emerald-500/5'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Languages className="w-4 h-4 text-sky-500" />
+                    <div>
+                      <span
+                        className={
+                          languageOrWritingToday
+                            ? 'font-semibold block text-xs'
+                            : 'text-slate-600 dark:text-slate-400 block text-xs'
+                        }
+                      >
+                        {writingEnabled
+                          ? 'Languages & French Write'
+                          : 'Languages Studio'}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-sans block">
+                        {languageOrWritingToday
+                          ? 'Auto-verified from today’s progress events'
+                          : 'Pending today — open active practice studio'}
+                      </span>
+                    </div>
                   </div>
+                  {languageOrWritingToday ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  ) : (
+                    <Circle className="w-4 h-4 text-slate-400 shrink-0" />
+                  )}
+                </Link>
+              )}
+
+              {!showBodyweightHabit && !showChessHabit && !showLanguagesHabit && (
+                <div className="p-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 font-sans">
+                  Optional habit modules are currently hidden. Manage them anytime in Settings.
                 </div>
-                {languageOrWritingToday ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                ) : (
-                  <Circle className="w-4 h-4 text-slate-400 shrink-0" />
-                )}
-              </Link>
+              )}
             </div>
           </div>
 
@@ -718,67 +748,73 @@ export const DashboardPage = () => {
           </div>
 
           {/* Day 4: Languages */}
-          <div
-            className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
-              dayNumber >= 4 || state?.unlockAll
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            {dayNumber >= 4 || state?.unlockAll ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-            ) : (
-              <Lock className="w-4 h-4 shrink-0 text-amber-500" />
-            )}
-            <div className="flex-1 flex items-center justify-between">
-              <span>Day 4: Languages (French, English & Igbo Studio)</span>
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
-                {dayNumber >= 4 || state?.unlockAll ? 'Unlocked' : 'Locked'}
-              </span>
+          {isFeatureEnabled('languages') && (
+            <div
+              className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
+                dayNumber >= 4 || state?.unlockAll
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              {dayNumber >= 4 || state?.unlockAll ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+              ) : (
+                <Lock className="w-4 h-4 shrink-0 text-amber-500" />
+              )}
+              <div className="flex-1 flex items-center justify-between">
+                <span>Day 4: Languages (French, English & Igbo Studio)</span>
+                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+                  {dayNumber >= 4 || state?.unlockAll ? 'Unlocked' : 'Locked'}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Day 8: Chess */}
-          <div
-            className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
-              dayNumber >= 8 || state?.unlockAll
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            {dayNumber >= 8 || state?.unlockAll ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-            ) : (
-              <Lock className="w-4 h-4 shrink-0 text-amber-500" />
-            )}
-            <div className="flex-1 flex items-center justify-between">
-              <span>Day 8: Chess Lab (Bots, GM Characters & Analysis)</span>
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
-                {dayNumber >= 8 || state?.unlockAll ? 'Unlocked' : 'Locked'}
-              </span>
+          {isFeatureEnabled('chess') && (
+            <div
+              className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
+                dayNumber >= 8 || state?.unlockAll
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              {dayNumber >= 8 || state?.unlockAll ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+              ) : (
+                <Lock className="w-4 h-4 shrink-0 text-amber-500" />
+              )}
+              <div className="flex-1 flex items-center justify-between">
+                <span>Day 8: Chess Lab (Bots, GM Characters & Analysis)</span>
+                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+                  {dayNumber >= 8 || state?.unlockAll ? 'Unlocked' : 'Locked'}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Day 11: French Writing & Dictation Studio */}
-          <div
-            className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
-              dayNumber >= 11 || state?.unlockAll
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            {dayNumber >= 11 || state?.unlockAll ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
-            ) : (
-              <Lock className="w-4 h-4 shrink-0 text-amber-500" />
-            )}
-            <div className="flex-1 flex items-center justify-between">
-              <span>Day 11: Writing & Long-Story Dictation Studio</span>
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
-                {dayNumber >= 11 || state?.unlockAll ? 'Unlocked' : 'Locked'}
-              </span>
+          {/* Day 11: French Writing & Dictation Studio inside Languages */}
+          {isFeatureEnabled('languages.write') && (
+            <div
+              className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
+                dayNumber >= 11 || state?.unlockAll
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              {dayNumber >= 11 || state?.unlockAll ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+              ) : (
+                <Lock className="w-4 h-4 shrink-0 text-amber-500" />
+              )}
+              <div className="flex-1 flex items-center justify-between">
+                <span>Day 11: Writing & Long-Story Dictation Studio</span>
+                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+                  {dayNumber >= 11 || state?.unlockAll ? 'Unlocked' : 'Locked'}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

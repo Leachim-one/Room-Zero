@@ -9,6 +9,7 @@
     "dev:client": "npm --prefix client run dev",
     "dev": "npm run dev:server",
     "build:client": "npm --prefix client run build",
+    "test:client": "node --test client/test/*.test.js",
     "test:server": "npm --prefix server test",
     "test:e2e": "playwright test",
     "validate:exercise": "node scripts/validateExercise.mjs"

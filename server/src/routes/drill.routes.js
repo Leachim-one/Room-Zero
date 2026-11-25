@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { startDrill, submitDrill } from '../controllers/drill.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { requireUnlocked } from '../middleware/requireUnlocked.middleware.js';
+import { requireFeature } from '../middleware/requireFeature.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 
 const router = Router();
@@ -40,10 +41,18 @@ const submitSchema = z.object({
 
 router.use(requireAuth);
 
-// Both start and submit are guarded by requireUnlocked
+const resolveDrillFeature = (req) => {
+  const track = req.params?.track;
+  if (track === 'french_spelling') return 'languages.french';
+  if (track === 'english_spelling') return 'languages.english';
+  return 'drills';
+};
+
+// Both start and submit are guarded by requireFeature (user choice) and requireUnlocked (progression)
 router.post(
   '/:track/start',
   validate(startSchema),
+  requireFeature(resolveDrillFeature),
   requireUnlocked((req) => req.params.track),
   startDrill
 );
@@ -51,6 +60,7 @@ router.post(
 router.post(
   '/:track/submit',
   validate(submitSchema),
+  requireFeature(resolveDrillFeature),
   requireUnlocked((req) => req.params.track),
   submitDrill
 );

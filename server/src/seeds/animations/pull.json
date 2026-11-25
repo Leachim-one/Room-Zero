@@ -1,0 +1,1213 @@
+{
+  "doorframe_row": {
+    "key": "doorframe_row",
+    "exerciseId": "doorframe_row",
+    "name": "Doorframe Calisthenic Row",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "door",
+    "props": [
+      "floor",
+      "door"
+    ],
+    "primaryMuscle": "back",
+    "muscleRegion": {
+      "label": "Rhomboids & Mid-Back",
+      "cx": 120,
+      "cy": 75,
+      "rx": 13,
+      "ry": 10
+    },
+    "cues": [
+      "Grip sturdy doorframe with both hands at chest height",
+      "Lean back at 45 degrees with straight arms",
+      "Pull chest smoothly to doorframe squeezing shoulder blades"
+    ],
+    "startPose": {
+      "head": [
+        136,
+        45
+      ],
+      "neck": [
+        128,
+        55
+      ],
+      "shoulder": [
+        120,
+        68
+      ],
+      "elbow": [
+        85,
+        74
+      ],
+      "wrist": [
+        50,
+        78
+      ],
+      "hip": [
+        142,
+        98
+      ],
+      "knee": [
+        148,
+        124
+      ],
+      "ankle": [
+        154,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        76,
+        45
+      ],
+      "neck": [
+        68,
+        55
+      ],
+      "shoulder": [
+        60,
+        68
+      ],
+      "elbow": [
+        72,
+        85
+      ],
+      "wrist": [
+        50,
+        78
+      ],
+      "hip": [
+        82,
+        98
+      ],
+      "knee": [
+        118,
+        124
+      ],
+      "ankle": [
+        154,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            136,
+            45
+          ],
+          "neck": [
+            128,
+            55
+          ],
+          "shoulder": [
+            120,
+            68
+          ],
+          "elbow": [
+            85,
+            74
+          ],
+          "wrist": [
+            50,
+            78
+          ],
+          "hip": [
+            142,
+            98
+          ],
+          "knee": [
+            148,
+            124
+          ],
+          "ankle": [
+            154,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Pull",
+        "pose": {
+          "head": [
+            76,
+            45
+          ],
+          "neck": [
+            68,
+            55
+          ],
+          "shoulder": [
+            60,
+            68
+          ],
+          "elbow": [
+            72,
+            85
+          ],
+          "wrist": [
+            50,
+            78
+          ],
+          "hip": [
+            82,
+            98
+          ],
+          "knee": [
+            118,
+            124
+          ],
+          "ankle": [
+            154,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            76,
+            45
+          ],
+          "neck": [
+            68,
+            55
+          ],
+          "shoulder": [
+            60,
+            68
+          ],
+          "elbow": [
+            72,
+            85
+          ],
+          "wrist": [
+            50,
+            78
+          ],
+          "hip": [
+            82,
+            98
+          ],
+          "knee": [
+            118,
+            124
+          ],
+          "ankle": [
+            154,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Reset",
+        "pose": {
+          "head": [
+            136,
+            45
+          ],
+          "neck": [
+            128,
+            55
+          ],
+          "shoulder": [
+            120,
+            68
+          ],
+          "elbow": [
+            85,
+            74
+          ],
+          "wrist": [
+            50,
+            78
+          ],
+          "hip": [
+            142,
+            98
+          ],
+          "knee": [
+            148,
+            124
+          ],
+          "ankle": [
+            154,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "prone_cobra": {
+    "key": "prone_cobra",
+    "exerciseId": "prone_cobra",
+    "name": "Prone Cobra & Scapular Squeeze",
+    "version": "2.0",
+    "view": "side",
+    "mode": "hold",
+    "tempo": "HOLD",
+    "isIsometric": true,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "back",
+    "muscleRegion": {
+      "label": "Lower Trapezius & Erector Spinae",
+      "cx": 110,
+      "cy": 128,
+      "rx": 18,
+      "ry": 7
+    },
+    "cues": [
+      "Lie flat on stomach",
+      "Lift chest and hands off floor, rotating thumbs toward ceiling",
+      "Pinch shoulder blades hard together and down"
+    ],
+    "startPose": {
+      "head": [
+        55,
+        142
+      ],
+      "neck": [
+        70,
+        144
+      ],
+      "shoulder": [
+        85,
+        145
+      ],
+      "elbow": [
+        105,
+        145
+      ],
+      "wrist": [
+        125,
+        145
+      ],
+      "hip": [
+        150,
+        146
+      ],
+      "knee": [
+        185,
+        147
+      ],
+      "ankle": [
+        220,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        50,
+        108
+      ],
+      "neck": [
+        65,
+        114
+      ],
+      "shoulder": [
+        85,
+        122
+      ],
+      "elbow": [
+        100,
+        110
+      ],
+      "wrist": [
+        118,
+        102
+      ],
+      "hip": [
+        150,
+        144
+      ],
+      "knee": [
+        185,
+        146
+      ],
+      "ankle": [
+        220,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            55,
+            142
+          ],
+          "neck": [
+            70,
+            144
+          ],
+          "shoulder": [
+            85,
+            145
+          ],
+          "elbow": [
+            105,
+            145
+          ],
+          "wrist": [
+            125,
+            145
+          ],
+          "hip": [
+            150,
+            146
+          ],
+          "knee": [
+            185,
+            147
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.5,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            50,
+            108
+          ],
+          "neck": [
+            65,
+            114
+          ],
+          "shoulder": [
+            85,
+            122
+          ],
+          "elbow": [
+            100,
+            110
+          ],
+          "wrist": [
+            118,
+            102
+          ],
+          "hip": [
+            150,
+            144
+          ],
+          "knee": [
+            185,
+            146
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            55,
+            142
+          ],
+          "neck": [
+            70,
+            144
+          ],
+          "shoulder": [
+            85,
+            145
+          ],
+          "elbow": [
+            105,
+            145
+          ],
+          "wrist": [
+            125,
+            145
+          ],
+          "hip": [
+            150,
+            146
+          ],
+          "knee": [
+            185,
+            147
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "floor_lat_pulldown": {
+    "key": "floor_lat_pulldown",
+    "exerciseId": "floor_lat_pulldown",
+    "name": "Floor Prone Lat Slide",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "back",
+    "muscleRegion": {
+      "label": "Latissimus Dorsi",
+      "cx": 110,
+      "cy": 132,
+      "rx": 16,
+      "ry": 8
+    },
+    "cues": [
+      "Lie face down on smooth floor with socks or towel under palms",
+      "Press palms into floor and pull body forward using pure lats",
+      "Slide backward under control"
+    ],
+    "startPose": {
+      "head": [
+        55,
+        130
+      ],
+      "neck": [
+        70,
+        134
+      ],
+      "shoulder": [
+        88,
+        138
+      ],
+      "elbow": [
+        65,
+        118
+      ],
+      "wrist": [
+        42,
+        100
+      ],
+      "hip": [
+        148,
+        142
+      ],
+      "knee": [
+        184,
+        145
+      ],
+      "ankle": [
+        220,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        55,
+        126
+      ],
+      "neck": [
+        70,
+        130
+      ],
+      "shoulder": [
+        88,
+        136
+      ],
+      "elbow": [
+        115,
+        142
+      ],
+      "wrist": [
+        102,
+        128
+      ],
+      "hip": [
+        148,
+        142
+      ],
+      "knee": [
+        184,
+        145
+      ],
+      "ankle": [
+        220,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            55,
+            130
+          ],
+          "neck": [
+            70,
+            134
+          ],
+          "shoulder": [
+            88,
+            138
+          ],
+          "elbow": [
+            65,
+            118
+          ],
+          "wrist": [
+            42,
+            100
+          ],
+          "hip": [
+            148,
+            142
+          ],
+          "knee": [
+            184,
+            145
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Pull",
+        "pose": {
+          "head": [
+            55,
+            126
+          ],
+          "neck": [
+            70,
+            130
+          ],
+          "shoulder": [
+            88,
+            136
+          ],
+          "elbow": [
+            115,
+            142
+          ],
+          "wrist": [
+            102,
+            128
+          ],
+          "hip": [
+            148,
+            142
+          ],
+          "knee": [
+            184,
+            145
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            55,
+            126
+          ],
+          "neck": [
+            70,
+            130
+          ],
+          "shoulder": [
+            88,
+            136
+          ],
+          "elbow": [
+            115,
+            142
+          ],
+          "wrist": [
+            102,
+            128
+          ],
+          "hip": [
+            148,
+            142
+          ],
+          "knee": [
+            184,
+            145
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Reset",
+        "pose": {
+          "head": [
+            55,
+            130
+          ],
+          "neck": [
+            70,
+            134
+          ],
+          "shoulder": [
+            88,
+            138
+          ],
+          "elbow": [
+            65,
+            118
+          ],
+          "wrist": [
+            42,
+            100
+          ],
+          "hip": [
+            148,
+            142
+          ],
+          "knee": [
+            184,
+            145
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "table_inverted_row": {
+    "key": "table_inverted_row",
+    "exerciseId": "table_inverted_row",
+    "name": "Table Inverted Row (Under Sturdy Table)",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "table",
+    "props": [
+      "floor",
+      "table"
+    ],
+    "primaryMuscle": "back",
+    "muscleRegion": {
+      "label": "Latissimus & Rhomboids",
+      "cx": 110,
+      "cy": 120,
+      "rx": 15,
+      "ry": 9
+    },
+    "cues": [
+      "Lie under strong table gripping outer edge",
+      "Keep body in rigid plank with heels on floor",
+      "Pull sternum up to touch bottom of table"
+    ],
+    "startPose": {
+      "head": [
+        65,
+        136
+      ],
+      "neck": [
+        78,
+        132
+      ],
+      "shoulder": [
+        92,
+        128
+      ],
+      "elbow": [
+        92,
+        105
+      ],
+      "wrist": [
+        92,
+        85
+      ],
+      "hip": [
+        148,
+        134
+      ],
+      "knee": [
+        184,
+        141
+      ],
+      "ankle": [
+        220,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        65,
+        100
+      ],
+      "neck": [
+        78,
+        96
+      ],
+      "shoulder": [
+        92,
+        92
+      ],
+      "elbow": [
+        112,
+        108
+      ],
+      "wrist": [
+        92,
+        85
+      ],
+      "hip": [
+        148,
+        105
+      ],
+      "knee": [
+        184,
+        126
+      ],
+      "ankle": [
+        220,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            65,
+            136
+          ],
+          "neck": [
+            78,
+            132
+          ],
+          "shoulder": [
+            92,
+            128
+          ],
+          "elbow": [
+            92,
+            105
+          ],
+          "wrist": [
+            92,
+            85
+          ],
+          "hip": [
+            148,
+            134
+          ],
+          "knee": [
+            184,
+            141
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Pull",
+        "pose": {
+          "head": [
+            65,
+            100
+          ],
+          "neck": [
+            78,
+            96
+          ],
+          "shoulder": [
+            92,
+            92
+          ],
+          "elbow": [
+            112,
+            108
+          ],
+          "wrist": [
+            92,
+            85
+          ],
+          "hip": [
+            148,
+            105
+          ],
+          "knee": [
+            184,
+            126
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            65,
+            100
+          ],
+          "neck": [
+            78,
+            96
+          ],
+          "shoulder": [
+            92,
+            92
+          ],
+          "elbow": [
+            112,
+            108
+          ],
+          "wrist": [
+            92,
+            85
+          ],
+          "hip": [
+            148,
+            105
+          ],
+          "knee": [
+            184,
+            126
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Reset",
+        "pose": {
+          "head": [
+            65,
+            136
+          ],
+          "neck": [
+            78,
+            132
+          ],
+          "shoulder": [
+            92,
+            128
+          ],
+          "elbow": [
+            92,
+            105
+          ],
+          "wrist": [
+            92,
+            85
+          ],
+          "hip": [
+            148,
+            134
+          ],
+          "knee": [
+            184,
+            141
+          ],
+          "ankle": [
+            220,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "towel_door_row": {
+    "key": "towel_door_row",
+    "exerciseId": "towel_door_row",
+    "name": "Towel-in-Door Horizontal Row",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "door",
+    "props": [
+      "floor",
+      "door",
+      "towel"
+    ],
+    "primaryMuscle": "back",
+    "muscleRegion": {
+      "label": "Mid-Back Thickness",
+      "cx": 115,
+      "cy": 80,
+      "rx": 14,
+      "ry": 10
+    },
+    "cues": [
+      "Knot two bath towels through opposite side of closed door",
+      "Lean back deeply with straight arms",
+      "Row chest to door edge pulling elbows back"
+    ],
+    "startPose": {
+      "head": [
+        140,
+        50
+      ],
+      "neck": [
+        132,
+        60
+      ],
+      "shoulder": [
+        122,
+        72
+      ],
+      "elbow": [
+        90,
+        80
+      ],
+      "wrist": [
+        55,
+        85
+      ],
+      "hip": [
+        146,
+        104
+      ],
+      "knee": [
+        152,
+        126
+      ],
+      "ankle": [
+        158,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        85,
+        52
+      ],
+      "neck": [
+        77,
+        62
+      ],
+      "shoulder": [
+        67,
+        74
+      ],
+      "elbow": [
+        82,
+        92
+      ],
+      "wrist": [
+        55,
+        85
+      ],
+      "hip": [
+        95,
+        104
+      ],
+      "knee": [
+        126,
+        126
+      ],
+      "ankle": [
+        158,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            140,
+            50
+          ],
+          "neck": [
+            132,
+            60
+          ],
+          "shoulder": [
+            122,
+            72
+          ],
+          "elbow": [
+            90,
+            80
+          ],
+          "wrist": [
+            55,
+            85
+          ],
+          "hip": [
+            146,
+            104
+          ],
+          "knee": [
+            152,
+            126
+          ],
+          "ankle": [
+            158,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Pull",
+        "pose": {
+          "head": [
+            85,
+            52
+          ],
+          "neck": [
+            77,
+            62
+          ],
+          "shoulder": [
+            67,
+            74
+          ],
+          "elbow": [
+            82,
+            92
+          ],
+          "wrist": [
+            55,
+            85
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            126,
+            126
+          ],
+          "ankle": [
+            158,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            85,
+            52
+          ],
+          "neck": [
+            77,
+            62
+          ],
+          "shoulder": [
+            67,
+            74
+          ],
+          "elbow": [
+            82,
+            92
+          ],
+          "wrist": [
+            55,
+            85
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            126,
+            126
+          ],
+          "ankle": [
+            158,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Reset",
+        "pose": {
+          "head": [
+            140,
+            50
+          ],
+          "neck": [
+            132,
+            60
+          ],
+          "shoulder": [
+            122,
+            72
+          ],
+          "elbow": [
+            90,
+            80
+          ],
+          "wrist": [
+            55,
+            85
+          ],
+          "hip": [
+            146,
+            104
+          ],
+          "knee": [
+            152,
+            126
+          ],
+          "ankle": [
+            158,
+            148
+          ]
+        }
+      }
+    ]
+  }
+}

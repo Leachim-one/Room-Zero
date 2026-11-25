@@ -3,6 +3,8 @@ import { ENGINE_CONFIG } from '../config/engine.config.js';
 const {
   MIN_TIME_SCALE,
   MAX_TIME_SCALE,
+  BASELINE_TIME_PRESSURE_PCT = 100,
+  MAX_TIME_PRESSURE_PCT = 200,
   ACCURACY_THRESHOLD_UP,
   ACCURACY_THRESHOLD_HOLD_TIGHT,
   ACCURACY_THRESHOLD_DOWN,
@@ -11,6 +13,8 @@ const {
   TS_FACTOR_DOWN,
   TS_FACTOR_HOLD,
 } = ENGINE_CONFIG.ADAPTATION;
+
+export { BASELINE_TIME_PRESSURE_PCT, MAX_TIME_PRESSURE_PCT };
 
 /**
  * Pure evaluation function for Room Zero's adaptive engine.
@@ -65,12 +69,15 @@ export const evaluateSessionAdaptation = ({
 };
 
 /**
- * Calculates Time Pressure percentage: 100 / ts
+ * Calculates Time Pressure percentage: 100 / ts, capped at MAX_TIME_PRESSURE_PCT.
  * E.g., ts = 1.0 -> 100%, ts = 0.5 -> 200%, ts = 1.2 -> 83.3%
  */
-export const calculateTimePressure = (timeScale) => {
-  if (!timeScale || timeScale <= 0) return 100;
-  return Number((100 / timeScale).toFixed(1));
+export const calculateTimePressure = (timeScale, maxPressurePct = MAX_TIME_PRESSURE_PCT) => {
+  if (!timeScale || timeScale <= 0) return BASELINE_TIME_PRESSURE_PCT;
+  const ceiling = Number.isFinite(Number(maxPressurePct)) && Number(maxPressurePct) > 0
+    ? Number(maxPressurePct)
+    : MAX_TIME_PRESSURE_PCT;
+  return Number(Math.min(100 / timeScale, ceiling).toFixed(1));
 };
 
 /**

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import {
   Calendar as CalendarIcon,
   Flame,
@@ -11,8 +11,22 @@ import {
   X,
   Search,
   Sparkles,
+  Plus,
+  Globe,
+  Bell,
+  Edit3,
+  Trash2,
 } from 'lucide-react';
 import api from '../api/axios';
+import { useNow } from '../context/NowContext';
+import { useFeatureToggles } from '../context/FeatureTogglesContext';
+import { useToast } from '../context/ToastContext';
+import { getFeatureIdForCalendarModule } from '../config/featureRegistry';
+import { DEFAULT_TIMEZONE, formatLocalDateKey } from '../utils/liveClock';
+import CalendarRemindersPanel, {
+  CalendarEventModal,
+  CalendarObservancesModal,
+} from '../components/calendar/CalendarRemindersPanel';
 
 const MODULE_META = {
   cs: {
@@ -135,13 +149,40 @@ function getHeatClass(count, isSelected) {
  * module analytics breakdown, and an interactive Day Detail Drawer.
  */
 export const CalendarPage = () => {
-  const initialToday = new Date().toISOString().slice(0, 10);
-  const [todayKey, setTodayKey] = useState(initialToday);
-  const [selectedDate, setSelectedDate] = useState(initialToday);
+  const toast = useToast();
+  const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
+  const togglesSig = (effectiveDisabledFeatureIds || []).join(',');
+  const visibleModuleKeys = useMemo(
+    () =>
+      MODULE_KEYS.filter((mod) => {
+        const fid = getFeatureIdForCalendarModule(mod);
+        return !fid || isFeatureEnabled(fid);
+      }),
+    [isFeatureEnabled]
+  );
+
+  const { epochMs: nowMs } = useNow(60000);
+  const liveTodayKey = useMemo(
+    () => formatLocalDateKey(nowMs, DEFAULT_TIMEZONE),
+    [nowMs]
+  );
+  const prevTodayRef = useRef(liveTodayKey);
+  const [todayKey, setTodayKey] = useState(liveTodayKey);
+  const [selectedDate, setSelectedDate] = useState(liveTodayKey);
   const [viewMode, setViewMode] = useState('month'); // 'month' | 'week' | 'year'
   const [moduleFilter, setModuleFilter] = useState('all');
-  const [cursorDate, setCursorDate] = useState(initialToday);
+  const [cursorDate, setCursorDate] = useState(liveTodayKey);
   const [drawerOpen, setDrawerOpen] = useState(true);
+
+  useEffect(() => {
+    if (liveTodayKey && liveTodayKey !== todayKey) {
+      const prevToday = prevTodayRef.current;
+      prevTodayRef.current = liveTodayKey;
+      setTodayKey(liveTodayKey);
+      setSelectedDate((prev) => (prev === prevToday ? liveTodayKey : prev));
+      setCursorDate((prev) => (prev === prevToday ? liveTodayKey : prev));
+    }
+  }, [liveTodayKey, todayKey]);
 
   const [calendarData, setCalendarData] = useState(null);
   const [summaryData, setSummaryData] = useState(null);
@@ -154,7 +195,140 @@ export const CalendarPage = () => {
   const [csSummaries, setCsSummaries] = useState([]);
   const [selectedDayExtra, setSelectedDayExtra] = useState(null);
 
+  // R10 Scheduled Events, Multi-Lead Reminders & Catholic/Muslim Observances (Additions Only)
+  const [calendarBundle, setCalendarBundle] = useState({
+    events: [],
+    occurrences: [],
+    observances: [],
+    subscription: null,
+    dueInAppReminders: [],
+  });
+  const [showEventModal, setShowEventModal] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(null);
+  const [eventDefaultDate, setEventDefaultDate] = useState('');
+  const [savingEvent, setSavingEvent] = useState(false);
+  const [showObsModal, setShowObsModal] = useState(false);
+  const [savingObs, setSavingObs] = useState(false);
+
   const cursorParsed = useMemo(() => parseDateKey(cursorDate), [cursorDate]);
+
+  const loadCalendarBundle = useCallback(async () => {
+    const monthBounds = getMonthRange(cursorParsed.year, cursorParsed.month);
+    const fromKey = monthBounds.firstKey < todayKey ? monthBounds.firstKey : todayKey;
+    const horizonTo = addDaysKey(todayKey, 365);
+    const toKey = monthBounds.lastKey > horizonTo ? monthBounds.lastKey : horizonTo;
+    try {
+      const res = await api.get(`/calendar/events?from=${fromKey}&to=${toKey}`);
+      const d = res.data?.data;
+      if (d) {
+        setCalendarBundle({
+          events: d.events || [],
+          occurrences: d.occurrences || [],
+          observances: d.observances || [],
+          subscription: d.subscription || null,
+          dueInAppReminders: d.dueInAppReminders || [],
+        });
+      }
+    } catch {
+      // Activity calendar stays operational even if events bundle fails
+    }
+  }, [cursorParsed.year, cursorParsed.month, todayKey]);
+
+  useEffect(() => {
+    loadCalendarBundle();
+  }, [loadCalendarBundle]);
+
+  const occurrencesByDate = useMemo(() => {
+    const map = {};
+    for (const occ of calendarBundle.occurrences || []) {
+      const k = occ.occurrenceDate || occ.date;
+      if (!k) continue;
+      if (!map[k]) map[k] = [];
+      map[k].push(occ);
+    }
+    return map;
+  }, [calendarBundle.occurrences]);
+
+  const observancesByDate = useMemo(() => {
+    const map = {};
+    for (const obs of calendarBundle.observances || []) {
+      if (!obs?.date) continue;
+      if (!map[obs.date]) map[obs.date] = [];
+      map[obs.date].push(obs);
+    }
+    return map;
+  }, [calendarBundle.observances]);
+
+  const handleOpenNewEventModal = (dateStr = '') => {
+    setEditingEvent(null);
+    setEventDefaultDate(dateStr || selectedDate || todayKey);
+    setShowEventModal(true);
+  };
+
+  const handleSaveEvent = async (payload) => {
+    setSavingEvent(true);
+    try {
+      const { id, ...body } = payload;
+      if (id) {
+        await api.put(`/calendar/events/${id}`, body);
+        toast.success('Event updated & reminders synced.');
+      } else {
+        await api.post('/calendar/events', body);
+        toast.success('Event saved & reminders scheduled.');
+      }
+      setShowEventModal(false);
+      setEditingEvent(null);
+      await loadCalendarBundle();
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || 'Failed to save event.');
+    } finally {
+      setSavingEvent(false);
+    }
+  };
+
+  const handleToggleEventComplete = async (ev) => {
+    const id = ev.id || ev._id;
+    try {
+      await api.put(`/calendar/events/${id}`, { completed: !ev.completed });
+      toast.success(ev.completed ? 'Event reopened.' : 'Marked event completed.');
+      await loadCalendarBundle();
+    } catch {
+      toast.error('Could not update event status.');
+    }
+  };
+
+  const handleDeleteEvent = async (id) => {
+    try {
+      await api.delete(`/calendar/events/${id}`);
+      toast.success('Event deleted.');
+      await loadCalendarBundle();
+    } catch {
+      toast.error('Could not delete event.');
+    }
+  };
+
+  const handleSaveSubscriptions = async (form) => {
+    setSavingObs(true);
+    try {
+      await api.put('/calendar/subscriptions', form);
+      toast.success('Observance subscriptions updated.');
+      setShowObsModal(false);
+      await loadCalendarBundle();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update observances.');
+    } finally {
+      setSavingObs(false);
+    }
+  };
+
+  const handleDismissReminder = async (remId) => {
+    try {
+      await api.post(`/calendar/reminders/${remId}/dismiss`);
+      await loadCalendarBundle();
+    } catch {
+      // ignore
+    }
+  };
 
   // Compute an inclusive rolling [from, to] window covering both 52-week heatmap & cursor month
   const fetchWindow = useMemo(() => {
@@ -164,6 +338,12 @@ export const CalendarPage = () => {
     const to = todayKey > lastKey ? todayKey : lastKey;
     return { from, to };
   }, [todayKey, cursorParsed.year, cursorParsed.month]);
+
+  useEffect(() => {
+    if (moduleFilter !== 'all' && !visibleModuleKeys.includes(moduleFilter)) {
+      setModuleFilter('all');
+    }
+  }, [moduleFilter, visibleModuleKeys]);
 
   useEffect(() => {
     let active = true;
@@ -184,9 +364,11 @@ export const CalendarPage = () => {
         setSummaryData(sum);
         setCsSummaries(csSumRes.data?.data?.summaries || []);
         if (cal?.todayLocalDate && cal.todayLocalDate !== todayKey) {
+          const prevToday = prevTodayRef.current;
+          prevTodayRef.current = cal.todayLocalDate;
           setTodayKey(cal.todayLocalDate);
-          setSelectedDate((prev) => (prev === initialToday ? cal.todayLocalDate : prev));
-          setCursorDate((prev) => (prev === initialToday ? cal.todayLocalDate : prev));
+          setSelectedDate((prev) => (prev === prevToday ? cal.todayLocalDate : prev));
+          setCursorDate((prev) => (prev === prevToday ? cal.todayLocalDate : prev));
         }
       })
       .catch((err) => {
@@ -200,7 +382,7 @@ export const CalendarPage = () => {
     return () => {
       active = false;
     };
-  }, [fetchWindow.from, fetchWindow.to, moduleFilter]);
+  }, [fetchWindow.from, fetchWindow.to, moduleFilter, togglesSig]);
 
   const daysMap = calendarData?.days || {};
   const streaks = calendarData?.streaks || summaryData?.streaks || {
@@ -251,6 +433,12 @@ export const CalendarPage = () => {
     setSelectedDate(dateKey);
     setDrawerOpen(true);
   };
+
+  useEffect(() => {
+    if (moduleFilter !== 'all' && !visibleModuleKeys.includes(moduleFilter)) {
+      setModuleFilter('all');
+    }
+  }, [moduleFilter, visibleModuleKeys]);
 
   useEffect(() => {
     let active = true;
@@ -305,12 +493,12 @@ export const CalendarPage = () => {
 
   const activeModuleBreakdown = useMemo(() => {
     const mods = summaryData?.modules || {};
-    return MODULE_KEYS.map((key) => ({
+    return visibleModuleKeys.map((key) => ({
       key,
       ...MODULE_META[key],
       stats: mods[key] || { count: 0, completedSessions: 0, avgScore: null, totalDurationSec: 0 },
     }));
-  }, [summaryData]);
+  }, [summaryData, visibleModuleKeys]);
 
   return (
     <div data-testid="calendar-page" className="max-w-6xl mx-auto space-y-6 animate-fadeIn">
@@ -329,26 +517,44 @@ export const CalendarPage = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 self-start md:self-auto">
-          {[
-            ['month', 'Month'],
-            ['week', 'Week'],
-            ['year', 'Year (52w)'],
-          ].map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              data-testid={`calendar-view-${id}`}
-              onClick={() => setViewMode(id)}
-              className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase transition-colors ${
-                viewMode === id
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+          <button
+            type="button"
+            data-testid="calendar-add-event-btn"
+            onClick={() => handleOpenNewEventModal(selectedDate)}
+            className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold inline-flex items-center gap-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Event
+          </button>
+          <button
+            type="button"
+            data-testid="calendar-observances-btn"
+            onClick={() => setShowObsModal(true)}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-500/50 text-slate-700 dark:text-slate-200 font-mono text-xs font-bold inline-flex items-center gap-1"
+          >
+            <Globe className="w-3.5 h-3.5 text-amber-500" /> Observances
+          </button>
+          <div className="flex items-center gap-1.5 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            {[
+              ['month', 'Month'],
+              ['week', 'Week'],
+              ['year', 'Year (52w)'],
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                data-testid={`calendar-view-${id}`}
+                onClick={() => setViewMode(id)}
+                className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase transition-colors ${
+                  viewMode === id
+                    ? 'bg-sky-600 text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -409,7 +615,7 @@ export const CalendarPage = () => {
         >
           All Modules
         </button>
-        {MODULE_KEYS.map((mod) => {
+        {visibleModuleKeys.map((mod) => {
           const meta = MODULE_META[mod];
           const isSelected = moduleFilter === mod;
           return (
@@ -554,6 +760,11 @@ export const CalendarPage = () => {
                     return <div key={`blank-${idx}`} className="h-14 sm:h-16 rounded-xl bg-transparent" />;
                   }
                   const entry = daysMap[dateKey];
+                  const dayScheduled = occurrencesByDate[dateKey] || [];
+                  const dayObs =
+                    calendarBundle.subscription?.showInCalendarGrid !== false
+                      ? observancesByDate[dateKey] || []
+                      : [];
                   const isToday = dateKey === todayKey;
                   const isSelected = dateKey === selectedDate;
                   const count = entry?.count || 0;
@@ -608,6 +819,13 @@ export const CalendarPage = () => {
                           >
                             B
                           </span>
+                        )}
+                        {(dayScheduled.length > 0 || dayObs.length > 0) && (
+                          <span
+                            data-testid={`calendar-day-event-indicator-${dateKey}`}
+                            title={[...dayScheduled.map((e) => e.title), ...dayObs.map((o) => o.title)].join(' • ')}
+                            className="ml-auto w-2 h-2 rounded-full bg-amber-400 ring-1 ring-amber-500/40"
+                          />
                         )}
                       </div>
                     </button>
@@ -823,6 +1041,82 @@ export const CalendarPage = () => {
             );
           })()}
 
+          {/* R10 Scheduled Events & Observances for Selected Date */}
+          {(() => {
+            const dayEvents = occurrencesByDate[selectedDate] || [];
+            const dayObs = observancesByDate[selectedDate] || [];
+            return (
+              <div
+                data-testid="calendar-day-scheduled"
+                className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] font-bold uppercase text-slate-500 flex items-center gap-1">
+                    <Bell className="w-3 h-3 text-sky-500" />
+                    Events &amp; Observances ({dayEvents.length + dayObs.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenNewEventModal(selectedDate)}
+                    className="font-mono text-[10px] font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-0.5"
+                  >
+                    <Plus className="w-3 h-3" /> Add
+                  </button>
+                </div>
+                {dayEvents.map((ev) => (
+                  <div
+                    key={`${ev.id}-${ev.occurrenceDate}`}
+                    className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800"
+                  >
+                    <div className="min-w-0">
+                      <div className={`font-bold truncate ${ev.completed ? 'line-through opacity-60' : ''}`}>
+                        {ev.title}
+                      </div>
+                      <div className="font-mono text-[10px] text-slate-400">
+                        {ev.category} · {ev.allDay ? 'All day' : ev.time}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingEvent(ev);
+                          setShowEventModal(true);
+                        }}
+                        className="p-1 text-slate-400 hover:text-sky-500"
+                        title="Edit event"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteEvent(ev.id || ev._id)}
+                        className="p-1 text-slate-400 hover:text-rose-500"
+                        title="Delete event"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {dayObs.map((obs) => (
+                  <div
+                    key={obs.id}
+                    className="p-2 rounded-lg bg-amber-500/5 border border-amber-500/20 text-[11px]"
+                  >
+                    <div className="font-bold text-slate-800 dark:text-slate-100">{obs.title}</div>
+                    {obs.note && <div className="text-[10px] text-slate-500 dark:text-slate-400">{obs.note}</div>}
+                  </div>
+                ))}
+                {dayEvents.length === 0 && dayObs.length === 0 && (
+                  <div className="text-[11px] font-mono text-slate-400">
+                    No events or observances on {selectedDate}.
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
           {!selectedDayData.items || selectedDayData.items.length === 0 ? (
             <div
               data-testid="calendar-day-empty"
@@ -913,6 +1207,23 @@ export const CalendarPage = () => {
         </div>
       </div>
 
+      {/* R10 Scheduled Events, Multi-Lead Reminders & Catholic/Muslim Observances */}
+      <CalendarRemindersPanel
+        events={calendarBundle.events}
+        observances={calendarBundle.observances}
+        dueInAppReminders={calendarBundle.dueInAppReminders}
+        todayKey={todayKey}
+        onOpenNewEvent={handleOpenNewEventModal}
+        onEditEvent={(ev) => {
+          setEditingEvent(ev);
+          setShowEventModal(true);
+        }}
+        onToggleComplete={handleToggleEventComplete}
+        onDeleteEvent={handleDeleteEvent}
+        onDismissReminder={handleDismissReminder}
+        onOpenObservances={() => setShowObsModal(true)}
+      />
+
       {/* CS Track Automated Weekly & Monthly Mentor Summaries (Section 3.11) */}
       {csSummaries.length > 0 && (
         <div
@@ -942,6 +1253,26 @@ export const CalendarPage = () => {
           </div>
         </div>
       )}
+      {/* Modals */}
+      <CalendarEventModal
+        open={showEventModal}
+        initialEvent={editingEvent}
+        defaultDate={eventDefaultDate || selectedDate || todayKey}
+        onClose={() => {
+          setShowEventModal(false);
+          setEditingEvent(null);
+        }}
+        onSave={handleSaveEvent}
+        saving={savingEvent}
+      />
+
+      <CalendarObservancesModal
+        open={showObsModal}
+        subscription={calendarBundle.subscription}
+        onClose={() => setShowObsModal(false)}
+        onSave={handleSaveSubscriptions}
+        saving={savingObs}
+      />
     </div>
   );
 };

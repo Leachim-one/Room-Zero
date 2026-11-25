@@ -1,0 +1,1503 @@
+{
+  "createdAt": "2026-11-21T15:54:00.944Z",
+  "count": 196,
+  "profiles": [
+    {
+      "_id": "6ae8c0705cc331d06c0f8bc1",
+      "userId": "6ae8c0695cc331d06c0f8b83",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c0a05cc331d06c0f8c16",
+      "userId": "6ae8c09a5cc331d06c0f8bdc",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c0d85cc331d06c0f8c5f",
+      "userId": "6ae8c0cc5cc331d06c0f8c1a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c1065cc331d06c0f8cc9",
+      "userId": "6ae8c0fd5cc331d06c0f8c83",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c1325cc331d06c0f8d30",
+      "userId": "6ae8c12b5cc331d06c0f8cec",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c15b5cc331d06c0f8d9a",
+      "userId": "6ae8c1565cc331d06c0f8d55",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c17a5cc331d06c0f8e02",
+      "userId": "6ae8c1735cc331d06c0f8dbe",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c18ca7f2bff0dc6af727",
+      "userId": "6ae8c17e5cc331d06c0f8e1a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c1df5cc331d06c0f8ead",
+      "userId": "6ae8c1d95cc331d06c0f8e6d",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c1efa7f2bff0dc6af861",
+      "userId": "6ae8c1e35cc331d06c0f8eca",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c23c5cc331d06c0f8f52",
+      "userId": "6ae8c2335cc331d06c0f8f10",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c24ca7f2bff0dc6af87c",
+      "userId": "6ae8c2435cc331d06c0f8f6b",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c2755cc331d06c0f8fcf",
+      "userId": "6ae8c26a5cc331d06c0f8f8d",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c28ea7f2bff0dc6af88e",
+      "userId": "6ae8c27c5cc331d06c0f8fe7",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c2ec5cc331d06c0f904a",
+      "userId": "6ae8c2e55cc331d06c0f900a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c3335cc331d06c0f90ae",
+      "userId": "6ae8c32adc3cb540cd031251",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c33ba7f2bff0dc6af8be",
+      "userId": "6ae8c337dc3cb540cd031254",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c3875cc331d06c0f914d",
+      "userId": "6ae8c37e833d8a54607a27ec",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae8c38ca7f2bff0dc6af8d0",
+      "userId": "6ae8c38a833d8a54607a27ef",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae90c621af0f4e67c9498df",
+      "userId": "6ae90c601af0f4e67c9498d4",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae90ca1e61f385ad7085026",
+      "userId": "6ae90c9fe61f385ad708501b",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae90cdaac8aee30d19e3466",
+      "userId": "6ae90cd9ac8aee30d19e345b",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae90d160e6f651221612ff8",
+      "userId": "6ae90d150e6f651221612fed",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae90de9034d43b3c1dec7f1",
+      "userId": "6ae90de8034d43b3c1dec7ea",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae90e67b3fa4c6c06b47119",
+      "userId": "6ae90e65b3fa4c6c06b47111",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae90ee6cd6435632af4e8aa",
+      "userId": "6ae90ee4cd6435632af4e8a3",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae91066afd518b5626e11b5",
+      "userId": "6ae91065afd518b5626e11ad",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae9123ecdd84897266601aa",
+      "userId": "6ae9123dcdd84897266601a5",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae913047371dc762482b4eb",
+      "userId": "6ae913027371dc762482b4e3",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae91397584088579b519bb4",
+      "userId": "6ae91396584088579b519bb1",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae914bd941db727c6d7c927",
+      "userId": "6ae914bc941db727c6d7c924",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae9169b9d520ddf66154a12",
+      "userId": "6ae916999d520ddf66154a0d",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae91715e282d2b6a749e0be",
+      "userId": "6ae91714e282d2b6a749e0b5",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae9182e4985541653137faa",
+      "userId": "6ae9182c4985541653137fa5",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae91d5e124b3c4091e89f09",
+      "userId": "6ae91d5c124b3c4091e89f01",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae91db11dfc6ebc41fd0751",
+      "userId": "6ae91db01dfc6ebc41fd074c",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6ae91f8b87158ef440069080",
+      "userId": "6ae91f8a87158ef440069078",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea1b9dd6be89d1bb0e48d2",
+      "userId": "6ae9af6cea60f3284e1c49f6",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea2c097fb9f27f168efaae",
+      "userId": "6aea2c097fb9f27f168efaa8",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea2c61d6be89d1bb0e514f",
+      "userId": "6aea2c5cf95c5df0d94f539e",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea2ccbd6be89d1bb0e517a",
+      "userId": "6aea2cc5a78564900e9ca7dc",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea2d51d6be89d1bb0e51ad",
+      "userId": "6aea2d4d4d496cab4c754443",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea2e63d6be89d1bb0e5207",
+      "userId": "6aea2e5fb264fa14fb20fbcb",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea2f63d6be89d1bb0e5255",
+      "userId": "6aea2f585cba59ea406cb9ec",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea30a6d6be89d1bb0e534c",
+      "userId": "6aea30a28110c6c042aa330d",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea3180d6be89d1bb0e5408",
+      "userId": "6aea3179c2f970c58c09f017",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aea3257d6be89d1bb0e54a6",
+      "userId": "6aea32500cee0c9cca57e449",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb3901d545d346d4f744f2",
+      "userId": "6aeb3900d545d346d4f744ea",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb39636d6bd0c655c935e7",
+      "userId": "6aeb39626d6bd0c655c935de",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb3a50a6e704601b3024c8",
+      "userId": "6aeb3a4fa6e704601b3024bf",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb3ac4d69213970b379799",
+      "userId": "6aeb3ac4d69213970b379793",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb3c2403e3fc2e9a683ca3",
+      "userId": "6aeb3c2203e3fc2e9a683c9a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb3c5f034498b460bcb703",
+      "userId": "6aeb3c5e034498b460bcb6fd",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb3d6b1ef4803f875bb956",
+      "userId": "6aeb3d6a1ef4803f875bb950",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb414496a1bf1e03bd9e40",
+      "userId": "6aeb414296a1bf1e03bd9e37",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb418cb28152ea54c0c06e",
+      "userId": "6aeb418ab28152ea54c0c06a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb41c802176cc75eda4f5d",
+      "userId": "6aeb41c702176cc75eda4f59",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb42810f4ab2a3721261db",
+      "userId": "6aeb42810f4ab2a3721261d5",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb433881617a0333950fa4",
+      "userId": "6aeb433781617a0333950f9b",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb435fddacdad23094faad",
+      "userId": "6aeb435cddacdad23094faa6",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb439ab6823e720b0d283c",
+      "userId": "6aeb4397b6823e720b0d2836",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb43ed8bec1e5e4b684080",
+      "userId": "6aeb43ed8bec1e5e4b68407a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb447a2ef0e3a0b9060ea1",
+      "userId": "6aeb44792ef0e3a0b9060e98",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb44d89f063d793f0745a5",
+      "userId": "6aeb44d89f063d793f0745a1",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb452dcd2f7a831a46bf5c",
+      "userId": "6aeb452ccd2f7a831a46bf56",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb458f7d35aa2758cf0a6c",
+      "userId": "6aeb458e7d35aa2758cf0a66",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb4615073bbf7845a4bb3d",
+      "userId": "6aeb4614073bbf7845a4bb37",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb46c1429b63d8dfc6bc24",
+      "userId": "6aeb46c0429b63d8dfc6bc1e",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb472d27aae0b6af578abf",
+      "userId": "6aeb472d27aae0b6af578ab9",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb47edb7651e19843f5fa0",
+      "userId": "6aeb47edb7651e19843f5f9a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb4822db5d1e25f35eea2f",
+      "userId": "6aeb4822db5d1e25f35eea29",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb489358abbb92bdd0ae80",
+      "userId": "6aeb489358abbb92bdd0ae7a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb492e7cf1ee18f9e0dde9",
+      "userId": "6aeb492d7cf1ee18f9e0dde3",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb4a9c4ce085965f2ede5e",
+      "userId": "6aeb4a9b4ce085965f2ede55",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb4b05dbebd81370aace97",
+      "userId": "6aeb4b04dbebd81370aace92",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb4b6b87c3c99acf9c5610",
+      "userId": "6aeb4b6a87c3c99acf9c5607",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb4f342f9058d7c02d468f",
+      "userId": "6aeb4f342f9058d7c02d4689",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb4f812fb341890c4b9e38",
+      "userId": "6aeb4f802fb341890c4b9e30",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb4fe710fc978efe8016ad",
+      "userId": "6aeb4fe710fc978efe8016a7",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb5361decb3b8c43b32374",
+      "userId": "6aeb535fdecb3b8c43b3236b",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb53b34484bb46004447a7",
+      "userId": "6aeb53b24484bb460044479f",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb53ef6b776696dcd65d26",
+      "userId": "6aeb53ee6b776696dcd65d1d",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb5467cf7f4d876047494c",
+      "userId": "6aeb5467cf7f4d8760474946",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb54922576cfec88f1a675",
+      "userId": "6aeb54912576cfec88f1a66d",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb54c65a223c319e048880",
+      "userId": "6aeb54c55a223c319e048878",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb54fe458fcf4d6b9cf9ef",
+      "userId": "6aeb54fd458fcf4d6b9cf9e7",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb55277da999f132307ac3",
+      "userId": "6aeb55267da999f132307abb",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6aeb556db45ede703edd91ad",
+      "userId": "6aeb556cb45ede703edd91a5",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af106a5534ac5b69cef3ef5",
+      "userId": "6af1068d534ac5b69cef3e88",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af106e2534ac5b69cef3f56",
+      "userId": "6af106d9534ac5b69cef3efc",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af10bd7534ac5b69cef403f",
+      "userId": "6af10bd6534ac5b69cef402f",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af10d05534ac5b69cef405c",
+      "userId": "6af10d04534ac5b69cef404c",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af10d48534ac5b69cef4079",
+      "userId": "6af10d46534ac5b69cef4066",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af110818f45675ee9e63c51",
+      "userId": "6af1107f8f45675ee9e63c3a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1113c8f45675ee9e63c79",
+      "userId": "6af1113b8f45675ee9e63c66",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1120a8f45675ee9e63ca1",
+      "userId": "6af112088f45675ee9e63c8c",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af113178f45675ee9e63ccb",
+      "userId": "6af113158f45675ee9e63cb6",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af113608f45675ee9e63d01",
+      "userId": "6af1135e8f45675ee9e63cec",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af116638f45675ee9e63db6",
+      "userId": "6af116618f45675ee9e63da3",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1168b8f45675ee9e63dd6",
+      "userId": "6af1168a8f45675ee9e63dbf",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af116a78f45675ee9e63dfc",
+      "userId": "6af116a68f45675ee9e63de3",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af116d58f45675ee9e63e1f",
+      "userId": "6af116d38f45675ee9e63e0c",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af116ee8f45675ee9e63e46",
+      "userId": "6af116ec8f45675ee9e63e2f",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11aae8f45675ee9e63f5c",
+      "userId": "6af11aac8f45675ee9e63f43",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11ad38f45675ee9e63f8f",
+      "userId": "6af11ad28f45675ee9e63f7c",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11af48f45675ee9e63fe2",
+      "userId": "6af11af28f45675ee9e63fa3",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11af48f45675ee9e63fe4",
+      "userId": "6af11af28f45675ee9e63fa5",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11af48f45675ee9e63fe6",
+      "userId": "6af11af28f45675ee9e63fa7",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11d268f45675ee9e6409b",
+      "userId": "6af11d258f45675ee9e6408b",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11d96a5833b7fe3e1d5f6",
+      "userId": "6af11d95a5833b7fe3e1d5e2",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11dfba5833b7fe3e1d62c",
+      "userId": "6af11dfaa5833b7fe3e1d617",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11e38a5833b7fe3e1d65a",
+      "userId": "6af11e37a5833b7fe3e1d648",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11e64a5833b7fe3e1d68a",
+      "userId": "6af11e62a5833b7fe3e1d677",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11e90a5833b7fe3e1d6f4",
+      "userId": "6af11e8fa5833b7fe3e1d6ad",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11e90a5833b7fe3e1d6f6",
+      "userId": "6af11e8fa5833b7fe3e1d6af",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11e90a5833b7fe3e1d6f8",
+      "userId": "6af11e8fa5833b7fe3e1d6ab",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af11e91a5833b7fe3e1d707",
+      "userId": "6af11e8fa5833b7fe3e1d6a9",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15e16111b051742c04009",
+      "userId": "6af15e15111b051742c03ff0",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15e51111b051742c04066",
+      "userId": "6af15e4f111b051742c0401c",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15e51111b051742c0407a",
+      "userId": "6af15e4f111b051742c04020",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15e51111b051742c0407c",
+      "userId": "6af15e4f111b051742c0401e",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15e51111b051742c0407e",
+      "userId": "6af15e4f111b051742c04022",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15e52111b051742c04097",
+      "userId": "6af15e50111b051742c04043",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15ecd111b051742c040ff",
+      "userId": "6af15ecc111b051742c040ec",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15eff111b051742c0412a",
+      "userId": "6af15efd111b051742c04119",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15f17111b051742c04167",
+      "userId": "6af15f15111b051742c04154",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15f21111b051742c0418c",
+      "userId": "6af15f1f111b051742c04177",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15f2d111b051742c041b1",
+      "userId": "6af15f2c111b051742c0419c",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af15f4e111b051742c041de",
+      "userId": "6af15f4d111b051742c041cd",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17e9939cf0c6d2fb5cf1a",
+      "userId": "6af17e9739cf0c6d2fb5cf03",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17ee139cf0c6d2fb5cf33",
+      "userId": "6af17ee039cf0c6d2fb5cf23",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17f1639cf0c6d2fb5cf65",
+      "userId": "6af17f1539cf0c6d2fb5cf52",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17fa139cf0c6d2fb5cfbf",
+      "userId": "6af17f9f39cf0c6d2fb5cfac",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17fb939cf0c6d2fb5d000",
+      "userId": "6af17fb839cf0c6d2fb5cfe9",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17fc539cf0c6d2fb5d021",
+      "userId": "6af17fc439cf0c6d2fb5d010",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17fd339cf0c6d2fb5d04a",
+      "userId": "6af17fd239cf0c6d2fb5d033",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17ff639cf0c6d2fb5d076",
+      "userId": "6af17ff539cf0c6d2fb5d064",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af17ffd39cf0c6d2fb5d09a",
+      "userId": "6af17ffc39cf0c6d2fb5d088",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1802739cf0c6d2fb5d0eb",
+      "userId": "6af1802539cf0c6d2fb5d0da",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1804539cf0c6d2fb5d13b",
+      "userId": "6af1804439cf0c6d2fb5d12a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1805c39cf0c6d2fb5d176",
+      "userId": "6af1805a39cf0c6d2fb5d165",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1806739cf0c6d2fb5d1a9",
+      "userId": "6af1806639cf0c6d2fb5d18a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1807639cf0c6d2fb5d1e6",
+      "userId": "6af1807539cf0c6d2fb5d1d1",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1809e39cf0c6d2fb5d210",
+      "userId": "6af1809d39cf0c6d2fb5d200",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af180a939cf0c6d2fb5d239",
+      "userId": "6af180a739cf0c6d2fb5d222",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af180b839cf0c6d2fb5d28b",
+      "userId": "6af180b739cf0c6d2fb5d274",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1813a39cf0c6d2fb5d2b0",
+      "userId": "6af1813839cf0c6d2fb5d29d",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af181a639cf0c6d2fb5d2dd",
+      "userId": "6af181a439cf0c6d2fb5d2ca",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af182dd39cf0c6d2fb5d318",
+      "userId": "6af182da39cf0c6d2fb5d303",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1830239cf0c6d2fb5d34b",
+      "userId": "6af1830039cf0c6d2fb5d332",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1831a39cf0c6d2fb5d388",
+      "userId": "6af1831839cf0c6d2fb5d373",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1832239cf0c6d2fb5d3af",
+      "userId": "6af1832139cf0c6d2fb5d39a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1832d39cf0c6d2fb5d3d6",
+      "userId": "6af1832c39cf0c6d2fb5d3c1",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1834539cf0c6d2fb5d407",
+      "userId": "6af1834439cf0c6d2fb5d3f2",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1834c39cf0c6d2fb5d429",
+      "userId": "6af1834b39cf0c6d2fb5d418",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d2867aa7e678a80a5d6b",
+      "userId": "6af1d2857aa7e678a80a5d5a",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [
+        "rules_board_geometry"
+      ],
+      "lessonProgress": {
+        "rules_board_geometry": {
+          "boardSolved": true,
+          "quizPassed": true,
+          "mastered": true,
+          "attempts": 2,
+          "challengesCompleted": 0,
+          "masteryPoints": 0,
+          "bestEfficiency": 0,
+          "hintsUsedTotal": 0,
+          "lastPlayedAt": null,
+          "completedVariants": []
+        }
+      }
+    },
+    {
+      "_id": "6af1d2b97aa7e678a80a5d98",
+      "userId": "6af1d2b87aa7e678a80a5d84",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [
+        "rules_board_geometry"
+      ],
+      "lessonProgress": {
+        "rules_board_geometry": {
+          "boardSolved": true,
+          "quizPassed": true,
+          "mastered": true,
+          "attempts": 2,
+          "challengesCompleted": 0,
+          "masteryPoints": 0,
+          "bestEfficiency": 0,
+          "hintsUsedTotal": 0,
+          "lastPlayedAt": null,
+          "completedVariants": []
+        }
+      }
+    },
+    {
+      "_id": "6af1d2d67aa7e678a80a5dc8",
+      "userId": "6af1d2d57aa7e678a80a5db2",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [
+        "rules_board_geometry"
+      ],
+      "lessonProgress": {
+        "rules_board_geometry": {
+          "boardSolved": true,
+          "quizPassed": true,
+          "mastered": true,
+          "attempts": 2,
+          "challengesCompleted": 0,
+          "masteryPoints": 0,
+          "bestEfficiency": 0,
+          "hintsUsedTotal": 0,
+          "lastPlayedAt": null,
+          "completedVariants": []
+        }
+      }
+    },
+    {
+      "_id": "6af1d31f7aa7e678a80a5e0f",
+      "userId": "6af1d31d7aa7e678a80a5dfb",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [
+        "rules_board_geometry"
+      ],
+      "lessonProgress": {
+        "rules_board_geometry": {
+          "boardSolved": true,
+          "quizPassed": true,
+          "mastered": true,
+          "attempts": 2,
+          "challengesCompleted": 0,
+          "masteryPoints": 0,
+          "bestEfficiency": 0,
+          "hintsUsedTotal": 0,
+          "lastPlayedAt": null,
+          "completedVariants": []
+        }
+      }
+    },
+    {
+      "_id": "6af1d3457aa7e678a80a5e58",
+      "userId": "6af1d3437aa7e678a80a5e44",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [
+        "rules_board_geometry"
+      ],
+      "lessonProgress": {
+        "rules_board_geometry": {
+          "boardSolved": true,
+          "quizPassed": true,
+          "mastered": true,
+          "attempts": 2,
+          "challengesCompleted": 0,
+          "masteryPoints": 0,
+          "bestEfficiency": 0,
+          "hintsUsedTotal": 0,
+          "lastPlayedAt": null,
+          "completedVariants": []
+        }
+      }
+    },
+    {
+      "_id": "6af1d3637aa7e678a80a5e9b",
+      "userId": "6af1d3627aa7e678a80a5e8b",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d3797aa7e678a80a5eda",
+      "userId": "6af1d3787aa7e678a80a5ec6",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d3817aa7e678a80a5f01",
+      "userId": "6af1d37f7aa7e678a80a5eed",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d38c7aa7e678a80a5f24",
+      "userId": "6af1d38b7aa7e678a80a5f14",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d39d7aa7e678a80a5f55",
+      "userId": "6af1d39c7aa7e678a80a5f41",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d3a57aa7e678a80a5f77",
+      "userId": "6af1d3a37aa7e678a80a5f67",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d3b87aa7e678a80a5fcc",
+      "userId": "6af1d3b67aa7e678a80a5fb7",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [
+        "rules_board_geometry"
+      ],
+      "lessonProgress": {
+        "rules_board_geometry": {
+          "boardSolved": true,
+          "quizPassed": true,
+          "mastered": true,
+          "attempts": 2,
+          "challengesCompleted": 0,
+          "masteryPoints": 0,
+          "bestEfficiency": 0,
+          "hintsUsedTotal": 0,
+          "lastPlayedAt": null,
+          "completedVariants": []
+        }
+      }
+    },
+    {
+      "_id": "6af1d58f5a7a34a60d00b034",
+      "userId": "6af1d58c5a7a34a60d00b01a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d66a5b86bf6082d2d43f",
+      "userId": "6af1d6665b86bf6082d2d425",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d6cd5b86bf6082d2d4b4",
+      "userId": "6af1d6ca5b86bf6082d2d49a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d7185b86bf6082d2d534",
+      "userId": "6af1d7175b86bf6082d2d51f",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d72d5b86bf6082d2d56e",
+      "userId": "6af1d72c5b86bf6082d2d55e",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d7355b86bf6082d2d595",
+      "userId": "6af1d7345b86bf6082d2d581",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d7415b86bf6082d2d5be",
+      "userId": "6af1d7405b86bf6082d2d5a8",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d7535b86bf6082d2d5f1",
+      "userId": "6af1d7525b86bf6082d2d5db",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d7595b86bf6082d2d615",
+      "userId": "6af1d7585b86bf6082d2d603",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af1d76b5b86bf6082d2d665",
+      "userId": "6af1d76a5b86bf6082d2d655",
+      "completedLessons": [
+        "rules_board_geometry"
+      ],
+      "masteredLessons": [
+        "rules_board_geometry"
+      ],
+      "lessonProgress": {
+        "rules_board_geometry": {
+          "boardSolved": true,
+          "quizPassed": true,
+          "mastered": true,
+          "attempts": 2,
+          "challengesCompleted": 0,
+          "masteryPoints": 0,
+          "bestEfficiency": 0,
+          "hintsUsedTotal": 0,
+          "lastPlayedAt": null,
+          "completedVariants": []
+        }
+      }
+    },
+    {
+      "_id": "6af1d7815b86bf6082d2d6b4",
+      "userId": "6af1d77e5b86bf6082d2d69a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af48ebf4c726cdf27648aa1",
+      "userId": "6af48eaf4c726cdf27648a2b",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af48ef74c726cdf27648b2e",
+      "userId": "6af48ee44c726cdf27648ab8",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af48f284c726cdf27648d3c",
+      "userId": "6af48f194c726cdf27648b87",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af48f684c726cdf27648fa3",
+      "userId": "6af48f564c726cdf27648de7",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af48fa84c726cdf276491ef",
+      "userId": "6af48f914c726cdf27649018",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af4fe51382afb202df838b3",
+      "userId": "6af4fe43382afb202df83819",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af4feb8382afb202df83acc",
+      "userId": "6af4fea6382afb202df83910",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af50016382afb202df83fa6",
+      "userId": "6af50009382afb202df83f36",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af77949f8fd681e3e046dc7",
+      "userId": "6af77946f8fd681e3e046db2",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af77c6f9f9c337876014c7d",
+      "userId": "6af77c6d9f9c337876014c6a",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af89e76e76eca111d6715d8",
+      "userId": "6af89e4ce76eca111d671489",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6af89fb4e76eca111d671b3a",
+      "userId": "6af89f8ce76eca111d6719f2",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6afa35a09bfdd798f47843bd",
+      "userId": "6ae529f5add8afdddfa85a94",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6b0166c73b30cc832a8f7a8c",
+      "userId": "6b0166483b30cc832a8f7604",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6b017385512375eca3551f7b",
+      "userId": "6b01733e512375eca3551c56",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6b019a5e296c018a5b4dac51",
+      "userId": "6b019a3e296c018a5b4daa3f",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6b01abbd42b440c699985a4f",
+      "userId": "6b01ab8142b440c6999855c0",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    },
+    {
+      "_id": "6b01b7cba4f3d7774e4c2ef1",
+      "userId": "6b01b7c3a4f3d7774e4c2e36",
+      "completedLessons": [],
+      "masteredLessons": [],
+      "lessonProgress": {}
+    }
+  ]
+}

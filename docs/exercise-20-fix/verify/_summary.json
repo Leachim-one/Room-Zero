@@ -1,0 +1,6333 @@
+[
+  {
+    "key": "supinated_inverted_row_elevated",
+    "name": "Feet-Elevated Underhand Table Row",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0039,
+        "handL": 0.0039,
+        "footR": 0,
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.0611,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.6,
+      "expectedDuration": 3.6,
+      "actualTempo": "1-1-1.6-0",
+      "expectedTempo": "1-1-1.6-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 53.9,
+          "shoulderL": 53.9,
+          "hipR": 164.2,
+          "hipL": 164.2,
+          "kneeR": 165.5,
+          "kneeL": 165.5,
+          "ankleR": 156.6,
+          "ankleL": 156.6,
+          "spineInclinationDeg": -11.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -124.9
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2099,
+            "y": 0.6964,
+            "z": 0.3586
+          },
+          "handL": {
+            "x": 0.2099,
+            "y": 0.6964,
+            "z": 0.3586
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3062,
+          "z": 0.5389
+        },
+        "minY": 0.0611
+      },
+      "mid-concentric": {
+        "t": 0.18,
+        "angles": {
+          "elbowR": 128.3,
+          "elbowL": 128.3,
+          "shoulderR": 31.7,
+          "shoulderL": 31.7,
+          "hipR": 164.2,
+          "hipL": 164.2,
+          "kneeR": 165.5,
+          "kneeL": 165.5,
+          "ankleR": 159.5,
+          "ankleL": 159.5,
+          "spineInclinationDeg": -8.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -122
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.21,
+            "y": 0.7,
+            "z": 0.36
+          },
+          "handL": {
+            "x": 0.21,
+            "y": 0.7,
+            "z": 0.36
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3511,
+          "z": 0.5335
+        },
+        "minY": 0.1415
+      },
+      "peak": {
+        "t": 0.35,
+        "angles": {
+          "elbowR": 62,
+          "elbowL": 62,
+          "shoulderR": 31.3,
+          "shoulderL": 31.3,
+          "hipR": 164.2,
+          "hipL": 164.2,
+          "kneeR": 165.5,
+          "kneeL": 165.5,
+          "ankleR": 171.4,
+          "ankleL": 171.4,
+          "spineInclinationDeg": 4.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -109.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.21,
+            "y": 0.7,
+            "z": 0.36
+          },
+          "handL": {
+            "x": 0.21,
+            "y": 0.7,
+            "z": 0.36
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.5439,
+          "z": 0.5196
+        },
+        "minY": 0.3869
+      },
+      "mid-eccentric": {
+        "t": 0.72,
+        "angles": {
+          "elbowR": 74.6,
+          "elbowL": 74.6,
+          "shoulderR": 20.3,
+          "shoulderL": 20.3,
+          "hipR": 164.2,
+          "hipL": 164.2,
+          "kneeR": 165.5,
+          "kneeL": 165.5,
+          "ankleR": 168.2,
+          "ankleL": 168.2,
+          "spineInclinationDeg": 0.8,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -113
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.21,
+            "y": 0.7,
+            "z": 0.36
+          },
+          "handL": {
+            "x": 0.21,
+            "y": 0.7,
+            "z": 0.36
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4906,
+          "z": 0.5207
+        },
+        "minY": 0.3671
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 53.9,
+          "shoulderL": 53.9,
+          "hipR": 164.2,
+          "hipL": 164.2,
+          "kneeR": 165.5,
+          "kneeL": 165.5,
+          "ankleR": 156.6,
+          "ankleL": 156.6,
+          "spineInclinationDeg": -11.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -124.9
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2099,
+            "y": 0.6964,
+            "z": 0.3586
+          },
+          "handL": {
+            "x": 0.2099,
+            "y": 0.6964,
+            "z": 0.3586
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.51,
+            "z": 1.5
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.4708,
+            "z": 1.643
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3062,
+          "z": 0.5389
+        },
+        "minY": 0.0611
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/supinated_inverted_row_elevated_grid.png"
+  },
+  {
+    "key": "chinup_negatives",
+    "name": "Eccentric Chin-Up Negatives",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0035,
+        "handL": 0.0035
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.0819,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 7.5,
+      "expectedDuration": 7.5,
+      "actualTempo": "0-1-5.5-1",
+      "expectedTempo": "0-1-5.5-1"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 44.9,
+          "elbowL": 44.9,
+          "shoulderR": 75.5,
+          "shoulderL": 75.5,
+          "hipR": 166.3,
+          "hipL": 166.3,
+          "kneeR": 159.7,
+          "kneeL": 159.7,
+          "ankleR": 128.6,
+          "ankleL": 128.6,
+          "spineInclinationDeg": 88.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -25.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.6,
+            "z": -0.07
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.6,
+            "z": -0.07
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.4919,
+            "z": 0.0314
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.4919,
+            "z": 0.0314
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.5928,
+          "z": -0.0701
+        },
+        "minY": 0.4569
+      },
+      "mid-concentric": {
+        "t": 0.14,
+        "angles": {
+          "elbowR": 44.9,
+          "elbowL": 44.9,
+          "shoulderR": 75.6,
+          "shoulderL": 75.6,
+          "hipR": 166.3,
+          "hipL": 166.3,
+          "kneeR": 159.7,
+          "kneeL": 159.7,
+          "ankleR": 128.6,
+          "ankleL": 128.6,
+          "spineInclinationDeg": 88.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -25.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.5999,
+            "z": -0.07
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.5999,
+            "z": -0.07
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.4918,
+            "z": 0.0314
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.4918,
+            "z": 0.0314
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.5927,
+          "z": -0.0701
+        },
+        "minY": 0.4568
+      },
+      "peak": {
+        "t": 0.25,
+        "angles": {
+          "elbowR": 48.6,
+          "elbowL": 48.6,
+          "shoulderR": 82.7,
+          "shoulderL": 82.7,
+          "hipR": 166,
+          "hipL": 166,
+          "kneeR": 159.8,
+          "kneeL": 159.8,
+          "ankleR": 128.6,
+          "ankleL": 128.6,
+          "spineInclinationDeg": 88.7,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -25.1
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.5764,
+            "z": -0.0656
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.5764,
+            "z": -0.0656
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.4683,
+            "z": 0.0358
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.4683,
+            "z": 0.0358
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.5713,
+          "z": -0.0643
+        },
+        "minY": 0.4333
+      },
+      "mid-eccentric": {
+        "t": 0.58,
+        "angles": {
+          "elbowR": 133.4,
+          "elbowL": 133.4,
+          "shoulderR": 158,
+          "shoulderL": 158,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 160.4,
+          "kneeL": 160.4,
+          "ankleR": 129,
+          "ankleL": 129,
+          "spineInclinationDeg": 86.7,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -20.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.2721,
+            "z": -0.0088
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.2721,
+            "z": -0.0088
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.164,
+            "z": 0.0926
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.164,
+            "z": 0.0926
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.2874,
+          "z": 0.0002
+        },
+        "minY": 0.129
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 44.9,
+          "elbowL": 44.9,
+          "shoulderR": 75.5,
+          "shoulderL": 75.5,
+          "hipR": 166.3,
+          "hipL": 166.3,
+          "kneeR": 159.7,
+          "kneeL": 159.7,
+          "ankleR": 128.6,
+          "ankleL": 128.6,
+          "spineInclinationDeg": 88.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -25.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.6,
+            "z": -0.07
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.6,
+            "z": -0.07
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.4919,
+            "z": 0.0314
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.4919,
+            "z": 0.0314
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.5928,
+          "z": -0.0701
+        },
+        "minY": 0.4569
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/chinup_negatives_grid.png"
+  },
+  {
+    "key": "chin_up_strict",
+    "name": "Strict Bodyweight Supinated Pull-Up",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0035,
+        "handL": 0.0035
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.0819,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 4.5,
+      "expectedDuration": 4.5,
+      "actualTempo": "1.5-1-2-0",
+      "expectedTempo": "1.5-1-2-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 178.1,
+          "shoulderL": 178.1,
+          "hipR": 161.9,
+          "hipL": 161.9,
+          "kneeR": 160.5,
+          "kneeL": 160.5,
+          "ankleR": 129,
+          "ankleL": 129,
+          "spineInclinationDeg": 85.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -19.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.1465,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.1465,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.225,
+            "z": 0
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.225,
+            "z": 0
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.1169,
+            "z": 0.1014
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.1169,
+            "z": 0.1014
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.2424,
+          "z": 0.0066
+        },
+        "minY": 0.0819
+      },
+      "mid-concentric": {
+        "t": 0.2,
+        "angles": {
+          "elbowR": 118.9,
+          "elbowL": 118.9,
+          "shoulderR": 148.9,
+          "shoulderL": 148.9,
+          "hipR": 162.8,
+          "hipL": 162.8,
+          "kneeR": 160.4,
+          "kneeL": 160.4,
+          "ankleR": 128.9,
+          "ankleL": 128.9,
+          "spineInclinationDeg": 87.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -20.9
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.3037,
+            "z": -0.0147
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.3037,
+            "z": -0.0147
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.1956,
+            "z": 0.0867
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.1956,
+            "z": 0.0867
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.3173,
+          "z": -0.0055
+        },
+        "minY": 0.1606
+      },
+      "peak": {
+        "t": 0.42,
+        "angles": {
+          "elbowR": 44.9,
+          "elbowL": 44.9,
+          "shoulderR": 75.5,
+          "shoulderL": 75.5,
+          "hipR": 166.3,
+          "hipL": 166.3,
+          "kneeR": 159.7,
+          "kneeL": 159.7,
+          "ankleR": 128.6,
+          "ankleL": 128.6,
+          "spineInclinationDeg": 88.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -25.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.6,
+            "z": -0.07
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.6,
+            "z": -0.07
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.4919,
+            "z": 0.0314
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.4919,
+            "z": 0.0314
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.5928,
+          "z": -0.0701
+        },
+        "minY": 0.4569
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 71.7,
+          "elbowL": 71.7,
+          "shoulderR": 112.1,
+          "shoulderL": 112.1,
+          "hipR": 164.7,
+          "hipL": 164.7,
+          "kneeR": 160,
+          "kneeL": 160,
+          "ankleR": 128.7,
+          "ankleL": 128.7,
+          "spineInclinationDeg": 89.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -23.4
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.15,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.462,
+            "z": -0.0442
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.462,
+            "z": -0.0442
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.3539,
+            "z": 0.0572
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.3539,
+            "z": 0.0572
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.4661,
+          "z": -0.0381
+        },
+        "minY": 0.3189
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 178.1,
+          "shoulderL": 178.1,
+          "hipR": 161.9,
+          "hipL": 161.9,
+          "kneeR": 160.5,
+          "kneeL": 160.5,
+          "ankleR": 129,
+          "ankleL": 129,
+          "spineInclinationDeg": 85.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -19.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 2.1465,
+            "z": 0
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 2.1465,
+            "z": 0
+          },
+          "footR": {
+            "x": -0.11,
+            "y": 0.225,
+            "z": 0
+          },
+          "footL": {
+            "x": 0.11,
+            "y": 0.225,
+            "z": 0
+          },
+          "toeR": {
+            "x": -0.1141,
+            "y": 0.1169,
+            "z": 0.1014
+          },
+          "toeL": {
+            "x": 0.1141,
+            "y": 0.1169,
+            "z": 0.1014
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.2424,
+          "z": 0.0066
+        },
+        "minY": 0.0819
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/chin_up_strict_grid.png"
+  },
+  {
+    "key": "lying_leg_raise",
+    "name": "Lying Leg Raise with Hip Lift",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0097,
+        "handL": 0.0097
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.015,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 4,
+      "expectedDuration": 4,
+      "actualTempo": "1.5-0.5-2-0",
+      "expectedTempo": "1.5-0.5-2-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 92.9,
+          "elbowL": 92.9,
+          "shoulderR": 59.4,
+          "shoulderL": 59.4,
+          "hipR": 160.5,
+          "hipL": 160.5,
+          "kneeR": 166.2,
+          "kneeL": 166.2,
+          "ankleR": 177.3,
+          "ankleL": 177.3,
+          "spineInclinationDeg": 4.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -109.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.05,
+            "z": -0.1
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.05,
+            "z": -0.1
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.1974,
+            "z": 0.9031
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.1974,
+            "z": 0.9031
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.1948,
+            "z": 1.0513
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.1948,
+            "z": 1.0513
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.149,
+          "z": -0.077
+        },
+        "minY": 0.015
+      },
+      "mid-concentric": {
+        "t": 0.22,
+        "angles": {
+          "elbowR": 92.9,
+          "elbowL": 92.9,
+          "shoulderR": 59.4,
+          "shoulderL": 59.4,
+          "hipR": 139.6,
+          "hipL": 139.6,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 149.1,
+          "ankleL": 149.1,
+          "spineInclinationDeg": 4.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -109.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.05,
+            "z": -0.1
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.05,
+            "z": -0.1
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.6006,
+            "z": 0.7706
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.6006,
+            "z": 0.7706
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.5981,
+            "z": 0.9188
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.5981,
+            "z": 0.9188
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2004,
+          "z": -0.0968
+        },
+        "minY": 0.015
+      },
+      "peak": {
+        "t": 0.45,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 26.6,
+          "shoulderL": 26.6,
+          "hipR": 66,
+          "hipL": 66,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 81.1,
+          "ankleL": 81.1,
+          "spineInclinationDeg": 20.7,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -93.1
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2785,
+            "y": 0.0565,
+            "z": -0.1071
+          },
+          "handL": {
+            "x": 0.2785,
+            "y": 0.0565,
+            "z": -0.1071
+          },
+          "footR": {
+            "x": -0.1149,
+            "y": 1.1477,
+            "z": -0.1439
+          },
+          "footL": {
+            "x": 0.1149,
+            "y": 1.1477,
+            "z": -0.1439
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 1.1451,
+            "z": 0.0044
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 1.1451,
+            "z": 0.0044
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.442,
+          "z": -0.2577
+        },
+        "minY": 0.0215
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 92.9,
+          "elbowL": 92.9,
+          "shoulderR": 59.4,
+          "shoulderL": 59.4,
+          "hipR": 121.8,
+          "hipL": 121.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 130.7,
+          "ankleL": 130.7,
+          "spineInclinationDeg": 4.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -109.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.05,
+            "z": -0.1
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.05,
+            "z": -0.1
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.8153,
+            "z": 0.5795
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.8153,
+            "z": 0.5795
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.8127,
+            "z": 0.7277
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.8127,
+            "z": 0.7277
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2301,
+          "z": -0.1247
+        },
+        "minY": 0.015
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 92.9,
+          "elbowL": 92.9,
+          "shoulderR": 59.4,
+          "shoulderL": 59.4,
+          "hipR": 160.5,
+          "hipL": 160.5,
+          "kneeR": 166.2,
+          "kneeL": 166.2,
+          "ankleR": 177.3,
+          "ankleL": 177.3,
+          "spineInclinationDeg": 4.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -109.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.05,
+            "z": -0.1
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.05,
+            "z": -0.1
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.1974,
+            "z": 0.9031
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.1974,
+            "z": 0.9031
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.1948,
+            "z": 1.0513
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.1948,
+            "z": 1.0513
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.149,
+          "z": -0.077
+        },
+        "minY": 0.015
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/lying_leg_raise_grid.png"
+  },
+  {
+    "key": "hollow_body_hold",
+    "name": "Gymnastic Hollow Body Hold",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {},
+      "floorClipOk": true,
+      "worstMinY": 0.0235,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 6,
+      "expectedDuration": 6,
+      "actualTempo": "ISOMETRIC",
+      "expectedTempo": "ISOMETRIC"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 171.6,
+          "elbowL": 171.6,
+          "shoulderR": 173.2,
+          "shoulderL": 173.2,
+          "hipR": 150.9,
+          "hipL": 150.9,
+          "kneeR": 173.1,
+          "kneeL": 173.1,
+          "ankleR": 176,
+          "ankleL": 176,
+          "spineInclinationDeg": 15,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -105.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.19,
+            "y": 0.34,
+            "z": -0.99
+          },
+          "handL": {
+            "x": 0.19,
+            "y": 0.34,
+            "z": -0.99
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.25,
+            "z": 0.9
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.25,
+            "z": 0.9
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.2548,
+            "z": 1.0482
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.2548,
+            "z": 1.0482
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2021,
+          "z": -0.1057
+        },
+        "minY": 0.025
+      },
+      "mid-concentric": {
+        "t": 0.25,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 174.6,
+          "shoulderL": 174.6,
+          "hipR": 151.3,
+          "hipL": 151.3,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 175,
+          "ankleL": 175,
+          "spineInclinationDeg": 15,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -105.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.19,
+            "y": 0.3459,
+            "z": -0.9896
+          },
+          "handL": {
+            "x": 0.19,
+            "y": 0.3459,
+            "z": -0.9896
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.256,
+            "z": 0.8999
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.256,
+            "z": 0.8999
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.2608,
+            "z": 1.0481
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.2608,
+            "z": 1.0481
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2037,
+          "z": -0.1055
+        },
+        "minY": 0.0265
+      },
+      "peak": {
+        "t": 0.5,
+        "angles": {
+          "elbowR": 171.6,
+          "elbowL": 171.6,
+          "shoulderR": 173.2,
+          "shoulderL": 173.2,
+          "hipR": 150.9,
+          "hipL": 150.9,
+          "kneeR": 173.1,
+          "kneeL": 173.1,
+          "ankleR": 176,
+          "ankleL": 176,
+          "spineInclinationDeg": 15,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -105.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.19,
+            "y": 0.34,
+            "z": -0.99
+          },
+          "handL": {
+            "x": 0.19,
+            "y": 0.34,
+            "z": -0.99
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.25,
+            "z": 0.9
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.25,
+            "z": 0.9
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.2548,
+            "z": 1.0482
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.2548,
+            "z": 1.0482
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2021,
+          "z": -0.1057
+        },
+        "minY": 0.025
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 169.4,
+          "elbowL": 169.4,
+          "shoulderR": 171.4,
+          "shoulderL": 171.4,
+          "hipR": 150.5,
+          "hipL": 150.5,
+          "kneeR": 171.7,
+          "kneeL": 171.7,
+          "ankleR": 176.8,
+          "ankleL": 176.8,
+          "spineInclinationDeg": 15,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -105.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.19,
+            "y": 0.334,
+            "z": -0.99
+          },
+          "handL": {
+            "x": 0.19,
+            "y": 0.334,
+            "z": -0.99
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.244,
+            "z": 0.9
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.244,
+            "z": 0.9
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.2488,
+            "z": 1.0482
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.2488,
+            "z": 1.0482
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2002,
+          "z": -0.1058
+        },
+        "minY": 0.0235
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 171.4,
+          "elbowL": 171.4,
+          "shoulderR": 173,
+          "shoulderL": 173,
+          "hipR": 150.8,
+          "hipL": 150.8,
+          "kneeR": 173,
+          "kneeL": 173,
+          "ankleR": 176,
+          "ankleL": 176,
+          "spineInclinationDeg": 15,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -105.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.19,
+            "y": 0.3396,
+            "z": -0.99
+          },
+          "handL": {
+            "x": 0.19,
+            "y": 0.3396,
+            "z": -0.99
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.2496,
+            "z": 0.9
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.2496,
+            "z": 0.9
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.2545,
+            "z": 1.0482
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.2545,
+            "z": 1.0482
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.202,
+          "z": -0.1057
+        },
+        "minY": 0.0249
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/hollow_body_hold_grid.png"
+  },
+  {
+    "key": "dragon_flag_negatives",
+    "name": "Dragon Flag Negatives",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0,
+        "handL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.2448,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 7,
+      "expectedDuration": 7,
+      "actualTempo": "1.5-0.5-4.5-0.5",
+      "expectedTempo": "1.5-0.5-4.5-0.5"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 46.4,
+          "elbowL": 46.4,
+          "shoulderR": 120.1,
+          "shoulderL": 120.1,
+          "hipR": 164.4,
+          "hipL": 164.4,
+          "kneeR": 165,
+          "kneeL": 165,
+          "ankleR": 170.3,
+          "ankleL": 170.3,
+          "spineInclinationDeg": -12,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -125.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "handL": {
+            "x": 0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.865,
+            "z": 0.9946
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.865,
+            "z": 0.9946
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.8624,
+            "z": 1.1428
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.8624,
+            "z": 1.1428
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.6207,
+          "z": 0.0162
+        },
+        "minY": 0.3929
+      },
+      "mid-concentric": {
+        "t": 0.18,
+        "angles": {
+          "elbowR": 44.7,
+          "elbowL": 44.7,
+          "shoulderR": 114.3,
+          "shoulderL": 114.3,
+          "hipR": 164.4,
+          "hipL": 164.4,
+          "kneeR": 165,
+          "kneeL": 165,
+          "ankleR": 139.4,
+          "ankleL": 139.4,
+          "spineInclinationDeg": -43.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -157.1
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "handL": {
+            "x": 0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 1.5065,
+            "z": 0.6161
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 1.5065,
+            "z": 0.6161
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 1.5039,
+            "z": 0.7644
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 1.5039,
+            "z": 0.7644
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.7951,
+          "z": -0.0961
+        },
+        "minY": 0.2848
+      },
+      "peak": {
+        "t": 0.32,
+        "angles": {
+          "elbowR": 44,
+          "elbowL": 44,
+          "shoulderR": 108.3,
+          "shoulderL": 108.3,
+          "hipR": 164.4,
+          "hipL": 164.4,
+          "kneeR": 165,
+          "kneeL": 165,
+          "ankleR": 124.9,
+          "ankleL": 124.9,
+          "spineInclinationDeg": -57.8,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -171.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "handL": {
+            "x": 0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 1.7147,
+            "z": 0.3351
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 1.7147,
+            "z": 0.3351
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 1.7121,
+            "z": 0.4834
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 1.7121,
+            "z": 0.4834
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.8502,
+          "z": -0.1766
+        },
+        "minY": 0.2448
+      },
+      "mid-eccentric": {
+        "t": 0.68,
+        "angles": {
+          "elbowR": 45.9,
+          "elbowL": 45.9,
+          "shoulderR": 119.5,
+          "shoulderL": 119.5,
+          "hipR": 164.4,
+          "hipL": 164.4,
+          "kneeR": 165,
+          "kneeL": 165,
+          "ankleR": 162.3,
+          "ankleL": 162.3,
+          "spineInclinationDeg": -20.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -134.1
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "handL": {
+            "x": 0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 1.0537,
+            "z": 0.9295
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 1.0537,
+            "z": 0.9295
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 1.0511,
+            "z": 1.0777
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 1.0511,
+            "z": 1.0777
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.6725,
+          "z": -0.004
+        },
+        "minY": 0.3625
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 46.4,
+          "elbowL": 46.4,
+          "shoulderR": 120.1,
+          "shoulderL": 120.1,
+          "hipR": 164.4,
+          "hipL": 164.4,
+          "kneeR": 165,
+          "kneeL": 165,
+          "ankleR": 170.3,
+          "ankleL": 170.3,
+          "spineInclinationDeg": -12,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -125.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "handL": {
+            "x": 0.16,
+            "y": 0.44,
+            "z": -0.54
+          },
+          "footR": {
+            "x": -0.115,
+            "y": 0.865,
+            "z": 0.9946
+          },
+          "footL": {
+            "x": 0.115,
+            "y": 0.865,
+            "z": 0.9946
+          },
+          "toeR": {
+            "x": -0.1191,
+            "y": 0.8624,
+            "z": 1.1428
+          },
+          "toeL": {
+            "x": 0.1191,
+            "y": 0.8624,
+            "z": 1.1428
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.6207,
+          "z": 0.0162
+        },
+        "minY": 0.3929
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/dragon_flag_negatives_grid.png"
+  },
+  {
+    "key": "glute_march",
+    "name": "Alternating Glute Bridge March",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0,
+        "handL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": -0.0118,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 4.4,
+      "expectedDuration": 4.4,
+      "actualTempo": "ALTERNATING",
+      "expectedTempo": "ALTERNATING"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 135.5,
+          "elbowL": 135.5,
+          "shoulderR": 54.6,
+          "shoulderL": 54.6,
+          "hipR": 166.7,
+          "hipL": 166.7,
+          "kneeR": 87.2,
+          "kneeL": 87.2,
+          "ankleR": 135.6,
+          "ankleL": 135.6,
+          "spineInclinationDeg": -24,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -137.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.09,
+            "z": 0.58
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.09,
+            "z": 0.58
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0232,
+            "z": 0.7123
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0232,
+            "z": 0.7123
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2683,
+          "z": -0.0724
+        },
+        "minY": -0.0118
+      },
+      "mid-concentric": {
+        "t": 0.25,
+        "angles": {
+          "elbowR": 135.5,
+          "elbowL": 135.5,
+          "shoulderR": 54.6,
+          "shoulderL": 54.6,
+          "hipR": 113.5,
+          "hipL": 166.7,
+          "kneeR": 80,
+          "kneeL": 87.2,
+          "ankleR": 172.2,
+          "ankleL": 135.6,
+          "spineInclinationDeg": -24,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -137.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.72,
+            "z": 0.46
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.09,
+            "z": 0.58
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.6737,
+            "z": 0.6008
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0232,
+            "z": 0.7123
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3106,
+          "z": -0.1097
+        },
+        "minY": -0.0118
+      },
+      "peak": {
+        "t": 0.5,
+        "angles": {
+          "elbowR": 135.5,
+          "elbowL": 135.5,
+          "shoulderR": 54.6,
+          "shoulderL": 54.6,
+          "hipR": 166.7,
+          "hipL": 166.7,
+          "kneeR": 87.2,
+          "kneeL": 87.2,
+          "ankleR": 135.6,
+          "ankleL": 135.6,
+          "spineInclinationDeg": -24,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -137.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.09,
+            "z": 0.58
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.09,
+            "z": 0.58
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0232,
+            "z": 0.7123
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0232,
+            "z": 0.7123
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2683,
+          "z": -0.0724
+        },
+        "minY": -0.0118
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 135.5,
+          "elbowL": 135.5,
+          "shoulderR": 54.6,
+          "shoulderL": 54.6,
+          "hipR": 166.7,
+          "hipL": 113.5,
+          "kneeR": 87.2,
+          "kneeL": 80,
+          "ankleR": 135.6,
+          "ankleL": 172.2,
+          "spineInclinationDeg": -24,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -137.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.09,
+            "z": 0.58
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.72,
+            "z": 0.46
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0232,
+            "z": 0.7123
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.6737,
+            "z": 0.6008
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3106,
+          "z": -0.1097
+        },
+        "minY": -0.0118
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 135.5,
+          "elbowL": 135.5,
+          "shoulderR": 54.6,
+          "shoulderL": 54.6,
+          "hipR": 166.7,
+          "hipL": 166.7,
+          "kneeR": 87.2,
+          "kneeL": 87.2,
+          "ankleR": 135.6,
+          "ankleL": 135.6,
+          "spineInclinationDeg": -24,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -137.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "handL": {
+            "x": 0.28,
+            "y": 0.055,
+            "z": 0.06
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.09,
+            "z": 0.58
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.09,
+            "z": 0.58
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0232,
+            "z": 0.7123
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0232,
+            "z": 0.7123
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2683,
+          "z": -0.0724
+        },
+        "minY": -0.0118
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/glute_march_grid.png"
+  },
+  {
+    "key": "side_lying_leg_raise",
+    "name": "Side-Lying Leg Raise, Toe Down",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {},
+      "floorClipOk": true,
+      "worstMinY": -0.0118,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.2,
+      "expectedDuration": 3.2,
+      "actualTempo": "1-0.5-1.7-0",
+      "expectedTempo": "1-0.5-1.7-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 78.1,
+          "shoulderR": 62.9,
+          "shoulderL": 128.9,
+          "hipR": 160,
+          "hipL": 163.4,
+          "kneeR": 166.1,
+          "kneeL": 168.6,
+          "ankleR": 141.5,
+          "ankleL": 156,
+          "spineInclinationDeg": 0,
+          "pelvisRollDeg": -90,
+          "pelvisPitchDeg": 180
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.2746,
+            "y": 0.073,
+            "z": -0.186
+          },
+          "handL": {
+            "x": 0.02,
+            "y": 0.085,
+            "z": -0.82
+          },
+          "footR": {
+            "x": 0,
+            "y": 0.4851,
+            "z": 0.9005
+          },
+          "footL": {
+            "x": 0,
+            "y": 0.09,
+            "z": 0.907
+          },
+          "toeR": {
+            "x": -0.0646,
+            "y": 0.4214,
+            "z": 1.0178
+          },
+          "toeL": {
+            "x": 0.0041,
+            "y": 0.0232,
+            "z": 1.0393
+          }
+        },
+        "com": {
+          "x": 0.0259,
+          "y": 0.2615,
+          "z": -0.0926
+        },
+        "minY": -0.0118
+      },
+      "mid-concentric": {
+        "t": 0.2,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 78.1,
+          "shoulderR": 62.9,
+          "shoulderL": 128.9,
+          "hipR": 152,
+          "hipL": 163.4,
+          "kneeR": 166.3,
+          "kneeL": 168.6,
+          "ankleR": 135,
+          "ankleL": 156,
+          "spineInclinationDeg": 0,
+          "pelvisRollDeg": -90,
+          "pelvisPitchDeg": 180
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.2746,
+            "y": 0.073,
+            "z": -0.186
+          },
+          "handL": {
+            "x": 0.02,
+            "y": 0.085,
+            "z": -0.82
+          },
+          "footR": {
+            "x": 0,
+            "y": 0.613,
+            "z": 0.8756
+          },
+          "footL": {
+            "x": 0,
+            "y": 0.09,
+            "z": 0.907
+          },
+          "toeR": {
+            "x": -0.0646,
+            "y": 0.5493,
+            "z": 0.9929
+          },
+          "toeL": {
+            "x": 0.0041,
+            "y": 0.0232,
+            "z": 1.0393
+          }
+        },
+        "com": {
+          "x": 0.0258,
+          "y": 0.2709,
+          "z": -0.0946
+        },
+        "minY": -0.0118
+      },
+      "peak": {
+        "t": 0.45,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 78.1,
+          "shoulderR": 62.9,
+          "shoulderL": 128.9,
+          "hipR": 125.7,
+          "hipL": 163.4,
+          "kneeR": 168.3,
+          "kneeL": 168.6,
+          "ankleR": 112.2,
+          "ankleL": 156,
+          "spineInclinationDeg": 0,
+          "pelvisRollDeg": -90,
+          "pelvisPitchDeg": 180
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.2746,
+            "y": 0.073,
+            "z": -0.186
+          },
+          "handL": {
+            "x": 0.02,
+            "y": 0.085,
+            "z": -0.82
+          },
+          "footR": {
+            "x": 0,
+            "y": 0.9746,
+            "z": 0.6819
+          },
+          "footL": {
+            "x": 0,
+            "y": 0.09,
+            "z": 0.907
+          },
+          "toeR": {
+            "x": -0.0646,
+            "y": 0.9109,
+            "z": 0.7992
+          },
+          "toeL": {
+            "x": 0.0041,
+            "y": 0.0232,
+            "z": 1.0393
+          }
+        },
+        "com": {
+          "x": 0.0248,
+          "y": 0.297,
+          "z": -0.1092
+        },
+        "minY": -0.0118
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 78.1,
+          "shoulderR": 62.9,
+          "shoulderL": 128.9,
+          "hipR": 144.7,
+          "hipL": 163.4,
+          "kneeR": 166.7,
+          "kneeL": 168.6,
+          "ankleR": 128.9,
+          "ankleL": 156,
+          "spineInclinationDeg": 0,
+          "pelvisRollDeg": -90,
+          "pelvisPitchDeg": 180
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.2746,
+            "y": 0.073,
+            "z": -0.186
+          },
+          "handL": {
+            "x": 0.02,
+            "y": 0.085,
+            "z": -0.82
+          },
+          "footR": {
+            "x": 0,
+            "y": 0.7229,
+            "z": 0.8382
+          },
+          "footL": {
+            "x": 0,
+            "y": 0.09,
+            "z": 0.907
+          },
+          "toeR": {
+            "x": -0.0646,
+            "y": 0.6592,
+            "z": 0.9555
+          },
+          "toeL": {
+            "x": 0.0041,
+            "y": 0.0232,
+            "z": 1.0393
+          }
+        },
+        "com": {
+          "x": 0.0256,
+          "y": 0.279,
+          "z": -0.0974
+        },
+        "minY": -0.0118
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 78.1,
+          "shoulderR": 62.9,
+          "shoulderL": 128.9,
+          "hipR": 160,
+          "hipL": 163.4,
+          "kneeR": 166.1,
+          "kneeL": 168.6,
+          "ankleR": 141.5,
+          "ankleL": 156,
+          "spineInclinationDeg": 0,
+          "pelvisRollDeg": -90,
+          "pelvisPitchDeg": 180
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.2746,
+            "y": 0.073,
+            "z": -0.186
+          },
+          "handL": {
+            "x": 0.02,
+            "y": 0.085,
+            "z": -0.82
+          },
+          "footR": {
+            "x": 0,
+            "y": 0.4851,
+            "z": 0.9005
+          },
+          "footL": {
+            "x": 0,
+            "y": 0.09,
+            "z": 0.907
+          },
+          "toeR": {
+            "x": -0.0646,
+            "y": 0.4214,
+            "z": 1.0178
+          },
+          "toeL": {
+            "x": 0.0041,
+            "y": 0.0232,
+            "z": 1.0393
+          }
+        },
+        "com": {
+          "x": 0.0259,
+          "y": 0.2615,
+          "z": -0.0926
+        },
+        "minY": -0.0118
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/side_lying_leg_raise_grid.png"
+  },
+  {
+    "key": "step_ups_explosive",
+    "name": "Explosive Single-Leg Step-Up Drive",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.0547,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.6,
+      "expectedDuration": 3.6,
+      "actualTempo": "1-0.4-1.8-0.4",
+      "expectedTempo": "1-0.4-1.8-0.4"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 79.2,
+          "elbowL": 68.8,
+          "shoulderR": 20.9,
+          "shoulderL": 14.2,
+          "hipR": 169.6,
+          "hipL": 112,
+          "kneeR": 174.6,
+          "kneeL": 77.2,
+          "ankleR": 112.1,
+          "ankleL": 69.3,
+          "spineInclinationDeg": 77.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -11.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.22,
+            "y": 1.2,
+            "z": 0.2
+          },
+          "handL": {
+            "x": 0.22,
+            "y": 1.36,
+            "z": -0.18
+          },
+          "footR": {
+            "x": -0.1198,
+            "y": 0.1565,
+            "z": -0.1379
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.49,
+            "z": 0.02
+          },
+          "toeR": {
+            "x": -0.124,
+            "y": 0.0897,
+            "z": -0.0055
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.4232,
+            "z": 0.1523
+          }
+        },
+        "com": {
+          "x": 0.0005,
+          "y": 1.1554,
+          "z": 0.046
+        },
+        "minY": 0.0547
+      },
+      "mid-concentric": {
+        "t": 0.22,
+        "angles": {
+          "elbowR": 57.5,
+          "elbowL": 54.2,
+          "shoulderR": 61.1,
+          "shoulderL": 70.2,
+          "hipR": 123.6,
+          "hipL": 128.9,
+          "kneeR": 102.2,
+          "kneeL": 102.9,
+          "ankleR": 81.4,
+          "ankleL": 80.7,
+          "spineInclinationDeg": 80.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -14.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.22,
+            "y": 1.4145,
+            "z": 0.0337
+          },
+          "handL": {
+            "x": 0.22,
+            "y": 1.4344,
+            "z": 0.0038
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.4989,
+            "z": 0.0788
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.49,
+            "z": 0.02
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.4409,
+            "z": 0.2153
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.4232,
+            "z": 0.1523
+          }
+        },
+        "com": {
+          "x": -0.0007,
+          "y": 1.3159,
+          "z": 0.0673
+        },
+        "minY": 0.3882
+      },
+      "peak": {
+        "t": 0.45,
+        "angles": {
+          "elbowR": 62.4,
+          "elbowL": 90.4,
+          "shoulderR": 15.7,
+          "shoulderL": 12.7,
+          "hipR": 82.4,
+          "hipL": 160.3,
+          "kneeR": 75.7,
+          "kneeL": 160.5,
+          "ankleR": 96.2,
+          "ankleL": 108.4,
+          "spineInclinationDeg": 84.8,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -18.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.22,
+            "y": 1.69,
+            "z": -0.18
+          },
+          "handL": {
+            "x": 0.22,
+            "y": 1.53,
+            "z": 0.24
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.96,
+            "z": 0.36
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.49,
+            "z": 0.02
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.9137,
+            "z": 0.5008
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.4232,
+            "z": 0.1523
+          }
+        },
+        "com": {
+          "x": 0.0005,
+          "y": 1.5147,
+          "z": 0.0777
+        },
+        "minY": 0.3882
+      },
+      "mid-eccentric": {
+        "t": 0.74,
+        "angles": {
+          "elbowR": 56.1,
+          "elbowL": 55.4,
+          "shoulderR": 67.3,
+          "shoulderL": 63.2,
+          "hipR": 118.9,
+          "hipL": 131.5,
+          "kneeR": 97.1,
+          "kneeL": 107.1,
+          "ankleR": 81.1,
+          "ankleL": 82.6,
+          "spineInclinationDeg": 81.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -15.2
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.22,
+            "y": 1.445,
+            "z": 0.01
+          },
+          "handL": {
+            "x": 0.22,
+            "y": 1.445,
+            "z": 0.03
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.55,
+            "z": 0.11
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.49,
+            "z": 0.02
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.4933,
+            "z": 0.247
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.4232,
+            "z": 0.1523
+          }
+        },
+        "com": {
+          "x": -0.0004,
+          "y": 1.3384,
+          "z": 0.069
+        },
+        "minY": 0.3882
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 79.2,
+          "elbowL": 68.8,
+          "shoulderR": 20.9,
+          "shoulderL": 14.2,
+          "hipR": 169.6,
+          "hipL": 112,
+          "kneeR": 174.6,
+          "kneeL": 77.2,
+          "ankleR": 112.1,
+          "ankleL": 69.3,
+          "spineInclinationDeg": 77.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -11.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.22,
+            "y": 1.2,
+            "z": 0.2
+          },
+          "handL": {
+            "x": 0.22,
+            "y": 1.36,
+            "z": -0.18
+          },
+          "footR": {
+            "x": -0.1198,
+            "y": 0.1565,
+            "z": -0.1379
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.49,
+            "z": 0.02
+          },
+          "toeR": {
+            "x": -0.124,
+            "y": 0.0897,
+            "z": -0.0055
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.4232,
+            "z": 0.1523
+          }
+        },
+        "com": {
+          "x": 0.0005,
+          "y": 1.1554,
+          "z": 0.046
+        },
+        "minY": 0.0547
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/step_ups_explosive_grid.png"
+  },
+  {
+    "key": "doorframe_row",
+    "name": "Doorframe Calisthenic Row",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0195,
+        "handL": 0.0195,
+        "footR": 0,
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": -0.0005,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.4,
+      "expectedDuration": 3.4,
+      "actualTempo": "1.2-0.5-1.7-0",
+      "expectedTempo": "1.2-0.5-1.7-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 56,
+          "shoulderL": 56,
+          "hipR": 160.8,
+          "hipL": 160.8,
+          "kneeR": 165.2,
+          "kneeL": 165.2,
+          "ankleR": 88.8,
+          "ankleL": 88.8,
+          "spineInclinationDeg": 69.7,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -135.9
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.3977,
+            "y": 1.2441,
+            "z": 0.0776
+          },
+          "handL": {
+            "x": -0.3977,
+            "y": 1.2441,
+            "z": 0.0776
+          },
+          "footR": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "footL": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "toeR": {
+            "x": 0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          },
+          "toeL": {
+            "x": -0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.9989,
+          "z": 0.4011
+        },
+        "minY": -0.0005
+      },
+      "mid-concentric": {
+        "t": 0.22,
+        "angles": {
+          "elbowR": 92.4,
+          "elbowL": 92.4,
+          "shoulderR": 28,
+          "shoulderL": 28,
+          "hipR": 160.8,
+          "hipL": 160.8,
+          "kneeR": 165.2,
+          "kneeL": 165.2,
+          "ankleR": 99.2,
+          "ankleL": 99.2,
+          "spineInclinationDeg": 80.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -146.4
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.405,
+            "y": 1.24,
+            "z": 0.06
+          },
+          "handL": {
+            "x": -0.405,
+            "y": 1.24,
+            "z": 0.06
+          },
+          "footR": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "footL": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "toeR": {
+            "x": 0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          },
+          "toeL": {
+            "x": -0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.0432,
+          "z": 0.2438
+        },
+        "minY": -0.0005
+      },
+      "peak": {
+        "t": 0.44,
+        "angles": {
+          "elbowR": 70.7,
+          "elbowL": 70.7,
+          "shoulderR": 44.1,
+          "shoulderL": 44.1,
+          "hipR": 160.8,
+          "hipL": 160.8,
+          "kneeR": 165.2,
+          "kneeL": 165.2,
+          "ankleR": 107.3,
+          "ankleL": 107.3,
+          "spineInclinationDeg": 88.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -154.5
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.405,
+            "y": 1.24,
+            "z": 0.06
+          },
+          "handL": {
+            "x": -0.405,
+            "y": 1.24,
+            "z": 0.06
+          },
+          "footR": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "footL": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "toeR": {
+            "x": 0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          },
+          "toeL": {
+            "x": -0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.0647,
+          "z": 0.1166
+        },
+        "minY": -0.0005
+      },
+      "mid-eccentric": {
+        "t": 0.74,
+        "angles": {
+          "elbowR": 108.9,
+          "elbowL": 108.9,
+          "shoulderR": 28.7,
+          "shoulderL": 28.7,
+          "hipR": 160.8,
+          "hipL": 160.8,
+          "kneeR": 165.2,
+          "kneeL": 165.2,
+          "ankleR": 95.8,
+          "ankleL": 95.8,
+          "spineInclinationDeg": 76.8,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -143
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.405,
+            "y": 1.24,
+            "z": 0.06
+          },
+          "handL": {
+            "x": -0.405,
+            "y": 1.24,
+            "z": 0.06
+          },
+          "footR": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "footL": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "toeR": {
+            "x": 0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          },
+          "toeL": {
+            "x": -0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.0303,
+          "z": 0.2957
+        },
+        "minY": -0.0005
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 56,
+          "shoulderL": 56,
+          "hipR": 160.8,
+          "hipL": 160.8,
+          "kneeR": 165.2,
+          "kneeL": 165.2,
+          "ankleR": 88.8,
+          "ankleL": 88.8,
+          "spineInclinationDeg": 69.7,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -135.9
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.3977,
+            "y": 1.2441,
+            "z": 0.0776
+          },
+          "handL": {
+            "x": -0.3977,
+            "y": 1.2441,
+            "z": 0.0776
+          },
+          "footR": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "footL": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 0.04
+          },
+          "toeR": {
+            "x": 0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          },
+          "toeL": {
+            "x": -0.1359,
+            "y": 0.0345,
+            "z": 0.1794
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.9989,
+          "z": 0.4011
+        },
+        "minY": -0.0005
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/doorframe_row_grid.png"
+  },
+  {
+    "key": "wall_pushup",
+    "name": "Wall Push-Up",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0113,
+        "handL": 0.0113,
+        "footR": 0.0057,
+        "footL": 0.0057
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.0266,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3,
+      "expectedDuration": 3,
+      "actualTempo": "1.5-0.3-1.2-0",
+      "expectedTempo": "1.5-0.3-1.2-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 103.2,
+          "shoulderL": 103.2,
+          "hipR": 165.8,
+          "hipL": 165.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 135.9,
+          "ankleL": 135.9,
+          "spineInclinationDeg": 62.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 176.8
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.239,
+            "y": 1.2424,
+            "z": 0.061
+          },
+          "handL": {
+            "x": -0.239,
+            "y": 1.2424,
+            "z": 0.061
+          },
+          "footR": {
+            "x": 0.1398,
+            "y": 0.1121,
+            "z": 1.2066
+          },
+          "footL": {
+            "x": -0.1398,
+            "y": 0.1121,
+            "z": 1.2066
+          },
+          "toeR": {
+            "x": 0.1356,
+            "y": 0.0616,
+            "z": 1.346
+          },
+          "toeL": {
+            "x": -0.1356,
+            "y": 0.0616,
+            "z": 1.346
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.0057,
+          "z": 0.7393
+        },
+        "minY": 0.0266
+      },
+      "mid-concentric": {
+        "t": 0.25,
+        "angles": {
+          "elbowR": 110.8,
+          "elbowL": 110.8,
+          "shoulderR": 91.3,
+          "shoulderL": 91.3,
+          "hipR": 165.8,
+          "hipL": 165.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 140.5,
+          "ankleL": 140.5,
+          "spineInclinationDeg": 57.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 172.2
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.24,
+            "y": 1.24,
+            "z": 0.05
+          },
+          "handL": {
+            "x": -0.24,
+            "y": 1.24,
+            "z": 0.05
+          },
+          "footR": {
+            "x": 0.1397,
+            "y": 0.114,
+            "z": 1.2048
+          },
+          "footL": {
+            "x": -0.1397,
+            "y": 0.114,
+            "z": 1.2048
+          },
+          "toeR": {
+            "x": 0.1356,
+            "y": 0.0635,
+            "z": 1.3442
+          },
+          "toeL": {
+            "x": -0.1356,
+            "y": 0.0635,
+            "z": 1.3442
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.9678,
+          "z": 0.672
+        },
+        "minY": 0.0285
+      },
+      "peak": {
+        "t": 0.5,
+        "angles": {
+          "elbowR": 74.8,
+          "elbowL": 74.8,
+          "shoulderR": 92.7,
+          "shoulderL": 92.7,
+          "hipR": 165.8,
+          "hipL": 165.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 146,
+          "ankleL": 146,
+          "spineInclinationDeg": 51.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 166.5
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.24,
+            "y": 1.24,
+            "z": 0.05
+          },
+          "handL": {
+            "x": -0.24,
+            "y": 1.24,
+            "z": 0.05
+          },
+          "footR": {
+            "x": 0.1396,
+            "y": 0.1158,
+            "z": 1.2023
+          },
+          "footL": {
+            "x": -0.1396,
+            "y": 0.1158,
+            "z": 1.2023
+          },
+          "toeR": {
+            "x": 0.1355,
+            "y": 0.0653,
+            "z": 1.3417
+          },
+          "toeL": {
+            "x": -0.1355,
+            "y": 0.0653,
+            "z": 1.3417
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.9188,
+          "z": 0.5942
+        },
+        "minY": 0.0303
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 106.9,
+          "elbowL": 106.9,
+          "shoulderR": 91.1,
+          "shoulderL": 91.1,
+          "hipR": 165.8,
+          "hipL": 165.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 141,
+          "ankleL": 141,
+          "spineInclinationDeg": 57.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 171.7
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.24,
+            "y": 1.24,
+            "z": 0.05
+          },
+          "handL": {
+            "x": -0.24,
+            "y": 1.24,
+            "z": 0.05
+          },
+          "footR": {
+            "x": 0.1397,
+            "y": 0.1142,
+            "z": 1.2046
+          },
+          "footL": {
+            "x": -0.1397,
+            "y": 0.1142,
+            "z": 1.2046
+          },
+          "toeR": {
+            "x": 0.1356,
+            "y": 0.0637,
+            "z": 1.344
+          },
+          "toeL": {
+            "x": -0.1356,
+            "y": 0.0637,
+            "z": 1.344
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.9638,
+          "z": 0.6652
+        },
+        "minY": 0.0287
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 103.2,
+          "shoulderL": 103.2,
+          "hipR": 165.8,
+          "hipL": 165.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 135.9,
+          "ankleL": 135.9,
+          "spineInclinationDeg": 62.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 176.8
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.239,
+            "y": 1.2424,
+            "z": 0.061
+          },
+          "handL": {
+            "x": -0.239,
+            "y": 1.2424,
+            "z": 0.061
+          },
+          "footR": {
+            "x": 0.1398,
+            "y": 0.1121,
+            "z": 1.2066
+          },
+          "footL": {
+            "x": -0.1398,
+            "y": 0.1121,
+            "z": 1.2066
+          },
+          "toeR": {
+            "x": 0.1356,
+            "y": 0.0616,
+            "z": 1.346
+          },
+          "toeL": {
+            "x": -0.1356,
+            "y": 0.0616,
+            "z": 1.346
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 1.0057,
+          "z": 0.7393
+        },
+        "minY": 0.0266
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/wall_pushup_grid.png"
+  },
+  {
+    "key": "knee_pushup",
+    "name": "Knee Push-Up",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0221,
+        "handL": 0.0221
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.002,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.2,
+      "expectedDuration": 3.2,
+      "actualTempo": "1.8-0.3-1.1-0",
+      "expectedTempo": "1.8-0.3-1.1-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 66.2,
+          "shoulderL": 66.2,
+          "hipR": 165.5,
+          "hipL": 165.5,
+          "kneeR": 121.6,
+          "kneeL": 121.6,
+          "ankleR": 19.3,
+          "ankleL": 19.3,
+          "spineInclinationDeg": 32,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 34.2
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2381,
+            "y": 0.0666,
+            "z": 0.3157
+          },
+          "handL": {
+            "x": 0.2381,
+            "y": 0.0666,
+            "z": 0.3157
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3839,
+          "z": -0.1064
+        },
+        "minY": 0.0094
+      },
+      "mid-concentric": {
+        "t": 0.28,
+        "angles": {
+          "elbowR": 100.9,
+          "elbowL": 100.9,
+          "shoulderR": 40.1,
+          "shoulderL": 40.1,
+          "hipR": 165.2,
+          "hipL": 165.2,
+          "kneeR": 130.5,
+          "kneeL": 130.5,
+          "ankleR": 19.7,
+          "ankleL": 19.7,
+          "spineInclinationDeg": 22.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 43.9
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 0.32
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 0.32
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3039,
+          "z": -0.0692
+        },
+        "minY": 0.0063
+      },
+      "peak": {
+        "t": 0.55,
+        "angles": {
+          "elbowR": 60.1,
+          "elbowL": 60.1,
+          "shoulderR": 31.2,
+          "shoulderL": 31.2,
+          "hipR": 164.9,
+          "hipL": 164.9,
+          "kneeR": 139,
+          "kneeL": 139,
+          "ankleR": 20.2,
+          "ankleL": 20.2,
+          "spineInclinationDeg": 12.5,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 53.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 0.32
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 0.32
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2205,
+          "z": -0.0418
+        },
+        "minY": 0.002
+      },
+      "mid-eccentric": {
+        "t": 0.78,
+        "angles": {
+          "elbowR": 106.4,
+          "elbowL": 106.4,
+          "shoulderR": 41.8,
+          "shoulderL": 41.8,
+          "hipR": 165.3,
+          "hipL": 165.3,
+          "kneeR": 129.5,
+          "kneeL": 129.5,
+          "ankleR": 19.6,
+          "ankleL": 19.6,
+          "spineInclinationDeg": 23.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 42.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 0.32
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 0.32
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3129,
+          "z": -0.0729
+        },
+        "minY": 0.0067
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 66.2,
+          "shoulderL": 66.2,
+          "hipR": 165.5,
+          "hipL": 165.5,
+          "kneeR": 121.6,
+          "kneeL": 121.6,
+          "ankleR": 19.3,
+          "ankleL": 19.3,
+          "spineInclinationDeg": 32,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 34.2
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2381,
+            "y": 0.0666,
+            "z": 0.3157
+          },
+          "handL": {
+            "x": 0.2381,
+            "y": 0.0666,
+            "z": 0.3157
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.22,
+            "z": -0.98
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.2174,
+            "z": -0.8318
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3839,
+          "z": -0.1064
+        },
+        "minY": 0.0094
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/knee_pushup_grid.png"
+  },
+  {
+    "key": "archer_pushup",
+    "name": "Archer Push-Up",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.026,
+        "handL": 0.026,
+        "footR": 0.0273,
+        "footL": 0.0273
+      },
+      "floorClipOk": true,
+      "worstMinY": -0.0031,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 4.8,
+      "expectedDuration": 4.8,
+      "actualTempo": "ALTERNATING",
+      "expectedTempo": "ALTERNATING"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 83.4,
+          "shoulderL": 83.4,
+          "hipR": 160.6,
+          "hipL": 160.6,
+          "kneeR": 161.7,
+          "kneeL": 161.7,
+          "ankleR": 58.5,
+          "ankleL": 58.5,
+          "spineInclinationDeg": 15,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 53.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.4549,
+            "y": 0.0451,
+            "z": 0.32
+          },
+          "handL": {
+            "x": 0.4549,
+            "y": 0.0451,
+            "z": 0.32
+          },
+          "footR": {
+            "x": -0.13,
+            "y": 0.14,
+            "z": -1.1
+          },
+          "footL": {
+            "x": 0.13,
+            "y": 0.14,
+            "z": -1.1
+          },
+          "toeR": {
+            "x": -0.1341,
+            "y": 0.0319,
+            "z": -0.9986
+          },
+          "toeL": {
+            "x": 0.1341,
+            "y": 0.0319,
+            "z": -0.9986
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3825,
+          "z": -0.1376
+        },
+        "minY": -0.0031
+      },
+      "mid-concentric": {
+        "t": 0.25,
+        "angles": {
+          "elbowR": 58.1,
+          "elbowL": 173.1,
+          "shoulderR": 37.3,
+          "shoulderL": 90.7,
+          "hipR": 172.8,
+          "hipL": 151.5,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 52.6,
+          "ankleL": 55.2,
+          "spineInclinationDeg": 6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 62.4
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.455,
+            "y": 0.045,
+            "z": 0.32
+          },
+          "handL": {
+            "x": 0.4319,
+            "y": 0.0569,
+            "z": 0.3177
+          },
+          "footR": {
+            "x": -0.1343,
+            "y": 0.1422,
+            "z": -1.0832
+          },
+          "footL": {
+            "x": 0.1223,
+            "y": 0.1434,
+            "z": -1.074
+          },
+          "toeR": {
+            "x": -0.1384,
+            "y": 0.034,
+            "z": -0.9818
+          },
+          "toeL": {
+            "x": 0.1264,
+            "y": 0.0352,
+            "z": -0.9726
+          }
+        },
+        "com": {
+          "x": -0.1995,
+          "y": 0.2448,
+          "z": -0.1122
+        },
+        "minY": -0.001
+      },
+      "peak": {
+        "t": 0.5,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 83.4,
+          "shoulderL": 83.4,
+          "hipR": 160.6,
+          "hipL": 160.6,
+          "kneeR": 161.7,
+          "kneeL": 161.7,
+          "ankleR": 58.5,
+          "ankleL": 58.5,
+          "spineInclinationDeg": 15,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 53.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.4549,
+            "y": 0.0451,
+            "z": 0.32
+          },
+          "handL": {
+            "x": 0.4549,
+            "y": 0.0451,
+            "z": 0.32
+          },
+          "footR": {
+            "x": -0.13,
+            "y": 0.14,
+            "z": -1.1
+          },
+          "footL": {
+            "x": 0.13,
+            "y": 0.14,
+            "z": -1.1
+          },
+          "toeR": {
+            "x": -0.1341,
+            "y": 0.0319,
+            "z": -0.9986
+          },
+          "toeL": {
+            "x": 0.1341,
+            "y": 0.0319,
+            "z": -0.9986
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3825,
+          "z": -0.1376
+        },
+        "minY": -0.0031
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 58.1,
+          "shoulderR": 90.7,
+          "shoulderL": 37.3,
+          "hipR": 151.5,
+          "hipL": 172.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 55.2,
+          "ankleL": 52.6,
+          "spineInclinationDeg": 6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 62.4
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.4319,
+            "y": 0.0569,
+            "z": 0.3177
+          },
+          "handL": {
+            "x": 0.455,
+            "y": 0.045,
+            "z": 0.32
+          },
+          "footR": {
+            "x": -0.1223,
+            "y": 0.1434,
+            "z": -1.074
+          },
+          "footL": {
+            "x": 0.1343,
+            "y": 0.1422,
+            "z": -1.0832
+          },
+          "toeR": {
+            "x": -0.1264,
+            "y": 0.0352,
+            "z": -0.9726
+          },
+          "toeL": {
+            "x": 0.1384,
+            "y": 0.034,
+            "z": -0.9818
+          }
+        },
+        "com": {
+          "x": 0.1995,
+          "y": 0.2448,
+          "z": -0.1122
+        },
+        "minY": -0.001
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 83.4,
+          "shoulderL": 83.4,
+          "hipR": 160.6,
+          "hipL": 160.6,
+          "kneeR": 161.7,
+          "kneeL": 161.7,
+          "ankleR": 58.5,
+          "ankleL": 58.5,
+          "spineInclinationDeg": 15,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 53.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.4549,
+            "y": 0.0451,
+            "z": 0.32
+          },
+          "handL": {
+            "x": 0.4549,
+            "y": 0.0451,
+            "z": 0.32
+          },
+          "footR": {
+            "x": -0.13,
+            "y": 0.14,
+            "z": -1.1
+          },
+          "footL": {
+            "x": 0.13,
+            "y": 0.14,
+            "z": -1.1
+          },
+          "toeR": {
+            "x": -0.1341,
+            "y": 0.0319,
+            "z": -0.9986
+          },
+          "toeL": {
+            "x": 0.1341,
+            "y": 0.0319,
+            "z": -0.9986
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3825,
+          "z": -0.1376
+        },
+        "minY": -0.0031
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/archer_pushup_grid.png"
+  },
+  {
+    "key": "pseudo_planche_pushup",
+    "name": "Pseudo Planche Push-Up",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0123,
+        "handL": 0.0123,
+        "footR": 0,
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": -0.0127,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.5,
+      "expectedDuration": 3.5,
+      "actualTempo": "2-0.3-1.2-0",
+      "expectedTempo": "2-0.3-1.2-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 58.6,
+          "shoulderL": 58.6,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 65.3,
+          "ankleL": 65.3,
+          "spineInclinationDeg": 18.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 50
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2194,
+            "y": 0.0571,
+            "z": -0.028
+          },
+          "handL": {
+            "x": 0.2194,
+            "y": 0.0571,
+            "z": -0.028
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4346,
+          "z": -0.3023
+        },
+        "minY": -0.0127
+      },
+      "mid-concentric": {
+        "t": 0.28,
+        "angles": {
+          "elbowR": 101.5,
+          "elbowL": 101.5,
+          "shoulderR": 20.6,
+          "shoulderL": 20.6,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 58.9,
+          "ankleL": 58.9,
+          "spineInclinationDeg": 12,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 56.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.22,
+            "y": 0.045,
+            "z": -0.03
+          },
+          "handL": {
+            "x": 0.22,
+            "y": 0.045,
+            "z": -0.03
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3355,
+          "z": -0.2816
+        },
+        "minY": -0.0127
+      },
+      "peak": {
+        "t": 0.57,
+        "angles": {
+          "elbowR": 58.8,
+          "elbowL": 58.8,
+          "shoulderR": 16.3,
+          "shoulderL": 16.3,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 50.9,
+          "ankleL": 50.9,
+          "spineInclinationDeg": 3.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 64.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.22,
+            "y": 0.045,
+            "z": -0.03
+          },
+          "handL": {
+            "x": 0.22,
+            "y": 0.045,
+            "z": -0.03
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2116,
+          "z": -0.2641
+        },
+        "minY": -0.0127
+      },
+      "mid-eccentric": {
+        "t": 0.78,
+        "angles": {
+          "elbowR": 98.4,
+          "elbowL": 98.4,
+          "shoulderR": 18.9,
+          "shoulderL": 18.9,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 58.4,
+          "ankleL": 58.4,
+          "spineInclinationDeg": 11.5,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 57
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.22,
+            "y": 0.045,
+            "z": -0.03
+          },
+          "handL": {
+            "x": 0.22,
+            "y": 0.045,
+            "z": -0.03
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3285,
+          "z": -0.2803
+        },
+        "minY": -0.0127
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 58.6,
+          "shoulderL": 58.6,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 65.3,
+          "ankleL": 65.3,
+          "spineInclinationDeg": 18.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 50
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2194,
+            "y": 0.0571,
+            "z": -0.028
+          },
+          "handL": {
+            "x": 0.2194,
+            "y": 0.0571,
+            "z": -0.028
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4346,
+          "z": -0.3023
+        },
+        "minY": -0.0127
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/pseudo_planche_pushup_grid.png"
+  },
+  {
+    "key": "elevated_pike_pushup",
+    "name": "Feet-Elevated Pike Push-Up",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0234,
+        "handL": 0.0234,
+        "footR": 0,
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.01,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.5,
+      "expectedDuration": 3.5,
+      "actualTempo": "2-0.3-1.2-0",
+      "expectedTempo": "2-0.3-1.2-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 161.7,
+          "shoulderL": 161.7,
+          "hipR": 76.4,
+          "hipL": 76.4,
+          "kneeR": 170.5,
+          "kneeL": 170.5,
+          "ankleR": 98,
+          "ankleL": 98,
+          "spineInclinationDeg": -66.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 132.4
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.238,
+            "y": 0.068,
+            "z": 1.0561
+          },
+          "handL": {
+            "x": 0.238,
+            "y": 0.068,
+            "z": 1.0561
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.7361,
+          "z": 0.7588
+        },
+        "minY": 0.033
+      },
+      "mid-concentric": {
+        "t": 0.28,
+        "angles": {
+          "elbowR": 112.5,
+          "elbowL": 112.5,
+          "shoulderR": 127.2,
+          "shoulderL": 127.2,
+          "hipR": 83.1,
+          "hipL": 83.1,
+          "kneeR": 169.3,
+          "kneeL": 169.3,
+          "ankleR": 90.2,
+          "ankleL": 90.2,
+          "spineInclinationDeg": -67.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 133.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 1.06
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 1.06
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.6492,
+          "z": 0.8063
+        },
+        "minY": 0.01
+      },
+      "peak": {
+        "t": 0.57,
+        "angles": {
+          "elbowR": 70.9,
+          "elbowL": 70.9,
+          "shoulderR": 93.4,
+          "shoulderL": 93.4,
+          "hipR": 94.4,
+          "hipL": 94.4,
+          "kneeR": 167.3,
+          "kneeL": 167.3,
+          "ankleR": 80.3,
+          "ankleL": 80.3,
+          "spineInclinationDeg": -66.1,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 132.3
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 1.06
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 1.06
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.5365,
+          "z": 0.8619
+        },
+        "minY": 0.01
+      },
+      "mid-eccentric": {
+        "t": 0.78,
+        "angles": {
+          "elbowR": 109.5,
+          "elbowL": 109.5,
+          "shoulderR": 125.3,
+          "shoulderL": 125.3,
+          "hipR": 83.7,
+          "hipL": 83.7,
+          "kneeR": 169.2,
+          "kneeL": 169.2,
+          "ankleR": 89.6,
+          "ankleL": 89.6,
+          "spineInclinationDeg": -67.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 133.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 1.06
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 1.06
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.643,
+          "z": 0.8096
+        },
+        "minY": 0.01
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 161.7,
+          "shoulderL": 161.7,
+          "hipR": 76.4,
+          "hipL": 76.4,
+          "kneeR": 170.5,
+          "kneeL": 170.5,
+          "ankleR": 98,
+          "ankleL": 98,
+          "spineInclinationDeg": -66.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 132.4
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.238,
+            "y": 0.068,
+            "z": 1.0561
+          },
+          "handL": {
+            "x": 0.238,
+            "y": 0.068,
+            "z": 1.0561
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.49,
+            "z": 0.06
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.3639,
+            "z": 0.1379
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.7361,
+          "z": 0.7588
+        },
+        "minY": 0.033
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/elevated_pike_pushup_grid.png"
+  },
+  {
+    "key": "bench_dips",
+    "name": "Chair / Edge Dips",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0128,
+        "handL": 0.0128,
+        "footR": 0,
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": 0.0326,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.4,
+      "expectedDuration": 3.4,
+      "actualTempo": "1.8-0.3-1.3-0",
+      "expectedTempo": "1.8-0.3-1.3-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 16.4,
+          "shoulderL": 16.4,
+          "hipR": 95.4,
+          "hipL": 95.4,
+          "kneeR": 147.9,
+          "kneeL": 147.9,
+          "ankleR": 144.3,
+          "ankleL": 144.3,
+          "spineInclinationDeg": 83.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -17.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.1607,
+            "y": 0.4521,
+            "z": 0.5842
+          },
+          "handL": {
+            "x": 0.1607,
+            "y": 0.4521,
+            "z": 0.5842
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.6473,
+          "z": 0.8461
+        },
+        "minY": 0.0326
+      },
+      "mid-concentric": {
+        "t": 0.26,
+        "angles": {
+          "elbowR": 115.5,
+          "elbowL": 115.5,
+          "shoulderR": 49.5,
+          "shoulderL": 49.5,
+          "hipR": 80.6,
+          "hipL": 80.6,
+          "kneeR": 132.1,
+          "kneeL": 132.1,
+          "ankleR": 141.9,
+          "ankleL": 141.9,
+          "spineInclinationDeg": 83.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -17.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.16,
+            "y": 0.44,
+            "z": 0.58
+          },
+          "handL": {
+            "x": 0.16,
+            "y": 0.44,
+            "z": 0.58
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.5762,
+          "z": 0.8422
+        },
+        "minY": 0.0326
+      },
+      "peak": {
+        "t": 0.53,
+        "angles": {
+          "elbowR": 80.4,
+          "elbowL": 80.4,
+          "shoulderR": 75.2,
+          "shoulderL": 75.2,
+          "hipR": 67.1,
+          "hipL": 67.1,
+          "kneeR": 121.8,
+          "kneeL": 121.8,
+          "ankleR": 144.8,
+          "ankleL": 144.8,
+          "spineInclinationDeg": 83.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -17.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.16,
+            "y": 0.44,
+            "z": 0.58
+          },
+          "handL": {
+            "x": 0.16,
+            "y": 0.44,
+            "z": 0.58
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.486,
+          "z": 0.8376
+        },
+        "minY": 0.0326
+      },
+      "mid-eccentric": {
+        "t": 0.77,
+        "angles": {
+          "elbowR": 118.1,
+          "elbowL": 118.1,
+          "shoulderR": 47.8,
+          "shoulderL": 47.8,
+          "hipR": 81.5,
+          "hipL": 81.5,
+          "kneeR": 132.9,
+          "kneeL": 132.9,
+          "ankleR": 141.9,
+          "ankleL": 141.9,
+          "spineInclinationDeg": 83.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -17.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.16,
+            "y": 0.44,
+            "z": 0.58
+          },
+          "handL": {
+            "x": 0.16,
+            "y": 0.44,
+            "z": 0.58
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.5812,
+          "z": 0.8424
+        },
+        "minY": 0.0326
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 16.4,
+          "shoulderL": 16.4,
+          "hipR": 95.4,
+          "hipL": 95.4,
+          "kneeR": 147.9,
+          "kneeL": 147.9,
+          "ankleR": 144.3,
+          "ankleL": 144.3,
+          "spineInclinationDeg": 83.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": -17.5
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.1607,
+            "y": 0.4521,
+            "z": 0.5842
+          },
+          "handL": {
+            "x": 0.1607,
+            "y": 0.4521,
+            "z": 0.5842
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.085,
+            "z": 1.48
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0676,
+            "z": 1.6272
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.6473,
+          "z": 0.8461
+        },
+        "minY": 0.0326
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/bench_dips_grid.png"
+  },
+  {
+    "key": "tiger_bend_pushup",
+    "name": "Tiger Bend Push-Up",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "footR": 0,
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": -0.0031,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 3.6,
+      "expectedDuration": 3.6,
+      "actualTempo": "1.8-0.4-1.4-0",
+      "expectedTempo": "1.8-0.4-1.4-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 84.2,
+          "shoulderL": 84.2,
+          "hipR": 160.2,
+          "hipL": 160.2,
+          "kneeR": 162.7,
+          "kneeL": 162.7,
+          "ankleR": 63.3,
+          "ankleL": 63.3,
+          "spineInclinationDeg": 18.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 50.3
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.1997,
+            "y": 0.0649,
+            "z": 0.2143
+          },
+          "handL": {
+            "x": 0.1997,
+            "y": 0.0649,
+            "z": 0.2143
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4359,
+          "z": -0.2913
+        },
+        "minY": -0.0031
+      },
+      "mid-concentric": {
+        "t": 0.26,
+        "angles": {
+          "elbowR": 113.4,
+          "elbowL": 113.4,
+          "shoulderR": 58.1,
+          "shoulderL": 58.1,
+          "hipR": 160.2,
+          "hipL": 160.2,
+          "kneeR": 162.7,
+          "kneeL": 162.7,
+          "ankleR": 58.8,
+          "ankleL": 58.8,
+          "spineInclinationDeg": 13.7,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 54.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 0.045,
+            "z": 0.22
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 0.045,
+            "z": 0.22
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3623,
+          "z": -0.2764
+        },
+        "minY": -0.0031
+      },
+      "peak": {
+        "t": 0.52,
+        "angles": {
+          "elbowR": 76.8,
+          "elbowL": 76.8,
+          "shoulderR": 45.4,
+          "shoulderL": 45.4,
+          "hipR": 160.2,
+          "hipL": 160.2,
+          "kneeR": 162.7,
+          "kneeL": 162.7,
+          "ankleR": 53.9,
+          "ankleL": 53.9,
+          "spineInclinationDeg": 8.8,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 59.7
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 0.045,
+            "z": 0.22
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 0.045,
+            "z": 0.22
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.2836,
+          "z": -0.2633
+        },
+        "minY": -0.0031
+      },
+      "mid-eccentric": {
+        "t": 0.76,
+        "angles": {
+          "elbowR": 113.6,
+          "elbowL": 113.6,
+          "shoulderR": 58.2,
+          "shoulderL": 58.2,
+          "hipR": 160.2,
+          "hipL": 160.2,
+          "kneeR": 162.7,
+          "kneeL": 162.7,
+          "ankleR": 58.8,
+          "ankleL": 58.8,
+          "spineInclinationDeg": 13.7,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 54.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2,
+            "y": 0.045,
+            "z": 0.22
+          },
+          "handL": {
+            "x": 0.2,
+            "y": 0.045,
+            "z": 0.22
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3627,
+          "z": -0.2765
+        },
+        "minY": -0.0031
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 84.2,
+          "shoulderL": 84.2,
+          "hipR": 160.2,
+          "hipL": 160.2,
+          "kneeR": 162.7,
+          "kneeL": 162.7,
+          "ankleR": 63.3,
+          "ankleL": 63.3,
+          "spineInclinationDeg": 18.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 50.3
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.1997,
+            "y": 0.0649,
+            "z": 0.2143
+          },
+          "handL": {
+            "x": 0.1997,
+            "y": 0.0649,
+            "z": 0.2143
+          },
+          "footR": {
+            "x": -0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.14,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          },
+          "toeL": {
+            "x": 0.1441,
+            "y": 0.0319,
+            "z": -1.1386
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4359,
+          "z": -0.2913
+        },
+        "minY": -0.0031
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/tiger_bend_pushup_grid.png"
+  },
+  {
+    "key": "plank_shoulder_taps",
+    "name": "Alternating Plank Shoulder Tap",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "footR": 0,
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": -0.0031,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 4.4,
+      "expectedDuration": 4.4,
+      "actualTempo": "ALTERNATING",
+      "expectedTempo": "ALTERNATING"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 76.3,
+          "shoulderL": 76.3,
+          "hipR": 163.6,
+          "hipL": 163.6,
+          "kneeR": 168.8,
+          "kneeL": 168.8,
+          "ankleR": 73,
+          "ankleL": 73,
+          "spineInclinationDeg": 18.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 49.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.1611,
+            "y": 0.0639,
+            "z": 0.1476
+          },
+          "handL": {
+            "x": 0.1611,
+            "y": 0.0639,
+            "z": 0.1476
+          },
+          "footR": {
+            "x": -0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "footL": {
+            "x": 0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "toeR": {
+            "x": -0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          },
+          "toeL": {
+            "x": 0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4564,
+          "z": -0.2817
+        },
+        "minY": -0.0031
+      },
+      "mid-concentric": {
+        "t": 0.25,
+        "angles": {
+          "elbowR": 74.4,
+          "elbowL": 173.1,
+          "shoulderR": 105.8,
+          "shoulderL": 75.5,
+          "hipR": 161.8,
+          "hipL": 166.2,
+          "kneeR": 173.9,
+          "kneeL": 166,
+          "ankleR": 70.3,
+          "ankleL": 74.2,
+          "spineInclinationDeg": 18.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 49.6
+        },
+        "contacts": {
+          "handR": {
+            "x": 0.155,
+            "y": 0.54,
+            "z": 0.12
+          },
+          "handL": {
+            "x": 0.1621,
+            "y": 0.0658,
+            "z": 0.1474
+          },
+          "footR": {
+            "x": -0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "footL": {
+            "x": 0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "toeR": {
+            "x": -0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          },
+          "toeL": {
+            "x": 0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          }
+        },
+        "com": {
+          "x": 0.0251,
+          "y": 0.4625,
+          "z": -0.2788
+        },
+        "minY": -0.0031
+      },
+      "peak": {
+        "t": 0.5,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 76.3,
+          "shoulderL": 76.3,
+          "hipR": 163.6,
+          "hipL": 163.6,
+          "kneeR": 168.8,
+          "kneeL": 168.8,
+          "ankleR": 73,
+          "ankleL": 73,
+          "spineInclinationDeg": 18.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 49.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.1611,
+            "y": 0.0639,
+            "z": 0.1476
+          },
+          "handL": {
+            "x": 0.1611,
+            "y": 0.0639,
+            "z": 0.1476
+          },
+          "footR": {
+            "x": -0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "footL": {
+            "x": 0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "toeR": {
+            "x": -0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          },
+          "toeL": {
+            "x": 0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4564,
+          "z": -0.2817
+        },
+        "minY": -0.0031
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 74.4,
+          "shoulderR": 75.5,
+          "shoulderL": 105.8,
+          "hipR": 166.2,
+          "hipL": 161.8,
+          "kneeR": 166,
+          "kneeL": 173.9,
+          "ankleR": 74.2,
+          "ankleL": 70.3,
+          "spineInclinationDeg": 18.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 49.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.1621,
+            "y": 0.0658,
+            "z": 0.1474
+          },
+          "handL": {
+            "x": -0.155,
+            "y": 0.54,
+            "z": 0.12
+          },
+          "footR": {
+            "x": -0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "footL": {
+            "x": 0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "toeR": {
+            "x": -0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          },
+          "toeL": {
+            "x": 0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          }
+        },
+        "com": {
+          "x": -0.0251,
+          "y": 0.4625,
+          "z": -0.2788
+        },
+        "minY": -0.0031
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 76.3,
+          "shoulderL": 76.3,
+          "hipR": 163.6,
+          "hipL": 163.6,
+          "kneeR": 168.8,
+          "kneeL": 168.8,
+          "ankleR": 73,
+          "ankleL": 73,
+          "spineInclinationDeg": 18.9,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 49.6
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.1611,
+            "y": 0.0639,
+            "z": 0.1476
+          },
+          "handL": {
+            "x": 0.1611,
+            "y": 0.0639,
+            "z": 0.1476
+          },
+          "footR": {
+            "x": -0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "footL": {
+            "x": 0.21,
+            "y": 0.14,
+            "z": -1.22
+          },
+          "toeR": {
+            "x": -0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          },
+          "toeL": {
+            "x": 0.2141,
+            "y": 0.0319,
+            "z": -1.1186
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4564,
+          "z": -0.2817
+        },
+        "minY": -0.0031
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/plank_shoulder_taps_grid.png"
+  },
+  {
+    "key": "dive_bomber_pushup",
+    "name": "Dive Bomber (Arc) Push-Up",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0.485,
+      "worstBone": "torso (0.48%)",
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0041,
+        "handL": 0.0041,
+        "footR": 0.0071,
+        "footL": 0.0071
+      },
+      "floorClipOk": true,
+      "worstMinY": -0.0119,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 4.5,
+      "expectedDuration": 4.5,
+      "actualTempo": "2-0.5-2-0",
+      "expectedTempo": "2-0.5-2-0"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 153.9,
+          "shoulderL": 153.9,
+          "hipR": 81.8,
+          "hipL": 81.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 94.7,
+          "ankleL": 94.7,
+          "spineInclinationDeg": -42.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 108
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2396,
+            "y": 0.0488,
+            "z": 0.3684
+          },
+          "handL": {
+            "x": 0.2396,
+            "y": 0.0488,
+            "z": 0.3684
+          },
+          "footR": {
+            "x": -0.1399,
+            "y": 0.1423,
+            "z": -0.7283
+          },
+          "footL": {
+            "x": 0.1399,
+            "y": 0.1423,
+            "z": -0.7283
+          },
+          "toeR": {
+            "x": -0.144,
+            "y": 0.0449,
+            "z": -0.6166
+          },
+          "toeL": {
+            "x": 0.144,
+            "y": 0.0449,
+            "z": -0.6166
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.5926,
+          "z": -0.1013
+        },
+        "minY": 0.0099
+      },
+      "mid-concentric": {
+        "t": 0.24,
+        "angles": {
+          "elbowR": 65.4,
+          "elbowL": 65.4,
+          "shoulderR": 26.8,
+          "shoulderL": 26.8,
+          "hipR": 127.7,
+          "hipL": 127.7,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 67.7,
+          "ankleL": 67.7,
+          "spineInclinationDeg": -26.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 93
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 0.37
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 0.37
+          },
+          "footR": {
+            "x": -0.1398,
+            "y": 0.1424,
+            "z": -0.7243
+          },
+          "footL": {
+            "x": 0.1398,
+            "y": 0.1424,
+            "z": -0.7243
+          },
+          "toeR": {
+            "x": -0.1439,
+            "y": 0.0362,
+            "z": -0.6209
+          },
+          "toeL": {
+            "x": 0.1439,
+            "y": 0.0362,
+            "z": -0.6209
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3374,
+          "z": 0.1748
+        },
+        "minY": 0.0012
+      },
+      "peak": {
+        "t": 0.5,
+        "angles": {
+          "elbowR": 165.8,
+          "elbowL": 165.8,
+          "shoulderR": 22.8,
+          "shoulderL": 22.8,
+          "hipR": 139,
+          "hipL": 139,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 57.6,
+          "ankleL": 57.6,
+          "spineInclinationDeg": 44.3,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 23.8
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 0.37
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 0.37
+          },
+          "footR": {
+            "x": -0.1397,
+            "y": 0.1408,
+            "z": -0.7214
+          },
+          "footL": {
+            "x": 0.1397,
+            "y": 0.1408,
+            "z": -0.7214
+          },
+          "toeR": {
+            "x": -0.1438,
+            "y": 0.0231,
+            "z": -0.6313
+          },
+          "toeL": {
+            "x": 0.1438,
+            "y": 0.0231,
+            "z": -0.6313
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3451,
+          "z": 0.2078
+        },
+        "minY": -0.0119
+      },
+      "mid-eccentric": {
+        "t": 0.76,
+        "angles": {
+          "elbowR": 65.4,
+          "elbowL": 65.4,
+          "shoulderR": 26.8,
+          "shoulderL": 26.8,
+          "hipR": 127.7,
+          "hipL": 127.7,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 67.7,
+          "ankleL": 67.7,
+          "spineInclinationDeg": -26.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 93
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.24,
+            "y": 0.045,
+            "z": 0.37
+          },
+          "handL": {
+            "x": 0.24,
+            "y": 0.045,
+            "z": 0.37
+          },
+          "footR": {
+            "x": -0.1398,
+            "y": 0.1424,
+            "z": -0.7243
+          },
+          "footL": {
+            "x": 0.1398,
+            "y": 0.1424,
+            "z": -0.7243
+          },
+          "toeR": {
+            "x": -0.1439,
+            "y": 0.0362,
+            "z": -0.6209
+          },
+          "toeL": {
+            "x": 0.1439,
+            "y": 0.0362,
+            "z": -0.6209
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.3374,
+          "z": 0.1748
+        },
+        "minY": 0.0012
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 153.9,
+          "shoulderL": 153.9,
+          "hipR": 81.8,
+          "hipL": 81.8,
+          "kneeR": 174.6,
+          "kneeL": 174.6,
+          "ankleR": 94.7,
+          "ankleL": 94.7,
+          "spineInclinationDeg": -42.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 108
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2396,
+            "y": 0.0488,
+            "z": 0.3684
+          },
+          "handL": {
+            "x": 0.2396,
+            "y": 0.0488,
+            "z": 0.3684
+          },
+          "footR": {
+            "x": -0.1399,
+            "y": 0.1423,
+            "z": -0.7283
+          },
+          "footL": {
+            "x": 0.1399,
+            "y": 0.1423,
+            "z": -0.7283
+          },
+          "toeR": {
+            "x": -0.144,
+            "y": 0.0449,
+            "z": -0.6166
+          },
+          "toeL": {
+            "x": 0.144,
+            "y": 0.0449,
+            "z": -0.6166
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.5926,
+          "z": -0.1013
+        },
+        "minY": 0.0099
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/dive_bomber_pushup_grid.png"
+  },
+  {
+    "key": "pseudo_planche_lean_hold",
+    "name": "Pseudo Planche Isometric Lean",
+    "allPassed": true,
+    "checks": {
+      "boneLengthsOk": true,
+      "maxBoneDevPct": 0,
+      "worstBone": null,
+      "contactSlideOk": true,
+      "contactSlide": {
+        "handR": 0.0072,
+        "handL": 0.0072,
+        "footR": 0,
+        "footL": 0
+      },
+      "floorClipOk": true,
+      "worstMinY": -0.0127,
+      "validatorOk": true,
+      "validatorIssuesCount": 0,
+      "validatorIssues": [],
+      "angleChecksOk": true,
+      "angleViolations": [],
+      "loopPoseOk": true,
+      "loopPoseDeltaM": 0,
+      "loopVelOk": true,
+      "loopVelJump": 0.01,
+      "symmetryOk": true,
+      "symViolations": [],
+      "tempoOk": true,
+      "actualDuration": 6,
+      "expectedDuration": 6,
+      "actualTempo": "ISOMETRIC",
+      "expectedTempo": "ISOMETRIC"
+    },
+    "phaseTelemetry": {
+      "start": {
+        "t": 0,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 56.6,
+          "shoulderL": 56.6,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 65.1,
+          "ankleL": 65.1,
+          "spineInclinationDeg": 18.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 50.3
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2194,
+            "y": 0.0561,
+            "z": -0.0477
+          },
+          "handL": {
+            "x": 0.2194,
+            "y": 0.0561,
+            "z": -0.0477
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4312,
+          "z": -0.3021
+        },
+        "minY": -0.0127
+      },
+      "mid-concentric": {
+        "t": 0.25,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 56.6,
+          "shoulderL": 56.6,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 65.3,
+          "ankleL": 65.3,
+          "spineInclinationDeg": 18.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 50.1
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2193,
+            "y": 0.0597,
+            "z": -0.047
+          },
+          "handL": {
+            "x": 0.2193,
+            "y": 0.0597,
+            "z": -0.047
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4341,
+          "z": -0.3029
+        },
+        "minY": -0.0127
+      },
+      "peak": {
+        "t": 0.5,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 56.7,
+          "shoulderL": 56.7,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 65.4,
+          "ankleL": 65.4,
+          "spineInclinationDeg": 18.6,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 49.9
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2191,
+            "y": 0.0632,
+            "z": -0.0463
+          },
+          "handL": {
+            "x": 0.2191,
+            "y": 0.0632,
+            "z": -0.0463
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.437,
+          "z": -0.3038
+        },
+        "minY": -0.0127
+      },
+      "mid-eccentric": {
+        "t": 0.75,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 56.6,
+          "shoulderL": 56.6,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 65.3,
+          "ankleL": 65.3,
+          "spineInclinationDeg": 18.4,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 50.1
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2193,
+            "y": 0.0597,
+            "z": -0.047
+          },
+          "handL": {
+            "x": 0.2193,
+            "y": 0.0597,
+            "z": -0.047
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4341,
+          "z": -0.3029
+        },
+        "minY": -0.0127
+      },
+      "end": {
+        "t": 0.99,
+        "angles": {
+          "elbowR": 173.1,
+          "elbowL": 173.1,
+          "shoulderR": 56.6,
+          "shoulderL": 56.6,
+          "hipR": 162.5,
+          "hipL": 162.5,
+          "kneeR": 162.4,
+          "kneeL": 162.4,
+          "ankleR": 65.1,
+          "ankleL": 65.1,
+          "spineInclinationDeg": 18.2,
+          "pelvisRollDeg": 0,
+          "pelvisPitchDeg": 50.3
+        },
+        "contacts": {
+          "handR": {
+            "x": -0.2194,
+            "y": 0.0561,
+            "z": -0.0477
+          },
+          "handL": {
+            "x": 0.2194,
+            "y": 0.0561,
+            "z": -0.0477
+          },
+          "footR": {
+            "x": -0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "footL": {
+            "x": 0.12,
+            "y": 0.14,
+            "z": -1.24
+          },
+          "toeR": {
+            "x": -0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          },
+          "toeL": {
+            "x": 0.1241,
+            "y": 0.0223,
+            "z": -1.1499
+          }
+        },
+        "com": {
+          "x": 0,
+          "y": 0.4312,
+          "z": -0.3021
+        },
+        "minY": -0.0127
+      }
+    },
+    "gridPath": "docs/exercise-20-fix/verify/pseudo_planche_lean_hold_grid.png"
+  }
+]

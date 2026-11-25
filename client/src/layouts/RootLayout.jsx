@@ -1,7 +1,15 @@
-import React from 'react';
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import React, { useMemo } from 'react';
+import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
+import { useFeatureToggles } from '../context/FeatureTogglesContext';
+import { getVisibleNavItems } from '../config/featureRegistry';
 import { AppHeader } from '../components/AppHeader';
+import {
+  CS_UNREAD_NUDGES_EVENT,
+  getStoredCsUnreadNudges,
+  syncBrowserAppBadge,
+} from '../utils/csAppBadge';
 import {
   Activity,
   Layers,
@@ -13,12 +21,55 @@ import {
   Crown,
 } from 'lucide-react';
 
+const MOBILE_ICON_MAP = {
+  Activity,
+  Layers,
+  Zap,
+  Languages,
+  Dumbbell,
+  Crown,
+  BookOpen,
+  Calendar,
+};
+
 export const RootLayout = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
   const location = useLocation();
   const isChess = location.pathname.startsWith('/chess');
   const [isGameActive, setIsGameActive] = React.useState(false);
+  const [csUnreadCount, setCsUnreadCount] = React.useState(() => getStoredCsUnreadNudges());
+
+  const visibleNavItems = useMemo(
+    () => getVisibleNavItems(effectiveDisabledFeatureIds),
+    [effectiveDisabledFeatureIds]
+  );
+
+  React.useEffect(() => {
+    const onBadgeUpdate = (e) => {
+      setCsUnreadCount(Math.max(0, Number(e?.detail?.count ?? getStoredCsUnreadNudges()) || 0));
+    };
+    window.addEventListener(CS_UNREAD_NUDGES_EVENT, onBadgeUpdate);
+    return () => window.removeEventListener(CS_UNREAD_NUDGES_EVENT, onBadgeUpdate);
+  }, []);
+
+  React.useEffect(() => {
+    if (!user?._id) return undefined;
+    let active = true;
+    api
+      .get('/cs-mentor/nudges')
+      .then((res) => {
+        if (!active) return;
+        const count = res?.data?.data?.unreadNudgeCount;
+        if (typeof count === 'number') {
+          syncBrowserAppBadge(count);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user?._id]);
 
   // Synchronize layout with active running chess game state
   React.useEffect(() => {
@@ -78,40 +129,45 @@ export const RootLayout = () => {
         <Outlet />
       </main>
 
-      {/* Mobile Bottom Navigation Bar (Visible only on < md screens) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-[#090d16]/90 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800/80 px-1 flex items-center justify-around shadow-lg h-14 shrink-0">
-        <NavLink to="/" end className={mobileNavClass} data-testid="mobile-nav-dashboard">
-          <Activity className="w-4 h-4 mb-0.5" />
-          <span>Dash</span>
-        </NavLink>
-        <NavLink to="/cs" className={mobileNavClass} data-testid="mobile-nav-cs">
-          <Layers className="w-4 h-4 mb-0.5" />
-          <span>CS</span>
-        </NavLink>
-        <NavLink to="/drills" className={mobileNavClass} data-testid="mobile-nav-drills">
-          <Zap className="w-4 h-4 mb-0.5" />
-          <span>Drills</span>
-        </NavLink>
-        <NavLink to="/languages" className={mobileNavClass} data-testid="mobile-nav-languages">
-          <Languages className="w-4 h-4 mb-0.5" />
-          <span>Lang</span>
-        </NavLink>
-        <NavLink to="/bodyweight" className={mobileNavClass} data-testid="mobile-nav-bodyweight">
-          <Dumbbell className="w-4 h-4 mb-0.5" />
-          <span>Forge</span>
-        </NavLink>
-        <NavLink to="/chess" className={mobileNavClass} data-testid="mobile-nav-chess">
-          <Crown className="w-4 h-4 mb-0.5" />
-          <span>Chess</span>
-        </NavLink>
-        <NavLink to="/writing" className={mobileNavClass} data-testid="mobile-nav-writing">
-          <BookOpen className="w-4 h-4 mb-0.5" />
-          <span>Write</span>
-        </NavLink>
-        <NavLink to="/calendar" className={mobileNavClass} data-testid="mobile-nav-calendar">
-          <Calendar className="w-4 h-4 mb-0.5" />
-          <span>Cal</span>
-        </NavLink>
+      {/* Mobile Bottom Navigation Bar (Visible only on < md screens, derived from registry) */}
+      <div
+        data-testid="mobile-bottom-nav"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/90 dark:bg-[#090d16]/90 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800/80 px-1 flex items-center justify-around shadow-lg h-14 shrink-0"
+      >
+        {visibleNavItems.map((item) => {
+          const IconComp = MOBILE_ICON_MAP[item.iconName] || Activity;
+          const showCsBadge =
+            item.badgeKey === 'csUnread' &&
+            csUnreadCount > 0 &&
+            isFeatureEnabled(item.id);
+          return (
+            <NavLink
+              key={item.id}
+              to={item.route}
+              end={Boolean(item.end)}
+              className={mobileNavClass}
+              data-testid={`mobile-nav-${item.key}`}
+            >
+              {showCsBadge ? (
+                <div className="relative flex flex-col items-center">
+                  <IconComp className="w-4 h-4 mb-0.5" />
+                  <span
+                    data-testid="mobile-cs-badge"
+                    className="absolute -top-1 -right-2.5 inline-flex items-center justify-center min-w-[14px] h-[14px] px-0.5 rounded-full bg-rose-600 text-white text-[9px] font-bold tabular-nums leading-none"
+                  >
+                    {csUnreadCount > 9 ? '9+' : csUnreadCount}
+                  </span>
+                  <span>{item.mobileLabel}</span>
+                </div>
+              ) : (
+                <>
+                  <IconComp className="w-4 h-4 mb-0.5" />
+                  <span>{item.mobileLabel}</span>
+                </>
+              )}
+            </NavLink>
+          );
+        })}
       </div>
 
       {/* Desktop Footer */}

@@ -4,6 +4,8 @@ import {
   evaluateSessionAdaptation,
   calculateTimePressure,
   calculatePressureIndex,
+  BASELINE_TIME_PRESSURE_PCT,
+  MAX_TIME_PRESSURE_PCT,
 } from '../src/services/adaptiveEngine.js';
 import { generateMathsDrill, getMathsLevelConfig } from '../src/services/drillGenerator.js';
 
@@ -94,9 +96,12 @@ describe('Adaptive Engine - evaluateSessionAdaptation', () => {
 });
 
 describe('Time Pressure & Pressure Index Calculations', () => {
-  test('calculates time pressure percentage correctly', () => {
+  test('calculates time pressure percentage correctly and respects configured max cap', () => {
+    assert.strictEqual(BASELINE_TIME_PRESSURE_PCT, 100);
+    assert.strictEqual(MAX_TIME_PRESSURE_PCT, 200);
     assert.strictEqual(calculateTimePressure(1.0), 100);
     assert.strictEqual(calculateTimePressure(0.5), 200);
+    assert.strictEqual(calculateTimePressure(0.25), 200);
     assert.strictEqual(calculateTimePressure(1.2), 83.3);
   });
 

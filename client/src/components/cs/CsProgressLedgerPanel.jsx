@@ -11,10 +11,15 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { useNowActions } from '../../context/NowContext';
+import { DEFAULT_TIMEZONE, formatLocalDateKey } from '../../utils/liveClock';
 
 export default function CsProgressLedgerPanel({ levelsOverview = [] }) {
   const toast = useToast();
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().slice(0, 10));
+  const { getNowMs } = useNowActions();
+  const [selectedDate, setSelectedDate] = useState(() =>
+    formatLocalDateKey(getNowMs(), DEFAULT_TIMEZONE)
+  );
   const [dayLedger, setDayLedger] = useState(null);
   const [summaries, setSummaries] = useState([]);
   const [searchQ, setSearchQ] = useState('');

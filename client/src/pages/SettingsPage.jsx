@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
-import { usePreferences } from '../context/PreferencesContext';
+import { usePreferences, PREFERENCES_STORAGE_KEY } from '../context/PreferencesContext';
+import { useFeatureToggles, FEATURE_TOGGLES_CACHE_PREFIX } from '../context/FeatureTogglesContext';
+import ModulesFeaturesCard from '../components/ModulesFeaturesCard';
+import TelegramHubCard from '../components/settings/TelegramHubCard';
+import VoiceLabCard from '../components/settings/VoiceLabCard';
 import voiceAudioService from '../services/voiceAudioService';
 import {
   RotateCcw,
@@ -20,8 +24,17 @@ import {
 export const SettingsPage = () => {
   const { user, refreshUser } = useAuth();
   const { preferences, updatePreference, resetPreferences } = usePreferences();
+  const {
+    isFeatureEnabled,
+    refreshFeatures,
+    loaded: togglesLoaded,
+    saving: togglesSaving,
+  } = useFeatureToggles();
+  const bodyweightEnabled = togglesLoaded && isFeatureEnabled('bodyweight');
+  const chessEnabled = togglesLoaded && isFeatureEnabled('chess');
   const [scope, setScope] = useState('everything');
   const [confirmationInput, setConfirmationInput] = useState('');
+  const [alsoResetSettings, setAlsoResetSettings] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [resetResult, setResetResult] = useState(null);
   const [error, setError] = useState(null);
@@ -99,6 +112,10 @@ export const SettingsPage = () => {
 
   useEffect(() => {
     checkAiHealth();
+  }, []);
+
+  useEffect(() => {
+    if (!togglesLoaded || togglesSaving || !bodyweightEnabled) return;
     api
       .get('/bodyweight/profile')
       .then((res) => {
@@ -111,7 +128,7 @@ export const SettingsPage = () => {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [togglesLoaded, togglesSaving, bodyweightEnabled]);
 
   const handleExecuteReset = async (e) => {
     e.preventDefault();
@@ -124,27 +141,53 @@ export const SettingsPage = () => {
     setError(null);
     setResetResult(null);
 
+    const resetSettingsFlag = scope === 'everything' && alsoResetSettings;
+
     try {
       const res = await api.post('/account/reset', {
         scope,
         confirmation: confirmationInput,
+        resetSettings: resetSettingsFlag,
       });
 
       setResetResult(res.data.data);
       setConfirmationInput('');
 
-      // Wipe client caches
+      // Wipe training caches while preserving settings & feature toggles unless opted in
       try {
+        const preservedTheme = localStorage.getItem('theme');
+        const preservedPrefs = !resetSettingsFlag
+          ? localStorage.getItem(PREFERENCES_STORAGE_KEY)
+          : null;
+        const preservedFeatureEntries = [];
+        if (!resetSettingsFlag) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(FEATURE_TOGGLES_CACHE_PREFIX)) {
+              preservedFeatureEntries.push([k, localStorage.getItem(k)]);
+            }
+          }
+        }
+
         localStorage.clear();
         sessionStorage.clear();
-        if (scope === 'everything') {
+
+        if (preservedTheme !== null) localStorage.setItem('theme', preservedTheme);
+        if (preservedPrefs !== null) localStorage.setItem(PREFERENCES_STORAGE_KEY, preservedPrefs);
+        for (const [k, v] of preservedFeatureEntries) {
+          if (v !== null) localStorage.setItem(k, v);
+        }
+
+        if (resetSettingsFlag) {
           resetPreferences();
         }
       } catch (storageErr) {
         console.warn('Storage clear warning:', storageErr);
       }
 
-      // Refresh authentication and state
+      if (refreshFeatures) {
+        await refreshFeatures();
+      }
       if (refreshUser) {
         await refreshUser();
       }
@@ -235,6 +278,8 @@ export const SettingsPage = () => {
       'Wipes all workout sessions, adaptive muscle states, personal records, cardio runs/routes, progress events, and permanently removes uploaded private photos.',
     chess: 'Resets chess games, Glicko rating profile, tactics history, chess progress events, and habit checklists.',
     instructors: 'Purges all stored feedback from The Mentor and The Drill Instructor.',
+    calendar:
+      'Deletes your custom Calendar events, reminder schedules, and Catholic/Muslim observance subscriptions while keeping Progress Event activity history.',
   };
 
   return (
@@ -248,6 +293,9 @@ export const SettingsPage = () => {
         </div>
         <h1 className="text-2xl font-bold tracking-tight">Settings & Diagnostics</h1>
       </div>
+
+      {/* Modules & Features Toggles (N2) */}
+      <ModulesFeaturesCard />
 
       {/* AI Health Diagnostics Card (Dev Mode) */}
       <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
@@ -429,7 +477,10 @@ export const SettingsPage = () => {
                   key={speed}
                   type="button"
                   data-testid={`pref-voice-${speed}`}
-                  onClick={() => updatePreference('voiceSpeed', speed)}
+                  onClick={() => {
+                    updatePreference('voiceSpeed', speed);
+                    voiceAudioService.updateSettings({ speechRate: speed });
+                  }}
                   className={`flex-1 py-1.5 rounded-lg border font-mono text-xs font-bold transition-colors ${
                     Number(preferences.voiceSpeed) === speed
                       ? 'bg-cyan-600 text-white border-cyan-500'
@@ -496,57 +547,72 @@ export const SettingsPage = () => {
         </div>
       </div>
 
-      {/* Body Forge Exertion Logging Mode (R1 C4) */}
-      <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Zap className="w-5 h-5 text-orange-500" />
-            <div>
-              <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
-                Body Forge Exertion Logging Mode
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Choose Quick (per-exercise + session effort, fastest) or Detailed (adds per-set RPE inside sets).
-              </p>
+      {/* Human Voice Lab & Neural TTS Engine (R12 / Q7) */}
+      <VoiceLabCard
+        voiceSpeed={preferences.voiceSpeed}
+        onChangeVoiceSpeed={(speed) => {
+          updatePreference('voiceSpeed', speed);
+          voiceAudioService.updateSettings({ speechRate: speed });
+        }}
+      />
+
+      {/* Unified Telegram Platform Hub (R11 / Q4) */}
+      <TelegramHubCard />
+
+      {/* Body Forge Exertion Logging Mode & Quiet Hours (hidden cleanly when Body Forge is turned off) */}
+      {bodyweightEnabled && (
+        <>
+          {/* Body Forge Exertion Logging Mode (R1 C4) */}
+          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <Zap className="w-5 h-5 text-orange-500" />
+                <div>
+                  <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+                    Body Forge Exertion Logging Mode
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Choose Quick (per-exercise + session effort, fastest) or Detailed (adds per-set RPE inside sets).
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={savingRpeMode}
+                  data-testid="settings-rpe-quick-btn"
+                  onClick={() => handleSaveRpeMode('quick')}
+                  className={`px-3 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                    rpeMode === 'quick'
+                      ? 'bg-orange-600 text-white border-orange-500'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Quick (Default)
+                </button>
+                <button
+                  type="button"
+                  disabled={savingRpeMode}
+                  data-testid="settings-rpe-detailed-btn"
+                  onClick={() => handleSaveRpeMode('detailed')}
+                  className={`px-3 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                    rpeMode === 'detailed'
+                      ? 'bg-orange-600 text-white border-orange-500'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Detailed
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              disabled={savingRpeMode}
-              data-testid="settings-rpe-quick-btn"
-              onClick={() => handleSaveRpeMode('quick')}
-              className={`px-3 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
-                rpeMode === 'quick'
-                  ? 'bg-orange-600 text-white border-orange-500'
-                  : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Quick (Default)
-            </button>
-            <button
-              type="button"
-              disabled={savingRpeMode}
-              data-testid="settings-rpe-detailed-btn"
-              onClick={() => handleSaveRpeMode('detailed')}
-              className={`px-3 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
-                rpeMode === 'detailed'
-                  ? 'bg-orange-600 text-white border-orange-500'
-                  : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Detailed
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Body Forge Quiet Hours & Night Schedule (TG8) */}
-      <div
-        data-testid="settings-quiet-hours-card"
-        className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
-      >
+          {/* Body Forge Quiet Hours & Night Schedule (TG8) */}
+          <div
+            data-testid="settings-quiet-hours-card"
+            className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
+          >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
@@ -636,6 +702,8 @@ export const SettingsPage = () => {
           </label>
         </div>
       </div>
+        </>
+      )}
 
       {/* Portable Data Backup (JSON Export / Import) */}
       <div
@@ -746,16 +814,18 @@ export const SettingsPage = () => {
             </div>
           </div>
 
-          <button
-            data-testid="reset-chess-rating-btn"
-            type="button"
-            onClick={handleResetChessRating}
-            disabled={isResettingChess}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all disabled:opacity-50 shrink-0"
-          >
-            <Crown className="w-3.5 h-3.5 text-amber-500" />
-            <span>{isResettingChess ? 'Recalibrating...' : 'Reset Chess Rating to 400'}</span>
-          </button>
+          {chessEnabled && (
+            <button
+              data-testid="reset-chess-rating-btn"
+              type="button"
+              onClick={handleResetChessRating}
+              disabled={isResettingChess}
+              className="px-3.5 py-2 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all disabled:opacity-50 shrink-0"
+            >
+              <Crown className="w-3.5 h-3.5 text-amber-500" />
+              <span>{isResettingChess ? 'Recalibrating...' : 'Reset Chess Rating to 400'}</span>
+            </button>
+          )}
         </div>
 
         {chessResetResult && (
@@ -803,12 +873,33 @@ export const SettingsPage = () => {
               <option value="languages">Languages (French, English & Igbo SRS/Audio)</option>
               <option value="bodyweight">Body Forge & Cardio (Sessions, Runs, Photos)</option>
               <option value="chess">Chess Lab (Games, Ratings & Tactics)</option>
+              <option value="calendar">Calendar Events & Reminders (Personal dates & subscriptions)</option>
               <option value="instructors">Instructor Messages (Purge feedback logs)</option>
             </select>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-1.5 leading-relaxed">
               {scopeDescriptions[scope]}
             </p>
           </div>
+
+          {scope === 'everything' && (
+            <label className="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 cursor-pointer text-xs">
+              <input
+                type="checkbox"
+                data-testid="reset-also-settings-checkbox"
+                checked={alsoResetSettings}
+                onChange={(e) => setAlsoResetSettings(e.target.checked)}
+                className="mt-0.5 rounded border-slate-300 dark:border-slate-700 text-rose-600 focus:ring-rose-500"
+              />
+              <div>
+                <span className="font-mono font-bold text-slate-800 dark:text-slate-200 block">
+                  Also reset settings
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Leave unchecked to preserve your Modules & Features toggles and display preferences during a full reset.
+                </span>
+              </div>
+            </label>
+          )}
 
           {/* Type RESET Confirmation */}
           <div>

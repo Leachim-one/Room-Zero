@@ -4,6 +4,63 @@ import { WritingPrompt } from '../models/WritingPrompt.js';
 import { fileURLToPath } from 'url';
 
 export const INITIAL_PROMPTS = [
+  // ── Default "Raconte ta journée" Narration Challenges (Levels 1–5) ──
+  {
+    promptKey: 'l1_raconte_journee',
+    level: 1,
+    title: 'Raconte ta journée',
+    category: 'daily_narration',
+    minWords: 15,
+    requiredWords: [],
+    promptText: "Raconte ta journée d'aujourd'hui au présent en intégrant naturellement les 3 mots cibles ci-dessous.",
+    promptEn: "Narrate your day today in the present tense, weaving the 3 target words below naturally into your sentences.",
+    sampleAnswer: "Bonjour ! Ce matin, je reste à la maison pour commencer mon travail tranquillement.",
+  },
+  {
+    promptKey: 'l2_raconte_journee',
+    level: 2,
+    title: 'Raconte ta journée',
+    category: 'daily_narration',
+    minWords: 50,
+    requiredWords: [],
+    promptText: "Raconte ta journée (aujourd'hui ou hier) principalement au passé composé en intégrant naturellement les 3 mots cibles dans ton récit.",
+    promptEn: "Narrate your day (today or yesterday) mainly in the passé composé, incorporating all 3 target words smoothly into the story.",
+    sampleAnswer: "Ce matin, j'ai bu un café avant d'ouvrir mon ordinateur à la maison. Ensuite, j'ai travaillé sur mon projet jusqu'à midi et j'ai écrit plusieurs notes claires. L'après-midi, j'ai écouté un cours en français pour garder le rythme malgré la fatigue.",
+  },
+  {
+    promptKey: 'l3_raconte_journee',
+    level: 3,
+    title: 'Raconte ta journée',
+    category: 'daily_narration',
+    minWords: 120,
+    requiredWords: ['parce que', 'apprends'],
+    promptText: "Raconte ta journée en combinant l'imparfait (le décor, l'ambiance) et le passé composé (les actions précises), tout en intégrant naturellement les 3 mots cibles.",
+    promptEn: "Narrate your day combining imparfait (setting and ongoing background) with passé composé (completed actions), naturally weaving in the 3 target words.",
+    sampleAnswer: "Ce matin, il faisait encore calme dans ma chambre quand je me suis réveillé à six heures. J'ai préparé un café chaud et j'ai commencé à étudier parce que j'apprends de nouveaux concepts chaque semaine.",
+  },
+  {
+    promptKey: 'l4_raconte_journee',
+    level: 4,
+    title: 'Raconte ta journée',
+    category: 'daily_narration',
+    minWords: 250,
+    requiredWords: [],
+    promptText: "Raconte ta journée en articulant ce que tu as accompli aujourd'hui, ce que tu observes maintenant et ce que tu feras demain au futur simple, tout en intégrant avec justesse les 3 mots cibles.",
+    promptEn: "Narrate your day connecting what you accomplished today, what you observe now, and what you will do next in futur simple, using all 3 target words accurately.",
+    sampleAnswer: "Aujourd'hui, j'ai consacré plusieurs heures à l'architecture du système avant de faire le point sur mes objectifs de la semaine...",
+  },
+  {
+    promptKey: 'l5_raconte_journee',
+    level: 5,
+    title: 'Raconte ta journée',
+    category: 'daily_narration',
+    minWords: 400,
+    requiredWords: [],
+    promptText: "Rédige un récit nuancé et réflexif de ta journée : relie les événements vécus aux idées que tu aurais pu explorer au conditionnel et à tes exigences personnelles au subjonctif, en intégrant avec naturel les 3 mots cibles.",
+    promptEn: "Write a nuanced, reflective account of your day connecting lived events with hypothetical alternatives (conditionnel) and personal standards (subjonctif), naturally using all 3 target words.",
+    sampleAnswer: "Bien que la journée ait commencé sous une contrainte temporelle exigeante, j'ai choisi d'aborder chaque étape avec méthode...",
+  },
+
   // Level 1: Minimal Sentences (Min 15 words)
   {
     promptKey: 'l1_presentation',

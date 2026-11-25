@@ -1,0 +1,318 @@
+{
+  "key": "dive_bomber_pushup",
+  "name": "Dive Bomber (Arc) Push-Up",
+  "allPassed": true,
+  "checks": {
+    "boneLengthsOk": true,
+    "maxBoneDevPct": 0.485,
+    "worstBone": "torso (0.48%)",
+    "contactSlideOk": true,
+    "contactSlide": {
+      "handR": 0.0041,
+      "handL": 0.0041,
+      "footR": 0.0071,
+      "footL": 0.0071
+    },
+    "floorClipOk": true,
+    "worstMinY": -0.0119,
+    "validatorOk": true,
+    "validatorIssuesCount": 0,
+    "validatorIssues": [],
+    "angleChecksOk": true,
+    "angleViolations": [],
+    "loopPoseOk": true,
+    "loopPoseDeltaM": 0,
+    "loopVelOk": true,
+    "loopVelJump": 0,
+    "symmetryOk": true,
+    "symViolations": [],
+    "tempoOk": true,
+    "actualDuration": 4.5,
+    "expectedDuration": 4.5,
+    "actualTempo": "2-0.5-2-0",
+    "expectedTempo": "2-0.5-2-0"
+  },
+  "phaseTelemetry": {
+    "start": {
+      "t": 0,
+      "angles": {
+        "elbowR": 173.1,
+        "elbowL": 173.1,
+        "shoulderR": 153.9,
+        "shoulderL": 153.9,
+        "hipR": 81.8,
+        "hipL": 81.8,
+        "kneeR": 174.6,
+        "kneeL": 174.6,
+        "ankleR": 94.7,
+        "ankleL": 94.7,
+        "spineInclinationDeg": -42.6,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 108
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.2396,
+          "y": 0.0488,
+          "z": 0.3684
+        },
+        "handL": {
+          "x": 0.2396,
+          "y": 0.0488,
+          "z": 0.3684
+        },
+        "footR": {
+          "x": -0.1399,
+          "y": 0.1423,
+          "z": -0.7283
+        },
+        "footL": {
+          "x": 0.1399,
+          "y": 0.1423,
+          "z": -0.7283
+        },
+        "toeR": {
+          "x": -0.144,
+          "y": 0.0449,
+          "z": -0.6166
+        },
+        "toeL": {
+          "x": 0.144,
+          "y": 0.0449,
+          "z": -0.6166
+        }
+      },
+      "com": {
+        "x": 0,
+        "y": 0.5926,
+        "z": -0.1013
+      },
+      "minY": 0.0099
+    },
+    "mid-concentric": {
+      "t": 0.24,
+      "angles": {
+        "elbowR": 65.4,
+        "elbowL": 65.4,
+        "shoulderR": 26.8,
+        "shoulderL": 26.8,
+        "hipR": 127.7,
+        "hipL": 127.7,
+        "kneeR": 174.6,
+        "kneeL": 174.6,
+        "ankleR": 67.7,
+        "ankleL": 67.7,
+        "spineInclinationDeg": -26.4,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 93
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.24,
+          "y": 0.045,
+          "z": 0.37
+        },
+        "handL": {
+          "x": 0.24,
+          "y": 0.045,
+          "z": 0.37
+        },
+        "footR": {
+          "x": -0.1398,
+          "y": 0.1424,
+          "z": -0.7243
+        },
+        "footL": {
+          "x": 0.1398,
+          "y": 0.1424,
+          "z": -0.7243
+        },
+        "toeR": {
+          "x": -0.1439,
+          "y": 0.0362,
+          "z": -0.6209
+        },
+        "toeL": {
+          "x": 0.1439,
+          "y": 0.0362,
+          "z": -0.6209
+        }
+      },
+      "com": {
+        "x": 0,
+        "y": 0.3374,
+        "z": 0.1748
+      },
+      "minY": 0.0012
+    },
+    "peak": {
+      "t": 0.5,
+      "angles": {
+        "elbowR": 165.8,
+        "elbowL": 165.8,
+        "shoulderR": 22.8,
+        "shoulderL": 22.8,
+        "hipR": 139,
+        "hipL": 139,
+        "kneeR": 174.6,
+        "kneeL": 174.6,
+        "ankleR": 57.6,
+        "ankleL": 57.6,
+        "spineInclinationDeg": 44.3,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 23.8
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.24,
+          "y": 0.045,
+          "z": 0.37
+        },
+        "handL": {
+          "x": 0.24,
+          "y": 0.045,
+          "z": 0.37
+        },
+        "footR": {
+          "x": -0.1397,
+          "y": 0.1408,
+          "z": -0.7214
+        },
+        "footL": {
+          "x": 0.1397,
+          "y": 0.1408,
+          "z": -0.7214
+        },
+        "toeR": {
+          "x": -0.1438,
+          "y": 0.0231,
+          "z": -0.6313
+        },
+        "toeL": {
+          "x": 0.1438,
+          "y": 0.0231,
+          "z": -0.6313
+        }
+      },
+      "com": {
+        "x": 0,
+        "y": 0.3451,
+        "z": 0.2078
+      },
+      "minY": -0.0119
+    },
+    "mid-eccentric": {
+      "t": 0.76,
+      "angles": {
+        "elbowR": 65.4,
+        "elbowL": 65.4,
+        "shoulderR": 26.8,
+        "shoulderL": 26.8,
+        "hipR": 127.7,
+        "hipL": 127.7,
+        "kneeR": 174.6,
+        "kneeL": 174.6,
+        "ankleR": 67.7,
+        "ankleL": 67.7,
+        "spineInclinationDeg": -26.4,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 93
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.24,
+          "y": 0.045,
+          "z": 0.37
+        },
+        "handL": {
+          "x": 0.24,
+          "y": 0.045,
+          "z": 0.37
+        },
+        "footR": {
+          "x": -0.1398,
+          "y": 0.1424,
+          "z": -0.7243
+        },
+        "footL": {
+          "x": 0.1398,
+          "y": 0.1424,
+          "z": -0.7243
+        },
+        "toeR": {
+          "x": -0.1439,
+          "y": 0.0362,
+          "z": -0.6209
+        },
+        "toeL": {
+          "x": 0.1439,
+          "y": 0.0362,
+          "z": -0.6209
+        }
+      },
+      "com": {
+        "x": 0,
+        "y": 0.3374,
+        "z": 0.1748
+      },
+      "minY": 0.0012
+    },
+    "end": {
+      "t": 0.99,
+      "angles": {
+        "elbowR": 173.1,
+        "elbowL": 173.1,
+        "shoulderR": 153.9,
+        "shoulderL": 153.9,
+        "hipR": 81.8,
+        "hipL": 81.8,
+        "kneeR": 174.6,
+        "kneeL": 174.6,
+        "ankleR": 94.7,
+        "ankleL": 94.7,
+        "spineInclinationDeg": -42.6,
+        "pelvisRollDeg": 0,
+        "pelvisPitchDeg": 108
+      },
+      "contacts": {
+        "handR": {
+          "x": -0.2396,
+          "y": 0.0488,
+          "z": 0.3684
+        },
+        "handL": {
+          "x": 0.2396,
+          "y": 0.0488,
+          "z": 0.3684
+        },
+        "footR": {
+          "x": -0.1399,
+          "y": 0.1423,
+          "z": -0.7283
+        },
+        "footL": {
+          "x": 0.1399,
+          "y": 0.1423,
+          "z": -0.7283
+        },
+        "toeR": {
+          "x": -0.144,
+          "y": 0.0449,
+          "z": -0.6166
+        },
+        "toeL": {
+          "x": 0.144,
+          "y": 0.0449,
+          "z": -0.6166
+        }
+      },
+      "com": {
+        "x": 0,
+        "y": 0.5926,
+        "z": -0.1013
+      },
+      "minY": 0.0099
+    }
+  },
+  "gridPath": "docs/exercise-20-fix/verify/dive_bomber_pushup_grid.png"
+}

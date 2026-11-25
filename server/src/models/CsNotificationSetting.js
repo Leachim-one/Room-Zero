@@ -39,6 +39,37 @@ const csNotificationSettingSchema = new mongoose.Schema(
       telegram: {
         enabled: { type: Boolean, default: false },
         chatId: { type: String, trim: true, default: '' },
+        lastSuccessAt: { type: Date, default: null },
+        lastError: { type: String, default: '', maxLength: 300 },
+        lastErrorAt: { type: Date, default: null },
+        lastErrorCode: { type: String, default: '' },
+        lastMessageId: { type: String, default: '' },
+        sourceToggles: {
+          bodyForge: { type: Boolean, default: true },
+          calendar: { type: Boolean, default: true },
+          chessLab: { type: Boolean, default: true },
+          csTrack: { type: Boolean, default: true },
+          encouragement: { type: Boolean, default: true },
+        },
+        ringMode: {
+          enabled: { type: Boolean, default: true },
+          intervalMinutes: { type: Number, min: 1, max: 30, default: 2 },
+          maxRings: { type: Number, min: 1, max: 10, default: 5 },
+        },
+        encouragement: {
+          enabled: { type: Boolean, default: true },
+          dailyCap: { type: Number, min: 1, max: 3, default: 2 },
+          persona: {
+            type: String,
+            enum: ['mentor', 'trainer', 'balanced'],
+            default: 'mentor',
+          },
+        },
+        bodyForgeSchedule: {
+          morningTime: { type: String, default: '07:30' },
+          eveningCheckTime: { type: String, default: '19:30' },
+          postWorkoutDebrief: { type: Boolean, default: true },
+        },
       },
       whatsapp: {
         enabled: { type: Boolean, default: false },
@@ -64,9 +95,18 @@ const csNotificationSettingSchema = new mongoose.Schema(
         default: 'twice_daily',
       },
       nudgeDelayMinutes: { type: Number, min: 5, max: 120, default: 15 },
-      quietHoursStart: { type: String, default: '23:00' },
+      quietHoursStart: { type: String, default: '22:00' },
       quietHoursEnd: { type: String, default: '06:30' },
       quoteWhyInMessages: { type: Boolean, default: true },
+      dailyCap: { type: Number, min: 1, max: 12, default: 3 },
+      mutedUntil: { type: Date, default: null },
+      perTypeToggles: {
+        daily_plan: { type: Boolean, default: true },
+        stage_overdue: { type: Boolean, default: true },
+        revision_due: { type: Boolean, default: true },
+        timer_checkin: { type: Boolean, default: true },
+        streak_support: { type: Boolean, default: true },
+      },
     },
     lastDispatchedSlots: {
       type: Map,

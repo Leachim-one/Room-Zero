@@ -1,21 +1,11 @@
 {
   "exerciseKey": "supinated_inverted_row_elevated",
   "name": "Feet-Elevated Underhand Table Row",
-  "passed": false,
-  "issues": [
-    "Tabletop Collision: Head/Torso at Y=70.2cm penetrated solid table top",
-    "Tabletop Collision: Head/Torso at Y=70.9cm penetrated solid table top",
-    "Tabletop Collision: Head/Torso at Y=71.9cm penetrated solid table top",
-    "Tabletop Collision: Head/Torso at Y=73.3cm penetrated solid table top",
-    "Tabletop Collision: Head/Torso at Y=75.1cm penetrated solid table top",
-    "Tabletop Collision: Head/Torso at Y=77.5cm penetrated solid table top",
-    "Tabletop Collision: Head/Torso at Y=79.9cm penetrated solid table top",
-    "Tabletop Collision: Head/Torso at Y=81.7cm penetrated solid table top",
-    "Tabletop Collision: Head/Torso at Y=83.1cm penetrated solid table top"
-  ],
+  "passed": true,
+  "issues": [],
   "fileSizes": {
-    "mp4Kb": 82,
-    "posterKb": 11
+    "mp4Kb": 77,
+    "posterKb": 9
   },
-  "timestamp": "2026-11-12T17:03:24.752Z"
+  "timestamp": "2026-11-12T21:48:54.706Z"
 }

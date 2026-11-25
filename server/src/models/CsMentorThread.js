@@ -27,6 +27,22 @@ const csMentorThreadSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    isPrimary: {
+      type: Boolean,
+      default: false,
+    },
+    rollingSummary: {
+      type: String,
+      default: '',
+    },
+    summarizedMessageCount: {
+      type: Number,
+      default: 0,
+    },
+    lastSummarizedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

@@ -12,10 +12,17 @@ import {
 import { processGameAnalysis, getTraineeLeaksProfile } from '../services/chessAnalysis.service.js';
 import {
   getCurriculumLessons,
+  getLessonChallenge,
+  recordLessonAttempt,
   recordLessonCompletion,
   getAdaptivePuzzle,
   submitPuzzleAttempt,
 } from '../services/chessLearn.service.js';
+import {
+  lookupOpeningPosition,
+  evaluateOpeningMove,
+  getBookMetadata,
+} from '../services/chessOpenings.service.js';
 import { getTraineeChessStyle } from '../services/chessStyle.service.js';
 import { ChessGame } from '../models/ChessGame.js';
 import { z } from 'zod';
@@ -80,6 +87,22 @@ const resignSchema = z.object({
 const updateSettingsSchema = z.object({
   engineLevel: z.number().int().min(1).max(25).optional(),
   adaptiveMode: z.boolean().optional(),
+  boardTheme: z
+    .enum([
+      'slate_blue',
+      'classic_green',
+      'walnut_wood',
+      'marble',
+      'slate_grey',
+      'royal_purple',
+      'midnight',
+      'ice',
+      'sand',
+      'high_contrast',
+      'classic_brown',
+    ])
+    .optional(),
+  applyBoardThemeToLearn: z.boolean().optional(),
 });
 
 // ─── Controllers ─────────────────────────────────────────────────────────────
@@ -95,7 +118,7 @@ export const getProfile = asyncHandler(async (req, res) => {
 
 /**
  * PUT /api/v1/chess/settings
- * Update engine strength level and adaptive mode toggle.
+ * Update engine strength level, adaptive mode, and board theme preferences.
  */
 export const updateSettings = asyncHandler(async (req, res) => {
   const parsed = updateSettingsSchema.safeParse(req.body);
@@ -109,6 +132,8 @@ export const updateSettings = asyncHandler(async (req, res) => {
       engineLevel: profile.engineLevel,
       savedManualStrength: profile.savedManualStrength,
       adaptiveMode: profile.adaptiveMode,
+      boardTheme: profile.boardTheme || 'slate_blue',
+      applyBoardThemeToLearn: Boolean(profile.applyBoardThemeToLearn),
     },
   });
 });
@@ -142,7 +167,23 @@ export const submitGame = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Invalid game payload: ' + parsed.error.message);
   }
 
-  const { pgn, fen, moves, color, opponentElo, timeControl, result, outcomeReason, opponentType, engineLevel } = parsed.data;
+  const {
+    pgn,
+    fen,
+    moves,
+    color,
+    opponentElo,
+    timeControl,
+    result,
+    outcomeReason,
+    opponentType,
+    engineLevel,
+    opponentId,
+    opponentName,
+    hintsUsed,
+    takebacksUsed,
+    evalAssistUsed,
+  } = parsed.data;
 
   // Re-validate move list server-side
   const validation = validateGameMoves(
@@ -174,6 +215,11 @@ export const submitGame = asyncHandler(async (req, res) => {
     outcomeReason,
     opponentType,
     engineLevel,
+    opponentId,
+    opponentName,
+    hintsUsed,
+    takebacksUsed,
+    evalAssistUsed,
   });
 
   res.status(201).json({
@@ -186,6 +232,8 @@ export const submitGame = asyncHandler(async (req, res) => {
       newRating: savedData.profile.rating,
       category: savedData.category,
       isProvisional: (savedData.profile.rd || 350) > 110,
+      starsEarned: savedData.starsEarned ?? 0,
+      totalStars: savedData.totalStars ?? savedData.profile.totalStars ?? 0,
     },
   });
 });
@@ -200,7 +248,7 @@ export const resignHandler = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('Invalid resign payload: ' + parsed.error.message);
   }
 
-  const { pgn, fen, moves, color, opponentElo, timeControl, opponentType } = parsed.data;
+  const { pgn, fen, moves, color, opponentElo, timeControl, opponentType, opponentId, opponentName } = parsed.data;
 
   // Determine result from player's perspective: resignation = player loses
   const result = color === 'white' ? '0-1' : '1-0';
@@ -216,6 +264,8 @@ export const resignHandler = asyncHandler(async (req, res) => {
     result,
     outcomeReason: 'resignation',
     opponentType,
+    opponentId,
+    opponentName,
   });
 
   res.status(200).json({
@@ -321,6 +371,94 @@ export const getLessons = asyncHandler(async (req, res) => {
  */
 export const completeLesson = asyncHandler(async (req, res) => {
   const data = await recordLessonCompletion(req.user._id, req.params.lessonId, req.body);
+  res.status(200).json({ success: true, data });
+});
+
+const lessonAttemptSchema = z.object({
+  passed: z.boolean(),
+  goal: z.string().min(1).max(40).optional(),
+  movesPlayed: z.array(z.string()).max(120).default([]),
+  userMovesCount: z.number().int().min(0).max(120).optional(),
+  efficiencyScore: z.number().min(0).max(100).default(0),
+  hintsUsed: z.number().int().min(0).max(20).default(0),
+  variantIndex: z.number().int().min(0).max(100).optional(),
+  finalEvalCp: z.number().nullable().optional(),
+  mateIn: z.number().int().nullable().optional(),
+  idealLineUci: z.array(z.string()).max(20).optional(),
+  reason: z.string().max(300).optional(),
+});
+
+const evaluateOpeningSchema = z.object({
+  fen: z.string().min(10).max(120),
+  move: z.union([
+    z.string().min(2).max(10),
+    z.object({
+      from: z.string().length(2),
+      to: z.string().length(2),
+      promotion: z.enum(['q', 'r', 'b', 'n']).optional().nullable(),
+    }),
+  ]),
+  lessonId: z.string().max(80).optional(),
+  expectedCategory: z.string().max(40).optional().nullable(),
+  expectedMoves: z.array(z.string()).max(20).optional(),
+  replySeed: z.number().int().min(0).max(1000).optional(),
+});
+
+/**
+ * GET /api/v1/chess/lessons/:lessonId/challenge
+ * Returns a deterministic or varied challenge board for Do mode.
+ */
+export const getLessonChallengeHandler = asyncHandler(async (req, res) => {
+  const rawVariant = req.query.variantIndex;
+  const variantIndex = rawVariant !== undefined ? Number.parseInt(String(rawVariant), 10) : undefined;
+  const data = await getLessonChallenge(req.user._id, req.params.lessonId, {
+    variantIndex: Number.isFinite(variantIndex) ? variantIndex : undefined,
+  });
+  res.status(200).json({ success: true, data });
+});
+
+/**
+ * POST /api/v1/chess/lessons/:lessonId/attempt
+ * Records a completed/failed challenge attempt and updates unified ChessProfile mastery.
+ */
+export const submitLessonAttemptHandler = asyncHandler(async (req, res) => {
+  const parsed = lessonAttemptSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw ApiError.badRequest(parsed.error.issues[0]?.message || 'Invalid lesson attempt payload');
+  }
+  const data = await recordLessonAttempt(req.user._id, req.params.lessonId, parsed.data, {
+    timezone: req.user.timezone,
+  });
+  res.status(200).json({ success: true, data });
+});
+
+/**
+ * GET /api/v1/chess/openings/lookup
+ * Looks up CC0-1.0 opening book continuations for a FEN.
+ */
+export const lookupOpeningHandler = asyncHandler(async (req, res) => {
+  const fen = req.query.fen ? String(req.query.fen) : undefined;
+  const category = req.query.category ? String(req.query.category) : null;
+  const lookup = lookupOpeningPosition({ fen, category });
+  res.status(200).json({
+    success: true,
+    data: {
+      book: getBookMetadata(),
+      ...lookup,
+    },
+  });
+});
+
+/**
+ * POST /api/v1/chess/openings/evaluate
+ * Validates an opening move against CC0 book theory or explains deviations.
+ */
+export const evaluateOpeningHandler = asyncHandler(async (req, res) => {
+  const parsed = evaluateOpeningSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw ApiError.badRequest(parsed.error.issues[0]?.message || 'Invalid opening evaluation payload');
+  }
+  const data = evaluateOpeningMove(parsed.data);
   res.status(200).json({ success: true, data });
 });
 

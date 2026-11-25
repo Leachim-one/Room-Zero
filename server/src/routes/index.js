@@ -15,12 +15,17 @@ import chessRoutes from './chess.routes.js';
 import cardioRoutes from './cardio.routes.js';
 import progressRoutes from './progress.routes.js';
 import csMentorRoutes from './csMentor.routes.js';
+import telegramRoutes from './telegram.routes.js';
+import settingsRoutes from './settings.routes.js';
+import calendarRoutes from './calendar.routes.js';
+import ttsRoutes from './tts.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { getGroqClient, getGroqObservabilityStats, pingGroqHealth, sanitizeSecrets } from '../services/groqService.js';
+import { getAuthoritativeNow, sanitizeTimezone } from '../services/csClock.service.js';
 
 const router = Router();
 
@@ -37,6 +42,16 @@ router.get('/health', (req, res) => {
     database: dbStatus,
     timezone: env.DEFAULT_TZ,
     unlockAll: env.UNLOCK_ALL,
+  });
+});
+
+// Authoritative Server Clock Endpoint for client offset synchronization
+router.get('/time', (req, res) => {
+  const tz = sanitizeTimezone(req.query?.tz || env.DEFAULT_TZ);
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.status(200).json({
+    success: true,
+    data: getAuthoritativeNow(tz),
   });
 });
 
@@ -105,6 +120,10 @@ router.use('/chess', chessRoutes);
 router.use('/cardio', cardioRoutes);
 router.use('/progress', progressRoutes);
 router.use('/cs-mentor', csMentorRoutes);
+router.use('/telegram', telegramRoutes);
+router.use('/settings', settingsRoutes);
+router.use('/calendar', calendarRoutes);
+router.use('/tts', ttsRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { requireFeature } from '../middleware/requireFeature.middleware.js';
 import {
   getSchedule,
   generateSession,
@@ -10,6 +11,7 @@ import {
   getProgression,
   postCalibrateProgression,
   getCoachPrescription,
+  postSendTodayTelegram,
 } from '../controllers/bodyweight.controller.js';
 import {
   getProfile,
@@ -20,6 +22,10 @@ import {
   listPhotos,
   streamPhoto,
   deletePhoto,
+  addMeasurementLog,
+  deleteMeasurementLog,
+  patchPhotoConsent,
+  postAnalyzePhoto,
 } from '../controllers/bodyweightProfile.controller.js';
 import {
   getDailyLog,
@@ -40,6 +46,8 @@ import {
   submitCombineResults,
   submitSessionFeedback,
   getDevReport,
+  getTrainerAssessment,
+  postTrainerCoachingBrief,
 } from '../controllers/programGenerator.controller.js';
 import {
   submitCheckIn,
@@ -53,8 +61,11 @@ import { uploadPrivatePhoto } from '../middleware/privatePhotoUpload.middleware.
 
 const router = Router();
 
-// All bodyweight routes require authentication
+// All bodyweight routes require authentication and Body Forge enabled
 router.use(requireAuth);
+router.use(requireFeature('bodyweight'));
+router.use('/nutrition', requireFeature('bodyweight.fuel'));
+router.use('/wellbeing', requireFeature('bodyweight.wellbeing'));
 
 // Core Workout Chamber & Schedule
 router.get('/schedule', getSchedule);
@@ -66,17 +77,22 @@ router.get('/exercises', listExercises);
 router.get('/stats', getStats);
 router.get('/progression', getProgression);
 router.post('/progression/calibrate', postCalibrateProgression);
+router.post('/telegram/send-today', postSendTodayTelegram);
 
-// BF-3: Profile, Goals, Weight Log & Timeline
+// BF-3: Profile, Goals, Weight Log, Monthly Measurements & Timeline
 router.get('/profile', getProfile);
 router.put('/profile', updateProfile);
 router.post('/profile/weight', addWeightLog);
 router.delete('/profile/weight/:logId', deleteWeightLog);
+router.post('/profile/measurements', addMeasurementLog);
+router.delete('/profile/measurements/:logId', deleteMeasurementLog);
 
-// BF-3: Private Photos (Auth-Gated, EXIF-Stripped)
+// BF-3: Private Photos (Auth-Gated, EXIF-Stripped, Per-Photo Vision Opt-In)
 router.post('/profile/photos', uploadPrivatePhoto, uploadPhoto);
 router.get('/profile/photos', listPhotos);
 router.get('/profile/photos/:photoId/file', streamPhoto);
+router.patch('/profile/photos/:photoId/consent', patchPhotoConsent);
+router.post('/profile/photos/:photoId/analyze', postAnalyzePhoto);
 router.delete('/profile/photos/:photoId', deletePhoto);
 
 // BF-4 & BF-6: Nutrition, Macros, Nigerian Food Guide, Meal Grader & Supps
@@ -98,6 +114,8 @@ router.post('/program/generate', generateProgram);
 router.post('/program/combine', submitCombineResults);
 router.post('/session/feedback', submitSessionFeedback);
 router.get('/dev/report', getDevReport);
+router.get('/trainer/assessment', getTrainerAssessment);
+router.post('/trainer/coaching-brief', postTrainerCoachingBrief);
 
 // BF-7: Check-Ins, Wellbeing History & "I Feel Down" Motivation
 router.post('/wellbeing/checkin', submitCheckIn);

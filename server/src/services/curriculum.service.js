@@ -7,6 +7,11 @@ import { ApiError } from '../utils/ApiError.js';
 import { getTodayDateString, calculateTraineeDay } from '../utils/dates.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
 import { CORE_PATH_ORDER } from '../seeds/seedCurriculum.js';
+import { addDaysToLocalDate } from './csClock.service.js';
+import { getCachedCurriculumLevels } from './csStageCatalog.service.js';
+import { syncTopicToggleToStageProgress } from './csStageEngine.service.js';
+
+const inFlightCurrState = new Map();
 
 /**
  * Ensures a CS TrackState document exists for the user safely under concurrent requests.
@@ -44,50 +49,52 @@ export const getOrCreateCsTrackState = async (userId) => {
  * all level overviews, completedItemMap, Today's Mission, and Pace Insights.
  */
 export const getCurrentCurriculumState = async (userId, userTimezone) => {
-  const trackState = await getOrCreateCsTrackState(userId);
-
-  // Fetch all curriculum levels + any explicitly user-accepted curriculum overrides
-  const [rawLevels, overrideDoc] = await Promise.all([
-    CurriculumLevel.find().sort({ order: 1 }).lean(),
-    CsCurriculumOverride.findOne({ userId }).lean(),
-  ]);
-
-  if (!rawLevels.length) {
-    throw ApiError.notFound('No curriculum data found. Please run seedCurriculum.');
+  const dedupeKey = `${String(userId)}:${userTimezone || ''}`;
+  if (inFlightCurrState.has(dedupeKey)) {
+    return inFlightCurrState.get(dedupeKey);
   }
 
-  const removedSet = new Set(overrideDoc?.removedTopicIds || []);
-  const orderMap = overrideDoc?.levelOrderOverrides || {};
-  const noteMap = overrideDoc?.levelNoteOverrides || {};
+  const task = (async () => {
+    const [trackState, rawLevels, overrideDoc, progressRecords] = await Promise.all([
+      getOrCreateCsTrackState(userId),
+      getCachedCurriculumLevels(),
+      CsCurriculumOverride.findOne({ userId }).lean(),
+      Progress.find({ userId }).lean(),
+    ]);
 
-  const allLevels = rawLevels
-    .map((lvl) => {
-      const addedTopicsForLvl = (overrideDoc?.addedTopics || [])
-        .filter((t) => t.levelId === lvl.levelId)
-        .map((t) => ({ id: t.id, text: t.text, tags: t.tags || ['mentor-adopted'] }));
-      const addedProjectsForLvl = (overrideDoc?.addedProjects || [])
-        .filter((p) => p.levelId === lvl.levelId);
+    if (!rawLevels.length) {
+      throw ApiError.notFound('No curriculum data found. Please run seedCurriculum.');
+    }
 
-      const mergedTopics = [
-        ...(lvl.topics || []).filter((t) => !removedSet.has(t.id)),
-        ...addedTopicsForLvl,
-      ];
-      const mergedProjects = [...(lvl.projects || []), ...addedProjectsForLvl];
+    const removedSet = new Set(overrideDoc?.removedTopicIds || []);
+    const orderMap = overrideDoc?.levelOrderOverrides || {};
+    const noteMap = overrideDoc?.levelNoteOverrides || {};
 
-      return {
-        ...lvl,
-        order: orderMap[lvl.levelId] !== undefined ? Number(orderMap[lvl.levelId]) : lvl.order,
-        employTip: noteMap[lvl.levelId] || lvl.employTip,
-        topics: mergedTopics,
-        projects: mergedProjects,
-      };
-    })
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const allLevels = rawLevels
+      .map((lvl) => {
+        const addedTopicsForLvl = (overrideDoc?.addedTopics || [])
+          .filter((t) => t.levelId === lvl.levelId)
+          .map((t) => ({ id: t.id, text: t.text, tags: t.tags || ['mentor-adopted'] }));
+        const addedProjectsForLvl = (overrideDoc?.addedProjects || [])
+          .filter((p) => p.levelId === lvl.levelId);
 
-  // Fetch all progress records for this user
-  const progressRecords = await Progress.find({ userId });
+        const mergedTopics = [
+          ...(lvl.topics || []).filter((t) => !removedSet.has(t.id)),
+          ...addedTopicsForLvl,
+        ];
+        const mergedProjects = [...(lvl.projects || []), ...addedProjectsForLvl];
 
-  const completedItemMap = {};
+        return {
+          ...lvl,
+          order: orderMap[lvl.levelId] !== undefined ? Number(orderMap[lvl.levelId]) : lvl.order,
+          employTip: noteMap[lvl.levelId] || lvl.employTip,
+          topics: mergedTopics,
+          projects: mergedProjects,
+        };
+      })
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+    const completedItemMap = {};
   progressRecords.forEach((p) => {
     completedItemMap[p.itemId] = {
       completed: p.completed,
@@ -239,14 +246,15 @@ export const getCurrentCurriculumState = async (userId, userTimezone) => {
     });
   });
 
-  // Estimated core finish date
+  // Estimated core finish date in user timezone (never host local timezone)
   let estimatedFinishDays = null;
   let estimatedFinishDate = null;
   if (topicsPerDayAvg > 0 && coreTopicsRemaining > 0) {
     estimatedFinishDays = Math.ceil(coreTopicsRemaining / topicsPerDayAvg);
-    const targetDate = new Date();
-    targetDate.setDate(targetDate.getDate() + estimatedFinishDays);
-    estimatedFinishDate = targetDate.toLocaleDateString('en-US', {
+    const targetKey = addDaysToLocalDate(todayStr, estimatedFinishDays);
+    const [ty, tm, td] = targetKey.split('-').map(Number);
+    estimatedFinishDate = new Date(Date.UTC(ty, tm - 1, td)).toLocaleDateString('en-US', {
+      timeZone: 'UTC',
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -278,19 +286,29 @@ export const getCurrentCurriculumState = async (userId, userTimezone) => {
     ),
   };
 
-  return {
-    currentLevel: currentCoreLevel,
-    completedItemMap,
-    levelsOverview,
-    quota: {
-      dailyQuota: trackState.csQuota,
-      csStreak: trackState.csStreak,
-      topicsDoneToday,
-    },
-    todaysMission,
-    paceInsights,
-    overallProgress,
-  };
+    return {
+      currentLevel: currentCoreLevel,
+      completedItemMap,
+      levelsOverview,
+      quota: {
+        dailyQuota: trackState.csQuota,
+        csStreak: trackState.csStreak,
+        topicsDoneToday,
+      },
+      todaysMission,
+      paceInsights,
+      overallProgress,
+    };
+  })();
+
+  inFlightCurrState.set(dedupeKey, task);
+  try {
+    return await task;
+  } finally {
+    if (inFlightCurrState.get(dedupeKey) === task) {
+      inFlightCurrState.delete(dedupeKey);
+    }
+  }
 };
 
 /**
@@ -432,10 +450,21 @@ export const toggleProgress = async ({
     }
   }
 
+  let stageSync = null;
+  if (itemType === 'topic') {
+    stageSync = await syncTopicToggleToStageProgress(
+      userId,
+      itemId,
+      Boolean(completed),
+      userTimezone
+    ).catch(() => null);
+  }
+
   return {
     progress,
     levelCompleted,
     nextLevelId,
+    stageSync,
   };
 };
 

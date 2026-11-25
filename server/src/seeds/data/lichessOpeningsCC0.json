@@ -1,0 +1,7783 @@
+{
+  "source": "https://github.com/lichess-org/chess-openings",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "generatedAt": "2026-11-21T15:43:27.056Z",
+  "totalVariations": 350,
+  "categoryCounts": {
+    "italian": 48,
+    "ruy_lopez": 52,
+    "sicilian": 56,
+    "french": 44,
+    "queens_gambit": 48,
+    "caro_kann": 30,
+    "london": 22,
+    "golden_rules": 50
+  },
+  "variations": [
+    {
+      "eco": "C50",
+      "name": "Italian Game",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+    },
+    {
+      "eco": "C42",
+      "name": "Petrov's Defense: Italian Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nf6 3. Bc4",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nf6",
+        "Bc4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "g8f6",
+        "f1c4"
+      ],
+      "fenAfter": "rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Anti-Fried Liver Defense",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 h6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "h6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "h7h6"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1pp1/2n4p/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Blackburne-Kostić Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nd4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "c6d4"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Giuoco Piano",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Hungarian Defense",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Be7",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Be7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8e7"
+      ],
+      "fenAfter": "r1bqk1nr/ppppbppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Paris Defense",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 d6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "d6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "d7d6"
+      ],
+      "fenAfter": "r1bqkbnr/ppp2ppp/2np4/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Rousseau Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 f5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f7f5"
+      ],
+      "fenAfter": "r1bqkbnr/pppp2pp/2n5/4pp2/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C55",
+      "name": "Italian Game: Two Knights Defense",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C47",
+      "name": "Four Knights Game: Italian Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Nc3",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "b1c3"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Giuoco Pianissimo",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "d3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "d2d3"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Jerome Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Bxf7+",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "Bxf7+"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "c4f7"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1Bpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Rosentreter Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d4",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "d2d4"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2BPP3/5N2/PPP2PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C51",
+      "name": "Italian Game: Evans Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "b4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b2b4"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/2b1p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C53",
+      "name": "Italian Game: Classical Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "c2c3"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C55",
+      "name": "Italian Game: Two Knights Defense, Modern Bishop's Opening",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "d3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "d2d3"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C56",
+      "name": "Italian Game: Two Knights Defense, Open Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d4",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "d2d4"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2BPP3/5N2/PPP2PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C57",
+      "name": "Italian Game: Two Knights Defense, Knight Attack",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Ng5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "f3g5"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4"
+    },
+    {
+      "eco": "C50",
+      "name": "Four Knights Game: Italian Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Nc3 Nf6",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "Nc3",
+        "Nf6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b1c3",
+        "g8f6"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Giuoco Pianissimo, Lucchini Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 f5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "d3",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "d2d3",
+        "f7f5"
+      ],
+      "fenAfter": "r1bqk1nr/pppp2pp/2n5/2b1pp2/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Giuoco Pianissimo, Normal",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Bc5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "d3",
+        "Bc5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "d2d3",
+        "f8c5"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5"
+    },
+    {
+      "eco": "C51",
+      "name": "Italian Game: Evans Gambit Accepted",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "b4",
+        "Bxb4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b2b4",
+        "c5b4"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/4p3/1bB1P3/5N2/P1PP1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C51",
+      "name": "Italian Game: Evans Gambit Declined",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "b4",
+        "Bb6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b2b4",
+        "c5b6"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/1bn5/4p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R w KQkq - 1 5"
+    },
+    {
+      "eco": "C51",
+      "name": "Italian Game: Evans Gambit, Fontaine Countergambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 b5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "b4",
+        "b5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b2b4",
+        "b7b5"
+      ],
+      "fenAfter": "r1bqk1nr/p1pp1ppp/2n5/1pb1p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C51",
+      "name": "Italian Game: Evans Gambit, Hein Countergambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 d5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "b4",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b2b4",
+        "d7d5"
+      ],
+      "fenAfter": "r1bqk1nr/ppp2ppp/2n5/2bpp3/1PB1P3/5N2/P1PP1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C53",
+      "name": "Italian Game: Classical Variation, Closed Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Qe7",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Qe7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "c2c3",
+        "d8e7"
+      ],
+      "fenAfter": "r1b1k1nr/ppppqppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5"
+    },
+    {
+      "eco": "C54",
+      "name": "Italian Game: Classical Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "c2c3",
+        "g8f6"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5"
+    },
+    {
+      "eco": "C55",
+      "name": "Italian Game: Two Knights Defense, Modern Bishop's Opening",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 Be7",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "d3",
+        "Be7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "d2d3",
+        "f8e7"
+      ],
+      "fenAfter": "r1bqk2r/ppppbppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5"
+    },
+    {
+      "eco": "C56",
+      "name": "Italian Game: Scotch Invitation Declined",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d4 d6",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "d4",
+        "d6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "d2d4",
+        "d7d6"
+      ],
+      "fenAfter": "r1bqkb1r/ppp2ppp/2np1n2/4p3/2BPP3/5N2/PPP2PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C57",
+      "name": "Italian Game: Two Knights Defense, Knight Attack, Normal Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Ng5",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "f3g5",
+        "d7d5"
+      ],
+      "fenAfter": "r1bqkb1r/ppp2ppp/2n2n2/3pp1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C57",
+      "name": "Italian Game: Two Knights Defense, Ponziani-Steinitz Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Nxe4",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Ng5",
+        "Nxe4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "f3g5",
+        "f6e4"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n5/4p1N1/2B1n3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C57",
+      "name": "Italian Game: Two Knights Defense, Traxler Counterattack",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Ng5",
+        "Bc5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "f3g5",
+        "f8c5"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 6 5"
+    },
+    {
+      "eco": "C47",
+      "name": "Four Knights Game: Italian Variation, Noa Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Nc3 Nxe4 5. Bxf7+",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Nc3",
+        "Nxe4",
+        "Bxf7+"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "b1c3",
+        "f6e4",
+        "c4f7"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1Bpp/2n5/4p3/4n3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Classical Variation, Albin Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. c3",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "O-O",
+        "Nf6",
+        "c3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "e1g1",
+        "g8f6",
+        "c2c3"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQ1RK1 b kq - 0 5"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Deutz Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 5. d4",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "O-O",
+        "Nf6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "e1g1",
+        "g8f6",
+        "d2d4"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2BPP3/5N2/PPP2PPP/RNBQ1RK1 b kq - 0 5"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Giuoco Pianissimo, Italian Four Knights Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 Nf6 5. Nc3",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "d3",
+        "Nf6",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "d2d3",
+        "g8f6",
+        "b1c3"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R b KQkq - 2 5"
+    },
+    {
+      "eco": "C51",
+      "name": "Italian Game: Evans Gambit Declined",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6 5. a4",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "b4",
+        "Bb6",
+        "a4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b2b4",
+        "c5b6",
+        "a2a4"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/1bn5/4p3/PPB1P3/5N2/2PP1PPP/RNBQK2R b KQkq - 0 5"
+    },
+    {
+      "eco": "C51",
+      "name": "Italian Game: Evans Gambit Declined, Cordel Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bb6 5. Bb2",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "b4",
+        "Bb6",
+        "Bb2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b2b4",
+        "c5b6",
+        "c1b2"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/1bn5/4p3/1PB1P3/5N2/PBPP1PPP/RN1QK2R b KQkq - 2 5"
+    },
+    {
+      "eco": "C53",
+      "name": "Italian Game: Bird's Attack",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. b4",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6",
+        "b4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "c2c3",
+        "g8f6",
+        "b2b4"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/1PB1P3/2P2N2/P2P1PPP/RNBQK2R b KQkq - 0 5"
+    },
+    {
+      "eco": "C54",
+      "name": "Italian Game: Classical Variation, Center Attack",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "c2c3",
+        "g8f6",
+        "d2d4"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2BPP3/2P2N2/PP3PPP/RNBQK2R b KQkq - 0 5"
+    },
+    {
+      "eco": "C54",
+      "name": "Italian Game: Classical Variation, Giuoco Pianissimo",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6",
+        "d3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "c2c3",
+        "g8f6",
+        "d2d3"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R b KQkq - 0 5"
+    },
+    {
+      "eco": "C56",
+      "name": "Italian Game: Scotch Gambit",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d4 exd4 5. O-O",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "d4",
+        "exd4",
+        "O-O"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "d2d4",
+        "e5d4",
+        "e1g1"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/8/2BpP3/5N2/PPP2PPP/RNBQ1RK1 b kq - 1 5"
+    },
+    {
+      "eco": "C56",
+      "name": "Italian Game: Two Knights Defense, Perreux Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d4 exd4 5. Ng5",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "d4",
+        "exd4",
+        "Ng5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "d2d4",
+        "e5d4",
+        "f3g5"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/6N1/2BpP3/8/PPP2PPP/RNBQK2R b KQkq - 1 5"
+    },
+    {
+      "eco": "C57",
+      "name": "Italian Game: Two Knights Defense, Traxler Counterattack, Bishop Sacrifice Line",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 5. Bxf7+",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Ng5",
+        "Bc5",
+        "Bxf7+"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "f3g5",
+        "f8c5",
+        "c4f7"
+      ],
+      "fenAfter": "r1bqk2r/pppp1Bpp/2n2n2/2b1p1N1/4P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5"
+    },
+    {
+      "eco": "C57",
+      "name": "Italian Game: Two Knights Defense, Traxler Counterattack, Knight Sacrifice Line",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 Bc5 5. Nxf7",
+      "plyCount": 9,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nf6",
+        "Ng5",
+        "Bc5",
+        "Nxf7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "g8f6",
+        "f3g5",
+        "f8c5",
+        "g5f7"
+      ],
+      "fenAfter": "r1bqk2r/pppp1Npp/2n2n2/2b1p3/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Giuoco Pianissimo",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Nc3 Nf6 5. O-O O-O",
+      "plyCount": 10,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "Nc3",
+        "Nf6",
+        "O-O",
+        "O-O"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b1c3",
+        "g8f6",
+        "e1g1",
+        "e8g8"
+      ],
+      "fenAfter": "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQ1RK1 w - - 8 6"
+    },
+    {
+      "eco": "C50",
+      "name": "Italian Game: Giuoco Pianissimo, Dubois Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. d3 f5 5. Ng5 f4",
+      "plyCount": 10,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "d3",
+        "f5",
+        "Ng5",
+        "f4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "d2d3",
+        "f7f5",
+        "f3g5",
+        "f5f4"
+      ],
+      "fenAfter": "r1bqk1nr/pppp2pp/2n5/2b1p1N1/2B1Pp2/3P4/PPP2PPP/RNBQK2R w KQkq - 0 6"
+    },
+    {
+      "eco": "C51",
+      "name": "Italian Game: Evans Gambit, Anderssen Variation",
+      "category": "italian",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. b4 Bxb4 5. c3 Be7",
+      "plyCount": 10,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "b4",
+        "Bxb4",
+        "c3",
+        "Be7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5",
+        "b2b4",
+        "c5b4",
+        "c2c3",
+        "b4e7"
+      ],
+      "fenAfter": "r1bqk1nr/ppppbppp/2n5/4p3/2B1P3/2P2N2/P2P1PPP/RNBQK2R w KQkq - 1 6"
+    },
+    {
+      "eco": "B00",
+      "name": "Nimzowitsch Defense: Pseudo-Spanish Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 Nc6 2. Bb5",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "Nc6",
+        "Bb5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "b8c6",
+        "f1b5"
+      ],
+      "fenAfter": "r1bqkbnr/pppppppp/2n5/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 2 2"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"
+    },
+    {
+      "eco": "C26",
+      "name": "Vienna Game: Stanley Variation, Reversed Spanish",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nc3 Nf6 3. Bc4 Bb4",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nc3",
+        "Nf6",
+        "Bc4",
+        "Bb4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "b1c3",
+        "g8f6",
+        "f1c4",
+        "f8b4"
+      ],
+      "fenAfter": "rnbqk2r/pppp1ppp/5n2/4p3/1bB1P3/2N5/PPPP1PPP/R1BQK1NR w KQkq - 4 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Alapin Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Bb4",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Bb4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8b4"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/1B2p3/1b2P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Brentano Gambit",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 g5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "g5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g7g5"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1p1p/2n5/1B2p1p1/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Bulgarian Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a5"
+      ],
+      "fenAfter": "r1bqkbnr/1ppp1ppp/2n5/pB2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Cozio Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nge7",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nge7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8e7"
+      ],
+      "fenAfter": "r1bqkb1r/ppppnppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Fianchetto Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 g6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "g6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g7g6"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1p1p/2n3p1/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Lucena Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Be7",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Be7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8e7"
+      ],
+      "fenAfter": "r1bqk1nr/ppppbppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Nürnberg Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 f6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "f6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f7f6"
+      ],
+      "fenAfter": "r1bqkbnr/pppp2pp/2n2p2/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Pollock Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Na5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Na5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "c6a5"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1ppp/8/nB2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Retreat Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nb8",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nb8"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "c6b8"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Rotary-Albany Gambit",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 b6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "b6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "b7b6"
+      ],
+      "fenAfter": "r1bqkbnr/p1pp1ppp/1pn5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Spanish Countergambit",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 d5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "d7d5"
+      ],
+      "fenAfter": "r1bqkbnr/ppp2ppp/2n5/1B1pp3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Vinogradov Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Qe7",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Qe7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "d8e7"
+      ],
+      "fenAfter": "r1b1kbnr/ppppqppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C61",
+      "name": "Ruy Lopez: Bird Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nd4",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nd4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "c6d4"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1ppp/8/1B2p3/3nP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C62",
+      "name": "Ruy Lopez: Steinitz Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 d6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "d6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "d7d6"
+      ],
+      "fenAfter": "r1bqkbnr/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C63",
+      "name": "Ruy Lopez: Schliemann Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 f5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f7f5"
+      ],
+      "fenAfter": "r1bqkbnr/pppp2pp/2n5/1B2pp2/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C64",
+      "name": "Ruy Lopez: Classical Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Bc5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8c5"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/1Bb1p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C65",
+      "name": "Ruy Lopez: Berlin Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8f6"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"
+    },
+    {
+      "eco": "C70",
+      "name": "Ruy Lopez: Morphy Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6"
+      ],
+      "fenAfter": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"
+    },
+    {
+      "eco": "C44",
+      "name": "Ponziani Opening: Spanish Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. c3 d5 4. Bb5",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "c3",
+        "d5",
+        "Bb5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "c2c3",
+        "d7d5",
+        "f1b5"
+      ],
+      "fenAfter": "r1bqkbnr/ppp2ppp/2n5/1B1pp3/4P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 1 4"
+    },
+    {
+      "eco": "C48",
+      "name": "Four Knights Game: Spanish Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Nc3",
+        "Nf6",
+        "Bb5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "b1c3",
+        "g8f6",
+        "f1b5"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4"
+    },
+    {
+      "eco": "C62",
+      "name": "Ruy Lopez: Steinitz Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "d6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "d7d6",
+        "d2d4"
+      ],
+      "fenAfter": "r1bqkbnr/ppp2ppp/2np4/1B2p3/3PP3/5N2/PPP2PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C63",
+      "name": "Ruy Lopez: Schliemann Defense, Dyckhoff Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 f5 4. Nc3",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "f5",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f7f5",
+        "b1c3"
+      ],
+      "fenAfter": "r1bqkbnr/pppp2pp/2n5/1B2pp2/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 1 4"
+    },
+    {
+      "eco": "C63",
+      "name": "Ruy Lopez: Schliemann Defense, Exchange Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 f5 4. Bxc6",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "f5",
+        "Bxc6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f7f5",
+        "b5c6"
+      ],
+      "fenAfter": "r1bqkbnr/pppp2pp/2B5/4pp2/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C63",
+      "name": "Ruy Lopez: Schliemann Defense, Jaenisch Gambit Accepted",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 f5 4. exf5",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "f5",
+        "exf5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f7f5",
+        "e4f5"
+      ],
+      "fenAfter": "r1bqkbnr/pppp2pp/2n5/1B2pP2/8/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C63",
+      "name": "Ruy Lopez: Schliemann Defense, Schönemann Attack",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 f5 4. d4",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "f5",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f7f5",
+        "d2d4"
+      ],
+      "fenAfter": "r1bqkbnr/pppp2pp/2n5/1B2pp2/3PP3/5N2/PPP2PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C64",
+      "name": "Ruy Lopez: Classical Variation, Central Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Bc5",
+        "c3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8c5",
+        "c2c3"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/1Bb1p3/4P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C64",
+      "name": "Ruy Lopez: Classical Variation, Spanish Wing Gambit",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. b4",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Bc5",
+        "b4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8c5",
+        "b2b4"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/1Bb1p3/1P2P3/5N2/P1PP1PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C65",
+      "name": "Ruy Lopez: Berlin Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6",
+        "O-O"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8f6",
+        "e1g1"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4"
+    },
+    {
+      "eco": "C65",
+      "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6",
+        "d3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8f6",
+        "d2d3"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C68",
+      "name": "Ruy Lopez: Exchange Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6",
+      "plyCount": 7,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Bxc6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6",
+        "b5c6"
+      ],
+      "fenAfter": "r1bqkbnr/1ppp1ppp/p1B5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4"
+    },
+    {
+      "eco": "C48",
+      "name": "Four Knights Game: Spanish Variation, Classical Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bc5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Nc3",
+        "Nf6",
+        "Bb5",
+        "Bc5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "b1c3",
+        "g8f6",
+        "f1b5",
+        "f8c5"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/1Bb1p3/4P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5"
+    },
+    {
+      "eco": "C48",
+      "name": "Four Knights Game: Spanish Variation, Rubinstein Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Nd4",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Nc3",
+        "Nf6",
+        "Bb5",
+        "Nd4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "b1c3",
+        "g8f6",
+        "f1b5",
+        "c6d4"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/5n2/1B2p3/3nP3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5"
+    },
+    {
+      "eco": "C49",
+      "name": "Four Knights Game: Spanish Variation, Double Spanish",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bb4",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Nc3",
+        "Nf6",
+        "Bb5",
+        "Bb4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "b1c3",
+        "g8f6",
+        "f1b5",
+        "f8b4"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/1B2p3/1b2P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Cozio Defense, Paulsen Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nge7 4. Nc3 g6",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nge7",
+        "Nc3",
+        "g6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8e7",
+        "b1c3",
+        "g7g6"
+      ],
+      "fenAfter": "r1bqkb1r/ppppnp1p/2n3p1/1B2p3/4P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C60",
+      "name": "Ruy Lopez: Fianchetto Defense, Kevitz Gambit",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 g6 4. c3 f5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "g6",
+        "c3",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g7g6",
+        "c2c3",
+        "f7f5"
+      ],
+      "fenAfter": "r1bqkbnr/pppp3p/2n3p1/1B2pp2/4P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C64",
+      "name": "Ruy Lopez: Classical Defense, Boden Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 Qe7",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Bc5",
+        "c3",
+        "Qe7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8c5",
+        "c2c3",
+        "d8e7"
+      ],
+      "fenAfter": "r1b1k1nr/ppppqppp/2n5/1Bb1p3/4P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5"
+    },
+    {
+      "eco": "C64",
+      "name": "Ruy Lopez: Classical Variation, Charousek Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 Bb6",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Bc5",
+        "c3",
+        "Bb6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8c5",
+        "c2c3",
+        "c5b6"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/1bn5/1B2p3/4P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5"
+    },
+    {
+      "eco": "C64",
+      "name": "Ruy Lopez: Classical Variation, Cordel Gambit",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 f5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Bc5",
+        "c3",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8c5",
+        "c2c3",
+        "f7f5"
+      ],
+      "fenAfter": "r1bqk1nr/pppp2pp/2n5/1Bb1pp2/4P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C64",
+      "name": "Ruy Lopez: Classical Variation, Konikowski Gambit",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 d5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Bc5",
+        "c3",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "f8c5",
+        "c2c3",
+        "d7d5"
+      ],
+      "fenAfter": "r1bqk1nr/ppp2ppp/2n5/1Bbpp3/4P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C65",
+      "name": "Ruy Lopez: Berlin Defense, Anti-Berlin Variation, Mortimer Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. d3 Ne7",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6",
+        "d3",
+        "Ne7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8f6",
+        "d2d3",
+        "c6e7"
+      ],
+      "fenAfter": "r1bqkb1r/ppppnppp/5n2/1B2p3/4P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5"
+    },
+    {
+      "eco": "C65",
+      "name": "Ruy Lopez: Berlin Defense, Beverwijk Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Bc5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6",
+        "O-O",
+        "Bc5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8f6",
+        "e1g1",
+        "f8c5"
+      ],
+      "fenAfter": "r1bqk2r/pppp1ppp/2n2n2/1Bb1p3/4P3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 6 5"
+    },
+    {
+      "eco": "C65",
+      "name": "Ruy Lopez: Berlin Defense, Fishing Pole Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Ng4",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6",
+        "O-O",
+        "Ng4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8f6",
+        "e1g1",
+        "f6g4"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n5/1B2p3/4P1n1/5N2/PPPP1PPP/RNBQ1RK1 w kq - 6 5"
+    },
+    {
+      "eco": "C66",
+      "name": "Ruy Lopez: Berlin Defense, Improved Steinitz Defense",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O d6",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6",
+        "O-O",
+        "d6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8f6",
+        "e1g1",
+        "d7d6"
+      ],
+      "fenAfter": "r1bqkb1r/ppp2ppp/2np1n2/1B2p3/4P3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 5"
+    },
+    {
+      "eco": "C67",
+      "name": "Ruy Lopez: Berlin Defense, Rio Gambit Accepted",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6",
+        "O-O",
+        "Nxe4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "g8f6",
+        "e1g1",
+        "f6e4"
+      ],
+      "fenAfter": "r1bqkb1r/pppp1ppp/2n5/1B2p3/4n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 5"
+    },
+    {
+      "eco": "C68",
+      "name": "Ruy Lopez: Exchange Variation, Lutikov Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 bxc6",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Bxc6",
+        "bxc6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6",
+        "b5c6",
+        "b7c6"
+      ],
+      "fenAfter": "r1bqkbnr/2pp1ppp/p1p5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C70",
+      "name": "Ruy Lopez: Bird's Defense Deferred",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nd4",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Ba4",
+        "Nd4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6",
+        "b5a4",
+        "c6d4"
+      ],
+      "fenAfter": "r1bqkbnr/1ppp1ppp/p7/4p3/B2nP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5"
+    },
+    {
+      "eco": "C70",
+      "name": "Ruy Lopez: Morphy Defense, Alapin's Defense Deferred",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Bb4",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Ba4",
+        "Bb4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6",
+        "b5a4",
+        "f8b4"
+      ],
+      "fenAfter": "r1bqk1nr/1ppp1ppp/p1n5/4p3/Bb2P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5"
+    },
+    {
+      "eco": "C70",
+      "name": "Ruy Lopez: Morphy Defense, Caro Variation",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 b5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Ba4",
+        "b5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6",
+        "b5a4",
+        "b7b5"
+      ],
+      "fenAfter": "r1bqkbnr/2pp1ppp/p1n5/1p2p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5"
+    },
+    {
+      "eco": "C70",
+      "name": "Ruy Lopez: Morphy Defense, Classical Defense Deferred",
+      "category": "ruy_lopez",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Bc5",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Ba4",
+        "Bc5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6",
+        "b5a4",
+        "f8c5"
+      ],
+      "fenAfter": "r1bqk1nr/1ppp1ppp/p1n5/2b1p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense",
+      "category": "sicilian",
+      "pgn": "1. e4 c5",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "c5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+    },
+    {
+      "eco": "A00",
+      "name": "Hungarian Opening: Sicilian Invitation",
+      "category": "sicilian",
+      "pgn": "1. g3 c5",
+      "plyCount": 2,
+      "movesSan": [
+        "g3",
+        "c5"
+      ],
+      "movesUci": [
+        "g2g3",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/8/6P1/PPPPPP1P/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A04",
+      "name": "Zukertort Opening: Sicilian Invitation",
+      "category": "sicilian",
+      "pgn": "1. Nf3 c5",
+      "plyCount": 2,
+      "movesSan": [
+        "Nf3",
+        "c5"
+      ],
+      "movesUci": [
+        "g1f3",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2"
+    },
+    {
+      "eco": "A21",
+      "name": "English Opening: King's English Variation, Reversed Sicilian",
+      "category": "sicilian",
+      "pgn": "1. c4 e5 2. Nc3",
+      "plyCount": 3,
+      "movesSan": [
+        "c4",
+        "e5",
+        "Nc3"
+      ],
+      "movesUci": [
+        "c2c4",
+        "e7e5",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/2P5/2N5/PP1PPPPP/R1BQKBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Amazon Attack",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Qg4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Qg4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "d1g4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P1Q1/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Bowdler Attack",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Bc4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Bc4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "f1c4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Brick Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nh3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nh3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1h3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/7N/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Czerniak Attack",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. b3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "b3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b2b3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Keres Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Ne2",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Ne2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1e2"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPPNPPP/RNBQKB1R b KQkq - 1 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: King David's Opening",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Ke2",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Ke2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "e1e2"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPPKPPP/RNBQ1BNR b kq - 1 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Kronberger Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Na3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Na3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b1a3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/N7/PPPP1PPP/R1BQKBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Lasker-Dunne Attack",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. g3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "g3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g2g3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/6P1/PPPP1P1P/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Mengarini Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. a3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "a3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "a2a3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/P7/1PPP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Myers Attack, with a4",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. a4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "a4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "a2a4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/P3P3/8/1PPP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Myers Attack, with h4",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. h4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "h4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "h2h4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P2P/8/PPPP1PP1/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Staunton-Cochrane Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. c4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "c4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "c2c4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Wing Gambit",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. b4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "b4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b2b4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B21",
+      "name": "Sicilian Defense: McDonnell Attack",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. f4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "f4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "f2f4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B21",
+      "name": "Sicilian Defense: Smith-Morra Gambit",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. d4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "d2d4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B22",
+      "name": "Sicilian Defense: Alapin Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. c3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "c3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "c2c3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B23",
+      "name": "Sicilian Defense: Closed",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nc3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "B50",
+      "name": "Sicilian Defense",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 d6 3. d4",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "d7d6",
+        "d2d4"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/3p4/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3"
+    },
+    {
+      "eco": "B50",
+      "name": "Sicilian Defense",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 d6 3. d4 cxd4",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6",
+        "d4",
+        "cxd4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "d7d6",
+        "d2d4",
+        "c5d4"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4"
+    },
+    {
+      "eco": "A04",
+      "name": "Zukertort Defense: Sicilian Knight Variation",
+      "category": "sicilian",
+      "pgn": "1. Nf3 Na6 2. e4 c5",
+      "plyCount": 4,
+      "movesSan": [
+        "Nf3",
+        "Na6",
+        "e4",
+        "c5"
+      ],
+      "movesUci": [
+        "g1f3",
+        "b8a6",
+        "e2e4",
+        "c7c5"
+      ],
+      "fenAfter": "r1bqkbnr/pp1ppppp/n7/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "A07",
+      "name": "King's Indian Attack: Sicilian Variation",
+      "category": "sicilian",
+      "pgn": "1. Nf3 d5 2. g3 c5",
+      "plyCount": 4,
+      "movesSan": [
+        "Nf3",
+        "d5",
+        "g3",
+        "c5"
+      ],
+      "movesUci": [
+        "g1f3",
+        "d7d5",
+        "g2g3",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2pp4/8/5NP1/PPPPPP1P/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "A25",
+      "name": "English Opening: King's English Variation, Reversed Closed Sicilian",
+      "category": "sicilian",
+      "pgn": "1. c4 e5 2. Nc3 Nc6",
+      "plyCount": 4,
+      "movesSan": [
+        "c4",
+        "e5",
+        "Nc3",
+        "Nc6"
+      ],
+      "movesUci": [
+        "c2c4",
+        "e7e5",
+        "b1c3",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1ppp/2n5/4p3/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq - 2 3"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Czerniak Attack, Queen Fianchetto Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. b3 b6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "b3",
+        "b6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b2b3",
+        "b7b6"
+      ],
+      "fenAfter": "rnbqkbnr/p2ppppp/1p6/2p5/4P3/1P6/P1PP1PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "B23",
+      "name": "Sicilian Defense: Closed",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nc3 e6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nc3",
+        "e6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b1c3",
+        "e7e6"
+      ],
+      "fenAfter": "rnbqkbnr/pp1p1ppp/4p3/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "B23",
+      "name": "Sicilian Defense: Closed, Traditional",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nc3 Nc6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nc3",
+        "Nc6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b1c3",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense: Brussels Gambit",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 f5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1pp1pp/8/2p2p2/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense: Bücker Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 h6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "h6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "h7h6"
+      ],
+      "fenAfter": "rnbqkbnr/pp1pppp1/7p/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense: Hyperaccelerated Dragon",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 g6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "g6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "g7g6"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppp1p/6p1/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense: Jalalabad Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 e5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "e5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "e7e5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1p1ppp/8/2p1p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense: Katalimov Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 b6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "b6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "b7b6"
+      ],
+      "fenAfter": "rnbqkbnr/p2ppppp/1p6/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense: Mongoose Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 Qa5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "Qa5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "d8a5"
+      ],
+      "fenAfter": "rnb1kbnr/pp1ppppp/8/q1p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense: Polish Gambit",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 b5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "b5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "b7b5"
+      ],
+      "fenAfter": "rnbqkbnr/p2ppppp/8/1pp5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "B27",
+      "name": "Sicilian Defense: Quinteros Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 Qc7",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "Qc7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "d8c7"
+      ],
+      "fenAfter": "rnb1kbnr/ppqppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+    },
+    {
+      "eco": "B28",
+      "name": "Sicilian Defense: O'Kelly Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 a6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "a6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "a7a6"
+      ],
+      "fenAfter": "rnbqkbnr/1p1ppppp/p7/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "B29",
+      "name": "Sicilian Defense: Nimzowitsch Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 Nf6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "Nf6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/pp1ppppp/5n2/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+    },
+    {
+      "eco": "B30",
+      "name": "Sicilian Defense: Old Sicilian",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 Nc6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "Nc6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/pp1ppppp/2n5/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+    },
+    {
+      "eco": "B40",
+      "name": "Sicilian Defense: French Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 e6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "e6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "e7e6"
+      ],
+      "fenAfter": "rnbqkbnr/pp1p1ppp/4p3/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "B50",
+      "name": "Sicilian Defense: Modern Variations",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nf3 d6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "g1f3",
+        "d7d6"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Franco-Sicilian Defense",
+      "category": "sicilian",
+      "pgn": "1. e4 e6 2. d4 c5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "c5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1p1ppp/4p3/2p5/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "A08",
+      "name": "King's Indian Attack: Sicilian Variation",
+      "category": "sicilian",
+      "pgn": "1. Nf3 d5 2. g3 c5 3. Bg2",
+      "plyCount": 5,
+      "movesSan": [
+        "Nf3",
+        "d5",
+        "g3",
+        "c5",
+        "Bg2"
+      ],
+      "movesUci": [
+        "g1f3",
+        "d7d5",
+        "g2g3",
+        "c7c5",
+        "f1g2"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2pp4/8/5NP1/PPPPPPBP/RNBQK2R b KQkq - 1 3"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Euwe Attack, Prins Gambit",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. b3 d5 3. Bb2",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "b3",
+        "d5",
+        "Bb2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b2b3",
+        "d7d5",
+        "c1b2"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2pp4/4P3/1P6/PBPP1PPP/RN1QKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Wing Gambit, Abrahams Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. b4 cxb4 3. Bb2",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "b4",
+        "cxb4",
+        "Bb2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b2b4",
+        "c5b4",
+        "c1b2"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/8/1p2P3/8/PBPP1PPP/RN1QKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Wing Gambit, Marshall Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. b4 cxb4 3. a3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "b4",
+        "cxb4",
+        "a3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b2b4",
+        "c5b4",
+        "a2a3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/8/1p2P3/P7/2PP1PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B20",
+      "name": "Sicilian Defense: Wing Gambit, Santasiere Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. b4 cxb4 3. c4",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "b4",
+        "cxb4",
+        "c4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b2b4",
+        "c5b4",
+        "c2c4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/8/1pP1P3/8/P2P1PPP/RNBQKBNR b KQkq c3 0 3"
+    },
+    {
+      "eco": "B21",
+      "name": "Sicilian Defense: Halasz Gambit",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. d4 cxd4 3. f4",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "d4",
+        "cxd4",
+        "f4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "d2d4",
+        "c5d4",
+        "f2f4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/8/3pPP2/8/PPP3PP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B21",
+      "name": "Sicilian Defense: McDonnell Attack, Toilet Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. f4 d5 3. Nc3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "f4",
+        "d5",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "f2f4",
+        "d7d5",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2pp4/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "B21",
+      "name": "Sicilian Defense: Morphy Gambit",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. d4 cxd4 3. Nf3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "d4",
+        "cxd4",
+        "Nf3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "d2d4",
+        "c5d4",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/8/3pP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "B21",
+      "name": "Sicilian Defense: Smith-Morra Gambit",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. d4 cxd4 3. c3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "d4",
+        "cxd4",
+        "c3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "d2d4",
+        "c5d4",
+        "c2c3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/8/3pP3/2P5/PP3PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B23",
+      "name": "Sicilian Defense: Closed",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nc3 e6 3. g3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nc3",
+        "e6",
+        "g3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b1c3",
+        "e7e6",
+        "g2g3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1p1ppp/4p3/2p5/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B23",
+      "name": "Sicilian Defense: Closed, Chameleon Variation",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nc3 Nc6 3. Nge2",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nc3",
+        "Nc6",
+        "Nge2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b1c3",
+        "b8c6",
+        "g1e2"
+      ],
+      "fenAfter": "r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2N5/PPPPNPPP/R1BQKB1R b KQkq - 3 3"
+    },
+    {
+      "eco": "B23",
+      "name": "Sicilian Defense: Grand Prix Attack",
+      "category": "sicilian",
+      "pgn": "1. e4 c5 2. Nc3 Nc6 3. f4",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c5",
+        "Nc3",
+        "Nc6",
+        "f4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c5",
+        "b1c3",
+        "b8c6",
+        "f2f4"
+      ],
+      "fenAfter": "r1bqkbnr/pp1ppppp/2n5/2p5/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense",
+      "category": "french",
+      "pgn": "1. e4 e6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "e6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A40",
+      "name": "Englund Gambit Declined: Reversed French",
+      "category": "french",
+      "pgn": "1. d4 e5 2. e3",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "e5",
+        "e3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "e7e5",
+        "e2e3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/3P4/4P3/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Banzai-Leong Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. b4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "b4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "b2b4"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Bird Invitation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. Bb5",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "Bb5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "f1b5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/1B6/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Chigorin Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. Qe2",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "Qe2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d1e2"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/8/PPPPQPPP/RNB1KBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Horwitz Attack",
+      "category": "french",
+      "pgn": "1. e4 e6 2. b3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "b3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "b2b3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: King's Indian Attack",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Knight Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. Nf3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "Nf3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: La Bourdonnais Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. f4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "f4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "f2f4"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Normal Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Queen's Knight",
+      "category": "french",
+      "pgn": "1. e4 e6 2. Nc3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Réti-Spielmann Attack",
+      "category": "french",
+      "pgn": "1. e4 e6 2. g3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "g3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "g2g3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/4P3/6P1/PPPP1P1P/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Steiner Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. c4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "c4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "c2c4"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Steinitz Attack",
+      "category": "french",
+      "pgn": "1. e4 e6 2. e5",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e6",
+        "e5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "e4e5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "B00",
+      "name": "Nimzowitsch Defense: French Connection",
+      "category": "french",
+      "pgn": "1. e4 Nc6 2. Nc3 e6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "Nc6",
+        "Nc3",
+        "e6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "b8c6",
+        "b1c3",
+        "e7e6"
+      ],
+      "fenAfter": "r1bqkbnr/pppp1ppp/2n1p3/8/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Baeuerle Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 b5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "b5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "b7b5"
+      ],
+      "fenAfter": "rnbqkbnr/p1pp1ppp/4p3/1p6/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Franco-Hiva Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 f5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp2pp/4p3/5p2/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: King's Indian Attack, Franco-Hiva Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d3 f5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d3",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d3",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp2pp/4p3/5p2/4P3/3P4/PPP2PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Knight Variation, Franco-Hiva Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. Nf3 f5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "e6",
+        "Nf3",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "g1f3",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp2pp/4p3/5p2/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Mediterranean Defense",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 Nf6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "Nf6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/pppp1ppp/4pn2/8/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 1 3"
+    },
+    {
+      "eco": "C00",
+      "name": "Rat Defense: Small Center Defense",
+      "category": "french",
+      "pgn": "1. d4 e6 2. e4 d6",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "e6",
+        "e4",
+        "d6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "e7e6",
+        "e2e4",
+        "d7d6"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/3pp3/8/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "A43",
+      "name": "Benoni Defense: French Benoni",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 c5 3. d5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "c5",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "c7c5",
+        "d4d5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1p1ppp/4p3/2pP4/4P3/8/PPP2PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Alapin Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. Be3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Be3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "c1e3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/4B3/PPP2PPP/RN1QKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Banzai-Leong Gambit, Pinova Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. b4 Bxb4 3. e5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "b4",
+        "Bxb4",
+        "e5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "b2b4",
+        "f8b4",
+        "e4e5"
+      ],
+      "fenAfter": "rnbqk1nr/pppp1ppp/4p3/4P3/1b6/8/P1PP1PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Diemer-Duhm Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. c4",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "c4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "c2c4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/2PPP3/8/PP3PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Franco-Hiva Gambit Accepted",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 f5 3. exf5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "f5",
+        "exf5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "f7f5",
+        "e4f5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp2pp/4p3/5P2/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Horwitz Attack, Papa-Ticulat Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. b3 d5 3. Bb2",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "b3",
+        "d5",
+        "Bb2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "b2b3",
+        "d7d5",
+        "c1b2"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/4P3/1P6/PBPP1PPP/RN1QKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Morphy Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. Nh3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Nh3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "g1h3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/7N/PPP2PPP/RNBQKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Pelikan Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. Nc3 d5 3. f4",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "Nc3",
+        "d5",
+        "f4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "b1c3",
+        "d7d5",
+        "f2f4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/4PP2/2N5/PPPP2PP/R1BQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Perseus Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. Nf3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Nf3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Schlechter Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. Bd3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Bd3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "f1d3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/3B4/PPP2PPP/RNBQK1NR b KQkq - 1 3"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Two Knights Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. Nf3 d5 3. Nc3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "Nf3",
+        "d5",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "g1f3",
+        "d7d5",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "C01",
+      "name": "French Defense: Exchange Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. exd5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "exd5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "e4d5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "C02",
+      "name": "French Defense: Advance Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. e5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "e5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "e4e5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "C03",
+      "name": "French Defense: Tarrasch Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. Nd2",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Nd2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "b1d2"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPPN1PPP/R1BQKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "C10",
+      "name": "French Defense: Paulsen Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. Nc3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "A08",
+      "name": "King's Indian Attack: French Variation",
+      "category": "french",
+      "pgn": "1. Nf3 d5 2. g3 c5 3. Bg2 Nc6",
+      "plyCount": 6,
+      "movesSan": [
+        "Nf3",
+        "d5",
+        "g3",
+        "c5",
+        "Bg2",
+        "Nc6"
+      ],
+      "movesUci": [
+        "g1f3",
+        "d7d5",
+        "g2g3",
+        "c7c5",
+        "f1g2",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/pp2pppp/2n5/2pp4/8/5NP1/PPPPPPBP/RNBQK2R w KQkq - 2 4"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: Diemer-Duhm Gambit Accepted",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. c4 dxe4",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "c4",
+        "dxe4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5e4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/8/2PPp3/8/PP3PPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "C00",
+      "name": "French Defense: La Bourdonnais Variation, Reuter Gambit",
+      "category": "french",
+      "pgn": "1. e4 e6 2. f4 d5 3. Nf3 dxe4",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e6",
+        "f4",
+        "d5",
+        "Nf3",
+        "dxe4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "f2f4",
+        "d7d5",
+        "g1f3",
+        "d5e4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/8/4pP2/5N2/PPPP2PP/RNBQKB1R w KQkq - 0 4"
+    },
+    {
+      "eco": "C02",
+      "name": "French Defense: Advance Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. e5 c5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "e5",
+        "c5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "e4e5",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "C02",
+      "name": "French Defense: Advance Variation, Extended Bishop Swap",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. e5 Bd7",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "e5",
+        "Bd7"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "e4e5",
+        "c8d7"
+      ],
+      "fenAfter": "rn1qkbnr/pppb1ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4"
+    },
+    {
+      "eco": "C03",
+      "name": "French Defense: Tarrasch Variation, Guimard Defense",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. Nd2 Nc6",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Nd2",
+        "Nc6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "b1d2",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/ppp2ppp/2n1p3/3p4/3PP3/8/PPPN1PPP/R1BQKBNR w KQkq - 2 4"
+    },
+    {
+      "eco": "C03",
+      "name": "French Defense: Tarrasch Variation, Haberditz Variation",
+      "category": "french",
+      "pgn": "1. e4 e6 2. d4 d5 3. Nd2 f5",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Nd2",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e6",
+        "d2d4",
+        "d7d5",
+        "b1d2",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp3pp/4p3/3p1p2/3PP3/8/PPPN1PPP/R1BQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A04",
+      "name": "Zukertort Opening: Queen's Gambit Invitation",
+      "category": "queens_gambit",
+      "pgn": "1. Nf3 e6",
+      "plyCount": 2,
+      "movesSan": [
+        "Nf3",
+        "e6"
+      ],
+      "movesUci": [
+        "g1f3",
+        "e7e6"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2"
+    },
+    {
+      "eco": "D10",
+      "name": "Slav Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c6",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "D30",
+      "name": "Queen's Gambit Declined",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 e6",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "e6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "e7e6"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "D10",
+      "name": "Slav Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c6 3. Nc3",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "Nc3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "D10",
+      "name": "Slav Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c6 3. Nc3 dxc4",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "Nc3",
+        "dxc4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6",
+        "b1c3",
+        "d5c4"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/8/2pP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D23",
+      "name": "Queen's Gambit Accepted",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. Nf3 Nf6",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Nf3",
+        "Nf6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "g1f3",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/ppp1pppp/5n2/8/2pP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 2 4"
+    },
+    {
+      "eco": "D32",
+      "name": "Tarrasch Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 e6 3. Nc3 c5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nc3",
+        "c5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "e7e6",
+        "b1c3",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp3ppp/4p3/2pp4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D43",
+      "name": "Semi-Slav Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6",
+      "plyCount": 8,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "Nf3",
+        "Nf6",
+        "Nc3",
+        "e6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6",
+        "g1f3",
+        "g8f6",
+        "b1c3",
+        "e7e6"
+      ],
+      "fenAfter": "rnbqkb1r/pp3ppp/2p1pn2/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 5"
+    },
+    {
+      "eco": "D53",
+      "name": "Queen's Gambit Declined",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7",
+      "plyCount": 8,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nc3",
+        "Nf6",
+        "Bg5",
+        "Be7"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "e7e6",
+        "b1c3",
+        "g8f6",
+        "c1g5",
+        "f8e7"
+      ],
+      "fenAfter": "rnbqk2r/ppp1bppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq - 4 5"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit Declined: Austrian Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c5",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2pp4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit Declined: Baltic Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Bf5",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Bf5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c8f5"
+      ],
+      "fenAfter": "rn1qkbnr/ppp1pppp/8/3p1b2/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 1 3"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit Declined: Marshall Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nf6",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nf6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/ppp1pppp/5n2/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 1 3"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit Declined: Zilbermints Gambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 b5",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "b5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "b7b5"
+      ],
+      "fenAfter": "rnbqkbnr/p1p1pppp/8/1p1p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "D07",
+      "name": "Queen's Gambit Declined: Chigorin Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nc6",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nc6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/ppp1pppp/2n5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 1 3"
+    },
+    {
+      "eco": "D08",
+      "name": "Queen's Gambit Declined: Albin Countergambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 e5",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "e5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "e7e5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/8/3pp3/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit Declined: Baltic Defense, Queen Attack",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Bf5 3. Qb3",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Bf5",
+        "Qb3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c8f5",
+        "d1b3"
+      ],
+      "fenAfter": "rn1qkbnr/ppp1pppp/8/3p1b2/2PP4/1Q6/PP2PPPP/RNB1KBNR b KQkq - 2 3"
+    },
+    {
+      "eco": "D07",
+      "name": "Queen's Gambit Declined: Chigorin Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nc6 3. Nc3",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nc6",
+        "Nc3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "b8c6",
+        "b1c3"
+      ],
+      "fenAfter": "r1bqkbnr/ppp1pppp/2n5/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 2 3"
+    },
+    {
+      "eco": "D10",
+      "name": "Slav Defense: Diemer Gambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c6 3. e4",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "e4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6",
+        "e2e4"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/2PPP3/8/PP3PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "D10",
+      "name": "Slav Defense: Exchange Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c6 3. cxd5",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "cxd5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6",
+        "c4d5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PP2PPPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "D11",
+      "name": "Slav Defense: Modern Line",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c6 3. Nf3",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "Nf3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/5N2/PP2PPPP/RNBQKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Accelerated Mannheim Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. Qa4+",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Qa4+"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "d1a4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/8/Q1pP4/8/PP2PPPP/RNB1KBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Old Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. e3",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "e3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "e2e3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/8/2pP4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Saduleto Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. e4",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "e4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "e2e4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/8/2pPP3/8/PP3PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "D21",
+      "name": "Queen's Gambit Accepted: Normal Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. Nf3",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Nf3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/8/2pP4/5N2/PP2PPPP/RNBQKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "D31",
+      "name": "Queen's Gambit Declined: Queen's Knight Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 e6 3. Nc3",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nc3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "e7e6",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit Declined: Austrian Attack, Salvio Countergambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c5 3. dxc5 d4",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c5",
+        "dxc5",
+        "d4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c5",
+        "d4c5",
+        "d5d4"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2P5/2Pp4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit Declined: Austrian Defense, Gusev Countergambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c5 3. cxd5 Nf6",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c5",
+        "cxd5",
+        "Nf6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c5",
+        "c4d5",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/pp2pppp/5n2/2pP4/3P4/8/PP2PPPP/RNBQKBNR w KQkq - 1 4"
+    },
+    {
+      "eco": "D06",
+      "name": "Queen's Gambit Declined: Marshall Defense, Tan Gambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nf6 3. cxd5 c6",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nf6",
+        "cxd5",
+        "c6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "g8f6",
+        "c4d5",
+        "c7c6"
+      ],
+      "fenAfter": "rnbqkb1r/pp2pppp/2p2n2/3P4/3P4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D07",
+      "name": "Queen's Gambit Declined: Chigorin Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nc6 3. Nc3 dxc4",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nc6",
+        "Nc3",
+        "dxc4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "b8c6",
+        "b1c3",
+        "d5c4"
+      ],
+      "fenAfter": "r1bqkbnr/ppp1pppp/2n5/8/2pP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D07",
+      "name": "Queen's Gambit Declined: Chigorin Defense, Exchange Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nc6 3. cxd5 Qxd5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nc6",
+        "cxd5",
+        "Qxd5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "b8c6",
+        "c4d5",
+        "d8d5"
+      ],
+      "fenAfter": "r1b1kbnr/ppp1pppp/2n5/3q4/3P4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D07",
+      "name": "Queen's Gambit Declined: Chigorin Defense, Lazard Gambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nc6 3. Nf3 e5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nc6",
+        "Nf3",
+        "e5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "b8c6",
+        "g1f3",
+        "e7e5"
+      ],
+      "fenAfter": "r1bqkbnr/ppp2ppp/2n5/3pp3/2PP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 0 4"
+    },
+    {
+      "eco": "D07",
+      "name": "Queen's Gambit Declined: Chigorin Defense, Main Line",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nc6 3. Nf3 Bg4",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nc6",
+        "Nf3",
+        "Bg4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "b8c6",
+        "g1f3",
+        "c8g4"
+      ],
+      "fenAfter": "r2qkbnr/ppp1pppp/2n5/3p4/2PP2b1/5N2/PP2PPPP/RNBQKB1R w KQkq - 3 4"
+    },
+    {
+      "eco": "D07",
+      "name": "Queen's Gambit Declined: Chigorin Defense, Tartakower Gambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 Nc6 3. Nc3 e5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "Nc6",
+        "Nc3",
+        "e5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "b8c6",
+        "b1c3",
+        "e7e5"
+      ],
+      "fenAfter": "r1bqkbnr/ppp2ppp/2n5/3pp3/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D10",
+      "name": "Slav Defense: Winawer Countergambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 c6 3. Nc3 e5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "Nc3",
+        "e5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "c7c6",
+        "b1c3",
+        "e7e5"
+      ],
+      "fenAfter": "rnbqkbnr/pp3ppp/2p5/3pp3/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Central Variation, Alekhine System",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. e4 Nf6",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "e4",
+        "Nf6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "e2e4",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/ppp1pppp/5n2/8/2pPP3/8/PP3PPP/RNBQKBNR w KQkq - 1 4"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Central Variation, Greco Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. e4 b5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "e4",
+        "b5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "e2e4",
+        "b7b5"
+      ],
+      "fenAfter": "rnbqkbnr/p1p1pppp/8/1p6/2pPP3/8/PP3PPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Central Variation, McDonnell Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. e4 e5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "e4",
+        "e5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "e2e4",
+        "e7e5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/8/4p3/2pPP3/8/PP3PPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Central Variation, Modern Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. e4 Nc6",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "e4",
+        "Nc6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "e2e4",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/ppp1pppp/2n5/8/2pPP3/8/PP3PPP/RNBQKBNR w KQkq - 1 4"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Central Variation, Rubinstein Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. e4 c5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "e4",
+        "c5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "e2e4",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2p5/2pPP3/8/PP3PPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D20",
+      "name": "Queen's Gambit Accepted: Schwartz Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. e4 f5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "e4",
+        "f5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "e2e4",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1p1pp/8/5p2/2pPP3/8/PP3PPP/RNBQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D21",
+      "name": "Queen's Gambit Accepted: Godes Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. Nf3 Nd7",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Nf3",
+        "Nd7"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "g1f3",
+        "b8d7"
+      ],
+      "fenAfter": "r1bqkbnr/pppnpppp/8/8/2pP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 2 4"
+    },
+    {
+      "eco": "D21",
+      "name": "Queen's Gambit Accepted: Gunsberg Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. Nf3 c5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Nf3",
+        "c5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "g1f3",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2p5/2pP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 0 4"
+    },
+    {
+      "eco": "D21",
+      "name": "Queen's Gambit Accepted: Rosenthal Variation",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. Nf3 e6",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Nf3",
+        "e6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "g1f3",
+        "e7e6"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/8/2pP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 0 4"
+    },
+    {
+      "eco": "D21",
+      "name": "Queen's Gambit Accepted: Slav Gambit",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. Nf3 b5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Nf3",
+        "b5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "g1f3",
+        "b7b5"
+      ],
+      "fenAfter": "rnbqkbnr/p1p1pppp/8/1p6/2pP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 0 4"
+    },
+    {
+      "eco": "D22",
+      "name": "Queen's Gambit Accepted: Alekhine Defense",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 dxc4 3. Nf3 a6",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Nf3",
+        "a6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "d5c4",
+        "g1f3",
+        "a7a6"
+      ],
+      "fenAfter": "rnbqkbnr/1pp1pppp/p7/8/2pP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 0 4"
+    },
+    {
+      "eco": "D30",
+      "name": "Queen's Gambit Declined: Tarrasch Defense, Pseudo-Tarrasch",
+      "category": "queens_gambit",
+      "pgn": "1. d4 d5 2. c4 e6 3. Nf3 c5",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nf3",
+        "c5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c2c4",
+        "e7e6",
+        "g1f3",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp3ppp/4p3/2pp4/2PP4/5N2/PP2PPPP/RNBQKB1R w KQkq - 0 4"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "c6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. Nc3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c6",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A11",
+      "name": "English Opening: Caro-Kann Defensive System",
+      "category": "caro_kann",
+      "pgn": "1. c4 c6",
+      "plyCount": 2,
+      "movesSan": [
+        "c4",
+        "c6"
+      ],
+      "movesUci": [
+        "c2c4",
+        "c7c6"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/2P5/8/PP1PPPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Accelerated Panov Attack",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. c4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c6",
+        "c4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "c2c4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/2P1P3/8/PP1P1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Breyer Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/4P3/3P4/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Euwe Attack",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. b3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c6",
+        "b3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b2b3"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Hillbilly Attack",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. Bc4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c6",
+        "Bc4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "f1c4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Labahn Attack",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. b4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c6",
+        "b4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b2b4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/1P2P3/8/P1PP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Spike Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. g4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "c6",
+        "g4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "g2g4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/2p5/8/4P1P1/8/PPPP1P1P/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. Nc3 d5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c6",
+        "Nc3",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b1c3",
+        "d7d5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 d5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "B15",
+      "name": "Caro-Kann Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 d5 3. Nc3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "B15",
+      "name": "Caro-Kann Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 d5 3. Nc3 dxe4",
+      "plyCount": 6,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "Nc3",
+        "dxe4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5",
+        "b1c3",
+        "d5e4"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/8/3Pp3/2N5/PPP2PPP/R1BQKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Accelerated Panov Attack",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. c4 d5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c6",
+        "c4",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "c2c4",
+        "d7d5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/2P1P3/8/PP1P1PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Accelerated Panov Attack, Open Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. c4 e5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c6",
+        "c4",
+        "e5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "c2c4",
+        "e7e5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1p1ppp/2p5/4p3/2P1P3/8/PP1P1PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense: De Bruycker Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 Na6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "Na6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "b8a6"
+      ],
+      "fenAfter": "r1bqkbnr/pp1ppppp/n1p5/8/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 1 3"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense: Masi Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 Nf6",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "Nf6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/pp1ppppp/2p2n2/8/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 1 3"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense: Massachusetts Defense",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 f5",
+      "plyCount": 4,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1pp1pp/2p5/5p2/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Endgame Offer",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. Nf3 d5 3. d3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "Nf3",
+        "d5",
+        "d3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "g1f3",
+        "d7d5",
+        "d2d3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/4P3/3P1N2/PPP2PPP/RNBQKB1R b KQkq - 0 3"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Goldman Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. Nc3 d5 3. Qf3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "Nc3",
+        "d5",
+        "Qf3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b1c3",
+        "d7d5",
+        "d1f3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/4P3/2N2Q2/PPPP1PPP/R1B1KBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Labahn Attack, Double Gambit",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. b4 d5 3. b5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "b4",
+        "d5",
+        "b5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b2b4",
+        "d7d5",
+        "b4b5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/1P1p4/4P3/8/P1PP1PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Labahn Attack, Polish Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. b4 e5 3. Bb2",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "b4",
+        "e5",
+        "Bb2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b2b4",
+        "e7e5",
+        "c1b2"
+      ],
+      "fenAfter": "rnbqkbnr/pp1p1ppp/2p5/4p3/1P2P3/8/PBPP1PPP/RN1QKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: St. Patrick's Attack",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. Nc3 d5 3. h3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "Nc3",
+        "d5",
+        "h3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b1c3",
+        "d7d5",
+        "h2h3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/4P3/2N4P/PPPP1PP1/R1BQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Toikkanen Gambit",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. c4 d5 3. e5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "c4",
+        "d5",
+        "e5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "c2c4",
+        "d7d5",
+        "e4e5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3pP3/2P5/8/PP1P1PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B10",
+      "name": "Caro-Kann Defense: Two Knights Attack",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. Nc3 d5 3. Nf3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "Nc3",
+        "d5",
+        "Nf3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "b1c3",
+        "d7d5",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense: Advance Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 d5 3. e5",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "e5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5",
+        "e4e5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense: Maróczy Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 d5 3. f3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "f3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5",
+        "f2f3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/5P2/PPP3PP/RNBQKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense: Mieses Gambit",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 d5 3. Be3",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "Be3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5",
+        "c1e3"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/4B3/PPP2PPP/RN1QKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "B12",
+      "name": "Caro-Kann Defense: Modern Variation",
+      "category": "caro_kann",
+      "pgn": "1. e4 c6 2. d4 d5 3. Nd2",
+      "plyCount": 5,
+      "movesSan": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "Nd2"
+      ],
+      "movesUci": [
+        "e2e4",
+        "c7c6",
+        "d2d4",
+        "d7d5",
+        "b1d2"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPPN1PPP/R1BQKBNR b KQkq - 1 3"
+    },
+    {
+      "eco": "A45",
+      "name": "Indian Defense: Accelerated London System",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Bf4",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Bf4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "c1f4"
+      ],
+      "fenAfter": "rnbqkb1r/pppppppp/5n2/8/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 2 2"
+    },
+    {
+      "eco": "D00",
+      "name": "Queen's Pawn Game: Accelerated London System",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Bf4",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Bf4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c1f4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "A48",
+      "name": "London System",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Nf3 g6 3. Bf4",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Nf3",
+        "g6",
+        "Bf4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "g1f3",
+        "g7g6",
+        "c1f4"
+      ],
+      "fenAfter": "rnbqkb1r/pppppp1p/5np1/8/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "A48",
+      "name": "London System",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3",
+      "plyCount": 7,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Nf3",
+        "g6",
+        "Bf4",
+        "Bg7",
+        "e3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "g1f3",
+        "g7g6",
+        "c1f4",
+        "f8g7",
+        "e2e3"
+      ],
+      "fenAfter": "rnbqk2r/ppppppbp/5np1/8/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 0 4"
+    },
+    {
+      "eco": "A48",
+      "name": "London System",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 d6",
+      "plyCount": 8,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Nf3",
+        "g6",
+        "Bf4",
+        "Bg7",
+        "e3",
+        "d6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "g1f3",
+        "g7g6",
+        "c1f4",
+        "f8g7",
+        "e2e3",
+        "d7d6"
+      ],
+      "fenAfter": "rnbqk2r/ppp1ppbp/3p1np1/8/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 0 5"
+    },
+    {
+      "eco": "D00",
+      "name": "Queen's Pawn Game: Accelerated London System, Steinitz Countergambit",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Bf4 c5",
+      "plyCount": 4,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Bf4",
+        "c5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c1f4",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2pp4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 0 3"
+    },
+    {
+      "eco": "A46",
+      "name": "Indian Defense: London System",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Nf3 e6 3. Bf4",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Nf3",
+        "e6",
+        "Bf4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "g1f3",
+        "e7e6",
+        "c1f4"
+      ],
+      "fenAfter": "rnbqkb1r/pppp1ppp/4pn2/8/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "D00",
+      "name": "Queen's Pawn Game: Accelerated London System, Steinitz Countergambit Accepted",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Bf4 c5 3. dxc5",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Bf4",
+        "c5",
+        "dxc5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c1f4",
+        "c7c5",
+        "d4c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2Pp4/5B2/8/PPP1PPPP/RN1QKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "D00",
+      "name": "Queen's Pawn Game: Accelerated London System, Steinitz Countergambit, Morris Countergambit",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Bf4 c5 3. e4",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Bf4",
+        "c5",
+        "e4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c1f4",
+        "c7c5",
+        "e2e4"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2pp4/3PPB2/8/PPP2PPP/RN1QKBNR b KQkq - 0 3"
+    },
+    {
+      "eco": "D02",
+      "name": "Queen's Pawn Game: London System",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Nf3 Nf6 3. Bf4",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Nf3",
+        "Nf6",
+        "Bf4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "g1f3",
+        "g8f6",
+        "c1f4"
+      ],
+      "fenAfter": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 3 3"
+    },
+    {
+      "eco": "D02",
+      "name": "Queen's Pawn Game: London System, with e6",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Nf3 e6 3. Bf4",
+      "plyCount": 5,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Nf3",
+        "e6",
+        "Bf4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "g1f3",
+        "e7e6",
+        "c1f4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp2ppp/4p3/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 1 3"
+    },
+    {
+      "eco": "D00",
+      "name": "Queen's Pawn Game: Accelerated London System, Steinitz Countergambit, Morris Countergambit Accepted",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Bf4 c5 3. e4 dxe4",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Bf4",
+        "c5",
+        "e4",
+        "dxe4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "c1f4",
+        "c7c5",
+        "e2e4",
+        "d5e4"
+      ],
+      "fenAfter": "rnbqkbnr/pp2pppp/8/2p5/3PpB2/8/PPP2PPP/RN1QKBNR w KQkq - 0 4"
+    },
+    {
+      "eco": "D02",
+      "name": "Queen's Pawn Game: London System, with e6",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Nf3 e6 3. Bf4 Nf6",
+      "plyCount": 6,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Nf3",
+        "e6",
+        "Bf4",
+        "Nf6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "g1f3",
+        "e7e6",
+        "c1f4",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq - 2 4"
+    },
+    {
+      "eco": "D02",
+      "name": "Queen's Pawn Game: London System",
+      "category": "london",
+      "pgn": "1. d4 d5 2. Nf3 Nf6 3. Bf4 c5 4. e3",
+      "plyCount": 7,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Nf3",
+        "Nf6",
+        "Bf4",
+        "c5",
+        "e3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "g1f3",
+        "g8f6",
+        "c1f4",
+        "c7c5",
+        "e2e3"
+      ],
+      "fenAfter": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 0 4"
+    },
+    {
+      "eco": "A12",
+      "name": "Réti Opening: Anglo-Slav Variation, London Defensive System",
+      "category": "london",
+      "pgn": "1. c4 Nf6 2. g3 c6 3. Nf3 d5 4. b3 Bf5",
+      "plyCount": 8,
+      "movesSan": [
+        "c4",
+        "Nf6",
+        "g3",
+        "c6",
+        "Nf3",
+        "d5",
+        "b3",
+        "Bf5"
+      ],
+      "movesUci": [
+        "c2c4",
+        "g8f6",
+        "g2g3",
+        "c7c6",
+        "g1f3",
+        "d7d5",
+        "b2b3",
+        "c8f5"
+      ],
+      "fenAfter": "rn1qkb1r/pp2pppp/2p2n2/3p1b2/2P5/1P3NP1/P2PPP1P/RNBQKB1R w KQkq - 1 5"
+    },
+    {
+      "eco": "C44",
+      "name": "Scotch Game: Scotch Gambit, London Defense",
+      "category": "london",
+      "pgn": "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Bb4+",
+      "plyCount": 8,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "d4",
+        "exd4",
+        "Bc4",
+        "Bb4+"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "d2d4",
+        "e5d4",
+        "f1c4",
+        "f8b4"
+      ],
+      "fenAfter": "r1bqk1nr/pppp1ppp/2n5/8/1bBpP3/5N2/PPP2PPP/RNBQK2R w KQkq - 2 5"
+    },
+    {
+      "eco": "A48",
+      "name": "London System, with Bd3",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 d6 5. Bd3",
+      "plyCount": 9,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Nf3",
+        "g6",
+        "Bf4",
+        "Bg7",
+        "e3",
+        "d6",
+        "Bd3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "g1f3",
+        "g7g6",
+        "c1f4",
+        "f8g7",
+        "e2e3",
+        "d7d6",
+        "f1d3"
+      ],
+      "fenAfter": "rnbqk2r/ppp1ppbp/3p1np1/8/3P1B2/3BPN2/PPP2PPP/RN1QK2R b KQkq - 1 5"
+    },
+    {
+      "eco": "A48",
+      "name": "London System, with Be2",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 d6 5. Be2",
+      "plyCount": 9,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Nf3",
+        "g6",
+        "Bf4",
+        "Bg7",
+        "e3",
+        "d6",
+        "Be2"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "g1f3",
+        "g7g6",
+        "c1f4",
+        "f8g7",
+        "e2e3",
+        "d7d6",
+        "f1e2"
+      ],
+      "fenAfter": "rnbqk2r/ppp1ppbp/3p1np1/8/3P1B2/4PN2/PPP1BPPP/RN1QK2R b KQkq - 1 5"
+    },
+    {
+      "eco": "A48",
+      "name": "London System, with Be2",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Nf3 g6 3. Bf4 Bg7 4. e3 d6 5. Be2 O-O",
+      "plyCount": 10,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Nf3",
+        "g6",
+        "Bf4",
+        "Bg7",
+        "e3",
+        "d6",
+        "Be2",
+        "O-O"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "g1f3",
+        "g7g6",
+        "c1f4",
+        "f8g7",
+        "e2e3",
+        "d7d6",
+        "f1e2",
+        "e8g8"
+      ],
+      "fenAfter": "rnbq1rk1/ppp1ppbp/3p1np1/8/3P1B2/4PN2/PPP1BPPP/RN1QK2R w KQ - 2 6"
+    },
+    {
+      "eco": "A12",
+      "name": "Réti Opening: Anglo-Slav Variation, London Defensive System",
+      "category": "london",
+      "pgn": "1. c4 Nf6 2. g3 c6 3. Nf3 d5 4. b3 Bf5 5. Bg2",
+      "plyCount": 9,
+      "movesSan": [
+        "c4",
+        "Nf6",
+        "g3",
+        "c6",
+        "Nf3",
+        "d5",
+        "b3",
+        "Bf5",
+        "Bg2"
+      ],
+      "movesUci": [
+        "c2c4",
+        "g8f6",
+        "g2g3",
+        "c7c6",
+        "g1f3",
+        "d7d5",
+        "b2b3",
+        "c8f5",
+        "f1g2"
+      ],
+      "fenAfter": "rn1qkb1r/pp2pppp/2p2n2/3p1b2/2P5/1P3NP1/P2PPPBP/RNBQK2R b KQkq - 2 5"
+    },
+    {
+      "eco": "A12",
+      "name": "Réti Opening: Anglo-Slav Variation, London Defensive System",
+      "category": "london",
+      "pgn": "1. c4 Nf6 2. g3 c6 3. Nf3 d5 4. b3 Bf5 5. Bb2",
+      "plyCount": 9,
+      "movesSan": [
+        "c4",
+        "Nf6",
+        "g3",
+        "c6",
+        "Nf3",
+        "d5",
+        "b3",
+        "Bf5",
+        "Bb2"
+      ],
+      "movesUci": [
+        "c2c4",
+        "g8f6",
+        "g2g3",
+        "c7c6",
+        "g1f3",
+        "d7d5",
+        "b2b3",
+        "c8f5",
+        "c1b2"
+      ],
+      "fenAfter": "rn1qkb1r/pp2pppp/2p2n2/3p1b2/2P5/1P3NP1/PB1PPP1P/RN1QKB1R b KQkq - 2 5"
+    },
+    {
+      "eco": "D02",
+      "name": "London System: Poisoned Pawn Variation",
+      "category": "london",
+      "pgn": "1. d4 Nf6 2. Nf3 d5 3. Bf4 c5 4. e3 Qb6 5. Nc3",
+      "plyCount": 9,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Nf3",
+        "d5",
+        "Bf4",
+        "c5",
+        "e3",
+        "Qb6",
+        "Nc3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "g1f3",
+        "d7d5",
+        "c1f4",
+        "c7c5",
+        "e2e3",
+        "d8b6",
+        "b1c3"
+      ],
+      "fenAfter": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2N1PN2/PPP2PPP/R2QKB1R b KQkq - 2 5"
+    },
+    {
+      "eco": "A40",
+      "name": "Queen's Pawn Game",
+      "category": "golden_rules",
+      "pgn": "1. d4",
+      "plyCount": 1,
+      "movesSan": [
+        "d4"
+      ],
+      "movesUci": [
+        "d2d4"
+      ],
+      "fenAfter": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1"
+    },
+    {
+      "eco": "B00",
+      "name": "King's Pawn Game",
+      "category": "golden_rules",
+      "pgn": "1. e4",
+      "plyCount": 1,
+      "movesSan": [
+        "e4"
+      ],
+      "movesUci": [
+        "e2e4"
+      ],
+      "fenAfter": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+    },
+    {
+      "eco": "A40",
+      "name": "Australian Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 Na6",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "Na6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "b8a6"
+      ],
+      "fenAfter": "r1bqkbnr/pppppppp/n7/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2"
+    },
+    {
+      "eco": "A40",
+      "name": "English Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 b6",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "b6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "b7b6"
+      ],
+      "fenAfter": "rnbqkbnr/p1pppppp/1p6/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A40",
+      "name": "Englund Gambit",
+      "category": "golden_rules",
+      "pgn": "1. d4 e5",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "e5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "e7e5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A40",
+      "name": "Horwitz Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 e6",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "e6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "e7e6"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/4p3/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A40",
+      "name": "Mikenas Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 Nc6",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "Nc6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/pppppppp/2n5/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2"
+    },
+    {
+      "eco": "A40",
+      "name": "Polish Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 b5",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "b5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "b7b5"
+      ],
+      "fenAfter": "rnbqkbnr/p1pppppp/8/1p6/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A41",
+      "name": "Queen's Pawn Game",
+      "category": "golden_rules",
+      "pgn": "1. d4 d6",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "d6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d6"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/3p4/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A45",
+      "name": "Indian Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 Nf6",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "Nf6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2"
+    },
+    {
+      "eco": "A80",
+      "name": "Dutch Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 f5",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "f5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/ppppp1pp/8/5p2/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Carr Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 h6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "h6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "h7h6"
+      ],
+      "fenAfter": "rnbqkbnr/ppppppp1/7p/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Duras Gambit",
+      "category": "golden_rules",
+      "pgn": "1. e4 f5",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "f5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "f7f5"
+      ],
+      "fenAfter": "rnbqkbnr/ppppp1pp/8/5p2/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Goldsmith Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 h5",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "h5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "h7h5"
+      ],
+      "fenAfter": "rnbqkbnr/ppppppp1/8/7p/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Hippopotamus Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 Nh6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "Nh6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "g8h6"
+      ],
+      "fenAfter": "rnbqkb1r/pppppppp/7n/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Nimzowitsch Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 Nc6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "Nc6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "b8c6"
+      ],
+      "fenAfter": "r1bqkbnr/pppppppp/2n5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Owen Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 b6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "b6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "b7b6"
+      ],
+      "fenAfter": "rnbqkbnr/p1pppppp/1p6/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Pirc Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 d6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "d6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "d7d6"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/3p4/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B01",
+      "name": "Scandinavian Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 d5",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "d5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "d7d5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "B02",
+      "name": "Alekhine Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 Nf6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "Nf6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "g8f6"
+      ],
+      "fenAfter": "rnbqkb1r/pppppppp/5n2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2"
+    },
+    {
+      "eco": "B06",
+      "name": "Modern Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 g6",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "g6"
+      ],
+      "movesUci": [
+        "e2e4",
+        "g7g6"
+      ],
+      "fenAfter": "rnbqkbnr/pppppp1p/6p1/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "C20",
+      "name": "King's Pawn Game",
+      "category": "golden_rules",
+      "pgn": "1. e4 e5",
+      "plyCount": 2,
+      "movesSan": [
+        "e4",
+        "e5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "D00",
+      "name": "Queen's Pawn Game",
+      "category": "golden_rules",
+      "pgn": "1. d4 d5",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "d5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A40",
+      "name": "Englund Gambit Declined",
+      "category": "golden_rules",
+      "pgn": "1. d4 e5 2. d5",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "e5",
+        "d5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "e7e5",
+        "d4d5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/3Pp3/8/8/PPP1PPPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A41",
+      "name": "Old Indian Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 d6 2. c4",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "d6",
+        "c4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d6",
+        "c2c4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/3p4/8/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A45",
+      "name": "Basque Opening",
+      "category": "golden_rules",
+      "pgn": "1. d4 Nf6 2. b3",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "b3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "b2b3"
+      ],
+      "fenAfter": "rnbqkb1r/pppppppp/5n2/8/3P4/1P6/P1P1PPPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A45",
+      "name": "Canard Opening",
+      "category": "golden_rules",
+      "pgn": "1. d4 Nf6 2. f4",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "f4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "f2f4"
+      ],
+      "fenAfter": "rnbqkb1r/pppppppp/5n2/8/3P1P2/8/PPP1P1PP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A45",
+      "name": "Paleface Attack",
+      "category": "golden_rules",
+      "pgn": "1. d4 Nf6 2. f3",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "f3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "f2f3"
+      ],
+      "fenAfter": "rnbqkb1r/pppppppp/5n2/8/3P4/5P2/PPP1P1PP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A45",
+      "name": "Trompowsky Attack",
+      "category": "golden_rules",
+      "pgn": "1. d4 Nf6 2. Bg5",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "Nf6",
+        "Bg5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g8f6",
+        "c1g5"
+      ],
+      "fenAfter": "rnbqkb1r/pppppppp/5n2/6B1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 2 2"
+    },
+    {
+      "eco": "A84",
+      "name": "Dutch Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 f5 2. c4",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "f5",
+        "c4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "f7f5",
+        "c2c4"
+      ],
+      "fenAfter": "rnbqkbnr/ppppp1pp/8/5p2/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Nimzowitsch Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 Nc6 2. d4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "Nc6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "b8c6",
+        "d2d4"
+      ],
+      "fenAfter": "r1bqkbnr/pppppppp/2n5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B00",
+      "name": "Pirc Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 d6 2. d4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "d6",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "d7d6",
+        "d2d4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/3p4/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "B01",
+      "name": "Scandinavian Defense",
+      "category": "golden_rules",
+      "pgn": "1. e4 d5 2. b3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "d5",
+        "b3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "d7d5",
+        "b2b3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C20",
+      "name": "Center Game",
+      "category": "golden_rules",
+      "pgn": "1. e4 e5 2. d4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e5",
+        "d4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "d2d4"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C20",
+      "name": "King's Pawn Opening",
+      "category": "golden_rules",
+      "pgn": "1. e4 e5 2. b3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e5",
+        "b3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "b2b3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/4P3/1P6/P1PP1PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C20",
+      "name": "Portuguese Opening",
+      "category": "golden_rules",
+      "pgn": "1. e4 e5 2. Bb5",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Bb5"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "f1b5"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/1B2p3/4P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2"
+    },
+    {
+      "eco": "C23",
+      "name": "Bishop's Opening",
+      "category": "golden_rules",
+      "pgn": "1. e4 e5 2. Bc4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Bc4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "f1c4"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2"
+    },
+    {
+      "eco": "C25",
+      "name": "Vienna Game",
+      "category": "golden_rules",
+      "pgn": "1. e4 e5 2. Nc3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nc3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "b1c3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "C30",
+      "name": "King's Gambit",
+      "category": "golden_rules",
+      "pgn": "1. e4 e5 2. f4",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e5",
+        "f4"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "f2f4"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/4PP2/8/PPPP2PP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "C40",
+      "name": "King's Knight Opening",
+      "category": "golden_rules",
+      "pgn": "1. e4 e5 2. Nf3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "e5",
+        "Nf3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "e7e5",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+    },
+    {
+      "eco": "D00",
+      "name": "Amazon Attack",
+      "category": "golden_rules",
+      "pgn": "1. d4 d5 2. Qd3",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "d5",
+        "Qd3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "d1d3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/3P4/3Q4/PPP1PPPP/RNB1KBNR b KQkq - 1 2"
+    },
+    {
+      "eco": "D00",
+      "name": "Blackmar-Diemer Gambit",
+      "category": "golden_rules",
+      "pgn": "1. d4 d5 2. e4",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "d5",
+        "e4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "e2e4"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "D00",
+      "name": "Queen's Pawn Game",
+      "category": "golden_rules",
+      "pgn": "1. d4 d5 2. e3",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "d5",
+        "e3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "d7d5",
+        "e2e3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/3P4/4P3/PPP2PPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A40",
+      "name": "Queen's Pawn Game: Modern Defense",
+      "category": "golden_rules",
+      "pgn": "1. d4 g6",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "g6"
+      ],
+      "movesUci": [
+        "d2d4",
+        "g7g6"
+      ],
+      "fenAfter": "rnbqkbnr/pppppp1p/6p1/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A43",
+      "name": "Benoni Defense: Old Benoni",
+      "category": "golden_rules",
+      "pgn": "1. d4 c5",
+      "plyCount": 2,
+      "movesSan": [
+        "d4",
+        "c5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "c7c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2"
+    },
+    {
+      "eco": "A06",
+      "name": "Zukertort Opening: Tennison Gambit",
+      "category": "golden_rules",
+      "pgn": "1. e4 d5 2. Nf3",
+      "plyCount": 3,
+      "movesSan": [
+        "e4",
+        "d5",
+        "Nf3"
+      ],
+      "movesUci": [
+        "e2e4",
+        "d7d5",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/ppp1pppp/8/3p4/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+    },
+    {
+      "eco": "A40",
+      "name": "Englund Gambit Declined: Reversed Alekhine",
+      "category": "golden_rules",
+      "pgn": "1. d4 e5 2. Nf3",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "e5",
+        "Nf3"
+      ],
+      "movesUci": [
+        "d2d4",
+        "e7e5",
+        "g1f3"
+      ],
+      "fenAfter": "rnbqkbnr/pppp1ppp/8/4p3/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq - 1 2"
+    },
+    {
+      "eco": "A43",
+      "name": "Benoni Defense: Benoni Gambit Accepted",
+      "category": "golden_rules",
+      "pgn": "1. d4 c5 2. dxc5",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "c5",
+        "dxc5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "c7c5",
+        "d4c5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2P5/8/8/PPP1PPPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A43",
+      "name": "Benoni Defense: Old Benoni",
+      "category": "golden_rules",
+      "pgn": "1. d4 c5 2. d5",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "c5",
+        "d5"
+      ],
+      "movesUci": [
+        "d2d4",
+        "c7c5",
+        "d4d5"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2pP4/8/8/PPP1PPPP/RNBQKBNR b KQkq - 0 2"
+    },
+    {
+      "eco": "A43",
+      "name": "Benoni Defense: Zilbermints-Benoni Gambit",
+      "category": "golden_rules",
+      "pgn": "1. d4 c5 2. b4",
+      "plyCount": 3,
+      "movesSan": [
+        "d4",
+        "c5",
+        "b4"
+      ],
+      "movesUci": [
+        "d2d4",
+        "c7c5",
+        "b2b4"
+      ],
+      "fenAfter": "rnbqkbnr/pp1ppppp/8/2p5/1P1P4/8/P1P1PPPP/RNBQKBNR b KQkq - 0 2"
+    }
+  ]
+}

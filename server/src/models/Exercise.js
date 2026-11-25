@@ -50,11 +50,61 @@ const exerciseSchema = new mongoose.Schema(
       ],
       index: true,
     },
+    secondaryMuscles: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
     equipment: {
       type: String,
       required: true,
-      enum: ['none', 'optional'],
+      enum: ['none', 'optional', 'improvised'],
       default: 'none',
+    },
+    equipmentDetails: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    setup: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    breathingCue: {
+      type: String,
+      default: 'Inhale on eccentric descent, exhale forcefully on concentric drive.',
+      trim: true,
+    },
+    repRange: {
+      type: String,
+      default: '8-12 reps',
+      trim: true,
+    },
+    holdSeconds: {
+      type: Number,
+      default: 0,
+    },
+    restSeconds: {
+      type: Number,
+      default: 60,
+    },
+    progressionOf: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
+    regressionOf: {
+      type: String,
+      default: null,
+      trim: true,
+      index: true,
+    },
+    animationData: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
     },
     tier: {
       type: String,

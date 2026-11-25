@@ -1,6 +1,8 @@
 import { ProgressEvent, PROGRESS_MODULES, PROGRESS_KINDS } from '../models/ProgressEvent.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
+import { getEffectiveDisabledFeatures } from './featureToggleGuard.service.js';
+import { getDisabledCalendarModules } from '../config/featureRegistry.js';
 
 const DEFAULT_TZ = env.DEFAULT_TZ || 'Africa/Lagos';
 
@@ -220,7 +222,10 @@ export async function safeRecordProgressEvent(userId, payload, userTimezone = DE
  */
 export async function getProgressSummary(userId, { timezone = DEFAULT_TZ, now = new Date() } = {}) {
   const tz = timezone || DEFAULT_TZ;
-  const events = await ProgressEvent.find({ userId }).sort({ date: -1 }).lean();
+  const effectiveDisabled = await getEffectiveDisabledFeatures(userId);
+  const disabledModules = new Set(getDisabledCalendarModules(effectiveDisabled));
+  const rawEvents = await ProgressEvent.find({ userId }).sort({ date: -1 }).lean();
+  const events = rawEvents.filter((evt) => !disabledModules.has(evt.module));
 
   const todayLocalDate = toLocalDateString(now, tz);
   const activeDatesSet = new Set();
@@ -315,9 +320,14 @@ export async function getProgressCalendar(
       ? from
       : dayNumberToDateKey(dateKeyToDayNumber(toKey) - 364);
 
+  const effectiveDisabled = await getEffectiveDisabledFeatures(userId);
+  const disabledModules = new Set(getDisabledCalendarModules(effectiveDisabled));
+
   const query = { userId };
   if (moduleFilter && PROGRESS_MODULES.includes(moduleFilter)) {
-    query.module = moduleFilter;
+    query.module = disabledModules.has(moduleFilter) ? '__disabled__' : moduleFilter;
+  } else if (disabledModules.size > 0) {
+    query.module = { $nin: Array.from(disabledModules) };
   }
 
   // Broad UTC buffer (+/- 2 days around local YYYY-MM-DD range) then bucket strictly by local timezone date
@@ -332,7 +342,9 @@ export async function getProgressCalendar(
   // Compute lifetime active dates for accurate current & longest streaks under the same filter
   const streakQuery = { userId };
   if (moduleFilter && PROGRESS_MODULES.includes(moduleFilter)) {
-    streakQuery.module = moduleFilter;
+    streakQuery.module = disabledModules.has(moduleFilter) ? '__disabled__' : moduleFilter;
+  } else if (disabledModules.size > 0) {
+    streakQuery.module = { $nin: Array.from(disabledModules) };
   }
   const allDatesRaw = await ProgressEvent.find(streakQuery).select('date').lean();
   const allActiveDates = allDatesRaw.map((e) => toLocalDateString(e.date, tz));

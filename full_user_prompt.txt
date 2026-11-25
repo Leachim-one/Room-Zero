@@ -1,0 +1,197 @@
+<USER_REQUEST>
+# BODY FORGE v3: REBUILD FOR CORRECTNESS, REAL COACHING, AND HONEST VERIFICATION
+
+You are a senior full-stack engineer, technical animator, and exercise-science-literate product engineer working in my existing app, **Room Zero ("Adaptive Crucible")**, module **Body Forge** (Catalogue, Workout Chamber, Weekly Split, Exercise Detail, Exercise Swap, Cardio, Profile, Dashboard).
+
+The previous "Exercise Visuals Overhaul v2" delivered 69 baked 3D exercise videos and reported them as verified. **That verification was inadequate.** The result is visibly wrong, and several core product goals were never met. This brief replaces that work's acceptance standard. **Do not trust, and do not reuse without re-validating, any claim made in earlier reports** (including `PHASE_1_PILOT_REVIEW.md` and `PHASE_2_FULL_CATALOGUE_REVIEW.md`).
+
+---
+
+## 0. NON-NEGOTIABLE WORKING RULES
+
+1. **Honesty over optimism.** Every claim in your final report must be backed by a measurement, a test result, a screenshot you actually viewed, or a console/network value you observed. "Should work" and "renders flawlessly" are banned phrases unless tied to evidence. If something is not verified, say "NOT VERIFIED".
+2. **Self-judgement loop (mandatory).** Before changing anything, audit your own previous work (Section 2). After every phase, re-audit your own output against the acceptance criteria, fix defects, and re-audit. **Repeat until zero defects remain or you can show a specific blocking reason.** Do not stop at the first pass.
+3. **Diagnose before editing.** For each reported issue, find the root cause with evidence first, then fix. Change one thing at a time and re-test. No stacked speculative fixes.
+4. **Branch and commits.** Work on branch `feat/body-forge-v3`. One commit per phase. Keep tests in separate commits from fixes where practical.
+5. **Preserve what works.** Keep design tokens, light and dark themes, privacy rules (no coordinates to AI, location only in active sessions, wipe path), the Safety and Biomechanical Guardrail, existing workout logging, PR tracking, and existing user data. Any schema change needs a migration that preserves existing history.
+6. **Licensing (unchanged).** No scraped third-party exercise GIFs, videos, images, or exercise-API media. Every asset (model, mocap clip, texture, font) gets a `LICENSES.md` entry with source, license, URL, and date. Refuse assets whose terms forbid commercial use or redistribution of rendered output. The earlier reference images are visual quality targets only.
+7. **Bundle hygiene (unchanged).** No Three.js, WebGL, or baker code in the production client bundle. Ship pre-baked video and posters. Keep the existing leak guardrail test and extend it.
+8. **Scope discipline.** Do not redesign unrelated screens. Ask me a question only when a decision cannot be inferred and materially changes the outcome. Otherwise decide, document the decision and its rationale, and proceed.
+
+---
+
+## 1. ISSUES I AM REPORTING (attached screenshots 1–6)
+
+Screenshot key: (1) Pacing Mountain Climbers, (2) and (3) Gymnastic Hollow Body Hold and Floor L-Sit (same image attached twice), (4) Lying Leg Raise with Hip Lift, (5) Bulgarian Split Squat start and peak, (6) the two exertion inputs.
+
+- **A. Unnatural, broken body postures.**
+  - (1) Mountain climbers shows a seated or lounging figure, not a plank with a driving knee.
+  - (2) Hollow Body Hold shows the figure face-down (prone) with hands behind the head. The real exercise is supine, with the lower back pressed to the floor, arms overhead, and legs and shoulders lifted.
+  - (3) The L-Sit figure is seated with its hips on the floor. In a real L-Sit the hips are lifted off the floor on locked arms, with straight legs held horizontal.
+  - (4) The leg raise shows twisted hips and bent, crossed legs.
+  - (5) The Bulgarian split squat figure's legs pass through the bench, and the "peak" pose is the figure sitting on or through the bench.
+  - I have also seen figures floating above the floor, twisted wrists, ankles, and torsos, and bodies clipping through walls, chairs, benches, and tables.
+- **B. Nothing is visibly animated.** Cards show only a static poster, and I cannot see any exercise moving.
+- **C. Voice and visual mismatch.** The AI voice announces one exercise (for example "pike push-up") while the picture shows another (for example a diamond push-up).
+- **D. Stick figures still exist.** Many stick-man images remain in the app. Every one must be replaced by the proper human figure animations.
+- **E. The system may not actually coach.** Body Forge is meant to build a strong body over time. It must start easy, observe whether I keep pace, and progressively intensify and evolve me toward elite movements. I cannot tell whether it does this. There is no level indicator for Body Forge, whereas Chess has one. I want a system that is real, not cosmetic.
+- **F. Exertion is asked in two places** (screenshot 6): per-set RPE on a 6–10 scale and "Overall Session Exertion" on a 1–10 scale. I want a reasoned decision on whether that makes sense.
+- **G. No way back from an exercise page.** After opening an exercise from the Catalogue, I am stuck on it with no back button.
+- **H. No time estimate.** I want an estimated duration (for example "about 40 minutes") and a projected finish clock time (started 08:00, ends about 08:40). It must recalibrate when I add rest time or run slower or faster than planned.
+
+---
+
+## 2. PHASE 0: SELF-AUDIT (DO THIS FIRST. NO FIXES YET)
+
+Produce `docs/BODYFORGE_V3_AUDIT.md` containing:
+
+1. **Why previous verification failed.** Inspect `tools/exercise-studio/smoke_test_rigs.js`, `tests/run_guardrail.js`, and `tests/verify_full_catalogue.js`. State precisely what they did and did not prove. Confirm or refute: the smoke test checked only that a render call returned `true`; exercises were mapped onto about 7 generic archetype generators (`createPushupRig`, `createCoreRig`, `createSquatLungeRig`, and others) with only numeric tweaks; metadata was largely auto-generated, so summaries and steps are generic.
+2. **A full 69-row audit table.** Columns: exercise key, display name, rig generator used, props used, did I (the agent) actually view its frames, defects found (floating, penetration, wrong body orientation, wrong exercise identity, twisted limb, wrong camera, cropped), and severity. You must actually look at rendered frames (start, mid, peak, return, from at least two camera angles) for **every** exercise before filling the row. Include image paths.
+3. **Root-cause analysis for each reported issue A–H**, with evidence:
+   - **B (static):** Determine whether the baked MP4s actually contain motion by computing frame-to-frame pixel differences with ffmpeg or a script, and report the numbers. Determine whether compact cards render only `poster.webp`, whether autoplay is blocked (`muted`/`playsInline` attributes), whether `IntersectionObserver` or reduced-motion logic suppresses playback, and whether the Workout Chamber and Weekly Split actually mount the video stage.
+   - **C (voice and visual mismatch):** Trace the data path from the workout item to the TTS script to the media manifest. Check which identifier each uses (`exerciseKey`, `key`, `exerciseId`, name strings). Check `ExerciseFigure` prop handling (it was passed `exerciseId` while resolving `exerciseKey`/`exercise.key`). Check fallback behaviour in the baker (`EXERCISE_RIGS[key] || EXERCISE_RIGS.bench_seated_knee_tuck`). Check whether distinct exercises share an identical rig or generator call, and whether the Service Worker (cache-first for `/media/exercises/`, same URLs after re-baking) can serve **stale** media. Check whether voice text is cached or stale.
+   - **A (postures):** Identify the specific solver and pose-parameter failures: joint limits not enforced, foot and hand contact not pinned, hand-tuned world coordinates that ignore anthropometry, prop dimensions not tied to body size.
+4. **Honest gap list** between what the earlier reports claimed and what is true.
+
+**Gate:** finish this audit, then continue. Do not skip it.
+
+---
+
+## 3. PHASE 1: A REAL PIPELINE FOR NATURAL, COLLISION-FREE, ANIMATED MOVEMENT
+
+### 3.1 Defining "natural"
+Create `tools/exercise-studio/anatomy.js`. It holds a joint-limit table (degrees) for hips, knees, ankles, spine segments, shoulders, elbows, wrists, and neck. It also holds anthropometric proportions (segment lengths relative to height) used to size props and place contact points. Poses must obey these limits, and bone lengths must stay constant across all frames.
+
+### 3.2 Pose authoring model (replace ad-hoc numbers)
+Every exercise is authored as an **exercise spec**: named keyframes (`start`, `mid`, `peak`, `return`), explicit **contact constraints** (which hand/foot/knee/hip touches which surface, and when it is pinned or free), prop placement derived from anthropometry, tempo and phase timing, and a camera preset. Interpolate between keyframes with easing. Do not fabricate motion by tuning raw coordinates per frame. Also evaluate adding retargeted open-licensed motion data (for example a CC0 or explicit free-use mocap source) as a reference for tricky movements. Log licenses. Reject any source that forbids redistribution of rendered output.
+
+### 3.3 Automated per-frame validators (these run in the baker. A failing frame fails the bake)
+- **Joint-limit validator:** no joint outside its anatomical range.
+- **Floating validator:** the lowest body point must touch the floor or a supporting prop, unless the exercise is explicitly airborne.
+- **Penetration validator:** no skin mesh vertex, bone capsule, or joint may enter prop volumes (bench pad and frame, table top and legs, wall plane, bar). Use signed-distance or capsule-vs-box tests, with a tolerance in millimetres.
+- **Contact validator:** pinned hands and feet must stay within a small tolerance of their surface for the whole pinned interval, with no sliding. Hands must be flat on the surface in a push-up.
+- **Self-intersection and twist validator:** no limb through the torso. Wrist and ankle twist and forearm and shin roll within limits. No inverted elbows or knees.
+- **Orientation validator:** supine, prone, side-lying, inverted, and upright must match the spec (for example Hollow Body Hold must be supine).
+- **Balance validator (static holds):** the centre of mass must project inside the support polygon.
+- **Loop validator:** frame 0 equals the last frame plus one step (seamless loop). Motion amplitude must exceed a minimum so the loop is visibly animated.
+- **Exercise-signature assertions:** per-exercise measurable rules that make the exercise *that* exercise. Examples: Diamond Push-Up (hand-to-hand distance < 1 hand width, index fingers and thumbs forming a diamond); Pike Push-Up (hip angle < ~100°, hips above shoulders, head travelling toward the floor between the hands); Mountain Climbers (plank base with alternating knee drive toward the chest); Hollow Body Hold (supine, lumbar flat, shoulders and legs lifted); L-Sit (hips lifted clear of the floor, legs horizontal, elbows locked); Bulgarian Split Squat (rear foot on bench, front knee over mid-foot, no bench penetration). Define these for **all** exercises, including any added later.
+
+### 3.4 Figure and camera
+Keep the neutral grey figure style, muscle highlights (primary red-orange, secondary amber), white 1:1 studio card, and consistent camera with 12% padding. Fix any asset or rig defects found in Phase 0. If the current `athlete.glb` or rig cannot meet the validators, document why and replace or repair it (license-logged). Re-evaluate camera presets per exercise so the full body and props are visible and nothing is cropped at any frame.
+
+### 3.5 Visual review gate
+For **each** exercise, generate a contact sheet (8 evenly spaced frames, from the primary and one alternate angle) plus a validator report JSON. **View every contact sheet yourself**, fix and re-bake until it looks like a real person doing that exercise correctly, and record the result in the audit table. Then assemble `docs/exercise-gallery/index.html` (a static gallery of all exercises, looping) so I can spot-check quickly.
+
+### 3.6 Make motion visible everywhere (Issue B)
+- Catalogue and Swap cards: show a muted, looping, `playsInline` video when the card is in view, with a hard cap on concurrent playing videos (for example 6), and the poster otherwise. Respect `prefers-reduced-motion` (poster only, with hover-to-play) and `saveData`.
+- Detail view, Workout Chamber, and Weekly Split preview: autoplaying looped video stage with phase chips, tempo, scrub, and 0.5×/1× speed.
+- Add an automated test that loads the app, finds each rendered exercise video, and asserts `currentTime` advances and the displayed frames differ.
+
+### 3.7 Cache correctness
+Fix the stale-media risk. Use content-hashed media filenames or a versioned manifest, bump the Service Worker cache name, and delete obsolete caches on activate. Keep the 20 MB LRU cap and the asset budgets (MP4 ≤ 300 KB, poster ≤ 40 KB).
+
+---
+
+## 4. PHASE 2: ONE SOURCE OF TRUTH, SO VOICE, NAME, AND PICTURE CAN NEVER DISAGREE (Issue C)
+
+1. Create a single exercise registry keyed by `exerciseKey`, containing display name, spoken name, voice cue script, media manifest path, and signature assertions.
+2. The workout player, voice service, detail view, swap modal, and weekly split must all resolve media and speech **only** through this registry. Remove ad-hoc name and ID lookups and silent fallbacks to a different exercise's media. A missing asset must show an explicit "media unavailable" state and log an error. It must never show another exercise.
+3. Add a contract test that, for **every** exercise in the catalogue: the media manifest `exerciseId` equals the key, the spoken name equals the display name, the rig/spec used is that exercise's own, and the file exists. Add an end-to-end test that drives the Workout Chamber through a full session and, at each exercise, asserts that the announced name, the on-screen title, and the manifest ID match.
+4. Reproduce the specific pike push-up versus diamond push-up mismatch first. Document its root cause in the audit, then fix it.
+
+---
+
+## 5. PHASE 3: REPLACE EVERY STICK FIGURE (Issue D)
+
+1. Exhaustively locate every stick-figure or 2D-vector exercise render: `ExerciseAnimator`, `Figure2DSVG`, `FigureSVG`, `ExerciseMotionViewer`, `ExerciseContactSheet`, `PoseEditorPage`, `kinematicsIK` 2D usage, the animation configs, and any other component or page, including Workout Chamber, Weekly Split, Swap, Detail, Dashboard, and Program Generator. Include the list in the report.
+2. Replace each with the new human-figure media. Remove the dead stick-figure code, or quarantine it clearly if a dev tool still needs it. **No runtime fallback may render a stick figure.**
+3. Keep the 2D front and back **muscle-map silhouettes** (these are anatomy diagrams, not stick figures).
+4. Add a CI check or test that fails if any stick-figure component is imported by production client code.
+
+---
+
+## 6. PHASE 4: A REAL, ADAPTIVE COACH (Issue E)
+
+The goal is to start easy and evolve toward elite movements based on evidence of my performance. It must **not** be a fixed script, a random generator, or a cosmetic label.
+
+### 6.1 Audit first
+Document how progression currently works (progression chains, `progressionOrder`, the adaptive overload service, swap logic). State plainly what is real and what is fake or missing. Check whether elite movements (for example one-arm push-up, handstand push-up, freestanding handstand, planche progressions, L-sit to V-sit, dragon flag, pistol squat, chin-up to weighted or archer variants, front lever and muscle-up progressions, and similar zero-equipment or minimal-equipment elite skills) are actually reachable from the beginner level through earned progression.
+
+### 6.2 Movement-pattern ladders
+Organise exercises into ladders per movement pattern: horizontal push, vertical push, horizontal pull, vertical pull, squat and single-leg, hinge and glute, anterior core, and others you justify. Each rung has a defined **level**, **prerequisites**, **entry standard** (for example "3×8 clean reps at RPE ≤ 8"), **mastery standard** (for example "3×15 at RPE ≤ 7, or a 45 s hold"), and safety gates (for example no handstand push-up before a strong pike push-up standard and shoulder-prep work). Identify gaps where an elite rung is missing from the catalogue. For each new exercise you add, you must deliver **everything** in Phases 1–2: validated animation, signature assertions, metadata, voice cue, and registry entry.
+
+### 6.3 Progression engine (deterministic, explainable, tested)
+- **Initial placement:** a short onboarding assessment (max clean reps or hold times per pattern) sets each pattern's starting rung. Beginners start with small volumes.
+- **Within-rung progression:** a double-progression scheme. Work inside a rep or time range. When I hit the top of the range on all sets at or below the target RPE for N consecutive sessions, advance to the next rung and reset to the bottom of the range.
+- **Regression and deload:** repeated failure, high RPE (9–10) trends, or missed volume trigger a smaller step back, reduced volume, or a deload. Include scheduled deloads.
+- **Adherence and time:** consistency over a defined timeframe feeds the decision. Long layoffs trigger decay and a gentler re-entry. Jumping more than one rung at a time is disallowed unless a benchmark test proves it.
+- **Benchmark tests:** periodic (for example every 4 weeks) or on-demand re-tests that can promote or demote placement.
+- **Anti-fake rules:** advancement requires actually logged, completed sets. Merely opening workouts or logging zero-effort entries cannot level me up. Cap progression speed per pattern.
+- **Transparency:** every decision shows "why" in plain language (for example "Pike push-up → Elevated pike: you hit 3×12 at RPE 7 for 2 sessions in a row").
+- Implement as pure functions with exhaustive unit tests. Add a **simulation suite** that runs synthetic trainees over 6–12 simulated months (consistent, inconsistent, plateauing, injured, returning from a break) and asserts sensible outcomes: the consistent trainee reaches advanced and elite rungs, and the inconsistent or injured trainee does not. Publish the simulation results.
+
+### 6.4 Level bar, so I always know where I stand (like Chess)
+- A **Body Forge Level** overall, plus a **per-pattern level bar** with the current rung, the next rung, and the **exact numeric requirement** still outstanding (for example "17 / 25 reps, 2 more sessions at RPE ≤ 8").
+- A trend history and a muscle-group balance view. Reuse the Chess level-bar component and existing design tokens so the two modules feel consistent.
+- Show it in the Body Forge header and on the Dashboard.
+- The level must be computed from real logged performance against the defined standards (not from XP for merely logging), must update after each session, and must decay realistically with long inactivity.
+- Migrate existing workout history into the new level model without data loss.
+
+---
+
+## 7. PHASE 5: EXERTION (RPE): DECIDE AND IMPLEMENT (Issue F)
+
+Evaluate the two-place design and implement your reasoned decision. My expectation, which you may overturn only with justification:
+- **Per-set RPE is the primary signal** for progression because it is granular and timely.
+- **Session RPE** (overall exertion) is a different, validated measure (session-RPE × duration for load monitoring). Asking for it separately adds friction and duplicates information.
+- Recommended design: collect per-set RPE during the workout. At the end, show a **pre-filled, auto-computed session exertion** (derived from the set RPEs, weighted by volume), editable with a single optional tap. Do not force a second full input.
+- Fix the scale inconsistency (6–10 for sets versus 1–10 for the session) by using one consistent definition, with clear anchors, shown once.
+- Document the decision, its rationale, and how it feeds the progression engine, and update tests.
+
+---
+
+## 8. PHASE 6: NAVIGATION, BACK BUTTON FROM EXERCISE PAGE (Issue G)
+
+- Add a clearly visible **Back to Catalogue** control (plus breadcrumb) on the exercise detail and page.
+- Make the detail view a proper route with history entries (for example `/bodyweight/catalogue/:exerciseKey`), so the browser Back button, the `Esc` key, and the mobile hardware back behaviour all return to the Catalogue.
+- Preserve Catalogue state on return: scroll position, active search text, and muscle filter.
+- Ensure it works in the Swap flow and from deep links. Add Playwright tests for desktop and mobile, light and dark.
+
+---
+
+## 9. PHASE 7: SESSION TIME ESTIMATE AND LIVE ETA (Issue H)
+
+- **Estimator:** total time = warm-up + Σ(sets × set duration) + Σ rest + transitions + cooldown. Set duration is derived from reps × tempo (for example 2-1-2-0) or from the hold time. Rest uses the prescribed rest. Show the estimate in the Weekly Split, before starting, in Pre-Workout setup, and as a per-exercise estimate in the Catalogue.
+- **Clock-time projection:** display "Start 08:00 → ends ≈ 08:40" (planned start before starting, actual start timestamp once started), using the user's locale and time zone.
+- **Live recalibration:** recompute the finish time when I extend rest (for example the +15 s control), skip or add sets, pause and resume, or run faster or slower than planned. Blend the plan with my measured pace for the remaining work. Show elapsed, remaining, and projected finish.
+- **Robustness:** persist across refresh, handle pauses and backgrounded tabs, midnight rollover, and DST. Add unit tests with fake timers and Playwright tests for the recalibration flow.
+
+---
+
+## 10. VERIFICATION AND DEFINITION OF DONE
+
+Deliver a final report `docs/BODYFORGE_V3_REPORT.md` with an **evidence-backed pass/fail table** for every item below. It must also include the paths to the screenshots and gallery you personally reviewed.
+
+- [ ] Phase 0 audit complete, with all 69 exercises individually reviewed.
+- [ ] Per-frame validators implemented and passing for every exercise (zero floating, penetration, joint-limit, contact, orientation, and loop failures).
+- [ ] Every exercise's contact sheet was viewed and judged natural. Postures in screenshots 1–5 are fixed and specifically re-checked.
+- [ ] Motion verified programmatically (frame-difference and `currentTime` advancing) in cards, detail, Workout Chamber, and Weekly Split.
+- [ ] Single registry in place. The contract test and end-to-end voice/name/picture test pass for all exercises. The pike/diamond root cause is documented and fixed.
+- [ ] Zero stick figures reachable in production code. The CI check passes.
+- [ ] Progression engine, ladders, and simulation suite pass. The Level bar is visible, explainable, and updates from real logged data.
+- [ ] RPE decision documented and implemented, with a single consistent scale.
+- [ ] Back button, route history, and state preservation work on desktop and mobile.
+- [ ] Time estimate and live ETA recalibrate correctly in tests.
+- [ ] Service Worker cache versioned. Stale media is impossible. Asset budgets and the bundle-leak guardrail still pass.
+- [ ] `LICENSES.md` is updated. Existing data is migrated with no loss. The existing server tests still pass.
+- [ ] Screenshots on desktop light, desktop dark, and mobile dark for the key screens.
+- [ ] Final report lists anything NOT VERIFIED or deferred, with reasons.
+
+Begin with Phase 0. Do not proceed to fixes until the audit is written. Re-judge your own output at the end of every phase and iterate until it is right.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-12T16:28:47+01:00.
+</ADDITIONAL_METADATA>
+<USER_SETTINGS_CHANGE>
+The user changed setting `Model Selection` from Claude Sonnet 5.5 (High) to Claude Opus 5.5 (High). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+</USER_SETTINGS_CHANGE>

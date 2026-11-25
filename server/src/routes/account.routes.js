@@ -25,6 +25,7 @@ const resetSchema = z.object({
     confirmation: z.literal('RESET', {
       errorMap: () => ({ message: 'You must type RESET to confirm this operation.' }),
     }),
+    resetSettings: z.boolean().optional().default(false),
   }),
 });
 

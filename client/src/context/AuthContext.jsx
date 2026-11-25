@@ -65,6 +65,18 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Refresh user profile in background without tearing down component tree
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await api.get('/auth/me');
+      if (res.data?.success && res.data.data?.user) {
+        setUser(res.data.data.user);
+      }
+    } catch (err) {
+      console.warn('Background user refresh warning:', err);
+    }
+  }, []);
+
   const value = {
     user,
     loading,
@@ -73,6 +85,7 @@ export const AuthProvider = ({ children }) => {
     register,
     logout,
     checkAuth,
+    refreshUser,
     isAuthenticated: !!user,
   };
 

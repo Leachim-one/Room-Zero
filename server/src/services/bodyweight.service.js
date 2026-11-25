@@ -9,6 +9,8 @@ import { getTodayDateString } from '../utils/dates.js';
 import { ApiError } from '../utils/ApiError.js';
 import { normalizeSessionExertionPayload, validateLoggedSetInput } from '../utils/exertionMigration.js';
 import { computeExercisePrescription } from './bodyForgeCoach.service.js';
+import { sendBodyForgePostWorkoutDebrief } from './bodyForgeTelegram.service.js';
+import { env } from '../config/env.js';
 
 export { validateLoggedSetInput };
 import { applySessionToProgressionLedger } from './progressionLedger.service.js';
@@ -106,13 +108,21 @@ export const WEEKLY_SPLIT_TEMPLATE = [
 export const getOrCreateBodyweightState = async (userId, muscleGroup) => {
   let state = await BodyweightState.findOne({ userId, muscleGroup });
   if (!state) {
-    state = await BodyweightState.create({
-      userId,
-      muscleGroup,
-      level: 1, // beginner
-      volumeScale: 1.0,
-      progressionIndex: 1,
-    });
+    try {
+      state = await BodyweightState.create({
+        userId,
+        muscleGroup,
+        level: 1, // beginner
+        volumeScale: 1.0,
+        progressionIndex: 1,
+      });
+    } catch (err) {
+      if (err?.code === 11000) {
+        state = await BodyweightState.findOne({ userId, muscleGroup });
+      } else {
+        throw err;
+      }
+    }
   }
   return state;
 };
@@ -874,6 +884,17 @@ export const recordWorkoutSession = async ({
         userTimezone
       );
     }
+  }
+
+  if (env.NODE_ENV !== 'test') {
+    setImmediate(() => {
+      sendBodyForgePostWorkoutDebrief({
+        userId,
+        session,
+        newPRs,
+        userTimezone,
+      }).catch(() => {});
+    });
   }
 
   return {

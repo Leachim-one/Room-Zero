@@ -2,6 +2,8 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   computeElo,
+  computeGlicko,
+  categorizeTimeControl,
   validateGameMoves,
   validateMove,
   determineResult,
@@ -56,9 +58,9 @@ describe('Chess Lab - Pure Elo Rating Calculations', () => {
     assert.strictEqual(newElo, 996);
   });
 
-  test('enforces floor rating of 400', () => {
-    const newElo = computeElo(410, 1800, 0, 5);
-    assert.strictEqual(newElo >= 400, true);
+  test('enforces floor rating of 100 (Chess.com standard)', () => {
+    const newElo = computeElo(110, 1800, 0, 5);
+    assert.strictEqual(newElo >= 100, true);
   });
 });
 
@@ -136,5 +138,72 @@ describe('Chess Lab - Super-App Module Registration', () => {
     assert.strictEqual(chessModule.unlockDay, 8);
     assert.strictEqual(chessModule.models.length >= 2, true);
     assert.strictEqual(typeof chessModule.reset, 'function');
+  });
+});
+
+describe('Chess Lab (WP-R3) - Glicko-Style System & Time Categories', () => {
+  test('time controls are categorized correctly according to Chess.com principles', () => {
+    assert.strictEqual(categorizeTimeControl('1+1'), 'bullet');
+    assert.strictEqual(categorizeTimeControl('3+2'), 'blitz');
+    assert.strictEqual(categorizeTimeControl('5+0'), 'blitz');
+    assert.strictEqual(categorizeTimeControl('10+0'), 'rapid');
+    assert.strictEqual(categorizeTimeControl('15+10'), 'rapid');
+    assert.strictEqual(categorizeTimeControl('unlimited'), 'unrated');
+  });
+
+  test('Glicko: large swing on early provisional games (RD=350)', () => {
+    const res = computeGlicko({
+      rating: 400,
+      rd: 350,
+      opponentRating: 400,
+      opponentRd: 200,
+      score: 1, // win
+    });
+
+    assert.ok(res.ratingChange > 50, `Expected >50 rating change, got ${res.ratingChange}`);
+    assert.ok(res.newRating > 450);
+    assert.ok(res.newRd < 350);
+    assert.strictEqual(res.isProvisional, true);
+  });
+
+  test('Glicko: smaller swing for established player (RD=60)', () => {
+    const res = computeGlicko({
+      rating: 1200,
+      rd: 60,
+      opponentRating: 1200,
+      opponentRd: 200,
+      score: 1, // win
+    });
+
+    assert.ok(res.ratingChange < 20, `Expected <20 rating change, got ${res.ratingChange}`);
+    assert.strictEqual(res.isProvisional, false);
+  });
+
+  test('Glicko: allows ratings to drop below 400 upon losses without artificial clamping', () => {
+    const res = computeGlicko({
+      rating: 400,
+      rd: 350,
+      opponentRating: 400,
+      opponentRd: 200,
+      score: 0, // loss
+    });
+
+    assert.ok(res.newRating < 400, `Expected newRating < 400, got ${res.newRating}`);
+    assert.ok(res.newRating >= 100, `Expected newRating >= 100, got ${res.newRating}`);
+    assert.ok(res.ratingChange < 0, `Expected negative ratingChange, got ${res.ratingChange}`);
+    assert.ok(res.newRd <= 350);
+  });
+
+  test('Glicko: enforces absolute floor of 100 (Chess.com standard) on extreme losses', () => {
+    const res = computeGlicko({
+      rating: 120,
+      rd: 350,
+      opponentRating: 100,
+      opponentRd: 200,
+      score: 0, // loss
+    });
+
+    assert.strictEqual(res.newRating, 100);
+    assert.strictEqual(res.newRating >= 100, true);
   });
 });

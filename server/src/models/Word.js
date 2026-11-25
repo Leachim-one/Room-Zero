@@ -43,6 +43,64 @@ const wordSchema = new mongoose.Schema(
       default: '',
       trim: true,
     },
+    partOfSpeech: {
+      type: String,
+      enum: [
+        'noun',
+        'verb',
+        'adjective',
+        'adverb',
+        'preposition',
+        'conjunction',
+        'interjection',
+        'pronoun',
+        'determiner',
+        'expression',
+      ],
+      default: 'noun',
+      index: true,
+    },
+    gender: {
+      type: String,
+      enum: ['masculine', 'feminine', 'both', 'n/a'],
+      default: 'n/a',
+    },
+    theme: {
+      type: String,
+      default: 'daily_life',
+      index: true,
+    },
+    irregularPlural: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    etymology: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    memoryHook: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    exampleSentence: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    exampleSentenceEn: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    acceptedForms: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
   },
   {
     timestamps: true,

@@ -1,8 +1,12 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { NowProvider } from './context/NowContext';
 import { ToastProvider } from './context/ToastContext';
 import { PreferencesProvider } from './context/PreferencesContext';
+import { FeatureTogglesProvider } from './context/FeatureTogglesContext';
+import { FeatureRouteGuard } from './components/FeatureRouteGuard';
+import { resolveFeatureForBodyweightTab } from './config/featureRegistry';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PublicRoute } from './components/PublicRoute';
 import { RootLayout } from './layouts/RootLayout';
@@ -12,7 +16,6 @@ import { DashboardPage } from './pages/DashboardPage';
 import { CSPage } from './pages/CSPage';
 import { DrillPage } from './pages/DrillPage';
 import { LanguagesPage } from './pages/LanguagesPage';
-import { WritingPage } from './pages/WritingPage';
 import { BodyweightPage } from './pages/BodyweightPage';
 import ChessPage from './pages/ChessPage';
 import { CalendarPage } from './pages/CalendarPage';
@@ -28,7 +31,9 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <PreferencesProvider>
-            <ToastProvider>
+            <NowProvider>
+              <ToastProvider>
+              <FeatureTogglesProvider>
               <Routes>
               {/* Public Auth Routes */}
               <Route
@@ -81,7 +86,9 @@ export default function App() {
                   path="drills"
                   element={
                     <ErrorBoundary name="Drills & Mental Maths">
-                      <DrillPage />
+                      <FeatureRouteGuard featureId="drills">
+                        <DrillPage />
+                      </FeatureRouteGuard>
                     </ErrorBoundary>
                   }
                 />
@@ -89,23 +96,23 @@ export default function App() {
                   path="languages"
                   element={
                     <ErrorBoundary name="Language Crucible">
-                      <LanguagesPage />
+                      <FeatureRouteGuard featureId="languages">
+                        <LanguagesPage />
+                      </FeatureRouteGuard>
                     </ErrorBoundary>
                   }
                 />
                 <Route
                   path="writing"
-                  element={
-                    <ErrorBoundary name="French Writing Lab">
-                      <WritingPage />
-                    </ErrorBoundary>
-                  }
+                  element={<Navigate to="/languages?lang=fr&mode=write" replace />}
                 />
                 <Route
                   path="bodyweight"
                   element={
                     <ErrorBoundary name="Body Forge Calisthenics">
-                      <BodyweightPage />
+                      <FeatureRouteGuard featureId="bodyweight">
+                        <BodyweightPage />
+                      </FeatureRouteGuard>
                     </ErrorBoundary>
                   }
                 />
@@ -113,7 +120,11 @@ export default function App() {
                   path="bodyweight/:tab"
                   element={
                     <ErrorBoundary name="Body Forge Calisthenics">
-                      <BodyweightPage />
+                      <FeatureRouteGuard
+                        featureResolver={({ tab }) => resolveFeatureForBodyweightTab(tab)}
+                      >
+                        <BodyweightPage />
+                      </FeatureRouteGuard>
                     </ErrorBoundary>
                   }
                 />
@@ -121,7 +132,9 @@ export default function App() {
                   path="bodyweight/catalogue/:exerciseKey"
                   element={
                     <ErrorBoundary name="Body Forge Calisthenics">
-                      <BodyweightPage />
+                      <FeatureRouteGuard featureId="bodyweight">
+                        <BodyweightPage />
+                      </FeatureRouteGuard>
                     </ErrorBoundary>
                   }
                 />
@@ -129,7 +142,9 @@ export default function App() {
                   path="chess"
                   element={
                     <ErrorBoundary name="Chess Lab">
-                      <ChessPage />
+                      <FeatureRouteGuard featureId="chess">
+                        <ChessPage />
+                      </FeatureRouteGuard>
                     </ErrorBoundary>
                   }
                 />
@@ -176,7 +191,9 @@ export default function App() {
                 />
               </Route>
               </Routes>
-            </ToastProvider>
+              </FeatureTogglesProvider>
+              </ToastProvider>
+            </NowProvider>
           </PreferencesProvider>
         </AuthProvider>
       </BrowserRouter>

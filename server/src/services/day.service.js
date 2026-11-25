@@ -5,6 +5,8 @@ import { getTodayDateString, calculateTraineeDay } from '../utils/dates.js';
 import { ENGINE_CONFIG } from '../config/engine.config.js';
 import { getOrCreateCsTrackState } from './curriculum.service.js';
 import { createInstructorFeedback } from './instructorService.js';
+import { getEffectiveDisabledFeatures, isFeatureEnabledForUser } from './featureToggleGuard.service.js';
+import { getFeatureById } from '../config/featureRegistry.js';
 
 /**
  * Pure calculation function for daily CS quota adaptation.
@@ -85,6 +87,17 @@ export const updateChecklistItem = async ({ userId, userSignupDate, userTimezone
     throw ApiError.badRequest(`Invalid checklist item: ${item}. Must be one of: ${validItems.join(', ')}`);
   }
 
+  if (item === 'bodyweight' || item === 'chess') {
+    const enabled = await isFeatureEnabledForUser(userId, item);
+    if (!enabled) {
+      const def = getFeatureById(item);
+      throw ApiError.forbidden(`${def?.label || item} is turned off. Turn it on in Settings.`, {
+        code: 'feature_disabled',
+        details: { featureId: item },
+      });
+    }
+  }
+
   const dayLog = await getTodayLog(userId, userSignupDate, userTimezone);
   dayLog.checklist[item] = Boolean(completed);
   await dayLog.save();
@@ -127,6 +140,7 @@ export const closeDaySession = async ({ userId, userSignupDate, userTimezone }) 
   // Trigger Instructor AI Debrief
   let instructors = null;
   try {
+    const disabledFeatureIds = await getEffectiveDisabledFeatures(userId);
     const feedbackDoc = await createInstructorFeedback({
       userId,
       trigger: 'day_close',
@@ -140,6 +154,7 @@ export const closeDaySession = async ({ userId, userSignupDate, userTimezone }) 
         previousStreak: adaptation.previousStreak,
         newStreak: adaptation.newStreak,
         dayNumber: dayLog.dayNumber,
+        disabledFeatureIds,
       },
     });
 

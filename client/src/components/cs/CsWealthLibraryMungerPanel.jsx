@@ -16,7 +16,9 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { useNowActions } from '../../context/NowContext';
 import { formatNaira } from '../../utils/currencyFormat';
+import { DEFAULT_TIMEZONE, formatLocalDateKey } from '../../utils/liveClock';
 
 const STAGE_LABELS = {
   all: 'All Stages',
@@ -30,6 +32,7 @@ const STAGE_LABELS = {
 
 export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
   const toast = useToast();
+  const { getNowMs } = useNowActions();
   const [subTab, setSubTab] = useState('ladder'); // 'ladder' | 'library' | 'munger'
 
   // Wealth Ladder state (3.17)
@@ -41,7 +44,7 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
 
   // Money Log & Live FX state (Section 2C)
   const [moneyData, setMoneyData] = useState(null);
-  const [moneyForm, setMoneyForm] = useState({
+  const [moneyForm, setMoneyForm] = useState(() => ({
     type: 'income',
     originalAmount: '',
     originalCurrency: 'NGN',
@@ -52,8 +55,8 @@ export default function CsWealthLibraryMungerPanel({ onProgressUpdated }) {
     category: 'client_work',
     client: '',
     project: '',
-    date: new Date().toISOString().slice(0, 10),
-  });
+    date: formatLocalDateKey(getNowMs(), DEFAULT_TIMEZONE),
+  }));
   const [fxTierInput, setFxTierInput] = useState('parallel');
   const [fxCustomInput, setFxCustomInput] = useState('');
   const [fxRefreshing, setFxRefreshing] = useState(false);

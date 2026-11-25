@@ -52,20 +52,25 @@ export const LEAK_DEFINITIONS = {
 
 /**
  * Lichess / Chess.com win probability from centipawn evaluation.
+ * Model: W(cp) = 100 / (1 + 10^(-cp / 400))
  * Returns percentage [0, 100].
  */
 export function winProbability(cp) {
   if (cp === null || cp === undefined) return 50;
   // Bounded cp to prevent overflow
   const clampedCp = Math.max(-2000, Math.min(2000, cp));
-  return 100 / (1 + Math.exp(-0.00368208 * clampedCp));
+  return 100 / (1 + Math.pow(10, -clampedCp / 400));
 }
 
 /**
  * Classifies a move based on centipawn loss and win probability change.
+ * In accordance with Chess.com classification principles:
+ * - A move can ONLY be classified as 'best' if isEngineBest is true (engine's #1 choice).
+ * - If not the top engine choice, but within minimal equity loss (<= EXCELLENT_CPL), it is 'excellent'.
+ * - Large equity drops are categorized as inaccuracy, mistake, or blunder.
  */
 export function classifyMove(cpl, winProbDelta = 0, isEngineBest = false) {
-  if (isEngineBest || cpl <= CLASSIFICATION_THRESHOLDS.BEST_CPL) {
+  if (isEngineBest) {
     return 'best';
   }
   if (cpl > CLASSIFICATION_THRESHOLDS.MISTAKE_CPL || winProbDelta >= 20) {
@@ -77,7 +82,7 @@ export function classifyMove(cpl, winProbDelta = 0, isEngineBest = false) {
   if (cpl > CLASSIFICATION_THRESHOLDS.GOOD_CPL || winProbDelta >= 6) {
     return 'inaccuracy';
   }
-  if (cpl <= CLASSIFICATION_THRESHOLDS.EXCELLENT_CPL) {
+  if (cpl <= CLASSIFICATION_THRESHOLDS.EXCELLENT_CPL && winProbDelta < 3) {
     return 'excellent';
   }
   return 'good';
@@ -85,6 +90,10 @@ export function classifyMove(cpl, winProbDelta = 0, isEngineBest = false) {
 
 /**
  * Computes accuracy percentage (0-100) per side.
+ * Based on the Chess.com CAPS2 Accuracy Model:
+ * MoveAccuracy = max(0, min(100, 103.1668 * exp(-0.04354 * deltaW) - 3.1669))
+ * Overall side accuracy is the arithmetic mean of all moves made by that side.
+ * Primary Source Citation: Chess.com CAPS2 Accuracy Specification.
  */
 export function computeAccuracy(moveList, color) {
   const playerMoves = moveList.filter((m) => m.color === color);
@@ -92,13 +101,165 @@ export function computeAccuracy(moveList, color) {
 
   let totalAcc = 0;
   for (const m of playerMoves) {
-    const winDrop = m.winProbDelta || 0;
-    // Harmonic accuracy curve: low drops stay very high, big drops penalize steeply
-    const moveAcc = Math.max(0, 100 * Math.exp(-0.035 * Math.max(0, winDrop)));
+    const winDrop = Math.max(0, m.winProbDelta || 0);
+    const moveAcc = Math.max(
+      0,
+      Math.min(100, 103.1668 * Math.exp(-0.04354 * winDrop) - 3.1669)
+    );
     totalAcc += moveAcc;
   }
 
-  return Math.round(totalAcc / playerMoves.length);
+  return Math.round((totalAcc / playerMoves.length) * 10) / 10;
+}
+
+// ─── Geometric Tactical Diagnostics ──────────────────────────────────────────
+
+const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+
+/**
+ * Computes all board squares directly attacked by a piece placed at a square.
+ */
+function getAttackedSquaresByPiece(chess, sq, pieceType, color) {
+  const col = sq.charCodeAt(0) - 97;
+  const row = parseInt(sq[1], 10) - 1;
+  const attacked = [];
+
+  if (pieceType === 'n') {
+    const knightDeltas = [
+      [1, 2], [1, -2], [-1, 2], [-1, -2],
+      [2, 1], [2, -1], [-2, 1], [-2, -1],
+    ];
+    for (const [dr, dc] of knightDeltas) {
+      const r = row + dr;
+      const c = col + dc;
+      if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+        attacked.push(`${String.fromCharCode(97 + c)}${r + 1}`);
+      }
+    }
+  } else if (pieceType === 'p') {
+    const dr = color === 'w' ? 1 : -1;
+    for (const dc of [-1, 1]) {
+      const r = row + dr;
+      const c = col + dc;
+      if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+        attacked.push(`${String.fromCharCode(97 + c)}${r + 1}`);
+      }
+    }
+  } else {
+    const directions = [];
+    if (['b', 'q', 'k'].includes(pieceType)) directions.push([1, 1], [1, -1], [-1, 1], [-1, -1]);
+    if (['r', 'q', 'k'].includes(pieceType)) directions.push([1, 0], [-1, 0], [0, 1], [0, -1]);
+    const maxSteps = pieceType === 'k' ? 1 : 7;
+
+    for (const [dr, dc] of directions) {
+      let r = row + dr;
+      let c = col + dc;
+      let steps = 0;
+      while (r >= 0 && r < 8 && c >= 0 && c < 8 && steps < maxSteps) {
+        const targetSq = `${String.fromCharCode(97 + c)}${r + 1}`;
+        attacked.push(targetSq);
+        if (chess.get(targetSq)) break;
+        r += dr;
+        c += dc;
+        steps++;
+      }
+    }
+  }
+  return attacked;
+}
+
+/**
+ * Detects whether a sliding piece on attackerSq creates an absolute pin (against King)
+ * or a relative pin (against Queen or Rook).
+ */
+function detectRayPin(chess, attackerSq, attackerType, enemyColor) {
+  const col = attackerSq.charCodeAt(0) - 97;
+  const row = parseInt(attackerSq[1], 10) - 1;
+
+  const directions = [];
+  if (['b', 'q'].includes(attackerType)) directions.push([1, 1], [1, -1], [-1, 1], [-1, -1]);
+  if (['r', 'q'].includes(attackerType)) directions.push([1, 0], [-1, 0], [0, 1], [0, -1]);
+
+  for (const [dr, dc] of directions) {
+    let r = row + dr;
+    let c = col + dc;
+    let firstPiece = null;
+
+    while (r >= 0 && r < 8 && c >= 0 && c < 8) {
+      const sq = `${String.fromCharCode(97 + c)}${r + 1}`;
+      const piece = chess.get(sq);
+
+      if (piece) {
+        if (!firstPiece) {
+          if (piece.color === enemyColor && piece.type !== 'k') {
+            firstPiece = piece;
+          } else {
+            break;
+          }
+        } else {
+          if (piece.color === enemyColor) {
+            // Absolute pin: piece behind is the King
+            if (piece.type === 'k') return true;
+            // Relative pin: piece behind is Queen or Rook (and more valuable than first piece)
+            if (['q', 'r'].includes(piece.type)) {
+              const firstVal = PIECE_VALUES[firstPiece.type] || 0;
+              const secondVal = PIECE_VALUES[piece.type] || 0;
+              if (secondVal > firstVal) return true;
+            }
+          }
+          break;
+        }
+      }
+      r += dr;
+      c += dc;
+    }
+  }
+  return false;
+}
+
+/**
+ * Validates whether bestMoveSan creates a true geometric fork or pin.
+ * Eliminates false positives from simple developing moves (e.g. Nf3, Bc4, Re1).
+ */
+export function isGeometricForkOrPin(fenBefore, bestMoveSan) {
+  if (!bestMoveSan) return false;
+  try {
+    const sim = new Chess(fenBefore);
+    const m = sim.move(bestMoveSan);
+    if (!m) return false;
+
+    const attackerColor = m.color;
+    const enemyColor = attackerColor === 'w' ? 'b' : 'w';
+    const toSq = m.to;
+    const attackerType = m.piece;
+    const attackerVal = PIECE_VALUES[attackerType] || 100;
+
+    // 1. Fork Detection
+    const attackedSquares = getAttackedSquaresByPiece(sim, toSq, attackerType, attackerColor);
+    const valuableTargetsAttacked = [];
+
+    for (const sq of attackedSquares) {
+      const piece = sim.get(sq);
+      if (piece && piece.color === enemyColor) {
+        const targetVal = PIECE_VALUES[piece.type] || 100;
+        // Piece is a viable fork target if it is King, or more valuable than attacker, or at least a minor piece
+        if (piece.type === 'k' || targetVal >= attackerVal || ['n', 'b', 'r', 'q'].includes(piece.type)) {
+          valuableTargetsAttacked.push(sq);
+        }
+      }
+    }
+
+    if (valuableTargetsAttacked.length >= 2) return true;
+
+    // 2. Pin Detection (Bishop, Rook, Queen only)
+    if (['b', 'r', 'q'].includes(attackerType)) {
+      if (detectRayPin(sim, toSq, attackerType, enemyColor)) return true;
+    }
+
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 // ─── Heuristic Leak Taggers ──────────────────────────────────────────────────
@@ -127,19 +288,19 @@ export function detectLeakTag({
     return 'missed_mate';
   }
 
-  // 3. Missed capture (best move was an exchange or capture)
-  if (bestMoveSan && bestMoveSan.includes('x')) {
-    return 'missed_capture';
-  }
-
-  // 4. Hanging piece: played move dropped severe material or blundered a piece
+  // 3. Hanging piece: played move dropped severe material or blundered a piece
   if (cpl >= 250) {
     return 'hung_piece';
   }
 
-  // 5. Missed tactical geometry (fork, pin, skewer)
-  if (cpl >= 120 && bestMoveSan && ['N', 'B', 'R', 'Q'].some((p) => bestMoveSan.startsWith(p))) {
+  // 4. Missed tactical geometry: true geometric fork or ray-traced pin
+  if (cpl >= 100 && isGeometricForkOrPin(fenBefore, bestMoveSan)) {
     return 'missed_fork_or_pin';
+  }
+
+  // 5. Missed capture (best move was an exchange or capture)
+  if (bestMoveSan && bestMoveSan.includes('x')) {
+    return 'missed_capture';
   }
 
   // 6. Opening phase check (first 10 moves)
@@ -312,24 +473,33 @@ export async function processGameAnalysis({
   for (let i = 0; i < moves.length; i++) {
     const move = moves[i];
     const engineData = evaluations[i] || {};
-    const evalWhitePerspective = engineData.eval !== undefined ? engineData.eval : prevEval;
-
-    // From perspective of current moving side
     const moveColor = i % 2 === 0 ? 'w' : 'b';
-    const evalBefore = i === 0 ? 0 : prevEval;
-    const currentEval = evalWhitePerspective;
 
-    const winProbBefore = winProbability(moveColor === 'w' ? evalBefore : -evalBefore);
-    const winProbAfter = winProbability(moveColor === 'w' ? currentEval : -currentEval);
+    // Normalized evaluations from White's perspective
+    const evalBeforeWhite = engineData.evalBefore !== undefined
+      ? engineData.evalBefore
+      : prevEval;
+    const evalAfterWhite = engineData.evalAfter !== undefined
+      ? engineData.evalAfter
+      : (engineData.eval !== undefined ? engineData.eval : prevEval);
+
+    // Mover's perspective evaluations
+    const evalBeforeMover = moveColor === 'w' ? evalBeforeWhite : -evalBeforeWhite;
+    const evalAfterMover = moveColor === 'w' ? evalAfterWhite : -evalAfterWhite;
+
+    // Centipawn loss from mover's perspective
+    const cpl = Math.max(0, evalBeforeMover - evalAfterMover);
+
+    // Win probability before and after from mover's perspective
+    const winProbBefore = winProbability(evalBeforeMover);
+    const winProbAfter = winProbability(evalAfterMover);
     const winProbDelta = Math.max(0, winProbBefore - winProbAfter);
 
-    // Centipawn loss from perspective of player who moved
-    const cpl = Math.max(
-      0,
-      moveColor === 'w' ? evalBefore - currentEval : -evalBefore - -currentEval
+    // Move is engine best ONLY if it matches the engine's top SAN or UCI choice
+    const isBest = Boolean(
+      (engineData.bestMoveSan && engineData.bestMoveSan === move.san) ||
+      (engineData.bestMoveUci && engineData.bestMoveUci === (move.from + move.to + (move.promotion || '')))
     );
-
-    const isBest = engineData.bestMoveSan === move.san;
     const classification = classifyMove(cpl, winProbDelta, isBest);
 
     let leakTag = null;
@@ -358,8 +528,8 @@ export async function processGameAnalysis({
           moveSan: move.san,
           bestMoveSan: engineData.bestMoveSan,
           pv: engineData.pv,
-          evalBefore,
-          evalAfter: currentEval,
+          evalBefore: evalBeforeMover,
+          evalAfter: evalAfterMover,
           cpl,
           leakTag,
         });
@@ -371,9 +541,11 @@ export async function processGameAnalysis({
       moveIndex: i,
       san: move.san,
       color: moveColor,
-      eval: currentEval,
+      eval: evalAfterWhite,
+      evalBefore: evalBeforeWhite,
+      evalAfter: evalAfterWhite,
       winProb: Math.round(winProbAfter),
-      winProbDelta,
+      winProbDelta: Math.round(winProbDelta * 10) / 10,
       centipawnLoss: cpl,
       classification,
       bestMoveUci: engineData.bestMoveUci || null,
@@ -384,7 +556,7 @@ export async function processGameAnalysis({
     });
 
     chess.move(move.san);
-    prevEval = currentEval;
+    prevEval = evalAfterWhite;
   }
 
   // Accuracies
@@ -446,6 +618,41 @@ export async function processGameAnalysis({
   };
 }
 
+const LEAK_PRIMARY_LESSON_INFO = {
+  missed_fork_or_pin: {
+    lessonId: 'tactics_knight_fork',
+    title: 'The Royal Knight Fork',
+  },
+  missed_mate: {
+    lessonId: 'mate_queen_helper',
+    title: 'The Queen "Helper" Kiss of Death',
+  },
+  hung_piece: {
+    lessonId: 'piece_relative_values',
+    title: 'Relative Piece Values & The Point System',
+  },
+  missed_capture: {
+    lessonId: 'piece_relative_values',
+    title: 'Relative Piece Values & The Point System',
+  },
+  hanging_piece: {
+    lessonId: 'piece_relative_values',
+    title: 'Relative Piece Values & The Point System',
+  },
+  opening_error: {
+    lessonId: 'opening_the_golden_rules',
+    title: 'The Three Golden Rules of the Opening',
+  },
+  endgame_error: {
+    lessonId: 'endgame_direct_opposition',
+    title: 'Direct Opposition & Outflanking',
+  },
+  time_trouble: {
+    lessonId: 'positional_prophylaxis',
+    title: 'Prophylaxis: Preventing Opponent Counterplay',
+  },
+};
+
 /**
  * Computes trainee's "Your Leaks" profile across all games.
  */
@@ -455,11 +662,17 @@ export async function getTraineeLeaksProfile(userId) {
 
   const rankedLeaks = Object.keys(LEAK_DEFINITIONS).map((key) => {
     const count = leaksData[key] || 0;
+    const recInfo = LEAK_PRIMARY_LESSON_INFO[key] || {
+      lessonId: 'opening_the_golden_rules',
+      title: 'The Three Golden Rules of the Opening',
+    };
     return {
       key,
       label: LEAK_DEFINITIONS[key].label,
       tip: LEAK_DEFINITIONS[key].tip,
       count,
+      recommendedLessonId: recInfo.lessonId,
+      recommendedLessonTitle: recInfo.title,
     };
   }).sort((a, b) => b.count - a.count);
 

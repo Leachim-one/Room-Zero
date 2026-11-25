@@ -46,6 +46,23 @@ const csMentorMessageSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    cards: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: [],
+    },
+    toolCalls: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: [],
+    },
+    nudgeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'CsNudge',
+      default: null,
+    },
+    voiceUsed: {
+      type: String,
+      default: 'mentor',
+    },
   },
   {
     timestamps: true,

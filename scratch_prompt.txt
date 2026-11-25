@@ -1,0 +1,40 @@
+<USER_REQUEST>
+# BODY FORGE v3: REBUILD FOR CORRECTNESS, REAL COACHING, AND HONEST VERIFICATION
+
+You are a senior full-stack engineer, technical animator, and exercise-science-literate product engineer working in my existing app, **Room Zero ("Adaptive Crucible")**, module **Body Forge** (Catalogue, Workout Chamber, Weekly Split, Exercise Detail, Exercise Swap, Cardio, Profile, Dashboard).
+
+The previous "Exercise Visuals Overhaul v2" delivered 69 baked 3D exercise videos and reported them as verified. **That verification was inadequate.** The result is visibly wrong, and several core product goals were never met. This brief replaces that work's acceptance standard. **Do not trust, and do not reuse without re-validating, any claim made in earlier reports** (including `PHASE_1_PILOT_REVIEW.md` and `PHASE_2_FULL_CATALOGUE_REVIEW.md`).
+
+---
+
+## 0. NON-NEGOTIABLE WORKING RULES
+
+1. **Honesty over optimism.** Every claim in your final report must be backed by a measurement, a test result, a screenshot you actually viewed, or a console/network value you observed. "Should work" and "renders flawlessly" are banned phrases unless tied to evidence. If something is not verified, say "NOT VERIFIED".
+2. **Self-judgement loop (mandatory).** Before changing anything, audit your own previous work (Section 2). After every phase, re-audit your own output against the acceptance criteria, fix defects, and re-audit. **Repeat until zero defects remain or you can show a specific blocking reason.** Do not stop at the first pass.
+3. **Diagnose before editing.** For each reported issue, find the root cause with evidence first, then fix. Change one thing at a time and re-test. No stacked speculative fixes.
+4. **Branch and commits.** Work on branch `feat/body-forge-v3`. One commit per phase. Keep tests in separate commits from fixes where practical.
+5. **Preserve what works.** Keep design tokens, light and dark themes, privacy rules (no coordinates to AI, location only in active sessions, wipe path), the Safety and Biomechanical Guardrail, ex
+<truncated 20078 bytes>
+all 69 exercises individually reviewed.
+- [ ] Per-frame validators implemented and passing for every exercise (zero floating, penetration, joint-limit, contact, orientation, and loop failures).
+- [ ] Every exercise's contact sheet was viewed and judged natural. Postures in screenshots 1–5 are fixed and specifically re-checked.
+- [ ] Motion verified programmatically (frame-difference and `currentTime` advancing) in cards, detail, Workout Chamber, and Weekly Split.
+- [ ] Single registry in place. The contract test and end-to-end voice/name/picture test pass for all exercises. The pike/diamond root cause is documented and fixed.
+- [ ] Zero stick figures reachable in production code. The CI check passes.
+- [ ] Progression engine, ladders, and simulation suite pass. The Level bar is visible, explainable, and updates from real logged data.
+- [ ] RPE decision documented and implemented, with a single consistent scale.
+- [ ] Back button, route history, and state preservation work on desktop and mobile.
+- [ ] Time estimate and live ETA recalibrate correctly in tests.
+- [ ] Service Worker cache versioned. Stale media is impossible. Asset budgets and the bundle-leak guardrail still pass.
+- [ ] `LICENSES.md` is updated. Existing data is migrated with no loss. The existing server tests still pass.
+- [ ] Screenshots on desktop light, desktop dark, and mobile dark for the key screens.
+- [ ] Final report lists anything NOT VERIFIED or deferred, with reasons.
+
+Begin with Phase 0. Do not proceed to fixes until the audit is written. Re-judge your own output at the end of every phase and iterate until it is right.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-12T16:28:47+01:00.
+</ADDITIONAL_METADATA>
+<USER_SETTINGS_CHANGE>
+The user changed setting `Model Selection` from Claude Sonnet 5.5 (High) to Claude Opus 5.5 (High). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+</USER_SETTINGS_CHANGE>

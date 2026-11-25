@@ -1,17 +1,38 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useFeatureToggles } from '../context/FeatureTogglesContext';
+import { getVisibleNavItems } from '../config/featureRegistry';
 import { ThemeToggle } from './ThemeToggle';
 import { LogOut, Settings } from 'lucide-react';
+import {
+  CS_UNREAD_NUDGES_EVENT,
+  getStoredCsUnreadNudges,
+} from '../utils/csAppBadge';
 
 /**
  * AppHeader.jsx
  * Unified Top Navigation Bar for Room Zero
- * Single source of truth calibrated from the Chess Lab reference layout.
+ * Derived dynamically from featureRegistry + FeatureTogglesContext.
  */
 export function AppHeader({ isGameActive = false }) {
   const { user, logout } = useAuth();
+  const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
   const navigate = useNavigate();
+  const [csUnreadCount, setCsUnreadCount] = useState(() => getStoredCsUnreadNudges());
+
+  const visibleNavItems = useMemo(
+    () => getVisibleNavItems(effectiveDisabledFeatureIds),
+    [effectiveDisabledFeatureIds]
+  );
+
+  useEffect(() => {
+    const onBadgeUpdate = (e) => {
+      setCsUnreadCount(Math.max(0, Number(e?.detail?.count ?? getStoredCsUnreadNudges()) || 0));
+    };
+    window.addEventListener(CS_UNREAD_NUDGES_EVENT, onBadgeUpdate);
+    return () => window.removeEventListener(CS_UNREAD_NUDGES_EVENT, onBadgeUpdate);
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -19,7 +40,7 @@ export function AppHeader({ isGameActive = false }) {
   };
 
   const desktopNavClass = ({ isActive }) =>
-    `px-2 xl:px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium uppercase tracking-wider transition-all focus-visible:ring-2 focus-visible:ring-sky-500 whitespace-nowrap shrink-0 ${
+    `px-1.5 xl:px-2 2xl:px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium uppercase tracking-wider transition-all focus-visible:ring-2 focus-visible:ring-sky-500 whitespace-nowrap shrink-0 ${
       isActive
         ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
         : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
@@ -38,8 +59,8 @@ export function AppHeader({ isGameActive = false }) {
             : 'px-4 sm:px-6 h-14 sm:h-16'
         } flex items-center justify-between w-full`}
       >
-        {/* Left Side: Logo & Main Nav Tabs */}
-        <div className="flex items-center gap-2.5 sm:gap-3 xl:gap-5 min-w-0">
+        {/* Left Side: Logo & Derived Main Nav Tabs */}
+        <div className="flex items-center gap-2.5 xl:gap-3 2xl:gap-5 min-w-0">
           {/* Logo & Brand Block: Never wraps, never clips */}
           <NavLink
             to="/"
@@ -60,40 +81,44 @@ export function AppHeader({ isGameActive = false }) {
             </div>
           </NavLink>
 
-          {/* Desktop Navigation Links (compact on < xl, full on >= xl) */}
+          {/* Desktop Navigation Links (compact on < xl, full on >= xl, derived from registry) */}
           <nav
             data-testid="header-nav"
-            className="hidden md:flex items-center gap-1 xl:gap-1.5 pl-3 xl:pl-4 border-l border-slate-200 dark:border-slate-800 shrink-0"
+            className="hidden md:flex items-center gap-1 2xl:gap-1.5 pl-2.5 xl:pl-3 2xl:pl-4 border-l border-slate-200 dark:border-slate-800 shrink-0"
           >
-            <NavLink to="/" end className={desktopNavClass} data-testid="nav-dashboard">
-              <span className="hidden xl:inline">Dashboard</span>
-              <span className="xl:hidden">Dash</span>
-            </NavLink>
-            <NavLink to="/cs" className={desktopNavClass} data-testid="nav-cs">
-              <span className="hidden xl:inline">CS Track</span>
-              <span className="xl:hidden">CS</span>
-            </NavLink>
-            <NavLink to="/drills" className={desktopNavClass} data-testid="nav-drills">
-              Drills
-            </NavLink>
-            <NavLink to="/languages" className={desktopNavClass} data-testid="nav-languages">
-              <span className="hidden xl:inline">Languages</span>
-              <span className="xl:hidden">Lang</span>
-            </NavLink>
-            <NavLink to="/bodyweight" className={desktopNavClass} data-testid="nav-bodyweight">
-              <span className="hidden xl:inline">Body Forge</span>
-              <span className="xl:hidden">Forge</span>
-            </NavLink>
-            <NavLink to="/chess" className={desktopNavClass} data-testid="nav-chess">
-              <span className="hidden xl:inline">Chess Lab</span>
-              <span className="xl:hidden">Chess</span>
-            </NavLink>
-            <NavLink to="/writing" className={desktopNavClass} data-testid="nav-writing">
-              Writing
-            </NavLink>
-            <NavLink to="/calendar" className={desktopNavClass} data-testid="nav-calendar">
-              Calendar
-            </NavLink>
+            {visibleNavItems.map((item) => {
+              const showCsBadge =
+                item.badgeKey === 'csUnread' &&
+                csUnreadCount > 0 &&
+                isFeatureEnabled(item.id);
+              const showShortOnly = item.label === item.shortLabel;
+              return (
+                <NavLink
+                  key={item.id}
+                  to={item.route}
+                  end={Boolean(item.end)}
+                  className={desktopNavClass}
+                  data-testid={`nav-${item.key}`}
+                >
+                  {showShortOnly ? (
+                    item.label
+                  ) : (
+                    <>
+                      <span className="hidden xl:inline">{item.label}</span>
+                      <span className="xl:hidden">{item.shortLabel}</span>
+                    </>
+                  )}
+                  {showCsBadge && (
+                    <span
+                      data-testid="app-cs-badge"
+                      className="ml-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold tabular-nums leading-none"
+                    >
+                      {csUnreadCount > 9 ? '9+' : csUnreadCount}
+                    </span>
+                  )}
+                </NavLink>
+              );
+            })}
           </nav>
         </div>
 
@@ -106,7 +131,7 @@ export function AppHeader({ isGameActive = false }) {
               className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-900/60 font-mono text-xs text-slate-700 dark:text-slate-300 shrink-0 select-none"
             >
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-              <span className="font-semibold whitespace-nowrap max-w-[130px] xl:max-w-[160px] truncate">
+              <span className="font-semibold whitespace-nowrap max-w-[110px] xl:max-w-[125px] 2xl:max-w-[160px] truncate">
                 {user.name}
               </span>
               <span className="hidden 2xl:inline text-slate-400">|</span>

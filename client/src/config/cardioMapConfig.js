@@ -4,6 +4,21 @@
  * safety POIs, and cartographic presets for Room Zero Cardio & Road Work.
  */
 
+export const createOfflineFallbackStyle = (isDark = true) => ({
+  version: 8,
+  name: 'Offline Grid Canvas',
+  sources: {},
+  layers: [
+    {
+      id: 'offline-canvas-bg',
+      type: 'background',
+      paint: {
+        'background-color': isDark ? '#070b14' : '#f1f5f9',
+      },
+    },
+  ],
+});
+
 export const RASTER_FALLBACK_STYLE = {
   version: 8,
   name: 'OSM Raster Fallback',

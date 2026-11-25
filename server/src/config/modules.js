@@ -26,10 +26,130 @@ import { CardioRoute } from '../models/CardioRoute.js';
 import { CardioRun } from '../models/CardioRun.js';
 import { ProgressEvent } from '../models/ProgressEvent.js';
 import { MissedWord } from '../models/MissedWord.js';
+import { CsBuildReview } from '../models/CsBuildReview.js';
+import { CsCurriculumOverride } from '../models/CsCurriculumOverride.js';
+import { CsCurriculumAudit, CsCurriculumSuggestion } from '../models/CsCurriculumSuggestion.js';
+import { CsDailySchedule } from '../models/CsDailySchedule.js';
+import { CsDayLedger } from '../models/CsDayLedger.js';
+import { CsDecisionJournal } from '../models/CsDecisionJournal.js';
+import { CsDirectionPlan } from '../models/CsDirectionPlan.js';
+import { CsEntrepreneurIdea } from '../models/CsEntrepreneurIdea.js';
+import { CsFocusedTrackProgress } from '../models/CsFocusedTrackProgress.js';
+import { CsFounderBook } from '../models/CsFounderBook.js';
+import { CsLedgerSummary } from '../models/CsLedgerSummary.js';
+import { CsMentalModelEntry } from '../models/CsMentalModelEntry.js';
+import { CsMentorMessage } from '../models/CsMentorMessage.js';
+import { CsMentorProfile } from '../models/CsMentorProfile.js';
+import { CsMentorThread } from '../models/CsMentorThread.js';
+import { CsMindsetSnapshot } from '../models/CsMindsetSnapshot.js';
+import { CsMoneyLogEntry } from '../models/CsMoneyLogEntry.js';
+import { CsNotificationLog } from '../models/CsNotificationLog.js';
+import { CsNotificationSetting } from '../models/CsNotificationSetting.js';
+import { CsOpportunity } from '../models/CsOpportunity.js';
+import { CsQuest } from '../models/CsQuest.js';
+import { CsRichProject } from '../models/CsRichProject.js';
+import { CsStudySession } from '../models/CsStudySession.js';
+import { CsTopicBreakdown } from '../models/CsTopicBreakdown.js';
+import { CsWealthLadder } from '../models/CsWealthLadder.js';
+import { PersonalLifeEntry } from '../models/PersonalLifeEntry.js';
+import { CsToolAuditLog } from '../models/CsToolAuditLog.js';
+import { CsActiveTimer } from '../models/CsActiveTimer.js';
+import { CsPlanVersion } from '../models/CsPlanVersion.js';
+import { CsStageProgress } from '../models/CsStageProgress.js';
+import { CsFriendNote } from '../models/CsFriendNote.js';
+import { CsNudge } from '../models/CsNudge.js';
+import { CsStageTestAttempt } from '../models/CsStageTestAttempt.js';
+import { CsQuestionFingerprint } from '../models/CsQuestionFingerprint.js';
+import { CsFailedTestLog } from '../models/CsFailedTestLog.js';
+import { CsRevisionTask } from '../models/CsRevisionTask.js';
+import { CsConceptMastery } from '../models/CsConceptMastery.js';
+import { CsPortfolioReview } from '../models/CsPortfolioReview.js';
+import { TelegramDelivery } from '../models/TelegramDelivery.js';
+import { TelegramRingAlert } from '../models/TelegramRingAlert.js';
+import { TelegramEncouragementLog } from '../models/TelegramEncouragementLog.js';
+import { CalendarEvent } from '../models/CalendarEvent.js';
+import { CalendarReminder } from '../models/CalendarReminder.js';
+import { CalendarSubscription } from '../models/CalendarSubscription.js';
+import { UserFeaturePreference } from '../models/UserFeaturePreference.js';
 import { ENGINE_CONFIG } from './engine.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+/**
+ * Shared single source of truth for all user-scoped CS Track & CS Mentor models
+ * wiped identically by Reset (CS) and Reset Everything (never includes global CurriculumLevel/CsStageDefinition/FX cache).
+ */
+export const CS_USER_SCOPED_MODELS = [
+  { key: 'Progress', model: Progress },
+  { key: 'CsBuildReview', model: CsBuildReview },
+  { key: 'CsCurriculumOverride', model: CsCurriculumOverride },
+  { key: 'CsCurriculumAudit', model: CsCurriculumAudit },
+  { key: 'CsCurriculumSuggestion', model: CsCurriculumSuggestion },
+  { key: 'CsDailySchedule', model: CsDailySchedule },
+  { key: 'CsDayLedger', model: CsDayLedger },
+  { key: 'CsDecisionJournal', model: CsDecisionJournal },
+  { key: 'CsDirectionPlan', model: CsDirectionPlan },
+  { key: 'CsEntrepreneurIdea', model: CsEntrepreneurIdea },
+  { key: 'CsFocusedTrackProgress', model: CsFocusedTrackProgress },
+  { key: 'CsFounderBook', model: CsFounderBook },
+  { key: 'CsLedgerSummary', model: CsLedgerSummary },
+  { key: 'CsMentalModelEntry', model: CsMentalModelEntry },
+  { key: 'CsMentorMessage', model: CsMentorMessage },
+  { key: 'CsMentorProfile', model: CsMentorProfile },
+  { key: 'CsMentorThread', model: CsMentorThread },
+  { key: 'CsMindsetSnapshot', model: CsMindsetSnapshot },
+  { key: 'CsMoneyLogEntry', model: CsMoneyLogEntry },
+  { key: 'CsNotificationLog', model: CsNotificationLog },
+  { key: 'CsNotificationSetting', model: CsNotificationSetting },
+  { key: 'CsOpportunity', model: CsOpportunity },
+  { key: 'CsQuest', model: CsQuest },
+  { key: 'CsRichProject', model: CsRichProject },
+  { key: 'CsStudySession', model: CsStudySession },
+  { key: 'CsTopicBreakdown', model: CsTopicBreakdown },
+  { key: 'CsWealthLadder', model: CsWealthLadder },
+  { key: 'PersonalLifeEntry', model: PersonalLifeEntry },
+  { key: 'CsToolAuditLog', model: CsToolAuditLog },
+  { key: 'CsActiveTimer', model: CsActiveTimer },
+  { key: 'CsPlanVersion', model: CsPlanVersion },
+  { key: 'CsStageProgress', model: CsStageProgress },
+  { key: 'CsFriendNote', model: CsFriendNote },
+  { key: 'CsNudge', model: CsNudge },
+  { key: 'CsStageTestAttempt', model: CsStageTestAttempt },
+  { key: 'CsQuestionFingerprint', model: CsQuestionFingerprint },
+  { key: 'CsFailedTestLog', model: CsFailedTestLog },
+  { key: 'CsRevisionTask', model: CsRevisionTask },
+  { key: 'CsConceptMastery', model: CsConceptMastery },
+  { key: 'CsPortfolioReview', model: CsPortfolioReview },
+  { key: 'TelegramDelivery', model: TelegramDelivery },
+  { key: 'TelegramRingAlert', model: TelegramRingAlert },
+  { key: 'TelegramEncouragementLog', model: TelegramEncouragementLog },
+];
+
+export const SETTINGS_USER_SCOPED_MODELS = [
+  { key: 'UserFeaturePreference', model: UserFeaturePreference },
+];
+
+async function wipeAllCsUserScopedData(userId) {
+  const results = await Promise.all(
+    CS_USER_SCOPED_MODELS.map(({ model }) => model.deleteMany({ userId }))
+  );
+  const summary = {};
+  CS_USER_SCOPED_MODELS.forEach(({ key }, idx) => {
+    summary[key] = results[idx]?.deletedCount || 0;
+  });
+
+  const csUploadsDir = path.resolve(__dirname, '../../uploads/cs_builds', String(userId));
+  if (fs.existsSync(csUploadsDir)) {
+    try {
+      fs.rmSync(csUploadsDir, { recursive: true, force: true });
+      summary.UploadedCsBuilds = 'Wiped';
+    } catch (err) {
+      console.warn(`Failed to remove CS build uploads for user ${userId}:`, err.message);
+    }
+  }
+  return summary;
+}
 
 /**
  * Super-App Central Module Registry
@@ -42,12 +162,12 @@ export const MODULE_REGISTRY = {
     name: 'CS Track',
     unlockDay: 1,
     models: [
-      { model: Progress, userField: 'userId' },
+      ...CS_USER_SCOPED_MODELS.map(({ model }) => ({ model, userField: 'userId' })),
       { model: ProgressEvent, userField: 'userId', filter: { module: 'cs' } },
     ],
-    routes: ['/curriculum', '/progress'],
+    routes: ['/curriculum', '/progress', '/cs-mentor'],
     reset: async (userId) => {
-      const pRes = await Progress.deleteMany({ userId });
+      const wiped = await wipeAllCsUserScopedData(userId);
       const peRes = await ProgressEvent.deleteMany({ userId, module: 'cs' });
       await TrackState.findOneAndUpdate(
         { userId, track: 'cs' },
@@ -64,7 +184,7 @@ export const MODULE_REGISTRY = {
         { userId },
         { $set: { topicsCompleted: [], projectsCompleted: [] } }
       );
-      return { Progress: pRes.deletedCount, 'Progress Events (CS)': peRes.deletedCount };
+      return { ...wiped, 'Progress Events (CS)': peRes.deletedCount };
     },
   },
 
@@ -285,19 +405,47 @@ export const MODULE_REGISTRY = {
       return { InstructorMessage: iRes.deletedCount };
     },
   },
+
+  calendar: {
+    key: 'calendar',
+    name: 'Calendar Events & Reminders',
+    unlockDay: 1,
+    models: [
+      { model: CalendarEvent, userField: 'userId' },
+      { model: CalendarReminder, userField: 'userId' },
+      { model: CalendarSubscription, userField: 'userId' },
+    ],
+    routes: ['/calendar'],
+    reset: async (userId) => {
+      const [evRes, remRes, subRes] = await Promise.all([
+        CalendarEvent.deleteMany({ userId }),
+        CalendarReminder.deleteMany({ userId }),
+        CalendarSubscription.deleteMany({ userId }),
+      ]);
+      return {
+        'Calendar Events': evRes.deletedCount,
+        'Calendar Reminders': remRes.deletedCount,
+        'Calendar Subscriptions': subRes.deletedCount,
+      };
+    },
+  },
 };
 
 /**
  * Resets user account state according to the requested scope.
  * When scope is 'everything', comprehensively returns the trainee to Day 1.
  */
-export const resetUserAccountScope = async ({ userId, scope = 'everything' }) => {
+export const resetUserAccountScope = async ({
+  userId,
+  scope = 'everything',
+  resetSettings = false,
+} = {}) => {
   const deletedCounts = {};
 
   if (scope === 'everything') {
-    // 1. Delete all user-owned records in registered collections
+    // 1. Delete all user-owned records in registered collections (including all CS Mentor/Stage/Life models)
     const [
-      pRes,
+      csWipedCounts,
       aRes,
       dRes,
       iRes,
@@ -320,8 +468,11 @@ export const resetUserAccountScope = async ({ userId, scope = 'everything' }) =>
       crnRes,
       pevRes,
       mwRes,
+      calEvRes,
+      calRemRes,
+      calSubRes,
     ] = await Promise.all([
-      Progress.deleteMany({ userId }),
+      wipeAllCsUserScopedData(userId),
       Attempt.deleteMany({ userId }),
       DayLog.deleteMany({ userId }),
       InstructorMessage.deleteMany({ userId }),
@@ -344,9 +495,12 @@ export const resetUserAccountScope = async ({ userId, scope = 'everything' }) =>
       CardioRun.deleteMany({ user: userId }),
       ProgressEvent.deleteMany({ userId }),
       MissedWord.deleteMany({ userId }),
+      CalendarEvent.deleteMany({ userId }),
+      CalendarReminder.deleteMany({ userId }),
+      CalendarSubscription.deleteMany({ userId }),
     ]);
 
-    deletedCounts.Progress = pRes.deletedCount;
+    Object.assign(deletedCounts, csWipedCounts);
     deletedCounts.Attempt = aRes.deletedCount;
     deletedCounts.DayLog = dRes.deletedCount;
     deletedCounts.InstructorMessage = iRes.deletedCount;
@@ -369,50 +523,83 @@ export const resetUserAccountScope = async ({ userId, scope = 'everything' }) =>
     deletedCounts.CardioRun = crnRes.deletedCount;
     deletedCounts.ProgressEvent = pevRes.deletedCount;
     deletedCounts.MissedWord = mwRes.deletedCount;
+    deletedCounts.CalendarEvent = calEvRes.deletedCount;
+    deletedCounts.CalendarReminder = calRemRes.deletedCount;
+    deletedCounts.CalendarSubscription = calSubRes.deletedCount;
 
-    // 2. Reset all track states for user
-    await TrackState.deleteMany({ userId });
-
-    await Promise.all([
-      TrackState.create({
-        userId,
+    // 2. Reset all track states atomically (concurrency-safe against concurrent /state reads across open tabs)
+    const baselineTrackResets = [
+      {
         track: 'cs',
-        level: 1,
-        currentLevelId: 'l0',
-        csQuota: ENGINE_CONFIG.CS.INITIAL_DAILY_QUOTA,
-        csStreak: 0,
-        completedLevels: [],
-        unlocked: true,
-      }),
-      TrackState.create({
-        userId,
+        fields: {
+          level: 1,
+          currentLevelId: 'l0',
+          csQuota: ENGINE_CONFIG.CS.INITIAL_DAILY_QUOTA,
+          csStreak: 0,
+          completedLevels: [],
+          unlocked: true,
+        },
+      },
+      {
         track: 'maths',
-        level: 1,
-        timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
-        unlocked: true,
-      }),
-      TrackState.create({
-        userId,
+        fields: {
+          level: 1,
+          timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
+          unlocked: true,
+        },
+      },
+      {
         track: 'french_spelling',
-        level: ENGINE_CONFIG.FRENCH_SPELLING.STARTING_LEVEL,
-        timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
-        unlocked: true,
-      }),
-      TrackState.create({
-        userId,
+        fields: {
+          level: ENGINE_CONFIG.FRENCH_SPELLING.STARTING_LEVEL,
+          timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
+          unlocked: true,
+        },
+      },
+      {
         track: 'english_spelling',
-        level: 1,
-        timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
-        unlocked: true,
-      }),
-      TrackState.create({
-        userId,
+        fields: {
+          level: 1,
+          timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
+          unlocked: true,
+        },
+      },
+      {
         track: 'french_writing',
-        level: 1,
-        timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
-        unlocked: true,
-      }),
-    ]);
+        fields: {
+          level: 1,
+          timeScale: ENGINE_CONFIG.ADAPTATION.INITIAL_TIME_SCALE,
+          unlocked: true,
+        },
+      },
+    ];
+
+    await TrackState.deleteMany({
+      userId,
+      track: { $nin: baselineTrackResets.map((t) => t.track) },
+    });
+
+    await Promise.all(
+      baselineTrackResets.map(async ({ track, fields }) => {
+        try {
+          await TrackState.findOneAndUpdate(
+            { userId, track },
+            { $set: { userId, track, ...fields } },
+            { upsert: true, new: true }
+          );
+        } catch (err) {
+          if (err?.code === 11000) {
+            await TrackState.findOneAndUpdate(
+              { userId, track },
+              { $set: { userId, track, ...fields } },
+              { upsert: false, new: true }
+            );
+          } else {
+            throw err;
+          }
+        }
+      })
+    );
 
     deletedCounts.TrackState = 'Reset to Level 1 / Day 1';
 
@@ -438,6 +625,14 @@ export const resetUserAccountScope = async ({ userId, scope = 'everything' }) =>
       } catch (err) {
         console.warn(`Failed to remove private photos directory:`, err.message);
       }
+    }
+
+    // Feature toggles & settings stay intact on Reset Everything unless explicitly opted in
+    if (resetSettings) {
+      const fpRes = await UserFeaturePreference.deleteMany({ userId });
+      deletedCounts.UserFeaturePreference = fpRes.deletedCount;
+    } else {
+      deletedCounts.UserFeaturePreference = 'Preserved';
     }
   } else if (MODULE_REGISTRY[scope]) {
     const mod = MODULE_REGISTRY[scope];

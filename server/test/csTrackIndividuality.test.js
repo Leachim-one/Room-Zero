@@ -20,7 +20,7 @@ describe('CS Track Individuality - Curriculum Data Integrity', () => {
     assert.strictEqual(data.boss.id, 'boss', 'Boss id must be boss');
   });
 
-  test('contains exactly 357 topics and 71 projects across the 34 levels', () => {
+  test('contains enriched topics and projects across the 34 levels (at least 357 topics and 71 projects)', () => {
     let totalTopics = 0;
     let totalProjects = 0;
     data.levels.forEach((lvl) => {
@@ -28,8 +28,10 @@ describe('CS Track Individuality - Curriculum Data Integrity', () => {
       totalProjects += (lvl.projects || []).length;
     });
 
-    assert.strictEqual(totalTopics, 357, 'Total topics must be 357');
-    assert.strictEqual(totalProjects, 71, 'Total projects must be 71');
+    assert.ok(totalTopics >= 357, `Total topics (${totalTopics}) must be at least 357`);
+    assert.strictEqual(totalTopics, 372, 'Enriched total topics is 372');
+    assert.ok(totalProjects >= 71, `Total projects (${totalProjects}) must be at least 71`);
+    assert.strictEqual(totalProjects, 75, 'Enriched total projects is 75');
     assert.strictEqual((data.boss.topics || []).length, 8, 'Boss must have 8 topics');
   });
 

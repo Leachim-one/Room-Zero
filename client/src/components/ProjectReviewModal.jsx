@@ -13,6 +13,7 @@ import {
   Flame,
   HelpCircle,
 } from 'lucide-react';
+import { InstructorCard } from './InstructorCard';
 
 export const ProjectReviewModal = ({
   project,
@@ -234,25 +235,18 @@ export const ProjectReviewModal = ({
 
             {/* Dual Instructors Feedback */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl border border-sky-500/30 bg-sky-500/5 space-y-1">
-                <div className="flex items-center gap-1.5 text-sky-500 font-bold uppercase text-[10px]">
-                  <MessageSquare className="w-3 h-3" />
-                  <span>The Mentor</span>
-                </div>
-                <p className="text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed">
-                  "{reviewResult.mentorComment}"
-                </p>
-              </div>
-
-              <div className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-1">
-                <div className="flex items-center gap-1.5 text-rose-500 font-bold uppercase text-[10px]">
-                  <Flame className="w-3 h-3" />
-                  <span>The Drill Instructor</span>
-                </div>
-                <p className="text-slate-700 dark:text-slate-300 text-[11px] leading-relaxed">
-                  "{reviewResult.drillComment}"
-                </p>
-              </div>
+              <InstructorCard
+                type="mentor"
+                variant="inline"
+                title="The Mentor"
+                quote={reviewResult.mentorComment}
+              />
+              <InstructorCard
+                type="drill"
+                variant="inline"
+                title="The Drill Instructor"
+                quote={reviewResult.drillComment}
+              />
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">

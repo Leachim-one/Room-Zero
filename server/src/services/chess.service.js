@@ -13,9 +13,23 @@ import {
   CHESS_RATING_CONSTANTS,
 } from './chessRating.service.js';
 import { safeRecordProgressEvent } from './progressEvents.service.js';
+import { CHESS_LESSONS } from '../config/chessLessons.js';
 
 export { computeGlicko, categorizeTimeControl, computeElo, computeBotStars };
 const MAX_BOT_LEVEL = 25;
+export const ALLOWED_BOARD_THEMES = new Set([
+  'slate_blue',
+  'classic_green',
+  'walnut_wood',
+  'marble',
+  'slate_grey',
+  'royal_purple',
+  'midnight',
+  'ice',
+  'sand',
+  'high_contrast',
+  'classic_brown',
+]);
 
 /** Get or create a chess profile for a user with category structure */
 export async function getOrCreateProfile(userId) {
@@ -379,9 +393,12 @@ export async function resignGame(payload) {
 }
 
 /**
- * Persist engine settings per user in database (WP-R3).
+ * Persist engine settings and board theme preferences per user in database (WP-R3 / Q3).
  */
-export async function updateEngineSettings(userId, { engineLevel, adaptiveMode }) {
+export async function updateEngineSettings(
+  userId,
+  { engineLevel, adaptiveMode, boardTheme, applyBoardThemeToLearn }
+) {
   const profile = await getOrCreateProfile(userId);
   if (typeof engineLevel === 'number') {
     const clamped = Math.max(1, Math.min(MAX_BOT_LEVEL, engineLevel));
@@ -390,6 +407,15 @@ export async function updateEngineSettings(userId, { engineLevel, adaptiveMode }
   }
   if (typeof adaptiveMode === 'boolean') {
     profile.adaptiveMode = adaptiveMode;
+  }
+  if (typeof boardTheme === 'string') {
+    if (!ALLOWED_BOARD_THEMES.has(boardTheme)) {
+      throw ApiError.badRequest(`Unsupported board theme: ${boardTheme}`);
+    }
+    profile.boardTheme = boardTheme;
+  }
+  if (typeof applyBoardThemeToLearn === 'boolean') {
+    profile.applyBoardThemeToLearn = applyBoardThemeToLearn;
   }
   await profile.save();
   return profile;
@@ -467,9 +493,12 @@ export async function getChessStats(userId) {
       puzzlesAttempted: profile.puzzlesAttempted ?? 0,
       completedLessonsCount: profile.completedLessons?.length ?? 0,
       masteredLessonsCount: profile.masteredLessons?.length ?? 0,
+      totalLessonsCount: CHESS_LESSONS.length,
       engineLevel: profile.engineLevel || 1,
       savedManualStrength: profile.savedManualStrength || profile.engineLevel || 1,
       adaptiveMode: profile.adaptiveMode || false,
+      boardTheme: profile.boardTheme || 'slate_blue',
+      applyBoardThemeToLearn: Boolean(profile.applyBoardThemeToLearn),
       oneTimeRatingResetUsed: profile.oneTimeRatingResetUsed || false,
       botStars: profile.botStars ? Object.fromEntries(profile.botStars) : {},
       totalStars: profile.totalStars || 0,

@@ -1,0 +1,1996 @@
+{
+  "wall_pushup": {
+    "key": "wall_pushup",
+    "exerciseId": "wall_pushup",
+    "name": "Wall Push-Up",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "wall",
+    "props": [
+      "floor",
+      "wall"
+    ],
+    "primaryMuscle": "chest",
+    "muscleRegion": {
+      "label": "Chest & Triceps",
+      "cx": 80,
+      "cy": 75,
+      "rx": 12,
+      "ry": 8
+    },
+    "cues": [
+      "Stand an arm’s length from the wall",
+      "Lower chest smoothly by bending elbows to 45 degrees",
+      "Press through palms to lockout"
+    ],
+    "startPose": {
+      "head": [
+        92,
+        45
+      ],
+      "neck": [
+        86,
+        55
+      ],
+      "shoulder": [
+        80,
+        68
+      ],
+      "elbow": [
+        60,
+        72
+      ],
+      "wrist": [
+        40,
+        75
+      ],
+      "hip": [
+        118,
+        98
+      ],
+      "knee": [
+        136,
+        122
+      ],
+      "ankle": [
+        154,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        56,
+        45
+      ],
+      "neck": [
+        50,
+        55
+      ],
+      "shoulder": [
+        46,
+        68
+      ],
+      "elbow": [
+        66,
+        85
+      ],
+      "wrist": [
+        40,
+        75
+      ],
+      "hip": [
+        90,
+        98
+      ],
+      "knee": [
+        120,
+        122
+      ],
+      "ankle": [
+        154,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            92,
+            45
+          ],
+          "neck": [
+            86,
+            55
+          ],
+          "shoulder": [
+            80,
+            68
+          ],
+          "elbow": [
+            60,
+            72
+          ],
+          "wrist": [
+            40,
+            75
+          ],
+          "hip": [
+            118,
+            98
+          ],
+          "knee": [
+            136,
+            122
+          ],
+          "ankle": [
+            154,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            56,
+            45
+          ],
+          "neck": [
+            50,
+            55
+          ],
+          "shoulder": [
+            46,
+            68
+          ],
+          "elbow": [
+            66,
+            85
+          ],
+          "wrist": [
+            40,
+            75
+          ],
+          "hip": [
+            90,
+            98
+          ],
+          "knee": [
+            120,
+            122
+          ],
+          "ankle": [
+            154,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            56,
+            45
+          ],
+          "neck": [
+            50,
+            55
+          ],
+          "shoulder": [
+            46,
+            68
+          ],
+          "elbow": [
+            66,
+            85
+          ],
+          "wrist": [
+            40,
+            75
+          ],
+          "hip": [
+            90,
+            98
+          ],
+          "knee": [
+            120,
+            122
+          ],
+          "ankle": [
+            154,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            92,
+            45
+          ],
+          "neck": [
+            86,
+            55
+          ],
+          "shoulder": [
+            80,
+            68
+          ],
+          "elbow": [
+            60,
+            72
+          ],
+          "wrist": [
+            40,
+            75
+          ],
+          "hip": [
+            118,
+            98
+          ],
+          "knee": [
+            136,
+            122
+          ],
+          "ankle": [
+            154,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "incline_pushup": {
+    "key": "incline_pushup",
+    "exerciseId": "incline_pushup",
+    "name": "Incline Push-Up (Counter / Bench)",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "bench",
+    "props": [
+      "floor",
+      "bench"
+    ],
+    "primaryMuscle": "chest",
+    "muscleRegion": {
+      "label": "Lower Chest",
+      "cx": 95,
+      "cy": 90,
+      "rx": 14,
+      "ry": 9
+    },
+    "cues": [
+      "Hands on sturdy chair or table",
+      "Body in rigid straight plank from head to heel",
+      "Lower until lower chest brushes edge"
+    ],
+    "startPose": {
+      "head": [
+        78,
+        62
+      ],
+      "neck": [
+        88,
+        70
+      ],
+      "shoulder": [
+        96,
+        78
+      ],
+      "elbow": [
+        88,
+        98
+      ],
+      "wrist": [
+        80,
+        118
+      ],
+      "hip": [
+        142,
+        104
+      ],
+      "knee": [
+        178,
+        126
+      ],
+      "ankle": [
+        214,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        66,
+        84
+      ],
+      "neck": [
+        76,
+        92
+      ],
+      "shoulder": [
+        84,
+        100
+      ],
+      "elbow": [
+        102,
+        108
+      ],
+      "wrist": [
+        80,
+        118
+      ],
+      "hip": [
+        134,
+        118
+      ],
+      "knee": [
+        174,
+        133
+      ],
+      "ankle": [
+        214,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            78,
+            62
+          ],
+          "neck": [
+            88,
+            70
+          ],
+          "shoulder": [
+            96,
+            78
+          ],
+          "elbow": [
+            88,
+            98
+          ],
+          "wrist": [
+            80,
+            118
+          ],
+          "hip": [
+            142,
+            104
+          ],
+          "knee": [
+            178,
+            126
+          ],
+          "ankle": [
+            214,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            66,
+            84
+          ],
+          "neck": [
+            76,
+            92
+          ],
+          "shoulder": [
+            84,
+            100
+          ],
+          "elbow": [
+            102,
+            108
+          ],
+          "wrist": [
+            80,
+            118
+          ],
+          "hip": [
+            134,
+            118
+          ],
+          "knee": [
+            174,
+            133
+          ],
+          "ankle": [
+            214,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            66,
+            84
+          ],
+          "neck": [
+            76,
+            92
+          ],
+          "shoulder": [
+            84,
+            100
+          ],
+          "elbow": [
+            102,
+            108
+          ],
+          "wrist": [
+            80,
+            118
+          ],
+          "hip": [
+            134,
+            118
+          ],
+          "knee": [
+            174,
+            133
+          ],
+          "ankle": [
+            214,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            78,
+            62
+          ],
+          "neck": [
+            88,
+            70
+          ],
+          "shoulder": [
+            96,
+            78
+          ],
+          "elbow": [
+            88,
+            98
+          ],
+          "wrist": [
+            80,
+            118
+          ],
+          "hip": [
+            142,
+            104
+          ],
+          "knee": [
+            178,
+            126
+          ],
+          "ankle": [
+            214,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "knee_pushup": {
+    "key": "knee_pushup",
+    "exerciseId": "knee_pushup",
+    "name": "Knee Push-Up",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "chest",
+    "muscleRegion": {
+      "label": "Mid Chest",
+      "cx": 100,
+      "cy": 98,
+      "rx": 13,
+      "ry": 8
+    },
+    "cues": [
+      "Pivot from knees on soft mat",
+      "Maintain straight line from knees through shoulders",
+      "Elbows track back like an arrow"
+    ],
+    "startPose": {
+      "head": [
+        75,
+        78
+      ],
+      "neck": [
+        86,
+        85
+      ],
+      "shoulder": [
+        98,
+        92
+      ],
+      "elbow": [
+        98,
+        120
+      ],
+      "wrist": [
+        98,
+        148
+      ],
+      "hip": [
+        148,
+        110
+      ],
+      "knee": [
+        188,
+        148
+      ],
+      "ankle": [
+        210,
+        125
+      ]
+    },
+    "endPose": {
+      "head": [
+        75,
+        118
+      ],
+      "neck": [
+        86,
+        125
+      ],
+      "shoulder": [
+        98,
+        130
+      ],
+      "elbow": [
+        122,
+        134
+      ],
+      "wrist": [
+        98,
+        148
+      ],
+      "hip": [
+        148,
+        136
+      ],
+      "knee": [
+        188,
+        148
+      ],
+      "ankle": [
+        210,
+        125
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            75,
+            78
+          ],
+          "neck": [
+            86,
+            85
+          ],
+          "shoulder": [
+            98,
+            92
+          ],
+          "elbow": [
+            98,
+            120
+          ],
+          "wrist": [
+            98,
+            148
+          ],
+          "hip": [
+            148,
+            110
+          ],
+          "knee": [
+            188,
+            148
+          ],
+          "ankle": [
+            210,
+            125
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            75,
+            118
+          ],
+          "neck": [
+            86,
+            125
+          ],
+          "shoulder": [
+            98,
+            130
+          ],
+          "elbow": [
+            122,
+            134
+          ],
+          "wrist": [
+            98,
+            148
+          ],
+          "hip": [
+            148,
+            136
+          ],
+          "knee": [
+            188,
+            148
+          ],
+          "ankle": [
+            210,
+            125
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            75,
+            118
+          ],
+          "neck": [
+            86,
+            125
+          ],
+          "shoulder": [
+            98,
+            130
+          ],
+          "elbow": [
+            122,
+            134
+          ],
+          "wrist": [
+            98,
+            148
+          ],
+          "hip": [
+            148,
+            136
+          ],
+          "knee": [
+            188,
+            148
+          ],
+          "ankle": [
+            210,
+            125
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            75,
+            78
+          ],
+          "neck": [
+            86,
+            85
+          ],
+          "shoulder": [
+            98,
+            92
+          ],
+          "elbow": [
+            98,
+            120
+          ],
+          "wrist": [
+            98,
+            148
+          ],
+          "hip": [
+            148,
+            110
+          ],
+          "knee": [
+            188,
+            148
+          ],
+          "ankle": [
+            210,
+            125
+          ]
+        }
+      }
+    ]
+  },
+  "standard_pushup": {
+    "key": "standard_pushup",
+    "exerciseId": "standard_pushup",
+    "name": "Standard Military Push-Up",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "chest",
+    "muscleRegion": {
+      "label": "Pectoralis Major",
+      "cx": 98,
+      "cy": 96,
+      "rx": 14,
+      "ry": 9
+    },
+    "cues": [
+      "Hands slightly wider than shoulder width",
+      "Squeeze glutes and brace core hard",
+      "Chest touches floor, full lockout at top"
+    ],
+    "startPose": {
+      "head": [
+        68,
+        76
+      ],
+      "neck": [
+        80,
+        83
+      ],
+      "shoulder": [
+        92,
+        90
+      ],
+      "elbow": [
+        92,
+        118
+      ],
+      "wrist": [
+        92,
+        148
+      ],
+      "hip": [
+        150,
+        106
+      ],
+      "knee": [
+        186,
+        127
+      ],
+      "ankle": [
+        222,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        68,
+        118
+      ],
+      "neck": [
+        80,
+        125
+      ],
+      "shoulder": [
+        92,
+        130
+      ],
+      "elbow": [
+        116,
+        136
+      ],
+      "wrist": [
+        92,
+        148
+      ],
+      "hip": [
+        150,
+        134
+      ],
+      "knee": [
+        186,
+        141
+      ],
+      "ankle": [
+        222,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            68,
+            76
+          ],
+          "neck": [
+            80,
+            83
+          ],
+          "shoulder": [
+            92,
+            90
+          ],
+          "elbow": [
+            92,
+            118
+          ],
+          "wrist": [
+            92,
+            148
+          ],
+          "hip": [
+            150,
+            106
+          ],
+          "knee": [
+            186,
+            127
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            68,
+            118
+          ],
+          "neck": [
+            80,
+            125
+          ],
+          "shoulder": [
+            92,
+            130
+          ],
+          "elbow": [
+            116,
+            136
+          ],
+          "wrist": [
+            92,
+            148
+          ],
+          "hip": [
+            150,
+            134
+          ],
+          "knee": [
+            186,
+            141
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            68,
+            118
+          ],
+          "neck": [
+            80,
+            125
+          ],
+          "shoulder": [
+            92,
+            130
+          ],
+          "elbow": [
+            116,
+            136
+          ],
+          "wrist": [
+            92,
+            148
+          ],
+          "hip": [
+            150,
+            134
+          ],
+          "knee": [
+            186,
+            141
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            68,
+            76
+          ],
+          "neck": [
+            80,
+            83
+          ],
+          "shoulder": [
+            92,
+            90
+          ],
+          "elbow": [
+            92,
+            118
+          ],
+          "wrist": [
+            92,
+            148
+          ],
+          "hip": [
+            150,
+            106
+          ],
+          "knee": [
+            186,
+            127
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "diamond_pushup": {
+    "key": "diamond_pushup",
+    "exerciseId": "diamond_pushup",
+    "name": "Diamond Close-Grip Push-Up",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "triceps",
+    "muscleRegion": {
+      "label": "Triceps Lateral Head",
+      "cx": 96,
+      "cy": 110,
+      "rx": 10,
+      "ry": 14
+    },
+    "cues": [
+      "Index fingers and thumbs forming diamond shape",
+      "Keep elbows tucked tightly to ribs",
+      "Press through palms to scorch triceps and inner chest"
+    ],
+    "startPose": {
+      "head": [
+        70,
+        76
+      ],
+      "neck": [
+        82,
+        83
+      ],
+      "shoulder": [
+        94,
+        90
+      ],
+      "elbow": [
+        88,
+        118
+      ],
+      "wrist": [
+        88,
+        148
+      ],
+      "hip": [
+        152,
+        106
+      ],
+      "knee": [
+        188,
+        127
+      ],
+      "ankle": [
+        224,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        70,
+        118
+      ],
+      "neck": [
+        82,
+        125
+      ],
+      "shoulder": [
+        94,
+        130
+      ],
+      "elbow": [
+        124,
+        130
+      ],
+      "wrist": [
+        88,
+        148
+      ],
+      "hip": [
+        152,
+        134
+      ],
+      "knee": [
+        188,
+        141
+      ],
+      "ankle": [
+        224,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            70,
+            76
+          ],
+          "neck": [
+            82,
+            83
+          ],
+          "shoulder": [
+            94,
+            90
+          ],
+          "elbow": [
+            88,
+            118
+          ],
+          "wrist": [
+            88,
+            148
+          ],
+          "hip": [
+            152,
+            106
+          ],
+          "knee": [
+            188,
+            127
+          ],
+          "ankle": [
+            224,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            70,
+            118
+          ],
+          "neck": [
+            82,
+            125
+          ],
+          "shoulder": [
+            94,
+            130
+          ],
+          "elbow": [
+            124,
+            130
+          ],
+          "wrist": [
+            88,
+            148
+          ],
+          "hip": [
+            152,
+            134
+          ],
+          "knee": [
+            188,
+            141
+          ],
+          "ankle": [
+            224,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            70,
+            118
+          ],
+          "neck": [
+            82,
+            125
+          ],
+          "shoulder": [
+            94,
+            130
+          ],
+          "elbow": [
+            124,
+            130
+          ],
+          "wrist": [
+            88,
+            148
+          ],
+          "hip": [
+            152,
+            134
+          ],
+          "knee": [
+            188,
+            141
+          ],
+          "ankle": [
+            224,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            70,
+            76
+          ],
+          "neck": [
+            82,
+            83
+          ],
+          "shoulder": [
+            94,
+            90
+          ],
+          "elbow": [
+            88,
+            118
+          ],
+          "wrist": [
+            88,
+            148
+          ],
+          "hip": [
+            152,
+            106
+          ],
+          "knee": [
+            188,
+            127
+          ],
+          "ankle": [
+            224,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "archer_pushup": {
+    "key": "archer_pushup",
+    "exerciseId": "archer_pushup",
+    "name": "Archer Push-Up",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "chest",
+    "muscleRegion": {
+      "label": "Unilateral Chest",
+      "cx": 88,
+      "cy": 115,
+      "rx": 14,
+      "ry": 9
+    },
+    "cues": [
+      "Wide hand placement",
+      "Lower body toward one arm while opposite arm straightens fully like a bow",
+      "Alternate sides each rep"
+    ],
+    "startPose": {
+      "head": [
+        70,
+        76
+      ],
+      "neck": [
+        82,
+        83
+      ],
+      "shoulder": [
+        94,
+        90
+      ],
+      "elbow": [
+        94,
+        118
+      ],
+      "wrist": [
+        94,
+        148
+      ],
+      "hip": [
+        152,
+        106
+      ],
+      "knee": [
+        188,
+        127
+      ],
+      "ankle": [
+        224,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        60,
+        118
+      ],
+      "neck": [
+        72,
+        125
+      ],
+      "shoulder": [
+        82,
+        130
+      ],
+      "elbow": [
+        106,
+        136
+      ],
+      "wrist": [
+        82,
+        148
+      ],
+      "hip": [
+        146,
+        132
+      ],
+      "knee": [
+        185,
+        140
+      ],
+      "ankle": [
+        224,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            70,
+            76
+          ],
+          "neck": [
+            82,
+            83
+          ],
+          "shoulder": [
+            94,
+            90
+          ],
+          "elbow": [
+            94,
+            118
+          ],
+          "wrist": [
+            94,
+            148
+          ],
+          "hip": [
+            152,
+            106
+          ],
+          "knee": [
+            188,
+            127
+          ],
+          "ankle": [
+            224,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            60,
+            118
+          ],
+          "neck": [
+            72,
+            125
+          ],
+          "shoulder": [
+            82,
+            130
+          ],
+          "elbow": [
+            106,
+            136
+          ],
+          "wrist": [
+            82,
+            148
+          ],
+          "hip": [
+            146,
+            132
+          ],
+          "knee": [
+            185,
+            140
+          ],
+          "ankle": [
+            224,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            60,
+            118
+          ],
+          "neck": [
+            72,
+            125
+          ],
+          "shoulder": [
+            82,
+            130
+          ],
+          "elbow": [
+            106,
+            136
+          ],
+          "wrist": [
+            82,
+            148
+          ],
+          "hip": [
+            146,
+            132
+          ],
+          "knee": [
+            185,
+            140
+          ],
+          "ankle": [
+            224,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            70,
+            76
+          ],
+          "neck": [
+            82,
+            83
+          ],
+          "shoulder": [
+            94,
+            90
+          ],
+          "elbow": [
+            94,
+            118
+          ],
+          "wrist": [
+            94,
+            148
+          ],
+          "hip": [
+            152,
+            106
+          ],
+          "knee": [
+            188,
+            127
+          ],
+          "ankle": [
+            224,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "pseudo_planche_pushup": {
+    "key": "pseudo_planche_pushup",
+    "exerciseId": "pseudo_planche_pushup",
+    "name": "Pseudo-Planche Push-Up",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "shoulders",
+    "muscleRegion": {
+      "label": "Anterior Deltoid & Core",
+      "cx": 102,
+      "cy": 98,
+      "rx": 15,
+      "ry": 9
+    },
+    "cues": [
+      "Hands at waist level fingers pointing backward or sideways",
+      "Lean forward aggressively over hands",
+      "Maintain protracted scapula at top"
+    ],
+    "startPose": {
+      "head": [
+        56,
+        78
+      ],
+      "neck": [
+        70,
+        85
+      ],
+      "shoulder": [
+        85,
+        92
+      ],
+      "elbow": [
+        105,
+        120
+      ],
+      "wrist": [
+        120,
+        148
+      ],
+      "hip": [
+        150,
+        102
+      ],
+      "knee": [
+        186,
+        125
+      ],
+      "ankle": [
+        222,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        50,
+        115
+      ],
+      "neck": [
+        64,
+        122
+      ],
+      "shoulder": [
+        80,
+        128
+      ],
+      "elbow": [
+        118,
+        138
+      ],
+      "wrist": [
+        120,
+        148
+      ],
+      "hip": [
+        150,
+        130
+      ],
+      "knee": [
+        186,
+        139
+      ],
+      "ankle": [
+        222,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            56,
+            78
+          ],
+          "neck": [
+            70,
+            85
+          ],
+          "shoulder": [
+            85,
+            92
+          ],
+          "elbow": [
+            105,
+            120
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            150,
+            102
+          ],
+          "knee": [
+            186,
+            125
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            50,
+            115
+          ],
+          "neck": [
+            64,
+            122
+          ],
+          "shoulder": [
+            80,
+            128
+          ],
+          "elbow": [
+            118,
+            138
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            150,
+            130
+          ],
+          "knee": [
+            186,
+            139
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            50,
+            115
+          ],
+          "neck": [
+            64,
+            122
+          ],
+          "shoulder": [
+            80,
+            128
+          ],
+          "elbow": [
+            118,
+            138
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            150,
+            130
+          ],
+          "knee": [
+            186,
+            139
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            56,
+            78
+          ],
+          "neck": [
+            70,
+            85
+          ],
+          "shoulder": [
+            85,
+            92
+          ],
+          "elbow": [
+            105,
+            120
+          ],
+          "wrist": [
+            120,
+            148
+          ],
+          "hip": [
+            150,
+            102
+          ],
+          "knee": [
+            186,
+            125
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      }
+    ]
+  },
+  "one_arm_pushup": {
+    "key": "one_arm_pushup",
+    "exerciseId": "one_arm_pushup",
+    "name": "One-Arm Push-Up Progression",
+    "version": "2.0",
+    "view": "side",
+    "mode": "repeat",
+    "tempo": "2-1-2-0",
+    "isIsometric": false,
+    "environment": "floor",
+    "props": [
+      "floor"
+    ],
+    "primaryMuscle": "chest",
+    "muscleRegion": {
+      "label": "Maximal Pec & Core Anti-Rotation",
+      "cx": 90,
+      "cy": 110,
+      "rx": 16,
+      "ry": 10
+    },
+    "cues": [
+      "Feet set wide for tripod stability",
+      "Single working arm placed directly under chest center",
+      "Resist rotational torque with intense core anti-rotation brace"
+    ],
+    "startPose": {
+      "head": [
+        68,
+        76
+      ],
+      "neck": [
+        80,
+        83
+      ],
+      "shoulder": [
+        92,
+        90
+      ],
+      "elbow": [
+        92,
+        118
+      ],
+      "wrist": [
+        92,
+        148
+      ],
+      "hip": [
+        150,
+        106
+      ],
+      "knee": [
+        186,
+        127
+      ],
+      "ankle": [
+        222,
+        148
+      ]
+    },
+    "endPose": {
+      "head": [
+        68,
+        120
+      ],
+      "neck": [
+        80,
+        127
+      ],
+      "shoulder": [
+        92,
+        132
+      ],
+      "elbow": [
+        120,
+        138
+      ],
+      "wrist": [
+        92,
+        148
+      ],
+      "hip": [
+        150,
+        134
+      ],
+      "knee": [
+        186,
+        141
+      ],
+      "ankle": [
+        222,
+        148
+      ]
+    },
+    "keyframes": [
+      {
+        "t": 0,
+        "label": "Start",
+        "pose": {
+          "head": [
+            68,
+            76
+          ],
+          "neck": [
+            80,
+            83
+          ],
+          "shoulder": [
+            92,
+            90
+          ],
+          "elbow": [
+            92,
+            118
+          ],
+          "wrist": [
+            92,
+            148
+          ],
+          "hip": [
+            150,
+            106
+          ],
+          "knee": [
+            186,
+            127
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.45,
+        "label": "Lower",
+        "pose": {
+          "head": [
+            68,
+            120
+          ],
+          "neck": [
+            80,
+            127
+          ],
+          "shoulder": [
+            92,
+            132
+          ],
+          "elbow": [
+            120,
+            138
+          ],
+          "wrist": [
+            92,
+            148
+          ],
+          "hip": [
+            150,
+            134
+          ],
+          "knee": [
+            186,
+            141
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 0.55,
+        "label": "Hold",
+        "pose": {
+          "head": [
+            68,
+            120
+          ],
+          "neck": [
+            80,
+            127
+          ],
+          "shoulder": [
+            92,
+            132
+          ],
+          "elbow": [
+            120,
+            138
+          ],
+          "wrist": [
+            92,
+            148
+          ],
+          "hip": [
+            150,
+            134
+          ],
+          "knee": [
+            186,
+            141
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      },
+      {
+        "t": 1,
+        "label": "Push",
+        "pose": {
+          "head": [
+            68,
+            76
+          ],
+          "neck": [
+            80,
+            83
+          ],
+          "shoulder": [
+            92,
+            90
+          ],
+          "elbow": [
+            92,
+            118
+          ],
+          "wrist": [
+            92,
+            148
+          ],
+          "hip": [
+            150,
+            106
+          ],
+          "knee": [
+            186,
+            127
+          ],
+          "ankle": [
+            222,
+            148
+          ]
+        }
+      }
+    ]
+  }
+}

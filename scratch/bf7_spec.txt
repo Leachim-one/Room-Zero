@@ -1,0 +1,48 @@
+START, SET_ACTIVE, REST, NEXT_COUNTDOWN, DONE).
+- Voice uses the browser SpeechSynthesis API. Audio is unlocked by the "Start workout" tap. Provide a voice picker, rate, volume and a test-voice button on a pre-workout settings screen. If speech is unavailable, fall back to on-screen text plus WebAudio beeps. Keep the screen awake with the Screen Wake Lock API.
+- Timing must be based on absolute timestamps, not setInterval counting, so it survives tab throttling. Cancel stale speech so lines never pile up.
+- The script lives in config (voiceScript) with templates:
+  1. Start: "Starting {program}. First exercise: {exercise}."
+  2. Before the first exercise: a 10 to 1 countdown (speak "10", then "5 4 3 2 1", with a soft tick each second), then "Go".
+  3. The set: show the exercise's 2D animation synced to the rep tempo, with a big rep counter that ticks at the top of each rep, so I see the movement instead of just a number. Holds use a countdown timer with the animation held. Speak "Halfway" and "Last three" (rep-by-rep voice is a setting, off by default).
+  4. Set end: "Set complete. Rest {minutes and seconds}."
+  5. Rest: a big countdown. At 10 seconds left, announce "Next: {exercise}" (or "Next: set {n} of {exercise}") and count 10 to 1, then "Go". This countdown also serves as setup time, so the setup countdown is not repeated.
+  6. Finish: "Congratulations, you're done. Great work." with a summary.
+- It switches to the next exercise and set automatically. The ONLY control during the workout is adding rest time: a "+15 s" button with limits in config (REST_EXTEND_STEP_SEC=15, REST_EXTEND_MAX_PER_REST_SEC=60, REST_EXTEND_MAX_PER_WORKOUT_SEC=300). It disables when the cap is reached and shows the remaining allowance. Rest can never be shortened. There are no skip, next or pause buttons.
+- Safety exception (keep this, never remove it): an emergency "Stop (pain or dizziness)" button, activated by press-and-hold for 2 seconds. It ends the workout, logs it as stopped early, shows a care message and opens the feedback pop-up with a pain-location question.
+- Screen shows: exercise name, set x of y, rep counter, the animation, the next-exercise preview, an overall progress bar and an estimated time left.
+- Because the flow is follow-along, the app cannot know whether I completed the reps. At the end, ask per exercise "completed all reps? yes / mostly / no" (see BF-5), and log the session, which auto-completes the Dashboard Bodyweight habit.
+Acceptance: a full 5-exercise workout runs untouched from start to congratulations, with correct voice lines and countdowns, rest extension within limits, and drift under 1 second over 20 minutes.
+
+BF-3: PROFILE, GOALS, PHOTOS AND TIMELINE
+- Onboarding wizard (steps skippable, everything editable later): units (kg/cm default), age, sex (optional: male / female / prefer not to say, used only for formulas and norms), height, weight, activity level, training experience, days and minutes available per week, injuries or limitations (free text plus a body-area picker, used only to filter exercises), dietary preferences and allergies.
+- Goal picker: Bulk, Lean bulk, Lose weight, Improve cardio, Strength and calisthenics skills, and "Superhuman" (the White Room way: train every athletic quality: strength, endurance, power, mobility, balance). Add a body-map focus-area picker (chest, arms, abs, back, shoulders, legs, glutes).
+- Photos: "Current" and "Goal" images plus optional periodic progress photos, with a before/after slider. The goal photo is an inspiration reference only.
+- Weight log with a 7-day moving average.
+- Realistic timeline estimator (deterministic): conservative weekly-rate ranges from config, my actual trend, and my test results give a fast / likely / slow range, with 4-week milestones, the assumptions shown, and re-estimates as data arrives. If a goal likely needs more than 1-2 years, split it into stages and say so kindly. Never promise outcomes.
+Acceptance: I can complete onboarding, upload and delete photos, log weight and see an honest timeline that updates.
+
+BF-4: GAMIFIED ATHLETIC STATS CHART AND "COMBINE" TESTS
+- Attributes (about 8): push strength, pull strength, core, leg strength and power, muscular endurance, cardio endurance, mobility, balance. Suggested bodyweight tests: max strict push-ups, max inverted rows under a sturdy table, plank hold, squats in 60 s, jump squats in 30 s, burpees in 2 min, a 12-minute walk/run distance (Cooper-style), deep-squat hold, single-leg balance time. You may change the tests but justify each.
+- Combine: a voice-guided assessment, split over 2-3 sessions, with a warm-up first and the safety prompts ("stop if pain; don't test if sick or very sore"). It runs on the BF-2 player. Retest each attribute at most once per 7 days, with a reminder every 4 weeks.
+- Tiers: Rookie, Active, Athlete, Elite, World-class, Superhuman. Benchmarks live in benchmarks.config.js, by sex and age band where published norms exist. Research published fitness norms and top-performance references, cite them in comments, and mark values as approximate so I can edit them.
+- Scoring: each attribute scores 0-100% within its current tier. When an attribute reaches 100%, it tiers up and its chart rescales against the next tier's benchmarks, so my displayed score drops (target landing zone 55-75%, configurable) and I must do better. Show a tier-up celebration and keep a history of tier changes.
+- Chart: a radar chart of me versus a "Superhuman reference" outline, an overall Athlete Rating with a rank title, per-attribute trend lines and a history slider. Show it on the Stats page and the Body Forge home.
+Acceptance: complete a Combine, see the radar fill in, force a 100% on one attribute (dev toggle) and watch it tier up and the score drop.
+
+BF-5: PROGRAM GENERATOR, AUTO-DIFFICULTY, FEEDBACK POP-UPS, DEV NOTES
+- Generator inputs: goal, focus areas, Combine results, time and days available (respect internship days Mon/Wed/Fri), injuries, feedback history and check-ins. Output a weekly plan that trains ALL body parts with balanced push/pull, legs and core, plus cardio and mobility blocks matched to the goal (bulk: more volume and less cardio; lean bulk: moderate; lose weight: more conditioning while keeping strength work; cardio: running and intervals; Superhuman: a blend of all qualities). Include a weekly muscle-coverage tracker that flags neglected groups.
+- Auto-difficulty: a consistency score (planned versus completed sessions over 3-4 weeks) plus RPE, completion and feedback. For example, consistency of 80% or more for 2 weeks with RPE 7 or lower leads to a harder variation, more reps, a shorter rest or a slower tempo; 3 or more missed sessions means hold or ease; a lighter week every 4th week; the 10% cap always applies. Rest times by exercise type live in config.
+- Feedback pop-ups appear AFTER the workout, never during. Per exercise: difficulty (too easy / right / too hard), enjoyment 1-5, discomfort (none / mild / sharp plus body area), completed all reps (yes / mostly / no). Overall: RPE and energy, with an optional note. It must take under 30 seconds. Rules: sharp pain means remove or regress the exercise and suggest rest; too easy twice means progress; too hard twice means regress; low enjoyment means swap in an alternative for the same muscle at the same tier.
+- "Improve Body Forge" report: a "Report a problem or idea" button plus aggregated feedback patterns generate a Markdown prompt for Antigravity (title, observed problems with counts, expected behaviour, suggested acceptance criteria) with a Copy button, so I can paste it back to you.
+- Weekly review screen: what changed and why, with Mentor and Drill Instructor comments.
+Acceptance: generate a plan, finish a workout, answer the pop-up, and watch the next plan change as a result.
+
+BF-6: FOOD GUIDE AND SUPPLEMENTS
+- Food database: seed from open sources (check licences for USDA FoodData Central and any open West African / Nigerian food composition tables) plus a curated list of common Nigerian foods with typical portions (jollof rice, eba, amala, pounded yam, egusi, efo riro, moi moi, akara, beans, plantain, yam, suya, fish, eggs, pap/ogi, garri, bread, indomie, zobo, soft drinks, chin chin, puff puff, meat pie, and so on). Mark estimated values.
+- Deterministic grader: scores protein density, fibre, added sugar, saturated fat, energy density, processing level and portion, then maps to Very good / Good / Okay / Bad / Very bad FOR MY CURRENT GOAL (for example, calorie-dense foods can be Good when bulking and Bad when losing weight). Show the reasons and healthier swaps. The "avoid list" is the Bad and Very bad items. Groq only explains the numbers it is given.
+- UI: food search, "grade this meal" with several items, my frequent foods, color chips.
+- Targets: protein and energy ranges only when the safety guardrails allow.
+- Supplements and healthy returns: allow-list cards for protein powder and creatine monohydrate. Each shows what it does, who should skip it (kidney problems, medication, pregnancy, under 18: ask a doctor or pharmacist), how to buy safely (sealed, reputable seller, check the NAFDAC registration) and food-first alternatives (eggs, beans, fish, milk or soya, groundnuts). No brand endorsements and no affiliate links.
+Acceptance: search a Nigerian meal and get a goal-aware grade with reasons and swaps; the grade changes when I change goal.
+

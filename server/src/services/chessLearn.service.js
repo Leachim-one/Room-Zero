@@ -3,22 +3,210 @@ import { ChessPuzzle } from '../models/ChessPuzzle.js';
 import { ChessPuzzleAttempt } from '../models/ChessPuzzleAttempt.js';
 import { ChessProfile } from '../models/ChessProfile.js';
 import { CHESS_MODULES, CHESS_LESSONS } from '../config/chessLessons.js';
+import { applyLessonBlueprint, DEFAULT_MASTERY_CONFIG } from '../config/chessLessonBlueprints.js';
+import { generateEndgameChallenge } from './chessPositionGenerator.service.js';
+import { getBookMetadata, lookupOpeningPosition } from './chessOpenings.service.js';
+import { safeRecordProgressEvent } from './progressEvents.service.js';
 import { DayLog } from '../models/DayLog.js';
 import { getTodayDateString } from '../utils/dates.js';
 import { ApiError } from '../utils/ApiError.js';
 
+export const MASTERY_CONFIG = DEFAULT_MASTERY_CONFIG;
+
 // ─── Lessons Service (WP-R4) ──────────────────────────────────────────────────
+
+export const LEAK_TO_LESSON_MAP = {
+  missed_fork_or_pin: [
+    { lessonId: 'tactics_knight_fork', reason: 'Targeting Game Leak: Missed Tactical Geometry (Forks)' },
+    { lessonId: 'tactics_absolute_pin', reason: 'Targeting Game Leak: Missed Tactical Geometry (Pins)' },
+  ],
+  missed_mate: [
+    { lessonId: 'mate_queen_helper', reason: 'Targeting Game Leak: Missed Checkmate Opportunities' },
+    { lessonId: 'tactics_back_rank_mating_net', reason: 'Targeting Game Leak: Back-Rank Mating Nets' },
+    { lessonId: 'mate_queen_box', reason: 'Targeting Game Leak: Elementary Checkmate Technique' },
+  ],
+  hung_piece: [
+    { lessonId: 'piece_relative_values', reason: 'Targeting Game Leak: Hanging Pieces & Piece Valuation' },
+    { lessonId: 'tactics_the_skewer', reason: 'Targeting Game Leak: Vulnerable Pieces Under Attack' },
+    { lessonId: 'tactics_deflection_removal', reason: 'Targeting Game Leak: Removal of Key Defenders' },
+  ],
+  hanging_piece: [
+    { lessonId: 'piece_relative_values', reason: 'Targeting Game Leak: Hanging Pieces & Piece Valuation' },
+    { lessonId: 'tactics_the_skewer', reason: 'Targeting Game Leak: Vulnerable Pieces Under Attack' },
+    { lessonId: 'tactics_deflection_removal', reason: 'Targeting Game Leak: Removal of Key Defenders' },
+  ],
+  missed_capture: [
+    { lessonId: 'piece_relative_values', reason: 'Targeting Game Leak: Missed Free Captures' },
+    { lessonId: 'tactics_deflection_removal', reason: 'Targeting Game Leak: Captures & Removal of Defender' },
+  ],
+  opening_error: [
+    { lessonId: 'opening_the_golden_rules', reason: 'Targeting Game Leak: Opening Principles & Rapid Development' },
+    { lessonId: 'opening_italian_game', reason: 'Targeting Game Leak: Classical Central Systems' },
+  ],
+  endgame_error: [
+    { lessonId: 'endgame_direct_opposition', reason: 'Targeting Game Leak: Endgame Technique & King Opposition' },
+    { lessonId: 'endgame_key_squares', reason: 'Targeting Game Leak: King & Pawn Key Squares' },
+  ],
+  time_trouble: [
+    { lessonId: 'positional_prophylaxis', reason: 'Targeting Game Leak: Prophylaxis & Speed of Calculation' },
+    { lessonId: 'middlegame_finding_targets', reason: 'Targeting Game Leak: Fast Weakness Identification' },
+  ],
+};
+
+export const THEME_TO_LESSON_MAP = {
+  fork: { lessonId: 'tactics_knight_fork', reason: 'Targeting Puzzle Weakness: Fork Tactics' },
+  pin: { lessonId: 'tactics_absolute_pin', reason: 'Targeting Puzzle Weakness: Pin Tactics' },
+  hangingPiece: { lessonId: 'piece_relative_values', reason: 'Targeting Puzzle Weakness: Hanging Pieces' },
+  skewer: { lessonId: 'tactics_the_skewer', reason: 'Targeting Puzzle Weakness: Skewers & X-Rays' },
+  backRankMate: { lessonId: 'tactics_back_rank_mating_net', reason: 'Targeting Puzzle Weakness: Back-Rank Mates' },
+  endgame: { lessonId: 'endgame_direct_opposition', reason: 'Targeting Puzzle Weakness: Endgame Technique' },
+};
+
+/**
+ * Returns dynamic lesson recommendations based on the trainee's actual
+ * game leaks and puzzle weaknesses.
+ */
+export function getRecommendedLessons(profile) {
+  const recommendations = [];
+  const addedIds = new Set();
+
+  // 1. Check user game leaks
+  const leaksMap = profile?.leaks;
+  if (leaksMap) {
+    const leakEntries = leaksMap instanceof Map
+      ? Array.from(leaksMap.entries())
+      : Object.entries(leaksMap);
+
+    const sortedLeaks = leakEntries
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1]);
+
+    for (const [leakKey, count] of sortedLeaks) {
+      const candidates = LEAK_TO_LESSON_MAP[leakKey] || [];
+      for (const cand of candidates) {
+        if (!addedIds.has(cand.lessonId)) {
+          const lesson = CHESS_LESSONS.find((l) => l.id === cand.lessonId);
+          if (lesson) {
+            recommendations.push({
+              lessonId: lesson.id,
+              title: lesson.title,
+              module: lesson.module,
+              moduleTitle: lesson.moduleTitle,
+              reason: `${cand.reason} (${count} mistake${count > 1 ? 's' : ''})`,
+              source: 'game_leak',
+            });
+            addedIds.add(cand.lessonId);
+            if (recommendations.length >= 3) break;
+          }
+        }
+      }
+      if (recommendations.length >= 3) break;
+    }
+  }
+
+  // 2. Check puzzle weak themes if room
+  if (recommendations.length < 3 && profile?.weakThemes) {
+    const themeEntries = profile.weakThemes instanceof Map
+      ? Array.from(profile.weakThemes.entries())
+      : Object.entries(profile.weakThemes);
+
+    const sortedThemes = themeEntries
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1]);
+
+    for (const [themeKey, count] of sortedThemes) {
+      const match = THEME_TO_LESSON_MAP[themeKey];
+      if (match && !addedIds.has(match.lessonId)) {
+        const lesson = CHESS_LESSONS.find((l) => l.id === match.lessonId);
+        if (lesson) {
+          recommendations.push({
+            lessonId: lesson.id,
+            title: lesson.title,
+            module: lesson.module,
+            moduleTitle: lesson.moduleTitle,
+            reason: `${match.reason} (${count} failed attempt${count > 1 ? 's' : ''})`,
+            source: 'puzzle_theme',
+          });
+          addedIds.add(match.lessonId);
+          if (recommendations.length >= 3) break;
+        }
+      }
+    }
+  }
+
+  // 3. Fallback to foundational curriculum for players with no leaks yet
+  const defaults = [
+    { lessonId: 'opening_the_golden_rules', reason: 'Core Curriculum: Foundational Opening Principles' },
+    { lessonId: 'piece_relative_values', reason: 'Core Curriculum: Material Valuation & Defense' },
+    { lessonId: 'tactics_knight_fork', reason: 'Core Curriculum: Essential Tactical Geometry' },
+  ];
+
+  for (const def of defaults) {
+    if (recommendations.length >= 3) break;
+    if (!addedIds.has(def.lessonId)) {
+      const lesson = CHESS_LESSONS.find((l) => l.id === def.lessonId);
+      if (lesson) {
+        recommendations.push({
+          lessonId: lesson.id,
+          title: lesson.title,
+          module: lesson.module,
+          moduleTitle: lesson.moduleTitle,
+          reason: def.reason,
+          source: 'foundational',
+        });
+        addedIds.add(def.lessonId);
+      }
+    }
+  }
+
+  return recommendations;
+}
+
+function readLessonProg(lessonProgress, lessonId) {
+  if (!lessonProgress) return {};
+  const raw = lessonProgress instanceof Map ? lessonProgress.get(lessonId) : lessonProgress[lessonId];
+  if (!raw) return {};
+  return typeof raw.toObject === 'function' ? raw.toObject() : raw;
+}
+
+function writeLessonProg(profile, lessonId, entry) {
+  if (!profile.lessonProgress) profile.lessonProgress = new Map();
+  if (profile.lessonProgress instanceof Map) {
+    profile.lessonProgress.set(lessonId, entry);
+  } else {
+    profile.lessonProgress[lessonId] = entry;
+  }
+}
 
 export async function getCurriculumLessons(userId) {
   const profile = await ChessProfile.findOne({ userId });
   const completedSet = new Set(profile?.completedLessons || []);
+  const masteredSet = new Set(profile?.masteredLessons || []);
   const unlockAll = process.env.UNLOCK_ALL === 'true';
+
+  const recommendations = getRecommendedLessons(profile).map((rec) => ({
+    ...rec,
+    isMastered: masteredSet.has(rec.lessonId),
+    isCompleted: completedSet.has(rec.lessonId),
+  }));
 
   const modules = CHESS_MODULES.map((mod, modIdx) => {
     const rawLessons = CHESS_LESSONS.filter((l) => l.module === mod.key);
 
-    const lessons = rawLessons.map((l, lessonIdx) => {
+    const lessons = rawLessons.map((rawL, lessonIdx) => {
+      const l = applyLessonBlueprint(rawL);
       const isCompleted = completedSet.has(l.id);
+      const isMastered = masteredSet.has(l.id);
+      const prog = readLessonProg(profile?.lessonProgress, l.id);
+      const boardSolved = Boolean(prog.boardSolved || isMastered || isCompleted);
+      const quizPassed = Boolean(prog.quizPassed || isMastered);
+      const requiredChallenges = l.mastery?.requiredChallenges || DEFAULT_MASTERY_CONFIG.requiredChallenges;
+      const challengesCompleted = isMastered
+        ? Math.max(requiredChallenges, Number(prog.challengesCompleted || 0))
+        : Number(prog.challengesCompleted || (boardSolved ? 1 : 0));
+      const masteryPoints = isMastered
+        ? Math.max(requiredChallenges, Number(prog.masteryPoints || 0))
+        : Number(prog.masteryPoints || (boardSolved ? 1 : 0));
 
       let isLocked = false;
       if (!unlockAll) {
@@ -26,10 +214,10 @@ export async function getCurriculumLessons(userId) {
           isLocked = false;
         } else if (lessonIdx > 0) {
           const prevLesson = rawLessons[lessonIdx - 1];
-          isLocked = !completedSet.has(prevLesson.id);
+          isLocked = !completedSet.has(prevLesson.id) && !masteredSet.has(prevLesson.id);
         } else {
           const prevModLessons = CHESS_LESSONS.filter((pl) => pl.module === CHESS_MODULES[modIdx - 1].key);
-          const prevModCompletedCount = prevModLessons.filter((pl) => completedSet.has(pl.id)).length;
+          const prevModCompletedCount = prevModLessons.filter((pl) => completedSet.has(pl.id) || masteredSet.has(pl.id)).length;
           isLocked = prevModCompletedCount < Math.ceil(prevModLessons.length * 0.5);
         }
       }
@@ -37,17 +225,30 @@ export async function getCurriculumLessons(userId) {
       return {
         ...l,
         isCompleted,
+        isMastered,
+        boardSolved,
+        quizPassed,
+        attempts: Number(prog.attempts || 0),
+        challengesCompleted,
+        masteryPoints,
+        requiredChallenges,
+        bestEfficiency: Number(prog.bestEfficiency || (isMastered ? 100 : isCompleted ? 80 : 0)),
+        hintsUsedTotal: Number(prog.hintsUsedTotal || 0),
+        completedVariants: Array.isArray(prog.completedVariants) ? prog.completedVariants : [],
+        lastPlayedAt: prog.lastPlayedAt || null,
         isLocked,
       };
     });
 
+    const masteredCount = lessons.filter((l) => l.isMastered).length;
     const completedCount = lessons.filter((l) => l.isCompleted).length;
     return {
       ...mod,
       lessons,
+      masteredCount,
       completedCount,
       totalCount: lessons.length,
-      progressPct: lessons.length ? Math.round((completedCount / lessons.length) * 100) : 0,
+      progressPct: lessons.length ? Math.round((masteredCount / lessons.length) * 100) : 0,
     };
   });
 
@@ -55,32 +256,305 @@ export async function getCurriculumLessons(userId) {
     modules,
     totalLessons: CHESS_LESSONS.length,
     completedLessonsCount: completedSet.size,
+    masteredLessonsCount: masteredSet.size,
+    masteryCriteria: 'Watch the animated idea, read the key rule, and conquer 2 varied live challenges (2+ hints grant half mastery credit).',
+    masteryConfig: MASTERY_CONFIG,
+    recommendations,
     unlockAll,
   };
 }
 
-export async function recordLessonCompletion(userId, lessonId) {
-  const lesson = CHESS_LESSONS.find((l) => l.id === lessonId);
-  if (!lesson) throw ApiError.notFound('Lesson not found');
+export async function getLessonChallenge(userId, lessonId, { variantIndex } = {}) {
+  const raw = CHESS_LESSONS.find((l) => l.id === lessonId);
+  if (!raw) throw ApiError.notFound('Lesson not found');
+  const lesson = applyLessonBlueprint(raw);
+  const ch = lesson.challenge;
 
-  const profile = await ChessProfile.findOneAndUpdate(
-    { userId },
-    { $addToSet: { completedLessons: lessonId } },
-    { upsert: true, new: true }
+  const profile = userId ? await ChessProfile.findOne({ userId }).lean() : null;
+  const prog = readLessonProg(profile?.lessonProgress, lessonId);
+  const defaultIdx = Number(prog.challengesCompleted ?? prog.attempts ?? 0);
+  const selectedIndex = Number.isInteger(variantIndex) && variantIndex >= 0 ? variantIndex : defaultIdx;
+
+  let boardSpec = null;
+  if (ch.generator) {
+    const generated = generateEndgameChallenge(ch.generator, selectedIndex);
+    boardSpec = {
+      fen: generated.fen,
+      turn: generated.turn || 'w',
+      instruction: generated.instruction,
+      solutionMoves: ch.variants?.[0]?.solutionMoves || lesson.solutionMoves || [],
+      tasks: null,
+      generatorSeed: generated.seed,
+      generatedHint: generated.hint || null,
+    };
+  } else {
+    const variants = Array.isArray(ch.variants) && ch.variants.length > 0
+      ? ch.variants
+      : [{ fen: ch.startFen, turn: ch.turn || 'w', instruction: ch.instruction, solutionMoves: lesson.solutionMoves, tasks: ch.tasks }];
+    const picked = variants[selectedIndex % variants.length];
+    boardSpec = {
+      fen: picked.fen || ch.startFen,
+      turn: picked.turn || ch.turn || 'w',
+      instruction: picked.instruction || ch.instruction,
+      solutionMoves: picked.solutionMoves || lesson.solutionMoves || [],
+      tasks: picked.tasks || ch.tasks || null,
+      generatorSeed: null,
+      generatedHint: null,
+    };
+  }
+
+  const hints = [...(ch.hints || [])];
+  if (boardSpec.generatedHint && hints.length > 0) {
+    hints[0] = boardSpec.generatedHint;
+  }
+
+  const result = {
+    lessonId: lesson.id,
+    title: lesson.title,
+    goal: ch.goal,
+    goalLabel: ch.goalLabel,
+    allowEnginePlay: Boolean(ch.allowEnginePlay),
+    moveBudget: ch.moveBudget || 8,
+    stockfishDepth: ch.stockfishDepth || 8,
+    evalTargetCp: ch.evalTargetCp ?? null,
+    requiredMoveRule: ch.requiredMoveRule || null,
+    openingCategory: ch.openingCategory || null,
+    bookPliesRequired: ch.bookPliesRequired || null,
+    generator: ch.generator || null,
+    variantIndex: selectedIndex,
+    totalVariants: ch.generator ? 6 : Math.max(1, (ch.variants || []).length),
+    fen: boardSpec.fen,
+    turn: boardSpec.turn,
+    instruction: boardSpec.instruction,
+    solutionMoves: boardSpec.solutionMoves,
+    tasks: boardSpec.tasks,
+    hints,
+    mastery: lesson.mastery || MASTERY_CONFIG,
+  };
+
+  if (ch.openingCategory) {
+    result.book = getBookMetadata();
+    result.initialBookLookup = lookupOpeningPosition({
+      fen: boardSpec.fen,
+      category: ch.openingCategory,
+    });
+  }
+
+  return result;
+}
+
+export async function recordLessonAttempt(userId, lessonId, payload = {}, { timezone = 'Africa/Lagos' } = {}) {
+  const raw = CHESS_LESSONS.find((l) => l.id === lessonId);
+  if (!raw) throw ApiError.notFound('Lesson not found');
+  const lesson = applyLessonBlueprint(raw);
+
+  const passed = Boolean(payload.passed);
+  const hintsUsed = Math.max(0, Number(payload.hintsUsed || 0));
+  const efficiencyScore = Math.max(0, Math.min(100, Math.round(Number(payload.efficiencyScore || 0))));
+  const variantIndex = Number.isInteger(payload.variantIndex) ? payload.variantIndex : null;
+
+  let profile = await ChessProfile.findOne({ userId });
+  if (!profile) {
+    profile = new ChessProfile({ userId });
+  }
+
+  const prev = readLessonProg(profile.lessonProgress, lessonId);
+  const masteryCfg = lesson.mastery || MASTERY_CONFIG;
+  const requiredChallenges = masteryCfg.requiredChallenges || 2;
+  const fullCreditMaxHints = masteryCfg.fullCreditMaxHints ?? 1;
+  const reducedCreditOnHint = masteryCfg.reducedCreditOnHint ?? 0.5;
+
+  const creditEarned = passed
+    ? hintsUsed <= fullCreditMaxHints
+      ? 1.0
+      : reducedCreditOnHint
+    : 0;
+
+  const nextAttempts = Number(prev.attempts || 0) + 1;
+  const nextHintsUsedTotal = Number(prev.hintsUsedTotal || 0) + hintsUsed;
+  const nextChallengesCompleted = Number(prev.challengesCompleted || 0) + (passed ? 1 : 0);
+  const nextMasteryPoints = Number((Number(prev.masteryPoints || 0) + creditEarned).toFixed(2));
+  const nextBestEfficiency = passed
+    ? Math.max(Number(prev.bestEfficiency || 0), efficiencyScore)
+    : Number(prev.bestEfficiency || 0);
+
+  const variantSet = new Set(Array.isArray(prev.completedVariants) ? prev.completedVariants : []);
+  if (passed && variantIndex !== null) variantSet.add(variantIndex);
+
+  const boardSolved = Boolean(prev.boardSolved || passed);
+  const isMastered = Boolean(prev.mastered || (passed && nextMasteryPoints >= requiredChallenges));
+  const quizPassed = Boolean(prev.quizPassed || isMastered);
+
+  writeLessonProg(profile, lessonId, {
+    boardSolved,
+    quizPassed,
+    mastered: isMastered,
+    attempts: nextAttempts,
+    challengesCompleted: nextChallengesCompleted,
+    masteryPoints: nextMasteryPoints,
+    bestEfficiency: nextBestEfficiency,
+    hintsUsedTotal: nextHintsUsedTotal,
+    lastPlayedAt: new Date(),
+    completedVariants: Array.from(variantSet),
+  });
+
+  if (boardSolved && !profile.completedLessons.includes(lessonId)) {
+    profile.completedLessons.push(lessonId);
+  }
+  if (isMastered) {
+    if (!profile.masteredLessons) profile.masteredLessons = [];
+    if (!profile.masteredLessons.includes(lessonId)) {
+      profile.masteredLessons.push(lessonId);
+    }
+  }
+
+  await profile.save();
+
+  if (passed) {
+    const todayStr = getTodayDateString(timezone || 'Africa/Lagos');
+    await DayLog.findOneAndUpdate(
+      { userId, date: todayStr },
+      { $set: { 'checklist.chess': true }, $setOnInsert: { userId, date: todayStr } },
+      { upsert: true }
+    );
+  }
+
+  await safeRecordProgressEvent(
+    userId,
+    {
+      module: 'chess',
+      page: '/chess',
+      kind: 'session_completed',
+      passed,
+      score: efficiencyScore,
+      metrics: {
+        hintsUsed,
+        creditEarned,
+        masteryPoints: nextMasteryPoints,
+        challengesCompleted: nextChallengesCompleted,
+        userMovesCount: Number(payload.userMovesCount ?? (payload.movesPlayed?.length || 0)),
+      },
+      meta: {
+        lessonId,
+        goal: payload.goal || lesson.challenge?.goal,
+        mastered: isMastered,
+        variantIndex,
+        reason: payload.reason || null,
+      },
+    },
+    timezone || 'Africa/Lagos'
   );
 
-  // Auto-complete chess habit
-  const todayStr = getTodayDateString('Africa/Lagos');
-  await DayLog.findOneAndUpdate(
-    { userId, date: todayStr },
-    { $set: { 'checklist.chess': true }, $setOnInsert: { userId, date: todayStr } },
-    { upsert: true }
-  );
+  const curIdx = CHESS_LESSONS.findIndex((l) => l.id === lessonId);
+  const nextLesson = curIdx >= 0 && curIdx + 1 < CHESS_LESSONS.length ? CHESS_LESSONS[curIdx + 1].id : null;
 
   return {
     lessonId,
-    completed: true,
-    totalCompleted: profile.completedLessons.length,
+    passed,
+    creditEarned,
+    hintsUsed,
+    reducedCreditApplied: passed && creditEarned < 1,
+    efficiencyScore,
+    bestEfficiency: nextBestEfficiency,
+    challengesCompleted: nextChallengesCompleted,
+    masteryPoints: nextMasteryPoints,
+    requiredChallenges,
+    boardSolved,
+    mastered: isMastered,
+    attempts: nextAttempts,
+    completedVariants: Array.from(variantSet),
+    totalMastered: profile.masteredLessons?.length || 0,
+    totalCompleted: profile.completedLessons?.length || 0,
+    nextLessonId: nextLesson,
+  };
+}
+
+export async function recordLessonCompletion(userId, lessonId, options = {}) {
+  const lesson = CHESS_LESSONS.find((l) => l.id === lessonId);
+  if (!lesson) throw ApiError.notFound('Lesson not found');
+
+  const { step, quizAnswerIndex } = options;
+
+  let profile = await ChessProfile.findOne({ userId });
+  if (!profile) {
+    profile = new ChessProfile({ userId });
+  }
+
+  const existingProg = readLessonProg(profile.lessonProgress, lessonId);
+
+  let boardSolved = Boolean(existingProg.boardSolved);
+  let quizPassed = Boolean(existingProg.quizPassed);
+
+  if (step === 'board') {
+    boardSolved = true;
+  } else if (step === 'quiz') {
+    if (quizAnswerIndex !== undefined && quizAnswerIndex === lesson.quiz?.correctIndex) {
+      quizPassed = true;
+    }
+  } else {
+    boardSolved = true;
+    quizPassed = true;
+  }
+
+  const isMastered = Boolean(existingProg.mastered || (boardSolved && quizPassed));
+  const masteryPoints = isMastered
+    ? Math.max(2, Number(existingProg.masteryPoints || 0))
+    : boardSolved
+      ? Math.max(1, Number(existingProg.masteryPoints || 0))
+      : Number(existingProg.masteryPoints || 0);
+  const challengesCompleted = isMastered
+    ? Math.max(2, Number(existingProg.challengesCompleted || 0))
+    : boardSolved
+      ? Math.max(1, Number(existingProg.challengesCompleted || 0))
+      : Number(existingProg.challengesCompleted || 0);
+
+  writeLessonProg(profile, lessonId, {
+    boardSolved,
+    quizPassed,
+    mastered: isMastered,
+    attempts: Number(existingProg.attempts || 0) + 1,
+    challengesCompleted,
+    masteryPoints,
+    bestEfficiency: Number(existingProg.bestEfficiency || (isMastered ? 100 : boardSolved ? 80 : 0)),
+    hintsUsedTotal: Number(existingProg.hintsUsedTotal || 0),
+    lastPlayedAt: new Date(),
+    completedVariants: Array.isArray(existingProg.completedVariants) ? existingProg.completedVariants : [],
+  });
+
+  if (boardSolved) {
+    if (!profile.completedLessons.includes(lessonId)) {
+      profile.completedLessons.push(lessonId);
+    }
+  }
+
+  if (isMastered) {
+    if (!profile.masteredLessons) profile.masteredLessons = [];
+    if (!profile.masteredLessons.includes(lessonId)) {
+      profile.masteredLessons.push(lessonId);
+    }
+  }
+
+  await profile.save();
+
+  if (boardSolved) {
+    const todayStr = getTodayDateString('Africa/Lagos');
+    await DayLog.findOneAndUpdate(
+      { userId, date: todayStr },
+      { $set: { 'checklist.chess': true }, $setOnInsert: { userId, date: todayStr } },
+      { upsert: true }
+    );
+  }
+
+  return {
+    lessonId,
+    boardSolved,
+    quizPassed,
+    mastered: isMastered,
+    completed: boardSolved,
+    challengesCompleted,
+    masteryPoints,
+    totalMastered: profile.masteredLessons?.length || 0,
+    totalCompleted: profile.completedLessons?.length || 0,
   };
 }
 
@@ -93,7 +567,7 @@ export function calculatePuzzleEloChange(userRating, puzzleRating, solved, k = 3
   const expected = 1 / (1 + Math.pow(10, (puzzleRating - userRating) / 400));
   const actual = solved ? 1 : 0;
   const change = Math.round(k * (actual - expected));
-  return Math.max(400, userRating + change);
+  return Math.max(100, userRating + change);
 }
 
 /**
@@ -148,6 +622,8 @@ export function calculateNextReviewInterval(repetition, easinessFactor, quality)
 export async function getAdaptivePuzzle(userId, clientExcludes = []) {
   const profile = await ChessProfile.findOne({ userId });
   const userRating = profile?.puzzleRating || 400;
+  const puzzleStreak = profile?.puzzleStreak || 0;
+  const bestPuzzleStreak = profile?.bestPuzzleStreak || 0;
 
   const RECENT_EXCLUDE_WINDOW = 20;
   const recentAttempts = await ChessPuzzleAttempt.find({ userId })
@@ -174,7 +650,7 @@ export async function getAdaptivePuzzle(userId, clientExcludes = []) {
       puzzleId: { $nin: Array.from(fullExcludeSet) },
     });
     if (puzzle) {
-      return formatPuzzlePayload(puzzle, userRating, true);
+      return formatPuzzlePayload(puzzle, userRating, true, puzzleStreak, bestPuzzleStreak);
     }
   }
 
@@ -252,13 +728,13 @@ export async function getAdaptivePuzzle(userId, clientExcludes = []) {
     throw ApiError.notFound('No puzzles available in collection. Please run seed:puzzles.');
   }
 
-  return formatPuzzlePayload(candidatePuzzle, userRating, false);
+  return formatPuzzlePayload(candidatePuzzle, userRating, false, puzzleStreak, bestPuzzleStreak);
 }
 
 /**
  * Sanitizes puzzle payload for client (doesn't leak full solution upfront).
  */
-function formatPuzzlePayload(puzzle, userRating, isReview) {
+function formatPuzzlePayload(puzzle, userRating, isReview, puzzleStreak = 0, bestPuzzleStreak = 0) {
   // puzzle.moves: [opponentSetupMove, playerSolution1, opponentReply1, playerSolution2, ...]
   // We apply opponentSetupMove to initial fen so client sees board after opponent's blunder/move!
   const chess = new Chess(puzzle.fen);
@@ -282,6 +758,8 @@ function formatPuzzlePayload(puzzle, userRating, isReview) {
     themes: puzzle.themes,
     solutionMoves: puzzle.moves.slice(1), // Passed for verification on client/server
     userPuzzleRating: userRating,
+    puzzleStreak,
+    bestPuzzleStreak,
     isReview,
   };
 }
@@ -309,6 +787,8 @@ export async function submitPuzzleAttempt({
         solved: existing.solved,
         ratingChange: existing.ratingChange,
         newPuzzleRating: existing.userRatingAfter,
+        puzzleStreak: currentProfile?.puzzleStreak || 0,
+        bestPuzzleStreak: currentProfile?.bestPuzzleStreak || 0,
         nextReviewAt: existing.nextReviewAt,
         puzzlesSolved: currentProfile?.puzzlesSolved || 0,
         puzzlesAttempted: currentProfile?.puzzlesAttempted || 0,
@@ -364,10 +844,17 @@ export async function submitPuzzleAttempt({
 
   if (solved) {
     updateQuery.$inc.puzzlesSolved = 1;
+    const currentStreak = profile?.puzzleStreak || 0;
+    const nextStreak = currentStreak + 1;
+    updateQuery.$set.puzzleStreak = nextStreak;
+    if (nextStreak > (profile?.bestPuzzleStreak || 0)) {
+      updateQuery.$set.bestPuzzleStreak = nextStreak;
+    }
     if (eloAfter > (profile?.bestPuzzleRating || 400)) {
       updateQuery.$set.bestPuzzleRating = eloAfter;
     }
   } else {
+    updateQuery.$set.puzzleStreak = 0;
     // Feed failed themes into weak themes & leaks
     for (const theme of puzzle.themes) {
       updateQuery.$inc[`weakThemes.${theme}`] = 1;
@@ -395,6 +882,8 @@ export async function submitPuzzleAttempt({
     solved,
     ratingChange,
     newPuzzleRating: updatedProfile.puzzleRating,
+    puzzleStreak: updatedProfile.puzzleStreak || 0,
+    bestPuzzleStreak: updatedProfile.bestPuzzleStreak || 0,
     nextReviewAt: sm2.nextReviewAt,
     puzzlesSolved: updatedProfile.puzzlesSolved,
     puzzlesAttempted: updatedProfile.puzzlesAttempted,

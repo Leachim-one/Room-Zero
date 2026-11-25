@@ -2,7 +2,7 @@
  * sw.js - Installable Static-Shell Service Worker for White Room
  * Caches static UI shell/icons only and NEVER caches /api/*, /uploads/*, or authenticated responses.
  */
-const SW_VERSION = 'white-room-shell-v2';
+const SW_VERSION = 'white-room-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -78,13 +78,14 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-// Phase 5: Web Push background handler (fires even when Room Zero tabs are closed)
+// Phase 5 / C7: Web Push background handler (fires even when Room Zero tabs are closed)
 self.addEventListener('push', (event) => {
   let payload = {
     title: 'Room Zero — Lock In Now',
     body: 'Time is moving. Open CS Track and execute today’s next block.',
     url: '/cs',
     tag: 'r0-cs-lockin',
+    unreadCount: null,
   };
   try {
     if (event.data) {
@@ -98,14 +99,26 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      tag: payload.tag,
-      icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
-      data: { url: payload.url || '/cs' },
-      requireInteraction: true,
-    })
+    Promise.all([
+      self.registration.showNotification(payload.title, {
+        body: payload.body,
+        tag: payload.tag || 'r0-cs-nudge',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        data: { url: payload.url || '/cs' },
+        requireInteraction: true,
+      }),
+      Promise.resolve().then(() => {
+        if (
+          typeof self.navigator !== 'undefined' &&
+          typeof self.navigator.setAppBadge === 'function' &&
+          Number(payload.unreadCount) > 0
+        ) {
+          return self.navigator.setAppBadge(Number(payload.unreadCount)).catch(() => {});
+        }
+        return undefined;
+      }),
+    ])
   );
 });
 
@@ -127,17 +140,21 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const targetUrl = event.notification?.data?.url || '/cs';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsList) => {
       for (const client of clientsList) {
         if ('focus' in client) {
+          if ('navigate' in client && client.url && !client.url.includes('/cs')) {
+            client.navigate(targetUrl).catch(() => {});
+          }
           client.focus();
-          client.postMessage({ type: 'CS_TIMER_NOTIFICATION_CLICKED' });
+          client.postMessage({ type: 'CS_TIMER_NOTIFICATION_CLICKED', url: targetUrl });
           return;
         }
       }
       if (self.clients.openWindow) {
-        return self.clients.openWindow('/cs');
+        return self.clients.openWindow(targetUrl);
       }
       return undefined;
     })

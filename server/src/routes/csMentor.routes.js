@@ -87,6 +87,48 @@ import {
   postLogMoneyEntry,
   deleteMoneyLogEntry,
   postMigrateMoneyToNaira,
+  getShellBootstrap,
+  patchMentorPreferences,
+  getServerTimer,
+  postStartServerTimer,
+  postPauseServerTimer,
+  postStopServerTimer,
+  getPlanVersions,
+  postDecidePlanVersion,
+  getNudgesInbox,
+  postNudgeAction,
+  postNudgeTrigger,
+  postNudgeSweep,
+  postMarkAllNudgesRead,
+  getNudgesVapidStatus,
+  getToolAuditLogs,
+  postConversationalOnboarding,
+  getOptionalDiagnostic,
+  postSubmitDiagnostic,
+  postSkipDiagnostic,
+  postProposePlanVersion,
+  postStageTransition,
+  postStartStageTest,
+  getActiveTest,
+  getTestHistory,
+  postSubmitStageTest,
+  postCompleteRevisionTask,
+  postOpenPlainLesson,
+  postVerifyLessonExample,
+  postSubmitLessonQuiz,
+  getGatedProjectCatalog,
+  postCheckProjectGate,
+  getPortfolioOverview,
+  patchPortfolioStandard,
+  postPortfolioReview,
+  getPortfolioReviews,
+  getCareerAssessment,
+  postProactiveCareerCheckIn,
+  postProposeAdjacentPath,
+  getFriendNotes,
+  postEvaluateFriendNote,
+  postIncorporateFriendNote,
+  patchCareerSettings,
 } from '../controllers/csMentor.controller.js';
 
 const router = Router();
@@ -286,5 +328,82 @@ router.patch('/money/preferences', patchMoneyPreferences);
 router.post('/money/logs', postLogMoneyEntry);
 router.delete('/money/logs/:entryId', deleteMoneyLogEntry);
 router.post('/money/migrate', postMigrateMoneyToNaira);
+
+// Phase C1: Chat-First Shell, Authoritative Timer, Plan Versions, Nudges & Audit
+router.get('/shell', getShellBootstrap);
+router.patch('/preferences', patchMentorPreferences);
+router.get('/timer', getServerTimer);
+router.post('/timer/start', postStartServerTimer);
+router.post('/timer/pause', postPauseServerTimer);
+router.post('/timer/stop', postStopServerTimer);
+router.get('/plans', getPlanVersions);
+router.post('/plans/:planId/decide', postDecidePlanVersion);
+router.get('/nudges', getNudgesInbox);
+router.get('/nudges/vapid-status', getNudgesVapidStatus);
+router.post('/nudges/trigger', postNudgeTrigger);
+router.post('/nudges/sweep', postNudgeSweep);
+router.post('/nudges/read-all', postMarkAllNudgesRead);
+router.post('/nudges/:nudgeId/action', postNudgeAction);
+router.get('/tools/audit', getToolAuditLogs);
+
+// Phase C2: Stages, Conversational Onboarding, Optional Diagnostic & Plan Proposals
+router.post('/onboarding/conversational', postConversationalOnboarding);
+router.get('/diagnostic', getOptionalDiagnostic);
+router.post('/diagnostic/submit', postSubmitDiagnostic);
+router.post('/diagnostic/skip', postSkipDiagnostic);
+router.post('/plans/propose', postProposePlanVersion);
+router.post('/stages/:stageId/transition', postStageTransition);
+
+// Phase C3: Non-Repeating Stage Tests, Revision Tasks & Mastery
+router.post('/tests/start', postStartStageTest);
+router.get('/tests/active', getActiveTest);
+router.get('/tests/history', getTestHistory);
+router.post('/tests/:attemptId/submit', postSubmitStageTest);
+router.post('/revisions/:taskId/complete', postCompleteRevisionTask);
+
+// Phase C4: Plain-Language Lessons, Code Sandbox Verification & Project Gates
+router.post('/lessons/open', postOpenPlainLesson);
+router.post('/lessons/verify-example', postVerifyLessonExample);
+router.post('/lessons/recap-quiz', postSubmitLessonQuiz);
+router.get('/projects/catalog', getGatedProjectCatalog);
+router.post('/projects/gate-check', postCheckProjectGate);
+
+// Phase C5: Portfolio Guidance, Config Standard & Evidence-Based Review
+router.get('/portfolio/overview', getPortfolioOverview);
+router.patch('/portfolio/standard', patchPortfolioStandard);
+router.post('/portfolio/review', postPortfolioReview);
+router.get('/portfolio/reviews', getPortfolioReviews);
+
+// Phase C6: Career Counsellor in Chat & Friend Advice Evaluation
+const careerProposePathSchema = z.object({
+  body: z.object({
+    pathKey: z.string().min(2).max(60),
+    threadId: z.string().nullable().optional(),
+  }),
+});
+
+const evaluateFriendNoteSchema = z.object({
+  body: z.object({
+    noteText: z.string().min(3).max(3000),
+    sourceLabel: z.string().max(100).optional(),
+    threadId: z.string().nullable().optional(),
+    useLlm: z.boolean().optional(),
+  }),
+});
+
+const careerSettingsSchema = z.object({
+  body: z.object({
+    proactiveOptOut: z.boolean().optional(),
+    preferredBranchFocus: z.string().max(60).optional(),
+  }),
+});
+
+router.get('/career/assessment', getCareerAssessment);
+router.post('/career/proactive-checkin', postProactiveCareerCheckIn);
+router.post('/career/propose-path', validate(careerProposePathSchema), postProposeAdjacentPath);
+router.get('/career/friend-notes', getFriendNotes);
+router.post('/career/friend-notes/evaluate', validate(evaluateFriendNoteSchema), postEvaluateFriendNote);
+router.post('/career/friend-notes/:noteId/incorporate', postIncorporateFriendNote);
+router.patch('/career/settings', validate(careerSettingsSchema), patchCareerSettings);
 
 export default router;

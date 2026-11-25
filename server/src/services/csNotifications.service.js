@@ -16,6 +16,8 @@ import { getOrCreateProfile } from './csMentorProfile.service.js';
 import { getCurrentCurriculumState } from './curriculum.service.js';
 import { detectPendingBlockNudge, parseHHMMToMinutes } from './csTimeCoach.service.js';
 import { toLocalDateString, toLocalTimeString } from './progressEvents.service.js';
+import * as telegramService from './telegram.service.js';
+import { formatSourceTitle } from './telegramComposer.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
 
@@ -226,10 +228,14 @@ export async function dispatchThroughProviders({
   messagePayload,
   requestedChannels = null,
   bypassQuietHours = false,
+  explicitNow = null,
+  nudgeId = null,
+  idempotencyKey = null,
   transports = {},
 } = {}) {
+  const safeTransports = transports && typeof transports === 'object' ? transports : {};
   const tz = setting?.timezone || DEFAULT_TZ;
-  const now = new Date();
+  const now = explicitNow ? new Date(explicitNow) : new Date();
   const localHHMM = toLocalTimeString(now, tz);
   const inQuiet =
     !bypassQuietHours &&
@@ -275,7 +281,7 @@ export async function dispatchThroughProviders({
       }
       try {
         const pushSender =
-          transports.sendWebPush ||
+          safeTransports.sendWebPush ||
           (async (sub, jsonStr) => {
             webpush.setVapidDetails(
               process.env.VAPID_SUBJECT || 'mailto:mentor@roomzero.local',
@@ -311,13 +317,13 @@ export async function dispatchThroughProviders({
         continue;
       }
       const envStatus = getServerNotificationEnvStatus();
-      if (!envStatus.email.ready && !transports.sendEmail) {
+      if (!envStatus.email.ready && !safeTransports.sendEmail) {
         results.push({ channel: 'email', status: 'unconfigured', detail: 'Set RESEND_API_KEY, SENDGRID_API_KEY, or SMTP_* in server/.env' });
         continue;
       }
       try {
-        if (transports.sendEmail) {
-          await transports.sendEmail({ to: toAddress, subject: messagePayload.title, text: messagePayload.body });
+        if (safeTransports.sendEmail) {
+          await safeTransports.sendEmail({ to: toAddress, subject: messagePayload.title, text: messagePayload.body });
         } else if (process.env.RESEND_API_KEY) {
           const resp = await fetch('https://api.resend.com/emails', {
             method: 'POST',
@@ -370,40 +376,48 @@ export async function dispatchThroughProviders({
     }
 
     if (ch === 'telegram') {
-      const chatId = chConfig?.chatId;
-      if (!chatId || (!process.env.TELEGRAM_BOT_TOKEN && !transports.sendTelegram)) {
+      const chatId = String(chConfig?.chatId || '').trim();
+      const hasToken = Boolean(telegramService.getConfiguredBotToken());
+      if (!chatId || (!hasToken && !safeTransports.sendTelegram)) {
         results.push({
           channel: 'telegram',
           status: 'unconfigured',
-          detail: !process.env.TELEGRAM_BOT_TOKEN
+          detail: !hasToken
             ? 'Set TELEGRAM_BOT_TOKEN in server/.env (see 2-min @BotFather steps below)'
             : 'Paste your Telegram Chat ID in settings',
         });
         continue;
       }
       try {
-        if (transports.sendTelegram) {
-          await transports.sendTelegram({
+        if (safeTransports.sendTelegram) {
+          await safeTransports.sendTelegram({
             chatId,
             text: stripMarkdownForPlainText(`${messagePayload.title}\n\n${messagePayload.body}`),
           });
+          results.push({ channel: 'telegram', status: 'sent', detail: `Delivered to Telegram chat ${chatId}` });
         } else {
-          const resp = await fetch(
-            `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+          const tgRes = await telegramService.sendMessage(
+            chatId,
+            messagePayload.body || messagePayload.text || '',
             {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                chat_id: chatId,
-                text: stripMarkdownForPlainText(`${messagePayload.title}\n\n${messagePayload.body}`),
-              }),
+              userId,
+              configuredChatId: chatId,
+              nudgeId,
+              idempotencyKey,
+              title: formatSourceTitle('cs_track', messagePayload.title || 'CS Mentor'),
+              deepLinkPath: messagePayload.url || '/cs',
             }
           );
-          if (!resp.ok) throw new Error(`Telegram HTTP ${resp.status}`);
+          results.push({
+            channel: 'telegram',
+            status: tgRes.ok ? 'sent' : tgRes.code === 'unconfigured' ? 'unconfigured' : 'failed',
+            code: tgRes.code,
+            deduplicated: Boolean(tgRes.deduplicated),
+            detail: tgRes.message,
+          });
         }
-        results.push({ channel: 'telegram', status: 'sent', detail: `Delivered to Telegram chat ${chatId}` });
       } catch (err) {
-        results.push({ channel: 'telegram', status: 'failed', detail: err.message });
+        results.push({ channel: 'telegram', status: 'failed', detail: telegramService.sanitizeTelegramError(err.message) });
       }
       continue;
     }
@@ -411,7 +425,7 @@ export async function dispatchThroughProviders({
     if (ch === 'whatsapp') {
       const phone = String(chConfig?.phoneNumber || '').replace(/[^0-9+]/g, '');
       const envStatus = getServerNotificationEnvStatus();
-      if (!phone || (!envStatus.whatsapp.ready && !transports.sendWhatsapp)) {
+      if (!phone || (!envStatus.whatsapp.ready && !safeTransports.sendWhatsapp)) {
         results.push({
           channel: 'whatsapp',
           status: 'unconfigured',
@@ -423,8 +437,8 @@ export async function dispatchThroughProviders({
       }
       const windowCheck = isWhatsappFreeformWindowOpen(chConfig?.lastInboundReplyAt, now);
       try {
-        if (transports.sendWhatsapp) {
-          await transports.sendWhatsapp({
+        if (safeTransports.sendWhatsapp) {
+          await safeTransports.sendWhatsapp({
             to: phone,
             mode: windowCheck.open ? 'text' : 'template',
             templateName: chConfig.templateName || 'roomzero_lockin_reminder',
@@ -558,10 +572,45 @@ export async function updateNotificationSettings(userId, payload = {}, user = nu
   if (payload.channels && typeof payload.channels === 'object') {
     for (const key of ['inApp', 'webPush', 'email', 'telegram', 'whatsapp']) {
       if (payload.channels[key] && typeof payload.channels[key] === 'object') {
-        setting.channels[key] = {
-          ...(setting.channels[key]?.toObject?.() || setting.channels[key] || {}),
-          ...payload.channels[key],
-        };
+        const nextPatch = { ...payload.channels[key] };
+        if (key === 'telegram' && nextPatch.chatId !== undefined) {
+          const cleanChat = String(nextPatch.chatId || '').trim();
+          nextPatch.chatId = cleanChat;
+          if (cleanChat) {
+            const check = telegramService.validateTelegramChatId(cleanChat);
+            if (!check.valid) {
+              throw ApiError.badRequest(check.error);
+            }
+          }
+        }
+        if (key === 'telegram') {
+          const prevTg = setting.channels.telegram?.toObject?.() || setting.channels.telegram || {};
+          setting.channels.telegram = {
+            ...prevTg,
+            ...nextPatch,
+            sourceToggles: {
+              ...(prevTg.sourceToggles || {}),
+              ...(nextPatch.sourceToggles || {}),
+            },
+            ringMode: {
+              ...(prevTg.ringMode || {}),
+              ...(nextPatch.ringMode || {}),
+            },
+            encouragement: {
+              ...(prevTg.encouragement || {}),
+              ...(nextPatch.encouragement || {}),
+            },
+            bodyForgeSchedule: {
+              ...(prevTg.bodyForgeSchedule || {}),
+              ...(nextPatch.bodyForgeSchedule || {}),
+            },
+          };
+        } else {
+          setting.channels[key] = {
+            ...(setting.channels[key]?.toObject?.() || setting.channels[key] || {}),
+            ...nextPatch,
+          };
+        }
       }
     }
   }
@@ -584,6 +633,39 @@ export async function updateNotificationSettings(userId, payload = {}, user = nu
     }
     if (typeof payload.schedule.quoteWhyInMessages === 'boolean') {
       setting.schedule.quoteWhyInMessages = payload.schedule.quoteWhyInMessages;
+    }
+    if (payload.schedule.dailyCap !== undefined) {
+      const cap = Number(payload.schedule.dailyCap);
+      if (Number.isFinite(cap)) {
+        setting.schedule.dailyCap = Math.max(1, Math.min(10, Math.round(cap)));
+      }
+    }
+    if (payload.schedule.mutedUntil !== undefined) {
+      if (payload.schedule.mutedUntil === null || payload.schedule.mutedUntil === '') {
+        setting.schedule.mutedUntil = null;
+      } else {
+        const mutedDate = new Date(payload.schedule.mutedUntil);
+        if (!Number.isNaN(mutedDate.getTime())) {
+          setting.schedule.mutedUntil = mutedDate;
+        }
+      }
+    }
+    if (payload.schedule.perTypeToggles && typeof payload.schedule.perTypeToggles === 'object') {
+      if (!setting.schedule.perTypeToggles || typeof setting.schedule.perTypeToggles !== 'object') {
+        setting.schedule.perTypeToggles = {};
+      }
+      for (const key of [
+        'daily_plan',
+        'stage_overdue',
+        'revision_due',
+        'timer_checkin',
+        'streak_support',
+      ]) {
+        if (typeof payload.schedule.perTypeToggles[key] === 'boolean') {
+          setting.schedule.perTypeToggles[key] = payload.schedule.perTypeToggles[key];
+        }
+      }
+      setting.markModified('schedule.perTypeToggles');
     }
   }
 
