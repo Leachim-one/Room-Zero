@@ -188,6 +188,9 @@ import {
   getOpportunitiesHubBootstrap,
   searchOsmBusinesses,
   auditBusinessWebsite,
+  startSiteAuditJob,
+  getSiteAuditJob,
+  verifyStandaloneLeadOrJob,
 } from '../services/csOpportunitiesHub.service.js';
 import { CsOpportunityLead } from '../models/CsOpportunityLead.js';
 
@@ -1352,8 +1355,10 @@ export const postOpportunitiesOsmSearch = asyncHandler(async (req, res) => {
 
 export const postOpportunitiesAuditSite = asyncHandler(async (req, res) => {
   const auditRes = await auditBusinessWebsite(req.body?.websiteUrl || '', {
+    userId: req.user._id,
     businessName: req.body?.businessName || 'Business',
     country: req.body?.country || 'Nigeria',
+    forceRerun: Boolean(req.body?.forceRerun),
   });
 
   if (req.body?.leadId) {
@@ -1363,8 +1368,13 @@ export const postOpportunitiesAuditSite = asyncHandler(async (req, res) => {
         $set: {
           websiteUrl: auditRes.websiteUrl,
           audit: auditRes.audit,
+          auditReport: auditRes.report,
+          evidenceSummary: auditRes.evidenceSummary,
+          verification: auditRes.verification,
+          scores: auditRes.scores,
           outreachDraftEn: auditRes.outreachDraftEn,
           outreachDraftFr: auditRes.outreachDraftFr,
+          markdownReport: auditRes.markdownReport,
           status: 'draft_ready',
         },
       },
@@ -1374,6 +1384,76 @@ export const postOpportunitiesAuditSite = asyncHandler(async (req, res) => {
   }
 
   return sendOk(res, 200, auditRes);
+});
+
+export const postStartOpportunitiesAuditJob = asyncHandler(async (req, res) => {
+  const job = await startSiteAuditJob({
+    userId: req.user._id,
+    websiteUrl: req.body?.websiteUrl || '',
+    businessName: req.body?.businessName || 'Business',
+    country: req.body?.country || 'Nigeria',
+    forceRerun: Boolean(req.body?.forceRerun),
+    leadId: req.body?.leadId || null,
+  });
+  return sendOk(res, 202, { job });
+});
+
+export const getOpportunitiesAuditJobStatus = asyncHandler(async (req, res) => {
+  const job = getSiteAuditJob(req.params.jobId, req.user._id);
+  if (!job) throw ApiError.notFound('Audit job not found');
+  return sendOk(res, 200, { job });
+});
+
+export const postVerifyOpportunityLead = asyncHandler(async (req, res) => {
+  const result = await verifyStandaloneLeadOrJob({
+    userId: req.user._id,
+    leadType: req.body?.leadType === 'job' ? 'job' : 'business',
+    businessName: req.body?.businessName || '',
+    websiteUrl: req.body?.websiteUrl || '',
+    country: req.body?.country || 'Nigeria',
+    jobPostText: req.body?.jobPostText || '',
+    contactEmail: req.body?.contactEmail || '',
+    contactChannel: req.body?.contactChannel || '',
+    statedPay: req.body?.statedPay || '',
+    auditSiteIfUrlPresent: req.body?.auditSiteIfUrlPresent !== false,
+  });
+  return sendOk(res, 200, result);
+});
+
+export const patchOpportunitiesLeadScoreOverride = asyncHandler(async (req, res) => {
+  const rawOverride = req.body?.manualOverride;
+  const overrideReason = String(req.body?.overrideReason || '').trim().slice(0, 400);
+  const existing = await CsOpportunityLead.findOne({
+    _id: req.params.leadId,
+    userId: req.user._id,
+  });
+  if (!existing) throw ApiError.notFound('Opportunity lead not found');
+
+  const baseScores = existing.scores?.toObject?.() || existing.scores || {};
+  const manualOverride =
+    rawOverride === null || rawOverride === undefined || rawOverride === ''
+      ? null
+      : Math.max(0, Math.min(100, Math.round(Number(rawOverride))));
+  const effectiveScore =
+    manualOverride !== null
+      ? manualOverride
+      : typeof baseScores.composite === 'number'
+        ? baseScores.composite
+        : null;
+
+  existing.scores = {
+    need: baseScores.need ?? null,
+    fit: baseScores.fit ?? null,
+    trust: baseScores.trust ?? null,
+    composite: baseScores.composite ?? null,
+    formula: baseScores.formula || 'need × fit × trust',
+    manualOverride,
+    overrideReason,
+    effectiveScore,
+  };
+  await existing.save();
+
+  return sendOk(res, 200, { lead: existing }, 'Lead score updated');
 });
 
 export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
@@ -1387,13 +1467,42 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
     category = 'business',
     externalOsmId = '',
     source = 'manual',
+    leadType = 'business',
+    jobPostText = '',
     audit = null,
+    auditReport = null,
+    evidenceSummary = null,
+    verification = null,
+    scores = null,
+    markdownReport = '',
     outreachDraftEn = '',
     outreachDraftFr = '',
   } = req.body || {};
 
   if (!String(businessName || '').trim()) {
     throw ApiError.badRequest('Business name is required to save a lead.');
+  }
+
+  let resolvedVerification = verification;
+  let resolvedScores = scores;
+  if (!resolvedVerification && (websiteUrl || jobPostText)) {
+    try {
+      const checked = await verifyStandaloneLeadOrJob({
+        userId: req.user._id,
+        leadType: leadType === 'job' ? 'job' : 'business',
+        businessName: String(businessName).trim(),
+        websiteUrl: String(websiteUrl || '').trim(),
+        country,
+        jobPostText,
+        contactEmail: publicEmail,
+        contactChannel: publicPhone,
+        auditSiteIfUrlPresent: false,
+      });
+      resolvedVerification = checked.verification;
+      resolvedScores = checked.scores;
+    } catch {
+      // non-fatal
+    }
   }
 
   const lead = await CsOpportunityLead.findOneAndUpdate(
@@ -1404,7 +1513,9 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
     },
     {
       $set: {
-        source,
+        source: ['osm_overpass', 'manual', 'job_post'].includes(source) ? source : 'manual',
+        leadType: leadType === 'job' ? 'job' : 'business',
+        jobPostText: String(jobPostText || '').slice(0, 8000),
         externalOsmId,
         category,
         country: ['Nigeria', 'Benin', 'Other'].includes(country) ? country : 'Nigeria',
@@ -1412,9 +1523,14 @@ export const postOpportunitiesSaveLead = asyncHandler(async (req, res) => {
         publicPhone,
         publicEmail,
         ...(audit ? { audit } : {}),
+        ...(auditReport ? { auditReport } : {}),
+        ...(evidenceSummary ? { evidenceSummary } : {}),
+        ...(resolvedVerification ? { verification: resolvedVerification } : {}),
+        ...(resolvedScores ? { scores: resolvedScores } : {}),
+        ...(markdownReport ? { markdownReport: String(markdownReport).slice(0, 40000) } : {}),
         ...(outreachDraftEn ? { outreachDraftEn } : {}),
         ...(outreachDraftFr ? { outreachDraftFr } : {}),
-        status: outreachDraftEn || outreachDraftFr ? 'draft_ready' : 'new',
+        status: outreachDraftEn || outreachDraftFr ? 'draft_ready' : audit ? 'audited' : 'new',
       },
     },
     { upsert: true, new: true }

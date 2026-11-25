@@ -146,6 +146,10 @@ import {
   getOpportunitiesHubOverview,
   postOpportunitiesOsmSearch,
   postOpportunitiesAuditSite,
+  postStartOpportunitiesAuditJob,
+  getOpportunitiesAuditJobStatus,
+  postVerifyOpportunityLead,
+  patchOpportunitiesLeadScoreOverride,
   postOpportunitiesSaveLead,
   patchOpportunitiesLeadStatus,
   deleteOpportunitiesLeadItem,
@@ -462,12 +466,66 @@ router.post('/linkedin-review', optionalLinkedInPdfUpload, postLinkedInReview);
 router.get('/build/standards', getBuildStandards);
 router.post('/build/inspect-repo', postInspectBuildRepo);
 
-// Phase A5: Online Opportunities 4th CS Page (protected by user feature toggle 'cs.opportunities')
+// Phase A5 + V2: Online Opportunities 4th CS Page (protected by user feature toggle 'cs.opportunities')
+const auditStartSchema = z.object({
+  body: z.object({
+    websiteUrl: z.string().min(3).max(500),
+    businessName: z.string().max(200).optional(),
+    country: z.enum(['Nigeria', 'Benin', 'Other']).optional(),
+    forceRerun: z.boolean().optional(),
+    leadId: z.string().nullable().optional(),
+  }),
+});
+
+const verifyLeadSchema = z.object({
+  body: z.object({
+    leadType: z.enum(['business', 'job']).optional(),
+    businessName: z.string().max(200).optional(),
+    websiteUrl: z.string().max(500).optional(),
+    country: z.enum(['Nigeria', 'Benin', 'Other']).optional(),
+    jobPostText: z.string().max(8000).optional(),
+    contactEmail: z.string().max(160).optional(),
+    contactChannel: z.string().max(120).optional(),
+    statedPay: z.string().max(120).optional(),
+    auditSiteIfUrlPresent: z.boolean().optional(),
+  }),
+});
+
+const scoreOverrideSchema = z.object({
+  body: z.object({
+    manualOverride: z.union([z.number().min(0).max(100), z.null()]),
+    overrideReason: z.string().max(400).optional(),
+  }),
+});
+
 router.get('/opportunities-hub', requireFeature('cs.opportunities'), getOpportunitiesHubOverview);
 router.post('/opportunities-hub/search', requireFeature('cs.opportunities'), postOpportunitiesOsmSearch);
 router.post('/opportunities-hub/audit', requireFeature('cs.opportunities'), postOpportunitiesAuditSite);
+router.post(
+  '/opportunities-hub/audit/start',
+  requireFeature('cs.opportunities'),
+  validate(auditStartSchema),
+  postStartOpportunitiesAuditJob
+);
+router.get(
+  '/opportunities-hub/audit/jobs/:jobId',
+  requireFeature('cs.opportunities'),
+  getOpportunitiesAuditJobStatus
+);
+router.post(
+  '/opportunities-hub/verify-lead',
+  requireFeature('cs.opportunities'),
+  validate(verifyLeadSchema),
+  postVerifyOpportunityLead
+);
 router.post('/opportunities-hub/leads', requireFeature('cs.opportunities'), postOpportunitiesSaveLead);
 router.patch('/opportunities-hub/leads/:leadId', requireFeature('cs.opportunities'), patchOpportunitiesLeadStatus);
+router.patch(
+  '/opportunities-hub/leads/:leadId/score-override',
+  requireFeature('cs.opportunities'),
+  validate(scoreOverrideSchema),
+  patchOpportunitiesLeadScoreOverride
+);
 router.delete('/opportunities-hub/leads/:leadId', requireFeature('cs.opportunities'), deleteOpportunitiesLeadItem);
 
 export default router;

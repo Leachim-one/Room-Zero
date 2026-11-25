@@ -66,6 +66,7 @@ import { CsConceptMastery } from '../models/CsConceptMastery.js';
 import { CsPortfolioReview } from '../models/CsPortfolioReview.js';
 import { CsMentorMemory } from '../models/CsMentorMemory.js';
 import { CsOpportunityLead } from '../models/CsOpportunityLead.js';
+import { CsSiteAuditCache } from '../models/CsSiteAuditCache.js';
 import { TelegramDelivery } from '../models/TelegramDelivery.js';
 import { TelegramRingAlert } from '../models/TelegramRingAlert.js';
 import { TelegramEncouragementLog } from '../models/TelegramEncouragementLog.js';
@@ -125,6 +126,7 @@ export const CS_USER_SCOPED_MODELS = [
   { key: 'CsPortfolioReview', model: CsPortfolioReview },
   { key: 'CsMentorMemory', model: CsMentorMemory },
   { key: 'CsOpportunityLead', model: CsOpportunityLead },
+  { key: 'CsSiteAuditCache', model: CsSiteAuditCache },
   { key: 'TelegramDelivery', model: TelegramDelivery },
   { key: 'TelegramRingAlert', model: TelegramRingAlert },
   { key: 'TelegramEncouragementLog', model: TelegramEncouragementLog },

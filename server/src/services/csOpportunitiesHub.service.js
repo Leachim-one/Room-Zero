@@ -1,12 +1,25 @@
+import crypto from 'node:crypto';
+import mongoose from 'mongoose';
 import dns from 'dns/promises';
-import net from 'net';
-import { env } from '../config/env.js';
 import { CsOpportunityLead } from '../models/CsOpportunityLead.js';
+import { CsSiteAuditCache } from '../models/CsSiteAuditCache.js';
 import { DEFAULT_PRICING_PACKAGES, PRICING_ESTIMATES_META } from '../config/csPricingTable.js';
 import { evaluateAllM8SideHustles } from './csCareerNavigator.service.js';
-import { ApiError } from '../utils/ApiError.js';
+import {
+  HUB_USER_AGENT,
+  isPrivateOrReservedIp,
+  validatePublicUrl,
+  validatePublicAuditUrl,
+} from './auditFetcher.service.js';
+import { collectSiteEvidence } from './siteEvidenceCollector.service.js';
+import {
+  analyzeAndVerifySiteEvidence,
+  buildEvidenceGroundedBilingualDrafts,
+  formatAuditReportMarkdown,
+} from './siteAuditAnalyzer.service.js';
+import { verifyLeadOrJob } from './leadVerifier.service.js';
 
-export const HUB_USER_AGENT = 'RoomZero-OpportunitiesHub/1.0 (+educational-local-audit; non-automated-outreach)';
+export { HUB_USER_AGENT, isPrivateOrReservedIp, validatePublicUrl, validatePublicAuditUrl };
 
 export const CITY_SEARCH_CENTERS = Object.freeze([
   { id: 'cotonou_bj', label: 'Cotonou, Benin', country: 'Benin', city: 'Cotonou', lat: 6.3703, lng: 2.3912, radiusM: 9000 },
@@ -19,72 +32,17 @@ export const CITY_SEARCH_CENTERS = Object.freeze([
 ]);
 
 const OSM_CACHE = new Map();
-const CACHE_TTL_MS = 15 * 60 * 1000;
+const OSM_CACHE_TTL_MS = 15 * 60 * 1000;
+const AUDIT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const LIVE_AUDIT_JOBS = new Map();
 
-export function isPrivateOrReservedIp(ip = '') {
-  const clean = String(ip || '').trim().toLowerCase();
-  if (!clean) return true;
-  if (clean === '::1' || clean === '::' || clean.startsWith('fe80:') || clean.startsWith('fc') || clean.startsWith('fd')) {
-    return true;
-  }
-  const v4Match = clean.startsWith('::ffff:') ? clean.slice(7) : clean;
-  if (!net.isIPv4(v4Match)) return false;
-  const parts = v4Match.split('.').map(Number);
-  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n))) return true;
-  const [a, b] = parts;
-  if (a === 0 || a === 10 || a === 127) return true;
-  if (a === 169 && b === 254) return true;
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
-  if (a === 100 && b >= 64 && b <= 127) return true;
-  return false;
-}
-
-export async function validatePublicAuditUrl(rawUrl, { skipDnsLookup = false } = {}) {
+export function normalizeUrlForCache(rawUrl = '') {
   const clean = String(rawUrl || '').trim();
-  if (!clean) {
-    throw ApiError.badRequest('Website URL is required to run an evidence audit.');
-  }
   const normalized = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
-  let parsed;
-  try {
-    parsed = new URL(normalized);
-  } catch {
-    throw ApiError.badRequest('Enter a valid public HTTP/HTTPS business website URL.');
-  }
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw ApiError.badRequest('Only HTTP/HTTPS website URLs are supported.');
-  }
-  const host = parsed.hostname.toLowerCase();
-  if (
-    host === 'localhost' ||
-    host.endsWith('.localhost') ||
-    host.endsWith('.local') ||
-    host.endsWith('.internal') ||
-    isPrivateOrReservedIp(host)
-  ) {
-    throw ApiError.badRequest('Private, local, or metadata network addresses are blocked for security (SSRF guard).', {
-      code: 'ssrf_blocked',
-    });
-  }
-
-  if (!skipDnsLookup) {
-    try {
-      const resolved = await dns.lookup(host, { all: true });
-      for (const rec of resolved) {
-        if (isPrivateOrReservedIp(rec.address)) {
-          throw ApiError.badRequest('Resolved target IP is inside a private/reserved range (SSRF guard).', {
-            code: 'ssrf_blocked',
-          });
-        }
-      }
-    } catch (err) {
-      if (err instanceof ApiError) throw err;
-      // Non-blocking DNS lookup fallback only allows mocked fetch tests or offline hosts to surface unreachable audit gracefully
-    }
-  }
-
-  return parsed.toString();
+  const u = new URL(normalized);
+  u.hash = '';
+  const pathPart = u.pathname === '/' ? '' : u.pathname.replace(/\/$/, '');
+  return `${u.protocol.toLowerCase()}//${u.host.toLowerCase()}${pathPart}${u.search}`;
 }
 
 export function buildOverpassQueryForCity(citySpec, category = 'all') {
@@ -106,10 +64,6 @@ out center 25;
 `.trim();
 }
 
-/**
- * Finds public business listings with websites via legitimate OpenStreetMap Overpass API.
- * Strictly B2B public tags only, polite User-Agent, server-side cache, zero social scraping.
- */
 export async function searchOsmBusinesses({
   cityId = 'cotonou_bj',
   category = 'all',
@@ -119,7 +73,7 @@ export async function searchOsmBusinesses({
   const citySpec = CITY_SEARCH_CENTERS.find((c) => c.id === cityId) || CITY_SEARCH_CENTERS[0];
   const cacheKey = `${citySpec.id}:${String(category || 'all').toLowerCase()}`;
   const cached = !skipCache ? OSM_CACHE.get(cacheKey) : null;
-  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+  if (cached && Date.now() - cached.ts < OSM_CACHE_TTL_MS) {
     return {
       source: 'OpenStreetMap Overpass API (cached)',
       city: citySpec,
@@ -202,10 +156,6 @@ export async function searchOsmBusinesses({
   };
 }
 
-/**
- * Generates bilingual English & French outreach drafts strictly grounded in observed audit defects.
- * Never auto-sends; always intended for personal review & optional manual send.
- */
 export function buildBilingualOutreachDrafts({
   businessName = 'your team',
   websiteUrl = '',
@@ -217,249 +167,458 @@ export function buildBilingualOutreachDrafts({
   country = 'Nigeria',
 }) {
   const topIssues = (whatIsWrong.length ? whatIsWrong : ['general mobile & contact clarity checks']).slice(0, 3);
-  const topFixes = (whatToFix.length ? whatToFix : ['clean responsive layout & clear WhatsApp contact button']).slice(0, 3);
+  const topFixes = (whatToFix.length ? whatToFix : ['clean responsive layout & clear navigation']).slice(0, 3);
   const priceText = country === 'Benin' ? `${xofLabel} (est.)` : `${ngnLabel} / ${xofLabel} (est.)`;
 
   const outreachDraftEn = [
     `Hello ${businessName} team,`,
     '',
-    `I visited your public website (${websiteUrl}) while reviewing local businesses and noticed a few concrete things you can fix quickly:`,
+    `I reviewed your public website (${websiteUrl}) and noticed a few concrete things you can improve quickly:`,
     ...topIssues.map((i) => `- ${i}`),
     '',
-    `What I can fix in a short focused sprint:`,
+    `What I can build in a focused first sprint:`,
     ...topFixes.map((f) => `- ${f}`),
     '',
-    `Typical starter estimate for ${packageTitle}: ${priceText} (final quote depends on your exact pages). Happy to share a 2-minute breakdown if useful — if not, no worries at all and wish you continued success.`,
+    `Estimated starter range for ${packageTitle}: ${priceText}. Happy to prepare a short prototype demo — if not a priority right now, no problem at all.`,
   ].join('\n');
 
   const outreachDraftFr = [
     `Bonjour l'équipe ${businessName},`,
     '',
-    `En consultant votre site public (${websiteUrl}), j'ai relevé quelques points techniques faciles à améliorer :`,
+    `En consultant votre site public (${websiteUrl}), j'ai relevé quelques points concrets à améliorer :`,
     ...topIssues.map((i) => `- ${i}`),
     '',
-    `Ce que je peux corriger proprement pour vous :`,
+    `Ce que je peux réaliser dans une première intervention ciblée :`,
     ...topFixes.map((f) => `- ${f}`),
     '',
-    `Estimation indicative pour ${packageTitle} : ${priceText} (devis ajusté selon vos besoins réels). Dites-moi si vous souhaitez un aperçu détaillé — sinon, aucun souci et bonne continuation.`,
+    `Estimation indicative pour ${packageTitle} : ${priceText}. N'hésitez pas à me dire si vous souhaitez voir une courte démonstration ; sinon, aucune obligation et excellente continuation.`,
   ].join('\n');
 
   return { outreachDraftEn, outreachDraftFr };
 }
 
+function buildCompactEvidenceSummary(evidence = {}) {
+  return {
+    pagesCrawledCount: (evidence?.basics?.pagesCrawled || []).length,
+    pagesCrawled: (evidence?.basics?.pagesCrawled || []).map((p) => ({
+      url: p.url,
+      status: p.status,
+      wordCount: p.wordCount,
+    })),
+    usedHeadlessRender: Boolean(evidence?.basics?.usedHeadlessRender),
+    hostSummary: evidence?.links?.hostSummary || {},
+    freeHostedOfficialFlows: evidence?.links?.freeHostedOfficialFlows || [],
+    nonStandardPortUrls: evidence?.links?.nonStandardPortUrls || [],
+    httpLinksOnHttpsPagesCount: (evidence?.links?.httpLinksOnHttpsPages || []).length,
+    checkedLinksCount: evidence?.links?.checkedLinksCount || 0,
+    brokenLinksCount: (evidence?.links?.brokenLinks || []).length,
+    portalHosts: evidence?.links?.portalFragmentation?.distinctPortalHosts || [],
+    staleNavLabels: evidence?.freshness?.staleNavLabels || [],
+    unrelatedItemsInNews: evidence?.freshness?.unrelatedItemsInNews || [],
+    feesSplitAcrossPages: Boolean(evidence?.contentGaps?.feesSplitAcrossPages),
+    feeLinksCount: (evidence?.contentGaps?.feeLinks || []).length,
+    unsourcedClaimsCount: (evidence?.contentGaps?.unsourcedClaims || []).length,
+    languages: evidence?.language || {},
+    security: {
+      isHttps: Boolean(evidence?.security?.isHttps),
+      hsts: Boolean(evidence?.security?.hsts),
+      csp: Boolean(evidence?.security?.csp),
+      xFrameOptions: evidence?.security?.xFrameOptions || '',
+      mixedContentCount: (evidence?.security?.mixedContent || []).length,
+    },
+    pagespeedMobile: evidence?.mobilePerformance?.pagespeedMobile || null,
+    physicalAddresses: evidence?.conversionAndContact?.physicalAddresses || [],
+    registrationIds: evidence?.conversionAndContact?.registrationIds || [],
+    copyrightYears: evidence?.basics?.copyrightYears || [],
+    recentDatesCount: (evidence?.freshness?.datesFound || []).filter(
+      (d) => (d.year || 0) >= new Date().getFullYear() - 1
+    ).length,
+  };
+}
+
 /**
- * Runs an SSRF-safe evidence-based HTML/HTTPS/SEO/CTA audit on a public business website.
+ * Full V2 Evidence-Backed Website Audit + Site-Type Relevance + Two-Pass LLM Analysis + Verification + 24h Cache.
  */
 export async function auditBusinessWebsite(
   rawUrl,
   {
+    userId = null,
     businessName = 'Business',
     country = 'Nigeria',
+    forceRerun = false,
+    skipCache = false,
     fetchImpl = fetch,
-    timeoutMs = 8500,
+    dnsLookupImpl = dns.lookup,
     skipDnsLookup = false,
+    skipLlm = fetchImpl !== fetch,
+    skipRdapLookup = fetchImpl !== fetch,
+    enablePlaywrightFallback = fetchImpl === fetch,
+    gateway,
+    onProgress = () => {},
   } = {}
 ) {
-  const safeUrl = await validatePublicAuditUrl(rawUrl, { skipDnsLookup });
-  const parsed = new URL(safeUrl);
-  const origin = parsed.origin;
+  const safeUrl = await validatePublicAuditUrl(rawUrl, { skipDnsLookup, dnsLookupImpl });
+  const normalizedUrl = normalizeUrlForCache(safeUrl);
+  const canUseDbCache = Boolean(userId && mongoose.connection.readyState === 1 && !skipCache && !forceRerun);
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  let html = '';
-  let statusCode = null;
-  let finalUrl = safeUrl;
-  let reachable = false;
-  let auditError = '';
+  if (canUseDbCache) {
+    const cachedDoc = await CsSiteAuditCache.findOne({
+      userId,
+      normalizedUrl,
+      expiresAt: { $gt: new Date() },
+    }).lean();
 
-  try {
-    const res = await fetchImpl(safeUrl, {
-      method: 'GET',
-      redirect: 'follow',
-      headers: { 'User-Agent': HUB_USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
-      signal: ctrl.signal,
-    });
-    statusCode = res.status;
-    finalUrl = res.url || safeUrl;
-    reachable = res.ok;
-    html = (await res.text()).slice(0, 120000);
-  } catch (err) {
-    auditError = err?.message || 'Site did not respond before timeout.';
-  } finally {
-    clearTimeout(timer);
-  }
-
-  const isHttps = finalUrl.toLowerCase().startsWith('https://');
-  if (!reachable || !html) {
-    const whatIsWrong = [
-      auditError
-        ? `Website did not respond cleanly (${auditError}).`
-        : `Website returned HTTP ${statusCode || 'error'}.`,
-      ...(!isHttps ? ['Not served over HTTPS (browsers flag site as Not Secure).'] : []),
-    ];
-    const whatToFix = [
-      'Verify SSL certificate / hosting uptime and clean landing redirect.',
-      'Provide fast static responsive landing page with verified WhatsApp & phone CTA.',
-    ];
-    const pkg = DEFAULT_PRICING_PACKAGES[1];
-    const drafts = buildBilingualOutreachDrafts({
-      businessName,
-      websiteUrl: safeUrl,
-      whatIsWrong,
-      whatToFix,
-      packageTitle: pkg.title,
-      ngnLabel: pkg.ngnRange.label,
-      xofLabel: pkg.xofRange.label,
-      country,
-    });
-    return {
-      websiteUrl: safeUrl,
-      audit: {
-        auditedAt: new Date(),
-        reachable,
-        statusCode,
-        isHttps,
-        whatIsWrong,
-        whatToFix,
-        suggestedPackageKey: pkg.key,
-        auditError,
-      },
-      ...drafts,
-    };
-  }
-
-  const hasMobileViewport = /<meta[^>]+name=["']viewport["'][^>]*>/i.test(html);
-  const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
-  const titleText = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim().slice(0, 120) : '';
-  const hasTitle = titleText.length >= 3;
-  const hasMetaDescription = /<meta[^>]+name=["']description["'][^>]*content=["'][^"']{10,}/i.test(html);
-  const hasH1 = /<h1[\s>]/i.test(html);
-  const hasWhatsappCta = /(wa\.me\/|api\.whatsapp\.com|whatsapp)/i.test(html);
-  const hasContactLink = /(mailto:|tel:|contact|nous contacter)/i.test(html);
-  const langMatch = /<html[^>]+lang=["']([a-zA-Z-]+)["']/i.exec(html);
-  const detectedLang = langMatch ? langMatch[1] : '';
-  const imgsWithoutAlt = (html.match(/<img\b(?![^>]*\balt=)[^>]*>/gi) || []).length;
-  const outdatedTechSignal = /(jquery\/1\.|jquery-1\.|http:\/\/[^"']+\.(?:js|css))/i.test(html);
-
-  // Best-effort quick robots.txt / sitemap checks
-  let hasRobotsTxt = null;
-  let hasSitemap = null;
-  try {
-    const [robRes, mapRes] = await Promise.all([
-      fetchImpl(`${origin}/robots.txt`, { method: 'GET', headers: { 'User-Agent': HUB_USER_AGENT } }).catch(() => null),
-      fetchImpl(`${origin}/sitemap.xml`, { method: 'GET', headers: { 'User-Agent': HUB_USER_AGENT } }).catch(() => null),
-    ]);
-    if (robRes) hasRobotsTxt = Boolean(robRes.ok);
-    if (mapRes) hasSitemap = Boolean(mapRes.ok);
-  } catch {
-    // non-fatal
-  }
-
-  // Optional Google PageSpeed API score if key configured (never blocks if missing)
-  let pagespeedPerformance = null;
-  if (env.PAGESPEED_API_KEY) {
-    try {
-      const psiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(finalUrl)}&key=${encodeURIComponent(env.PAGESPEED_API_KEY)}`;
-      const psiRes = await fetchImpl(psiUrl).catch(() => null);
-      if (psiRes?.ok) {
-        const psiJson = await psiRes.json();
-        const rawScore = psiJson?.lighthouseResult?.categories?.performance?.score;
-        if (typeof rawScore === 'number') {
-          pagespeedPerformance = Math.round(rawScore * 100);
-        }
-      }
-    } catch {
-      // non-fatal
+    if (cachedDoc && cachedDoc.report) {
+      return {
+        websiteUrl: cachedDoc.websiteUrl,
+        cached: true,
+        cachedAt: cachedDoc.auditedAt,
+        expiresAt: cachedDoc.expiresAt,
+        audit: cachedDoc.audit,
+        report: cachedDoc.report,
+        evidenceSummary: cachedDoc.evidenceSummary,
+        verification: cachedDoc.verification,
+        scores: cachedDoc.scores,
+        outreachDraftEn: cachedDoc.outreachDraftEn,
+        outreachDraftFr: cachedDoc.outreachDraftFr,
+        markdownReport: cachedDoc.markdownReport,
+        llmUsed: Boolean(cachedDoc.llmUsed),
+        verifierDroppedCount: cachedDoc.verifierDroppedCount || 0,
+      };
     }
   }
 
-  const whatIsWrong = [];
-  const whatToFix = [];
+  const resolvedBusinessName = String(businessName || '').trim() || new URL(safeUrl).hostname;
+  const resolvedCountry = ['Nigeria', 'Benin', 'Other'].includes(country) ? country : 'Nigeria';
 
-  if (!isHttps) {
-    whatIsWrong.push('Served over insecure HTTP instead of HTTPS.');
-    whatToFix.push('Enable HTTPS SSL certificate and redirect HTTP traffic cleanly.');
+  const evidence = await collectSiteEvidence(safeUrl, {
+    country: resolvedCountry,
+    fetchImpl,
+    dnsLookupImpl,
+    skipDnsLookup,
+    enablePlaywrightFallback,
+    onProgress,
+  });
+
+  const { report, llmUsed, verifierDroppedCount } = await analyzeAndVerifySiteEvidence(evidence, {
+    ...(gateway ? { gateway } : {}),
+    skipLlm,
+    onProgress,
+  });
+
+  try {
+    onProgress({ step: 'verifying_lead', message: 'Scoring legitimacy & trust signals (RDAP / registration / fit)…' });
+  } catch {
+    // ignore
   }
-  if (!hasMobileViewport) {
-    whatIsWrong.push('Missing <meta name="viewport"> tag — renders zoomed-out and cramped on mobile phones.');
-    whatToFix.push('Add responsive viewport meta and fluid 390px mobile CSS layout.');
-  }
-  if (!hasTitle || !hasMetaDescription) {
-    whatIsWrong.push('Missing clear page <title> or SEO meta description for Google search snippets.');
-    whatToFix.push('Write a descriptive <title> and meta description highlighting city & core services.');
-  }
-  if (!hasH1) {
-    whatIsWrong.push('No semantic <h1> main heading detected.');
-    whatToFix.push('Add one clear <h1> stating the business value proposition above the fold.');
-  }
-  if (!hasWhatsappCta) {
-    whatIsWrong.push('No visible WhatsApp click-to-chat CTA detected (hurts mobile conversions in West Africa).');
-    whatToFix.push('Add a clear WhatsApp click-to-chat button (wa.me/...) linking straight to business inquiry.');
-  }
-  if (!hasContactLink) {
-    whatIsWrong.push('No clear clickable tel: phone or mailto: email link found on landing HTML.');
-    whatToFix.push('Expose clickable phone, email & business hours cleanly in header/footer.');
-  }
-  if (!detectedLang) {
-    whatIsWrong.push('Missing <html lang="..."> declaration (FR/EN accessibility & search signal).');
-    whatToFix.push(`Declare <html lang="${country === 'Benin' ? 'fr' : 'en'}"> cleanly.`);
-  }
-  if (imgsWithoutAlt > 0) {
-    whatIsWrong.push(`${imgsWithoutAlt} image tag(s) missing descriptive alt text (WCAG accessibility issue).`);
-    whatToFix.push('Add meaningful alt attributes on all images.');
-  }
-  if (outdatedTechSignal) {
-    whatIsWrong.push('Legacy frontend signature detected (jQuery 1.x or mixed insecure HTTP assets).');
-    whatToFix.push('Remove insecure HTTP assets and modernize scripts/styles.');
-  }
-  if (hasRobotsTxt === false || hasSitemap === false) {
-    whatIsWrong.push('Missing robots.txt or sitemap.xml for clean search indexing.');
-    whatToFix.push('Add valid robots.txt and sitemap.xml.');
-  }
-  if (pagespeedPerformance !== null && pagespeedPerformance < 60) {
-    whatIsWrong.push(`PageSpeed performance score is ${pagespeedPerformance}/100.`);
-    whatToFix.push('Compress oversized images and defer blocking scripts.');
-  }
+
+  const { verification, scores } = await verifyLeadOrJob({
+    leadType: 'business',
+    businessName: resolvedBusinessName,
+    websiteUrl: evidence.basics.finalUrl,
+    country: resolvedCountry,
+    evidence,
+    report,
+    fetchImpl,
+    dnsLookupImpl,
+    skipDnsLookup,
+    skipRdapLookup,
+  });
 
   const pkg =
-    whatIsWrong.length >= 5
-      ? DEFAULT_PRICING_PACKAGES[1]
-      : DEFAULT_PRICING_PACKAGES[0];
+    (report.findings || []).length >= 5 ? DEFAULT_PRICING_PACKAGES[1] : DEFAULT_PRICING_PACKAGES[0];
 
-  const drafts = buildBilingualOutreachDrafts({
-    businessName,
-    websiteUrl: finalUrl,
-    whatIsWrong: whatIsWrong.length ? whatIsWrong : ['Baseline site looks healthy; optional conversion & speed tuning possible.'],
-    whatToFix: whatToFix.length ? whatToFix : ['Add structured FAQ or WhatsApp direct quote flow.'],
+  const drafts = await buildEvidenceGroundedBilingualDrafts({
+    businessName: resolvedBusinessName,
+    websiteUrl: evidence.basics.finalUrl,
+    country: resolvedCountry,
+    report,
     packageTitle: pkg.title,
     ngnLabel: pkg.ngnRange.label,
     xofLabel: pkg.xofRange.label,
-    country,
+    ...(gateway ? { gateway } : {}),
+    skipLlm,
   });
 
+  const auditedAt = new Date();
+  const markdownReport = formatAuditReportMarkdown({
+    businessName: resolvedBusinessName,
+    websiteUrl: evidence.basics.finalUrl,
+    report,
+    verification,
+    scores,
+    auditedAt: auditedAt.toISOString(),
+  });
+
+  // Legacy-compatible summary fields for saved lead documents and A5 regression checks
+  const legacyAudit = {
+    auditedAt,
+    reachable: Boolean(evidence.basics.reachable),
+    statusCode: evidence.basics.statusCode,
+    isHttps: Boolean(evidence.security.isHttps),
+    hasMobileViewport: Boolean(evidence.basics.viewport),
+    hasTitle: Boolean(evidence.basics.title && evidence.basics.title.length >= 3),
+    hasMetaDescription: Boolean(evidence.basics.metaDescription && evidence.basics.metaDescription.length >= 10),
+    hasH1: (evidence.basics.pagesCrawled || []).some((p) => (p.h1Count || 0) > 0),
+    hasWhatsappCta: (evidence.conversionAndContact.whatsappLinks || []).length > 0,
+    hasContactLink: Boolean(
+      evidence.conversionAndContact.contactPageUrl ||
+        (evidence.conversionAndContact.publicPhones || []).length > 0 ||
+        (evidence.conversionAndContact.publicEmails || []).length > 0
+    ),
+    hasRobotsTxt: evidence.seoAndStructuredData.robotsTxt?.exists ?? null,
+    hasSitemap: evidence.seoAndStructuredData.sitemapXml?.exists ?? null,
+    detectedLang: evidence.language.htmlLang || (evidence.language.detectedLanguages || [])[0] || '',
+    titleText: evidence.basics.title || '',
+    whatIsWrong: (report.findings || []).map((f) => f.title),
+    whatToFix: (report.findings || []).map((f) => f.suggested_fix),
+    suggestedPackageKey: pkg.key,
+    auditError: evidence.basics.fetchError || '',
+  };
+
+  const evidenceSummary = buildCompactEvidenceSummary(evidence);
+  const expiresAt = new Date(Date.now() + AUDIT_CACHE_TTL_MS);
+
+  if (userId && mongoose.connection.readyState === 1 && !skipCache) {
+    await CsSiteAuditCache.findOneAndUpdate(
+      { userId, normalizedUrl },
+      {
+        $set: {
+          userId,
+          normalizedUrl,
+          websiteUrl: evidence.basics.finalUrl,
+          businessName: resolvedBusinessName,
+          country: resolvedCountry,
+          audit: legacyAudit,
+          report,
+          evidenceSummary,
+          verification,
+          scores,
+          outreachDraftEn: drafts.outreachDraftEn,
+          outreachDraftFr: drafts.outreachDraftFr,
+          markdownReport,
+          llmUsed,
+          verifierDroppedCount,
+          auditedAt,
+          expiresAt,
+        },
+      },
+      { upsert: true, new: true }
+    ).catch(() => {});
+  }
+
   return {
-    websiteUrl: finalUrl,
-    audit: {
-      auditedAt: new Date(),
-      reachable,
-      statusCode,
-      isHttps,
-      hasMobileViewport,
-      hasTitle,
-      hasMetaDescription,
-      hasH1,
-      hasWhatsappCta,
-      hasContactLink,
-      hasRobotsTxt,
-      hasSitemap,
-      detectedLang,
-      titleText,
-      whatIsWrong,
-      whatToFix,
-      suggestedPackageKey: pkg.key,
-      auditError: '',
-    },
-    ...drafts,
+    websiteUrl: evidence.basics.finalUrl,
+    cached: false,
+    cachedAt: auditedAt,
+    expiresAt,
+    audit: legacyAudit,
+    report,
+    evidenceSummary,
+    verification,
+    scores,
+    outreachDraftEn: drafts.outreachDraftEn,
+    outreachDraftFr: drafts.outreachDraftFr,
+    markdownReport,
+    llmUsed,
+    verifierDroppedCount,
+  };
+}
+
+/**
+ * Starts an async site-audit job returning immediate jobId for live UI step polling.
+ */
+export async function startSiteAuditJob({
+  userId,
+  websiteUrl,
+  businessName = 'Business',
+  country = 'Nigeria',
+  forceRerun = false,
+  leadId = null,
+}) {
+  // Validate SSRF upfront before returning jobId so bad targets fail fast with 400
+  const safeUrl = await validatePublicAuditUrl(websiteUrl);
+
+  // Prune completed jobs older than 30 minutes
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  for (const [id, job] of LIVE_AUDIT_JOBS.entries()) {
+    if (job.updatedAtMs < cutoff) LIVE_AUDIT_JOBS.delete(id);
+  }
+
+  const jobId = crypto.randomUUID();
+  const jobRecord = {
+    jobId,
+    userId: String(userId),
+    websiteUrl: safeUrl,
+    status: 'running',
+    progressStep: 'fetching',
+    progressMessage: 'Validating URL and fetching homepage…',
+    progressHistory: [],
+    result: null,
+    error: '',
+    createdAt: new Date().toISOString(),
+    updatedAtMs: Date.now(),
+  };
+  LIVE_AUDIT_JOBS.set(jobId, jobRecord);
+
+  // Run pipeline asynchronously in background
+  (async () => {
+    try {
+      const result = await auditBusinessWebsite(safeUrl, {
+        userId,
+        businessName,
+        country,
+        forceRerun,
+        onProgress: ({ step, message }) => {
+          jobRecord.progressStep = step;
+          jobRecord.progressMessage = message;
+          jobRecord.progressHistory.push({ step, message, ts: new Date().toISOString() });
+          jobRecord.updatedAtMs = Date.now();
+        },
+      });
+
+      if (leadId) {
+        await CsOpportunityLead.findOneAndUpdate(
+          { _id: leadId, userId },
+          {
+            $set: {
+              websiteUrl: result.websiteUrl,
+              audit: result.audit,
+              auditReport: result.report,
+              evidenceSummary: result.evidenceSummary,
+              verification: result.verification,
+              scores: result.scores,
+              outreachDraftEn: result.outreachDraftEn,
+              outreachDraftFr: result.outreachDraftFr,
+              markdownReport: result.markdownReport,
+              status: 'draft_ready',
+            },
+          }
+        ).catch(() => {});
+      }
+
+      jobRecord.status = 'completed';
+      jobRecord.progressStep = 'done';
+      jobRecord.progressMessage = result.cached
+        ? 'Loaded 24h cached evidence report.'
+        : 'Evidence audit & verification complete.';
+      jobRecord.result = result;
+      jobRecord.updatedAtMs = Date.now();
+    } catch (err) {
+      jobRecord.status = 'failed';
+      jobRecord.progressStep = 'failed';
+      jobRecord.error = err?.message || 'Site audit failed.';
+      jobRecord.updatedAtMs = Date.now();
+    }
+  })();
+
+  return {
+    jobId,
+    status: jobRecord.status,
+    progressStep: jobRecord.progressStep,
+    progressMessage: jobRecord.progressMessage,
+  };
+}
+
+export function getSiteAuditJob(jobId, userId) {
+  const job = LIVE_AUDIT_JOBS.get(jobId);
+  if (!job || String(job.userId) !== String(userId)) {
+    return null;
+  }
+  return {
+    jobId: job.jobId,
+    status: job.status,
+    progressStep: job.progressStep,
+    progressMessage: job.progressMessage,
+    progressHistory: job.progressHistory,
+    result: job.status === 'completed' ? job.result : null,
+    error: job.error || '',
+  };
+}
+
+export async function verifyStandaloneLeadOrJob({
+  leadType = 'business',
+  businessName = '',
+  websiteUrl = '',
+  country = 'Nigeria',
+  jobPostText = '',
+  contactEmail = '',
+  contactChannel = '',
+  statedPay = '',
+  auditSiteIfUrlPresent = true,
+  userId = null,
+} = {}) {
+  let siteAuditResult = null;
+  let evidenceForVerifier = null;
+  let reportForVerifier = null;
+
+  if (websiteUrl && auditSiteIfUrlPresent) {
+    try {
+      siteAuditResult = await auditBusinessWebsite(websiteUrl, {
+        userId,
+        businessName: businessName || 'Organization',
+        country,
+      });
+      reportForVerifier = siteAuditResult.report;
+      evidenceForVerifier = {
+        basics: {
+          dnsResolved: siteAuditResult.audit?.reachable,
+          reachable: siteAuditResult.audit?.reachable,
+          title: siteAuditResult.audit?.titleText || '',
+          pagesCrawled: siteAuditResult.evidenceSummary?.pagesCrawled || [],
+          copyrightYears: siteAuditResult.evidenceSummary?.copyrightYears || [],
+        },
+        security: { isHttps: siteAuditResult.audit?.isHttps },
+        freshness: {
+          datesFound:
+            (siteAuditResult.evidenceSummary?.recentDatesCount || 0) > 0
+              ? [{ year: new Date().getFullYear() }]
+              : [],
+        },
+        conversionAndContact: {
+          contactPageUrl: siteAuditResult.audit?.hasContactLink ? siteAuditResult.websiteUrl : '',
+          publicEmails: [],
+          publicPhones: [],
+          registrationIds: siteAuditResult.evidenceSummary?.registrationIds || [],
+          physicalAddresses: siteAuditResult.evidenceSummary?.physicalAddresses || [],
+        },
+        language: siteAuditResult.evidenceSummary?.languages || {},
+      };
+    } catch {
+      // Fall back cleanly if URL fails SSRF or unreachable so user still gets scam/job flags
+    }
+  }
+
+  if (siteAuditResult?.verification && leadType === 'business' && !jobPostText) {
+    return {
+      verification: siteAuditResult.verification,
+      scores: siteAuditResult.scores,
+      siteAudit: siteAuditResult,
+    };
+  }
+
+  const verified = await verifyLeadOrJob({
+    leadType,
+    businessName,
+    websiteUrl,
+    country,
+    jobPostText,
+    contactEmail,
+    contactChannel,
+    statedPay,
+    evidence: evidenceForVerifier,
+    report: reportForVerifier,
+  });
+
+  // Merge website RDAP / trust details when siteAuditResult verified them
+  if (siteAuditResult?.verification && leadType === 'job') {
+    verified.verification.rdapInfo = siteAuditResult.verification.rdapInfo;
+  }
+
+  return {
+    verification: verified.verification,
+    scores: verified.scores,
+    siteAudit: siteAuditResult,
   };
 }
 
