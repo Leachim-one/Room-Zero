@@ -152,14 +152,39 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ focusLabel }) => `Firm push: get ${focusLabel} done before evening routines take over.`,
   ],
   TRAINING_NUDGE_3: [
-    ({ focusLabel }) => `Last call for today's training (${focusLabel}): if you have energy, do a clean scaled session now — otherwise log rest without guilt.`,
-    ({ focusLabel }) => `Final check before wind-down (${focusLabel}): still unlogged. Get 15–20 clean minutes in or hit Skip if recovering.`,
-    ({ focusLabel }) => `Last call on ${focusLabel} before bedtime routine begins. Protect form — never train sloppy or through sharp pain.`,
-    ({ focusLabel }) => `End-of-day training call (${focusLabel}): quick quality rounds beat zero if you're healthy, or honor recovery if sore.`,
-    ({ focusLabel }) => `Final evening reminder for ${focusLabel} — finish strong or rest deliberately so tomorrow stays sharp.`,
-    ({ focusLabel }) => `Night check-in (${focusLabel}): last window to log today's workout before sleep prep.`,
-    ({ focusLabel }) => `Last call, Champion: ${focusLabel} still awaits your log. Quality reps only.`,
-    ({ focusLabel }) => `Closing training window for ${focusLabel} — log Done if completed or Skip to protect sleep.`,
+    ({ name, focusLabel, northStarText }) =>
+      `${name}, last call tonight for ${focusLabel}.\n\n` +
+      `Anyone can train when they feel fresh — the standard your dad lived by (10×100 push-ups) was built on nights when it would have been easy to quit.\n\n` +
+      `You don't need motivation first; start Set #1 right now and momentum will follow. Give yourself 15–20 honest minutes of strict, full-ROM reps (${northStarText}).\n` +
+      `If you're genuinely unwell or injured, tap Skip to protect recovery — otherwise step on the floor and keep your word tonight.`,
+    ({ name, focusLabel, northStarText }) =>
+      `Final evening push, ${name} — ${focusLabel} is still waiting.\n\n` +
+      `Every set you complete tonight when part of you wants to postpone is a brick laid toward your dad's 1,000-rep standard (${northStarText}). Discipline shows up strongest at night.\n\n` +
+      `Drop down, hit one clean warm-up set, and own the next 20 minutes. Tap Done as soon as you finish (or Skip only if recovering from pain/illness).`,
+    ({ name, focusLabel, northStarText }) =>
+      `Night window check, ${name}: don't close today leaving ${focusLabel} untouched.\n\n` +
+      `Remember why you started — nobody gets to ${northStarText} or true mastery by only training on convenient days. Even a sharp, scaled 15-minute block tonight keeps your streak and self-respect unbroken.\n\n` +
+      `Clean form, locked arms at the top, controlled breathing. Knock out Set #1 now (or tap Skip if recovering).`,
+    ({ name, focusLabel, northStarText }) =>
+      `${name}, this is where separation happens. ${focusLabel} is your final physical commitment before wind-down.\n\n` +
+      `Your dad's 10-round standard wasn't built on comfort — it was forged by showing up tired and finishing anyway. Build one clean deposit toward ${northStarText} right now.\n\n` +
+      `One warm-up, one working set at a time. You've got 20 strong minutes in you — go earn tonight's sleep.`,
+    ({ name, focusLabel, northStarText }) =>
+      `Final training call, ${name} — ${focusLabel} before bedtime.\n\n` +
+      `Future-you will either thank you tomorrow morning or wish you hadn't skipped tonight. Every honest rep builds capacity toward ${northStarText}.\n\n` +
+      `Get off the chair, start Set #1 immediately, keep strict form, and log Done as soon as your final set lands.`,
+    ({ name, focusLabel, northStarText }) =>
+      `Before the day locks in, ${name}: ${focusLabel} is still open.\n\n` +
+      `Strength isn't waiting for a burst of energy — it's deciding that your standards (${northStarText}) outrank tiredness. Even 15 focused, disciplined minutes tonight compounds over months.\n\n` +
+      `Strict range of motion, never train through sharp pain, finish strong and tap Done.`,
+    ({ name, focusLabel, northStarText }) =>
+      `Final call before evening wind-down, ${name}: ${focusLabel} awaits!\n\n` +
+      `Champions don't break promises to themselves when the clock gets late. The road to 1,000 push-ups in 19 minutes (${northStarText}) runs straight through nights exactly like tonight.\n\n` +
+      `Clear 20 minutes right now, attack Set #1 with full focus, and close the day proud.`,
+    ({ name, focusLabel, northStarText }) =>
+      `${name}, closing call for ${focusLabel} — finish what you set out to do today.\n\n` +
+      `Show up for the version of yourself you're building: steady mind, strong faith, conditioned body aiming for ${northStarText}.\n\n` +
+      `Start Set #1 right now — quality reps only — and hit Done when you rack it (or Skip deliberately if recovering).`,
   ],
   DAILY_CHALLENGE: [
     ({ challengeTitle, targetText, milestoneNote }) => `${challengeTitle}\n\n${targetText}\n\n${milestoneNote}`,
@@ -465,7 +490,11 @@ export function renderCoachingMessage({
     title = `Workout Reminder (${lvl}/3)${lateTag}`;
     const pick = pickVariant(type, recentVariantIndices, localDate);
     variantIndex = pick.variantIndex;
-    body = pick.template({ focusLabel: context.focusLabel || "Today's Body Forge plan" });
+    body = pick.template({
+      name,
+      focusLabel: context.focusLabel || "Today's Body Forge plan",
+      northStarText,
+    });
     replyMarkup = {
       inline_keyboard: [
         [
