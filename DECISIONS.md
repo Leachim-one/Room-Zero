@@ -333,3 +333,12 @@ All assumptions and architectural decisions made while planning and implementing
 - **Dual `getCurrentPosition` + `watchPosition` Best-Fix Acquisition Window (`CardioShell.jsx`)**: Runs immediate `getCurrentPosition` alongside a bounded `watchPosition` window (`maximumAge: 0`) so both fast permission denials/single-shot mocks and multi-fix convergence work cleanly without reload.
 - **Anchor-Aware Jump Rejection (`cardioTrackingUtils.js`)**: Checks `>1500m` initial jumps only against a saved `lastGoodCoords` (`rz_cardio_last_good_coords_v1`) or active route origin, never against static default Lagos preview fallback coordinates on a brand-new session outside Lagos.
 - **`50m` Start-Run Lock Gate & Map Pin Recovery (`CardioShell.jsx`, `CardioLiveScreen.jsx`)**: Blocks outdoor run starts while real GPS accuracy exceeds `50m` or flags a jump, surfaces persistent `"Retry location"` and `"Set my start point on the map"` controls without reloading, rejects `>12 m/s` (`>60m`) teleports in `handleNewFix`, and adds an in-run `"Recalibrate"` button to reset anchor state and restart `watchPosition`.
+
+---
+
+## Visual Redesign Decisions (D0–D3)
+
+### `D-19` — Chosen Design Direction & Self-Hosted Type Stack (Phase D0)
+- **Decision:** Adopt **"Warm Studio Utility"** pairing warm graphite dark neutrals (`#121110` / `#1A1917` / `#23211E`) and warm stone light neutrals (`#F7F5F0` / `#FFFFFF` / `#EFECE6`) with a single brand terracotta-orange accent (`#F26B21` dark / `#C2410C` light). Self-host **`Plus Jakarta Sans Variable`** (headings/UI emphasis), **`Inter Variable`** (body/dense tables/diacritics), and **`JetBrains Mono Variable`** (strictly tabular clocks, timers, coords, and code) under SIL OFL 1.1 via `@fontsource-variable/*`.
+- **Why:** Eliminates cold dark-navy glare, rainbow button noise, and terminal uppercase jargon while keeping strong readability across Igbo/French diacritics and passing WCAG 2.2 AA (`>= 4.5:1` text, `>= 3.0:1` UI borders/focus rings). Keeps `lucide-react` icons and the `"R0"` logo mark completely intact.
+- **Ambiguities Logged for Approval (`DESIGN_APPROVAL.md`):** Whether the user wants an optional warm serif accent (`Fraunces`) for reading/journal passages in Languages/Wellbeing, whether English meaning in French Dictation should default to collapsed or expanded during listening, and confirmation on simplified microcopy replacements (`XP Ledger` -> `XP history`, `Skill Tree (DAG)` -> `Skill tree`).
