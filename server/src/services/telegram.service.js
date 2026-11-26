@@ -516,6 +516,11 @@ export async function sendMessage(chatId, text, options = {}) {
     configuredChatId = null,
     nudgeId = null,
     idempotencyKey = null,
+    type = 'GENERIC',
+    variantIndex = null,
+    scheduledFor = null,
+    isLateCatchUp = false,
+    priority = 50,
     title = '',
     deepLinkPath = '',
     parseMode = 'HTML',
@@ -546,7 +551,7 @@ export async function sendMessage(chatId, text, options = {}) {
     };
   }
 
-  const cleanChatId = String(chatId ?? '').trim();
+  const cleanChatId = String(chatId ?? process.env.TELEGRAM_CHAT_ID ?? env.TELEGRAM_CHAT_ID ?? '').trim();
   const validation = validateTelegramChatId(cleanChatId);
   if (!validation.valid) {
     return {
@@ -580,7 +585,7 @@ export async function sendMessage(chatId, text, options = {}) {
       userId,
       idempotencyKey: resolvedIdempotencyKey,
     }).lean();
-    if (existing?.status === 'sent') {
+    if (existing?.status === 'sent' && !existing?.isDryRun) {
       return {
         ok: true,
         code: 'deduplicated',
@@ -600,6 +605,22 @@ export async function sendMessage(chatId, text, options = {}) {
     parseMode,
     maxLength: TELEGRAM_MAX_MESSAGE_LENGTH,
   });
+
+  const isDryRun =
+    String(process.env.TELEGRAM_DRY_RUN || env.TELEGRAM_DRY_RUN || '').toLowerCase() === 'true' &&
+    fetchImpl === fetch;
+  if (isDryRun) {
+    return {
+      ok: true,
+      dryRun: true,
+      code: 'dry_run',
+      message: `DRY RUN (${type}): suppressed live Telegram HTTP call.`,
+      messageIds: [],
+      chunksSent: chunks.length,
+      attempts: 0,
+      deduplicated: false,
+    };
+  }
 
   const messageIds = [];
   let totalAttempts = 0;
@@ -698,6 +719,12 @@ export async function sendMessage(chatId, text, options = {}) {
           $set: {
             nudgeId: nudgeId && mongoose.isValidObjectId(String(nudgeId)) ? nudgeId : null,
             chatId: cleanChatId,
+            type: String(type || 'GENERIC').slice(0, 60),
+            variantIndex: Number.isInteger(variantIndex) ? variantIndex : null,
+            scheduledFor: scheduledFor ? new Date(scheduledFor) : null,
+            isLateCatchUp: Boolean(isLateCatchUp),
+            isDryRun: false,
+            priority: Number.isFinite(Number(priority)) ? Number(priority) : 50,
             status: finalStatus,
             telegramMessageIds: messageIds,
             errorCode: failureResult ? finalCode : '',

@@ -37,6 +37,30 @@ export const TELEGRAM_SOURCES = Object.freeze({
     featureId: 'cs',
     defaultPath: '/cs',
   }),
+  languages: Object.freeze({
+    key: 'languages',
+    label: 'Languages',
+    bracket: '[Languages]',
+    toggleKey: 'languages',
+    featureId: 'languages',
+    defaultPath: '/languages',
+  }),
+  prayer: Object.freeze({
+    key: 'prayer',
+    label: 'Prayer & Rosary',
+    bracket: '[Prayer]',
+    toggleKey: 'prayer',
+    featureId: null,
+    defaultPath: '/calendar',
+  }),
+  north_star: Object.freeze({
+    key: 'north_star',
+    label: 'North Star',
+    bracket: '[North Star]',
+    toggleKey: 'bodyForge',
+    featureId: 'bodyweight',
+    defaultPath: '/bodyweight/workout',
+  }),
   encouragement: Object.freeze({
     key: 'encouragement',
     label: 'Room Zero',
@@ -55,7 +79,7 @@ export function formatSourceTitle(source = 'cs_track', title = '') {
   const meta = getTelegramSourceMeta(source);
   const cleanTitle = String(title || '').trim();
   if (!cleanTitle) return meta.bracket;
-  if (/^\[(Body Forge|Calendar|Chess Lab|CS Track|Room Zero[^\]]*)\]/i.test(cleanTitle)) {
+  if (/^\[(Body Forge|Calendar|Chess Lab|CS Track|Languages|Prayer|North Star|Room Zero[^\]]*)\]/i.test(cleanTitle)) {
     return cleanTitle;
   }
   return `${meta.bracket} ${cleanTitle}`;
@@ -70,7 +94,7 @@ function parseMinutesHHMM(hhmm = '00:00') {
   return h * 60 + min;
 }
 
-export function isLocalTimeWithinQuietHours(localHHMM, startHHMM = '22:00', endHHMM = '06:30') {
+export function isLocalTimeWithinQuietHours(localHHMM, startHHMM = '23:00', endHHMM = '06:00') {
   const cur = parseMinutesHHMM(localHHMM);
   const start = parseMinutesHHMM(startHHMM);
   const end = parseMinutesHHMM(endHHMM);
@@ -88,6 +112,11 @@ export function isLocalTimeWithinQuietHours(localHHMM, startHHMM = '22:00', endH
 export async function sendModuleTelegramNotification({
   userId,
   source = 'cs_track',
+  type = 'GENERIC',
+  variantIndex = null,
+  scheduledFor = null,
+  isLateCatchUp = false,
+  priority = 50,
   title = '',
   text = '',
   deepLinkPath = '',
@@ -99,6 +128,9 @@ export async function sendModuleTelegramNotification({
   bypassCap = false,
   bypassMute = false,
   bypassSourceToggle = false,
+  quietStartOverride = null,
+  quietEndOverride = null,
+  dailyCapOverride = null,
   fetchImpl = fetch,
   sleepFn,
   tokenOverride = null,
@@ -109,8 +141,17 @@ export async function sendModuleTelegramNotification({
   const meta = getTelegramSourceMeta(source);
   const setting = await CsNotificationSetting.findOne({ userId });
   const tg = setting?.channels?.telegram || {};
-  const chatId = String(tg.chatId || '').trim();
+  const chatId = String(tg.chatId || process.env.TELEGRAM_CHAT_ID || '').trim();
 
+  if (!tg.enabled && !chatId) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'telegram_unconfigured',
+      source: meta.key,
+      reason: 'Telegram Chat ID is not configured.',
+    };
+  }
   if (!tg.enabled || !chatId) {
     return {
       ok: false,
@@ -158,7 +199,7 @@ export async function sendModuleTelegramNotification({
     };
   }
 
-  const tz = sanitizeTimezone(setting?.timezone || 'Africa/Lagos');
+  const tz = sanitizeTimezone(setting?.timezone || 'Africa/Porto-Novo');
   const nowObj = getAuthoritativeNow(tz, now);
 
   if (!bypassMute && setting?.schedule?.mutedUntil) {
@@ -174,8 +215,8 @@ export async function sendModuleTelegramNotification({
     }
   }
 
-  const quietStart = setting?.schedule?.quietHoursStart || '22:00';
-  const quietEnd = setting?.schedule?.quietHoursEnd || '06:30';
+  const quietStart = quietStartOverride || setting?.schedule?.quietHoursStart || '23:00';
+  const quietEnd = quietEndOverride || setting?.schedule?.quietHoursEnd || '06:00';
   if (!bypassQuietHours && isLocalTimeWithinQuietHours(nowObj.localTimeHHMM, quietStart, quietEnd)) {
     return {
       ok: false,
@@ -186,12 +227,13 @@ export async function sendModuleTelegramNotification({
     };
   }
 
-  const dailyCap = Math.max(1, Math.min(20, Number(setting?.schedule?.dailyCap ?? 3)));
+  const dailyCap = Math.max(1, Math.min(30, Number(dailyCapOverride ?? setting?.schedule?.dailyCap ?? 3)));
   if (!bypassCap) {
     const windowStart = new Date(nowObj.epochMs - 24 * 3600000);
     const recentDeliveries = await TelegramDelivery.find({
       userId,
       status: 'sent',
+      isDryRun: { $ne: true },
       sentAt: { $gte: windowStart },
     })
       .select('sentAt')
@@ -225,6 +267,11 @@ export async function sendModuleTelegramNotification({
     title: formattedTitle,
     deepLinkPath: deepLinkPath || meta.defaultPath,
     idempotencyKey: resolvedDeliveryKey,
+    type,
+    variantIndex,
+    scheduledFor,
+    isLateCatchUp,
+    priority,
     nudgeId,
     disableNotification: Boolean(disableNotification),
     replyMarkup: replyMarkup || null,

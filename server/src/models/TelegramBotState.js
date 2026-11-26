@@ -21,6 +21,27 @@ const telegramBotStateSchema = new mongoose.Schema(
       default: '',
       maxLength: 400,
     },
+    lockOwner: {
+      type: String,
+      default: '',
+      maxLength: 120,
+    },
+    lockExpiresAt: {
+      type: Date,
+      default: null,
+    },
+    lastTickAt: {
+      type: Date,
+      default: null,
+    },
+    consecutiveFailures: {
+      type: Number,
+      default: 0,
+    },
+    lastFailureAlertAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,

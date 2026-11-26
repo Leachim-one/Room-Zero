@@ -46,6 +46,25 @@ import {
 } from './telegramRoutines.service.js';
 import { getBuildStandardsAndReadiness } from './csBuildRubric.service.js';
 import { getOpportunitiesHubBootstrap } from './csOpportunitiesHub.service.js';
+import { CalendarEvent } from '../models/CalendarEvent.js';
+import {
+  formatChessWindowStatusText,
+  logChessActivityForDate,
+} from './chessHabit.service.js';
+import {
+  MESSAGE_VARIANT_BANK,
+  renderCoachingMessage,
+} from './telegramCoachingCatalogue.service.js';
+import {
+  buildUserCoachingContext,
+  getCoachStatusSnapshot,
+  markItemDoneForDate,
+  pauseCoaching,
+  recordUserPushupBenchmark,
+  resumeCoaching,
+  skipCoachingSlot,
+  snoozeCoachingItem,
+} from './telegramCoachingScheduler.service.js';
 
 const botReplySchema = z.object({
   reply: z.string().min(4).max(3200),
@@ -212,53 +231,46 @@ async function sendDirectBotReply(
 
 async function buildTodaySummaryText(auth) {
   const nowObj = getAuthoritativeNow(auth.tz);
-  const [dayLog, stages, timer, bfProg, lifeEntries, chessEnabled, bwEnabled] = await Promise.all([
-    DayLog.findOne({ userId: auth.userId, date: nowObj.localDate }).lean(),
-    CsStageProgress.find({ userId: auth.userId }).select('stageId title status completedTopics totalTopics').lean(),
+  const [ctx, dayLog, timer, chessProf, bwEnabled] = await Promise.all([
+    buildUserCoachingContext(auth.userId, { setting: auth.setting, user: auth.user }),
+    DayLog.findOne({ userId: auth.userId, dateKey: nowObj.localDate }).lean(),
     CsActiveTimer.findOne({ userId: auth.userId }).lean(),
-    BodyweightProgram.findOne({ userId: auth.userId }).sort({ generatedAt: -1 }).lean(),
-    PersonalLifeEntry.find({ userId: auth.userId, date: { $gte: nowObj.localDate } })
-      .sort({ date: 1 })
-      .limit(3)
-      .lean(),
-    isFeatureEnabledForUser(auth.userId, 'chess'),
+    ChessProfile.findOne({ userId: auth.userId }).select('rating gamesPlayed').lean(),
     isFeatureEnabledForUser(auth.userId, 'bodyweight'),
   ]);
 
-  const activeStage = stages.find((s) => s.status === 'active') || stages[0];
+  const activeStage = ctx.activeStage;
+  const chess = ctx.doneState.chessHabit;
   const lines = [
-    `Date: ${nowObj.weekday}, ${nowObj.formattedDate} (${nowObj.localTime12h})`,
+    `Date: ${nowObj.weekday}, ${nowObj.formattedDate} · ${nowObj.localDate} (${nowObj.localTime12h}, ${ctx.tz})`,
     '',
-    `CS Track: ${activeStage ? `${activeStage.title} (${activeStage.completedTopics || 0}/${activeStage.totalTopics || 0} topics)` : 'Ready on Day 1'}${timer ? ` • Timer ${timer.status}` : ''}`,
+    `CS Track: ${activeStage ? `${activeStage.title}` : 'Ready on Day 1'}${ctx.doneState.csDone ? ' ✅ Done' : ''}${timer ? ` • Timer ${timer.status}` : ''}`,
+    `Languages: ${ctx.doneState.langDone ? '✅ Practiced today' : 'Pending daily block (/done lang)'}`,
   ];
 
   if (bwEnabled) {
-    const todayIdx = new Date(nowObj.epochMs).getDay();
-    const todayPlan = bfProg?.schedule?.find((d) => d.dayIndex === todayIdx);
-    if (todayPlan) {
-      lines.push(
-        todayPlan.isRest
-          ? `Body Forge: Active Recovery / Rest day (${todayPlan.mobilityBlock?.title || 'light mobility'})`
-          : `Body Forge: ${todayPlan.focus} (${todayPlan.exercises?.length || 0} exercises, ~${todayPlan.targetDurationMin} min)`
-      );
-    } else {
-      lines.push('Body Forge: Open Body Forge Weekly Split to generate your active program.');
-    }
-  }
-
-  if (chessEnabled) {
-    const chessProf = await ChessProfile.findOne({ userId: auth.userId }).select('rating gamesPlayed').lean();
-    lines.push(`Chess Lab: ${chessProf?.rating || 400} Elo (${chessProf?.gamesPlayed || 0} games played)`);
+    lines.push(
+      ctx.dayPlan.isRest
+        ? `Body Forge: Rest Day (${ctx.dayPlan.dayName}) — active recovery & mobility`
+        : `Body Forge (${ctx.dayPlan.dayName}): ${ctx.dayPlan.focusLabel}${ctx.doneState.workoutDone ? ' ✅ Done' : ''}\n${ctx.dayPlan.exercisesBlock}`
+    );
   }
 
   lines.push(
-    `Calendar / Upcoming notes: ${
-      lifeEntries.length > 0
-        ? lifeEntries.map((e) => `${e.date}: ${e.title}`).join('; ')
-        : 'No upcoming notes on file yet'
-    }`
+    `Chess Lab: ${chess.totalCount}/${chess.requiredDays} distinct days in rolling 7d (${chess.state})${chessProf?.rating ? ` · ${chessProf.rating} Elo` : ''}`
   );
-  lines.push(`Checklist logged today: ${dayLog?.checklist ? Object.values(dayLog.checklist).filter(Boolean).length : 0} items checked`);
+  lines.push(`Evening Rosary: ${ctx.rosary.setName} Mysteries`);
+  lines.push(ctx.northStarText);
+
+  const calBits = [
+    ...(ctx.todayNotices?.birthdays || []).map((b) => `🎂 ${b.title}`),
+    ...(ctx.todayNotices?.catholicEvents || []).map((c) => `⛪ ${c.title}`),
+    ...(ctx.todayNotices?.otherEvents || []).map((e) => `📅 ${e.title}`),
+  ];
+  lines.push(`Calendar today: ${calBits.length > 0 ? calBits.join('; ') : 'No scheduled items today'}`);
+  if (dayLog?.checklist) {
+    lines.push(`Checklist logged today: ${Object.values(dayLog.checklist).filter(Boolean).length} items checked`);
+  }
 
   return lines.join('\n');
 }
@@ -380,24 +392,44 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
   const argStr = parts.slice(1).join(' ').trim();
 
   if (cmd === '/start' || cmd === '/help') {
+    if (auth.setting) {
+      if (!auth.setting.coaching) auth.setting.coaching = {};
+      let dirty = false;
+      if (!auth.setting.coaching.enabledAt) {
+        auth.setting.coaching.enabledAt = new Date();
+        dirty = true;
+      }
+      if (!auth.setting.channels?.telegram?.enabled) {
+        auth.setting.channels.telegram.enabled = true;
+        dirty = true;
+      }
+      if (auth.chatId && auth.setting.channels?.telegram?.chatId !== String(auth.chatId)) {
+        auth.setting.channels.telegram.chatId = String(auth.chatId);
+        dirty = true;
+      }
+      if (dirty) {
+        auth.setting.markModified('coaching');
+        await auth.setting.save();
+      }
+    }
     return sendDirectBotReply(
       auth,
       {
         source: 'cs_track',
         title: 'Room Zero Bot Ready',
         text:
-          `Welcome, ${auth.user.name || 'Trainee'}. Your Room Zero account is linked.\n\n` +
+          `Welcome, ${auth.user.name || 'Trainee'}. Your Room Zero account is linked (Chat ID ${auth.chatId || 'saved'}).\n\n` +
           `Commands:\n` +
-          `/today — Daily cross-app briefing\n` +
-          `/plan — Current CS stage & curriculum progress\n` +
-          `/workout — Today's exercises, sets, reps & rest times\n` +
-          `/events — Upcoming notes & reminders\n` +
-          `/status — Active timer, ratings, streak & mute status\n` +
-          `/timer start | stop | status — Control your CS focus timer\n` +
-          `/encourage — Full personal encouragement message\n` +
-          `/ring — Test Ring Mode alert (escalates until stopped)\n` +
-          `/mute [hours] | /unmute — Pause or resume alerts\n\n` +
-          `You can also text normally (or prefix with /cs, /forge, /cal, /chess) and I will route your question to the right trainer or mentor.`,
+          `/today — Daily cross-app briefing (Body Forge, CS, Languages, Chess 7d, Rosary)\n` +
+          `/status — Scheduler status, Chess rolling 7d, NORTH_STAR PBs & next 5 messages\n` +
+          `/done workout|cs|lang|chess — Mark a habit done & cancel remaining nudges today\n` +
+          `/chess [yesterday|YYYY-MM-DD|status] — Log Chess today or within 48h\n` +
+          `/pb pushups <reps> [sec] [rounds] [restSec] — Log NORTH_STAR push-up benchmark\n` +
+          `/birthday add <Name> <MM-DD> — Save recurring yearly birthday alerts\n` +
+          `/pause [hours] | /resume — Pause or resume push-up & workout challenges\n` +
+          `/test <TYPE> — Render any coaching template using your real DB data\n` +
+          `/workout | /plan | /events | /timer start|stop|status | /encourage | /ring | /mute | /unmute\n\n` +
+          `You can also text normally (or prefix with /cs, /forge, /cal, /chess <question>) to chat with your mentors.`,
         deepLinkPath: '/',
         replyMarkup: getMainKeyboard(),
       },
@@ -503,17 +535,26 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
 
   if (cmd === '/status') {
     const nowObj = getAuthoritativeNow(auth.tz);
-    const [timer, bf, chess] = await Promise.all([
+    const [snap, timer, bf, chess] = await Promise.all([
+      getCoachStatusSnapshot(auth.userId),
       CsActiveTimer.findOne({ userId: auth.userId }).lean(),
       BodyForgeProfile.findOne({ userId: auth.userId }).select('weight targetWeight goal').lean(),
       ChessProfile.findOne({ userId: auth.userId }).select('rating gamesPlayed').lean(),
     ]);
     const muted = auth.setting?.schedule?.mutedUntil && new Date(auth.setting.schedule.mutedUntil).getTime() > nowObj.epochMs;
+    const nextStr = (snap.nextScheduled || []).length
+      ? snap.nextScheduled.map((n) => `${n.timeHHMM} ${n.type}`).join(', ')
+      : 'None remaining today';
     const text =
-      `Local time: ${nowObj.localTime12h} (${auth.tz})\n` +
+      `Local time: ${nowObj.localTime12h} (${snap.localDate}, ${auth.tz})\n` +
+      `Scheduler: ${snap.schedulerEnabled ? 'LIVE' : 'OFF (approval gate)'}${snap.lastTickAt ? ` · Last tick ${new Date(snap.lastTickAt).toISOString()}` : ''}\n` +
       `CS Timer: ${timer ? `${timer.status} (${timer.label || 'Focus'})` : 'Idle'}\n` +
-      `Body Forge: Goal ${bf?.goal || 'lean athletic'}${bf?.weight ? ` • ${bf.weight}kg` : ''}\n` +
-      `Chess Lab: ${chess?.rating || 400} Elo (${chess?.gamesPlayed || 0} games)\n` +
+      `Body Forge: ${snap.dayPlan?.focusLabel || bf?.goal || 'lean athletic'}${bf?.weight ? ` • ${bf.weight}kg` : ''}\n` +
+      `Chess 7d Window: ${snap.chessHabit.totalCount}/${snap.chessHabit.requiredDays} distinct days (${snap.chessHabit.state})${chess ? ` · ${chess.rating || 400} Elo` : ''}\n` +
+      `${snap.northStarSummary}\n` +
+      `Coaching Pause: ${snap.isPaused ? `Paused until ${new Date(snap.pausedUntil).toISOString()}` : 'Active'}\n` +
+      `Budget Today: ${snap.sentCountToday}/${snap.dailyBudget}\n` +
+      `Next Scheduled: ${nextStr}\n` +
       `Proactive nudges: ${muted ? `Muted until ${new Date(auth.setting.schedule.mutedUntil).toISOString()}` : 'Active'}`;
     return sendDirectBotReply(
       auth,
@@ -630,6 +671,232 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
       skipRatePace: extraOpts.skipRatePace,
       tokenOverride: extraOpts.tokenOverride,
     });
+  }
+
+  if (cmd === '/done') {
+    const item = argStr.trim().split(/\s+/)[0] || '';
+    const doneRes = await markItemDoneForDate(auth.userId, item, { timezone: auth.tz });
+    return sendDirectBotReply(
+      auth,
+      {
+        source: doneRes.item === 'chess' ? 'chess_lab' : doneRes.item === 'lang' ? 'languages' : doneRes.item === 'workout' ? 'body_forge' : 'cs_track',
+        title: doneRes.ok ? 'Habit Logged Done' : 'Done Usage',
+        text: doneRes.ok
+          ? `Marked ${doneRes.item} done for ${doneRes.localDate}. Remaining reminders for it today are cancelled.`
+          : doneRes.error,
+        deepLinkPath: doneRes.item === 'workout' ? '/bodyweight/workout' : doneRes.item === 'chess' ? '/chess' : doneRes.item === 'lang' ? '/languages' : '/cs',
+      },
+      extraOpts
+    );
+  }
+
+  if (cmd === '/chess') {
+    const firstArg = (argStr.split(/\s+/)[0] || '').toLowerCase();
+    const isHabitCmd =
+      !argStr ||
+      firstArg === 'today' ||
+      firstArg === 'yesterday' ||
+      firstArg === 'status' ||
+      /^\d{4}-\d{2}-\d{2}$/.test(firstArg);
+    if (isHabitCmd) {
+      if (firstArg === 'status') {
+        const snap = await getCoachStatusSnapshot(auth.userId);
+        return sendDirectBotReply(
+          auth,
+          {
+            source: 'chess_lab',
+            title: 'Chess Rolling 7-Day Window',
+            text: formatChessWindowStatusText(snap.chessHabit),
+            deepLinkPath: '/chess',
+          },
+          extraOpts
+        );
+      }
+      const chessRes = await logChessActivityForDate(auth.userId, firstArg || 'today', { timezone: auth.tz });
+      return sendDirectBotReply(
+        auth,
+        {
+          source: 'chess_lab',
+          title: chessRes.ok ? 'Chess Logged' : 'Chess Backfill Check',
+          text: chessRes.ok
+            ? `Logged Chess for ${chessRes.loggedDate}. Pending nudges updated.\n\n${formatChessWindowStatusText(chessRes.habitState)}`
+            : chessRes.error,
+          deepLinkPath: '/chess',
+        },
+        extraOpts
+      );
+    }
+  }
+
+  if (cmd === '/pb') {
+    const tokens = argStr.trim().split(/\s+/).filter(Boolean);
+    const hasPushupsWord = tokens[0]?.toLowerCase() === 'pushups';
+    const numArgs = hasPushupsWord ? tokens.slice(1) : tokens;
+    const reps = Number(numArgs[0]);
+    const seconds = numArgs[1] !== undefined ? Number(numArgs[1]) : 60;
+    const rounds = numArgs[2] !== undefined ? Number(numArgs[2]) : 1;
+    const restSec = numArgs[3] !== undefined ? Number(numArgs[3]) : 60;
+
+    if (!numArgs.length || !Number.isFinite(reps) || reps < 0) {
+      return sendDirectBotReply(
+        auth,
+        {
+          source: 'north_star',
+          title: 'NORTH_STAR Usage',
+          text: 'Log a push-up benchmark set with:\n/pb pushups <reps> [seconds] [rounds] [restSec]\nExample: /pb pushups 35 55',
+          deepLinkPath: '/bodyweight/workout',
+        },
+        extraOpts
+      );
+    }
+
+    const pbRes = await recordUserPushupBenchmark(auth.userId, {
+      reps,
+      seconds: Number.isFinite(seconds) && seconds > 0 ? seconds : 60,
+      rounds: Number.isFinite(rounds) && rounds >= 1 ? rounds : 1,
+      restSec: Number.isFinite(restSec) && restSec >= 0 ? restSec : 60,
+      timezone: auth.tz,
+    });
+
+    if (Array.isArray(pbRes.newMilestones) && pbRes.newMilestones.length > 0) {
+      const ctx = await buildUserCoachingContext(auth.userId);
+      for (const ms of pbRes.newMilestones) {
+        const renderedMs = renderCoachingMessage({
+          type: 'MILESTONE_CELEBRATION',
+          context: {
+            ...ctx.renderContext,
+            northStarState: pbRes.updatedState,
+            northStarText: pbRes.summaryText,
+            milestoneKey: ms.key,
+            milestoneLabel: ms.label,
+          },
+        });
+        await sendDirectBotReply(auth, renderedMs, extraOpts);
+      }
+    }
+
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'north_star',
+        title: 'Push-Up Benchmark Logged',
+        text:
+          `Recorded ${Math.floor(reps)} reps in ${Math.round(seconds)}s (${Math.floor(rounds)} round(s)).\n` +
+          `${pbRes.summaryText}` +
+          (pbRes.enduranceRejectionReason ? `\n\nNote: ${pbRes.enduranceRejectionReason}` : ''),
+        deepLinkPath: '/bodyweight/weekly',
+      },
+      extraOpts
+    );
+  }
+
+  if (cmd === '/birthday') {
+    const match = argStr.match(/^add\s+(.+?)\s+(\d{1,2}-\d{1,2}|\d{4}-\d{2}-\d{2})$/i);
+    if (!match) {
+      return sendDirectBotReply(
+        auth,
+        {
+          source: 'calendar',
+          title: 'Birthday Command Usage',
+          text: 'Save a recurring yearly birthday alert with:\n/birthday add <Name> <MM-DD>\nExample: /birthday add Mum 02-29',
+          deepLinkPath: '/calendar',
+        },
+        extraOpts
+      );
+    }
+    const personName = match[1].trim();
+    const rawDate = match[2].trim();
+    const mmdd = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate.slice(5) : rawDate;
+    const [mRaw, dRaw] = mmdd.split('-');
+    const month = Number(mRaw);
+    const day = Number(dRaw);
+    const isoDate =
+      /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+        ? rawDate
+        : `2024-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+    if (month < 1 || month > 12 || day < 1 || day > 31) {
+      return sendDirectBotReply(
+        auth,
+        {
+          source: 'calendar',
+          title: 'Invalid Date',
+          text: 'Use MM-DD format (e.g. /birthday add Mum 05-14).',
+          deepLinkPath: '/calendar',
+        },
+        extraOpts
+      );
+    }
+
+    await CalendarEvent.create({
+      userId: auth.userId,
+      title: `${personName}'s Birthday`,
+      category: 'birthday',
+      date: isoDate,
+      allDay: true,
+      timezone: auth.tz,
+      recurrence: { freq: 'yearly', interval: 1 },
+      reminders: [{ unit: 'days', value: 1, channel: 'both', ringMode: false }],
+    });
+
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'calendar',
+        title: 'Birthday Saved',
+        text: `Saved recurring birthday for "${personName}" (${isoDate.slice(5)}). You will be reminded at 19:00 the evening before and on the morning of.`,
+        deepLinkPath: '/calendar',
+      },
+      extraOpts
+    );
+  }
+
+  if (cmd === '/pause') {
+    const hours = Math.max(1, Math.min(336, Number(argStr) || 24));
+    const pauseRes = await pauseCoaching(auth.userId, { hours, reason: 'Paused via Telegram /pause' });
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'body_forge',
+        title: 'Coaching Paused',
+        text: `Body Forge & NORTH_STAR push-up challenges paused for ${hours} hour(s) until ${pauseRes.pausedUntil.toISOString()}. Prayer, Calendar, CS & Languages stay active. Send /resume anytime.`,
+        deepLinkPath: '/settings',
+      },
+      extraOpts
+    );
+  }
+
+  if (cmd === '/resume') {
+    await resumeCoaching(auth.userId);
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'body_forge',
+        title: 'Coaching Resumed',
+        text: 'Body Forge & NORTH_STAR push-up challenges are active again.',
+        deepLinkPath: '/bodyweight/workout',
+      },
+      extraOpts
+    );
+  }
+
+  if (cmd === '/test') {
+    const reqType = argStr.trim().toUpperCase();
+    if (!reqType || !MESSAGE_VARIANT_BANK[reqType]) {
+      return sendDirectBotReply(
+        auth,
+        {
+          source: 'cs_track',
+          title: 'Coaching Test Templates',
+          text: `Send /test <TYPE> using one of:\n${Object.keys(MESSAGE_VARIANT_BANK).join(', ')}`,
+          deepLinkPath: '/settings',
+        },
+        extraOpts
+      );
+    }
+    const ctx = await buildUserCoachingContext(auth.userId, { setting: auth.setting, user: auth.user });
+    const rendered = renderCoachingMessage({ type: reqType, context: ctx.renderContext });
+    return sendDirectBotReply(auth, rendered, extraOpts);
   }
 
   return null;
@@ -1076,6 +1343,112 @@ export async function handleTelegramCallbackQuery(callbackQuery, extraOpts = {})
     return { handled: true, authorized: true, action: data, result: cmdRes };
   }
 
+  if (data.startsWith('coach:done:')) {
+    const item = data.split(':')[2] || '';
+    const doneRes = await markItemDoneForDate(auth.userId, item, { timezone: auth.tz });
+    await telegramService.answerCallbackQuery(cbId, {
+      text: doneRes.ok ? `Marked ${doneRes.item} done!` : 'Could not update.',
+      fetchImpl,
+      tokenOverride,
+    });
+    if (doneRes.ok) {
+      await sendDirectBotReply(
+        auth,
+        {
+          source: doneRes.item === 'chess' ? 'chess_lab' : doneRes.item === 'lang' ? 'languages' : doneRes.item === 'workout' ? 'body_forge' : 'cs_track',
+          title: 'Completed Today',
+          text: `Marked ${doneRes.item} done for ${doneRes.localDate}. Remaining reminders for it today are cancelled.`,
+          deepLinkPath: doneRes.item === 'workout' ? '/bodyweight/workout' : doneRes.item === 'chess' ? '/chess' : doneRes.item === 'lang' ? '/languages' : '/cs',
+        },
+        extraOpts
+      );
+    }
+    return { handled: true, authorized: true, action: data, result: doneRes };
+  }
+
+  if (data.startsWith('coach:snooze:')) {
+    const [, , item, minsRaw] = data.split(':');
+    const mins = Math.max(5, Math.min(360, Number(minsRaw) || 60));
+    const snRes = await snoozeCoachingItem(auth.userId, item, mins);
+    await telegramService.answerCallbackQuery(cbId, {
+      text: `Snoozed ${item} for ${mins}m.`,
+      fetchImpl,
+      tokenOverride,
+    });
+    await sendDirectBotReply(
+      auth,
+      {
+        source: item === 'chess' ? 'chess_lab' : item === 'lang' ? 'languages' : item === 'workout' ? 'body_forge' : 'cs_track',
+        title: 'Reminder Snoozed',
+        text: `Got it — snoozed ${item} reminders for ${mins} minutes.`,
+        deepLinkPath: '/',
+      },
+      extraOpts
+    );
+    return { handled: true, authorized: true, action: data, result: snRes };
+  }
+
+  if (data.startsWith('coach:skip:')) {
+    const skipKey = data.slice('coach:skip:'.length);
+    const skRes = await skipCoachingSlot(auth.userId, skipKey, { timezone: auth.tz });
+    await telegramService.answerCallbackQuery(cbId, {
+      text: 'Skipped for today.',
+      fetchImpl,
+      tokenOverride,
+    });
+    return { handled: true, authorized: true, action: data, result: skRes };
+  }
+
+  if (data === 'coach:benchmark:ready' || data === 'coach:benchmark:not_today') {
+    const todayDate = getAuthoritativeNow(auth.tz).localDate;
+    await CsNotificationSetting.updateOne(
+      { userId: auth.userId },
+      { $set: { 'coaching.northStar.lastBenchmarkOfferedDate': todayDate } }
+    );
+    const ready = data === 'coach:benchmark:ready';
+    await telegramService.answerCallbackQuery(cbId, {
+      text: ready ? 'Timer ready — send /pb pushups <reps> 60 after your set!' : 'Deferred — noted.',
+      fetchImpl,
+      tokenOverride,
+    });
+    await sendDirectBotReply(
+      auth,
+      {
+        source: 'north_star',
+        title: ready ? '60s Benchmark Active' : 'Benchmark Deferred',
+        text: ready
+          ? 'Warm up 3 minutes, set a 60s timer, hit clean full-ROM reps, and log with:\n/pb pushups <reps> 60'
+          : 'No pressure — benchmark noted and deferred.',
+        deepLinkPath: '/bodyweight/workout',
+      },
+      extraOpts
+    );
+    return { handled: true, authorized: true, action: data };
+  }
+
+  if (data.startsWith('p4:approve:') || data.startsWith('p4:revise:')) {
+    const [, verb, idx] = data.split(':');
+    const approved = verb === 'approve';
+    await telegramService.answerCallbackQuery(cbId, {
+      text: approved ? `Test #${idx} approved!` : `Send what you'd like changed on Test #${idx}.`,
+      fetchImpl,
+      tokenOverride,
+    });
+    await sendDirectBotReply(
+      auth,
+      {
+        source: 'cs_track',
+        title: `Phase 4 Review (#${idx})`,
+        text: approved
+          ? `Recorded approval for Test #${idx}. Say "next" or tell Room Zero in IDE chat to advance.`
+          : `Tell Room Zero in chat what to tweak on Test #${idx}.`,
+        deepLinkPath: '/',
+      },
+      extraOpts
+    );
+    return { handled: true, authorized: true, action: data };
+  }
+
   await telegramService.answerCallbackQuery(cbId, { text: 'OK', fetchImpl, tokenOverride });
   return { handled: true, authorized: true, action: 'unknown' };
 }
@@ -1097,7 +1470,34 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
     return { handled: false, reason: 'no_text_message' };
   }
 
-  const auth = await resolveAuthorizedUserByChatId(chatId);
+  const normalizedCmd = text.trim().split(/\s+/)[0].toLowerCase().split('@')[0];
+  let auth = await resolveAuthorizedUserByChatId(chatId);
+
+  if (!auth && normalizedCmd === '/start') {
+    const cleanChat = String(chatId).trim();
+    const envChat = String(env.TELEGRAM_CHAT_ID || '').trim();
+    const singleUserMode = (await User.countDocuments()) === 1;
+    if ((envChat && cleanChat === envChat) || singleUserMode) {
+      const targetUser = await User.findOne().sort({ createdAt: 1 }).lean();
+      if (targetUser) {
+        const existingSetting = await CsNotificationSetting.findOne({ userId: targetUser._id });
+        await CsNotificationSetting.findOneAndUpdate(
+          { userId: targetUser._id },
+          {
+            $set: {
+              'channels.telegram.enabled': true,
+              'channels.telegram.chatId': cleanChat,
+              timezone: existingSetting?.timezone || env.DEFAULT_TZ || 'Africa/Porto-Novo',
+              'coaching.enabledAt': existingSetting?.coaching?.enabledAt || new Date(),
+            },
+          },
+          { upsert: true, new: true }
+        );
+        auth = await resolveAuthorizedUserByChatId(cleanChat);
+      }
+    }
+  }
+
   if (!auth) {
     await telegramService.sendMessage(
       String(chatId),
@@ -1126,7 +1526,6 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
     return { handled: true, authorized: true, code: 'rate_limited' };
   }
 
-  const normalizedCmd = text.trim().split(/\s+/)[0].toLowerCase().split('@')[0];
   const handledCommands = new Set([
     '/start',
     '/help',
@@ -1140,11 +1539,25 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
     '/unmute',
     '/encourage',
     '/ring',
+    '/done',
+    '/pb',
+    '/birthday',
+    '/pause',
+    '/resume',
+    '/test',
   ]);
 
   if (handledCommands.has(normalizedCmd)) {
     const res = await handleSlashCommand(auth, text, extraOpts);
     return { handled: true, authorized: true, command: normalizedCmd, result: res };
+  }
+
+  if (normalizedCmd === '/chess') {
+    const firstArg = text.trim().split(/\s+/)[1]?.toLowerCase() || '';
+    if (!firstArg || ['today', 'yesterday', 'status'].includes(firstArg) || /^\d{4}-\d{2}-\d{2}$/.test(firstArg)) {
+      const res = await handleSlashCommand(auth, text, extraOpts);
+      return { handled: true, authorized: true, command: '/chess', result: res };
+    }
   }
 
   if (normalizedCmd === '/cal' && /^\/cal\s+(add|remind|create)\b/i.test(text)) {

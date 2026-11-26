@@ -104,58 +104,99 @@ function getHijriParts(utcDate) {
 
 const OBSERVANCE_CACHE = new Map();
 
+export function computeFirstSundayOfAdvent(year) {
+  const y = Number(year);
+  // First Sunday of Advent is the Sunday nearest to Nov 30 (always between Nov 27 and Dec 3 inclusive)
+  for (let d = 27; d <= 33; d += 1) {
+    const dt = new Date(Date.UTC(y, 10, d));
+    if (dt.getUTCDay() === 0) {
+      return dt.toISOString().slice(0, 10);
+    }
+  }
+  return `${y}-11-29`;
+}
+
+export function isLeapYear(year) {
+  const y = Number(year);
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+
+export function doesYearlyDateMatchTarget(eventDateKey, targetDateKey) {
+  const evParts = String(eventDateKey || '').split('-');
+  const tgtParts = String(targetDateKey || '').split('-');
+  if (evParts.length !== 3 || tgtParts.length !== 3) return false;
+  const targetYear = Number(tgtParts[0]);
+  const evMonthDay = `${evParts[1]}-${evParts[2]}`;
+  const tgtMonthDay = `${tgtParts[1]}-${tgtParts[2]}`;
+  if (evMonthDay === '02-29' && !isLeapYear(targetYear)) {
+    return tgtMonthDay === '02-28';
+  }
+  return evMonthDay === tgtMonthDay;
+}
+
 export function getCatholicObservancesForYear(year) {
   const y = Number(year);
   const easter = computeEasterSunday(y);
+  const advent1 = computeFirstSundayOfAdvent(y);
+  const christTheKing = addDaysToDateKey(advent1, -7);
 
   const items = [
-    // Nigeria CBCN 4 Holy Days of Obligation outside Sundays
+    // Holy Days of Obligation (mark "check locally" rather than assuming local diocesan transfer)
     {
       observanceKey: 'cbcn_ascension',
-      title: 'Ascension of the Lord (Holy Day of Obligation)',
+      title: 'Ascension of the Lord (Holy Day of Obligation — check locally)',
       date: addDaysToDateKey(easter.dateKey, 39),
       category: 'catholic',
       group: 'cbcn_holy_day',
       isObligation: true,
-      note: 'CBCN Holy Day of Obligation in Nigeria.',
+      note: 'Solemnity of the Ascension — check locally with your diocese/parish (often Thursday or transferred to Sunday).',
     },
     {
       observanceKey: 'cbcn_assumption',
-      title: 'Assumption of the Blessed Virgin Mary (Holy Day of Obligation)',
+      title: 'Assumption of the Blessed Virgin Mary (Holy Day of Obligation — check locally)',
       date: `${y}-08-15`,
       category: 'catholic',
       group: 'cbcn_holy_day',
       isObligation: true,
-      note: 'CBCN Holy Day of Obligation in Nigeria.',
+      note: 'Solemnity of the Assumption — check locally with your parish for Mass times & obligation status.',
     },
     {
       observanceKey: 'cbcn_all_saints',
-      title: "All Saints' Day (Holy Day of Obligation)",
+      title: "All Saints' Day (Holy Day of Obligation — check locally)",
       date: `${y}-11-01`,
       category: 'catholic',
       group: 'cbcn_holy_day',
       isObligation: true,
-      note: 'CBCN Holy Day of Obligation in Nigeria.',
+      note: "All Saints' Day — check locally with your parish for obligation & Mass times.",
+    },
+    {
+      observanceKey: 'cbcn_immaculate_conception',
+      title: 'Immaculate Conception of the Blessed Virgin Mary (Holy Day of Obligation — check locally)',
+      date: `${y}-12-08`,
+      category: 'catholic',
+      group: 'catholic_major',
+      isObligation: true,
+      note: 'Patronal Marian solemnity — check locally whether obligation applies in your diocese.',
     },
     {
       observanceKey: 'cbcn_christmas',
-      title: 'Christmas Day — Nativity of the Lord (Holy Day of Obligation)',
+      title: 'Christmas Day — Nativity of the Lord (Holy Day of Obligation — check locally)',
       date: `${y}-12-25`,
       category: 'catholic',
       group: 'cbcn_holy_day',
       isObligation: true,
-      note: 'CBCN Holy Day of Obligation in Nigeria.',
+      note: 'Nativity of the Lord — check locally for parish Vigil and Day Mass schedules.',
     },
 
-    // Major Catholic Liturgical Feasts
+    // Major Catholic Liturgical Feasts & Seasons
     {
       observanceKey: 'catholic_mary_mother_of_god',
-      title: 'Solemnity of Mary, Mother of God',
+      title: 'Solemnity of Mary, Mother of God (Octave of Christmas)',
       date: `${y}-01-01`,
       category: 'catholic',
       group: 'catholic_major',
-      isObligation: false,
-      note: 'Major Catholic liturgical solemnity.',
+      isObligation: true,
+      note: 'Solemnity of Mary, Mother of God — check locally for New Year Mass schedule.',
     },
     {
       observanceKey: 'catholic_epiphany',
@@ -164,7 +205,7 @@ export function getCatholicObservancesForYear(year) {
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Traditional Epiphany observance.',
+      note: 'Manifestation of Christ to the Magi (check locally if transferred to Sunday).',
     },
     {
       observanceKey: 'catholic_ash_wednesday',
@@ -182,7 +223,16 @@ export function getCatholicObservancesForYear(year) {
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Patron saint solemnity.',
+      note: 'Solemnity of St. Joseph, Spouse of the Blessed Virgin Mary.',
+    },
+    {
+      observanceKey: 'catholic_annunciation',
+      title: 'Annunciation of the Lord',
+      date: `${y}-03-25`,
+      category: 'catholic',
+      group: 'catholic_major',
+      isObligation: false,
+      note: 'Solemnity celebrating the Archangel Gabriel announcing the Incarnation to Mary.',
     },
     {
       observanceKey: 'catholic_palm_sunday',
@@ -200,7 +250,7 @@ export function getCatholicObservancesForYear(year) {
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Easter Triduum begins.',
+      note: 'Easter Triduum begins with the Evening Mass of the Lord’s Supper.',
     },
     {
       observanceKey: 'catholic_good_friday',
@@ -209,7 +259,7 @@ export function getCatholicObservancesForYear(year) {
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Day of fasting and abstinence.',
+      note: 'Day of fasting and abstinence commemorating the Passion and Crucifixion.',
     },
     {
       observanceKey: 'catholic_easter_sunday',
@@ -217,8 +267,8 @@ export function getCatholicObservancesForYear(year) {
       date: easter.dateKey,
       category: 'catholic',
       group: 'catholic_major',
-      isObligation: false,
-      note: 'Principal solemnity of the Catholic liturgical year.',
+      isObligation: true,
+      note: 'Principal solemnity of the Catholic liturgical year — Resurrection of Jesus Christ.',
     },
     {
       observanceKey: 'catholic_divine_mercy',
@@ -227,7 +277,7 @@ export function getCatholicObservancesForYear(year) {
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Second Sunday of Easter.',
+      note: 'Second Sunday of Easter celebrating Divine Mercy.',
     },
     {
       observanceKey: 'catholic_pentecost',
@@ -236,7 +286,7 @@ export function getCatholicObservancesForYear(year) {
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Descent of the Holy Spirit.',
+      note: 'Descent of the Holy Spirit upon the Apostles and Virgin Mary.',
     },
     {
       observanceKey: 'catholic_trinity',
@@ -254,7 +304,7 @@ export function getCatholicObservancesForYear(year) {
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Solemnity of the Eucharist (Thursday date / Sunday transfer locally).',
+      note: 'Solemnity of the Most Holy Body and Blood of Christ (check locally if transferred to Sunday).',
     },
     {
       observanceKey: 'catholic_peter_paul',
@@ -263,16 +313,61 @@ export function getCatholicObservancesForYear(year) {
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Solemnity of Sts. Peter and Paul.',
+      note: 'Solemnity honoring Saints Peter and Paul, pillars of the Church.',
     },
     {
-      observanceKey: 'catholic_immaculate_conception',
-      title: 'Immaculate Conception of the Blessed Virgin Mary',
-      date: `${y}-12-08`,
+      observanceKey: 'catholic_all_souls',
+      title: "All Souls' Day (Commemoration of All the Faithful Departed)",
+      date: `${y}-11-02`,
       category: 'catholic',
       group: 'catholic_major',
       isObligation: false,
-      note: 'Major Marian solemnity.',
+      note: 'Day of prayer and remembrance for all the faithful departed.',
+    },
+    {
+      observanceKey: 'catholic_christ_the_king',
+      title: 'Our Lord Jesus Christ, King of the Universe (Christ the King)',
+      date: christTheKing,
+      category: 'catholic',
+      group: 'catholic_major',
+      isObligation: false,
+      note: 'Final Sunday of Ordinary Time crowning Christ King before Advent begins.',
+    },
+    {
+      observanceKey: 'catholic_advent_1',
+      title: 'First Sunday of Advent',
+      date: advent1,
+      category: 'catholic',
+      group: 'catholic_major',
+      isObligation: false,
+      note: 'Start of the new Catholic liturgical year and season of Advent preparation.',
+    },
+    {
+      observanceKey: 'catholic_advent_2',
+      title: 'Second Sunday of Advent',
+      date: addDaysToDateKey(advent1, 7),
+      category: 'catholic',
+      group: 'catholic_major',
+      isObligation: false,
+      note: 'Second week of Advent waiting in hope.',
+    },
+    {
+      observanceKey: 'catholic_advent_3',
+      title: 'Third Sunday of Advent (Gaudete Sunday)',
+      date: addDaysToDateKey(advent1, 14),
+      category: 'catholic',
+      group: 'catholic_major',
+      isObligation: false,
+      note: 'Gaudete Sunday of Advent — rejoice in the nearness of Christmas.',
+    },
+    {
+      observanceKey: 'catholic_advent_4',
+      title: 'Fourth Sunday of Advent',
+      date: addDaysToDateKey(advent1, 21),
+      category: 'catholic',
+      group: 'catholic_major',
+      isObligation: false,
+      note: 'Final Sunday of Advent directly preparing for the Nativity of the Lord.',
     },
   ];
 
@@ -438,4 +533,72 @@ export function getSubscribedObservancesInRange({
     }
   }
   return out;
+}
+
+/**
+ * Resolves tomorrow's birthdays (handling Feb 29 on non-leap Feb 28 & Dec 31 -> Jan 1 rollover),
+ * Catholic liturgical observances, custom events, and user Parish events.
+ */
+export function resolveNoticesForTargetDate({
+  targetDateKey,
+  calendarEvents = [],
+  subscription = { cbcnHolyDays: true, catholicMajorFeasts: true },
+  customParishEvents = [],
+} = {}) {
+  const obsList = getSubscribedObservancesInRange({
+    fromKey: targetDateKey,
+    toKey: targetDateKey,
+    subscription: {
+      cbcnHolyDays: subscription?.cbcnHolyDays !== false,
+      catholicMajorFeasts: subscription?.catholicMajorFeasts !== false,
+      muslimFestivals: false,
+      nigerianPublicHolidays: false,
+      mutedObservanceKeys: subscription?.mutedObservanceKeys || [],
+    },
+  });
+
+  const catholicEvents = [...obsList];
+  for (const cp of customParishEvents || []) {
+    if (!cp?.date) continue;
+    const matches =
+      cp.date === targetDateKey ||
+      (cp.yearly && doesYearlyDateMatchTarget(cp.date, targetDateKey));
+    if (matches) {
+      catholicEvents.push({
+        observanceKey: cp.observanceKey || `parish:${cp.title}`,
+        title: cp.title,
+        date: targetDateKey,
+        category: 'catholic',
+        isObligation: Boolean(cp.isObligation),
+        note: cp.note || 'Custom parish observance.',
+      });
+    }
+  }
+
+  const birthdays = [];
+  const otherEvents = [];
+
+  for (const ev of calendarEvents || []) {
+    if (ev?.completed) continue;
+    const rec = ev?.recurrence?.freq || 'none';
+    const matches =
+      ev.date === targetDateKey ||
+      (rec === 'yearly' && doesYearlyDateMatchTarget(ev.date, targetDateKey));
+    if (!matches) continue;
+
+    if (ev.category === 'birthday') {
+      birthdays.push(ev);
+    } else if (ev.category === 'catholic') {
+      catholicEvents.push(ev);
+    } else {
+      otherEvents.push(ev);
+    }
+  }
+
+  return {
+    targetDateKey,
+    birthdays,
+    catholicEvents,
+    otherEvents,
+  };
 }

@@ -23,7 +23,7 @@ const csNotificationSettingSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
-    timezone: { type: String, default: 'Africa/Lagos', trim: true },
+    timezone: { type: String, default: 'Africa/Porto-Novo', trim: true },
     channels: {
       inApp: {
         enabled: { type: Boolean, default: true },
@@ -49,6 +49,8 @@ const csNotificationSettingSchema = new mongoose.Schema(
           calendar: { type: Boolean, default: true },
           chessLab: { type: Boolean, default: true },
           csTrack: { type: Boolean, default: true },
+          languages: { type: Boolean, default: true },
+          prayer: { type: Boolean, default: true },
           encouragement: { type: Boolean, default: true },
         },
         ringMode: {
@@ -98,7 +100,7 @@ const csNotificationSettingSchema = new mongoose.Schema(
       quietHoursStart: { type: String, default: '22:00' },
       quietHoursEnd: { type: String, default: '06:30' },
       quoteWhyInMessages: { type: Boolean, default: true },
-      dailyCap: { type: Number, min: 1, max: 12, default: 3 },
+      dailyCap: { type: Number, min: 1, max: 20, default: 3 },
       mutedUntil: { type: Date, default: null },
       perTypeToggles: {
         daily_plan: { type: Boolean, default: true },
@@ -106,6 +108,61 @@ const csNotificationSettingSchema = new mongoose.Schema(
         revision_due: { type: Boolean, default: true },
         timer_checkin: { type: Boolean, default: true },
         streak_support: { type: Boolean, default: true },
+      },
+    },
+    coaching: {
+      enabled: { type: Boolean, default: false },
+      enabledAt: { type: Date, default: null },
+      quietHoursStart: { type: String, default: '23:00' },
+      quietHoursEnd: { type: String, default: '06:00' },
+      dailyBudget: { type: Number, min: 1, max: 30, default: 20 },
+      graceWindowMinutes: { type: Number, min: 15, max: 720, default: 180 },
+      pausedUntil: { type: Date, default: null },
+      pausedReason: { type: String, default: '', maxLength: 200 },
+      snoozes: {
+        type: [
+          {
+            key: { type: String, required: true },
+            until: { type: Date, required: true },
+          },
+        ],
+        default: [],
+      },
+      doneFlags: {
+        type: [
+          {
+            date: { type: String, required: true },
+            workout: { type: Boolean, default: false },
+            cs: { type: Boolean, default: false },
+            lang: { type: Boolean, default: false },
+            chess: { type: Boolean, default: false },
+            skippedTypes: { type: [String], default: [] },
+          },
+        ],
+        default: [],
+      },
+      northStar: {
+        paceBestReps: { type: Number, default: 0, min: 0 },
+        paceBestTimeSec: { type: Number, default: 60, min: 1 },
+        enduranceBestRounds: { type: Number, default: 0, min: 0 },
+        unlockedEndurance: { type: Boolean, default: false },
+        celebratedMilestones: { type: [String], default: [] },
+        lastBenchmarkDate: { type: String, default: '' },
+        lastBenchmarkOfferedDate: { type: String, default: '' },
+        history: {
+          type: [
+            {
+              date: { type: String, required: true },
+              reps: { type: Number, required: true },
+              seconds: { type: Number, default: 60 },
+              rounds: { type: Number, default: 1 },
+              restSec: { type: Number, default: 60 },
+              countedForEndurance: { type: Boolean, default: false },
+              createdAt: { type: Date, default: Date.now },
+            },
+          ],
+          default: [],
+        },
       },
     },
     routine: {

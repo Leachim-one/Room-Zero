@@ -14,6 +14,37 @@ const telegramDeliverySchema = new mongoose.Schema(
       trim: true,
       maxLength: 160,
     },
+    type: {
+      type: String,
+      default: 'GENERIC',
+      trim: true,
+      maxLength: 60,
+    },
+    variantIndex: {
+      type: Number,
+      default: null,
+    },
+    scheduledFor: {
+      type: Date,
+      default: null,
+    },
+    isLateCatchUp: {
+      type: Boolean,
+      default: false,
+    },
+    isDryRun: {
+      type: Boolean,
+      default: false,
+    },
+    priority: {
+      type: Number,
+      default: 50,
+    },
+    suppressedReason: {
+      type: String,
+      default: '',
+      maxLength: 200,
+    },
     nudgeId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'CsNudge',
@@ -66,5 +97,9 @@ const telegramDeliverySchema = new mongoose.Schema(
 );
 
 telegramDeliverySchema.index({ userId: 1, idempotencyKey: 1 }, { unique: true });
+telegramDeliverySchema.index({ userId: 1, type: 1, sentAt: -1 });
+telegramDeliverySchema.virtual('dedupeKey').get(function getDedupeKey() {
+  return this.idempotencyKey;
+});
 
 export const TelegramDelivery = mongoose.model('TelegramDelivery', telegramDeliverySchema);

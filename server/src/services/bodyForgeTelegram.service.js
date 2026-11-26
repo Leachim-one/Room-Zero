@@ -98,7 +98,7 @@ export function detectMissedExercises({ plannedDay, session } = {}) {
 /**
  * Resolves today's planned Body Forge workout from saved program or live fallback.
  */
-async function resolveTodayPlanForUser({ userId, dayIdx }) {
+export async function resolveTodayPlanForUser({ userId, dayIdx }) {
   const activeProg = await BodyweightProgram.findOne({ userId, isActive: true })
     .sort({ generatedAt: -1 })
     .lean();

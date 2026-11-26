@@ -27,7 +27,7 @@ const envSchema = z.object({
   CEREBRAS_MODEL: z.string().trim().optional().default('llama3.1-8b'),
   GEMINI_API_KEY: z.string().trim().optional().default(''),
   GEMINI_VISION_MODEL: z.string().trim().optional().default('gemini-2.5-flash'),
-  DEFAULT_TZ: z.string().default('Africa/Lagos'),
+  DEFAULT_TZ: z.string().default('Africa/Porto-Novo'),
   UNLOCK_ALL: z.coerce.boolean().default(true),
   AUTO_SEED: z.coerce.boolean().default(true),
   ORS_API_KEY: z.string().optional().default(''),
@@ -35,7 +35,10 @@ const envSchema = z.object({
   OPEN_ELEVATION_URL: z.string().url().optional().default('https://api.heigit.org/openelevationservice/v0'),
   CARDIO_RATE_LIMIT_MAX: z.coerce.number().int().min(5).max(5000).optional().default(30),
   TELEGRAM_BOT_TOKEN: z.string().trim().optional().default(''),
+  TELEGRAM_CHAT_ID: z.string().trim().optional().default(''),
   TELEGRAM_DRY_RUN: z.coerce.boolean().optional().default(false),
+  TELEGRAM_SCHEDULER_ENABLED: z.coerce.boolean().optional().default(false),
+  USER_NAME: z.string().trim().optional().default('Michael'),
   // Optional Google PageSpeed Insights API Key for Online Opportunities site speed checks
   PAGESPEED_API_KEY: z.string().trim().optional().default(''),
   // Optional comma-separated OpenStreetMap Overpass API endpoints (tried in order)
@@ -76,5 +79,32 @@ const parseEnv = () => {
 
   return result.data;
 };
+
+export function assertTelegramSchedulerEnvReady(envOverrides = null) {
+  const source = envOverrides || {
+    TELEGRAM_SCHEDULER_ENABLED:
+      process.env.TELEGRAM_SCHEDULER_ENABLED ?? env.TELEGRAM_SCHEDULER_ENABLED,
+    TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN ?? env.TELEGRAM_BOT_TOKEN,
+    DEFAULT_TZ: process.env.DEFAULT_TZ ?? env.DEFAULT_TZ,
+  };
+  const enabled =
+    String(source.TELEGRAM_SCHEDULER_ENABLED || '').toLowerCase() === 'true' ||
+    source.TELEGRAM_SCHEDULER_ENABLED === true;
+  if (!enabled) return { ok: true, enabled: false };
+
+  const token = String(source.TELEGRAM_BOT_TOKEN || '').trim();
+  if (!token) {
+    throw new Error(
+      '[Telegram Coaching Scheduler] FATAL: TELEGRAM_SCHEDULER_ENABLED=true requires TELEGRAM_BOT_TOKEN in server/.env.'
+    );
+  }
+  const tz = String(source.DEFAULT_TZ || '').trim();
+  if (!tz) {
+    throw new Error(
+      '[Telegram Coaching Scheduler] FATAL: DEFAULT_TZ must be configured (e.g. Africa/Porto-Novo).'
+    );
+  }
+  return { ok: true, enabled: true, timezone: tz };
+}
 
 export const env = parseEnv();

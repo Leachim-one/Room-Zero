@@ -1,4 +1,4 @@
-import { env } from './config/env.js';
+import { env, assertTelegramSchedulerEnvReady } from './config/env.js';
 import { connectDB } from './config/db.js';
 import app from './app.js';
 import { CurriculumLevel } from './models/CurriculumLevel.js';
@@ -41,6 +41,10 @@ import {
   startBodyForgeTelegramScheduler,
   stopBodyForgeTelegramScheduler,
 } from './services/bodyForgeTelegram.service.js';
+import {
+  startTelegramCoachingScheduler,
+  stopTelegramCoachingScheduler,
+} from './services/telegramCoachingScheduler.service.js';
 
 const boot = async () => {
   try {
@@ -133,16 +137,21 @@ const boot = async () => {
     });
 
     if (env.NODE_ENV !== 'test') {
-      startProactiveNudgeScheduler();
+      assertTelegramSchedulerEnvReady();
       startTelegramRingScheduler();
       startTelegramBotPoller();
       startCalendarReminderScheduler();
-      startBodyForgeTelegramScheduler();
+      if (env.TELEGRAM_SCHEDULER_ENABLED) {
+        startTelegramCoachingScheduler();
+      } else {
+        console.log('[Telegram Coaching Scheduler] Off (TELEGRAM_SCHEDULER_ENABLED=false).');
+      }
     }
 
     // Graceful shutdown handling
     const shutdown = async (signal) => {
       console.log(`\nReceived ${signal}. Shutting down Room Zero server gracefully...`);
+      stopTelegramCoachingScheduler();
       stopProactiveNudgeScheduler();
       stopTelegramRingScheduler();
       stopTelegramBotPoller();

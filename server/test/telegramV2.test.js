@@ -39,7 +39,7 @@ describe('Phase Q4 (R11): Unified Telegram Platform V2', () => {
   let server = null;
   let rootApiUrl = '';
 
-  async function makeUser(tag, chatId = '7097312951') {
+  async function makeUser(tag, chatId = '9987312951') {
     const u = await User.create({
       name: `Q4 ${tag}`,
       email: `q4_tg_${tag}_${Date.now()}_${Math.floor(Math.random() * 1000)}@roomzero.test`,

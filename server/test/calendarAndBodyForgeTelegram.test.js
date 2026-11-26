@@ -48,7 +48,7 @@ describe('Phase Q5 (R10 + R7): Calendar Reminders, Observances & Body Forge Tele
   let server = null;
   let apiUrl = '';
 
-  async function makeUser(tag, chatId = '7097312951') {
+  async function makeUser(tag, chatId = '9997312951') {
     const u = await User.create({
       name: `Q5 ${tag}`,
       email: `q5_${tag}_${Date.now()}_${Math.floor(Math.random() * 1000)}@roomzero.test`,
