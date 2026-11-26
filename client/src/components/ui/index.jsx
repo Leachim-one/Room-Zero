@@ -335,9 +335,22 @@ export function Tabs({
             borderBottom: '1px solid var(--border-subtle)',
           }}
         >
-          {normalized.map((item) => {
+          {normalized.map((item, idx) => {
             const isActive = item.id === activeId;
             const Icon = item.icon;
+            const handleTabKeyDown = (e) => {
+              let nextIdx = -1;
+              if (e.key === 'ArrowRight') nextIdx = (idx + 1) % normalized.length;
+              else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + normalized.length) % normalized.length;
+              else if (e.key === 'Home') nextIdx = 0;
+              else if (e.key === 'End') nextIdx = normalized.length - 1;
+              if (nextIdx !== -1) {
+                e.preventDefault();
+                const next = normalized[nextIdx];
+                onChange?.(next.id, next);
+                setTimeout(() => btnRefs.current[next.id]?.focus(), 20);
+              }
+            };
             return (
               <button
                 key={item.id}
@@ -350,6 +363,7 @@ export function Tabs({
                 tabIndex={isActive ? 0 : -1}
                 data-testid={item.testId}
                 onClick={() => onChange?.(item.id, item)}
+                onKeyDown={handleTabKeyDown}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   MessageSquare,
   Map,
@@ -55,44 +55,98 @@ export default function CsTodayStrip({
 
   const { isFeatureEnabled } = useFeatureToggles();
 
+  const navScrollerRef = useRef(null);
+  const btnRefs = useRef({});
+  const [fadeLeft, setFadeLeft] = useState(false);
+  const [fadeRight, setFadeRight] = useState(false);
+
+  const updateFades = () => {
+    const el = navScrollerRef.current;
+    if (!el) return;
+    setFadeLeft(el.scrollLeft > 4);
+    setFadeRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateFades();
+    const el = navScrollerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(updateFades);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeView]);
+
+  useEffect(() => {
+    const activeBtn = btnRefs.current[activeView];
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }, [activeView]);
+
   return (
     <header className="space-y-3" data-testid="cs-shell-header">
-      {/* Row 1: Clean CS destinations + Settings gear */}
+      {/* Row 1: Scrollable edge-faded CS tabs + Preferences & Clock */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <nav
-          aria-label="CS Track views"
-          className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 max-w-full overflow-x-auto"
-        >
-          {DESTINATIONS.filter((dest) => !dest.featureId || isFeatureEnabled(dest.featureId)).map((dest) => {
-            const Icon = dest.icon;
-            const active = activeView === dest.id;
-            return (
-              <button
-                key={dest.id}
-                type="button"
-                data-testid={`cs-nav-${dest.id}`}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => onSelectView?.(dest.id)}
-                className={`relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors min-h-[40px] ${
-                  active
-                    ? 'bg-white dark:bg-[#0c1220] text-slate-900 dark:text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                }`}
-              >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-sky-500' : ''}`} />
-                <span>{dest.label}</span>
-                {dest.id === 'mentor' && unreadNudgeCount > 0 && (
-                  <span
-                    data-testid="cs-unread-badge"
-                    className="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-500 text-white leading-tight"
-                  >
-                    {unreadNudgeCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+        <div className="relative flex-1 min-w-0">
+          <nav
+            ref={navScrollerRef}
+            onScroll={updateFades}
+            aria-label="CS Track views"
+            className="rz-tabs-scroller flex items-center gap-1 overflow-x-auto border-b border-[var(--border-subtle)] pb-0.5"
+          >
+            {DESTINATIONS.filter((dest) => !dest.featureId || isFeatureEnabled(dest.featureId)).map((dest) => {
+              const Icon = dest.icon;
+              const active = activeView === dest.id;
+              return (
+                <button
+                  key={dest.id}
+                  ref={(node) => {
+                    btnRefs.current[dest.id] = node;
+                  }}
+                  type="button"
+                  data-testid={`cs-nav-${dest.id}`}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => onSelectView?.(dest.id)}
+                  className={`relative inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 py-2 -mb-px border-b-2 text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    active
+                      ? 'border-[var(--accent)] text-[var(--text-primary)] font-semibold'
+                      : 'border-transparent text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Icon
+                    className="w-4 h-4 shrink-0"
+                    strokeWidth={1.75}
+                    style={{ color: active ? 'var(--accent-text)' : 'currentColor' }}
+                  />
+                  <span>{dest.label}</span>
+                  {dest.id === 'mentor' && unreadNudgeCount > 0 && (
+                    <span
+                      data-testid="cs-unread-badge"
+                      className="ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] tabular-nums inline-flex items-center justify-center"
+                    >
+                      {unreadNudgeCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {fadeLeft && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 top-0 bottom-0.5 w-6"
+              style={{ background: 'linear-gradient(to right, var(--bg-canvas), transparent)' }}
+            />
+          )}
+          {fadeRight && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 top-0 bottom-0.5 w-6"
+              style={{ background: 'linear-gradient(to left, var(--bg-canvas), transparent)' }}
+            />
+          )}
+        </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
           {unreadNudgeCount > 0 && onMarkAllNudgesRead && (
@@ -100,7 +154,7 @@ export default function CsTodayStrip({
               type="button"
               data-testid="cs-mark-all-read"
               onClick={onMarkAllNudgesRead}
-              className="px-2 py-1 rounded-lg border border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 text-[11px] font-medium whitespace-nowrap"
+              className="min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] text-xs font-medium whitespace-nowrap cursor-pointer"
             >
               Mark read
             </button>
@@ -108,14 +162,14 @@ export default function CsTodayStrip({
           {(nowMs || now?.localTime12h) && (
             <span
               data-testid="cs-authoritative-clock"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] font-mono tabular-nums whitespace-nowrap"
               title={
                 nowMs
                   ? formatAuthoritativeFull(nowMs, { timezone: timezone || now?.timezone || DEFAULT_TIMEZONE })
                   : now?.formattedFull || now?.timezone
               }
             >
-              <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-sky-500 shrink-0" />
+              <Clock className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" strokeWidth={1.75} />
               <span>
                 {nowMs
                   ? formatAuthoritativeClock(nowMs, {
@@ -131,98 +185,106 @@ export default function CsTodayStrip({
             data-testid="cs-prefs-btn"
             aria-label="Mentor preferences"
             onClick={onOpenPreferences}
-            className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] text-slate-700 dark:text-slate-200 hover:border-sky-400 transition-colors min-h-[40px] text-xs font-medium"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors text-sm font-medium cursor-pointer"
           >
-            <Settings className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+            <Settings className="w-4 h-4 text-[var(--text-secondary)]" strokeWidth={1.75} />
             <span className="hidden sm:inline">Preferences</span>
           </button>
         </div>
       </div>
 
-      {/* Row 2: Slim Today Telemetry Strip */}
+      {/* Row 2: Calm Telemetry Strip — non-truncated wrapping title & Next step */}
       <div
         data-testid="cs-today-strip"
-        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] px-3.5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 shadow-sm"
+        className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 flex flex-col gap-3"
       >
-        {/* Active Stage + Day X of Y */}
-        <div className="flex items-center gap-2 min-w-0 flex-wrap">
-          <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300 font-mono text-[11px] font-semibold shrink-0">
-            Stage {stageOrder}
-          </span>
-          <span className="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 truncate max-w-[260px] sm:max-w-[360px]">
+        <div className="space-y-1.5 min-w-0">
+          {/* Metadata pills (>= 12px sentence case, calm tints) */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--accent-tint)] border border-[var(--accent-border)] text-[var(--accent-text)] text-xs font-semibold tabular-nums">
+              Stage {stageOrder}
+            </span>
+            <span className="text-xs font-medium text-[var(--text-secondary)] tabular-nums">
+              Day {daysElapsed} of {plannedDays}
+            </span>
+            {currentStage?.status === 'ready_for_test' && (
+              <span
+                data-testid="cs-strip-ready-for-test"
+                className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--success-tint)] border border-[var(--success-border)] text-[var(--success-text)]"
+              >
+                Ready for test
+              </span>
+            )}
+            {currentStage?.status === 'testing' && (
+              <span
+                data-testid="cs-strip-testing"
+                className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--info-tint)] border border-[var(--info-border)] text-[var(--info-text)]"
+              >
+                Testing
+              </span>
+            )}
+            {currentStage?.status === 'revision' && (
+              <span
+                data-testid="cs-strip-revision-needed"
+                className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--warning-tint)] border border-[var(--warning-border)] text-[var(--warning-text)]"
+              >
+                Revision needed
+              </span>
+            )}
+            {isOverdue && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--warning-tint)] border border-[var(--warning-border)] text-[var(--warning-text)] tabular-nums">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+                <span>Overdue +{daysOverdue}d</span>
+              </span>
+            )}
+          </div>
+
+          {/* Full wrapping Stage Title (O8 fix — never clipped) */}
+          <div className="text-base sm:text-lg font-display font-bold text-[var(--text-primary)] leading-snug break-words">
             {stageTitle}
-          </span>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
-            Day {daysElapsed} of {plannedDays}
-          </span>
-          {currentStage?.status === 'ready_for_test' && (
-            <span
-              data-testid="cs-strip-ready-for-test"
-              className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 shrink-0"
-            >
-              Ready for Test
-            </span>
-          )}
-          {currentStage?.status === 'testing' && (
-            <span
-              data-testid="cs-strip-testing"
-              className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 shrink-0"
-            >
-              Testing
-            </span>
-          )}
-          {currentStage?.status === 'revision' && (
-            <span
-              data-testid="cs-strip-revision-needed"
-              className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0"
-            >
-              Revision Needed
-            </span>
-          )}
-          {isOverdue && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 shrink-0">
-              <AlertTriangle className="w-3 h-3" />
-              Overdue +{daysOverdue}d
-            </span>
-          )}
+          </div>
         </div>
 
-        {/* Live Timer + Single Next Action */}
-        <div className="flex items-center gap-2 flex-wrap">
+        {/* Live Timer + Full-wrapping Next Action */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-wrap">
           {activeTimer ? (
             <div
               data-testid="cs-strip-active-timer"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-xs"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[10px] border border-[var(--success-border)] bg-[var(--success-tint)] text-sm flex-wrap"
             >
-              <Clock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span className="font-mono font-bold text-slate-900 dark:text-white">
+              <Clock className="w-4 h-4 text-[var(--success)] shrink-0" strokeWidth={1.75} />
+              <span className="font-mono font-bold tabular-nums text-[var(--text-primary)]">
                 {formatMMSS(displayRemainingSec)}
               </span>
-              <span className="hidden sm:inline text-slate-600 dark:text-slate-300 truncate max-w-[140px]">
-                {activeTimer.label}
-              </span>
-              <button
-                type="button"
-                disabled={timerBusy}
-                onClick={onPauseOrResumeTimer}
-                aria-label={activeTimer.status === 'running' ? 'Pause timer' : 'Resume timer'}
-                className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium"
-              >
-                {activeTimer.status === 'running' ? (
-                  <Pause className="w-3 h-3 inline" />
-                ) : (
-                  <Play className="w-3 h-3 inline" />
-                )}
-              </button>
-              <button
-                type="button"
-                disabled={timerBusy}
-                onClick={onStopTimer}
-                aria-label="Stop timer"
-                className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-medium"
-              >
-                <Square className="w-3 h-3 inline" />
-              </button>
+              {activeTimer.label && (
+                <span className="text-xs text-[var(--text-secondary)] break-words">
+                  {activeTimer.label}
+                </span>
+              )}
+              <div className="inline-flex items-center gap-1.5 ml-auto">
+                <button
+                  type="button"
+                  disabled={timerBusy}
+                  onClick={onPauseOrResumeTimer}
+                  aria-label={activeTimer.status === 'running' ? 'Pause timer' : 'Resume timer'}
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                >
+                  {activeTimer.status === 'running' ? (
+                    <Pause className="w-4 h-4" strokeWidth={1.75} />
+                  ) : (
+                    <Play className="w-4 h-4" strokeWidth={1.75} />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  disabled={timerBusy}
+                  onClick={onStopTimer}
+                  aria-label="Stop timer"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[10px] bg-[var(--danger)] text-white hover:opacity-90 cursor-pointer"
+                >
+                  <Square className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
           ) : (
             <button
@@ -230,9 +292,9 @@ export default function CsTodayStrip({
               disabled={timerBusy}
               data-testid="cs-strip-start-timer"
               onClick={() => onStartTimer?.(25)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-medium min-h-[34px] transition-colors"
+              className="min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-ink)] text-sm font-semibold transition-colors cursor-pointer"
             >
-              <Play className="w-3.5 h-3.5" />
+              <Play className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               <span>Start 25m Timer</span>
             </button>
           )}
@@ -242,12 +304,12 @@ export default function CsTodayStrip({
               type="button"
               data-testid="cs-strip-next-action"
               onClick={onTriggerNextAction}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/70 hover:border-sky-400 text-xs text-slate-700 dark:text-slate-200 min-h-[34px] max-w-full transition-colors"
+              className="min-h-[44px] inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-sm text-[var(--text-primary)] text-left max-w-full transition-colors cursor-pointer"
             >
-              <span className="truncate max-w-[200px] sm:max-w-[240px]">
-                Next: {nextActionLabel}
+              <span className="leading-snug break-words">
+                <strong className="font-semibold">Next:</strong> {nextActionLabel}
               </span>
-              <ArrowRight className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[var(--accent-text)] shrink-0" strokeWidth={1.75} />
             </button>
           )}
         </div>

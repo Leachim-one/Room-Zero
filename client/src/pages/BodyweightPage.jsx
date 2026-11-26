@@ -36,7 +36,9 @@ import {
   HelpCircle,
   Sliders,
   Send,
+  MoreHorizontal,
 } from 'lucide-react';
+import { Tabs } from '../components/ui';
 import ExerciseFigure from '../components/ExerciseFigure.jsx';
 import ExerciseSwapModal from '../components/ExerciseSwapModal.jsx';
 import ExerciseDetailModal from '../components/ExerciseDetailModal.jsx';
@@ -1554,44 +1556,17 @@ export const BodyweightPage = () => {
         />
       )}
 
-      {/* Mobile / Tablet Horizontal Tab Strip (< 1100px) */}
+      {/* Mobile / Tablet Horizontal Tab Strip (< 1100px) — Scrollable edge fades + More sheet (O1 fix) */}
       {!isDesktop && (
-        <div className="sticky top-14 z-20 w-full max-w-full py-2 bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 overflow-hidden">
-          <div className="relative w-full max-w-full overflow-hidden">
-            <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-white dark:from-[#070b14] to-transparent z-10 opacity-80" />
-            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-white dark:from-[#070b14] to-transparent z-10 opacity-80" />
-
-            <div
-              ref={mobileTabStripRef}
-              role="tablist"
-              aria-label="Body Forge Navigation"
-              className="flex items-center gap-1.5 overflow-x-auto min-w-0 w-full max-w-full snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden px-1 py-1"
-            >
-              {visibleAllTabs.map((tabItem) => {
-                const isActive = viewMode === tabItem.key;
-                return (
-                  <button
-                    key={tabItem.key}
-                    ref={isActive ? activeTabButtonRef : null}
-                    role="tab"
-                    aria-selected={isActive}
-                    tabIndex={isActive ? 0 : -1}
-                    data-testid={tabItem.testId}
-                    onClick={() => handleTabClick(tabItem.key)}
-                    onKeyDown={(e) => handleTabKeyDown(e, tabItem.key)}
-                    className={`snap-start shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-orange-500 ${
-                      isActive
-                        ? 'bg-orange-600 text-white shadow-sm'
-                        : 'bg-slate-100 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-                    }`}
-                  >
-                    <tabItem.icon className="w-4 h-4 shrink-0" />
-                    <span>{tabItem.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+        <div className="sticky top-14 z-20 w-full max-w-full py-1.5 bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
+          <Tabs
+            ariaLabel="Body Forge Navigation"
+            activeId={viewMode}
+            tabs={visibleAllTabs}
+            onChange={(key) => handleTabClick(key)}
+            overflowSheetTitle="All Body Forge sections"
+            moreTestId="bodyforge-tabs-more-btn"
+          />
         </div>
       )}
 
@@ -1600,12 +1575,12 @@ export const BodyweightPage = () => {
         {/* Desktop Sticky Left Rail (>= 1100px) */}
         {isDesktop && (
           <aside
-            className="flex flex-col sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto w-[232px] shrink-0 space-y-6 pr-2 [scrollbar-width:thin]"
+            className="flex flex-col sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto w-[232px] shrink-0 space-y-6 pr-2 [scrollbar-width:thin]"
             aria-label="Body Forge Left Navigation Rail"
           >
             {visibleTabSections.map((section) => (
               <div key={section.title} className="space-y-1.5">
-                <h4 className="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 font-mono">
+                <h4 className="px-3 text-xs font-semibold text-[var(--text-muted)]">
                   {section.title}
                 </h4>
                 <nav className="space-y-1" role="tablist" aria-orientation="vertical">
@@ -1620,16 +1595,16 @@ export const BodyweightPage = () => {
                         data-testid={tabItem.testId}
                         onClick={() => handleTabClick(tabItem.key)}
                         onKeyDown={(e) => handleTabKeyDown(e, tabItem.key)}
-                        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2.5 text-left border focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+                        className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] text-sm transition-colors flex items-center gap-2.5 text-left border cursor-pointer ${
                           isActive
-                            ? 'bg-orange-600 text-white border-orange-500 shadow-sm font-black'
-                            : 'bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border-transparent'
+                            ? 'bg-[var(--accent-tint)] border-[var(--accent-border)] text-[var(--text-primary)] font-semibold'
+                            : 'bg-transparent hover:bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-transparent font-medium'
                         }`}
                       >
                         <tabItem.icon
-                          className={`w-4 h-4 shrink-0 ${
-                            isActive ? 'text-white' : 'text-slate-400 dark:text-slate-500'
-                          }`}
+                          className="w-4 h-4 shrink-0"
+                          strokeWidth={1.75}
+                          style={{ color: isActive ? 'var(--accent-text)' : 'var(--text-muted)' }}
                         />
                         <span className="truncate">{tabItem.label}</span>
                       </button>
