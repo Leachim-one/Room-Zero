@@ -459,6 +459,8 @@ export function Tabs({ items = [], activeId, onChange, ariaLabel = 'Section tabs
 /** Equal-weight SegmentedControl for 2–4 mutually exclusive modes */
 export function SegmentedControl({ options = [], value, onChange, ariaLabel = 'View selector', fullWidth = false }) {
   const maxLabelLen = options.reduce((m, o) => Math.max(m, String(o.label || '').length), 0);
+  const threeFit = options.length === 3 && maxLabelLen <= 12;
+  const fixedCols = options.length <= 2 || threeFit;
   const minTrack = options.length <= 2 ? 0 : maxLabelLen > 9 ? 140 : 76;
 
   return (
@@ -467,10 +469,9 @@ export function SegmentedControl({ options = [], value, onChange, ariaLabel = 'V
       aria-label={ariaLabel}
       style={{
         display: 'grid',
-        gridTemplateColumns:
-          options.length <= 2
-            ? `repeat(${Math.max(1, options.length)}, minmax(0, 1fr))`
-            : `repeat(auto-fit, minmax(min(100%, ${minTrack}px), 1fr))`,
+        gridTemplateColumns: fixedCols
+          ? `repeat(${Math.max(1, options.length)}, minmax(0, 1fr))`
+          : `repeat(auto-fit, minmax(min(100%, ${minTrack}px), 1fr))`,
         gap: 4,
         padding: 4,
         width: fullWidth ? '100%' : '100%',
@@ -494,16 +495,16 @@ export function SegmentedControl({ options = [], value, onChange, ariaLabel = 'V
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6,
+              gap: threeFit ? 4 : 6,
               minHeight: 44,
               minWidth: 44,
-              padding: '8px 10px',
+              padding: threeFit ? '8px 6px' : '8px 10px',
               border: 'none',
               borderRadius: 'var(--r-sm)',
               background: active ? 'var(--bg-surface)' : 'transparent',
               color: active ? 'var(--text-primary)' : 'var(--text-muted)',
               fontWeight: active ? 600 : 500,
-              fontSize: 14,
+              fontSize: threeFit ? 13.5 : 14,
               boxShadow: active ? 'var(--shadow-sm)' : 'none',
               whiteSpace: 'nowrap',
               cursor: 'pointer',
