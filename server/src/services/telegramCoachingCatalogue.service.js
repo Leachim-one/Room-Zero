@@ -488,14 +488,46 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ personTitle, targetDate, whenLabel }) => `Quick heads-up for ${whenLabel} (${targetDate}): ${personTitle}.`,
   ],
   BEDTIME_REMINDER: [
-    ({ name }) => `Wind-down cue, ${name}: bedtime is coming up soon. Close heavy tabs, brush up, and ease away from bright screens.`,
-    ({ name }) => `Nearly sleep time, ${name}. Tomorrow's focus & push-up speed are built tonight during deep rest.`,
-    ({ name }) => `21:45 check, ${name}: start winding down for bed soon so you hit 7+ uninterrupted hours cleanly.`,
-    ({ name }) => `Screen-off warning, ${name}: wrap up loose notes now and get ready for bed soon.`,
-    ({ name }) => `Evening wind-down, ${name}: prepare your space for sleep, prep clothes for morning, and let the brain cool down.`,
-    ({ name }) => `Go to bed soon, ${name}. Strength and clarity both recover overnight.`,
-    ({ name }) => `Slow down cleanly, ${name}: dim lights soon and transition toward sleep before late scrolling steals tomorrow.`,
-    ({ name }) => `Sleep shield active soon, ${name} — put the day down gently and get ready for bed.`,
+    ({ name }) =>
+      `Time to start winding down, ${name}.\n\n` +
+      `• Wrap up heavy study/work tabs and ease out of the grind.\n` +
+      `• Call Layo before you turn in and let her know you'll be sleeping soon.\n` +
+      `• Enjoy a relaxing chapter or two of a manhwa while you settle in.\n\n` +
+      `Strength and clarity both rebuild while you sleep — ease calmly toward bed.`,
+    ({ name }) =>
+      `Evening wind-down cue, ${name} — bedtime isn't far off.\n\n` +
+      `Put the desk to rest, give Layo a quick call to say goodnight and let her know you're heading to sleep soon, then unwind with a relaxed manhwa read before lights out.\n\n` +
+      `Goodnight check and Rosary are up soon — protect your sleep tonight.`,
+    ({ name }) =>
+      `Slow things down nicely, ${name} — it's wind-down hour.\n\n` +
+      `• Close out today's heavy tasks and dim down.\n` +
+      `• Ring Layo before sleeping so she knows you're calling it a night.\n` +
+      `• Take time for a chill manhwa chapter or two before drifting off.\n\n` +
+      `Deep rest tonight powers tomorrow's sharp focus and training.`,
+    ({ name }) =>
+      `Nearly bedtime, ${name} — time to shift gears calmly.\n\n` +
+      `Step back from coding and drills, call Layo to check in and let her know you'll be asleep soon, and relax with a good manhwa while keeping one eye on the clock.\n\n` +
+      `Rest well — recovery is part of the discipline.`,
+    ({ name }) =>
+      `21:45 wind-down check, ${name}:\n\n` +
+      `• Step away from active work mode and prep your space for bed.\n` +
+      `• Call Layo before you sleep to let her know you're turning in soon.\n` +
+      `• Unwind lightly with a manhwa before your Goodnight & Rosary check.\n\n` +
+      `Protect 7+ hours tonight so tomorrow starts sharp.`,
+    ({ name }) =>
+      `Sleep window is approaching soon, ${name}.\n\n` +
+      `Give yourself permission to close the laptop cleanly, call Layo to let her know you'll be sleeping soon, and enjoy a calm manhwa read as your mind cools down for sleep.\n\n` +
+      `Both your strength and focus recover overnight — wind down peacefully.`,
+    ({ name }) =>
+      `Gentle wind-down reminder, ${name} — start easing into your night routine.\n\n` +
+      `• Lock up today's work and take a breather.\n` +
+      `• Call Layo and let her know you're getting ready to sleep soon.\n` +
+      `• Kick back with a manhwa chapter or two without staying up past lights out.\n\n` +
+      `Goodnight and evening Rosary follow shortly.`,
+    ({ name }) =>
+      `Start winding down for the night, ${name}.\n\n` +
+      `Put heavy work down, give Layo a warm call before bed so she knows you'll be sleeping soon, and unwind with a bit of manhwa before your final prayer & rest.\n\n` +
+      `Tomorrow belongs to the rested.`,
   ],
   GOODNIGHT: [
     ({ name, winsSummary }) => `Goodnight, ${name}. ${winsSummary}\nStep away from screens, rest easy, and wake up sharp tomorrow.`,
