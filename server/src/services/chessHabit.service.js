@@ -94,7 +94,7 @@ export function evaluateChessWindow({
     messageTypePrefix,
     allowedLevels,
     showInMorningTodo: totalCount < requiredDays,
-    morningLine: totalCount < requiredDays ? `Chess: ${totalCount}/${requiredDays} days in the last ${windowDays}` : null,
+    morningLine: totalCount < requiredDays ? `Chess habit: ${totalCount} of ${requiredDays} required active days played in the last ${windowDays} days` : null,
   };
 }
 

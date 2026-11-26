@@ -247,54 +247,215 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ slotNote }) => `Languages nudge (${slotNote}): one short shadowing + SRS block today keeps fluency sharp.`,
   ],
   CHESS_AT_RISK_1: [
-    ({ P, requiredDays }) => `Chess for fun today! You're at ${P}/${requiredDays} days over the last 6 — play 1 enjoyable game today to stay on track.`,
-    ({ P, requiredDays }) => `Light Chess reminder: ${P}/${requiredDays} distinct days so far. Hop on a relaxed Rapid or Blitz game and have fun!`,
-    ({ P, requiredDays }) => `Chess board beckons (${P}/${requiredDays} in your rolling window): play one fun game today to lock in 5/7!`,
-    ({ P, requiredDays }) => `Have fun with 1 game of Chess today — keeps your rolling ${requiredDays}-of-7 habit green (currently ${P}).`,
-    ({ P, requiredDays }) => `Afternoon Chess break? Play 1 unhurried game to move from ${P} to ${P + 1}/${requiredDays} days.`,
-    ({ P, requiredDays }) => `1 fun Chess game today keeps your 7-day habit effortless (${P} of ${requiredDays} logged before today).`,
-    ({ P, requiredDays }) => `Quick board cue: enjoy one match today and your 5-day Chess streak stays healthy (${P}/${requiredDays} prior).`,
-    ({ P, requiredDays }) => `Play a fun game on Chess Lab when you take a study break — ${P}/${requiredDays} in window so far.`,
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess for fun today!\n` +
+      `• Goal: play on at least ${requiredDays} distinct days in every rolling ${windowDays}-day period.\n` +
+      `• Progress: you played on ${P} of your last 6 days (${P}/${requiredDays} required active days, today not logged yet).\n` +
+      `• Play 1 enjoyable game today to reach ${requiredDays}/${requiredDays} required active days cleanly!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Light Chess check-in:\n` +
+      `• Current rolling count: ${P} of ${requiredDays} required active days played across the past 6 days.\n` +
+      `• Today isn't logged yet — hop on 1 relaxed Rapid or Blitz game today to hit ${requiredDays} active days out of the last ${windowDays}!` +
+      (windowLine ? `\n• Rolling 7-day board log: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess board beckons!\n` +
+      `• Standing: you've played on ${P} of the ${requiredDays} required days in your current ${windowDays}-day rolling window (1 game counts a whole day).\n` +
+      `• Play 1 fun game today to lock in ${requiredDays} active Chess days across the last ${windowDays} days!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Have fun with 1 Chess game today:\n` +
+      `• Habit rule: at least ${requiredDays} distinct active Chess days in any rolling ${windowDays}-day window.\n` +
+      `• You're at ${P} active days in the prior 6 days — 1 enjoyable game today completes day #${requiredDays} (${P + 1}/${requiredDays} required active days).` +
+      (windowLine ? `\n• 7-day strip: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Afternoon Chess break?\n` +
+      `• Rolling ${windowDays}-day status: ${P} active days completed in the prior 6 days (${requiredDays} active days required).\n` +
+      `• Play 1 unhurried game today to move from ${P} to ${P + 1} active days in this rolling week.` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `1 fun Chess game today keeps your rolling ${windowDays}-day habit green!\n` +
+      `• Logged so far: ${P} distinct days out of ${requiredDays} required before today.\n` +
+      `• A single relaxed match today gets you to ${requiredDays} active days in the trailing ${windowDays} days.` +
+      (windowLine ? `\n• Window tracker: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Quick board cue:\n` +
+      `• You have ${P} active Chess days logged over the previous 6 days (target: ${requiredDays} distinct days per ${windowDays}-day window).\n` +
+      `• Enjoy 1 match today to reach ${requiredDays}/${requiredDays} active days!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Play a fun game on Chess Lab during your study break:\n` +
+      `• Progress: ${P} of ${requiredDays} required Chess days completed across the last 6 days.\n` +
+      `• Playing 1 game today marks today active and locks in your ${requiredDays}-out-of-${windowDays} days goal!` +
+      (windowLine ? `\n• Rolling window: ${windowLine}` : ''),
   ],
   CHESS_AT_RISK_2: [
-    ({ P, requiredDays }) => `Evening Chess nudge (Level 2): still ${P}/${requiredDays} in your trailing 7 days — 1 quick game keeps you compliant tonight.`,
-    ({ P, requiredDays }) => `Chess reminder #2: play 1 fun match this evening to hit 5/7 before midnight (${P} done prior).`,
-    ({ P, requiredDays }) => `Take a 10-minute breather over the chessboard — 1 game seals your ${requiredDays}-day window cleanly.`,
-    ({ P, requiredDays }) => `Firm friendly check: ${P} Chess days in the prior 6 — one game tonight keeps your rolling habit intact.`,
-    ({ P, requiredDays }) => `Still need today's Chess day (${P}/${requiredDays} prior). Play just 1 enjoyable game when you unwind.`,
-    ({ P, requiredDays }) => `Evening board check: 1 fun match turns ${P} into 5/7 on your rolling Chess window.`,
-    ({ P, requiredDays }) => `Chess AT RISK tonight (${P} prior days) — knock out one fun game and enjoy the tactics!`,
-    ({ P, requiredDays }) => `One focused Rapid or 5|3 Blitz tonight locks in your 5/7 Chess window (${P}/${requiredDays}).`,
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Evening Chess nudge (2/3):\n` +
+      `• Rolling ${windowDays}-day standing: ${P} active days logged in the prior 6 days (target: ${requiredDays} distinct active days).\n` +
+      `• Play 1 quick game tonight to hit ${requiredDays} active days in the last ${windowDays} days!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess reminder (2/3):\n` +
+      `• You've played on ${P} of the ${requiredDays} required days over the last 6 days; today isn't logged yet.\n` +
+      `• One enjoyable game tonight locks in ${requiredDays}/${requiredDays} active days in your ${windowDays}-day window!` +
+      (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Take a 10-minute breather over the chessboard:\n` +
+      `• Current window: ${P} active days completed out of ${requiredDays} needed across ${windowDays} days.\n` +
+      `• Play 1 fun match to seal all ${requiredDays} required days tonight.` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Firm friendly check (2/3):\n` +
+      `• ${P} active Chess days recorded in the prior 6 days (goal: ${requiredDays} distinct days per rolling ${windowDays} days).\n` +
+      `• Just 1 game tonight keeps your habit compliant!` +
+      (windowLine ? `\n• 7-day strip: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Still need today's Chess day:\n` +
+      `• Rolling ${windowDays}-day window shows ${P} of ${requiredDays} active days done prior to today.\n` +
+      `• Play 1 enjoyable game when you unwind to reach ${requiredDays} active days.` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Evening board check:\n` +
+      `• Currently at ${P} distinct active days in the past 6 days (${requiredDays} needed in any ${windowDays}-day window).\n` +
+      `• 1 fun match tonight turns ${P} into ${requiredDays}/${requiredDays} active days!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess AT RISK tonight:\n` +
+      `• Logged: ${P} active days in the prior 6 days (goal: ${requiredDays} active days in trailing ${windowDays} days).\n` +
+      `• Knock out 1 fun game and enjoy the tactics!` +
+      (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `One focused Rapid or 5|3 Blitz tonight:\n` +
+      `• Your rolling ${windowDays}-day tracker stands at ${P}/${requiredDays} required active days before today.\n` +
+      `• 1 game tonight completes day #${requiredDays} cleanly!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
   ],
   CHESS_AT_RISK_3: [
-    ({ P, requiredDays }) => `Last call for Chess tonight! Still at ${P}/${requiredDays} in the last 7 days — play 1 quick fun game or log /done chess before sleep.`,
-    ({ P, requiredDays }) => `Final Chess window call (${P}/${requiredDays}): one short enjoyable game before 23:00 keeps 5/7 intact!`,
-    ({ P, requiredDays }) => `Last call before bedtime: 1 quick Chess match protects your rolling 5-day goal (currently ${P}/${requiredDays}).`,
-    ({ P, requiredDays }) => `Chess last call — 10 minutes on the board right now finishes 5/7 cleanly!`,
-    ({ P, requiredDays }) => `Closing reminder: you are 1 game away from 5/${requiredDays} in your rolling Chess week (${P} prior).`,
-    ({ P, requiredDays }) => `Final Chess check (${P}/${requiredDays}): hop in for one quick game and have fun before wind-down.`,
-    ({ P, requiredDays }) => `Last chance before tonight's cut-off to lock 5/7 on Chess Lab (${P} prior days).`,
-    ({ P, requiredDays }) => `Night Chess last call: one relaxed match closes out your 5-of-7 goal cleanly.`,
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Last call for Chess tonight!\n` +
+      `• Rolling ${windowDays}-day habit: you played on ${P} of the prior 6 days (${requiredDays} distinct active days required per ${windowDays}-day window).\n` +
+      `• Play 1 quick fun game (or tap Done if already played elsewhere) before bedtime to reach ${requiredDays}/${requiredDays} active days!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Final Chess window call (AT RISK — 1 day left today):\n` +
+      `• You're at ${P} active days out of ${requiredDays} needed in your rolling ${windowDays}-day period.\n` +
+      `• One enjoyable game before 23:00 completes all ${requiredDays} required days!` +
+      (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Last call before bedtime wind-down:\n` +
+      `• Chess 7-day rolling count: ${P}/${requiredDays} required active days completed in the last 6 days.\n` +
+      `• 1 quick match tonight keeps your ${requiredDays}-active-days-in-${windowDays} habit unbroken!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess last call:\n` +
+      `• ${P} active days logged in the prior 6 days — you are 1 fun game away from ${requiredDays}/${requiredDays} active days across this rolling ${windowDays}-day window.\n` +
+      `• 10 relaxed minutes on the board right now finishes it cleanly!` +
+      (windowLine ? `\n• 7-day tracker: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Closing Chess reminder:\n` +
+      `• Rolling standing: ${P} of ${requiredDays} required active days played over the past 6 days.\n` +
+      `• Play 1 quick game tonight to lock in ${requiredDays} active days out of ${windowDays}!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Final Chess check:\n` +
+      `• You've logged ${P} active Chess days across the last 6 days (goal: ${requiredDays} distinct days in every ${windowDays}-day window).\n` +
+      `• Hop in for 1 short enjoyable match before wind-down!` +
+      (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Last chance before tonight's cut-off on Chess Lab:\n` +
+      `• Current rolling count: ${P} distinct days played prior to today (${requiredDays} active days required in ${windowDays} days).\n` +
+      `• One relaxed game puts you at ${requiredDays}/${requiredDays} active days!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Night Chess last call:\n` +
+      `• Progress: ${P}/${requiredDays} active days completed across your previous 6 days.\n` +
+      `• Play 1 relaxed match before sleep to seal your ${requiredDays}-of-${windowDays} distinct days goal!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
   ],
   CHESS_BEHIND_1: [
-    ({ totalCount, requiredDays }) => `Chess recovery note: you are at ${totalCount}/${requiredDays} days in this rolling window. No stress — one fun game today starts bringing it right back.`,
-    ({ totalCount, requiredDays }) => `Hey — your Chess window dipped to ${totalCount}/${requiredDays}. Just play 1 enjoyable game today to get back in rhythm.`,
-    ({ totalCount, requiredDays }) => `Fresh roll on Chess (${totalCount}/${requiredDays} last 7 days): zero guilt — enjoy one match today and rebuild the rolling count.`,
-    ({ totalCount, requiredDays }) => `One game gets you back on track! Chess sits at ${totalCount}/${requiredDays} right now — have fun with a quick board session.`,
-    ({ totalCount, requiredDays }) => `Light Chess check: ${totalCount}/${requiredDays} days this week. Sit down for 1 match purely for the joy of tactics.`,
-    ({ totalCount, requiredDays }) => `Rolling window is ${totalCount}/${requiredDays} on Chess. Play one relaxed game today and build momentum from here.`,
-    ({ totalCount, requiredDays }) => `Chess recovery nudge: no guilt over missed days (${totalCount}/${requiredDays}). Enjoy one crisp game today.`,
-    ({ totalCount, requiredDays }) => `Back on the board today? ${totalCount}/${requiredDays} in the last week — one fun game kicks the window upward.`,
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess recovery note:\n` +
+      `• Rolling ${windowDays}-day standing: ${totalCount} of ${requiredDays} required active days completed in the last ${windowDays} days (1 game counts a whole day).\n` +
+      `• No stress — play 1 enjoyable game today to lift your count to ${totalCount + 1}/${requiredDays} active days!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Hey — quick Chess window check:\n` +
+      `• You've played on ${totalCount} distinct days in the last ${windowDays} days (target: ${requiredDays} active days per rolling ${windowDays}-day window).\n` +
+      `• Play 1 fun game today to step forward to ${totalCount + 1}/${requiredDays} active days!` +
+      (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Fresh roll on Chess:\n` +
+      `• Current standing: ${totalCount} of ${requiredDays} active days logged across the trailing ${windowDays} days.\n` +
+      `• Zero pressure — enjoy 1 match today to add an active day and move to ${totalCount + 1}/${requiredDays}!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `One fun game starts lifting your Chess window!\n` +
+      `• Progress: ${totalCount} active days played out of ${requiredDays} required in the past ${windowDays} days.\n` +
+      `• Enjoy 1 crisp board session today (${totalCount + 1}/${requiredDays} active days).` +
+      (windowLine ? `\n• 7-day tracker: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Light Chess check:\n` +
+      `• Rolling count is ${totalCount} of ${requiredDays} distinct active days across the last ${windowDays} days.\n` +
+      `• Sit down for 1 match purely for the joy of tactics and add today's day!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess rolling ${windowDays}-day summary:\n` +
+      `• Completed: ${totalCount} active days out of ${requiredDays} target days over the last week.\n` +
+      `• Play 1 relaxed game today to build momentum toward ${requiredDays}/${requiredDays}!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess recovery nudge:\n` +
+      `• Current window sits at ${totalCount} active days played in the past ${windowDays} days (goal: ${requiredDays} distinct days).\n` +
+      `• Enjoy 1 game today and rebuild cleanly!` +
+      (windowLine ? `\n• Rolling window: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Back on the chessboard today?\n` +
+      `• Standing: ${totalCount}/${requiredDays} active Chess days completed in the rolling ${windowDays}-day window.\n` +
+      `• 1 enjoyable match today moves you to ${totalCount + 1} of ${requiredDays} active days.` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
   ],
   CHESS_BEHIND_2: [
-    ({ totalCount, requiredDays }) => `Evening Chess check (${totalCount}/${requiredDays} last 7): 1 fun game tonight starts climbing back toward 5/7.`,
-    ({ totalCount, requiredDays }) => `Second gentle nudge for Chess (${totalCount}/${requiredDays}): zero pressure — play one quick match to enjoy tonight.`,
-    ({ totalCount, requiredDays }) => `Recovery reminder: one Chess game this evening moves your rolling window forward (${totalCount}/${requiredDays}).`,
-    ({ totalCount, requiredDays }) => `Take 10 relaxed minutes on Chess Lab tonight — ${totalCount}/${requiredDays} currently, and every day counts forward.`,
-    ({ totalCount, requiredDays }) => `Evening Chess check-in: one game gets your rolling 7-day habit moving up from ${totalCount}/${requiredDays}.`,
-    ({ totalCount, requiredDays }) => `Chess for relaxation tonight: ${totalCount}/${requiredDays} in your window, one fun game puts a win in today's column.`,
-    ({ totalCount, requiredDays }) => `No rush, no guilt — play one quick game on Chess Lab before tonight's wind-down (${totalCount}/${requiredDays}).`,
-    ({ totalCount, requiredDays }) => `Final Chess nudge today (${totalCount}/${requiredDays}): enjoy one match and build tomorrow's 7-day window.`,
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Evening Chess check (2/2):\n` +
+      `• Current rolling window: ${totalCount} of ${requiredDays} required active days played across the last ${windowDays} days.\n` +
+      `• 1 fun game tonight climbs you to ${totalCount + 1}/${requiredDays} active days!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Second gentle nudge for Chess:\n` +
+      `• Rolling ${windowDays}-day tally: ${totalCount} distinct active days so far (target: ${requiredDays} active days).\n` +
+      `• Zero pressure — enjoy 1 quick match tonight to mark today active!` +
+      (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Recovery Chess reminder (2/2):\n` +
+      `• You've played on ${totalCount} of ${requiredDays} target days across the last ${windowDays} days.\n` +
+      `• Playing 1 game this evening moves your rolling window up to ${totalCount + 1}/${requiredDays} active days.` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Take 10 relaxed minutes on Chess Lab tonight:\n` +
+      `• Standing: ${totalCount} active days out of ${requiredDays} needed in the trailing ${windowDays} days.\n` +
+      `• Every active day counts forward cleanly!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Evening Chess check-in:\n` +
+      `• Rolling ${windowDays}-day window currently holds ${totalCount} active days (target: ${requiredDays}).\n` +
+      `• Play 1 game tonight to move up from ${totalCount} to ${totalCount + 1} of ${requiredDays} active days.` +
+      (windowLine ? `\n• 7-day strip: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Chess for relaxation tonight:\n` +
+      `• ${totalCount}/${requiredDays} active days recorded over the last ${windowDays} days.\n` +
+      `• One fun game puts today's ✅ in your rolling column!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Final gentle Chess nudge today (2/2):\n` +
+      `• ${totalCount} active days out of ${requiredDays} required across your past ${windowDays} days.\n` +
+      `• Play 1 quick enjoyable game before wind-down and build tomorrow's window!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
+    ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
+      `Evening Chess wrap-up:\n` +
+      `• Rolling count is ${totalCount}/${requiredDays} distinct active days over the trailing ${windowDays} days.\n` +
+      `• One match tonight lifts it to ${totalCount + 1}/${requiredDays} — enjoy the board!` +
+      (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
   ],
   CALENDAR_SOON: [
     ({ eventTitle, eventDate, eventTime, leadText }) => `Upcoming Event (${leadText}): "${eventTitle}" on ${eventDate} at ${eventTime}.`,
@@ -588,10 +749,24 @@ export function renderCoachingMessage({
     title = `${normalizedType.includes('BEHIND') ? 'Chess Window Check' : 'Chess For Fun'}${lateTag}`;
     const pick = pickVariant(normalizedType, recentVariantIndices, localDate);
     variantIndex = pick.variantIndex;
+    const shortDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const windowDates = Array.isArray(context.chessWindow?.windowDates)
+      ? context.chessWindow.windowDates
+      : [];
+    const windowLine = windowDates
+      .map((d) => {
+        const label = d.isToday
+          ? 'Today'
+          : shortDays[new Date(`${d.date}T12:00:00Z`).getUTCDay()];
+        return `${label} ${d.counted ? '✅' : '⬜'}`;
+      })
+      .join(' · ');
     body = pick.template({
       P: context.chessWindow?.P ?? 4,
       totalCount: context.chessWindow?.totalCount ?? 3,
       requiredDays: context.chessWindow?.requiredDays ?? 5,
+      windowDays: 7,
+      windowLine,
     });
     replyMarkup = {
       inline_keyboard: [
