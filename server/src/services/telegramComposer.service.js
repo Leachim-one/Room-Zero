@@ -230,12 +230,16 @@ export async function sendModuleTelegramNotification({
   const dailyCap = Math.max(1, Math.min(30, Number(dailyCapOverride ?? setting?.schedule?.dailyCap ?? 3)));
   if (!bypassCap) {
     const windowStart = new Date(nowObj.epochMs - 24 * 3600000);
-    const recentDeliveries = await TelegramDelivery.find({
+    const deliveryQuery = {
       userId,
       status: 'sent',
       isDryRun: { $ne: true },
       sentAt: { $gte: windowStart },
-    })
+    };
+    if (String(idempotencyKey || '').startsWith('coach:')) {
+      deliveryQuery.idempotencyKey = /^coach:/;
+    }
+    const recentDeliveries = await TelegramDelivery.find(deliveryQuery)
       .select('sentAt')
       .lean();
 

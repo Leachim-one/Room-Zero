@@ -16,6 +16,8 @@
     "seed:puzzles": "node src/seeds/seedPuzzles.js",
     "reset:user": "node src/scripts/resetUser.js",
     "reset:db": "node src/scripts/resetDb.js",
+    "telegram:dry-run": "node src/scripts/telegramDryRun.js",
+    "telegram:soak": "node src/scripts/telegramSoakReport.js",
     "test": "node --test"
   },
   "dependencies": {

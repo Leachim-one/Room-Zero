@@ -143,3 +143,71 @@ npm run seed:prompts
 - [x] **Sprint 7**: Stats, checklist tracks (bodyweight, chess, biology), polish, deployment notes.
 
 For complete production architecture, MongoDB Atlas configuration, and hosting walkthroughs, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+---
+
+## Telegram Notification & Coaching Engine (v2)
+
+Room Zero includes a dedicated personal Telegram coaching engine (`@Onwubiko_bot`) synchronized with **Body Forge**, **CS Track**, **Languages**, **Chess Lab**, **Calendar** (birthdays + Catholic liturgical observances), and your evening **Bedtime & Rosary** routine in `Africa/Porto-Novo` (`UTC+1`, no DST).
+
+### Environment Variables (`server/.env`)
+- `TELEGRAM_BOT_TOKEN`: BotFather HTTP API token (never commit `server/.env`).
+- `TELEGRAM_CHAT_ID`: Your authorized Telegram numeric Chat ID (also captured automatically on `/start`).
+- `DEFAULT_TZ=Africa/Porto-Novo`: Explicit IANA timezone used across all schedules and day rollovers.
+- `USER_NAME=Oji Michael`: Full name used in personalized coaching greetings and sign-offs.
+- `TELEGRAM_MODE=polling`: Set `polling` (or `webhook` with `TELEGRAM_WEBHOOK_SECRET` when hosted on HTTPS).
+- `TELEGRAM_SCHEDULER_ENABLED=true`: Master switch (`false` during dry-runs / Phase 4 testing, `true` in live production).
+- `TELEGRAM_DRY_RUN=false`: Set `true` in test suites; dry-runs never write sent rows to `TelegramDelivery`.
+
+### Starting, Stopping & Crash/Reboot Persistence (PM2)
+Use `ecosystem.config.cjs` at the repository root (single instance so polling never conflicts):
+```bash
+# Start & persist across restarts
+npx pm2 start ecosystem.config.cjs
+npx pm2 save
+
+# Control commands
+npx pm2 status
+npx pm2 logs room-zero-server
+npx pm2 restart room-zero-server
+npx pm2 stop room-zero-server
+```
+On Windows, register PM2 startup (via `pm2-windows-startup` or Windows Task Scheduler running `npx pm2 resurrect` at logon/boot) so the server and Telegram scheduler survive reboots and crashes automatically. Running `TELEGRAM_SCHEDULER_ENABLED=true` without `TELEGRAM_BOT_TOKEN` or `DEFAULT_TZ` fails loudly at boot.
+
+### Bot Commands & Inline Buttons
+- `/start` — Links your Chat ID, initializes your habit warm-up anchor, and shows the command guide.
+- `/today` — Live cross-app briefing (Body Forge exercises at your level, CS Track, Languages, Chess 7-day rolling window, Evening Rosary mystery, today's events).
+- `/status` — Shows scheduler health (`LIVE` vs `OFF`), `lastTickAt`, Chess rolling window, `NORTH_STAR` PBs, budget (`sent/20`), and next 5 scheduled messages.
+- `/done workout|cs|lang|chess` — Marks today's habit done and cancels remaining nudges for that habit today.
+- `/chess [today|yesterday|YYYY-MM-DD|status]` — Logs an active Chess day (supports up to 48h backfill) or prints the 7-day board strip.
+- `/pb pushups <reps> [sec] [rounds] [restSec]` — Logs a `NORTH_STAR` push-up benchmark/set and detects `PACE` and `ENDURANCE` milestones.
+- `/birthday add <Name> <MM-DD>` — Saves a recurring yearly birthday alert (`19:00` day before + `06:35` morning-of; handles `02-29` on `02-28` in non-leap years).
+- `/pause [hours]` / `/resume` — Temporarily pauses workout & push-up challenges during illness/recovery without suppressing Prayer, Calendar, CS, or Languages.
+- `/test <TYPE>` — Renders any template type immediately using your real DB state.
+- Inline buttons on alerts: `✅ Done`, `⏰ Snooze 1h`, `⏭️ Skip`, benchmark `✅ Ready` / `⏸️ Not today`.
+
+### Configuration Rules (`server/src/config/telegramCoaching.config.js`)
+- **Daily Schedule & Safeguards:** `QUIET_HOURS` `23:00–06:00`, `DAILY_BUDGET` `20` scheduled messages/day, `GRACE_WINDOW_MINUTES` `180` (3h catch-up tagged `(late)`), `VARIANT_NO_REPEAT_DAYS` `14`, and single-instance atomic MongoDB lock (`TelegramBotState`).
+- **`NORTH_STAR` Standard:** `10` rounds × `100` full-ROM push-ups completed within `60s` per round, with `60s ± 15s` rest between rounds (`1,000` reps in ~19 minutes). `PACE (X/100 in ≤60s)` and `ENDURANCE (X/10 rounds)` are tracked separately; Endurance stays locked until `PACE = 100/100`.
+- **Rolling 7-Day Chess Rule:** Evaluates distinct active local calendar dates in `[today - 6 .. today]` (`>= 5` distinct days = `COMPLIANT`, silent). Multiple games in one day count once; no Monday reset; Day 1 warm-up credits days prior to `coaching.enabledAt`.
+
+### Adding Message Variants & Running Diagnostics
+- Add new variant functions (recommended ≥ 8 per key) inside `MESSAGE_VARIANT_BANK` in `server/src/services/telegramCoachingCatalogue.service.js`.
+- Run automated tests safely (no Telegram messages sent):
+  ```powershell
+  $env:TELEGRAM_DRY_RUN='true'; node --test server/test/telegramCoachingEngine.test.js
+  ```
+- Inspect your next 7 days locally without sending:
+  ```bash
+  npm --prefix server run telegram:dry-run
+  ```
+- Inspect 48-hour delivery, latency (`sentAt - scheduledFor`), and duplicate (`0`) soak telemetry:
+  ```bash
+  npm --prefix server run telegram:soak
+  ```
+
+### Troubleshooting
+- **`401 Unauthorized`:** Check `TELEGRAM_BOT_TOKEN` in `server/.env`.
+- **`400 chat not found` / `403 bot blocked`:** Open Telegram, search `@Onwubiko_bot`, press **Start** (unblock if paused), and send `/start`.
+- **`409 Conflict` on `getUpdates`:** Ensure only **one** server process is running `polling` at a time (`instances: 1` in `ecosystem.config.cjs`).
+- **Missing scheduled alerts:** Run `/status` to check `pausedUntil`, `mutedUntil`, `quietHours` (`23:00–06:00`), or whether the habit is already marked done for today.

@@ -27,6 +27,7 @@ import {
   shouldOfferBenchmark,
 } from './northStar.service.js';
 import { getRosaryForDate, renderCoachingMessage } from './telegramCoachingCatalogue.service.js';
+import * as telegramService from './telegram.service.js';
 import { sendModuleTelegramNotification } from './telegramComposer.service.js';
 import { resolveTodayPlanForUser } from './bodyForgeTelegram.service.js';
 import { generateWorkoutSession } from './bodyweight.service.js';
@@ -1166,7 +1167,11 @@ export async function runTelegramCoachingTick({
 
       for (const deliv of recentDeliveries) {
         if (deliv.idempotencyKey) deliveredSet.add(deliv.idempotencyKey);
-        if (deliv.sentAt && getAuthoritativeNow(tz, deliv.sentAt).localDate === nowInfo.localDate) {
+        if (
+          deliv.sentAt &&
+          String(deliv.idempotencyKey || '').startsWith('coach:') &&
+          getAuthoritativeNow(tz, deliv.sentAt).localDate === nowInfo.localDate
+        ) {
           sentCountToday += 1;
         }
         if (deliv.type && Number.isInteger(deliv.variantIndex)) {
@@ -1197,7 +1202,7 @@ export async function runTelegramCoachingTick({
       });
 
       for (const item of evaluation.selected) {
-        const scheduledFor = new Date(`${nowInfo.localDate}T${item.timeHHMM}:00`);
+        const scheduledFor = new Date(`${nowInfo.localDate}T${item.timeHHMM}:00+01:00`);
         const sendRes = await sendModuleTelegramNotification({
           userId: setting.userId,
           source: item.rendered.source,
@@ -1252,9 +1257,49 @@ export async function runTelegramCoachingTick({
     }
 
     if (failureCount > 0 && totalSent === 0) {
-      await TelegramBotState.updateOne({ key: 'primary' }, { $inc: { consecutiveFailures: 1 } });
+      const updatedState = await TelegramBotState.findOneAndUpdate(
+        { key: 'primary' },
+        { $inc: { consecutiveFailures: 1 } },
+        { upsert: true, new: true }
+      ).lean();
+
+      const failures = Number(updatedState?.consecutiveFailures || 0);
+      const lastAlertMs = updatedState?.lastFailureAlertAt
+        ? new Date(updatedState.lastFailureAlertAt).getTime()
+        : 0;
+      const alertCooldownOk = !lastAlertMs || tsNow.getTime() - lastAlertMs > 6 * 3600000;
+      const fallbackChatId = String(env.TELEGRAM_CHAT_ID || '').trim() ||
+        String(settings[0]?.channels?.telegram?.chatId || '').trim();
+
+      if (failures >= 3 && alertCooldownOk && fallbackChatId) {
+        const alertRes = await telegramService
+          .sendMessage(
+            fallbackChatId,
+            `Telegram coaching delivery experienced ${failures} consecutive send failures. Check /status and server logs.`,
+            {
+              userId: settings[0]?.userId || null,
+              configuredChatId: fallbackChatId,
+              title: '[Room Zero] Scheduler Alert',
+              idempotencyKey: null,
+              fetchImpl,
+              sleepFn,
+              tokenOverride,
+              skipRatePace: true,
+            }
+          )
+          .catch(() => null);
+        if (alertRes?.ok) {
+          await TelegramBotState.updateOne(
+            { key: 'primary' },
+            { $set: { lastFailureAlertAt: tsNow } }
+          );
+        }
+      }
     } else if (totalSent > 0) {
-      await TelegramBotState.updateOne({ key: 'primary' }, { $set: { consecutiveFailures: 0, lastError: '' } });
+      await TelegramBotState.updateOne(
+        { key: 'primary' },
+        { $set: { consecutiveFailures: 0, lastError: '' } }
+      );
     }
   } finally {
     await releaseSchedulerLock({ ownerId });
@@ -1372,7 +1417,11 @@ export async function getCoachStatusSnapshot(userId, { now = getNowDate() } = {}
   let sentCountToday = 0;
   for (const d of deliveries) {
     if (d.idempotencyKey) deliveredSet.add(d.idempotencyKey);
-    if (d.sentAt && getAuthoritativeNow(tz, d.sentAt).localDate === contextBundle.localDate) {
+    if (
+      d.sentAt &&
+      String(d.idempotencyKey || '').startsWith('coach:') &&
+      getAuthoritativeNow(tz, d.sentAt).localDate === contextBundle.localDate
+    ) {
       sentCountToday += 1;
     }
   }
