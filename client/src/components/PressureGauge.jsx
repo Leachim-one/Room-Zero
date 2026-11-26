@@ -2,93 +2,79 @@ import React from 'react';
 import CountUp from './CountUp';
 
 /**
- * Animated SVG semi-circular pressure gauge for White Room cognitive telemetry.
+ * Calm solid-stroke Crucible Pressure Index gauge (Phase D4 Warm Studio tokens).
+ * Replaces neon gradient glow with high-contrast semantic tones and >= 12px captions.
  */
 export const PressureGauge = ({
   value = 0,
   max = 25,
   label = 'Pressure Index',
-  sublabel = 'Cognitive Crucible Load',
+  sublabel = 'Cognitive load score',
   size = 180,
 }) => {
   const normalizedVal = Math.min(Math.max(Number(value) || 0, 0), max);
-  const percentage = Math.min((normalizedVal / max) * 100, 100);
+  const percentage = max > 0 ? Math.min((normalizedVal / max) * 100, 100) : 0;
 
-  // Gauge geometry: radius 70, semi-circle arc length = PI * r ≈ 219.9
   const radius = 64;
   const arcLength = Math.PI * radius;
   const strokeOffset = arcLength - (arcLength * percentage) / 100;
 
-  // Color tone based on pressure level
-  let gaugeColor = '#10b981'; // emerald
-  let statusText = 'NOMINAL';
-  let statusColor = 'text-emerald-500';
+  let strokeColor = 'var(--text-secondary)';
+  let statusText = 'Steady';
+  let statusColor = 'var(--text-secondary)';
 
   if (percentage > 70) {
-    gaugeColor = '#ef4444'; // drill crimson
-    statusText = 'CRITICAL PRESSURE';
-    statusColor = 'text-rose-500';
+    strokeColor = 'var(--accent)';
+    statusText = 'Heavy load';
+    statusColor = 'var(--accent-text)';
   } else if (percentage > 40) {
-    gaugeColor = '#f59e0b'; // amber
-    statusText = 'ELEVATED TENSION';
-    statusColor = 'text-amber-500';
+    strokeColor = 'var(--warning)';
+    statusText = 'Busy';
+    statusColor = 'var(--warning-text)';
   }
 
   return (
-    <div className="flex flex-col items-center justify-center font-mono text-center select-none">
+    <div className="flex flex-col items-center justify-center font-sans text-center select-none">
       <div className="relative" style={{ width: size, height: size * 0.65 }}>
         <svg
           viewBox="0 0 160 100"
           className="w-full h-full overflow-visible"
           aria-label={`${label}: ${value}`}
         >
-          <defs>
-            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#10b981" />
-              <stop offset="50%" stopColor="#f59e0b" />
-              <stop offset="100%" stopColor="#ef4444" />
-            </linearGradient>
-          </defs>
-
-          {/* Background Track Arc */}
           <path
             d="M 16 90 A 64 64 0 0 1 144 90"
             fill="none"
-            stroke="currentColor"
+            stroke="var(--bg-elevated)"
             strokeWidth="10"
             strokeLinecap="round"
-            className="text-slate-200 dark:text-slate-800"
           />
-
-          {/* Animated Value Arc */}
           <path
             d="M 16 90 A 64 64 0 0 1 144 90"
             fill="none"
-            stroke="url(#gaugeGradient)"
+            stroke={strokeColor}
             strokeWidth="10"
             strokeLinecap="round"
             strokeDasharray={arcLength}
             strokeDashoffset={strokeOffset}
-            className="transition-all duration-1000 ease-out"
+            style={{ transition: 'stroke-dashoffset 600ms ease-out' }}
           />
         </svg>
 
-        {/* Center Readout */}
         <div className="absolute inset-0 flex flex-col items-center justify-end pb-1">
-          <span className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          <span className="text-3xl font-bold tracking-tight text-[var(--text-primary)] font-display tabular-nums">
             <CountUp to={value} />
           </span>
-          <span className={`text-[10px] font-bold uppercase tracking-wider ${statusColor}`}>
+          <span className="text-xs font-semibold" style={{ color: statusColor }}>
             {statusText}
           </span>
         </div>
       </div>
 
-      <div className="mt-2 text-center">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+      <div className="mt-2 text-center space-y-0.5">
+        <span className="text-sm font-semibold text-[var(--text-primary)] block">
           {label}
         </span>
-        <span className="text-[10px] text-slate-400 block tracking-tight">
+        <span className="text-xs text-[var(--text-muted)] block">
           {sublabel}
         </span>
       </div>

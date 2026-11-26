@@ -2,32 +2,33 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { HelpCircle } from 'lucide-react';
 import { describeTimePressure, TIME_PRESSURE_CONFIG } from '../utils/timePressure';
 
-const TONE_STYLES = {
+const TONE_MAP = {
   baseline: {
-    valueText: 'text-sky-600 dark:text-sky-400',
-    fillBar: 'bg-sky-500',
-    badge: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/25',
-  },
-  tighter: {
-    valueText: 'text-amber-600 dark:text-amber-400',
-    fillBar: 'bg-amber-500',
-    badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25',
+    fill: 'var(--text-secondary)',
+    value: 'var(--text-primary)',
   },
   looser: {
-    valueText: 'text-emerald-600 dark:text-emerald-400',
-    fillBar: 'bg-emerald-500',
-    badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
+    fill: 'var(--info)',
+    value: 'var(--info-text)',
+  },
+  tighter: {
+    fill: 'var(--warning)',
+    value: 'var(--warning-text)',
+  },
+  max: {
+    fill: 'var(--accent)',
+    value: 'var(--accent-text)',
   },
 };
 
 /**
- * Shared Time Pressure display across Drills, Languages Writing, Language Spelling, and Stats.
- * Renders a 100% baseline marker, configured cap readout, plain-language subtitle, and tooltip.
+ * Shared PressureMeter / TimePressureChip component across Drills, Languages, Writing, and Stats.
+ * Preserves every existing prop & data-testid while applying the calm, restrained Warm Studio design.
  */
 export function TimePressureChip({
   pressurePct = 100,
   maxPct = TIME_PRESSURE_CONFIG.DEFAULT_MAX_PCT,
-  variant = 'default', // 'default' | 'compact' | 'card'
+  variant = 'default', // 'default' | 'compact' | 'card' | 'full'
   showSubtitle = true,
   testId = 'time-pressure-chip',
   className = '',
@@ -40,7 +41,8 @@ export function TimePressureChip({
   const tooltipOpen = hoverOpen || pinnedOpen;
 
   const info = describeTimePressure(pressurePct, maxPct);
-  const tone = TONE_STYLES[info.state] || TONE_STYLES.baseline;
+  const toneKey = info.value > 145 ? 'max' : info.state;
+  const tone = TONE_MAP[toneKey] || TONE_MAP.baseline;
 
   useEffect(() => {
     if (!tooltipOpen) return undefined;
@@ -48,8 +50,7 @@ export function TimePressureChip({
     const updateAlignment = () => {
       const rect = rootRef.current?.getBoundingClientRect();
       if (!rect || typeof window === 'undefined') return;
-      // Align right edge when opening near the right side of narrow/mobile screens.
-      setAlignRight(rect.left + 260 > window.innerWidth - 12);
+      setAlignRight(rect.left + 280 > window.innerWidth - 16);
     };
     updateAlignment();
 
@@ -74,37 +75,48 @@ export function TimePressureChip({
   }, [tooltipOpen]);
 
   const isCompact = variant === 'compact';
-  const isCard = variant === 'card';
-
-  const containerStyle = isCard
-    ? 'w-full rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/50 px-3 py-2.5'
-    : isCompact
-    ? 'rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] px-2.5 py-1.5'
-    : 'rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] px-3 py-1.5';
 
   return (
     <div
       ref={rootRef}
       data-testid={testId}
-      className={`relative font-mono text-xs ${isCard ? 'block' : 'inline-flex flex-col'} ${containerStyle} ${className}`}
+      className={className}
+      style={{
+        position: 'relative',
+        width: '100%',
+        padding: isCompact ? '10px 14px' : '14px 16px',
+        borderRadius: 'var(--r-lg)',
+        background: 'var(--bg-surface)',
+        border: '1px solid var(--border-subtle)',
+        fontFamily: 'var(--font-sans)',
+      }}
     >
-      {/* Top Row: Label, Percentage, Baseline Delta Pill, Tooltip Button */}
-      <div className="flex items-center justify-between gap-2 min-w-0">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-slate-500 dark:text-slate-400">Pressure:</span>
+      {/* Top row: Label ("Pressure") + Tabular percentage + 44x44 help button */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          minHeight: 32,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
+          <span style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-secondary)' }}>
+            Pressure
+          </span>
           <span
             data-testid={`${testId}-value`}
-            className={`font-bold tabular-nums ${tone.valueText}`}
+            className="rz-num"
+            style={{
+              fontSize: isCompact ? 16 : 20,
+              fontWeight: 700,
+              color: tone.value,
+              lineHeight: 1.2,
+            }}
           >
             {info.formattedValue}%
           </span>
-          {!isCompact && (
-            <span
-              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border leading-none whitespace-nowrap ${tone.badge}`}
-            >
-              {info.shortLabel}
-            </span>
-          )}
         </div>
 
         <button
@@ -121,68 +133,140 @@ export function TimePressureChip({
           onMouseLeave={() => setHoverOpen(false)}
           onFocus={() => setHoverOpen(true)}
           onBlur={() => setHoverOpen(false)}
-          className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-full p-0.5 shrink-0 transition-colors"
+          style={{
+            minWidth: 44,
+            minHeight: 44,
+            margin: '-8px -10px -8px 0',
+            border: 'none',
+            borderRadius: 'var(--r-md)',
+            background: 'transparent',
+            color: 'var(--text-muted)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            flexShrink: 0,
+          }}
         >
-          <HelpCircle className="w-3.5 h-3.5" />
+          <HelpCircle size={18} strokeWidth={1.75} />
         </button>
       </div>
 
-      {/* Baseline Scale Bar with Explicit 100% Baseline Tick and Max Cap */}
-      <div className="mt-1.5 space-y-1">
+      {/* Slim 7px track with crisp 100% baseline tick */}
+      <div style={{ marginTop: 6 }}>
         <div
-          className="relative h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-visible"
-          aria-hidden="true"
+          style={{
+            position: 'relative',
+            height: 7,
+            width: '100%',
+            borderRadius: 'var(--r-full)',
+            background: 'var(--bg-elevated)',
+            overflow: 'visible',
+          }}
         >
           <div
-            className={`h-full rounded-full transition-all duration-300 ${tone.fillBar}`}
-            style={{ width: `${info.barPercent}%` }}
+            style={{
+              height: '100%',
+              width: `${info.barPercent}%`,
+              borderRadius: 'var(--r-full)',
+              background: tone.fill,
+              transition: 'width 180ms ease-out',
+            }}
           />
-          {/* 100% Baseline Marker */}
           <span
             data-testid={`${testId}-baseline-marker`}
-            title="100% Baseline"
-            className="absolute -top-0.5 bottom-[-2px] w-0.5 bg-slate-900 dark:bg-white rounded-full"
-            style={{ left: `${info.baselineBarPercent}%`, transform: 'translateX(-50%)' }}
+            title="100% baseline"
+            style={{
+              position: 'absolute',
+              left: `${info.baselineBarPercent}%`,
+              top: -3,
+              bottom: -3,
+              width: 2,
+              background: 'var(--text-primary)',
+              borderRadius: 1,
+              transform: 'translateX(-50%)',
+            }}
           />
         </div>
 
-        <div className="flex items-center justify-between text-[9px] text-slate-400 leading-none">
-          <span>50%</span>
-          <span className="font-semibold text-slate-600 dark:text-slate-300">
-            100% base
+        {/* Scale labels (minimum 12px, 100 baseline centered under tick) */}
+        <div
+          className="rz-num"
+          style={{
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginTop: 6,
+            fontSize: 12,
+            color: 'var(--text-muted)',
+            lineHeight: 1.2,
+          }}
+        >
+          <span>{TIME_PRESSURE_CONFIG.BAR_MIN_PCT}</span>
+          <span
+            style={{
+              position: 'absolute',
+              left: `${info.baselineBarPercent}%`,
+              transform: 'translateX(-50%)',
+              color: 'var(--text-secondary)',
+              fontWeight: 500,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            100 baseline
           </span>
           <span data-testid={`${testId}-max-cap`}>Max {info.formattedMax}%</span>
         </div>
       </div>
 
-      {/* Plain-language Subtitle */}
+      {/* Plain-word status sentence */}
       {showSubtitle && (
         <div
           data-testid={`${testId}-subtitle`}
-          className="mt-1 text-[10px] font-sans text-slate-500 dark:text-slate-400 leading-snug"
+          style={{
+            marginTop: 8,
+            fontSize: isCompact ? 13 : 14,
+            color: 'var(--text-secondary)',
+            lineHeight: 1.4,
+          }}
         >
           {info.subtitle}
         </div>
       )}
 
-      {/* Accessible Tooltip */}
+      {/* Accessible Help Popover */}
       {tooltipOpen && (
         <div
           id={tooltipId}
           role="tooltip"
           data-testid={`${testId}-tooltip`}
-          className={`absolute top-full mt-2 z-50 w-64 max-w-[calc(100vw-2rem)] p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-[11px] font-sans leading-relaxed shadow-xl ${
-            alignRight ? 'right-0' : 'left-0'
-          }`}
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 8px)',
+            ...(alignRight ? { right: 0 } : { left: 0 }),
+            zIndex: 'var(--z-sheet)',
+            width: 280,
+            maxWidth: 'calc(100vw - 32px)',
+            padding: 12,
+            borderRadius: 'var(--r-md)',
+            border: '1px solid var(--border-strong)',
+            background: 'var(--bg-elevated)',
+            color: 'var(--text-secondary)',
+            fontSize: 13,
+            lineHeight: 1.45,
+            boxShadow: 'var(--shadow-md)',
+          }}
         >
-          <div className="font-mono font-bold text-[10px] uppercase tracking-wider text-slate-900 dark:text-white mb-1">
-            Adaptive Time Pressure
+          <div style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>
+            Adaptive clock pressure
           </div>
-          <p>{info.tooltip}</p>
+          <p style={{ margin: 0 }}>{info.tooltip}</p>
         </div>
       )}
     </div>
   );
 }
 
+export const PressureMeter = TimePressureChip;
 export default TimePressureChip;

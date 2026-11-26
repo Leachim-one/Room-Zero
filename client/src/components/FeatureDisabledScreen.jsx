@@ -27,20 +27,20 @@ export default function FeatureDisabledScreen({ featureId }) {
     <div
       data-testid="feature-disabled-screen"
       data-feature-id={featureId}
-      className="max-w-xl mx-auto my-12 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-sm text-center space-y-5 font-mono"
+      className="max-w-xl mx-auto my-10 p-6 sm:p-8 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center space-y-5 font-sans"
     >
-      <div className="mx-auto w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300">
-        <Power className="w-6 h-6" />
+      <div className="mx-auto w-12 h-12 rounded-[10px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)]">
+        <Power className="w-6 h-6" strokeWidth={1.75} />
       </div>
 
       <div className="space-y-2">
-        <span className="inline-block px-2.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-bold uppercase tracking-widest">
-          Feature Turned Off
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[var(--warning-tint)] border border-[var(--warning-border)] text-[var(--warning-text)] text-xs font-semibold">
+          Feature turned off
         </span>
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] font-display">
           {label} is currently turned off
         </h1>
-        <p className="text-xs sm:text-sm font-sans text-slate-600 dark:text-slate-400 leading-relaxed">
+        <p className="text-sm font-sans text-[var(--text-secondary)] leading-relaxed">
           All of your saved progress, history, and telemetry for {label} are safely preserved.
           {parentDef
             ? ` Turning it back on will also enable ${parentDef.label} if needed.`
@@ -54,27 +54,27 @@ export default function FeatureDisabledScreen({ featureId }) {
           data-testid="feature-disabled-enable-btn"
           onClick={handleEnable}
           disabled={enabling}
-          className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+          className="min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--accent-ink)] text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
         >
-          <Power className="w-3.5 h-3.5" />
+          <Power className="w-4 h-4" strokeWidth={1.75} />
           <span>{enabling ? 'Turning on...' : `Turn on ${label}`}</span>
         </button>
 
         <Link
           to="/settings"
           data-testid="feature-disabled-settings-link"
-          className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+          className="min-h-[44px] px-4 py-2.5 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-[var(--text-primary)] text-sm font-medium inline-flex items-center gap-2 transition-colors"
         >
-          <Settings className="w-3.5 h-3.5" />
+          <Settings className="w-4 h-4" strokeWidth={1.75} />
           <span>Open Settings</span>
         </Link>
 
         <Link
           to="/"
           data-testid="feature-disabled-dashboard-link"
-          className="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
+          className="min-h-[44px] px-4 py-2.5 rounded-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-medium inline-flex items-center gap-1.5 transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
           <span>Dashboard</span>
         </Link>
       </div>

@@ -354,3 +354,11 @@ All assumptions and architectural decisions made while planning and implementing
   3. Keep the French Dictation `Check dictation` summary bar sticky in the lower thumb zone above the bottom navigation (`O6`).
   4. Use a tight 3-column track grid (`repeat(3, minmax(0, 1fr))`, `13.5 px`, `6 px` horizontal padding) in `SegmentedControl` whenever there are 3 options whose labels fit cleanly within `12` characters (e.g. `Asụsụ Ịgbò | Français | English`), preventing awkward `2 + 1` mobile rows while maintaining `>= 44 px` height and zero overflow down to `360 px`.
 - **Why:** Keeps listening flow uncluttered, eliminates harsh contrast flashes in dark mode without altering functional catalogue structure, keeps primary submit CTAs reachable without scrolling past long forms, and preserves visual symmetry in 3-language switchers.
+
+### `D-22` — Stage 1 (`D0`–`D3`) Approval & Production Implementation Defaults
+- **Decision:** User approved `DESIGN_APPROVAL.md` (`"approved"`). Execute Phases `D4`–`D9` on branch `design/redesign` with these confirmed defaults:
+  1. **Adaptive Mobile Bottom Navigation:** Show up to 5 bottom slots (`Today`, `CS`, `Lang`, `Body`, `More` bottom sheet for `Drills`, `Chess Lab`, `Calendar`, `Settings` when `> 5` modules are enabled; render direct links when `<= 5` modules are enabled so toggle-reduced configurations work directly and maintain `>= 44×44 px` targets down to `320 px`).
+  2. **French Dictation `English meaning`:** Default collapsed with an accessible one-tap `Show / Hide` toggle.
+  3. **Self-Hosted Open-Licence Fonts:** Bundle `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` (SIL OFL 1.1) with zero external Google Fonts network requests.
+  4. **Explicit Sign-Off & E2E Compatibility:** Apply approved cosmetic copy updates (`MC-01`–`MC-12`) and visual redesigns including `bodyforge-catalogue` and `chess-learn` while preserving structure, behavior, `data-testid`s, and existing E2E locator contracts (`Begin training`, `Kiyotaka`, `trainee@roomzero.org`, `Toggle theme`, `Start Crucible Match`, `Workout Chamber Ready`, `Calisthenic Motion Bank`, `Workouts Completed`).
+- **Why:** Locks approved Stage 1 baseline unambiguously so `D4`–`D9` execute deterministically with zero regressions.

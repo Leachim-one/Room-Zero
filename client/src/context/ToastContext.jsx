@@ -42,23 +42,27 @@ export const ToastProvider = ({ children }) => {
     switch (type) {
       case 'success':
         return {
-          border: 'border-emerald-500/40 bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300',
-          icon: <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />,
+          border: 'border-[var(--success-border)] bg-[var(--bg-surface)] text-[var(--text-primary)]',
+          titleColor: 'text-[var(--success-text)]',
+          icon: <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" strokeWidth={1.75} />,
         };
       case 'error':
         return {
-          border: 'border-rose-500/40 bg-white dark:bg-slate-900 text-rose-800 dark:text-rose-300',
-          icon: <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />,
+          border: 'border-[var(--danger-border)] bg-[var(--bg-surface)] text-[var(--text-primary)]',
+          titleColor: 'text-[var(--danger-text)]',
+          icon: <AlertCircle className="w-4 h-4 text-[var(--danger)] shrink-0" strokeWidth={1.75} />,
         };
       case 'warning':
         return {
-          border: 'border-amber-500/40 bg-white dark:bg-slate-900 text-amber-800 dark:text-amber-300',
-          icon: <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />,
+          border: 'border-[var(--warning-border)] bg-[var(--bg-surface)] text-[var(--text-primary)]',
+          titleColor: 'text-[var(--warning-text)]',
+          icon: <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0" strokeWidth={1.75} />,
         };
       default:
         return {
-          border: 'border-sky-500/40 bg-white dark:bg-slate-900 text-sky-800 dark:text-sky-300',
-          icon: <Info className="w-4 h-4 text-sky-500 shrink-0" />,
+          border: 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]',
+          titleColor: 'text-[var(--info-text)]',
+          icon: <Info className="w-4 h-4 text-[var(--info)] shrink-0" strokeWidth={1.75} />,
         };
     }
   };
@@ -69,33 +73,34 @@ export const ToastProvider = ({ children }) => {
       {/* Toast Render Portal / Container */}
       <div
         aria-live="polite"
-        className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
+        className="fixed bottom-[calc(var(--bottom-nav-h)+var(--safe-bottom)+12px)] md:bottom-6 right-4 sm:right-6 left-4 sm:left-auto z-[70] flex flex-col gap-2 sm:max-w-sm pointer-events-none"
       >
         {toasts.map((t) => {
-          const { border, icon } = getToastStyles(t.type);
+          const { border, titleColor, icon } = getToastStyles(t.type);
           return (
             <div
               key={t.id}
-              className={`p-3.5 rounded-xl border shadow-lg pointer-events-auto flex items-start gap-3 animate-fade-in font-mono text-xs ${border}`}
+              className={`p-3.5 rounded-[14px] border pointer-events-auto flex items-start gap-3 font-sans text-sm ${border}`}
+              style={{ boxShadow: 'var(--shadow-md)' }}
             >
               <div className="mt-0.5">{icon}</div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 {t.title && (
-                  <h5 className="font-bold uppercase tracking-wider text-[11px] mb-0.5">
+                  <h5 className={`font-semibold text-sm leading-snug mb-0.5 ${titleColor}`}>
                     {t.title}
                   </h5>
                 )}
-                <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
+                <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
                   {t.message}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => removeToast(t.id)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded"
+                className="min-w-[44px] min-h-[44px] -my-2 -mr-2 inline-flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-[10px] cursor-pointer shrink-0"
                 aria-label="Dismiss notification"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
           );
