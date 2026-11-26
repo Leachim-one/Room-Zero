@@ -36,8 +36,26 @@ const envSchema = z.object({
   CARDIO_RATE_LIMIT_MAX: z.coerce.number().int().min(5).max(5000).optional().default(30),
   TELEGRAM_BOT_TOKEN: z.string().trim().optional().default(''),
   TELEGRAM_CHAT_ID: z.string().trim().optional().default(''),
-  TELEGRAM_DRY_RUN: z.coerce.boolean().optional().default(false),
-  TELEGRAM_SCHEDULER_ENABLED: z.coerce.boolean().optional().default(false),
+  TELEGRAM_DRY_RUN: z
+    .preprocess(
+      (v) =>
+        typeof v === 'string'
+          ? ['true', '1', 'yes', 'on'].includes(v.trim().toLowerCase())
+          : Boolean(v ?? false),
+      z.boolean()
+    )
+    .optional()
+    .default(false),
+  TELEGRAM_SCHEDULER_ENABLED: z
+    .preprocess(
+      (v) =>
+        typeof v === 'string'
+          ? ['true', '1', 'yes', 'on'].includes(v.trim().toLowerCase())
+          : Boolean(v ?? false),
+      z.boolean()
+    )
+    .optional()
+    .default(false),
   USER_NAME: z.string().trim().optional().default('Michael'),
   // Optional Google PageSpeed Insights API Key for Online Opportunities site speed checks
   PAGESPEED_API_KEY: z.string().trim().optional().default(''),
