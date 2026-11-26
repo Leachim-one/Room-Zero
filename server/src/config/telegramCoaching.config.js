@@ -17,7 +17,7 @@ export const NORTH_STAR = Object.freeze({
 
 export const TELEGRAM_COACHING_CONFIG = {
   TIMEZONE: 'Africa/Porto-Novo', // UTC+1, explicit IANA timezone (no DST)
-  USER_NAME: 'Michael',
+  USER_NAME: 'Oji Michael',
 
   QUIET_HOURS: {
     start: '23:00',

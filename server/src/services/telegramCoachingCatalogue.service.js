@@ -615,7 +615,7 @@ export function renderCoachingMessage({
   testTotal = null,
 } = {}) {
   const localDate = context.localDate || '2026-11-26';
-  const name = context.name || TELEGRAM_COACHING_CONFIG.USER_NAME || 'Michael';
+  const name = context.name || TELEGRAM_COACHING_CONFIG.USER_NAME || 'Oji Michael';
   const northStarText = context.northStarText || formatNorthStarSummary(context.northStarState || {});
 
   let source = 'encouragement';

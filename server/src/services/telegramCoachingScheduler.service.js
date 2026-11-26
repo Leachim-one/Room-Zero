@@ -631,7 +631,7 @@ export async function buildUserCoachingContext(
   });
 
   const fullName = user?.name ? String(user.name).trim() : env.USER_NAME || TELEGRAM_COACHING_CONFIG.USER_NAME || 'Oji Michael';
-  const name = fullName.split(' ')[0];
+  const name = fullName;
   const northStarText = formatNorthStarSummary(northStarState);
 
   const completedToday = [];

@@ -56,7 +56,7 @@ const envSchema = z.object({
     )
     .optional()
     .default(false),
-  USER_NAME: z.string().trim().optional().default('Michael'),
+  USER_NAME: z.string().trim().optional().default('Oji Michael'),
   // Optional Google PageSpeed Insights API Key for Online Opportunities site speed checks
   PAGESPEED_API_KEY: z.string().trim().optional().default(''),
   // Optional comma-separated OpenStreetMap Overpass API endpoints (tried in order)
