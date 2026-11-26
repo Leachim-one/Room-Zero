@@ -1,0 +1,215 @@
+/* Responsive Layout & Navigation Rules — Scoped to .rz-ds-root */
+
+.rz-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.rz-shell-chess-lock {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.rz-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-top: var(--safe-top);
+}
+
+.rz-topbar-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  height: var(--header-h);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rz-desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-subtle);
+  overflow-x: auto;
+}
+
+.rz-desktop-user {
+  display: none;
+}
+
+.rz-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 20px var(--gutter-mobile) calc(var(--bottom-nav-h) + var(--safe-bottom) + 32px);
+}
+
+.rz-main-sticky-pad {
+  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 96px);
+}
+
+.rz-main-chess-lock {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 8px 12px calc(var(--bottom-nav-h) + var(--safe-bottom) + 4px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rz-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-nav);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  padding: 4px 4px calc(4px + var(--safe-bottom));
+  min-height: var(--bottom-nav-h);
+}
+
+.rz-sticky-action-bar {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 8px);
+  z-index: var(--z-sticky);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-md);
+}
+
+/* Intrinsic Responsive Grids */
+.rz-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+
+.rz-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.rz-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rz-grid-accents {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.rz-grid-filter-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.rz-only-desktop {
+  display: none;
+}
+
+.rz-mobile-only {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rz-desktop-only-block {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .rz-grid-filter-controls {
+    grid-template-columns: minmax(220px, 1.5fr) repeat(3, minmax(0, 1fr));
+  }
+  .rz-mobile-only {
+    display: none;
+  }
+  .rz-desktop-only-block {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) {
+  .rz-topbar-inner {
+    padding: 0 24px;
+  }
+  .rz-desktop-nav {
+    display: flex;
+  }
+  .rz-main {
+    padding: 28px 24px 48px;
+  }
+  .rz-main-sticky-pad {
+    padding-bottom: 48px;
+  }
+  .rz-main-chess-lock {
+    padding: 12px 24px 16px;
+  }
+  .rz-bottom-nav {
+    display: none;
+  }
+  .rz-sticky-action-bar {
+    position: static;
+    box-shadow: none;
+    border-color: var(--border-subtle);
+  }
+  .rz-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rz-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rz-only-desktop {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1180px) {
+  .rz-desktop-user {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rz-split-rail {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .rz-split-map {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: start;
+  }
+}

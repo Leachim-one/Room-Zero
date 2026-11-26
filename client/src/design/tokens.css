@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Room Zero Design System v2 Tokens (Phase D2 — Strictly Scoped to .rz-ds-root)
+   Zero leakage into live application pages until explicit Phase D4 rollout.
+   ========================================================================== */
+
+.rz-ds-root {
+  --font-display: 'Plus Jakarta Sans Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid Type Scale (12px strict floor, 16px body & form inputs to prevent iOS zoom) */
+  --text-h1: clamp(1.625rem, 1.38rem + 0.95vw, 2rem);      /* 26px -> 32px */
+  --text-h2: clamp(1.3125rem, 1.18rem + 0.5vw, 1.5rem);    /* 21px -> 24px */
+  --text-h3: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);    /* 18px -> 20px */
+  --text-body: 1rem;                                        /* 16px */
+  --text-secondary: 0.875rem;                               /* 14px */
+  --text-caption: 0.75rem;                                  /* 12px minimum */
+
+  /* 8px Spatial Grid (4px half-step only for tight internal pairing) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* Modest Radius Scale */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-full: 9999px;
+
+  /* Safe-area & Layout Dimensions */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gutter-mobile: 16px;
+  --container-max: 1120px;
+  --measure-prose: 65ch;
+  --header-h: 56px;
+  --bottom-nav-h: 64px;
+
+  /* Z-Index Scale */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-map-ui: 30;
+  --z-nav: 40;
+  --z-sheet: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* Elevation */
+  --shadow-sm: none;
+  --shadow-md: none;
+
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Warm Graphite Dark Theme (Default) — Pre-verified WCAG 2.2 AA Contrast */
+.rz-ds-root[data-rz-theme='dark'] {
+  color-scheme: dark;
+  --bg-canvas: #121110;
+  --bg-surface: #1A1917;
+  --bg-elevated: #23211E;
+  --bg-inset: #161513;
+  --bg-scrim: rgba(10, 9, 8, 0.72);
+
+  --border-subtle: #2E2B27;
+  --border-strong: #7A736A; /* 3.75:1 vs #1A1917, 3.43:1 vs #23211E (AA UI >= 3:1) */
+
+  --text-primary: #F5F2EB;   /* 15.71:1 on #1A1917 */
+  --text-secondary: #C2BBB0; /* 9.23:1 on #1A1917 */
+  --text-muted: #9B9489;     /* 5.85:1 on #1A1917, 5.35:1 on #23211E (AA >= 4.5:1) */
+
+  --accent: #F26B21;         /* Derived from Room Zero Orange */
+  --accent-hover: #FF7E38;
+  --accent-ink: #14110F;     /* 6.18:1 on #F26B21 (AA >= 4.5:1) */
+  --accent-text: #FF8E4D;    /* 7.72:1 on #1A1917 */
+  --accent-tint: #2B2019;
+  --accent-border: #C46028;
+
+  --focus-ring: #FF9E64;     /* 9.28:1 vs #121110 */
+
+  --success: #4ADE80;
+  --success-text: #86EFAC;
+  --success-tint: #17271D;
+  --success-border: #2D6B45;
+
+  --warning: #FBBF24;
+  --warning-text: #FCD34D;
+  --warning-tint: #282114;
+  --warning-border: #8A6414;
+
+  --danger: #FB7185;
+  --danger-text: #FDA4AF;
+  --danger-tint: #2B171B;
+  --danger-border: #9F3548;
+
+  --info: #60A5FA;
+  --info-text: #93C5FD;
+  --info-tint: #17202D;
+  --info-border: #2F5D99;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+
+/* Warm Stone Light Theme — Pre-verified WCAG 2.2 AA Contrast */
+.rz-ds-root[data-rz-theme='light'] {
+  color-scheme: light;
+  --bg-canvas: #F7F5F0;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #EFECE6;
+  --bg-inset: #F1EEE8;
+  --bg-scrim: rgba(28, 26, 23, 0.48);
+
+  --border-subtle: #E4DFD5;
+  --border-strong: #787168; /* >= 3.9:1 vs #EFECE6, 4.7:1 vs #FFF */
+
+  --text-primary: #1C1A17;   /* 17.36:1 on #FFFFFF */
+  --text-secondary: #4E4942; /* 8.91:1 on #FFFFFF */
+  --text-muted: #666058;     /* 5.25:1 on #EFECE6, 6.18:1 on #FFFFFF (AA >= 4.5:1) */
+
+  --accent: #C2410C;
+  --accent-hover: #9A3412;
+  --accent-ink: #FFFFFF;     /* 5.18:1 on #C2410C (AA >= 4.5:1) */
+  --accent-text: #B83D0B;    /* 5.66:1 on #FFFFFF */
+  --accent-tint: #FFF3ED;
+  --accent-border: #D97745;
+
+  --focus-ring: #9A3412;
+
+  --success: #15803D;
+  --success-text: #166534;
+  --success-tint: #ECFDF3;
+  --success-border: #68B384;
+
+  --warning: #B45309;
+  --warning-text: #92400E;
+  --warning-tint: #FEF8EC;
+  --warning-border: #C48A34;
+
+  --danger: #B91C1C;
+  --danger-text: #991B1B;
+  --danger-tint: #FEF1F2;
+  --danger-border: #D16870;
+
+  --info: #1D4ED8;
+  --info-text: #1E40AF;
+  --info-tint: #EFF6FF;
+  --info-border: #6894DE;
+
+  --shadow-sm: 0 1px 2px rgba(28, 26, 23, 0.05);
+  --shadow-md: 0 8px 24px rgba(28, 26, 23, 0.10);
+}
+
+/* Scoped Typography & Reset Inside Preview Root Only */
+.rz-ds-root *,
+.rz-ds-root *::before,
+.rz-ds-root *::after {
+  box-sizing: border-box;
+}
+
+.rz-ds-root h1,
+.rz-ds-root h2,
+.rz-ds-root h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.rz-ds-root h1 { font-size: var(--text-h1); font-weight: 700; line-height: 1.18; }
+.rz-ds-root h2 { font-size: var(--text-h2); font-weight: 700; line-height: 1.24; }
+.rz-ds-root h3 { font-size: var(--text-h3); font-weight: 600; line-height: 1.3; }
+
+.rz-ds-root .rz-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.rz-ds-root .rz-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.rz-ds-root .rz-prose {
+  max-width: var(--measure-prose);
+}
+
+/* Focus Ring Guarantee */
+.rz-ds-root :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Form Input 16px Floor (Prevents iOS Safari Auto-Zoom) */
+.rz-ds-root input,
+.rz-ds-root select,
+.rz-ds-root textarea {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+/* Tab Scrollbar Hide + Edge Fade Helper */
+.rz-tabs-scroller {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.rz-tabs-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle Pulse Skeleton */
+@keyframes rz-shimmer {
+  0% { opacity: 0.45; }
+  50% { opacity: 0.78; }
+  100% { opacity: 0.45; }
+}
+.rz-skeleton-pulse {
+  animation: rz-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rz-ds-root *,
+  .rz-ds-root *::before,
+  .rz-ds-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { NowProvider } from './context/NowContext';
@@ -25,6 +25,9 @@ import AnimationQAPage from './pages/AnimationQAPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
+const DesignSystemShowcase = lazy(() => import('./design/DesignSystemShowcase'));
+const DesignPreviewRouter = lazy(() => import('./design/DesignPreviewRouter'));
+
 export default function App() {
   return (
     <ErrorBoundary name="White Room Operating System">
@@ -35,6 +38,28 @@ export default function App() {
               <ToastProvider>
               <FeatureTogglesProvider>
               <Routes>
+              {/* Isolated Phase D2–D3 Redesign Showcase & Previews */}
+              <Route
+                path="/dev/design-system"
+                element={
+                  <ErrorBoundary name="Design System Showcase">
+                    <Suspense fallback={<div style={{ padding: 24 }}>Loading design system…</div>}>
+                      <DesignSystemShowcase />
+                    </Suspense>
+                  </ErrorBoundary>
+                }
+              />
+              <Route
+                path="/dev/preview/:slug"
+                element={
+                  <ErrorBoundary name="Design Preview Workspace">
+                    <Suspense fallback={<div style={{ padding: 24 }}>Loading preview…</div>}>
+                      <DesignPreviewRouter />
+                    </Suspense>
+                  </ErrorBoundary>
+                }
+              />
+
               {/* Public Auth Routes */}
               <Route
                 path="/login"
