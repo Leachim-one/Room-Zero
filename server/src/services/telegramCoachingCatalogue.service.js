@@ -530,14 +530,38 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
       `Tomorrow belongs to the rested.`,
   ],
   GOODNIGHT: [
-    ({ name, winsSummary }) => `Goodnight, ${name}. ${winsSummary}\nStep away from screens, rest easy, and wake up sharp tomorrow.`,
-    ({ name, winsSummary }) => `Rest well tonight, ${name}. ${winsSummary}\nTomorrow is waiting with fresh energy.`,
-    ({ name, winsSummary }) => `Goodnight, ${name}! ${winsSummary}\nSleep deep — you earned your rest today.`,
-    ({ name, winsSummary }) => `Shutting down the desk cleanly, ${name}. ${winsSummary}\nPeaceful sleep tonight.`,
-    ({ name, winsSummary }) => `Lights dimming soon, ${name}. ${winsSummary}\nProtect 7+ hours of sleep and let your body rebuild.`,
-    ({ name, winsSummary }) => `Goodnight, ${name}. ${winsSummary}\nLeave tomorrow's worries for tomorrow morning.`,
-    ({ name, winsSummary }) => `Closing the day with gratitude, ${name}. ${winsSummary}\nRest soundly.`,
-    ({ name, winsSummary }) => `Have a peaceful night, ${name}. ${winsSummary}\nPrayer cue follows in a moment.`,
+    ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
+      `Closing the day together — here is where today stood:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `A little progress every day is a step closer toward success — keep up this consistency and you will become great.\n\n` +
+      `Alright, have a peaceful night, ${fullName}. Evening Rosary cue follows in a moment.`,
+    ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
+      `End-of-day check-in before rest:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `Small honest deposits each day stack into mastery over time. Stay consistent and watch how far you go.\n\n` +
+      `Have a restful night, ${fullName} — prayer time comes next.`,
+    ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
+      `Here's your full daily summary before turning in:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `Every bit of progress every single day moves you one step closer to greatness. Consistency builds what talent alone cannot.\n\n` +
+      `Sleep peacefully tonight, ${fullName}.`,
+    ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
+      `Before screens go dark tonight, let's review the whole board:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `Remember: a little progress daily adds up to huge results. Keep showing up consistently — you will be great.\n\n` +
+      `Alright, have a good night, ${fullName}.`,
+    ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
+      `Goodnight review — honest accounting of today:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `Little progress every day is a step further toward success. Protect that daily consistency and greatness takes care of itself.\n\n` +
+      `Rest easy tonight, ${fullName}.`,
+    ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
+      `Shutting down the desk cleanly — today's ledger:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `Steady, unglamorous progress each day is how champions are forged. Keep your consistency tight — you're built for greatness.\n\n` +
+      `Alright, have a nice night, ${fullName}.`,
+    ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
+      `Day wrap-up before sleep:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `Even small steps forward every day pull you steadily closer to success. Stay faithful to the routine and you will be great.\n\n` +
+      `Peaceful night ahead, ${fullName}.`,
+    ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
+      `Closing the book on today:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `A little progress every day is another brick on the road to success — keep the consistency alive and nothing can stop your growth.\n\n` +
+      `Have a restful goodnight, ${fullName}. Evening Prayer & Rosary follow shortly.`,
   ],
   PRAYER_ROSARY: [
     ({ setName, mysteriesBlock }) => `Evening Prayer Time. Offer tonight cleanly in gratitude & peace.\n\nToday's Rosary — The ${setName} Mysteries:\n${mysteriesBlock}`,
@@ -861,9 +885,40 @@ export function renderCoachingMessage({
     title = `Goodnight Recap${lateTag}`;
     const pick = pickVariant('GOODNIGHT', recentVariantIndices, localDate);
     variantIndex = pick.variantIndex;
+
+    const completed = Array.isArray(context.completedToday) ? context.completedToday : [];
+    const missed = Array.isArray(context.missedToday) ? context.missedToday : [];
+    const fullName = context.fullName || name;
+
+    let recapBlock = '';
+    let followupLine = '';
+    if (completed.length > 0 || missed.length > 0) {
+      const blocks = [];
+      if (completed.length > 0) {
+        blocks.push(`✅ Completed today:\n${completed.map((item) => `• ${item}`).join('\n')}`);
+      }
+      if (missed.length > 0) {
+        blocks.push(`⚠️ Not completed today:\n${missed.map((item) => `• ${item}`).join('\n')}`);
+      }
+      recapBlock = blocks.join('\n\n');
+
+      if (completed.length > 0 && missed.length > 0) {
+        followupLine = `You completed ${completed.join(' and ')}, but you couldn't complete ${missed.join(' and ')} today — push harder next time to get everything done cleanly.`;
+      } else if (missed.length === 0) {
+        followupLine = `Full clean sweep today! You completed every single commitment you set for yourself.`;
+      } else {
+        followupLine = `You missed ${missed.join(', ')} today — reset tonight and push harder tomorrow to knock them out early.`;
+      }
+    } else {
+      recapBlock = context.winsSummary || 'Today is in the books.';
+      followupLine = 'Take pride in every honest effort today and push even stronger tomorrow.';
+    }
+
     body = pick.template({
       name,
-      winsSummary: context.winsSummary || 'Today is in the books.',
+      fullName,
+      recapBlock,
+      followupLine,
     });
   } else if (type === 'PRAYER_ROSARY') {
     source = 'prayer';

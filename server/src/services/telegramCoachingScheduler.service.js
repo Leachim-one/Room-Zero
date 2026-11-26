@@ -630,8 +630,42 @@ export async function buildUserCoachingContext(
     isPaused: doneState.isPaused,
   });
 
-  const name = user?.name ? String(user.name).split(' ')[0] : env.USER_NAME || TELEGRAM_COACHING_CONFIG.USER_NAME;
+  const fullName = user?.name ? String(user.name).trim() : env.USER_NAME || TELEGRAM_COACHING_CONFIG.USER_NAME || 'Oji Michael';
+  const name = fullName.split(' ')[0];
   const northStarText = formatNorthStarSummary(northStarState);
+
+  const completedToday = [];
+  const missedToday = [];
+
+  if (dayPlan.isRest) {
+    completedToday.push('Body Forge (Active Rest Day honored)');
+  } else if (doneState.isPaused) {
+    completedToday.push('Body Forge (paused for recovery)');
+  } else if (doneState.workoutDone) {
+    completedToday.push(`Body Forge (${dayPlan.focusLabel})`);
+  } else {
+    missedToday.push(`Body Forge (${dayPlan.focusLabel})`);
+  }
+
+  if (doneState.csDone) {
+    completedToday.push(`CS Track (${stageTitle})`);
+  } else {
+    missedToday.push(`CS Track (${stageTitle})`);
+  }
+
+  if (doneState.langDone) {
+    completedToday.push('Languages Practice');
+  } else {
+    missedToday.push('Languages Practice');
+  }
+
+  if (doneState.chessDoneToday) {
+    completedToday.push('Chess (played today)');
+  } else if (doneState.chessHabit.compliant) {
+    completedToday.push(`Chess (rolling 7-day goal already met: ${doneState.chessHabit.totalCount}/${doneState.chessHabit.requiredDays})`);
+  } else {
+    missedToday.push(`Chess (${doneState.chessHabit.totalCount} of ${doneState.chessHabit.requiredDays} active days in last 7d)`);
+  }
 
   const winsParts = [];
   if (doneState.workoutDone) winsParts.push('Workout ✅');
@@ -654,6 +688,9 @@ export async function buildUserCoachingContext(
   const renderContext = {
     localDate,
     name,
+    fullName,
+    completedToday,
+    missedToday,
     northStarState,
     northStarText,
     dayName: dayPlan.dayName,
