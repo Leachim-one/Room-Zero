@@ -540,7 +540,8 @@ export async function recordUserPushupBenchmark(
     localDate,
   });
 
-  setting.coaching.northStar = evalRes.updatedState;
+  const nextNorthStarState = evalRes.state || evalRes.updatedState;
+  setting.coaching.northStar = nextNorthStarState;
   setting.markModified('coaching');
   await setting.save();
 
@@ -548,7 +549,8 @@ export async function recordUserPushupBenchmark(
     ok: true,
     localDate,
     ...evalRes,
-    summaryText: formatNorthStarSummary(evalRes.updatedState),
+    updatedState: nextNorthStarState,
+    summaryText: formatNorthStarSummary(nextNorthStarState),
   };
 }
 
@@ -810,10 +812,13 @@ export function evaluateCoachingCandidates({
   }
 
   // Expand each slot through suppression, quiet hours, dedupe, and catch-up timing
+  const localWeekdayNum = Number.isInteger(dayPlan?.weekday)
+    ? dayPlan.weekday
+    : new Date(`${localDate}T12:00:00Z`).getUTCDay();
   const expandedItems = [];
 
   for (const raw of rawSlots) {
-    if (raw.weekdayOnly !== undefined && raw.weekdayOnly !== nowInfo.weekday) {
+    if (raw.weekdayOnly !== undefined && raw.weekdayOnly !== localWeekdayNum) {
       suppressed.push({ slot: raw.slot, timeHHMM: raw.timeHHMM, type: raw.type, reason: 'wrong_weekday' });
       continue;
     }
@@ -1240,12 +1245,19 @@ export async function buildDryRunReportForNextDays({
 
   const recentVariantsByType = new Map();
   const reportDays = [];
+  let simSetting = {
+    ...setting,
+    coaching: {
+      ...(setting.coaching || {}),
+      northStar: { ...(setting.coaching?.northStar || {}) },
+    },
+  };
 
   for (let offset = 0; offset < days; offset += 1) {
     const targetLocalDate = addDaysToLocalDate(startLocalDate, offset);
     // Construct UTC Date corresponding to 06:00 Africa/Porto-Novo (UTC+1 -> 05:00Z)
     const dayNow = new Date(`${targetLocalDate}T05:00:00Z`);
-    const contextBundle = await buildUserCoachingContext(userId, { now: dayNow, setting, user });
+    const contextBundle = await buildUserCoachingContext(userId, { now: dayNow, setting: simSetting, user });
     const evalRes = evaluateCoachingCandidates({
       contextBundle,
       now: dayNow,
@@ -1259,6 +1271,18 @@ export async function buildDryRunReportForNextDays({
       const list = recentVariantsByType.get(item.historyFamily) || [];
       list.unshift(item.rendered.variantIndex);
       recentVariantsByType.set(item.historyFamily, list.slice(0, 14));
+      if (item.rendered.type === 'BENCHMARK_INVITE') {
+        simSetting = {
+          ...simSetting,
+          coaching: {
+            ...simSetting.coaching,
+            northStar: {
+              ...simSetting.coaching.northStar,
+              lastBenchmarkOfferedDate: targetLocalDate,
+            },
+          },
+        };
+      }
     }
 
     reportDays.push({
