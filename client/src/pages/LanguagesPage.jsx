@@ -1752,7 +1752,7 @@ export const LanguagesPage = () => {
 
                   {dictationSubMode === 'story' ? (
                     <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                      <div className="grid grid-cols-5 gap-1.5 flex-1 sm:flex-initial">
+                      <div className="grid grid-cols-5 gap-1.5 w-full min-[430px]:w-auto">
                         {[1, 2, 3, 4, 5].map((lvl) => (
                           <button
                             key={`dict-lvl-${lvl}`}
@@ -1772,9 +1772,9 @@ export const LanguagesPage = () => {
                         type="button"
                         disabled={isLoadingStories}
                         onClick={() => fetchFrenchStories(dictationLevel, true)}
-                        className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                        className="w-full min-[430px]:w-auto min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 ${isLoadingStories ? 'animate-spin' : ''}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isLoadingStories ? 'animate-spin' : ''}`} />
                         <span>{isLoadingStories ? 'Loading...' : 'New'}</span>
                       </button>
                     </div>

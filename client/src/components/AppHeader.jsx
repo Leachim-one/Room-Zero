@@ -57,17 +57,17 @@ export function AppHeader({ isGameActive = false }) {
         } max-w-[1360px] mx-auto flex items-center justify-between gap-2 w-full`}
       >
         {/* Left Side: R0 Logo Mark & Derived Main Nav Tabs */}
-        <div className="flex items-center gap-2 xl:gap-3 min-w-0">
+        <div className="flex items-center gap-2 xl:gap-3 min-w-0 flex-1">
           <NavLink
             to="/"
             data-testid="header-logo"
-            className="min-h-[44px] inline-flex items-center gap-2.5 group rounded-[10px] py-1 pr-1.5 shrink-0 select-none"
+            className="min-h-[44px] inline-flex items-center gap-2 group rounded-[10px] py-1 pr-1.5 min-w-0 shrink overflow-hidden select-none"
             title="Room Zero Dashboard"
           >
             <div className="w-[34px] h-[34px] rounded-[6px] bg-[var(--text-primary)] text-[var(--bg-canvas)] flex items-center justify-center font-mono font-bold text-sm tracking-tight transition-transform group-hover:scale-[1.03] shrink-0">
               R0
             </div>
-            <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap">
+            <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)] truncate">
               Room Zero
             </span>
           </NavLink>

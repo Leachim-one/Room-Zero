@@ -1041,7 +1041,7 @@ export default function ChessPage() {
           </button>
         </div>
       ) : (
-        <header className={`${view === 'learn' ? '' : 'max-w-6xl mx-auto w-full '}flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pt-1 pb-3 mb-3 shrink-0`}>
+        <header className={`${view === 'learn' ? '' : 'max-w-6xl mx-auto w-full '}flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pt-1 pb-3 mb-3 shrink-0`}>
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--accent-border)]">
               <Crown size={20} />
@@ -1060,7 +1060,7 @@ export default function ChessPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               className={`chess-tab-btn ${view === 'game' ? 'active' : ''}`}

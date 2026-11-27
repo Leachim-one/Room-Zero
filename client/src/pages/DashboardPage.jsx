@@ -149,10 +149,10 @@ export const DashboardPage = () => {
       {/* Trainee Live Briefing Header */}
       <div
         data-testid="dashboard-hero-card"
-        className="relative overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-7 shadow-[var(--shadow-sm)]"
+        className="relative rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-7 shadow-[var(--shadow-sm)]"
       >
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          <div className="space-y-2 min-w-0">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 min-w-0">
+          <div className="space-y-2 w-full min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
               <span className="w-2 h-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
               <span className="font-semibold text-[var(--text-primary)] tabular-nums">Day {dayNumber}</span>
