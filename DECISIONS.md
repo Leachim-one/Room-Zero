@@ -362,3 +362,26 @@ All assumptions and architectural decisions made while planning and implementing
   3. **Self-Hosted Open-Licence Fonts:** Bundle `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/inter`, and `@fontsource-variable/jetbrains-mono` (SIL OFL 1.1) with zero external Google Fonts network requests.
   4. **Explicit Sign-Off & E2E Compatibility:** Apply approved cosmetic copy updates (`MC-01`–`MC-12`) and visual redesigns including `bodyforge-catalogue` and `chess-learn` while preserving structure, behavior, `data-testid`s, and existing E2E locator contracts (`Begin training`, `Kiyotaka`, `trainee@roomzero.org`, `Toggle theme`, `Start Crucible Match`, `Workout Chamber Ready`, `Calisthenic Motion Bank`, `Workouts Completed`).
 - **Why:** Locks approved Stage 1 baseline unambiguously so `D4`–`D9` execute deterministically with zero regressions.
+
+---
+
+## Visual Redesign Implementation Decisions (D4–D9)
+
+### `D-23` — CSS Custom Property Completeness & Tailwind v3 Semantic Tokens (`D6`, `D8`)
+- **Decision:** Defined explicit `--accent-fg` (`#FFFFFF` light / `#14110F` dark) and `--accent-soft` (`#FFF3ED` light / `#2B2019` dark) aliases in `client/src/index.css`; replaced `318` Tailwind v3 `[var(--<hex>)]/<opacity>` arbitrary variable opacity classes across `50` files with pre-computed semantic tokens (`--*-border`, `--*-soft`, `--bg-surface`, `--bg-canvas`); and standardized all `72` filled semantic controls across `29` files on `text-[var(--accent-fg)]` rather than hardcoded `text-white`.
+- **Why:** Tailwind v3 drops opacity modifiers applied to hex CSS custom properties, and hardcoded `text-white` on dark-mode pastel semantic surfaces (`#FBBF24` amber, `#4ADE80` green, `#FB7185` coral) caused `1.67:1–2.69:1` WCAG contrast failures. Using `--accent-fg` achieves `6.99:1–11.26:1` in dark mode and `5.02:1–6.60:1` in light mode without altering brand hues.
+
+### `D-24` — Semantic E2E Locator Contracts & Pre-Existing `0c6c2fd` Spec Drift (`D6`, `D9`)
+- **Decision:**
+  1. Preserved `Body Forge // Calisthenic Overload` strictly inside an invisible `<span className="sr-only">` in `BodyweightPage.jsx:1475` so sighted users see plain `Body Forge` (`O9`) while existing Playwright locator contracts remain intact; excluded `.sr-only` text from `verifyD8A11y.mjs`'s visible-copy jargon check.
+  2. Updated `tests/e2e/p4_languages_writing.spec.js:84–85` from legacy class matching (`/bg-indigo-600/`) to semantic state assertion (`aria-pressed="true"`) matching `LanguagesPage.jsx`.
+  3. Kept `server/src/config/wellbeingConfig.js`, `FeelDownModal.jsx` crisis logic, and `SettingsPage.jsx` untouched and documented three pre-existing `0c6c2fd` E2E test drifts rather than mutating backend config (`wellbeing.spec.js:137` superseded by `q2_bodyforge_overhaul.spec.js:261`; `fixA_wellbeing_crash.spec.js:159` & `tg10_settings_and_reset.spec.js:115` bare `locator('select')` colliding with 4 `<select>`s introduced prior to D0).
+- **Why:** Strictly upholds the zero functional change mandate while distinguishing redesigned components from pre-existing legacy specs verified against `git show 0c6c2fd`.
+
+### `D-25` — Chess Lab Warm Studio Chrome & Exact Board/Focus Locks (`D6`, `D7`, `D8`)
+- **Decision:** Restored `"Crucible Stylistic Fingerprint"` heading in `ChessStyleViewer.jsx`, wrapped Chess Play setup sub-tabs below `1024 px` (`lg:flex-row flex-wrap` in `ChessPage.jsx`) for `768 px` tablet and `844×390` mobile landscape clarity, kept exact square RGB values in `.chess-board` (`q3_chess_beautify.spec.js`), preserved `100dvh` zero-scroll focused match layout (`ch3_focus_layout.spec.js`), and exempted `[data-square]` board algebraic notation (`1–8`, `a–h`) from body-copy `12 px` font-size checks.
+- **Why:** Eliminates horizontal tab clipping on tablets/landscape phones while keeping Chess gameplay geometry and board calibration pixel-faithful.
+
+### `D-26` — `320 px`, `200%` Root Text Scaling & Elevated Light Contrast Hardening (`D7`, `D8`)
+- **Decision:** Allowed header logo wordmark truncation under extreme `200%` root scaling (`32 px` base font on `390 px` in `AppHeader.jsx`), stacked French Dictation `L1–L5` above `New/Loading...` below `430 px` (`LanguagesPage.jsx`), added `overflow-wrap: anywhere` on `h1, h2, h3` (`index.css`) paired with `w-full min-w-0` hero constraints (`DashboardPage.jsx`), compacted Cardio above-the-fold header badges (`CardioShell.jsx`, `initialBox.y < 650 px` at `1280×800`), and switched elevated light stone links/badges (`CalendarPage.jsx`, `CardioShell.jsx`, `TelegramHubCard.jsx`) to `--accent-text` (`4.80:1`) and `--warning-text` (`6.01:1`).
+- **Why:** Prevents `200%` zoom collisions, ultra-narrow `320 px` button overlap, and `< 4.5:1` light-mode contrast on `#EFECE6` elevated surfaces.
