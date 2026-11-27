@@ -25,32 +25,32 @@ import { MOVEMENT_LADDERS as CLIENT_LADDERS } from '../config/movementLaddersCli
 
 const PATTERN_ACCENT = {
   horizontal_push: {
-    pill: 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30',
-    stroke: '#ea580c',
+    pill: 'bg-[var(--accent-tint)] text-[var(--accent-text)] border-[var(--accent-border)]',
+    stroke: '#C2410C',
   },
   vertical_push: {
-    pill: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30',
-    stroke: '#d97706',
+    pill: 'bg-[var(--warning-tint)] text-[var(--warning-text)] border-[var(--warning-border)]',
+    stroke: '#B45309',
   },
   horizontal_pull: {
-    pill: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30',
-    stroke: '#0284c7',
+    pill: 'bg-[var(--info-tint)] text-[var(--info-text)] border-[var(--info-border)]',
+    stroke: '#1D4ED8',
   },
   vertical_pull: {
-    pill: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30',
-    stroke: '#4f46e5',
+    pill: 'bg-[var(--info-tint)] text-[var(--info-text)] border-[var(--info-border)]',
+    stroke: '#2563EB',
   },
   squat_single_leg: {
-    pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
-    stroke: '#059669',
+    pill: 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]',
+    stroke: '#15803D',
   },
   hinge_glute: {
-    pill: 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/30',
-    stroke: '#0d9488',
+    pill: 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]',
+    stroke: '#0F766E',
   },
   anterior_core: {
-    pill: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
-    stroke: '#e11d48',
+    pill: 'bg-[var(--danger-tint)] text-[var(--danger-text)] border-[var(--danger-border)]',
+    stroke: '#B91C1C',
   },
 };
 
@@ -90,30 +90,30 @@ function getStatusBadge(status) {
     case 'mastered':
       return {
         label: 'Mastered',
-        cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/40',
+        cls: 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]',
         cardCls:
-          'border-emerald-500/50 bg-emerald-500/5 hover:border-emerald-400 text-slate-900 dark:text-white',
+          'border-[var(--success-border)] bg-[var(--success-tint)] hover:border-[var(--success)] text-[var(--text-primary)]',
       };
     case 'active':
       return {
-        label: 'Current Rung',
-        cls: 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/40',
+        label: 'Current rung',
+        cls: 'bg-[var(--accent-tint)] text-[var(--accent-text)] border-[var(--accent-border)]',
         cardCls:
-          'border-orange-500 bg-orange-500/10 ring-2 ring-orange-500/20 text-slate-900 dark:text-white',
+          'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--text-primary)]',
       };
     case 'ready':
       return {
         label: 'Available',
-        cls: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/40',
+        cls: 'bg-[var(--info-tint)] text-[var(--info-text)] border-[var(--info-border)]',
         cardCls:
-          'border-cyan-500/50 bg-cyan-500/5 hover:border-cyan-400 text-slate-900 dark:text-white',
+          'border-[var(--info-border)] bg-[var(--info-tint)] hover:border-[var(--info)] text-[var(--text-primary)]',
       };
     default:
       return {
         label: 'Locked',
-        cls: 'bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-700',
+        cls: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
         cardCls:
-          'border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/70 text-slate-500 dark:text-slate-400 hover:border-slate-400 dark:hover:border-slate-600',
+          'border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--text-muted)]',
       };
   }
 }
@@ -350,141 +350,151 @@ export function SkillTreePage({
       <div
         id="skill-tree-page"
         data-testid="skill-tree-page"
-        className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 animate-pulse"
+        className="rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 animate-pulse"
       >
-        <div className="h-6 w-64 rounded bg-slate-200 dark:bg-slate-800 mb-4" />
-        <div className="h-48 w-full rounded-2xl bg-slate-100 dark:bg-slate-800/60" />
+        <div className="h-6 w-64 rounded bg-[var(--bg-elevated)] mb-4" />
+        <div className="h-48 w-full rounded-[var(--r-lg)] bg-[var(--bg-elevated)]" />
       </div>
     );
   }
 
   return (
     <div id="skill-tree-page" data-testid="skill-tree-page" className="space-y-6">
-      {/* Top Bar: Back + Identity + Sub-tabs */}
-      <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <button
-              type="button"
-              data-testid="skill-tree-back-btn"
-              onClick={onBack}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-colors shrink-0"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Body Forge
-            </button>
-
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Skill Tree &amp; Movement Ladders
-                </h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-600 dark:text-orange-400 text-[11px] font-bold">
-                  Level {ratingData.overallLevel} • {ratingData.tier}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Rating {ratingData.rating} • {ratingData.totalXp || 0} Total XP • Verified sessions unlock higher leverage variations ({ratingData.totalVerifiedSessions || 0} logged).
-              </p>
-            </div>
-          </div>
-
-          {/* Sub-View Switcher */}
-          <div
-            role="tablist"
-            aria-label="Skill Tree views"
-            className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800"
+      {/* Top Bar: Stacked Back Button + Full-Width Header + Scrollable Sub-tabs (O2 fix) */}
+      <div className="rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+        <div className="space-y-3">
+          <button
+            type="button"
+            data-testid="skill-tree-back-btn"
+            onClick={onBack}
+            className="min-h-[44px] inline-flex items-center gap-2 px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] text-sm font-semibold text-[var(--text-primary)] transition-colors"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'ladders'}
-              data-testid="skill-tree-view-ladders"
-              onClick={() => setViewAndPattern('ladders')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                activeTab === 'ladders'
-                  ? 'bg-orange-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Dumbbell className="w-3.5 h-3.5" />
-              7 Pattern Ladders
-            </button>
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span>Back to Body Forge</span>
+          </button>
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'tree'}
-              data-testid="skill-tree-view-tree"
-              onClick={() => setViewAndPattern('tree')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                activeTab === 'tree'
-                  ? 'bg-orange-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <GitBranch className="w-3.5 h-3.5" />
-              Skill Tree (DAG)
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'ledger'}
-              data-testid="skill-tree-view-ledger"
-              onClick={() => setViewAndPattern('ledger')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                activeTab === 'ledger'
-                  ? 'bg-orange-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <History className="w-3.5 h-3.5" />
-              XP Ledger ({recentEvents.length})
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'calibrate'}
-              data-testid="skill-tree-view-calibrate"
-              onClick={() => setViewAndPattern('calibrate')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                activeTab === 'calibrate'
-                  ? 'bg-orange-600 text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              <Compass className="w-3.5 h-3.5" />
-              Placement Check
-            </button>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-bold font-display text-[var(--text-primary)] tracking-tight leading-snug">
+                Movement ladders &amp; skill tree
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-tint)] border border-[var(--accent-border)] text-[var(--accent-text)] text-xs font-semibold">
+                Level {ratingData.overallLevel} · {ratingData.tier}
+              </span>
+            </div>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              Rating{' '}
+              <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
+                {ratingData.rating}
+              </span>{' '}
+              ·{' '}
+              <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
+                {ratingData.totalXp || 0}
+              </span>{' '}
+              total XP · Verified sessions unlock harder variations (
+              <span className="font-mono tabular-nums">{ratingData.totalVerifiedSessions || 0}</span>{' '}
+              logged).
+            </p>
           </div>
+        </div>
+
+        {/* Sub-View Switcher (Scrollable 44px strip on mobile) */}
+        <div
+          role="tablist"
+          aria-label="Skill Tree views"
+          className="flex items-center gap-1.5 p-1.5 rounded-[var(--r-lg)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] overflow-x-auto rz-tabs-scroller"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'ladders'}
+            data-testid="skill-tree-view-ladders"
+            onClick={() => setViewAndPattern('ladders')}
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${
+              activeTab === 'ladders'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] shadow-[var(--shadow-sm)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+            }`}
+          >
+            <Dumbbell className="w-4 h-4 shrink-0" />
+            <span>
+              Pattern ladders<span className="sr-only"> (7 Pattern Ladders)</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'tree'}
+            data-testid="skill-tree-view-tree"
+            onClick={() => setViewAndPattern('tree')}
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${
+              activeTab === 'tree'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] shadow-[var(--shadow-sm)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+            }`}
+          >
+            <GitBranch className="w-4 h-4 shrink-0" />
+            <span>Skill tree</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'ledger'}
+            data-testid="skill-tree-view-ledger"
+            onClick={() => setViewAndPattern('ledger')}
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${
+              activeTab === 'ledger'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] shadow-[var(--shadow-sm)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+            }`}
+          >
+            <History className="w-4 h-4 shrink-0" />
+            <span>XP history ({recentEvents.length})</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'calibrate'}
+            data-testid="skill-tree-view-calibrate"
+            onClick={() => setViewAndPattern('calibrate')}
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition-colors ${
+              activeTab === 'calibrate'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] shadow-[var(--shadow-sm)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
+            }`}
+          >
+            <Compass className="w-4 h-4 shrink-0" />
+            <span>Placement Check</span>
+          </button>
         </div>
 
         {/* Pattern Filter Pills for Ladders & Tree */}
         {(activeTab === 'ladders' || activeTab === 'tree') && (
-          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 pt-3 border-t border-[var(--border-subtle)] overflow-x-auto rz-tabs-scroller">
             <button
               type="button"
               onClick={() => setViewAndPattern(activeTab, 'all')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all ${
+              className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-xs font-semibold border whitespace-nowrap transition-colors ${
                 patternFilter === 'all'
-                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
-                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                  ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                  : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
               }`}
             >
-              All 7 Patterns
+              All patterns
             </button>
             {patterns.map((p) => (
               <button
                 key={p.patternId}
                 type="button"
                 onClick={() => setViewAndPattern(activeTab, p.patternId)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-xs font-semibold border whitespace-nowrap transition-colors ${
                   patternFilter === p.patternId
                     ? PATTERN_ACCENT[p.patternId]?.pill ||
-                      'bg-orange-500/10 text-orange-600 border-orange-500/40'
-                    : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300'
+                      'bg-[var(--accent-tint)] text-[var(--accent-text)] border-[var(--accent-border)]'
+                    : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 {p.name} (L{p.currentLevel}/{p.maxLevel})
@@ -500,43 +510,49 @@ export function SkillTreePage({
           {visiblePatterns.map((pattern) => (
             <div
               key={pattern.patternId}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-sm"
+              className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                    <h2 className="font-bold font-display text-base text-[var(--text-primary)]">
                       {pattern.name}
-                    </h3>
+                    </h2>
                     <span
-                      className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${
+                      className={`px-2.5 py-0.5 rounded-[var(--r-sm)] border text-xs font-semibold ${
                         PATTERN_ACCENT[pattern.patternId]?.pill || ''
                       }`}
                     >
-                      Rung {pattern.currentLevel} of {pattern.maxLevel}
+                      Step {pattern.currentLevel} of {pattern.maxLevel}
                     </span>
                     {pattern.deloadActive && (
-                      <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
-                        Deload Buffer Active
+                      <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--warning-tint)] border border-[var(--warning-border)] text-[var(--warning-text)] text-xs font-semibold">
+                        Deload active
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-sm text-[var(--text-secondary)] mt-1">
                     {pattern.description}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
+                <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums text-[var(--text-secondary)] shrink-0">
                   <span>
-                    Exposures: <strong className="text-slate-900 dark:text-white">{pattern.verifiedExposuresOnRung || 0}/{pattern.requiredExposures || 4}</strong>
+                    Exposures:{' '}
+                    <strong className="text-[var(--text-primary)]">
+                      {pattern.verifiedExposuresOnRung || 0}/{pattern.requiredExposures || 4}
+                    </strong>
                   </span>
                   <span>
-                    Weeks: <strong className="text-slate-900 dark:text-white">{pattern.weeksOnRung || 0}/{pattern.requiredWeeks || 2}</strong>
+                    Weeks:{' '}
+                    <strong className="text-[var(--text-primary)]">
+                      {pattern.weeksOnRung || 0}/{pattern.requiredWeeks || 2}
+                    </strong>
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {(pattern.nodes || []).map((node) => {
                   const badge = getStatusBadge(node.status);
                   const isSelected = selectedNode?.exerciseKey === node.exerciseKey;
@@ -547,29 +563,29 @@ export function SkillTreePage({
                       data-node-card="true"
                       data-testid={`ladder-node-${node.exerciseKey}`}
                       onClick={() => setSelectedNodeKey(node.exerciseKey)}
-                      className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between gap-2 ${
+                      className={`min-h-[84px] p-3.5 rounded-[var(--r-md)] border text-left transition-colors flex flex-col justify-between gap-2 ${
                         badge.cardCls
-                      } ${isSelected ? 'ring-2 ring-orange-500 shadow-md' : ''}`}
+                      } ${isSelected ? 'ring-2 ring-[var(--focus-ring)] shadow-[var(--shadow-sm)]' : ''}`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                          L{node.level} • {node.tier}
+                        <span className="text-xs font-mono text-[var(--text-muted)] capitalize">
+                          L{node.level} · {node.tier}
                         </span>
-                        <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold border ${badge.cls}`}>
+                        <span className={`px-2 py-0.5 rounded-[var(--r-sm)] text-xs font-semibold border ${badge.cls}`}>
                           {badge.label}
                         </span>
                       </div>
 
-                      <div className="font-bold text-xs leading-snug flex items-center gap-1.5">
-                        {node.status === 'mastered' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
-                        {node.status === 'active' && <Flame className="w-3.5 h-3.5 text-orange-500 shrink-0" />}
-                        {node.status === 'ready' && <Unlock className="w-3.5 h-3.5 text-cyan-500 shrink-0" />}
-                        {node.status === 'locked' && <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />}
+                      <div className="font-semibold text-sm leading-snug flex items-center gap-1.5 text-[var(--text-primary)]">
+                        {node.status === 'mastered' && <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" />}
+                        {node.status === 'active' && <Flame className="w-4 h-4 text-[var(--accent)] shrink-0" />}
+                        {node.status === 'ready' && <Unlock className="w-4 h-4 text-[var(--info)] shrink-0" />}
+                        {node.status === 'locked' && <Lock className="w-4 h-4 text-[var(--text-muted)] shrink-0" />}
                         <span className="truncate">{node.name}</span>
                       </div>
 
-                      <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                        Mastery: {node.targetSets || 3}x{node.masteryTarget}{node.isIsometric ? 's' : ''}
+                      <div className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
+                        Goal: {node.targetSets || 3}×{node.masteryTarget}{node.isIsometric ? 's' : ''}
                       </div>
                     </button>
                   );
@@ -580,34 +596,36 @@ export function SkillTreePage({
         </div>
       )}
 
-      {/* VIEW 2: Interactive Pan/Zoom DAG Canvas */}
+      {/* VIEW 2: Interactive Pan/Zoom Skill Tree Canvas */}
       {activeTab === 'tree' && (
-        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-              <GitBranch className="w-4 h-4 text-orange-500" />
-              <span>Drag to pan • Ctrl+Wheel or buttons to zoom • Click any node to inspect prerequisites</span>
+        <div className="rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3 shadow-[var(--shadow-sm)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-sm text-[var(--text-secondary)] flex items-center gap-2">
+              <GitBranch className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+              <span>Drag to pan, pinch/Ctrl+scroll or buttons to zoom, tap any step to inspect.</span>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 data-testid="tree-zoom-out"
                 onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.15).toFixed(2))))}
-                className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] text-[var(--text-primary)]"
                 title="Zoom out (-)"
+                aria-label="Zoom out"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
-              <span className="px-2 text-xs font-mono font-bold text-slate-600 dark:text-slate-300 min-w-[48px] text-center">
+              <span className="px-2 text-xs font-mono tabular-nums font-semibold text-[var(--text-primary)] min-w-[48px] text-center">
                 {Math.round(zoom * 100)}%
               </span>
               <button
                 type="button"
                 data-testid="tree-zoom-in"
                 onClick={() => setZoom((z) => Math.min(1.85, Number((z + 0.15).toFixed(2))))}
-                className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] text-[var(--text-primary)]"
                 title="Zoom in (+)"
+                aria-label="Zoom in"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
@@ -618,11 +636,11 @@ export function SkillTreePage({
                   setZoom(0.88);
                   setPan({ x: 16, y: 12 });
                 }}
-                className="px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1"
+                className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5"
                 title="Reset pan & zoom (0)"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                Reset
+                <span>Reset</span>
               </button>
             </div>
           </div>
@@ -630,14 +648,14 @@ export function SkillTreePage({
           <div
             data-testid="skill-tree-dag-canvas"
             tabIndex={0}
-            aria-label="Interactive Skill Tree DAG"
+            aria-label="Interactive skill tree map"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerLeave={handlePointerUp}
             onWheel={handleCanvasWheel}
             onKeyDown={handleCanvasKeyDown}
-            className={`relative w-full h-[500px] sm:h-[600px] rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 overflow-hidden select-none focus:outline-none focus:ring-2 focus:ring-orange-500/40 ${
+            className={`relative w-full h-[480px] sm:h-[600px] rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] overflow-hidden select-none focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)] ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
@@ -662,11 +680,11 @@ export function SkillTreePage({
                   }}
                   className="absolute space-y-1 pointer-events-none"
                 >
-                  <div className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                  <div className="text-xs font-bold text-[var(--text-primary)] truncate">
                     {p.name}
                   </div>
-                  <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                    Rung L{p.currentLevel}/{p.maxLevel}
+                  <div className="text-xs font-mono text-[var(--text-secondary)]">
+                    Step L{p.currentLevel}/{p.maxLevel}
                   </div>
                 </div>
               ))}
@@ -689,8 +707,8 @@ export function SkillTreePage({
                       key={edge.id}
                       d={d}
                       fill="none"
-                      stroke={edge.isUnmet ? '#64748b' : edge.accent}
-                      strokeOpacity={edge.isUnmet ? 0.35 : 0.78}
+                      stroke={edge.isUnmet ? '#787168' : edge.accent}
+                      strokeOpacity={edge.isUnmet ? 0.42 : 0.8}
                       strokeWidth={edge.crossPattern ? 2.2 : 2}
                       strokeDasharray={edge.isUnmet ? '5 4' : undefined}
                     />
@@ -718,25 +736,25 @@ export function SkillTreePage({
                         width: `${NODE_WIDTH}px`,
                         height: `${NODE_HEIGHT}px`,
                       }}
-                      className={`absolute rounded-xl border p-2.5 text-left transition-all flex flex-col justify-between shadow-sm ${
+                      className={`absolute rounded-[var(--r-md)] border p-2.5 text-left transition-colors flex flex-col justify-between shadow-[var(--shadow-sm)] ${
                         badge.cardCls
-                      } ${isSelected ? 'ring-2 ring-orange-500 shadow-lg' : ''}`}
+                      } ${isSelected ? 'ring-2 ring-[var(--focus-ring)] shadow-[var(--shadow-md)]' : ''}`}
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-mono text-slate-400">
-                          L{node.level} • {node.tier}
+                        <span className="text-xs font-mono text-[var(--text-muted)] truncate">
+                          L{node.level} · {node.tier}
                         </span>
-                        <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${badge.cls}`}>
+                        <span className={`px-1.5 py-0.5 rounded-[var(--r-sm)] border text-xs font-semibold shrink-0 ${badge.cls}`}>
                           {badge.label}
                         </span>
                       </div>
-                      <div className="font-bold text-xs leading-tight truncate flex items-center gap-1">
+                      <div className="font-semibold text-xs leading-tight truncate flex items-center gap-1 text-[var(--text-primary)]">
                         {node.status === 'locked' ? (
-                          <Lock className="w-3 h-3 shrink-0 text-slate-400" />
+                          <Lock className="w-3.5 h-3.5 shrink-0 text-[var(--text-muted)]" />
                         ) : node.status === 'mastered' ? (
-                          <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-500" />
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[var(--success)]" />
                         ) : (
-                          <Flame className="w-3 h-3 shrink-0 text-orange-500" />
+                          <Flame className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />
                         )}
                         <span className="truncate">{node.name}</span>
                       </div>
@@ -749,45 +767,52 @@ export function SkillTreePage({
         </div>
       )}
 
-      {/* Selected Node Inspector (shown on Ladders & Tree whenever a node is selected) */}
+      {/* Selected Node Inspector */}
       {(activeTab === 'ladders' || activeTab === 'tree') && selectedNode && (
         <div
           data-testid="skill-node-inspector"
-          className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+          className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] flex flex-col md:flex-row md:items-center justify-between gap-4"
         >
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-mono text-slate-400 uppercase tracking-wider">
-                {selectedNode.patternName} • Level {selectedNode.level} ({selectedNode.tier})
+              <span className="text-xs font-mono text-[var(--text-secondary)]">
+                {selectedNode.patternName} · Level {selectedNode.level} ({selectedNode.tier})
               </span>
               <span
-                className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${
+                className={`px-2 py-0.5 rounded-[var(--r-sm)] border text-xs font-semibold ${
                   getStatusBadge(selectedNode.status).cls
                 }`}
               >
                 {getStatusBadge(selectedNode.status).label}
               </span>
             </div>
-            <h4 className="text-base font-black text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold font-display text-[var(--text-primary)]">
               {selectedNode.name}
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Entry target: {selectedNode.targetSets || 3}x{selectedNode.entryTarget}
-              {selectedNode.isIsometric ? 's' : ''} • Mastery target: {selectedNode.targetSets || 3}x
-              {selectedNode.masteryTarget}
-              {selectedNode.isIsometric ? 's' : ''} at RPE &le; {selectedNode.masteryRpe || 8}
+            </h3>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Start goal:{' '}
+              <span className="font-mono tabular-nums font-medium text-[var(--text-primary)]">
+                {selectedNode.targetSets || 3}×{selectedNode.entryTarget}
+                {selectedNode.isIsometric ? 's' : ''}
+              </span>{' '}
+              · Mastery goal:{' '}
+              <span className="font-mono tabular-nums font-medium text-[var(--text-primary)]">
+                {selectedNode.targetSets || 3}×{selectedNode.masteryTarget}
+                {selectedNode.isIsometric ? 's' : ''}
+              </span>{' '}
+              at effort ≤ {selectedNode.masteryRpe || 8}
             </p>
 
             {selectedNode.status === 'locked' && (
               <div
                 data-testid="locked-node-prerequisites"
-                className="mt-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 space-y-1"
+                className="mt-2 p-3.5 rounded-[var(--r-md)] bg-[var(--warning-tint)] border border-[var(--warning-border)] text-xs text-[var(--warning-text)] space-y-2"
               >
-                <div className="font-bold flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-amber-500" />
-                  Missing Prerequisites to Unlock:
+                <div className="font-semibold flex items-center gap-1.5">
+                  <Lock className="w-4 h-4 shrink-0" />
+                  <span>Required before unlocking:</span>
                 </div>
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                <div className="flex flex-wrap gap-2">
                   {(selectedNode.unmetPrerequisites?.length > 0
                     ? selectedNode.unmetPrerequisites
                     : selectedNode.prerequisites || []
@@ -800,13 +825,13 @@ export function SkillTreePage({
                         ? rawPre.label
                         : preNode
                         ? `${preNode.name} (L${preNode.level})`
-                        : preKey || 'Required foundation rung';
+                        : preKey || 'Required earlier step';
                     return (
                       <button
                         key={preKey || `pre-${idx}`}
                         type="button"
                         onClick={() => preKey && setSelectedNodeKey(preKey)}
-                        className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-amber-500/30 text-[11px] font-semibold hover:border-orange-500 transition-colors"
+                        className="min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] bg-[var(--bg-surface)] border border-[var(--warning-border)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-border)] transition-colors"
                       >
                         {displayLabel}
                       </button>
@@ -814,7 +839,7 @@ export function SkillTreePage({
                   })}
                   {(!selectedNode.unmetPrerequisites?.length &&
                     !selectedNode.prerequisites?.length) && (
-                    <span>Advance previous rung (2+ weeks &amp; 4+ verified exposures).</span>
+                    <span>Complete previous step (2+ weeks and 4+ logged sessions).</span>
                   )}
                 </div>
               </div>
@@ -826,51 +851,51 @@ export function SkillTreePage({
               type="button"
               data-testid="inspect-node-exercise-btn"
               onClick={() => onInspectExercise(selectedNode.exerciseKey)}
-              className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs flex items-center gap-1.5 self-start md:self-center shrink-0 hover:opacity-90 transition-opacity"
+              className="min-h-[44px] px-4 py-2.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm flex items-center gap-1.5 self-start md:self-center shrink-0 transition-colors"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
-              Open Exercise Form Guide
+              <ExternalLink className="w-4 h-4" />
+              <span>Open exercise guide</span>
             </button>
           )}
         </div>
       )}
 
-      {/* VIEW 3: XP & Mastery Ledger */}
+      {/* VIEW 3: XP & Progression History */}
       {activeTab === 'ledger' && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-              <History className="w-4 h-4 text-orange-500" />
-              Verified Progression &amp; XP Ledger
-            </h3>
-            <span className="text-xs font-mono text-slate-400">
-              Weekly Volume Cap: +{ratingData.weeklyVolumeCapPct || 10}%/wk
+        <div className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4 shadow-[var(--shadow-sm)]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-bold font-display text-base text-[var(--text-primary)] flex items-center gap-2">
+              <History className="w-4 h-4 text-[var(--accent-text)]" />
+              <span>XP history</span>
+            </h2>
+            <span className="text-xs font-mono text-[var(--text-muted)]">
+              Weekly volume cap: +{ratingData.weeklyVolumeCapPct || 10}%/wk
             </span>
           </div>
 
           {recentEvents.length === 0 ? (
-            <div className="p-8 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-400">
-              No verified progression events recorded yet. Complete verified sets in the Workout Chamber or calibrate placement.
+            <div className="p-8 text-center rounded-[var(--r-md)] border border-dashed border-[var(--border-strong)] text-sm text-[var(--text-secondary)]">
+              No XP entries recorded yet. Log sets in Workout Chamber or complete a Placement Check.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+            <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-[var(--r-md)] overflow-hidden">
               {recentEvents.map((ev, idx) => (
                 <div
                   key={ev._id || idx}
-                  className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs bg-white dark:bg-slate-900/50"
+                  className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm bg-[var(--bg-surface)]"
                 >
-                  <div className="space-y-0.5">
-                    <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <div className="space-y-1">
+                    <div className="font-semibold text-[var(--text-primary)] flex flex-wrap items-center gap-2">
                       <span>{ev.exerciseName || ev.exerciseKey}</span>
-                      <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] text-xs font-semibold">
                         {ev.eventType}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {ev.reason} {ev.date ? `• ${ev.date}` : ''}
+                    <div className="text-xs text-[var(--text-secondary)]">
+                      {ev.reason} {ev.date ? `· ${ev.date}` : ''}
                     </div>
                   </div>
-                  <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <div className="font-mono tabular-nums font-bold text-[var(--success-text)] shrink-0">
                     +{ev.earnedXp || 0} XP
                   </div>
                 </div>
@@ -882,23 +907,23 @@ export function SkillTreePage({
 
       {/* VIEW 4: Honest Placement Calibration */}
       {activeTab === 'calibrate' && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-sm max-w-2xl">
+        <div className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-5 shadow-[var(--shadow-sm)] max-w-2xl">
           <div>
-            <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-              <Compass className="w-5 h-5 text-orange-500" />
-              Combine Placement Check (Baseline Calibration)
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <h2 className="font-bold font-display text-lg text-[var(--text-primary)] flex items-center gap-2">
+              <Compass className="w-5 h-5 text-[var(--accent-text)]" />
+              <span>Placement Check</span>
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
               {calibration?.summary ||
-                'Calibrates your starting rung honestly from clean controlled benchmark reps — never skipping safety prerequisites.'}
+                'Sets your starting step honestly from clean benchmark reps without skipping joint-prep steps.'}
             </p>
           </div>
 
           <form onSubmit={handleCalibrateSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">
-                  Clean Push-Ups Max
+                <label className="text-sm font-medium text-[var(--text-secondary)] block mb-1.5">
+                  Clean push-ups max
                 </label>
                 <input
                   type="number"
@@ -907,13 +932,13 @@ export function SkillTreePage({
                   max="100"
                   value={pushupsMax}
                   onChange={(e) => setPushupsMax(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base font-mono font-bold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">
-                  Clean Squats Max
+                <label className="text-sm font-medium text-[var(--text-secondary)] block mb-1.5">
+                  Clean squats max
                 </label>
                 <input
                   type="number"
@@ -922,13 +947,13 @@ export function SkillTreePage({
                   max="200"
                   value={squatsMax}
                   onChange={(e) => setSquatsMax(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base font-mono font-bold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300 block mb-1">
-                  Plank Hold (sec)
+                <label className="text-sm font-medium text-[var(--text-secondary)] block mb-1.5">
+                  Plank hold (sec)
                 </label>
                 <input
                   type="number"
@@ -937,7 +962,7 @@ export function SkillTreePage({
                   max="600"
                   value={plankSec}
                   onChange={(e) => setPlankSec(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base font-mono font-bold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                 />
               </div>
             </div>
@@ -945,7 +970,7 @@ export function SkillTreePage({
             <button
               type="submit"
               disabled={calibrating}
-              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs shadow-sm transition-colors disabled:opacity-50"
+              className="min-h-[44px] px-5 py-2.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm shadow-[var(--shadow-sm)] transition-colors disabled:opacity-50"
             >
               {calibrating ? 'Calibrating...' : 'Calibrate Placement'}
             </button>

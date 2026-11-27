@@ -36,35 +36,35 @@ export const MacroCalculatorCard = ({
   const fatPercent = Math.min(100, Math.round((totals.fat / Math.max(1, fatTargetG)) * 100));
 
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+    <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] space-y-6">
       {/* Header & Adherence Score */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-black text-lg text-slate-900 dark:text-white flex items-center gap-2">
-              <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-              Daily Fuel & Macro Calculator
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-bold text-lg text-[var(--text-primary)] flex items-center gap-2">
+              <Flame className="w-5 h-5 text-[var(--accent)] shrink-0" />
+              Daily Fuel &amp; Macro Calculator
             </h3>
-            <span className="px-2.5 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-600 dark:text-orange-400 text-[10px] font-bold uppercase">
+            <span className="px-2.5 py-0.5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-xs font-semibold uppercase">
               {primaryGoal?.replace('_', ' ')}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
             Mifflin-St Jeor BMR ({bmr} kcal) • TDEE ({tdee} kcal) • {goalAdjustmentNotice}
           </p>
         </div>
 
         {/* Adherence Score Badge */}
-        <div className="p-2.5 px-3.5 rounded-2xl bg-gradient-to-br from-slate-50 to-orange-500/10 dark:from-slate-800/80 dark:to-orange-500/10 border border-orange-500/20 flex items-center gap-3 self-start sm:self-auto shadow-sm">
-          <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-black text-sm shadow">
+        <div className="p-2.5 px-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center gap-3 self-start sm:self-auto shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[var(--accent)] text-[var(--text-on-accent)] flex items-center justify-center font-mono tabular-nums font-bold text-sm">
             {adherenceScore}%
           </div>
           <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              Adherence Score
+            <div className="text-xs font-medium text-[var(--text-secondary)]">
+              Adherence score
             </div>
-            <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              {adherenceScore >= 80 ? '🎯 On Target' : adherenceScore >= 50 ? '📈 In Progress' : '⚡ Building Momentum'}
+            <div className="text-xs font-semibold text-[var(--text-primary)]">
+              {adherenceScore >= 80 ? 'On Target' : adherenceScore >= 50 ? 'In Progress' : 'Building Momentum'}
             </div>
           </div>
         </div>
@@ -72,10 +72,10 @@ export const MacroCalculatorCard = ({
 
       {/* Underweight Safety Alert */}
       {safetyWarning && (
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] text-[var(--text-primary)] text-xs flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-[var(--warning)] shrink-0 mt-0.5" />
           <div>
-            <strong className="font-bold">Medical Safety Notice:</strong> {safetyWarning}
+            <strong className="font-semibold text-[var(--warning)]">Medical safety notice:</strong> {safetyWarning}
           </div>
         </div>
       )}
@@ -83,84 +83,84 @@ export const MacroCalculatorCard = ({
       {/* Macro Tracking Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {/* Calories Card */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2">
+        <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Flame className="w-3.5 h-3.5 text-orange-500" /> Calories
+            <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <Flame className="w-3.5 h-3.5 text-[var(--accent)]" /> Calories
             </span>
-            <span className="font-mono text-slate-400">{calPercent}%</span>
+            <span className="font-mono tabular-nums text-[var(--text-secondary)]">{calPercent}%</span>
           </div>
 
-          <div className="text-xl font-black text-slate-900 dark:text-white">
-            {totals.calories} <span className="text-xs font-bold text-slate-400">/ {targetCalories} kcal</span>
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
+            {totals.calories} <span className="text-xs font-medium text-[var(--text-secondary)]">/ {targetCalories} kcal</span>
           </div>
 
-          <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[var(--bg-surface)] overflow-hidden">
             <div
-              className="h-full bg-orange-600 transition-all duration-300 rounded-full"
+              className="h-full bg-[var(--accent)] transition-all duration-300 rounded-full"
               style={{ width: `${calPercent}%` }}
             />
           </div>
         </div>
 
         {/* Protein Card */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2">
+        <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-blue-500" /> Protein
+            <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 text-[var(--info)]" /> Protein
             </span>
-            <span className="font-mono text-slate-400">{proteinPercent}%</span>
+            <span className="font-mono tabular-nums text-[var(--text-secondary)]">{proteinPercent}%</span>
           </div>
 
-          <div className="text-xl font-black text-slate-900 dark:text-white">
-            {totals.protein}g <span className="text-xs font-bold text-slate-400">/ {proteinTargetG}g</span>
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
+            {totals.protein}g <span className="text-xs font-medium text-[var(--text-secondary)]">/ {proteinTargetG}g</span>
           </div>
 
-          <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[var(--bg-surface)] overflow-hidden">
             <div
-              className="h-full bg-blue-500 transition-all duration-300 rounded-full"
+              className="h-full bg-[var(--info)] transition-all duration-300 rounded-full"
               style={{ width: `${proteinPercent}%` }}
             />
           </div>
         </div>
 
         {/* Carbohydrates Card */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2">
+        <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-amber-500" /> Carbs
+            <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5 text-[var(--warning)]" /> Carbs
             </span>
-            <span className="font-mono text-slate-400">{carbPercent}%</span>
+            <span className="font-mono tabular-nums text-[var(--text-secondary)]">{carbPercent}%</span>
           </div>
 
-          <div className="text-xl font-black text-slate-900 dark:text-white">
-            {totals.carbs}g <span className="text-xs font-bold text-slate-400">/ {carbTargetG}g</span>
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
+            {totals.carbs}g <span className="text-xs font-medium text-[var(--text-secondary)]">/ {carbTargetG}g</span>
           </div>
 
-          <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[var(--bg-surface)] overflow-hidden">
             <div
-              className="h-full bg-amber-500 transition-all duration-300 rounded-full"
+              className="h-full bg-[var(--warning)] transition-all duration-300 rounded-full"
               style={{ width: `${carbPercent}%` }}
             />
           </div>
         </div>
 
         {/* Dietary Fats Card */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2">
+        <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Heart className="w-3.5 h-3.5 text-emerald-500" /> Healthy Fats
+            <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+              <Heart className="w-3.5 h-3.5 text-[var(--success)]" /> Healthy Fats
             </span>
-            <span className="font-mono text-slate-400">{fatPercent}%</span>
+            <span className="font-mono tabular-nums text-[var(--text-secondary)]">{fatPercent}%</span>
           </div>
 
-          <div className="text-xl font-black text-slate-900 dark:text-white">
-            {totals.fat}g <span className="text-xs font-bold text-slate-400">/ {fatTargetG}g</span>
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
+            {totals.fat}g <span className="text-xs font-medium text-[var(--text-secondary)]">/ {fatTargetG}g</span>
           </div>
 
-          <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[var(--bg-surface)] overflow-hidden">
             <div
-              className="h-full bg-emerald-500 transition-all duration-300 rounded-full"
+              className="h-full bg-[var(--success)] transition-all duration-300 rounded-full"
               style={{ width: `${fatPercent}%` }}
             />
           </div>

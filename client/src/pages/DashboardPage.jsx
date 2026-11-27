@@ -18,7 +18,6 @@ import {
   Moon,
   AlertTriangle,
   Layers,
-  Gauge,
   Calendar,
   MessageSquare,
   Clock,
@@ -28,6 +27,7 @@ import { MINI_APPS } from '../config/miniApps';
 import { DashboardSkeleton } from '../components/Skeleton';
 import CrucibleIndexCard from '../components/CrucibleIndexCard';
 import { InstructorCard } from '../components/InstructorCard';
+import TimePressureChip from '../components/TimePressureChip';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
@@ -35,7 +35,6 @@ export const DashboardPage = () => {
   const { epochMs: liveNowMs } = useNow(30000);
   const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
   const togglesSig = (effectiveDisabledFeatureIds || []).join(',');
-  const [health, setHealth] = useState(null);
   const [state, setState] = useState(null);
   const [progressSummary, setProgressSummary] = useState(null);
   const [crucibleData, setCrucibleData] = useState(null);
@@ -48,15 +47,13 @@ export const DashboardPage = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const [healthRes, stateRes, instructorRes, summaryRes, crucibleRes] = await Promise.all([
-        api.get('/health').catch(() => null),
+      const [stateRes, instructorRes, summaryRes, crucibleRes] = await Promise.all([
         api.get('/state').catch(() => null),
         api.get('/instructors/latest').catch(() => null),
         api.get('/progress/summary').catch(() => null),
         api.get('/state/crucible-index').catch(() => null),
       ]);
 
-      if (healthRes?.data) setHealth(healthRes.data);
       if (stateRes?.data?.data?.state) setState(stateRes.data.data.state);
       if (instructorRes?.data?.data?.message) setInstructorMessage(instructorRes.data.data.message);
       if (summaryRes?.data?.data) setProgressSummary(summaryRes.data.data);
@@ -75,7 +72,6 @@ export const DashboardPage = () => {
   const handleToggleChecklist = async (item, currentVal) => {
     const nextVal = !currentVal;
 
-    // Optimistic UI update
     setState((prev) => {
       if (!prev) return prev;
       return {
@@ -118,14 +114,6 @@ export const DashboardPage = () => {
     return <DashboardSkeleton />;
   }
 
-  const signupDateFormatted = user?.signupDate
-    ? new Date(user.signupDate).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    : 'Day 1';
-
   const dayNumber = state?.dayNumber || 1;
   const isDayClosed = Boolean(state?.todayLog?.closed);
   const csQuota = state?.csTrack?.csQuota || 2;
@@ -157,94 +145,103 @@ export const DashboardPage = () => {
   }).format(new Date(liveNowMs || Date.now()));
 
   return (
-    <div data-testid="dashboard-page" className="space-y-8 animate-fade-in font-mono">
+    <div data-testid="dashboard-page" className="space-y-6 sm:space-y-8 animate-fade-in">
       {/* Trainee Live Briefing Header */}
       <div
         data-testid="dashboard-hero-card"
-        className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 sm:p-8 shadow-card transition-all hover:shadow-elevation"
+        className="relative overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-7 shadow-[var(--shadow-sm)]"
       >
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest text-slate-500">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Day {dayNumber}</span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span data-testid="dashboard-live-clock" className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 font-semibold">
-                <Clock className="w-3.5 h-3.5 text-orange-500" />
+          <div className="space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
+              <span className="font-semibold text-[var(--text-primary)] tabular-nums">Day {dayNumber}</span>
+              <span className="text-[var(--border-strong)]" aria-hidden="true">•</span>
+              <span
+                data-testid="dashboard-live-clock"
+                className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[var(--text-secondary)] font-medium"
+              >
+                <Clock className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
                 {liveClockFormatted} ({tz})
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
               Welcome back, {user?.name || 'Trainee'}.
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-2xl font-sans leading-relaxed">
+            <p className="text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
               {totalLoggedEvents > 0
                 ? `Day ${dayNumber} operational — ${totalLoggedEvents} logged event${totalLoggedEvents === 1 ? '' : 's'} across ${streaks.totalActiveDays || 0} active day${(streaks.totalActiveDays || 0) === 1 ? '' : 's'} (current streak: ${streaks.currentStreak || 0}d).`
                 : `Day ${dayNumber} active — start any block below to record real telemetry and keep your adaptive plan balanced.`}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0 w-full sm:w-auto">
             <Link
               to="/cs"
               data-testid="dashboard-open-mentor-btn"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors flex-1 sm:flex-initial"
             >
-              <MessageSquare className="w-3.5 h-3.5" />
+              <MessageSquare className="w-4 h-4 shrink-0" />
               <span>Open CS Mentor</span>
             </Link>
             <button
               type="button"
               disabled={isDayClosed || closingDay}
               onClick={() => setShowDebriefModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-orange-500 text-xs font-semibold disabled:opacity-50 transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] text-sm font-semibold disabled:opacity-50 transition-colors flex-1 sm:flex-initial"
             >
-              <Moon className="w-3.5 h-3.5 text-orange-500" />
+              <Moon className="w-4 h-4 text-[var(--accent)] shrink-0" />
               <span>{isDayClosed ? 'Day Closed' : 'Close Day'}</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Primary Command Grid: Real Crucible Pressure Index + Today's Plan & Calendar */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Primary Command Grid: Crucible Pressure Index + Pace, Plan & Calendar */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7">
           <CrucibleIndexCard crucibleIndex={crucibleData?.index} loading={loading} />
         </div>
 
         <div className="lg:col-span-5 space-y-5">
+          <TimePressureChip
+            pressurePct={Math.round(100 / (state?.tracks?.maths?.timeScale || 1))}
+            variant="compact"
+            testId="dashboard-pressure-meter"
+          />
+
           {/* Today's Cross-Module Plan */}
           <div
             data-testid="dashboard-today-plan"
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-5 shadow-card space-y-3"
+            className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] space-y-3.5"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                <CheckSquare className="w-4 h-4 text-emerald-500" />
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--text-primary)]">
+                <CheckSquare className="w-4 h-4 text-[var(--success)] shrink-0" />
                 <span>Today&apos;s Assembled Plan</span>
               </div>
-              <span className="text-[10px] text-slate-400">
+              <span className="text-xs font-mono tabular-nums text-[var(--text-tertiary)]">
                 {(crucibleData?.todayPlan || []).length} active tracks
               </span>
             </div>
 
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2.5">
               {(crucibleData?.todayPlan || []).map((item) => (
                 <Link
                   key={item.moduleKey}
                   to={item.route}
-                  className="block p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 hover:border-sky-500/40 transition-colors"
+                  className="block min-h-[44px] p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                    <span className="text-xs font-semibold text-[var(--accent)]">
                       {item.label}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <ArrowRight className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" />
                   </div>
-                  <div className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                  <div className="text-sm font-semibold text-[var(--text-primary)] mt-1">
                     {item.title}
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-sans mt-0.5">
+                  <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">
                     {item.detail}
                   </p>
                 </Link>
@@ -255,30 +252,33 @@ export const DashboardPage = () => {
           {/* Upcoming Calendar Events (Next 72h) */}
           <div
             data-testid="dashboard-upcoming-calendar"
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-5 shadow-card space-y-3"
+            className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] space-y-3"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                <Calendar className="w-4 h-4 text-orange-500" />
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--text-primary)]">
+                <Calendar className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 <span>Upcoming Calendar (72h)</span>
               </div>
-              <Link to="/calendar" className="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline">
+              <Link
+                to="/calendar"
+                className="inline-flex items-center min-h-[44px] px-2.5 rounded-[8px] text-xs font-semibold text-[var(--accent)] hover:underline shrink-0"
+              >
                 View Calendar →
               </Link>
             </div>
             {(crucibleData?.upcomingEvents || []).length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                 No urgent commitments in the next 72 hours. Add events or reminders on your Calendar anytime.
               </p>
             ) : (
-              <div className="space-y-2 text-xs">
+              <div className="space-y-2">
                 {crucibleData.upcomingEvents.map((ev) => (
                   <div
                     key={ev._id}
-                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40"
+                    className="flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)]"
                   >
-                    <span className="font-semibold text-slate-800 dark:text-slate-100 truncate">{ev.title}</span>
-                    <span className="text-[11px] font-mono text-slate-500 shrink-0">
+                    <span className="text-sm font-medium text-[var(--text-primary)] truncate">{ev.title}</span>
+                    <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)] shrink-0">
                       {ev.date} {ev.time || ''}
                     </span>
                   </div>
@@ -290,14 +290,14 @@ export const DashboardPage = () => {
       </div>
 
       {/* Super-App Mini-App Grid Launcher */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <Layers className="w-4 h-4 text-sky-500" />
+      <div className="space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-display text-base font-semibold text-[var(--text-primary)]">
+            <Layers className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Crucible Mini-App Launcher</span>
           </div>
-          <span className="text-xs text-slate-400">
-            {state?.unlockAll ? 'All Modules Unlocked' : `Day ${dayNumber} Clearance`}
+          <span className="text-xs text-[var(--text-tertiary)] tabular-nums">
+            {state?.unlockAll ? 'All modules unlocked' : `Day ${dayNumber} clearance`}
           </span>
         </div>
 
@@ -308,57 +308,57 @@ export const DashboardPage = () => {
 
             const card = (
               <div
-                className={`p-5 rounded-2xl border transition-all duration-200 h-full flex flex-col justify-between ${
+                className={`p-5 rounded-[14px] border transition-colors h-full flex flex-col justify-between ${
                   isAvailable
-                    ? 'bg-white dark:bg-[#0c1220] border-slate-200 dark:border-slate-800 hover:border-sky-500/40 hover:-translate-y-0.5 hover:shadow-card cursor-pointer'
-                    : 'bg-slate-50/50 dark:bg-slate-900/30 border-slate-200/50 dark:border-slate-800/40 opacity-70 cursor-not-allowed'
+                    ? 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] shadow-[var(--shadow-sm)] cursor-pointer'
+                    : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] opacity-75 cursor-not-allowed'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                       {app.category}
                     </span>
                     <span
-                      className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${
+                      className={`text-xs font-medium px-2.5 py-0.5 rounded-[6px] border ${
                         !isAvailable
-                          ? 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                          ? 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-tertiary)]'
                           : isUnlocked
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                          ? 'bg-[var(--success-soft)] border-[var(--border-subtle)] text-[var(--success)]'
+                          : 'bg-[var(--warning-soft)] border-[var(--border-subtle)] text-[var(--warning)]'
                       }`}
                     >
                       {!isAvailable
-                        ? 'Coming Soon'
+                        ? 'Coming soon'
                         : isUnlocked
                         ? 'Active'
                         : `Unlocks Day ${app.unlockDay}`}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1">
+                  <h3 className="font-display text-base font-semibold text-[var(--text-primary)] mb-1">
                     {app.name}
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
+                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                     {app.tagline}
                   </p>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-xs">
-                  <span className="text-[11px] text-slate-400">
+                <div className="pt-4 mt-4 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs font-medium">
+                  <span className="text-[var(--text-secondary)]">
                     {isAvailable ? 'Launch Module' : 'In Development'}
                   </span>
                   {isAvailable ? (
-                    <ArrowRight className="w-3.5 h-3.5 text-sky-500" />
+                    <ArrowRight className="w-4 h-4 text-[var(--accent)] shrink-0" />
                   ) : (
-                    <Lock className="w-3.5 h-3.5 text-slate-400" />
+                    <Lock className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" />
                   )}
                 </div>
               </div>
             );
 
             return isAvailable ? (
-              <Link key={app.key} to={app.route}>
+              <Link key={app.key} to={app.route} className="block min-h-[44px]">
                 {card}
               </Link>
             ) : (
@@ -370,20 +370,21 @@ export const DashboardPage = () => {
 
       {/* Debrief Adaptation Banner */}
       {debriefResult && (
-        <div className="p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs flex items-center justify-between animate-fade-in">
+        <div className="p-4 sm:p-5 rounded-[14px] border border-[var(--border-default)] bg-[var(--warning-soft)] text-[var(--text-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
           <div className="space-y-1">
-            <span className="font-bold uppercase tracking-wider block">
-              Day Closed // Adaptation Debrief Result: {debriefResult.outcome.toUpperCase()}
+            <span className="font-display text-sm font-semibold block">
+              Daily summary — {debriefResult.outcome}
             </span>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 font-sans">
-              Topics Cleared: {debriefResult.topicsDone} | Quota: {debriefResult.previousQuota} →{' '}
-              <span className="font-bold text-amber-400">{debriefResult.newQuota}</span> | Streak:{' '}
-              {debriefResult.previousStreak} → <span className="font-bold text-amber-400">{debriefResult.newStreak}</span>
+            <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+              Topics cleared: {debriefResult.topicsDone} | Quota: {debriefResult.previousQuota} →{' '}
+              <span className="font-semibold text-[var(--text-primary)]">{debriefResult.newQuota}</span> | Streak:{' '}
+              {debriefResult.previousStreak} → <span className="font-semibold text-[var(--text-primary)]">{debriefResult.newStreak}</span>
             </p>
           </div>
           <button
+            type="button"
             onClick={() => setDebriefResult(null)}
-            className="px-3 py-1 rounded bg-amber-600 text-white font-semibold text-[11px] uppercase tracking-wider hover:bg-amber-700"
+            className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs shrink-0 transition-colors"
           >
             Dismiss
           </button>
@@ -391,102 +392,109 @@ export const DashboardPage = () => {
       )}
 
       {/* CS Quota & Daily Checklist Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* CS Track Snapshot */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-card flex flex-col justify-between transition-all hover:border-slate-300 dark:hover:border-slate-700">
+        <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Track 01: Computer Science
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <span className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                Computer Science Track
               </span>
-              <span className="px-2 py-0.5 rounded text-[10px] uppercase bg-emerald-500/20 text-emerald-500 font-bold">
+              <span className="px-2.5 py-0.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--success-soft)] text-[var(--success)] text-xs font-semibold tabular-nums">
                 Level {state?.csTrack?.currentLevelId?.toUpperCase() || 'L0'}
               </span>
             </div>
 
             <div className="space-y-4">
               <div>
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-slate-400">Daily Quota Target</span>
-                  <span className="font-bold">
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="text-[var(--text-secondary)]">Daily Quota Target</span>
+                  <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
                     {topicsDone} / {csQuota} topics
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-[var(--bg-inset)] overflow-hidden">
                   <div
-                    className="h-full bg-emerald-500 transition-all duration-700 ease-out"
+                    className="h-full bg-[var(--success)] transition-all duration-700 ease-out"
                     style={{ width: `${Math.min(100, (topicsDone / csQuota) * 100)}%` }}
-                  ></div>
+                  />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
-                <span className="text-slate-400">Quota Streak:</span>
-                <span className="font-bold text-amber-500">{csStreak} / 3 days</span>
+              <div className="flex items-center justify-between text-xs p-3 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)]">
+                <span className="text-[var(--text-secondary)]">Quota Streak</span>
+                <span className="font-mono tabular-nums font-semibold text-[var(--accent)]">
+                  {csStreak} / 3 days
+                </span>
               </div>
             </div>
           </div>
 
           <Link
             to="/cs"
-            className="mt-6 w-full py-2.5 px-3 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 text-xs font-semibold uppercase tracking-wider hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+            className="mt-5 w-full min-h-[44px] py-2.5 px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors flex items-center justify-center gap-2"
           >
             <span>Open CS Curriculum</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
         </div>
 
         {/* Daily Self-Logged Habits Checklist */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-card flex flex-col justify-between transition-all hover:border-slate-300 dark:hover:border-slate-700">
+        <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <span className="font-display text-sm font-semibold text-[var(--text-primary)]">
                 Habit Disciplines
               </span>
-              <span className="text-[10px] text-slate-400">Daily Booleans</span>
+              <span className="text-xs text-[var(--text-tertiary)]">Daily habits</span>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-2.5">
               {/* Bodyweight (Body Forge) */}
               {showBodyweightHabit && (
                 <div
-                  className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
+                  className={`p-3 rounded-[12px] border transition-colors flex items-center justify-between gap-2 ${
                     checklist.bodyweight
-                      ? 'border-emerald-500/40 bg-emerald-500/5'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                      ? 'border-[var(--success)] bg-[var(--success-soft)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   <Link
                     to="/bodyweight"
-                    className="flex items-center gap-2.5 flex-1 hover:text-orange-500 transition-colors"
+                    className="flex items-center gap-2.5 flex-1 min-w-0 min-h-[44px] hover:text-[var(--accent)] transition-colors"
                   >
-                    <Dumbbell className="w-4 h-4 text-orange-500" />
-                    <div>
+                    <Dumbbell className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                    <div className="min-w-0">
                       <span
-                        className={
+                        className={`block text-xs sm:text-sm ${
                           checklist.bodyweight
-                            ? 'font-semibold block text-xs'
-                            : 'text-slate-600 dark:text-slate-400 block text-xs'
-                        }
+                            ? 'font-semibold text-[var(--text-primary)]'
+                            : 'font-medium text-[var(--text-primary)]'
+                        }`}
                       >
                         Body Forge (Bodyweight Training)
                       </span>
-                      <span className="text-[10px] text-slate-400 font-sans block">
+                      <span className="text-xs text-[var(--text-secondary)] block leading-snug">
                         Auto-completes when you log a workout session
                       </span>
                     </div>
                   </Link>
-                  <div
+                  <button
+                    type="button"
                     onClick={() => handleToggleChecklist('bodyweight', checklist.bodyweight)}
-                    className="cursor-pointer pl-3"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] hover:bg-[var(--bg-elevated)] transition-colors shrink-0"
+                    aria-label="Toggle Body Forge habit"
                     title="Toggle status"
                   >
                     {checklist.bodyweight ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      <CheckCircle2
+                        className="w-5 h-5 text-emerald-500"
+                        style={{ color: 'var(--success)' }}
+                      />
                     ) : (
-                      <Circle className="w-4 h-4 text-slate-400 hover:text-slate-600" />
+                      <Circle className="w-5 h-5 text-[var(--text-tertiary)]" />
                     )}
-                  </div>
+                  </button>
                 </div>
               )}
 
@@ -494,44 +502,54 @@ export const DashboardPage = () => {
               {showChessHabit && (
                 <div
                   data-testid="dashboard-checklist-chess"
-                  className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
+                  className={`p-3 rounded-[12px] border transition-colors flex items-center justify-between gap-2 ${
                     checklist.chess
                       ? 'border-emerald-500/40 bg-emerald-500/5'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)]'
                   }`}
+                  style={
+                    checklist.chess
+                      ? {
+                          backgroundColor: 'var(--success-soft)',
+                          borderColor: 'var(--success)',
+                        }
+                      : undefined
+                  }
                 >
                   <Link
                     to="/chess"
-                    className="flex items-center gap-2.5 flex-1 hover:text-emerald-500 transition-colors"
+                    className="flex items-center gap-2.5 flex-1 min-w-0 min-h-[44px] hover:text-[var(--accent)] transition-colors"
                   >
-                    <Crown className="w-4 h-4 text-emerald-500" />
-                    <div>
+                    <Crown className="w-4 h-4 text-[var(--success)] shrink-0" />
+                    <div className="min-w-0">
                       <span
-                        className={
+                        className={`block text-xs sm:text-sm ${
                           checklist.chess
-                            ? 'font-semibold block text-xs'
-                            : 'text-slate-600 dark:text-slate-400 block text-xs'
-                        }
+                            ? 'font-semibold text-[var(--text-primary)]'
+                            : 'font-medium text-[var(--text-primary)]'
+                        }`}
                       >
                         Chess Lab (Tactics / Chess)
                       </span>
-                      <span className="text-[10px] text-slate-400 font-sans block">
+                      <span className="text-xs text-[var(--text-secondary)] block leading-snug">
                         Auto-completes when you play a match or solve a lesson
                       </span>
                     </div>
                   </Link>
-                  <div
+                  <button
+                    type="button"
                     data-testid="dashboard-checklist-chess-toggle"
                     onClick={() => handleToggleChecklist('chess', checklist.chess)}
-                    className="cursor-pointer pl-3"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] hover:bg-[var(--bg-elevated)] transition-colors shrink-0"
+                    aria-label="Toggle Chess habit"
                     title="Toggle status"
                   >
                     {checklist.chess ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      <CheckCircle2 className="w-5 h-5 text-[var(--success)]" />
                     ) : (
-                      <Circle className="w-4 h-4 text-slate-400 hover:text-slate-600" />
+                      <Circle className="w-5 h-5 text-[var(--text-tertiary)]" />
                     )}
-                  </div>
+                  </button>
                 </div>
               )}
 
@@ -540,77 +558,73 @@ export const DashboardPage = () => {
                 <Link
                   to="/languages"
                   data-testid="dashboard-checklist-languages"
-                  className={`p-3 rounded-xl border transition-all duration-150 flex items-center justify-between ${
+                  className={`p-3 rounded-[12px] border transition-colors flex items-center justify-between gap-2 min-h-[56px] ${
                     languageOrWritingToday
-                      ? 'border-emerald-500/40 bg-emerald-500/5'
-                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                      ? 'border-[var(--success)] bg-[var(--success-soft)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Languages className="w-4 h-4 text-sky-500" />
-                    <div>
-                      <span
-                        className={
-                          languageOrWritingToday
-                            ? 'font-semibold block text-xs'
-                            : 'text-slate-600 dark:text-slate-400 block text-xs'
-                        }
-                      >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Languages className="w-4 h-4 text-[var(--info)] shrink-0" />
+                    <div className="min-w-0">
+                      <span className="font-medium text-xs sm:text-sm text-[var(--text-primary)] block">
                         {writingEnabled
                           ? 'Languages & French Write'
                           : 'Languages Studio'}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-sans block">
+                      <span className="text-xs text-[var(--text-secondary)] block leading-snug">
                         {languageOrWritingToday
                           ? 'Auto-verified from today’s progress events'
                           : 'Pending today — open active practice studio'}
                       </span>
                     </div>
                   </div>
-                  {languageOrWritingToday ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  ) : (
-                    <Circle className="w-4 h-4 text-slate-400 shrink-0" />
-                  )}
+                  <div className="min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0">
+                    {languageOrWritingToday ? (
+                      <CheckCircle2 className="w-5 h-5 text-[var(--success)] shrink-0" />
+                    ) : (
+                      <Circle className="w-5 h-5 text-[var(--text-tertiary)] shrink-0" />
+                    )}
+                  </div>
                 </Link>
               )}
 
               {!showBodyweightHabit && !showChessHabit && !showLanguagesHabit && (
-                <div className="p-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 font-sans">
+                <div className="p-3.5 rounded-[12px] border border-dashed border-[var(--border-default)] text-xs text-[var(--text-secondary)]">
                   Optional habit modules are currently hidden. Manage them anytime in Settings.
                 </div>
               )}
             </div>
           </div>
 
-          <span className="text-[10px] text-slate-400 mt-4 block">
+          <span className="text-xs text-[var(--text-tertiary)] mt-4 block">
             Resets automatically at midnight ({user?.timezone || 'Africa/Lagos'})
           </span>
         </div>
 
         {/* End-of-Day Debrief Module */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-card flex flex-col justify-between transition-all hover:border-slate-300 dark:hover:border-slate-700">
+        <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="flex items-center justify-between gap-2 mb-4">
+              <span className="font-display text-sm font-semibold text-[var(--text-primary)]">
                 Crucible Day Close
               </span>
               <span
-                className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold ${
+                className={`px-2.5 py-0.5 rounded-[6px] border border-[var(--border-subtle)] text-xs font-medium ${
                   isDayClosed
-                    ? 'bg-emerald-500/20 text-emerald-500'
-                    : 'bg-amber-500/20 text-amber-500'
+                    ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                    : 'bg-[var(--warning-soft)] text-[var(--warning)]'
                 }`}
               >
                 {isDayClosed ? 'Day Finalized' : 'Day Active'}
               </span>
             </div>
 
-            <div className="text-xs space-y-3 text-slate-600 dark:text-slate-400 font-sans">
+            <div className="text-sm space-y-3 text-[var(--text-secondary)]">
               <p className="leading-relaxed">
                 Closing the day triggers the adaptation algorithm. Your performance directly adjusts your quota and streak.
               </p>
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 text-[11px] space-y-1 font-mono">
+              <div className="p-3.5 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-xs space-y-1.5 font-mono tabular-nums text-[var(--text-secondary)]">
                 <div>• Topics done ≥ Quota: Streak +1</div>
                 <div>• 3-day Streak: Quota +1 (resets streak)</div>
                 <div>• Topics done &lt; Quota/2: Quota -1 (min 1)</div>
@@ -622,9 +636,9 @@ export const DashboardPage = () => {
             type="button"
             disabled={isDayClosed || closingDay}
             onClick={() => setShowDebriefModal(true)}
-            className="mt-6 w-full py-2.5 px-3 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 text-xs font-semibold uppercase tracking-wider hover:opacity-90 active:scale-[0.99] disabled:opacity-50 transition-all flex items-center justify-center gap-2"
+            className="mt-5 w-full min-h-[44px] py-2.5 px-4 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-sm font-semibold text-[var(--text-primary)] disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
           >
-            <Moon className="w-3.5 h-3.5" />
+            <Moon className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>{isDayClosed ? 'Day Already Closed' : 'Initiate Day Close'}</span>
           </button>
         </div>
@@ -633,15 +647,15 @@ export const DashboardPage = () => {
       {/* Confirmation Modal for Day Close */}
       {showDebriefModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center gap-2 text-amber-500 text-sm font-bold uppercase tracking-wider">
+          <div className="w-full max-w-md rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)] space-y-4">
+            <div className="flex items-center gap-2 text-[var(--warning)] font-display text-base font-semibold">
               <AlertTriangle className="w-5 h-5 shrink-0" />
               <span>Confirm Crucible Day Close</span>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
-              You have completed <strong className="text-slate-900 dark:text-white font-mono">{topicsDone}</strong> of your{' '}
-              <strong className="text-slate-900 dark:text-white font-mono">{csQuota}</strong> topic quota today.
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              You have completed <strong className="text-[var(--text-primary)] font-mono tabular-nums">{topicsDone}</strong> of your{' '}
+              <strong className="text-[var(--text-primary)] font-mono tabular-nums">{csQuota}</strong> topic quota today.
               Closing the day is irreversible for today.
             </p>
 
@@ -649,7 +663,7 @@ export const DashboardPage = () => {
               <button
                 type="button"
                 onClick={() => setShowDebriefModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
               >
                 Cancel
               </button>
@@ -657,7 +671,7 @@ export const DashboardPage = () => {
                 type="button"
                 disabled={closingDay}
                 onClick={handleCloseDay}
-                className="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold uppercase tracking-wider hover:bg-amber-700 transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors disabled:opacity-50"
               >
                 {closingDay ? 'Evaluating...' : 'Confirm & Close Day'}
               </button>
@@ -666,9 +680,8 @@ export const DashboardPage = () => {
         </div>
       )}
 
-      {/* Live AI Overseers Feed (Mentor = Blue, Drill = Red) */}
+      {/* Overseers Feed */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Mentor Card */}
         <InstructorCard
           type="mentor"
           title="The Mentor"
@@ -679,7 +692,6 @@ export const DashboardPage = () => {
           model={instructorMessage?.model}
         />
 
-        {/* Drill Instructor Card */}
         <InstructorCard
           type="drill"
           title="The Drill Instructor"
@@ -694,44 +706,47 @@ export const DashboardPage = () => {
       {/* Live Activity Ledger & Streaks (Unified Progress Events) */}
       <div
         data-testid="dashboard-live-telemetry"
-        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-card space-y-4"
+        className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            <Flame className="w-4 h-4 text-amber-500" />
+          <div className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--text-primary)]">
+            <Flame className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Live Activity Ledger</span>
           </div>
           <Link
             to="/calendar"
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-sky-600 dark:text-sky-400 hover:underline"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-[8px] text-xs font-semibold text-[var(--accent)] hover:underline shrink-0"
           >
-            <Calendar className="w-3.5 h-3.5" />
+            <Calendar className="w-4 h-4 shrink-0" />
             <span>Open Activity Calendar</span>
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-            <div className="text-[10px] uppercase text-slate-400">Current Streak</div>
-            <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="p-3.5 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)]">
+            <div className="text-xs text-[var(--text-tertiary)]">Current Streak</div>
+            <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5">
               {streaks.currentStreak ?? 0}d
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-            <div className="text-[10px] uppercase text-slate-400">Best Streak</div>
-            <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+          <div className="p-3.5 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)]">
+            <div className="text-xs text-[var(--text-tertiary)]">Best Streak</div>
+            <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5">
               {streaks.longestStreak ?? 0}d
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-            <div className="text-[10px] uppercase text-slate-400">Active Days</div>
-            <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+          <div className="p-3.5 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)]">
+            <div className="text-xs text-[var(--text-tertiary)]">Active Days</div>
+            <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5">
               {streaks.totalActiveDays ?? 0}
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-            <div className="text-[10px] uppercase text-slate-400">Logged Events</div>
-            <div data-testid="dashboard-total-events" className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+          <div className="p-3.5 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)]">
+            <div className="text-xs text-[var(--text-tertiary)]">Logged Events</div>
+            <div
+              data-testid="dashboard-total-events"
+              className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5"
+            >
               {totalLoggedEvents}
             </div>
           </div>
@@ -740,24 +755,24 @@ export const DashboardPage = () => {
         {recentEvents.length === 0 ? (
           <div
             data-testid="dashboard-empty-events"
-            className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-dashed border-slate-200 dark:border-slate-800 text-xs font-sans text-slate-500 dark:text-slate-400"
+            className="p-4 rounded-[12px] bg-[var(--bg-inset)] border border-dashed border-[var(--border-default)] text-sm text-[var(--text-secondary)]"
           >
             No sessions logged yet. Launch any module above to populate real telemetry and daily streaks.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {recentEvents.slice(0, 4).map((evt, idx) => (
               <div
                 key={evt._id || evt.dedupeKey || idx}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800"
+                className="flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)]"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold uppercase text-[10px] shrink-0">
+                  <span className="px-2 py-0.5 rounded-[6px] bg-[var(--info-soft)] text-[var(--info)] font-medium text-xs shrink-0">
                     {evt.module}
                   </span>
-                  <span className="truncate text-slate-700 dark:text-slate-200">{evt.kind}</span>
+                  <span className="truncate text-sm text-[var(--text-primary)]">{evt.kind}</span>
                 </div>
-                <span className="text-[11px] text-slate-400 shrink-0">
+                <span className="text-xs font-mono tabular-nums text-[var(--text-tertiary)] shrink-0">
                   {evt.localDate} {evt.localTime || ''}
                 </span>
               </div>
@@ -767,97 +782,93 @@ export const DashboardPage = () => {
       </div>
 
       {/* Crucible Track Unlock Timeline */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-card">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
-            <Zap className="w-4 h-4 text-amber-500" />
+      <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)]">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--text-primary)]">
+            <Zap className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Crucible Track Unlock Timeline</span>
           </div>
-          <span className="text-xs text-slate-400">Day {dayNumber} Active</span>
+          <span className="text-xs text-[var(--text-tertiary)] tabular-nums">Day {dayNumber} active</span>
         </div>
 
-        <div className="space-y-2.5 text-xs">
+        <div className="space-y-2.5 text-sm">
           {state?.unlockAll && (
-            <div className="p-3 mb-2 rounded-lg bg-sky-500/10 border border-sky-500/20 text-sky-700 dark:text-sky-300 flex items-center gap-2">
-              <Zap className="w-4 h-4 shrink-0 text-sky-500" />
+            <div className="p-3.5 mb-2 rounded-[10px] bg-[var(--info-soft)] border border-[var(--border-subtle)] text-[var(--info)] flex items-center gap-2 text-xs sm:text-sm">
+              <Zap className="w-4 h-4 shrink-0" />
               <span>Test mode: everything unlocked. All tracks permitted regardless of trainee day.</span>
             </div>
           )}
 
-          {/* Day 1: CS, Cognitive Drills & Body Forge */}
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <div className="flex-1 flex items-center justify-between">
-              <span className="font-semibold">Day 1: CS Rebuild, Cognitive Drills & Body Forge</span>
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 font-bold">
+          <div className="flex items-center gap-3 p-3.5 rounded-[12px] bg-[var(--success-soft)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" />
+            <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium">Day 1: CS Rebuild, Cognitive Drills & Body Forge</span>
+              <span className="text-xs px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-medium text-[var(--success)]">
                 Unlocked
               </span>
             </div>
           </div>
 
-          {/* Day 4: Languages */}
           {isFeatureEnabled('languages') && (
             <div
-              className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
+              className={`flex items-center gap-3 p-3.5 rounded-[12px] border transition-colors ${
                 dayNumber >= 4 || state?.unlockAll
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                  ? 'bg-[var(--success-soft)] border-[var(--border-subtle)] text-[var(--text-primary)]'
+                  : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
               }`}
             >
               {dayNumber >= 4 || state?.unlockAll ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" />
               ) : (
-                <Lock className="w-4 h-4 shrink-0 text-amber-500" />
+                <Lock className="w-4 h-4 shrink-0 text-[var(--warning)]" />
               )}
-              <div className="flex-1 flex items-center justify-between">
-                <span>Day 4: Languages (French, English & Igbo Studio)</span>
-                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+              <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium">Day 4: Languages (French, English & Igbo Studio)</span>
+                <span className="text-xs px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-medium">
                   {dayNumber >= 4 || state?.unlockAll ? 'Unlocked' : 'Locked'}
                 </span>
               </div>
             </div>
           )}
 
-          {/* Day 8: Chess */}
           {isFeatureEnabled('chess') && (
             <div
-              className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
+              className={`flex items-center gap-3 p-3.5 rounded-[12px] border transition-colors ${
                 dayNumber >= 8 || state?.unlockAll
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                  ? 'bg-[var(--success-soft)] border-[var(--border-subtle)] text-[var(--text-primary)]'
+                  : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
               }`}
             >
               {dayNumber >= 8 || state?.unlockAll ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" />
               ) : (
-                <Lock className="w-4 h-4 shrink-0 text-amber-500" />
+                <Lock className="w-4 h-4 shrink-0 text-[var(--warning)]" />
               )}
-              <div className="flex-1 flex items-center justify-between">
-                <span>Day 8: Chess Lab (Bots, GM Characters & Analysis)</span>
-                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+              <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium">Day 8: Chess Lab (Bots, GM Characters & Analysis)</span>
+                <span className="text-xs px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-medium">
                   {dayNumber >= 8 || state?.unlockAll ? 'Unlocked' : 'Locked'}
                 </span>
               </div>
             </div>
           )}
 
-          {/* Day 11: French Writing & Dictation Studio inside Languages */}
           {isFeatureEnabled('languages.write') && (
             <div
-              className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
+              className={`flex items-center gap-3 p-3.5 rounded-[12px] border transition-colors ${
                 dayNumber >= 11 || state?.unlockAll
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                  ? 'bg-[var(--success-soft)] border-[var(--border-subtle)] text-[var(--text-primary)]'
+                  : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
               }`}
             >
               {dayNumber >= 11 || state?.unlockAll ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" />
               ) : (
-                <Lock className="w-4 h-4 shrink-0 text-amber-500" />
+                <Lock className="w-4 h-4 shrink-0 text-[var(--warning)]" />
               )}
-              <div className="flex-1 flex items-center justify-between">
-                <span>Day 11: Writing & Long-Story Dictation Studio</span>
-                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold">
+              <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium">Day 11: Writing & Long-Story Dictation Studio</span>
+                <span className="text-xs px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-medium">
                   {dayNumber >= 11 || state?.unlockAll ? 'Unlocked' : 'Locked'}
                 </span>
               </div>

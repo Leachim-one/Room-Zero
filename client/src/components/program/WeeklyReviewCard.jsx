@@ -13,31 +13,31 @@ export const WeeklyReviewCard = ({ weeklyReview, consistency }) => {
   } = weeklyReview;
 
   return (
-    <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6 shadow-sm">
+    <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-6 shadow-[var(--shadow-sm)]">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-2xl bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
             <Award className="w-5 h-5" />
           </div>
-          <div>
-            <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              Weekly Crucible Review & Program Evolution
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-[var(--text-primary)]">
+              Weekly Review &amp; Program Evolution
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               Deterministic adaptations applied from your post-workout feedback and recovery data.
             </p>
           </div>
         </div>
 
         {consistency && (
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono text-slate-400">4-Wk Consistency:</span>
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <span className="text-xs text-[var(--text-secondary)]">4-wk consistency:</span>
             <span
-              className={`px-2.5 py-1 rounded-xl text-xs font-mono font-bold border ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-mono tabular-nums font-semibold border ${
                 consistency.scorePercent >= 80
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
+                  ? 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success-border)]'
+                  : 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning-border)]'
               }`}
             >
               {consistency.scorePercent}% ({consistency.status})
@@ -47,19 +47,19 @@ export const WeeklyReviewCard = ({ weeklyReview, consistency }) => {
       </div>
 
       {/* Program Summary */}
-      <p className="text-xs font-mono text-slate-600 dark:text-slate-300">
+      <p className="text-xs font-mono text-[var(--text-secondary)]">
         {summary}
       </p>
 
       {/* Changes Applied in Weekly Plan */}
       <div className="space-y-3">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-          <RefreshCw className="w-3.5 h-3.5 text-orange-500" />
-          Plan Adaptations & Rationale
+        <h4 className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+          <RefreshCw className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+          Plan adaptations &amp; rationale
         </h4>
 
         {changesApplied.length === 0 ? (
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+          <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
             Baseline calibration maintained. Complete follow-along sessions and submit post-workout feedback to trigger progressive overload.
           </div>
         ) : (
@@ -67,35 +67,35 @@ export const WeeklyReviewCard = ({ weeklyReview, consistency }) => {
             {changesApplied.map((ch, idx) => (
               <div
                 key={idx}
-                className={`p-3.5 rounded-2xl border text-xs space-y-1.5 ${
+                className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                   ch.action === 'progressed'
-                    ? 'bg-emerald-500/5 border-emerald-500/20'
+                    ? 'bg-[var(--success-soft)] border-[var(--success-border)]'
                     : ch.action === 'regressed'
-                    ? 'bg-amber-500/5 border-amber-500/20'
+                    ? 'bg-[var(--warning-soft)] border-[var(--warning-border)]'
                     : ch.action === 'swapped'
-                    ? 'bg-blue-500/5 border-blue-500/20'
-                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800'
+                    ? 'bg-[var(--info-soft)] border-[var(--info-border)]'
+                    : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)]'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                    {ch.action === 'progressed' && <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500" />}
-                    {ch.action === 'regressed' && <ArrowDownRight className="w-3.5 h-3.5 text-amber-500" />}
-                    {ch.exerciseName || ch.exerciseKey}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1 min-w-0">
+                    {ch.action === 'progressed' && <ArrowUpRight className="w-3.5 h-3.5 text-[var(--success)] shrink-0" />}
+                    {ch.action === 'regressed' && <ArrowDownRight className="w-3.5 h-3.5 text-[var(--warning)] shrink-0" />}
+                    <span className="truncate">{ch.exerciseName || ch.exerciseKey}</span>
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold uppercase ${
+                    className={`px-2 py-0.5 rounded-md text-xs font-mono font-semibold uppercase shrink-0 ${
                       ch.action === 'progressed'
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                        ? 'bg-[var(--bg-surface)] text-[var(--success)]'
                         : ch.action === 'regressed'
-                        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
-                        : 'bg-blue-500/20 text-blue-600 dark:text-blue-400'
+                        ? 'bg-[var(--bg-surface)] text-[var(--warning)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--info)]'
                     }`}
                   >
                     {ch.action}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {ch.reason}
                 </p>
               </div>
@@ -105,42 +105,42 @@ export const WeeklyReviewCard = ({ weeklyReview, consistency }) => {
       </div>
 
       {/* Instructor Commentary */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
         {/* Mentor Voice */}
-        <div className="p-4 rounded-2xl bg-orange-500/5 dark:bg-orange-500/10 border border-orange-500/20 space-y-2">
+        <div className="p-4 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-2">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-orange-500" />
-            <span className="text-xs font-bold text-orange-600 dark:text-orange-400 uppercase tracking-wider">
-              The Mentor // 1% Better
+            <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
+            <span className="text-xs font-semibold text-[var(--accent)]">
+              The Mentor — 1% Better
             </span>
           </div>
-          <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed italic">
-            "{mentorComment || 'Consistency compounds. Focus on crisp mechanical execution and full range of motion.'}"
+          <p className="text-xs text-[var(--text-primary)] leading-relaxed italic">
+            &quot;{mentorComment || 'Consistency compounds. Focus on crisp mechanical execution and full range of motion.'}&quot;
           </p>
         </div>
 
         {/* Drill Instructor Voice */}
         <div
-          className={`p-4 rounded-2xl border space-y-2 ${
+          className={`p-4 rounded-xl border space-y-2 ${
             drillInstructorSilent
-              ? 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 opacity-60'
-              : 'bg-slate-900 border-slate-800 text-white'
+              ? 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] opacity-75'
+              : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)]'
           }`}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-2">
-              <span className={`w-2 h-2 rounded-full ${drillInstructorSilent ? 'bg-slate-400' : 'bg-red-500'}`} />
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Drill Instructor // The Standard
+              <span className={`w-2 h-2 rounded-full shrink-0 ${drillInstructorSilent ? 'bg-[var(--text-muted)]' : 'bg-[var(--danger)]'}`} />
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
+                Drill Instructor — The Standard
               </span>
             </div>
             {drillInstructorSilent && (
-              <span className="text-[10px] font-mono text-slate-400 bg-slate-200 dark:bg-slate-800 px-2 py-0.5 rounded">
-                Standing Down for Rest
+              <span className="text-xs text-[var(--text-secondary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2 py-0.5 rounded-md">
+                Standing down for rest
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed italic">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed italic">
             {drillInstructorSilent
               ? 'Stand down. Trainee recovery takes priority over high-density demands.'
               : `"${drillInstructorComment || 'The standard does not shift. Execute the reps with full lockouts.'}"`}

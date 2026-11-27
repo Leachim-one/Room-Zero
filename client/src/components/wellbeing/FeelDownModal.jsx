@@ -50,24 +50,24 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-6 shadow-2xl my-8 text-xs"
+        className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 sm:p-6 space-y-5 shadow-2xl my-auto text-xs"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4 gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger-border)] flex items-center justify-center shrink-0">
               <Heart className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                I Feel Down <span className="text-[10px] uppercase tracking-wider text-rose-500 font-semibold">Mental Reset</span>
+            <div className="min-w-0">
+              <h2 className="text-base font-bold text-[var(--text-primary)] flex flex-wrap items-center gap-2 font-display">
+                I Feel Down <span className="text-xs text-[var(--danger)] font-semibold">Mental Reset</span>
               </h2>
-              <p className="text-slate-500 text-[11px]">
+              <p className="text-[var(--text-muted)] text-xs mt-0.5">
                 Zero shame. Unvarnished reality. The Mentor is here to listen.
               </p>
             </div>
@@ -75,44 +75,45 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label="Close modal"
+            className="min-h-[44px] min-w-[44px] text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-xl hover:bg-[var(--bg-elevated)] transition-colors flex items-center justify-center shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Drill Instructor Silent Banner */}
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-slate-600 dark:text-slate-300">
-          <VolumeX className="w-4 h-4 text-slate-400 shrink-0" />
-          <p className="text-[11px] leading-tight">
-            <strong className="font-semibold text-slate-700 dark:text-slate-200">The Drill Instructor is muted.</strong> In the White Room, discipline means meeting your biological reality with clarity, not hollow barking.
+        <div className="flex items-start gap-2.5 px-3.5 py-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+          <VolumeX className="w-4 h-4 text-[var(--text-muted)] shrink-0 mt-0.5" />
+          <p className="text-xs leading-relaxed">
+            <strong className="font-semibold text-[var(--text-primary)]">The Drill Instructor is muted.</strong> In the White Room, discipline means meeting your biological reality with clarity, not hollow barking.
           </p>
         </div>
 
         {/* Case 1: Safety Escalation Triggered */}
         {guidance?.safetyEscalated ? (
           <div className="space-y-4 animate-fadeIn">
-            <div className="p-4 rounded-xl bg-red-500/10 border-2 border-red-500/40 text-red-700 dark:text-red-300 space-y-3">
+            <div className="p-4 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--danger)] space-y-3">
               <div className="flex items-start gap-3">
-                <ShieldAlert className="w-6 h-6 text-red-500 shrink-0 mt-0.5" />
+                <ShieldAlert className="w-6 h-6 text-[var(--danger)] shrink-0 mt-0.5" />
                 <div className="space-y-1.5">
-                  <h3 className="font-bold text-sm text-red-600 dark:text-red-400">
+                  <h3 className="font-bold text-sm text-[var(--danger)]">
                     {guidance.safetyResponse?.headline || 'Immediate Support & Safety Protocol Active'}
                   </h3>
-                  <p className="text-xs leading-relaxed text-slate-800 dark:text-slate-200">
+                  <p className="text-xs leading-relaxed text-[var(--text-primary)]">
                     {guidance.safetyResponse?.message}
                   </p>
                 </div>
               </div>
 
               {/* Helplines Container (Dynamically rendered from backend safetyResponse.localHelplines) */}
-              <div className="bg-white/80 dark:bg-slate-900/90 rounded-xl p-3.5 border border-red-500/20 space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-semibold text-red-600 dark:text-red-400">
+              <div className="bg-[var(--bg-surface)] rounded-xl p-3.5 border border-[var(--danger-border)] space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--danger)]">
                   <PhoneCall className="w-4 h-4" />
                   <span>Free &amp; Confidential Crisis Support Contacts</span>
                 </div>
 
-                <div className="space-y-2 text-[11px] text-slate-700 dark:text-slate-300">
+                <div className="space-y-2 text-xs text-[var(--text-secondary)]">
                   {(Array.isArray(guidance.safetyResponse?.localHelplines) &&
                   guidance.safetyResponse.localHelplines.length > 0
                     ? guidance.safetyResponse.localHelplines
@@ -145,19 +146,19 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
                   ).map((hl, idx) => (
                     <div
                       key={`${hl.country || 'hl'}-${idx}`}
-                      className={`p-2 rounded-lg border ${
+                      className={`p-3 rounded-xl border ${
                         String(hl.country || '').toLowerCase().includes('nigeria')
-                          ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900/40'
-                          : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
+                          ? 'bg-[var(--danger-soft)] border-[var(--danger-border)]'
+                          : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)]'
                       }`}
                     >
-                      <div className="font-semibold text-slate-900 dark:text-white">
+                      <div className="font-semibold text-[var(--text-primary)]">
                         {hl.country ? `${hl.country}: ` : ''}
                         {hl.name}
                       </div>
-                      <div className="font-bold text-red-600 dark:text-red-400">{hl.contact}</div>
+                      <div className="font-bold text-[var(--danger)] tabular-nums mt-0.5">{hl.contact}</div>
                       {hl.description && (
-                        <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        <div className="text-xs text-[var(--text-muted)] mt-0.5">
                           {hl.description}
                         </div>
                       )}
@@ -166,17 +167,17 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
                 </div>
               </div>
 
-              <p className="text-[10px] text-slate-500 italic">
+              <p className="text-xs text-[var(--text-muted)] italic">
                 {guidance.safetyResponse?.disclaimer ||
                   'Support helplines are confidential and free. Please pause heavy training whenever needed.'}
               </p>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium hover:bg-slate-300 transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold hover:bg-[var(--bg-surface)] transition-colors"
               >
                 Write Another Note
               </button>
@@ -184,7 +185,7 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
                 type="button"
                 data-testid="crisis-close-btn"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-medium transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--danger)] text-white font-semibold hover:opacity-90 transition-opacity"
               >
                 I Understand / Close
               </button>
@@ -193,37 +194,37 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
         ) : guidance ? (
           /* Case 2: Guidance Received */
           <div className="space-y-4 animate-fadeIn">
-            <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-slate-500/5 border border-indigo-500/20 space-y-4">
-              <div className="flex items-center gap-2.5 text-indigo-500 font-semibold">
-                <Compass className="w-5 h-5" />
-                <span className="text-sm">The Mentor's Perspective</span>
-                <span className="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 font-medium">
+            <div className="p-5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-4">
+              <div className="flex items-center gap-2.5 text-[var(--accent)] font-semibold">
+                <Compass className="w-5 h-5 shrink-0" />
+                <span className="text-sm text-[var(--text-primary)]">The Mentor's Perspective</span>
+                <span className="ml-auto text-xs px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] font-medium">
                   1% Better Daily
                 </span>
               </div>
 
-              <div className="text-sm text-slate-800 dark:text-slate-100 font-normal leading-relaxed italic border-l-2 border-indigo-400/40 pl-3.5 py-1">
+              <div className="text-sm text-[var(--text-primary)] font-normal leading-relaxed italic border-l-2 border-[var(--accent)] pl-3.5 py-1">
                 "{guidance.mentorMessage}"
               </div>
 
               {/* Tiny Action Callout */}
-              <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-900/80 border border-indigo-500/30 space-y-1.5 shadow-sm">
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <Sparkles className="w-4 h-4" />
+              <div className="p-3.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-1.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--success)]">
+                  <Sparkles className="w-4 h-4 shrink-0" />
                   <span>Your One Tiny Action Right Now</span>
                 </div>
-                <p className="text-xs text-slate-700 dark:text-slate-300 font-medium pl-6">
+                <p className="text-xs text-[var(--text-secondary)] font-medium pl-6">
                   {guidance.tinyAction}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
               <button
                 type="button"
                 data-testid="ask-again-btn"
                 onClick={handleReset}
-                className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline underline-offset-4"
+                className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-4"
               >
                 Ask Again / Share More
               </button>
@@ -231,7 +232,7 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
                 type="button"
                 data-testid="tiny-step-close-btn"
                 onClick={onClose}
-                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-md shadow-indigo-600/20 transition-all flex items-center gap-1.5"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold transition-colors flex items-center gap-2"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>I'll Take This Tiny Step</span>
@@ -242,8 +243,8 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
           /* Case 3: Initial Input State */
           <form onSubmit={handleRequestGuidance} className="space-y-4">
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                What feels heavy right now? <span className="text-slate-400 font-normal">(Optional)</span>
+              <label className="block text-sm font-medium text-[var(--text-secondary)]">
+                What feels heavy right now? <span className="text-[var(--text-muted)] font-normal">(Optional)</span>
               </label>
               <textarea
                 value={userNote}
@@ -251,9 +252,9 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
                 onChange={(e) => setUserNote(e.target.value)}
                 rows={4}
                 placeholder="Exhausted from work, feeling stuck on pull-ups, zero drive to move today, or just overwhelmed..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 text-xs transition-all resize-none"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] text-base transition-colors resize-none"
               />
-              <p className="text-[11px] text-slate-500 leading-normal">
+              <p className="text-xs text-[var(--text-muted)] leading-normal">
                 You do not need to explain yourself or justify feeling drained. Tap below to get a quiet, compassionate grounding step.
               </p>
             </div>
@@ -262,7 +263,7 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] transition-colors"
               >
                 Cancel
               </button>
@@ -270,11 +271,11 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
                 type="submit"
                 data-testid="receive-guidance-btn"
                 disabled={isSubmitting}
-                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-medium shadow-lg shadow-rose-600/20 transition-all flex items-center gap-2 disabled:opacity-50"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold transition-colors flex items-center gap-2 disabled:opacity-50 text-sm"
               >
                 {isSubmitting ? (
                   <>
-                    <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
                     <span>Connecting with Mentor...</span>
                   </>
                 ) : (

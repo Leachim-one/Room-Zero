@@ -48,7 +48,7 @@ export function AppHeader({ isGameActive = false }) {
   return (
     <header
       data-testid="app-header"
-      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 backdrop-blur-sm shrink-0 w-full pt-[var(--safe-top)]"
+      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] backdrop-blur-sm shrink-0 w-full pt-[var(--safe-top)]"
     >
       <div
         data-testid="header-inner"

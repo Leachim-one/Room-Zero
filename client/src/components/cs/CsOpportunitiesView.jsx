@@ -829,16 +829,16 @@ export default function CsOpportunitiesView({ onAskMentor }) {
   const scores = activeAuditResult?.scores || null;
 
   return (
-    <div data-testid="cs-opportunities-view" className="space-y-4 text-xs overflow-x-hidden">
+    <div data-testid="cs-opportunities-view" className="space-y-5 text-sm overflow-x-hidden">
       {/* 1. HEADER CARD WITH TABS & COMPACT TARGET PROFILE DRAWER */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-2">
+      <section className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3.5 shadow-[var(--shadow-sm)]">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 font-bold text-sm sm:text-base text-slate-900 dark:text-white">
-              <Briefcase className="w-4 h-4 text-emerald-500" />
+            <div className="flex items-center gap-2 font-display font-semibold text-base text-[var(--text-primary)]">
+              <Briefcase className="w-4 h-4 text-[var(--accent)] shrink-0" />
               <span>Online Opportunities — Global Ethical Lead Finder &amp; Site Audit Hub</span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
               {hub?.complianceNote} Never auto-sends messages — you verify every public audit and outreach draft personally.
             </p>
           </div>
@@ -847,11 +847,11 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               type="button"
               data-testid="opps-target-profile-toggle"
               onClick={() => setShowTargetProfile((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900 font-medium text-slate-800 dark:text-slate-100"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] transition-colors"
             >
-              <Settings2 className="w-3.5 h-3.5 text-emerald-500" />
+              <Settings2 className="w-4 h-4 text-[var(--accent)] shrink-0" />
               <span>Target Profile ({(profileForm?.skills || []).length})</span>
-              {showTargetProfile ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+              {showTargetProfile ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
             {onAskMentor && (
               <button
@@ -861,16 +861,16 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     'Help me evaluate ONE verified client lead or pitch from Online Opportunities that matches my Target Profile without hurting my core learning schedule.'
                   )
                 }
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
               >
-                <MessageSquare className="w-3.5 h-3.5" /> Ask Mentor
+                <MessageSquare className="w-4 h-4 shrink-0" /> Ask Mentor
               </button>
             )}
           </div>
         </div>
 
         {/* 5 Section Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+        <div className="flex items-center gap-2 pt-1 overflow-x-auto pb-1 no-scrollbar">
           {[
             { id: 'finder', label: `Lead Finder (${(hub?.savedLeads || []).length} saved)` },
             { id: 'audits', label: 'Site Audits' },
@@ -883,10 +883,10 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               type="button"
               data-testid={`opps-tab-${t.id}`}
               onClick={() => setActiveTab(t.id)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs font-medium transition-colors ${
                 activeTab === t.id
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
+                  : 'bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
               }`}
             >
               {t.label}
@@ -898,21 +898,21 @@ export default function CsOpportunitiesView({ onAskMentor }) {
         {showTargetProfile && profileForm && (
           <div
             data-testid="opps-target-profile"
-            className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3"
+            className="pt-3.5 border-t border-[var(--border-subtle)] space-y-4"
           >
             {/* Skills Editor */}
-            <div className="space-y-1.5">
-              <div className="font-medium text-slate-700 dark:text-slate-200">
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-[var(--text-primary)]">
                 Services I Offer (offers &amp; outreach NEVER claim skills missing here):
               </div>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {profileForm.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-[11px]"
+                    className="inline-flex items-center gap-1.5 pl-3 pr-1 rounded-full bg-[var(--success-soft)] text-[var(--success)] border border-[var(--border-subtle)] text-xs min-h-[44px]"
                   >
-                    <Tag className="w-2.5 h-2.5" />
-                    {skill}
+                    <Tag className="w-3.5 h-3.5 shrink-0" />
+                    <span>{skill}</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -921,7 +921,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                           skills: prev.skills.filter((s) => s !== skill),
                         }))
                       }
-                      className="ml-0.5 text-rose-500 hover:text-rose-700 font-bold"
+                      className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[var(--danger)] hover:bg-[var(--bg-surface)] font-bold"
                       aria-label={`Remove ${skill}`}
                     >
                       ×
@@ -929,14 +929,14 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   </span>
                 ))}
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   data-testid="opps-profile-skill-input"
                   placeholder="Add skill (e.g. Next.js, Stripe, Tailwind)..."
                   value={newSkillInput}
                   onChange={(e) => setNewSkillInput(e.target.value)}
-                  className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="flex-1 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
                 />
                 <button
                   type="button"
@@ -949,24 +949,24 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     }
                     setNewSkillInput('');
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 shrink-0"
                 >
-                  <Plus className="w-3 h-3" /> Add Skill
+                  <Plus className="w-3.5 h-3.5 shrink-0" /> Add Skill
                 </button>
               </div>
             </div>
 
             {/* Regions + Languages + Flags */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <div className="font-medium text-slate-700 dark:text-slate-200">Target Countries &amp; Regions:</div>
-                <div className="flex flex-wrap gap-1.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <div className="text-xs font-semibold text-[var(--text-primary)]">Target Countries &amp; Regions:</div>
+                <div className="flex flex-wrap gap-2">
                   {profileForm.countriesAndRegions.map((reg) => (
                     <span
                       key={reg}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-800 dark:text-sky-300 text-[11px]"
+                      className="inline-flex items-center gap-1.5 pl-3 pr-1 rounded-full bg-[var(--info-soft)] text-[var(--info)] text-xs min-h-[44px]"
                     >
-                      {reg}
+                      <span>{reg}</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -975,7 +975,8 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                             countriesAndRegions: prev.countriesAndRegions.filter((r) => r !== reg),
                           }))
                         }
-                        className="text-rose-500 font-bold"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-full text-[var(--danger)] hover:bg-[var(--bg-surface)] font-bold"
+                        aria-label={`Remove ${reg}`}
                       >
                         ×
                       </button>
@@ -988,7 +989,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     placeholder="Add region/country..."
                     value={newRegionInput}
                     onChange={(e) => setNewRegionInput(e.target.value)}
-                    className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1"
+                    className="flex-1 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
                   />
                   <button
                     type="button"
@@ -999,18 +1000,18 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                       }
                       setNewRegionInput('');
                     }}
-                    className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700"
+                    className="min-h-[44px] px-4 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)]"
                   >
                     Add
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="font-medium text-slate-700 dark:text-slate-200">Languages &amp; Filters:</div>
+              <div className="space-y-2 text-xs sm:text-sm">
+                <div className="text-xs font-semibold text-[var(--text-primary)]">Languages &amp; Filters:</div>
                 <div className="flex flex-wrap items-center gap-3">
                   {['EN', 'FR'].map((lng) => (
-                    <label key={lng} className="inline-flex items-center gap-1.5 cursor-pointer">
+                    <label key={lng} className="inline-flex items-center gap-2 min-h-[44px] cursor-pointer text-[var(--text-primary)]">
                       <input
                         type="checkbox"
                         checked={profileForm.languages.includes(lng)}
@@ -1022,28 +1023,31 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                               : prev.languages.filter((x) => x !== lng),
                           }))
                         }
+                        className="w-5 h-5 accent-[var(--accent)]"
                       />
                       <span>{lng === 'EN' ? 'English (EN)' : 'Français (FR)'}</span>
                     </label>
                   ))}
                 </div>
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex items-center gap-2 min-h-[44px] cursor-pointer text-[var(--text-primary)]">
                   <input
                     type="checkbox"
                     checked={profileForm.contractOrFreelanceOnly}
                     onChange={(e) =>
                       setProfileForm((prev) => ({ ...prev, contractOrFreelanceOnly: e.target.checked }))
                     }
+                    className="w-5 h-5 accent-[var(--accent)]"
                   />
                   <span>Prefer Contract / Freelance engagements</span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer">
+                <label className="flex items-center gap-2 min-h-[44px] cursor-pointer text-[var(--text-primary)]">
                   <input
                     type="checkbox"
                     checked={profileForm.remoteFriendlyForWestAfrica}
                     onChange={(e) =>
                       setProfileForm((prev) => ({ ...prev, remoteFriendlyForWestAfrica: e.target.checked }))
                     }
+                    className="w-5 h-5 accent-[var(--accent)]"
                   />
                   <span>Filter for West Africa (Nigeria / Benin) remote-friendly roles</span>
                 </label>
@@ -1056,7 +1060,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                 data-testid="opps-profile-save-btn"
                 disabled={savingProfile}
                 onClick={handleSaveTargetProfile}
-                className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
               >
                 {savingProfile ? 'Saving...' : 'Save Target Profile'}
               </button>
@@ -1065,21 +1069,20 @@ export default function CsOpportunitiesView({ onAskMentor }) {
         )}
       </section>
 
-      {/* SECTION 1: LEAD FINDER TAB (1. Discovery + Direct Add, 2. Verify Lead/Job, 3. Saved Business Leads) */}
+      {/* SECTION 1: LEAD FINDER TAB */}
       {activeTab === 'finder' && (
         <div className="space-y-4">
-
           {/* Multi-Source Lead Discovery Card */}
           <section
             data-testid="opps-multi-source-discovery"
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3"
+            className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3.5 shadow-[var(--shadow-sm)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <Search className="w-4 h-4 text-sky-500" />
+              <div className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                <Search className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 <span>Multi-Source Lead Engine (Local Businesses + Global Remote Boards)</span>
               </div>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-xs text-[var(--text-tertiary)]">
                 Mirrors: {(hub?.overpassEndpoints || []).length || 3} Overpass endpoints configured
               </span>
             </div>
@@ -1100,27 +1103,27 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     type="button"
                     data-testid={`opps-source-toggle-${src.id}`}
                     onClick={() => toggleSourceSelection(src.id)}
-                    className={`px-2.5 py-1.5 rounded-lg border text-left transition-colors ${
+                    className={`min-h-[48px] px-3 py-2 rounded-[10px] border text-left transition-colors ${
                       active
-                        ? 'border-sky-500 bg-sky-500/10 text-sky-800 dark:text-sky-200 font-semibold'
-                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    <div className="text-[11px]">{src.label}</div>
-                    <div className="text-[9px] opacity-75">{src.attribution}</div>
+                    <div className="text-xs">{src.label}</div>
+                    <div className="text-xs text-[var(--text-tertiary)] font-normal">{src.attribution}</div>
                   </button>
                 );
               })}
             </div>
 
             {/* Search Controls */}
-            <form onSubmit={(e) => handleDiscoverLeads(e, { forceRefresh: false })} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <form onSubmit={(e) => handleDiscoverLeads(e, { forceRefresh: false })} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
               <select
                 data-testid="opps-city-select"
                 value={cityId}
                 onChange={(e) => setCityId(e.target.value)}
                 disabled={!selectedSources.includes('osm_overpass')}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-slate-900 dark:text-slate-100 disabled:opacity-50"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] disabled:opacity-50"
               >
                 {(hub?.cities?.length ? hub.cities : DEFAULT_CITY_PRESETS).map((c) => (
                   <option key={c.id} value={c.id}>
@@ -1133,7 +1136,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 disabled={!selectedSources.includes('osm_overpass')}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-slate-900 dark:text-slate-100 disabled:opacity-50"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] disabled:opacity-50"
               >
                 <option value="all">All Narrow Commercial Categories</option>
                 <option value="clinic">Clinics &amp; Hospitals</option>
@@ -1150,27 +1153,27 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                 type="submit"
                 disabled={searching}
                 data-testid="opps-osm-search-btn"
-                className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold"
+                className="sm:col-span-2 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-4 h-4 shrink-0" />
                 {searching ? 'Searching Sources...' : 'Discover Leads Across Selected Sources'}
               </button>
             </form>
 
-            {/* Clear UI States: Searching / Retrying Countdown / Cached / Partial / Failed + Actionable Next Steps */}
+            {/* Discovery States */}
             {discoveryState !== 'idle' && (
               <div data-testid="opps-discovery-state" className="space-y-2">
                 {discoveryState === 'searching' && (
-                  <div className="rounded-lg border border-sky-500/30 bg-sky-500/10 p-2.5 flex items-center gap-2 text-sky-800 dark:text-sky-200">
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--info-soft)] p-3 flex items-center gap-2 text-xs sm:text-sm text-[var(--info)]">
+                    <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
                     <span>Querying selected sources (respecting 24h cache, Overpass 1-slot queue, and API limits)…</span>
                   </div>
                 )}
 
                 {discoveryState === 'retrying' && (
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 flex items-center justify-between gap-2 text-amber-900 dark:text-amber-200">
+                  <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--warning-soft)] p-3 flex items-center justify-between gap-2 text-xs sm:text-sm text-[var(--warning)]">
                     <div className="flex items-center gap-2">
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
+                      <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
                       <span>
                         Primary Overpass mirror busy — retrying / failing over cleanly (next check in ~{retryCountdownSec}s)…
                       </span>
@@ -1179,51 +1182,51 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                 )}
 
                 {(discoveryState === 'cached' || discoveryState === 'partial') && (
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 flex flex-wrap items-center justify-between gap-2 text-amber-900 dark:text-amber-200">
+                  <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--warning-soft)] p-3 flex flex-wrap items-center justify-between gap-2 text-[var(--text-primary)]">
                     <div className="space-y-0.5">
-                      <div className="font-semibold">
+                      <div className="font-semibold text-xs sm:text-sm">
                         {discoveryState === 'cached'
                           ? 'Loaded cached results (respecting public rate limits)'
                           : 'Partial or cached fallback results displayed'}
                       </div>
-                      {searchWarning && <div className="text-[11px]">{searchWarning}</div>}
+                      {searchWarning && <div className="text-xs text-[var(--text-secondary)]">{searchWarning}</div>}
                     </div>
                     <button
                       type="button"
                       onClick={(e) => handleDiscoverLeads(e, { forceRefresh: true })}
-                      className="px-2.5 py-1 rounded bg-white dark:bg-slate-900 border border-amber-500/40 font-medium inline-flex items-center gap-1"
+                      className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-default)] text-xs font-medium inline-flex items-center gap-1.5"
                     >
-                      <RefreshCw className="w-3 h-3" /> Refresh Live
+                      <RefreshCw className="w-3.5 h-3.5" /> Refresh Live
                     </button>
                   </div>
                 )}
 
                 {discoveryState === 'failed' && (
-                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 flex flex-wrap items-center justify-between gap-2 text-rose-900 dark:text-rose-200">
+                  <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--danger-soft)] p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-[var(--text-primary)]">
                     <div className="space-y-0.5 flex-1">
-                      <div className="font-semibold">Public search mirrors temporarily unreachable</div>
-                      <div className="text-[11px]">{searchWarning}</div>
+                      <div className="font-semibold text-sm text-[var(--danger)]">Public search mirrors temporarily unreachable</div>
+                      <div className="text-xs text-[var(--text-secondary)]">{searchWarning}</div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         data-testid="opps-retry-discover-btn"
                         onClick={(e) => handleDiscoverLeads(e, { forceRefresh: true })}
-                        className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold inline-flex items-center gap-1"
+                        className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--danger)] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                       >
-                        <RefreshCw className="w-3 h-3" /> Retry
+                        <RefreshCw className="w-3.5 h-3.5" /> Retry
                       </button>
                       <button
                         type="button"
                         onClick={() => setQuickAddMode('manual')}
-                        className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-medium"
+                        className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium"
                       >
                         Manual Add
                       </button>
                       <button
                         type="button"
                         onClick={() => setQuickAddMode('paste')}
-                        className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-medium"
+                        className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium"
                       >
                         Paste URL
                       </button>
@@ -1233,11 +1236,11 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               </div>
             )}
 
-            {searchMeta && <div className="text-[11px] text-slate-500">{searchMeta}</div>}
+            {searchMeta && <div className="text-xs text-[var(--text-tertiary)]">{searchMeta}</div>}
             {attributionNotices.length > 0 && (
-              <div data-testid="opps-attribution-banner" className="text-[11px] text-slate-500 flex flex-wrap gap-2">
+              <div data-testid="opps-attribution-banner" className="text-xs text-[var(--text-secondary)] flex flex-wrap gap-2">
                 {attributionNotices.map((attr, idx) => (
-                  <span key={idx} className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900">
+                  <span key={idx} className="px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-inset)] border border-[var(--border-subtle)]">
                     {attr}
                   </span>
                 ))}
@@ -1245,56 +1248,56 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             )}
 
             {/* Quick Add Strip: Paste URL / Manual Add / Import CSV */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200 dark:border-slate-800">
-              <span className="text-[11px] font-medium text-slate-500">Or add leads directly:</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">Or add leads directly:</span>
               <button
                 type="button"
                 data-testid="opps-toggle-paste-url"
                 onClick={() => setQuickAddMode((m) => (m === 'paste' ? '' : 'paste'))}
-                className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900 inline-flex items-center gap-1"
+                className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5"
               >
-                <Globe className="w-3 h-3 text-sky-500" /> Paste URL (Audit &amp; Save)
+                <Globe className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" /> Paste URL (Audit &amp; Save)
               </button>
               <button
                 type="button"
                 data-testid="opps-toggle-csv-import"
                 onClick={() => setQuickAddMode((m) => (m === 'csv' ? '' : 'csv'))}
-                className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900 inline-flex items-center gap-1"
+                className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5"
               >
-                <Upload className="w-3 h-3 text-emerald-500" /> Import CSV
+                <Upload className="w-3.5 h-3.5 text-[var(--success)] shrink-0" /> Import CSV
               </button>
               <button
                 type="button"
                 data-testid="opps-toggle-manual-add"
                 onClick={() => setQuickAddMode((m) => (m === 'manual' ? '' : 'manual'))}
-                className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900 inline-flex items-center gap-1"
+                className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5"
               >
-                <Plus className="w-3 h-3" /> Manual Add
+                <Plus className="w-3.5 h-3.5 shrink-0" /> Manual Add
               </button>
             </div>
 
             {quickAddMode === 'paste' && (
-              <form onSubmit={handlePasteUrlAndSave} className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <form onSubmit={handlePasteUrlAndSave} className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                 <input
                   type="text"
                   data-testid="opps-paste-url-input"
                   placeholder="https://company-website.example"
                   value={pasteUrl}
                   onChange={(e) => setPasteUrl(e.target.value)}
-                  className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="sm:col-span-2 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
                   placeholder="Organisation name (optional)"
                   value={pasteBizName}
                   onChange={(e) => setPasteBizName(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)]"
                 />
-                <div className="flex gap-1.5">
+                <div className="flex gap-2">
                   <select
                     value={pasteCountry}
                     onChange={(e) => setPasteCountry(e.target.value)}
-                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1.5 flex-1"
+                    className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-2 text-base sm:text-sm flex-1 text-[var(--text-primary)]"
                   >
                     <option value="Nigeria">Nigeria</option>
                     <option value="Benin">Benin</option>
@@ -1308,7 +1311,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     type="submit"
                     disabled={pastingUrl}
                     data-testid="opps-paste-url-submit"
-                    className="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold"
+                    className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold shrink-0"
                   >
                     {pastingUrl ? 'Auditing...' : 'Audit & Save'}
                   </button>
@@ -1317,12 +1320,12 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             )}
 
             {quickAddMode === 'csv' && (
-              <form onSubmit={handleImportCsv} className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2">
+              <form onSubmit={handleImportCsv} className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium text-slate-700 dark:text-slate-200">
+                  <span className="text-xs font-medium text-[var(--text-primary)]">
                     Import Public Organisation CSV (columns: organisation,role_or_need,country,city,language,url,description)
                   </span>
-                  <input type="file" accept=".csv,text/csv" onChange={handleCsvFileUpload} className="text-[11px]" />
+                  <input type="file" accept=".csv,text/csv" onChange={handleCsvFileUpload} className="text-xs text-[var(--text-secondary)]" />
                 </div>
                 <textarea
                   rows={3}
@@ -1330,13 +1333,13 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   placeholder={'organisation,role_or_need,country,city,language,url\nClinique Espoir,Booking portal,Benin,Cotonou,FR,https://clinique-espoir.bj'}
                   value={csvText}
                   onChange={(e) => setCsvText(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2 font-mono text-[11px]"
+                  className="w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 font-mono text-base sm:text-sm text-[var(--text-primary)]"
                 />
                 <button
                   type="submit"
                   disabled={importingCsv}
                   data-testid="opps-csv-submit"
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold"
                 >
                   {importingCsv ? 'Importing...' : 'Import CSV Rows'}
                 </button>
@@ -1344,46 +1347,46 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             )}
 
             {quickAddMode === 'manual' && (
-              <form onSubmit={handleManualAddLead} className="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 p-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <form onSubmit={handleManualAddLead} className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <input
                   type="text"
                   placeholder="Organisation name *"
                   value={manualOrg}
                   onChange={(e) => setManualOrg(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
                   placeholder="Role / Web Need (e.g. Payments Portal)"
                   value={manualRole}
                   onChange={(e) => setManualRole(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
                   placeholder="Website URL (blank if no web presence)"
                   value={manualUrl}
                   onChange={(e) => setManualUrl(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
                   placeholder="Country (Nigeria, Benin, UK, etc.)"
                   value={manualCountry}
                   onChange={(e) => setManualCountry(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
                   placeholder="City"
                   value={manualCity}
                   onChange={(e) => setManualCity(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                 />
                 <select
                   value={manualLang}
                   onChange={(e) => setManualLang(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)]"
                 >
                   <option value="EN">EN</option>
                   <option value="FR">FR</option>
@@ -1394,18 +1397,18 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   placeholder="Public Contact Page URL"
                   value={manualContactUrl}
                   onChange={(e) => setManualContactUrl(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
                   placeholder="Notes"
                   value={manualNotes}
                   onChange={(e) => setManualNotes(e.target.value)}
-                  className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                  className="sm:col-span-2 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold"
                 >
                   Save Manual Lead
                 </button>
@@ -1414,11 +1417,11 @@ export default function CsOpportunitiesView({ onAskMentor }) {
 
             {/* Discovered Results Grid */}
             {searchResults.length > 0 && (
-              <div className="space-y-2 pt-2">
-                <div className="font-semibold text-slate-800 dark:text-slate-100">
+              <div className="space-y-2.5 pt-2">
+                <div className="font-semibold text-[var(--text-primary)]">
                   Discovered {searchResults.length} Verified Candidates (Ranked by Need × Fit × Trust · Heuristic, not proof)
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {searchResults.map((lead, idx) => {
                     const topOffer = lead.offers?.[0];
                     const hasSite = lead.has_website !== false && Boolean(lead.websiteUrl || lead.url);
@@ -1426,33 +1429,33 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     return (
                       <div
                         key={lead.id || lead.externalId || idx}
-                        className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1.5 bg-slate-50/70 dark:bg-slate-900/40"
+                        className="rounded-[12px] border border-[var(--border-subtle)] p-3.5 space-y-2 bg-[var(--bg-inset)]"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="font-semibold text-slate-900 dark:text-white flex flex-wrap items-center gap-1.5">
+                            <div className="font-semibold text-sm text-[var(--text-primary)] flex flex-wrap items-center gap-1.5">
                               <span>{lead.businessName || lead.organisation}</span>
                               {typeof score === 'number' && (
-                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono">
+                                <span className="px-2 py-0.5 rounded-[6px] bg-[var(--success-soft)] text-[var(--success)] text-xs font-mono tabular-nums">
                                   Score {score}/100
                                 </span>
                               )}
                               {!hasSite && (
-                                <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-medium">
+                                <span className="px-2 py-0.5 rounded-[6px] bg-[var(--warning-soft)] text-[var(--warning)] text-xs font-medium">
                                   No web presence
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                               {lead.role_or_need || lead.category} · {lead.city ? `${lead.city}, ` : ''}{lead.country} ({lead.language || 'EN'})
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleSaveLead(lead)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] shrink-0"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold shrink-0"
                           >
-                            <BookmarkPlus className="w-3 h-3" /> Save
+                            <BookmarkPlus className="w-3.5 h-3.5" /> Save
                           </button>
                         </div>
 
@@ -1461,27 +1464,27 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                             href={lead.url || lead.websiteUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[11px] break-all text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center gap-1"
+                            className="text-xs break-all text-[var(--accent)] hover:underline inline-flex items-center gap-1"
                           >
-                            {lead.url || lead.websiteUrl} <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                            {lead.url || lead.websiteUrl} <ExternalLink className="w-3 h-3 shrink-0" />
                           </a>
                         )}
 
                         {topOffer && (
-                          <div className="text-[11px] text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-950 rounded p-2 border border-slate-200/80 dark:border-slate-800">
+                          <div className="text-xs text-[var(--text-primary)] bg-[var(--bg-surface)] rounded-[8px] p-2.5 border border-[var(--border-subtle)]">
                             <b>Offer:</b> {topOffer.title} · <span className="font-mono">{topOffer.effort} · {topOffer.priceLabel}</span>
                           </div>
                         )}
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-tertiary)]">
                           <span>{lead.raw_source_attribution}</span>
                           {hasSite && (
                             <button
                               type="button"
                               onClick={() => handleRunAudit(lead.url || lead.websiteUrl, lead.businessName || lead.organisation, lead.country)}
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 dark:text-sky-400 hover:underline"
+                              className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-medium text-[var(--accent)] hover:underline"
                             >
-                              <Globe className="w-3 h-3" /> Deep Site Audit
+                              <Globe className="w-3.5 h-3.5" /> Deep Site Audit
                             </button>
                           )}
                         </div>
@@ -1496,24 +1499,24 @@ export default function CsOpportunitiesView({ onAskMentor }) {
           {/* Verify Business Lead or Job Posting */}
           <section
             data-testid="opps-verify-lead-card"
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3"
+            className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3.5 shadow-[var(--shadow-sm)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+              <div className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 <span>Verify Lead or Job Posting (Trust 0–100 · Heuristic, Not Proof)</span>
               </div>
-              <div className="flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-900 p-0.5">
+              <div className="flex items-center gap-1 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] p-1">
                 {['business', 'job'].map((kind) => (
                   <button
                     key={kind}
                     type="button"
                     data-testid={`opps-verify-type-${kind}`}
                     onClick={() => setVerifyLeadType(kind)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium capitalize ${
+                    className={`min-h-[38px] px-3 py-1.5 rounded-[8px] text-xs font-medium capitalize transition-colors ${
                       verifyLeadType === kind
-                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                        : 'text-slate-500'
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-semibold shadow-[var(--shadow-sm)]'
+                        : 'text-[var(--text-secondary)]'
                     }`}
                   >
                     {kind === 'business' ? 'Business Lead' : 'Job Posting'}
@@ -1522,15 +1525,15 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               </div>
             </div>
 
-            <form onSubmit={handleVerifyLeadOrJob} className="space-y-2.5">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <form onSubmit={handleVerifyLeadOrJob} className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <input
                   type="text"
                   data-testid="opps-verify-name"
                   placeholder={verifyLeadType === 'job' ? 'Employer / company name...' : 'Business / org name...'}
                   value={verifyName}
                   onChange={(e) => setVerifyName(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
@@ -1538,40 +1541,40 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   placeholder="https://organization-website.com (optional)"
                   value={verifyUrl}
                   onChange={(e) => setVerifyUrl(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
                 />
                 <input
                   type="text"
                   placeholder="Country (Nigeria, Benin, UK, USA...)"
                   value={verifyCountry}
                   onChange={(e) => setVerifyCountry(e.target.value)}
-                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
                 />
               </div>
 
               {verifyLeadType === 'job' && (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <input
                       type="text"
                       placeholder="Recruiter email (checks corporate vs gmail)..."
                       value={verifyEmail}
                       onChange={(e) => setVerifyEmail(e.target.value)}
-                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+                      className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
                     />
                     <input
                       type="text"
                       placeholder="Contact channel (portal / email / telegram)..."
                       value={verifyChannel}
                       onChange={(e) => setVerifyChannel(e.target.value)}
-                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+                      className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
                     />
                     <input
                       type="text"
                       placeholder="Stated pay (e.g. ₦300k/mo or $500/wk)..."
                       value={verifyPay}
                       onChange={(e) => setVerifyPay(e.target.value)}
-                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+                      className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
                     />
                   </div>
                   <textarea
@@ -1580,7 +1583,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     placeholder="Paste job posting text to screen for upfront fees, cheque/money-mule traps, free webmail, WhatsApp-only requests..."
                     value={verifyJobText}
                     onChange={(e) => setVerifyJobText(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2.5"
+                    className="w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] p-3 text-base text-[var(--text-primary)]"
                   />
                 </div>
               )}
@@ -1590,9 +1593,9 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   type="submit"
                   disabled={verifyingLead}
                   data-testid="opps-verify-submit-btn"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
                   {verifyingLead ? 'Verifying Signals...' : 'Verify Legitimacy & Score'}
                 </button>
               </div>
@@ -1601,14 +1604,14 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             {verifyPreview?.verification && (
               <div
                 data-testid="opps-verify-preview"
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-3.5 space-y-3"
+                className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-full font-mono font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                    <span className="px-2.5 py-1 rounded-[8px] font-mono tabular-nums text-xs font-semibold bg-[var(--info-soft)] text-[var(--info)]">
                       Trust Score: {verifyPreview.verification.trustScore}/100 ({verifyPreview.verification.trustLabel})
                     </span>
-                    <span className="px-2.5 py-1 rounded-full font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                    <span className="px-2.5 py-1 rounded-[8px] font-mono tabular-nums text-xs font-semibold bg-[var(--success-soft)] text-[var(--success)]">
                       Lead Score: {verifyPreview.scores?.effectiveScore}/100 ({verifyPreview.scores?.formula})
                     </span>
                   </div>
@@ -1636,18 +1639,18 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                         outreachDraftFr: verifyPreview.siteAudit?.outreachDraftFr || '',
                       })
                     }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold"
                   >
-                    <BookmarkPlus className="w-3.5 h-3.5" /> Save Verified Lead
+                    <BookmarkPlus className="w-4 h-4 shrink-0" /> Save Verified Lead
                   </button>
                 </div>
 
                 {verifyPreview.verification.scamFlags?.length > 0 && (
-                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-2.5 space-y-1">
-                    <div className="font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
-                      <ShieldAlert className="w-4 h-4" /> Scam Red Flags Detected
+                  <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--danger-soft)] p-3 space-y-1 text-xs">
+                    <div className="font-semibold text-[var(--danger)] flex items-center gap-1.5">
+                      <ShieldAlert className="w-4 h-4 shrink-0" /> Scam Red Flags Detected
                     </div>
-                    <ul className="list-disc pl-4 space-y-0.5 text-rose-800 dark:text-rose-200">
+                    <ul className="list-disc pl-4 space-y-0.5 text-[var(--text-primary)]">
                       {verifyPreview.verification.scamFlags.map((sf) => (
                         <li key={sf.id}>{sf.detail} (-{sf.penalty} pts)</li>
                       ))}
@@ -1655,22 +1658,22 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
-                  <div className="space-y-1">
-                    <div className="font-semibold text-slate-700 dark:text-slate-200">Itemized Trust Signals</div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="space-y-1.5">
+                    <div className="font-semibold text-[var(--text-primary)]">Itemized Trust Signals</div>
                     {verifyPreview.verification.trustReasons.map((tr, i) => (
-                      <div key={i} className="flex items-start justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-1">
-                        <span className={tr.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500'}>
-                          {tr.passed ? '✓' : '✕'} {tr.signal}: <span className="opacity-80">{tr.detail}</span>
+                      <div key={i} className="flex items-start justify-between gap-2 border-b border-[var(--border-subtle)] pb-1.5">
+                        <span className={tr.passed ? 'text-[var(--success)]' : 'text-[var(--text-secondary)]'}>
+                          {tr.passed ? '✓' : '✕'} {tr.signal}: <span className="opacity-85">{tr.detail}</span>
                         </span>
-                        <span className="font-mono shrink-0">{tr.points}/{tr.maxPoints}</span>
+                        <span className="font-mono tabular-nums shrink-0">{tr.points}/{tr.maxPoints}</span>
                       </div>
                     ))}
                   </div>
                   <div className="space-y-1.5">
-                    <div className="font-semibold text-slate-700 dark:text-slate-200">Need × Fit × Trust Breakdown</div>
-                    <div className="p-2 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-                      <div>Need: <b>{verifyPreview.scores?.need}/100</b> · Fit: <b>{verifyPreview.scores?.fit}/100</b> · Trust: <b>{verifyPreview.scores?.trust}/100</b></div>
+                    <div className="font-semibold text-[var(--text-primary)]">Need × Fit × Trust Breakdown</div>
+                    <div className="p-3 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-1 text-[var(--text-secondary)]">
+                      <div>Need: <b className="text-[var(--text-primary)]">{verifyPreview.scores?.need}/100</b> · Fit: <b className="text-[var(--text-primary)]">{verifyPreview.scores?.fit}/100</b> · Trust: <b className="text-[var(--text-primary)]">{verifyPreview.scores?.trust}/100</b></div>
                       <div>Matched Profile Skills: {(verifyPreview.verification.fitSignals?.matchedProfileSkills || []).join(', ') || 'General web fit'}</div>
                       <div>Country / Currency: {verifyPreview.verification.fitSignals?.country} ({verifyPreview.verification.fitSignals?.likelyCurrency})</div>
                     </div>
@@ -1683,50 +1686,50 @@ export default function CsOpportunitiesView({ onAskMentor }) {
           {/* Saved Business Leads Pipeline Table */}
           <section
             data-testid="opps-leads-table"
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3"
+            className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3.5 shadow-[var(--shadow-sm)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div data-testid="opps-saved-leads-count" className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <Filter className="w-4 h-4 text-emerald-500" />
+              <div data-testid="opps-saved-leads-count" className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                <Filter className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 <span>Saved Business Leads ({filteredSavedLeads.length} / {(hub?.savedLeads || []).length})</span>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   data-testid="opps-export-leads-csv"
                   disabled={filteredSavedLeads.length === 0}
                   onClick={handleExportPipelineCsv}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium disabled:opacity-40"
                 >
-                  <Download className="w-3 h-3" /> Export CSV
+                  <Download className="w-3.5 h-3.5 shrink-0" /> Export CSV
                 </button>
                 <button
                   type="button"
                   data-testid="opps-export-leads-md"
                   disabled={filteredSavedLeads.length === 0}
                   onClick={handleExportPipelineMarkdown}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium disabled:opacity-40"
                 >
-                  <FileText className="w-3 h-3" /> Export Markdown
+                  <FileText className="w-3.5 h-3.5 shrink-0" /> Export Markdown
                 </button>
               </div>
             </div>
 
             {/* Table Filters & Sort Controls */}
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
               <input
                 type="text"
                 data-testid="opps-filter-search"
                 placeholder="Search org / notes..."
                 value={filterQuery}
                 onChange={(e) => setFilterQuery(e.target.value)}
-                className="col-span-2 sm:col-span-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)]"
               />
               <select
                 data-testid="opps-filter-source"
                 value={filterSource}
                 onChange={(e) => setFilterSource(e.target.value)}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1.5"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-2.5 py-2 text-base sm:text-sm text-[var(--text-primary)]"
               >
                 <option value="all">All Sources</option>
                 {Object.entries(SOURCE_LABELS).map(([k, v]) => (
@@ -1739,13 +1742,13 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                 placeholder="Filter country..."
                 value={filterCountry}
                 onChange={(e) => setFilterCountry(e.target.value)}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1.5"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)]"
               />
               <select
                 data-testid="opps-filter-language"
                 value={filterLang}
                 onChange={(e) => setFilterLang(e.target.value)}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1.5"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-2.5 py-2 text-base sm:text-sm text-[var(--text-primary)]"
               >
                 <option value="all">All Languages</option>
                 <option value="EN">EN</option>
@@ -1756,19 +1759,19 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                 data-testid="opps-filter-status"
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1.5"
+                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-2.5 py-2 text-base sm:text-sm text-[var(--text-primary)]"
               >
                 <option value="all">All Statuses</option>
                 {PIPELINE_STATUS_OPTIONS.map((st) => (
                   <option key={st.value} value={st.value}>{st.label}</option>
                 ))}
               </select>
-              <div className="flex gap-1">
+              <div className="flex gap-2">
                 <select
                   data-testid="opps-filter-score"
                   value={filterMinScore}
                   onChange={(e) => setFilterMinScore(Number(e.target.value))}
-                  className="w-1/2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-1.5 py-1.5"
+                  className="w-1/2 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-2 py-2 text-base sm:text-sm text-[var(--text-primary)]"
                 >
                   <option value={0}>Score: Any</option>
                   <option value={50}>50+</option>
@@ -1779,7 +1782,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   data-testid="opps-sort-select"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-1/2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-1.5 py-1.5"
+                  className="w-1/2 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-2 py-2 text-base sm:text-sm text-[var(--text-primary)]"
                 >
                   <option value="score_desc">Score ↓</option>
                   <option value="newest">Newest</option>
@@ -1789,13 +1792,13 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             </div>
 
             {filteredSavedLeads.length === 0 ? (
-              <p className="text-slate-500">
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
                 {(hub?.savedLeads || []).length === 0
                   ? 'No saved leads yet. Run Multi-Source Discovery above, Paste a URL, Import CSV, or Verify a Job Post.'
                   : 'No saved leads match the current filters.'}
               </p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {filteredSavedLeads.map((l) => {
                   const isExpanded = expandedSavedLeadId === l._id;
                   const uiStatus = l.status || 'new';
@@ -1810,45 +1813,45 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                     <div
                       key={l._id}
                       data-testid={`saved-lead-${l._id}`}
-                      className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2"
+                      className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-mono">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-mono">
                               {SOURCE_LABELS[l.source] || l.source}
                             </span>
-                            <span className="font-semibold text-slate-900 dark:text-white truncate">{l.businessName}</span>
-                            <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-900 text-[10px]">
+                            <span className="font-semibold text-[var(--text-primary)] truncate">{l.businessName}</span>
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[var(--bg-elevated)] text-xs">
                               {l.language || 'EN'}
                             </span>
                             {typeof l.verification?.trustScore === 'number' && (
-                              <span className="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-mono">
+                              <span className="px-2 py-0.5 rounded-[6px] bg-[var(--info-soft)] text-[var(--info)] text-xs font-mono tabular-nums">
                                 Trust {l.verification.trustScore}/100 (heuristic, not proof)
                               </span>
                             )}
                             {typeof l.scores?.effectiveScore === 'number' && (
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-bold">
+                              <span className="px-2 py-0.5 rounded-[6px] bg-[var(--success-soft)] text-[var(--success)] text-xs font-mono tabular-nums font-semibold">
                                 Lead {l.scores.effectiveScore}/100{l.scores.manualOverride != null ? ' (Manual)' : ''}
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-500 truncate">
+                          <div className="text-xs text-[var(--text-secondary)] truncate">
                             {l.roleOrNeed || l.category} · {l.city ? `${l.city}, ` : ''}{l.country}{' '}
                             {l.websiteUrl ? `· ${l.websiteUrl}` : '· No web presence'}
                           </div>
                           {l.rawSourceAttribution && (
-                            <div className="text-[10px] text-slate-400">{l.rawSourceAttribution}</div>
+                            <div className="text-xs text-[var(--text-tertiary)]">{l.rawSourceAttribution}</div>
                           )}
                         </div>
 
                         {/* Pipeline Status, Follow-Up & Actions */}
-                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <select
                             data-testid={`lead-status-select-${l._id}`}
                             value={uiStatus}
                             onChange={(e) => handleUpdateLeadPipeline(l._id, { status: e.target.value })}
-                            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px] font-medium"
+                            className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)]"
                           >
                             {PIPELINE_STATUS_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -1859,7 +1862,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                             type="button"
                             data-testid={`lead-expand-btn-${l._id}`}
                             onClick={() => setExpandedSavedLeadId(isExpanded ? null : l._id)}
-                            className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px]"
+                            className="min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-primary)]"
                           >
                             {isExpanded ? 'Hide Details' : 'Offers / Drafts'}
                           </button>
@@ -1868,7 +1871,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                             <button
                               type="button"
                               onClick={() => handleRunAudit(l.websiteUrl, l.businessName, l.country, l._id)}
-                              className="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-medium"
+                              className="min-h-[44px] px-3 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold"
                             >
                               Audit Site
                             </button>
@@ -1878,18 +1881,18 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                             type="button"
                             aria-label={`Delete ${l.businessName}`}
                             onClick={() => handleDeleteLead(l._id)}
-                            className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10"
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] text-[var(--danger)] hover:bg-[var(--danger-soft)] transition-colors"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
 
                       {isExpanded && (
-                        <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-3 text-[11px]">
+                        <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3 text-xs">
                           {/* Notes + Follow-up Date */}
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <div className="sm:col-span-2 flex gap-1.5">
+                            <div className="sm:col-span-2 flex gap-2">
                               <input
                                 type="text"
                                 placeholder="Pipeline notes (manual outreach status, reply details...)"
@@ -1897,18 +1900,18 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                                 onChange={(e) =>
                                   setLeadNotesDraft((prev) => ({ ...prev, [l._id]: e.target.value }))
                                 }
-                                className="flex-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1"
+                                className="flex-1 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleUpdateLeadPipeline(l._id, { notes: noteVal })}
-                                className="px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] font-medium text-xs shrink-0"
                               >
                                 Save Note
                               </button>
                             </div>
-                            <div className="flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <div className="flex items-center gap-2">
+                              <Calendar className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" />
                               <input
                                 type="date"
                                 value={followUpStr}
@@ -1917,42 +1920,42 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                                     followUpDate: e.target.value || null,
                                   })
                                 }
-                                className="flex-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1"
+                                className="flex-1 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
                               />
                             </div>
                           </div>
 
-                          {/* Offers ("What I Could Offer") */}
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between">
-                              <span className="font-semibold text-slate-800 dark:text-slate-100">
+                          {/* Offers */}
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold text-[var(--text-primary)]">
                                 What I Could Offer (Evidence-Backed &amp; Profile-Matched)
                               </span>
                               <button
                                 type="button"
                                 disabled={generatingDraftLeadId === l._id}
                                 onClick={() => handleGenerateDraftsForLead(l._id)}
-                                className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-medium inline-flex items-center gap-1"
+                                className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold inline-flex items-center gap-1.5"
                               >
-                                <Sparkles className="w-3 h-3" />
+                                <Sparkles className="w-3.5 h-3.5 shrink-0" />
                                 {generatingDraftLeadId === l._id ? 'Generating...' : 'Generate Offers & EN/FR Drafts'}
                               </button>
                             </div>
 
                             {l.offers?.length > 0 && (
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                                 {l.offers.map((off, oIdx) => (
-                                  <div key={oIdx} className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-2.5 space-y-1">
-                                    <div className="font-semibold text-slate-900 dark:text-white">{off.title}</div>
-                                    <div className="font-mono text-emerald-700 dark:text-emerald-300 font-bold">
+                                  <div key={oIdx} className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
+                                    <div className="font-semibold text-[var(--text-primary)]">{off.title}</div>
+                                    <div className="font-mono text-[var(--success)] font-semibold">
                                       Effort {off.effort} · {off.priceLabel}
                                     </div>
-                                    <p className="text-slate-600 dark:text-slate-300">{off.why}</p>
+                                    <p className="text-[var(--text-secondary)]">{off.why}</p>
                                     {off.evidenceRef && (
-                                      <p className="text-[10px] text-slate-500 break-words"><b>Evidence:</b> {off.evidenceRef}</p>
+                                      <p className="text-xs text-[var(--text-tertiary)] break-words"><b>Evidence:</b> {off.evidenceRef}</p>
                                     )}
                                     {off.firstStep && (
-                                      <p className="text-[10px] text-sky-700 dark:text-sky-300"><b>Low-risk 1st step:</b> {off.firstStep}</p>
+                                      <p className="text-xs text-[var(--accent)]"><b>Low-risk 1st step:</b> {off.firstStep}</p>
                                     )}
                                   </div>
                                 ))}
@@ -1962,38 +1965,38 @@ export default function CsOpportunitiesView({ onAskMentor }) {
 
                           {/* Side-by-side EN / FR Drafts on Lead */}
                           {(l.outreachDraftEn || l.outreachDraftFr) && (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                              <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-2 space-y-1">
-                                <div className="flex items-center justify-between font-semibold">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                              <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
+                                <div className="flex items-center justify-between font-semibold text-[var(--text-primary)]">
                                   <span>English Draft (Manual Review Only)</span>
-                                  <button type="button" onClick={() => copyText(l.outreachDraftEn)} className="text-sky-600 inline-flex items-center gap-1">
-                                    <Copy className="w-3 h-3" /> Copy
+                                  <button type="button" onClick={() => copyText(l.outreachDraftEn)} className="min-h-[44px] px-2 text-xs text-[var(--accent)] inline-flex items-center gap-1 hover:underline">
+                                    <Copy className="w-3.5 h-3.5" /> Copy
                                   </button>
                                 </div>
-                                <pre className="whitespace-pre-wrap font-sans bg-slate-50 dark:bg-slate-950 p-2 rounded">{l.outreachDraftEn}</pre>
+                                <pre className="whitespace-pre-wrap font-sans bg-[var(--bg-inset)] p-2.5 rounded-[8px] text-[var(--text-secondary)]">{l.outreachDraftEn}</pre>
                               </div>
-                              <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-2 space-y-1">
-                                <div className="flex items-center justify-between font-semibold">
+                              <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-1.5">
+                                <div className="flex items-center justify-between font-semibold text-[var(--text-primary)]">
                                   <span>Brouillon Français (Vouvoiement)</span>
-                                  <button type="button" onClick={() => copyText(l.outreachDraftFr)} className="text-sky-600 inline-flex items-center gap-1">
-                                    <Copy className="w-3 h-3" /> Copy
+                                  <button type="button" onClick={() => copyText(l.outreachDraftFr)} className="min-h-[44px] px-2 text-xs text-[var(--accent)] inline-flex items-center gap-1 hover:underline">
+                                    <Copy className="w-3.5 h-3.5" /> Copy
                                   </button>
                                 </div>
-                                <pre className="whitespace-pre-wrap font-sans bg-slate-50 dark:bg-slate-950 p-2 rounded">{l.outreachDraftFr}</pre>
+                                <pre className="whitespace-pre-wrap font-sans bg-[var(--bg-inset)] p-2.5 rounded-[8px] text-[var(--text-secondary)]">{l.outreachDraftFr}</pre>
                               </div>
                             </div>
                           )}
 
                           {l.verification?.scamFlags?.length > 0 && (
-                            <div className="p-2 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300">
+                            <div className="p-2.5 rounded-[8px] bg-[var(--danger-soft)] text-[var(--danger)]">
                               <b>Scam Flags:</b> {l.verification.scamFlags.map((sf) => sf.detail).join(' | ')}
                             </div>
                           )}
 
                           {/* Manual Score Override Controls */}
                           <div className="flex flex-wrap items-center gap-2 pt-1">
-                            <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
-                              <SlidersHorizontal className="w-3 h-3" /> Override Lead Score (0–100):
+                            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-secondary)]">
+                              <SlidersHorizontal className="w-3.5 h-3.5" /> Override Lead Score (0–100):
                             </span>
                             <input
                               type="number"
@@ -2006,7 +2009,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                                   [l._id]: { ...editDraft, score: e.target.value },
                                 }))
                               }
-                              className="w-20 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1"
+                              className="w-24 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-base font-mono tabular-nums"
                             />
                             <input
                               type="text"
@@ -2018,12 +2021,12 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                                   [l._id]: { ...editDraft, reason: e.target.value },
                                 }))
                               }
-                              className="flex-1 min-w-[140px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1"
+                              className="flex-1 min-w-[160px] min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-base"
                             />
                             <button
                               type="button"
                               onClick={() => handleSaveScoreOverride(l._id, editDraft.score, editDraft.reason)}
-                              className="px-2.5 py-1 rounded bg-emerald-600 text-white font-medium"
+                              className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] text-[var(--text-on-accent)] text-xs font-semibold"
                             >
                               Save Override
                             </button>
@@ -2031,7 +2034,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                               <button
                                 type="button"
                                 onClick={() => handleSaveScoreOverride(l._id, null, '')}
-                                className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700"
+                                className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium"
                               >
                                 Reset Auto
                               </button>
@@ -2050,8 +2053,8 @@ export default function CsOpportunitiesView({ onAskMentor }) {
 
       {/* SECTION 2: DEEP EVIDENCE SITE AUDITS */}
       {activeTab === 'audits' && (
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-4">
-          <div className="font-semibold text-slate-900 dark:text-white">
+        <section className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]">
+          <div className="font-semibold text-[var(--text-primary)]">
             Evidence-Backed Site Audit (Multi-Page Crawl · Site-Type Relevance · Two-Pass Verifier · 24h Cache)
           </div>
           <form
@@ -2059,7 +2062,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               e.preventDefault();
               handleRunAudit();
             }}
-            className="grid grid-cols-1 sm:grid-cols-5 gap-2"
+            className="grid grid-cols-1 sm:grid-cols-5 gap-2.5"
           >
             <input
               type="text"
@@ -2067,7 +2070,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               placeholder="Business / org name..."
               value={auditBusinessName}
               onChange={(e) => setAuditBusinessName(e.target.value)}
-              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+              className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base text-[var(--text-primary)]"
             />
             <input
               type="text"
@@ -2075,13 +2078,13 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               placeholder="https://organization-site.example"
               value={auditUrl}
               onChange={(e) => setAuditUrl(e.target.value)}
-              className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+              className="sm:col-span-2 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base text-[var(--text-primary)]"
             />
             <select
               data-testid="opps-audit-country"
               value={auditCountry}
               onChange={(e) => setAuditCountry(e.target.value)}
-              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2"
+              className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)]"
             >
               <option value="Nigeria">Nigeria</option>
               <option value="Benin">Benin (FR check)</option>
@@ -2091,7 +2094,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               type="submit"
               disabled={auditing}
               data-testid="opps-audit-submit"
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+              className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold"
             >
               {auditing ? 'Auditing…' : 'Run Evidence Audit'}
             </button>
@@ -2100,40 +2103,40 @@ export default function CsOpportunitiesView({ onAskMentor }) {
           {auditing && (
             <div
               data-testid="opps-audit-progress"
-              className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 flex items-center gap-2.5 text-sky-800 dark:text-sky-200"
+              className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--info-soft)] p-3.5 flex items-center gap-2.5 text-[var(--info)]"
             >
               <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
-              <span className="font-medium">{auditProgressMsg || 'Fetching pages… checking links… analysing…'}</span>
+              <span className="font-medium text-xs sm:text-sm">{auditProgressMsg || 'Fetching pages… checking links… analysing…'}</span>
             </div>
           )}
 
           {activeAuditResult && report && (
             <div data-testid="opps-audit-output" className="space-y-4">
-              <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3.5 space-y-3">
+              <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <a
                       href={activeAuditResult.websiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-sky-700 dark:text-sky-300 inline-flex items-center gap-1 hover:underline break-all"
+                      className="font-semibold text-[var(--accent)] inline-flex items-center gap-1 hover:underline break-all"
                     >
-                      {activeAuditResult.websiteUrl} <ExternalLink className="w-3 h-3" />
+                      {activeAuditResult.websiteUrl} <ExternalLink className="w-3.5 h-3.5" />
                     </a>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-mono">
+                    <span className="px-2 py-0.5 rounded-[6px] bg-[var(--bg-elevated)] text-xs font-mono">
                       Type: {report.site_type}
                     </span>
                     {activeAuditResult.cached && (
                       <span
                         data-testid="opps-audit-cached-badge"
-                        className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px]"
+                        className="px-2 py-0.5 rounded-[6px] bg-[var(--warning-soft)] text-[var(--warning)] text-xs"
                       >
                         Cached (24h · {formatTimeAgo(activeAuditResult.cachedAt)})
                       </span>
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       data-testid="opps-audit-rerun-btn"
@@ -2147,17 +2150,17 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                           true
                         )
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium"
                     >
-                      <RefreshCw className="w-3 h-3" /> Re-run
+                      <RefreshCw className="w-3.5 h-3.5" /> Re-run
                     </button>
                     <button
                       type="button"
                       data-testid="opps-copy-report-btn"
                       onClick={() => copyText(activeAuditResult.markdownReport || report.summary, 'Full Markdown report copied')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium"
                     >
-                      <Copy className="w-3 h-3" /> Copy report
+                      <Copy className="w-3.5 h-3.5" /> Copy report
                     </button>
                     <button
                       type="button"
@@ -2168,9 +2171,9 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                           auditBusinessName || activeAuditResult.websiteUrl
                         )
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium"
                     >
-                      <Download className="w-3 h-3" /> Export Markdown
+                      <Download className="w-3.5 h-3.5" /> Export Markdown
                     </button>
                     <button
                       type="button"
@@ -2191,34 +2194,34 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                           outreachDraftFr: activeAuditResult.outreachDraftFr,
                         })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold"
                     >
-                      <BookmarkPlus className="w-3 h-3" /> Save Lead + Drafts
+                      <BookmarkPlus className="w-3.5 h-3.5" /> Save Lead + Drafts
                     </button>
                   </div>
                 </div>
 
                 {verification && scores && (
-                  <div data-testid="opps-audit-scores" className="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono">
+                  <div data-testid="opps-audit-scores" className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="px-2.5 py-1 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono">
                       Trust: <b>{verification.trustScore}/100</b> ({verification.trustLabel})
                     </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono">
+                    <span className="px-2.5 py-1 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono">
                       Lead Score ({scores.formula}): <b>{scores.effectiveScore}/100</b> [Need {scores.need} · Fit {scores.fit} · Trust {scores.trust}]
                     </span>
-                    <span className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <span className="px-2.5 py-1 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                       Pages Crawled: <b>{activeAuditResult.evidenceSummary?.pagesCrawledCount || 1}</b> · Links Checked: <b>{activeAuditResult.evidenceSummary?.checkedLinksCount || 0}</b>
                     </span>
                   </div>
                 )}
 
-                <p className="text-slate-700 dark:text-slate-200 leading-relaxed">{report.summary}</p>
+                <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">{report.summary}</p>
                 {report.strengths?.length > 0 && (
-                  <div className="rounded-lg bg-white dark:bg-slate-950 border border-emerald-500/20 p-2.5 space-y-1">
-                    <div className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Strengths
+                  <div className="rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3 space-y-1">
+                    <div className="font-semibold text-[var(--success)] flex items-center gap-1.5 text-xs">
+                      <CheckCircle2 className="w-4 h-4" /> Strengths
                     </div>
-                    <ul className="list-disc pl-4 space-y-0.5 text-slate-600 dark:text-slate-300">
+                    <ul className="list-disc pl-4 space-y-0.5 text-xs text-[var(--text-secondary)]">
                       {report.strengths.map((s, idx) => (
                         <li key={idx}>{s}</li>
                       ))}
@@ -2235,8 +2238,8 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   const meta = SEVERITY_META[sev];
                   return (
                     <div key={sev} className="space-y-2">
-                      <div className="font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] ${meta.badge}`}>
+                      <div className="font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                        <span className={`px-2.5 py-0.5 rounded-[6px] text-xs ${meta.badge}`}>
                           {meta.label} ({groupItems.length})
                         </span>
                       </div>
@@ -2246,51 +2249,51 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                           <div
                             key={f.id}
                             data-testid={`finding-card-${f.id}`}
-                            className={`rounded-xl border ${meta.panel} bg-white dark:bg-slate-950/70 p-3 space-y-2`}
+                            className={`rounded-[12px] border ${meta.panel} bg-[var(--bg-surface)] p-3.5 space-y-2`}
                           >
                             <button
                               type="button"
                               onClick={() =>
                                 setExpandedFindings((prev) => ({ ...prev, [f.id]: !isOpen }))
                               }
-                              className="w-full flex items-start justify-between gap-2 text-left"
+                              className="w-full min-h-[44px] flex items-start justify-between gap-2 text-left"
                             >
                               <div className="space-y-0.5">
-                                <div className="font-semibold text-slate-900 dark:text-white">{f.title}</div>
-                                <div className="text-[10px] text-slate-500">
+                                <div className="font-semibold text-sm text-[var(--text-primary)]">{f.title}</div>
+                                <div className="text-xs text-[var(--text-secondary)]">
                                   {f.category} · Effort {f.effort} · Confidence: {f.confidence} · {f.evidence?.length || 0} evidence link(s)
                                 </div>
                               </div>
                               {isOpen ? (
-                                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                                <ChevronDown className="w-4 h-4 text-[var(--text-tertiary)] shrink-0 mt-1" />
                               ) : (
-                                <ChevronRight className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                                <ChevronRight className="w-4 h-4 text-[var(--text-tertiary)] shrink-0 mt-1" />
                               )}
                             </button>
 
                             {isOpen && (
-                              <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2 text-[11px]">
+                              <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2 text-xs">
                                 <div>
-                                  <span className="font-semibold text-slate-700 dark:text-slate-200">Why it matters: </span>
-                                  <span className="text-slate-600 dark:text-slate-300">{f.why_it_matters}</span>
+                                  <span className="font-semibold text-[var(--text-primary)]">Why it matters: </span>
+                                  <span className="text-[var(--text-secondary)]">{f.why_it_matters}</span>
                                 </div>
                                 <div>
-                                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">Suggested fix: </span>
-                                  <span className="text-slate-600 dark:text-slate-300">{f.suggested_fix}</span>
+                                  <span className="font-semibold text-[var(--success)]">Suggested fix: </span>
+                                  <span className="text-[var(--text-secondary)]">{f.suggested_fix}</span>
                                 </div>
                                 <div className="space-y-1">
-                                  <div className="font-semibold text-slate-700 dark:text-slate-200">Observed Evidence:</div>
+                                  <div className="font-semibold text-[var(--text-primary)]">Observed Evidence:</div>
                                   {(f.evidence || []).map((ev, eIdx) => (
-                                    <div key={eIdx} className="rounded bg-slate-50 dark:bg-slate-900 p-2 border border-slate-200 dark:border-slate-800 space-y-0.5">
+                                    <div key={eIdx} className="rounded-[8px] bg-[var(--bg-inset)] p-2.5 border border-[var(--border-subtle)] space-y-1">
                                       <a
                                         href={ev.url}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-sky-600 dark:text-sky-400 hover:underline break-all inline-flex items-center gap-1"
+                                        className="text-[var(--accent)] hover:underline break-all inline-flex items-center gap-1"
                                       >
-                                        {ev.url} <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                                        {ev.url} <ExternalLink className="w-3 h-3 shrink-0" />
                                       </a>
-                                      <div className="text-slate-600 dark:text-slate-300 font-mono text-[10px] break-words">
+                                      <div className="text-[var(--text-secondary)] font-mono text-xs break-words">
                                         {ev.value_or_snippet}
                                       </div>
                                     </div>
@@ -2308,20 +2311,20 @@ export default function CsOpportunitiesView({ onAskMentor }) {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {report.best_first_pitch && (
-                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 space-y-1.5">
-                    <div className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4" /> Best First Pitch
+                  <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--success-soft)] p-3.5 space-y-1.5 text-xs">
+                    <div className="font-semibold text-[var(--success)] flex items-center gap-1.5 text-sm">
+                      <Sparkles className="w-4 h-4 shrink-0" /> Best First Pitch
                     </div>
-                    <div className="font-semibold text-slate-900 dark:text-white">{report.best_first_pitch.title}</div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300"><b>Why:</b> {report.best_first_pitch.why}</p>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300"><b>What to build:</b> {report.best_first_pitch.what_i_would_build}</p>
-                    <p className="text-[11px] text-slate-700 dark:text-slate-200"><b>First demo idea:</b> {report.best_first_pitch.demo_idea}</p>
+                    <div className="font-semibold text-[var(--text-primary)]">{report.best_first_pitch.title}</div>
+                    <p className="text-[var(--text-secondary)]"><b>Why:</b> {report.best_first_pitch.why}</p>
+                    <p className="text-[var(--text-secondary)]"><b>What to build:</b> {report.best_first_pitch.what_i_would_build}</p>
+                    <p className="text-[var(--text-primary)]"><b>First demo idea:</b> {report.best_first_pitch.demo_idea}</p>
                   </div>
                 )}
 
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3.5 space-y-1.5">
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">Not Verified</div>
-                  <ul className="list-disc pl-4 space-y-1 text-[11px] text-slate-600 dark:text-slate-400">
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-1.5 text-xs">
+                  <div className="font-semibold text-[var(--text-primary)] text-sm">Not Verified</div>
+                  <ul className="list-disc pl-4 space-y-1 text-[var(--text-secondary)]">
                     {(report.not_verified || []).map((nv, idx) => (
                       <li key={idx}>{nv}</li>
                     ))}
@@ -2335,13 +2338,13 @@ export default function CsOpportunitiesView({ onAskMentor }) {
 
       {/* SECTION 3: EDITABLE RATE CARD IN USD / NGN / XOF */}
       {activeTab === 'pricing' && (
-        <section data-testid="opps-pricing-section" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3">
+        <section data-testid="opps-pricing-section" className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <div className="font-semibold text-slate-900 dark:text-white">
+              <div className="font-semibold text-[var(--text-primary)]">
                 Editable Rate Card — USD (Foreign), NGN (Nigeria ₦) &amp; XOF (Benin FCFA) ({hub?.pricingMeta?.asOfDate})
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                 {hub?.pricingMeta?.currencyNote} Live exchange rates are never invented — enter your own manual reference below if needed.
               </p>
             </div>
@@ -2350,21 +2353,21 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               data-testid="opps-ratecard-save-btn"
               disabled={savingRates}
               onClick={handleSaveRateCard}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+              className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold"
             >
               {savingRates ? 'Saving...' : 'Save Rate Card'}
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 dark:bg-slate-900/60 p-2.5 border border-slate-200 dark:border-slate-800">
-            <span className="font-medium text-slate-700 dark:text-slate-200">Manual FX Note (optional):</span>
+          <div className="flex flex-wrap items-center gap-2 rounded-[10px] bg-[var(--bg-inset)] p-3 border border-[var(--border-subtle)]">
+            <span className="font-medium text-xs text-[var(--text-primary)]">Manual FX Note (optional):</span>
             <input
               type="text"
               data-testid="opps-manual-fx-input"
               placeholder="e.g. Manual reference: $1 ≈ ₦1,600 / 610 FCFA (user-entered)"
               value={manualFxNote}
               onChange={(e) => setManualFxNote(e.target.value)}
-              className="flex-1 min-w-[220px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1 text-[11px]"
+              className="flex-1 min-w-[220px] min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-2 text-base text-[var(--text-primary)]"
             />
           </div>
 
@@ -2372,24 +2375,24 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             {rateCardDraft.map((pkg, idx) => (
               <div
                 key={pkg.key}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3 flex flex-col justify-between space-y-2.5"
+                className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 flex flex-col justify-between space-y-3"
               >
-                <div className="space-y-1.5">
-                  <div className="font-semibold text-slate-900 dark:text-white">{pkg.title}</div>
-                  <div className="font-mono text-emerald-700 dark:text-emerald-300 font-bold text-[11px]">
+                <div className="space-y-2">
+                  <div className="font-semibold text-[var(--text-primary)]">{pkg.title}</div>
+                  <div className="font-mono text-[var(--success)] font-semibold text-xs">
                     {pkg.usdRange?.label || '$150 – $350'} · {pkg.ngnRange?.label} · {pkg.xofRange?.label}
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-300">{pkg.valueReasoning}</p>
-                  <ul className="list-disc pl-4 text-[11px] text-slate-600 dark:text-slate-300 space-y-0.5">
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{pkg.valueReasoning}</p>
+                  <ul className="list-disc pl-4 text-xs text-[var(--text-secondary)] space-y-1">
                     {(pkg.scopeBullets || []).map((b, i) => (
                       <li key={i}>{b}</li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-[10px]">
+                <div className="pt-2.5 border-t border-[var(--border-subtle)] space-y-2 text-xs">
                   <div>
-                    <label className="block text-slate-500">Foreign Rate (USD $):</label>
+                    <label className="block text-[var(--text-secondary)] mb-1">Foreign Rate (USD $):</label>
                     <input
                       type="text"
                       value={pkg.usdRange?.label || ''}
@@ -2400,11 +2403,11 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                           )
                         )
                       }
-                      className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px]"
+                      className="w-full min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-base text-[var(--text-primary)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-500">Nigeria Rate (NGN ₦):</label>
+                    <label className="block text-[var(--text-secondary)] mb-1">Nigeria Rate (NGN ₦):</label>
                     <input
                       type="text"
                       value={pkg.ngnRange?.label || ''}
@@ -2415,11 +2418,11 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                           )
                         )
                       }
-                      className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px]"
+                      className="w-full min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-base text-[var(--text-primary)]"
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-500">Benin Rate (XOF FCFA):</label>
+                    <label className="block text-[var(--text-secondary)] mb-1">Benin Rate (XOF FCFA):</label>
                     <input
                       type="text"
                       value={pkg.xofRange?.label || ''}
@@ -2430,7 +2433,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                           )
                         )
                       }
-                      className="w-full rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-[11px]"
+                      className="w-full min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1.5 text-base text-[var(--text-primary)]"
                     />
                   </div>
                 </div>
@@ -2440,10 +2443,10 @@ export default function CsOpportunitiesView({ onAskMentor }) {
         </section>
       )}
 
-      {/* SECTION 4: SIDE-HUSTLE LIBRARY (M8 11 RATED + CUSTOM RUBRIC EVALUATOR) */}
+      {/* SECTION 4: SIDE-HUSTLE LIBRARY */}
       {activeTab === 'hustles' && (
-        <section data-testid="opps-hustles-library" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3">
-          <div className="font-semibold text-slate-900 dark:text-white">
+        <section data-testid="opps-hustles-library" className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]">
+          <div className="font-semibold text-[var(--text-primary)]">
             M8 AI Side-Hustle Library (User-Supplied Chat List, Deterministically Scored)
           </div>
 
@@ -2464,7 +2467,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                 setEvaluatingIdea(false);
               }
             }}
-            className="flex flex-col sm:flex-row gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-3"
+            className="flex flex-col sm:flex-row gap-2.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5"
           >
             <input
               type="text"
@@ -2472,61 +2475,61 @@ export default function CsOpportunitiesView({ onAskMentor }) {
               placeholder="Test any opportunity or side-hustle idea against the 6-dimension rubric..."
               value={evalTitle}
               onChange={(e) => setEvalTitle(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-slate-900 dark:text-slate-100"
+              className="flex-1 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)]"
             />
             <input
               type="text"
               placeholder="Optional details..."
               value={evalDesc}
               onChange={(e) => setEvalDesc(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-slate-900 dark:text-slate-100"
+              className="flex-1 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)]"
             />
             <button
               type="submit"
               disabled={evaluatingIdea}
               data-testid="career-eval-submit"
-              className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium shrink-0"
+              className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold shrink-0"
             >
               {evaluatingIdea ? 'Scoring...' : 'Evaluate Idea'}
             </button>
           </form>
 
           {evalResult && (
-            <div data-testid="career-eval-result" className="rounded-xl border border-sky-500/35 bg-sky-500/5 p-3 space-y-1.5">
+            <div data-testid="career-eval-result" className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--info-soft)] p-3.5 space-y-2 text-xs sm:text-sm">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="font-semibold text-slate-900 dark:text-slate-100">{evalResult.title}</span>
+                <span className="font-semibold text-[var(--text-primary)]">{evalResult.title}</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-mono font-bold text-slate-800 dark:text-slate-100">{evalResult.totalScore}/100</span>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${VERDICT_BADGE[evalResult.verdict] || ''}`}>
+                  <span className="font-mono tabular-nums font-bold text-[var(--text-primary)]">{evalResult.totalScore}/100</span>
+                  <span className={`px-2 py-0.5 rounded-[6px] text-xs font-semibold ${VERDICT_BADGE[evalResult.verdict] || ''}`}>
                     {evalResult.verdict}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px]">
+                  <span className="px-2 py-0.5 rounded-[6px] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]">
                     Certainty: {evalResult.certainty}
                   </span>
                 </div>
               </div>
-              <p className="text-slate-600 dark:text-slate-300">{evalResult.reason}</p>
-              <p className="text-[10px] text-slate-500">{evalResult.sourceTag}</p>
+              <p className="text-[var(--text-secondary)]">{evalResult.reason}</p>
+              <p className="text-xs text-[var(--text-tertiary)]">{evalResult.sourceTag}</p>
             </div>
           )}
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {(hub?.m8SideHustles || []).map((h) => (
-              <div key={h.id} className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
+              <div key={h.id} className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-1.5 text-xs sm:text-sm">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-semibold capitalize text-slate-900 dark:text-white">{h.title}</span>
+                  <span className="font-semibold capitalize text-[var(--text-primary)]">{h.title}</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-bold">{h.totalScore}/100</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${VERDICT_BADGE[h.verdict] || ''}`}>
+                    <span className="font-mono tabular-nums font-bold">{h.totalScore}/100</span>
+                    <span className={`px-2 py-0.5 rounded-[6px] text-xs font-semibold ${VERDICT_BADGE[h.verdict] || ''}`}>
                       {h.verdict}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px]">
+                    <span className="px-2 py-0.5 rounded-[6px] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]">
                       Certainty: {h.certainty}
                     </span>
                   </div>
                 </div>
-                <p className="text-slate-600 dark:text-slate-300">{h.reason}</p>
-                <div className="text-[10px] text-slate-500">{h.sourceTag}</div>
+                <p className="text-[var(--text-secondary)]">{h.reason}</p>
+                <div className="text-xs text-[var(--text-tertiary)]">{h.sourceTag}</div>
               </div>
             ))}
           </div>
@@ -2535,43 +2538,43 @@ export default function CsOpportunitiesView({ onAskMentor }) {
 
       {/* SECTION 5: SIDE-BY-SIDE BILINGUAL OUTREACH DRAFTS */}
       {activeTab === 'drafts' && (
-        <section data-testid="opps-drafts-section" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 space-y-3">
-          <div className="font-semibold text-slate-900 dark:text-white">
+        <section data-testid="opps-drafts-section" className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3.5 shadow-[var(--shadow-sm)]">
+          <div className="font-semibold text-[var(--text-primary)]">
             Bilingual Outreach Drafts (English &amp; Français — Manual Review Only)
           </div>
           {!activeAuditResult ? (
-            <p className="text-slate-500">
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
               Run a Site Audit first on any discovered or manual organization website to generate evidence-grounded English and French (vouvoiement) outreach drafts side by side.
             </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold">English Draft</span>
+                  <span className="font-semibold text-[var(--text-primary)]">English Draft</span>
                   <button
                     type="button"
                     onClick={() => copyText(activeAuditResult.outreachDraftEn, 'English draft copied for manual review')}
-                    className="text-sky-600 inline-flex items-center gap-1"
+                    className="min-h-[44px] px-2.5 text-xs font-medium text-[var(--accent)] inline-flex items-center gap-1 hover:underline"
                   >
-                    <Copy className="w-3 h-3" /> Copy EN
+                    <Copy className="w-3.5 h-3.5" /> Copy EN
                   </button>
                 </div>
-                <pre className="whitespace-pre-wrap font-sans text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+                <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[var(--text-primary)] bg-[var(--bg-surface)] p-3 rounded-[10px] border border-[var(--border-subtle)]">
                   {activeAuditResult.outreachDraftEn}
                 </pre>
               </div>
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-2">
+              <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold">Brouillon Français (Vouvoiement)</span>
+                  <span className="font-semibold text-[var(--text-primary)]">Brouillon Français (Vouvoiement)</span>
                   <button
                     type="button"
                     onClick={() => copyText(activeAuditResult.outreachDraftFr, 'Brouillon français copié')}
-                    className="text-sky-600 inline-flex items-center gap-1"
+                    className="min-h-[44px] px-2.5 text-xs font-medium text-[var(--accent)] inline-flex items-center gap-1 hover:underline"
                   >
-                    <Copy className="w-3 h-3" /> Copy FR
+                    <Copy className="w-3.5 h-3.5" /> Copy FR
                   </button>
                 </div>
-                <pre className="whitespace-pre-wrap font-sans text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+                <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[var(--text-primary)] bg-[var(--bg-surface)] p-3 rounded-[10px] border border-[var(--border-subtle)]">
                   {activeAuditResult.outreachDraftFr}
                 </pre>
               </div>

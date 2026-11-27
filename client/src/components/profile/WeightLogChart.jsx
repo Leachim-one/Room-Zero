@@ -72,15 +72,15 @@ export const WeightLogChart = ({
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+    <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] space-y-6">
       {/* Header & Quick Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h3 className="font-bold text-lg flex items-center gap-2 text-slate-900 dark:text-white">
-            <Scale className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-            Weight Trend & 7-Day Moving Average
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+        <div className="min-w-0">
+          <h3 className="font-bold text-lg flex items-center gap-2 text-[var(--text-primary)]">
+            <Scale className="w-5 h-5 text-[var(--accent)] shrink-0" />
+            Weight Trend &amp; 7-Day Moving Average
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             Daily logs smoothened by rolling 7-day average to isolate genuine mass kinetics from water fluctuations.
           </p>
         </div>
@@ -91,65 +91,65 @@ export const WeightLogChart = ({
             setInputWeight(toDisplayUnit(currentWeight));
             setShowLogModal(true);
           }}
-          className="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto shrink-0"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 shrink-0" />
           Log Weight
         </button>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-            Current Weight
+        <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">
+            Current weight
           </div>
-          <div className="text-xl font-black text-slate-900 dark:text-white mt-1">
-            {toDisplayUnit(currentWeight)} <span className="text-xs font-bold text-slate-400">{unitLabel}</span>
-          </div>
-        </div>
-
-        <div className="p-3.5 rounded-xl bg-orange-500/10 border border-orange-500/20">
-          <div className="text-[11px] font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-wider">
-            7-Day Rolling Avg
-          </div>
-          <div className="text-xl font-black text-orange-600 dark:text-orange-400 mt-1">
-            {toDisplayUnit(latestAvg)} <span className="text-xs font-bold">{unitLabel}</span>
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1">
+            {toDisplayUnit(currentWeight)} <span className="text-xs font-medium text-[var(--text-secondary)]">{unitLabel}</span>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-            Total Net Shift
+        <div className="p-3.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)]">
+          <div className="text-xs font-semibold text-[var(--accent)]">
+            7-day rolling avg
           </div>
-          <div className="text-xl font-black text-slate-900 dark:text-white mt-1 flex items-center gap-1">
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--accent)] mt-1">
+            {toDisplayUnit(latestAvg)} <span className="text-xs font-semibold">{unitLabel}</span>
+          </div>
+        </div>
+
+        <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">
+            Total net shift
+          </div>
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 flex items-center gap-1">
             {totalChangeKg > 0 ? '+' : ''}
             {toDisplayUnit(totalChangeKg)}{' '}
-            <span className="text-xs font-bold text-slate-400">{unitLabel}</span>
+            <span className="text-xs font-medium text-[var(--text-secondary)]">{unitLabel}</span>
             {totalChangeKg > 0 ? (
-              <ArrowUpRight className="w-4 h-4 text-emerald-500" />
+              <ArrowUpRight className="w-4 h-4 text-[var(--success)]" />
             ) : totalChangeKg < 0 ? (
-              <ArrowDownRight className="w-4 h-4 text-blue-500" />
+              <ArrowDownRight className="w-4 h-4 text-[var(--info)]" />
             ) : null}
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800">
-          <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-            Logs Recorded
+        <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">
+            Logs recorded
           </div>
-          <div className="text-xl font-black text-slate-900 dark:text-white mt-1">
-            {weightLogs.length} <span className="text-xs font-bold text-slate-400">entries</span>
+          <div className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1">
+            {weightLogs.length} <span className="text-xs font-sans font-medium text-[var(--text-secondary)]">entries</span>
           </div>
         </div>
       </div>
 
       {/* SVG Interactive Chart */}
-      <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+      <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
         {sortedLogs.length === 0 ? (
-          <div className="h-44 flex flex-col items-center justify-center text-xs text-slate-400">
-            <Scale className="w-8 h-8 text-slate-300 dark:text-slate-700 mb-2" />
-            No weight logs recorded yet. Tap "Log Weight" above to start your trend tracker.
+          <div className="h-44 flex flex-col items-center justify-center text-xs text-[var(--text-secondary)]">
+            <Scale className="w-8 h-8 text-[var(--text-muted)] mb-2" />
+            No weight logs recorded yet. Tap &quot;Log Weight&quot; above to start your trend tracker.
           </div>
         ) : (
           <div className="w-full overflow-x-auto">
@@ -164,15 +164,16 @@ export const WeightLogChart = ({
                       y1={y}
                       x2={svgWidth - padding.right}
                       y2={y}
-                      stroke="currentColor"
+                      stroke="var(--border-subtle)"
                       strokeDasharray="3 3"
-                      className="text-slate-200 dark:text-slate-800"
                     />
                     <text
                       x={padding.left - 6}
                       y={y + 3}
                       textAnchor="end"
-                      className="text-[10px] fill-slate-400 font-mono"
+                      fill="var(--text-secondary)"
+                      fontSize="10"
+                      className="font-mono"
                     >
                       {val}
                     </text>
@@ -185,7 +186,7 @@ export const WeightLogChart = ({
                 <path
                   d={avgPathD}
                   fill="none"
-                  stroke="#ea580c"
+                  stroke="#E06D3B"
                   strokeWidth="3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -200,7 +201,6 @@ export const WeightLogChart = ({
                 const labelStep = sortedLogs.length > 6 ? Math.ceil(sortedLogs.length / 6) : 1;
                 const isFirst = i === 0;
                 const isLast = i === sortedLogs.length - 1;
-                const prevTick = Math.floor(i / labelStep) * labelStep;
                 const showTick =
                   sortedLogs.length <= 6 ||
                   isFirst ||
@@ -212,7 +212,9 @@ export const WeightLogChart = ({
                       cx={cx}
                       cy={cy}
                       r="4"
-                      className="fill-slate-400 dark:fill-slate-600 stroke-white dark:stroke-slate-900 stroke-2 hover:fill-orange-600 transition-colors"
+                      fill="var(--text-secondary)"
+                      stroke="var(--bg-surface)"
+                      strokeWidth="2"
                     />
                     {showTick && (
                       <text
@@ -220,7 +222,9 @@ export const WeightLogChart = ({
                         y={svgHeight - 12}
                         textAnchor={isFirst && sortedLogs.length > 3 ? 'start' : isLast && sortedLogs.length > 3 ? 'end' : 'middle'}
                         data-testid="weight-x-tick"
-                        className="text-[9px] fill-slate-400 font-mono hidden sm:block"
+                        fill="var(--text-secondary)"
+                        fontSize="10"
+                        className="font-mono hidden sm:block"
                       >
                         {dayLabel}
                       </text>
@@ -232,56 +236,57 @@ export const WeightLogChart = ({
           </div>
         )}
 
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)] pt-3 border-t border-[var(--border-subtle)]">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-orange-600 rounded"></span> 7-Day Rolling Trend
+              <span className="w-3 h-0.5 bg-[var(--accent)] rounded"></span> 7-Day Rolling Trend
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600"></span> Raw Daily Check-ins
+              <span className="w-2 h-2 rounded-full bg-[var(--text-secondary)]"></span> Raw Daily Check-ins
             </span>
           </div>
-          <span className="text-[11px] font-mono text-slate-400">Unit: {unitLabel}</span>
+          <span className="text-xs font-mono text-[var(--text-secondary)]">Unit: {unitLabel}</span>
         </div>
       </div>
 
       {/* Recent Log Records List with Delete */}
       <div className="space-y-2">
-        <div className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-          Recent Log History
+        <div className="text-xs font-semibold text-[var(--text-secondary)]">
+          Recent log history
         </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden max-h-48 overflow-y-auto">
+        <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-xl overflow-hidden max-h-56 overflow-y-auto">
           {[...sortedLogs].reverse().map((entry) => (
             <div
               key={entry._id || entry.date}
-              className="p-3 flex items-center justify-between text-xs bg-white dark:bg-slate-900/40 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+              className="p-3 flex flex-wrap items-center justify-between gap-2 text-xs bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] transition-colors"
             >
-              <div className="flex items-center gap-3">
-                <Calendar className="w-4 h-4 text-slate-400" />
-                <div>
-                  <span className="font-mono font-bold text-slate-800 dark:text-slate-200">{entry.date}</span>
+              <div className="flex items-center gap-3 min-w-0">
+                <Calendar className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
+                <div className="min-w-0">
+                  <span className="font-mono font-semibold text-[var(--text-primary)]">{entry.date}</span>
                   {entry.note && (
-                    <span className="ml-2 text-slate-500 italic dark:text-slate-400">"{entry.note}"</span>
+                    <span className="ml-2 text-[var(--text-secondary)] italic">&quot;{entry.note}&quot;</span>
                   )}
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <span className="font-bold text-slate-900 dark:text-white">
+              <div className="flex items-center gap-3 font-mono tabular-nums shrink-0">
+                <span className="font-bold text-[var(--text-primary)]">
                   {toDisplayUnit(entry.weight)} {unitLabel}
                 </span>
-                <span className="text-[11px] text-orange-600 dark:text-orange-400 font-mono">
+                <span className="text-xs text-[var(--accent)]">
                   Avg: {toDisplayUnit(entry.movingAverage7Day || entry.weight)} {unitLabel}
                 </span>
                 {onDeleteWeightLog && (
                   <button
                     type="button"
                     onClick={() => onDeleteWeightLog(entry._id)}
-                    className="p-1 rounded-md text-slate-400 hover:text-red-500 transition-colors"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] transition-colors"
                     title="Delete log"
+                    aria-label={`Delete weight log for ${entry.date}`}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 )}
               </div>
@@ -292,28 +297,28 @@ export const WeightLogChart = ({
 
       {/* Quick Log Modal */}
       {showLogModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
-            <h4 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-              <Scale className="w-4 h-4 text-orange-600" /> Log Daily Bodyweight
+        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true">
+          <div className="w-full max-w-sm rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] p-6 space-y-4">
+            <h4 className="font-bold text-base text-[var(--text-primary)] flex items-center gap-2">
+              <Scale className="w-4 h-4 text-[var(--accent)]" /> Log Daily Bodyweight
             </h4>
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-xs font-semibold text-[var(--text-primary)] block mb-1">
                   Date
                 </label>
                 <input
                   type="date"
                   value={inputDate}
                   onChange={(e) => setInputDate(e.target.value)}
-                  className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-mono"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   required
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-xs font-semibold text-[var(--text-primary)] block mb-1">
                   Weight ({unitLabel})
                 </label>
                 <input
@@ -324,13 +329,13 @@ export const WeightLogChart = ({
                   value={inputWeight}
                   onChange={(e) => setInputWeight(e.target.value)}
                   placeholder={`e.g. ${isImperial ? '160.5' : '72.8'}`}
-                  className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono font-bold text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   required
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-xs font-semibold text-[var(--text-primary)] block mb-1">
                   Note (optional)
                 </label>
                 <input
@@ -339,7 +344,7 @@ export const WeightLogChart = ({
                   onChange={(e) => setInputNote(e.target.value)}
                   placeholder="e.g. Morning fasting, post workout"
                   maxLength={100}
-                  className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </div>
 
@@ -347,14 +352,14 @@ export const WeightLogChart = ({
                 <button
                   type="button"
                   onClick={() => setShowLogModal(false)}
-                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-sm"
+                  className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? 'Saving...' : 'Save Log'}
                 </button>

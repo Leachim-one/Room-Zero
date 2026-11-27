@@ -125,47 +125,44 @@ export default function ExerciseDetailModal({
     <div
       data-testid="exercise-detail-view"
       data-exercise-id={exKey || ''}
-      className={`bg-white dark:bg-[#0c1322] border border-slate-200 dark:border-slate-800 rounded-3xl w-full flex flex-col shadow-card overflow-hidden ${
-        mode === 'modal' ? 'max-w-4xl max-h-[92vh] shadow-2xl' : 'max-w-full'
+      className={`bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--r-xl)] w-full flex flex-col shadow-[var(--shadow-sm)] overflow-hidden ${
+        mode === 'modal' ? 'max-w-4xl max-h-[92dvh] shadow-[var(--shadow-md)]' : 'max-w-full'
       }`}
     >
       {/* Header Bar with Contextual Back Button */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/60 shrink-0">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <button
             type="button"
             onClick={onClose}
             data-testid="back-to-catalogue-btn"
-            className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-colors shadow-xs shrink-0"
+            className="min-h-[44px] self-start px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-canvas)] text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5 transition-colors shrink-0"
             title={`${backLabel} (Esc or Browser Back)`}
           >
-            <ArrowLeft size={14} className="text-orange-500" />
+            <ArrowLeft size={16} className="text-[var(--accent-text)]" />
             <span>{backLabel}</span>
           </button>
 
-          <div className="hidden sm:block h-6 w-px bg-slate-200 dark:bg-slate-800 shrink-0" />
-          <div className="hidden sm:flex p-1.5 rounded-xl border bg-orange-500/15 border-orange-500/30 text-orange-500 shrink-0">
-            <Zap size={16} />
-          </div>
+          <div className="hidden sm:block h-6 w-px bg-[var(--border-subtle)] shrink-0" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h2
                 data-testid="detail-exercise-title"
-                className="font-mono font-bold text-base text-slate-900 dark:text-white truncate"
+                className="font-display font-bold text-lg text-[var(--text-primary)]"
               >
-                {activeData?.name || exercise.name || 'Calisthenic Movement'}
+                {activeData?.name || exercise.name || 'Exercise'}
               </h2>
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 shrink-0">
+              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] capitalize shrink-0">
                 {exercise.tier || 'Adaptive'}
               </span>
               {chainPositionText && (
-                <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                <span className="text-xs font-mono text-[var(--text-muted)] shrink-0">
                   {chainPositionText}
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 font-mono truncate">
-              {activeData?.summary || 'Standard calisthenics movement pattern.'}
+            <p className="text-sm text-[var(--text-secondary)] mt-0.5">
+              {activeData?.summary || 'Calisthenics movement guide.'}
             </p>
           </div>
         </div>
@@ -174,7 +171,7 @@ export default function ExerciseDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[var(--r-md)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors shrink-0"
             aria-label="Close"
           >
             <X size={18} />
@@ -186,12 +183,12 @@ export default function ExerciseDetailModal({
       <div className={`${mode === 'modal' ? 'flex-1 overflow-y-auto' : ''} p-4 sm:p-6 space-y-6`}>
         {activeData ? (
           <div className="space-y-6">
-            {/* CSS Grid Bounded Animation Container (N1: prevents overlap at any viewport width) */}
+            {/* CSS Grid Bounded Animation Container */}
             <div className="grid grid-cols-1 place-items-center w-full">
               <div
                 data-testid="exercise-media-box"
                 style={{ contain: 'layout paint' }}
-                className="w-full max-w-[440px] aspect-square overflow-hidden rounded-3xl"
+                className="w-full max-w-[440px] aspect-square overflow-hidden rounded-[var(--r-xl)]"
               >
                 <Exercise2DStage
                   exerciseId={exKey}
@@ -201,11 +198,11 @@ export default function ExerciseDetailModal({
                 />
               </div>
 
-              {/* Interactive Muscle Legend & Required Props Bar (TG4) */}
+              {/* Interactive Muscle Legend & Required Props Bar */}
               <div className="w-full max-w-2xl mt-4 space-y-2.5">
                 <div
                   data-testid="detail-muscle-legend"
-                  className="flex flex-wrap items-center justify-center gap-1.5"
+                  className="flex flex-wrap items-center justify-center gap-2"
                 >
                   {(activeData.muscles?.primary || []).map((m) => {
                     const info = getMuscle(m);
@@ -218,14 +215,14 @@ export default function ExerciseDetailModal({
                         data-muscle-role="primary"
                         aria-pressed={isIso}
                         onClick={() => setIsolatedMuscle((prev) => (prev === m ? null : m))}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border transition-colors ${
+                        className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                           isIso
-                            ? 'bg-red-600 text-white border-red-500 font-bold shadow-sm'
-                            : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30 hover:bg-red-500/20'
+                            ? 'bg-[var(--danger)] text-white border-[var(--danger)] font-semibold shadow-[var(--shadow-sm)]'
+                            : 'bg-[var(--danger-tint)] text-[var(--danger-text)] border-[var(--danger-border)] hover:opacity-90'
                         }`}
                         title="Click to isolate muscle highlight on rig"
                       >
-                        <span className="w-2 h-2 rounded-full bg-red-600 shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-[var(--danger)] shrink-0" />
                         <span>{info?.anatomicalName || m}</span>
                       </button>
                     );
@@ -241,14 +238,14 @@ export default function ExerciseDetailModal({
                         data-muscle-role="secondary"
                         aria-pressed={isIso}
                         onClick={() => setIsolatedMuscle((prev) => (prev === m ? null : m))}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border transition-colors ${
+                        className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                           isIso
-                            ? 'bg-orange-500 text-white border-orange-400 font-bold shadow-sm'
-                            : 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30 hover:bg-orange-500/20'
+                            ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)] font-semibold shadow-[var(--shadow-sm)]'
+                            : 'bg-[var(--accent-tint)] text-[var(--accent-text)] border-[var(--accent-border)] hover:opacity-90'
                         }`}
                         title="Click to isolate muscle highlight on rig"
                       >
-                        <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
                         <span>{info?.anatomicalName || m}</span>
                       </button>
                     );
@@ -258,9 +255,9 @@ export default function ExerciseDetailModal({
                       type="button"
                       data-testid="detail-reset-isolation-btn"
                       onClick={() => setIsolatedMuscle(null)}
-                      className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-800 text-slate-200 border border-slate-700 hover:border-slate-500"
+                      className="min-h-[44px] px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)]"
                     >
-                      All Active
+                      Show all muscles
                     </button>
                   )}
                 </div>
@@ -268,7 +265,7 @@ export default function ExerciseDetailModal({
                 {Array.isArray(activeData.props) && activeData.props.length > 0 && (
                   <div
                     data-testid="detail-props-list"
-                    className="flex flex-wrap items-center justify-center gap-1.5"
+                    className="flex flex-wrap items-center justify-center gap-2"
                   >
                     {activeData.props.map((p) => {
                       const d = p.dimensionsCm || {};
@@ -285,10 +282,10 @@ export default function ExerciseDetailModal({
                         <span
                           key={`dp-${p.type}`}
                           data-prop-chip={p.type}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]"
                         >
-                          <span className="font-semibold">{p.label}</span>
-                          {dimText && <span className="text-slate-500 dark:text-slate-400">· {dimText}</span>}
+                          <span className="font-semibold text-[var(--text-primary)]">{p.label}</span>
+                          {dimText && <span className="text-[var(--text-muted)] font-mono">· {dimText}</span>}
                         </span>
                       );
                     })}
@@ -297,32 +294,32 @@ export default function ExerciseDetailModal({
               </div>
             </div>
 
-            {/* Previous & Next in Progression Chain Bar (C5) */}
+            {/* Previous & Next in Progression Chain Bar */}
             {(prevExercise || nextExercise) && onNavigateExercise && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[var(--border-subtle)]">
                 <div>
                   {prevExercise ? (
                     <button
                       type="button"
                       data-testid="chain-prev-btn"
                       onClick={() => onNavigateExercise(prevExercise.key)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 hover:border-orange-500/40 text-left flex items-center justify-between gap-2 transition-colors group"
+                      className="w-full min-h-[48px] px-4 py-2.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent-border)] text-left flex items-center justify-between gap-2 transition-colors group"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <ChevronLeft size={16} className="text-orange-500 shrink-0" />
+                        <ChevronLeft size={16} className="text-[var(--accent-text)] shrink-0" />
                         <div className="min-w-0">
-                          <span className="block text-[10px] font-mono uppercase text-slate-400">
-                            Previous (Easier Step)
+                          <span className="block text-xs text-[var(--text-muted)]">
+                            Previous (easier)
                           </span>
-                          <span className="block text-xs font-mono font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-orange-500">
+                          <span className="block text-sm font-semibold text-[var(--text-primary)] truncate group-hover:text-[var(--accent-text)]">
                             {prevExercise.name}
                           </span>
                         </div>
                       </div>
                     </button>
                   ) : (
-                    <div className="px-4 py-2.5 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-400">
-                      Entry step in progression chain
+                    <div className="min-h-[48px] px-4 py-2.5 rounded-[var(--r-md)] border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-muted)] flex items-center">
+                      Starting exercise in chain
                     </div>
                   )}
                 </div>
@@ -333,21 +330,21 @@ export default function ExerciseDetailModal({
                       type="button"
                       data-testid="chain-next-btn"
                       onClick={() => onNavigateExercise(nextExercise.key)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 hover:border-orange-500/40 text-right flex items-center justify-end gap-2 transition-colors group"
+                      className="w-full min-h-[48px] px-4 py-2.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent-border)] text-right flex items-center justify-end gap-2 transition-colors group"
                     >
                       <div className="min-w-0">
-                        <span className="block text-[10px] font-mono uppercase text-slate-400">
-                          Next (Harder Progression)
+                        <span className="block text-xs text-[var(--text-muted)]">
+                          Next (harder)
                         </span>
-                        <span className="block text-xs font-mono font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-orange-500">
+                        <span className="block text-sm font-semibold text-[var(--text-primary)] truncate group-hover:text-[var(--accent-text)]">
                           {nextExercise.name}
                         </span>
                       </div>
-                      <ChevronRight size={16} className="text-orange-500 shrink-0" />
+                      <ChevronRight size={16} className="text-[var(--accent-text)] shrink-0" />
                     </button>
                   ) : (
-                    <div className="px-4 py-2.5 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-right text-[11px] font-mono text-slate-400">
-                      Top progression node in chain
+                    <div className="min-h-[48px] px-4 py-2.5 rounded-[var(--r-md)] border border-dashed border-[var(--border-subtle)] text-right text-xs text-[var(--text-muted)] flex items-center justify-end">
+                      Final exercise in chain
                     </div>
                   )}
                 </div>
@@ -355,12 +352,11 @@ export default function ExerciseDetailModal({
             )}
 
             {/* Mini Muscle Map & Form Description Suite */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2 border-t border-slate-200 dark:border-slate-800">
-              {/* 1. Mini Muscle Map Column */}
-              <div className="md:col-span-1 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 flex flex-col items-center">
-                <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1.5 self-start">
-                  <Activity size={14} className="text-orange-500" />
-                  Target Anatomy Map
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-3 border-t border-[var(--border-subtle)]">
+              <div className="md:col-span-1 p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex flex-col items-center">
+                <span className="text-sm font-semibold text-[var(--text-primary)] mb-2 flex items-center gap-1.5 self-start">
+                  <Activity size={16} className="text-[var(--accent-text)]" />
+                  Target muscles
                 </span>
                 <MiniMuscleMap
                   primaryMuscles={activeData.muscles?.primary}
@@ -368,8 +364,7 @@ export default function ExerciseDetailModal({
                 />
               </div>
 
-              {/* 2. Structured Biomechanical Instructions */}
-              <div className="md:col-span-2 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 shadow-sm">
+              <div className="md:col-span-2 p-5 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                 <ExerciseDescriptionBlock
                   exerciseData={{
                     ...activeData,
@@ -381,25 +376,25 @@ export default function ExerciseDetailModal({
             </div>
           </div>
         ) : (
-          <div className="p-8 text-center text-slate-500 font-mono text-xs">
-            Exercise specification unavailable.
+          <div className="p-8 text-center text-[var(--text-secondary)] text-sm">
+            Exercise guide unavailable.
           </div>
         )}
       </div>
 
       {/* Footer Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 shrink-0">
-        <div className="text-[11px] font-mono text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] shrink-0">
+        <div className="text-xs font-mono text-[var(--text-muted)]">
           <span>
-            Loop: {activeData?.duration || 2.4}s · Tempo: {activeData?.tempoNotation || (typeof activeData?.tempo === 'string' ? activeData.tempo : activeData?.tempo?.notation) || '2-1-2-0'} · Press Esc or {backLabel} to return
+            Loop: {activeData?.duration || 2.4}s · Tempo: {activeData?.tempoNotation || (typeof activeData?.tempo === 'string' ? activeData.tempo : activeData?.tempo?.notation) || '2-1-2-0'}
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] text-sm font-semibold border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-colors"
           >
             {backLabel}
           </button>
@@ -412,10 +407,10 @@ export default function ExerciseDetailModal({
                   exKey
                 );
               }}
-              className="px-4 py-2 rounded-xl text-xs font-mono font-bold bg-orange-500 hover:bg-orange-600 text-white flex items-center gap-1.5 transition-colors shadow-sm"
+              className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] text-sm font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] flex items-center gap-1.5 transition-colors shadow-[var(--shadow-sm)]"
             >
-              <Play size={13} />
-              <span>Practice Now</span>
+              <Play size={14} />
+              <span>Practice now</span>
             </button>
           )}
         </div>
@@ -434,7 +429,7 @@ export default function ExerciseDetailModal({
   return (
     <div
       data-testid="exercise-detail-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md overflow-y-auto animate-fade-in"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-5 bg-[var(--bg-scrim)] overflow-y-auto animate-fade-in"
     >
       {cardInner}
     </div>

@@ -40,28 +40,28 @@ export const ExerciseDescriptionBlock = ({
     tempoNotation || (typeof tempo === 'string' ? tempo : tempo?.notation) || '2-1-2-0';
 
   return (
-    <div className={`space-y-6 text-sm text-slate-700 dark:text-slate-300 font-sans ${className}`} data-testid="exercise-description-block">
+    <div className={`space-y-6 text-sm text-[var(--text-secondary)] ${className}`} data-testid="exercise-description-block">
       {/* 1. Summary & Review State */}
       <div className="space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-medium text-slate-900 dark:text-slate-100 italic">
-            "{summary}"
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-medium text-[var(--text-primary)]">
+            “{summary}”
           </p>
           {!reviewed && (
             <span
-              className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0"
-              title="Awaiting final technical review by head coach"
+              className="text-xs px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--warning-tint)] text-[var(--warning-text)] border border-[var(--warning-border)] shrink-0 font-medium"
+              title="Awaiting final technical review"
             >
-              PENDING REVIEW
+              In review
             </span>
           )}
         </div>
       </div>
 
-      {/* 2. FEEL IT IN: Primary & Secondary Muscles with Plain Aliases */}
-      <div className="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-2">
-        <span className="text-[10px] font-mono uppercase font-bold text-slate-600 dark:text-slate-400 tracking-wider block">
-          Feel It In (Target Musculature)
+      {/* 2. Target Muscles */}
+      <div className="p-4 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-2.5">
+        <span className="text-xs font-semibold text-[var(--text-secondary)] block">
+          Muscles worked
         </span>
         <div className="flex flex-wrap gap-2">
           {primaryMuscles.map((id) => {
@@ -69,10 +69,10 @@ export const ExerciseDescriptionBlock = ({
             return (
               <span
                 key={id}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 font-mono text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] text-xs font-semibold"
               >
-                <span className="w-2 h-2 rounded-full bg-orange-600 dark:bg-orange-500" />
-                {m.anatomicalName} <span className="opacity-75 font-normal">({m.plainAlias})</span>
+                <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+                {m.anatomicalName} <span className="opacity-80 font-normal">({m.plainAlias})</span>
               </span>
             );
           })}
@@ -81,25 +81,25 @@ export const ExerciseDescriptionBlock = ({
             return (
               <span
                 key={id}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-mono text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--warning-tint)] text-[var(--warning-text)] border border-[var(--warning-border)] text-xs font-medium"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 opacity-75" />
-                {m.anatomicalName} <span className="opacity-75 font-normal">({m.plainAlias})</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--warning)]" />
+                {m.anatomicalName} <span className="opacity-80 font-normal">({m.plainAlias})</span>
               </span>
             );
           })}
         </div>
       </div>
 
-      {/* 3. Numbered Execution Steps (Synchronized with animation phases) */}
+      {/* 3. Numbered Execution Steps */}
       <div className="space-y-3">
-        <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
-          Execution Steps
+        <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+          How to perform
         </h4>
         <ol className="space-y-2.5">
           {steps.map((step, idx) => (
-            <li key={idx} className="flex items-start gap-3 text-xs leading-relaxed">
-              <span className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono font-bold flex items-center justify-center shrink-0 text-[11px] mt-0.5">
+            <li key={idx} className="flex items-start gap-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <span className="w-6 h-6 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-mono font-bold flex items-center justify-center shrink-0 text-xs mt-0.5">
                 {idx + 1}
               </span>
               <span>{step}</span>
@@ -110,41 +110,41 @@ export const ExerciseDescriptionBlock = ({
 
       {/* 4. Tempo & Breathing Cadence */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 space-y-1">
-          <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 text-[10px] font-mono uppercase font-bold">
-            <Gauge className="w-3.5 h-3.5 text-orange-500" />
-            <span>Target Tempo</span>
+        <div className="p-3.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+          <div className="flex items-center gap-1.5 text-[var(--text-secondary)] text-xs font-semibold">
+            <Gauge className="w-4 h-4 text-[var(--accent-text)]" />
+            <span>Target tempo</span>
           </div>
-          <p className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <p className="font-mono text-sm font-semibold text-[var(--text-primary)]">
             {tempoText}
           </p>
-          <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-mono">
+          <span className="text-xs text-[var(--text-muted)] block">
             Down — Hold — Up — Reset
           </span>
         </div>
 
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 space-y-1">
-          <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 text-[10px] font-mono uppercase font-bold">
-            <Wind className="w-3.5 h-3.5 text-sky-500" />
-            <span>Breathing Cue</span>
+        <div className="p-3.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+          <div className="flex items-center gap-1.5 text-[var(--text-secondary)] text-xs font-semibold">
+            <Wind className="w-4 h-4 text-[var(--info)]" />
+            <span>Breathing</span>
           </div>
-          <p className="text-xs text-slate-700 dark:text-slate-300 leading-snug">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
             {breathing}
           </p>
         </div>
       </div>
 
-      {/* 5. Common Biomechanical Mistakes */}
+      {/* 5. Common Mistakes */}
       {mistakes.length > 0 && (
         <div className="space-y-2">
-          <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>Fault Lines (Avoid)</span>
+          <h4 className="text-sm font-semibold text-[var(--danger-text)] flex items-center gap-1.5">
+            <AlertCircle className="w-4 h-4" />
+            <span>Common mistakes to avoid</span>
           </h4>
-          <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+          <ul className="space-y-1.5 text-sm text-[var(--text-secondary)]">
             {mistakes.map((m, idx) => (
               <li key={idx} className="flex items-start gap-2">
-                <span className="text-rose-500 font-bold shrink-0">•</span>
+                <span className="text-[var(--danger)] font-bold shrink-0">•</span>
                 <span>{m}</span>
               </li>
             ))}
@@ -152,102 +152,102 @@ export const ExerciseDescriptionBlock = ({
         </div>
       )}
 
-      {/* 6. Progressive Calisthenics Variations (Easier / Harder) */}
+      {/* 6. Easier / Harder Variations */}
       {(easierVariation || harderVariation) && (
-        <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 space-y-2">
-          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 block">
-            Progressive Crucible Ladder
+        <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
+          <span className="text-xs font-semibold text-[var(--text-secondary)] block">
+            Progression variations
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {easierVariation && (
               <button
                 type="button"
                 onClick={() => onSelectVariation?.(easierVariation.key)}
-                className="p-2.5 rounded-xl text-left bg-slate-50 hover:bg-slate-100 dark:bg-slate-900/60 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 transition-colors flex items-center justify-between group"
+                className="min-h-[44px] p-3 rounded-[var(--r-md)] text-left bg-[var(--bg-elevated)] hover:border-[var(--accent-border)] border border-[var(--border-subtle)] transition-colors flex items-center justify-between group"
               >
                 <div>
-                  <span className="text-[9px] font-mono uppercase text-slate-600 dark:text-slate-400 block">
-                    Regression (Easier)
+                  <span className="text-xs text-[var(--text-muted)] block">
+                    Easier step
                   </span>
-                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-orange-500 transition-colors">
+                  <span className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
                     {easierVariation.name}
                   </span>
                 </div>
-                <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:text-orange-500 group-hover:-translate-x-0.5 transition-transform" />
+                <ArrowLeft className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-text)] shrink-0" />
               </button>
             )}
             {harderVariation && (
               <button
                 type="button"
                 onClick={() => onSelectVariation?.(harderVariation.key)}
-                className="p-2.5 rounded-xl text-left bg-slate-50 hover:bg-slate-100 dark:bg-slate-900/60 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800 transition-colors flex items-center justify-between group"
+                className="min-h-[44px] p-3 rounded-[var(--r-md)] text-left bg-[var(--bg-elevated)] hover:border-[var(--accent-border)] border border-[var(--border-subtle)] transition-colors flex items-center justify-between group"
               >
                 <div>
-                  <span className="text-[9px] font-mono uppercase text-slate-600 dark:text-slate-400 block">
-                    Progression (Harder)
+                  <span className="text-xs text-[var(--text-muted)] block">
+                    Harder step
                   </span>
-                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-orange-500 transition-colors">
+                  <span className="text-sm font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors">
                     {harderVariation.name}
                   </span>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-orange-500 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-text)] shrink-0" />
               </button>
             )}
           </div>
         </div>
       )}
 
-      {/* 7. Safety & Biomechanical Guardrail */}
+      {/* 7. Safety Note */}
       {safetyNote && (
-        <div className="p-3 rounded-xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
-          <Shield className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-[var(--r-md)] bg-[var(--warning-tint)] border border-[var(--warning-border)] text-xs text-[var(--warning-text)] flex items-start gap-2.5">
+          <Shield className="w-4 h-4 shrink-0 mt-0.5" />
           <p className="leading-relaxed">{safetyNote}</p>
         </div>
       )}
 
-      {/* 8. Adaptive Context Tags & Reputable Biomechanics Sources (TG3/TG4) */}
+      {/* 8. Context Tags & Sources */}
       {(difficulty || noiseLevel || impact || spaceNeeded || durationEstimate?.label) && (
         <div
           data-testid="detail-adaptive-tags"
-          className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800/80 text-[10px] font-mono"
+          className="flex flex-wrap gap-2 pt-3 border-t border-[var(--border-subtle)] text-xs"
         >
           {difficulty && (
-            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 uppercase">
+            <span className="px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] capitalize">
               {difficulty}
             </span>
           )}
           {movementPattern && (
-            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            <span className="px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
               {movementPattern.replace(/_/g, ' ')}
             </span>
           )}
           {noiseLevel && (
-            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              noise: {noiseLevel}
+            <span className="px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+              Noise: {noiseLevel}
             </span>
           )}
           {impact && (
-            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              impact: {impact}
+            <span className="px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+              Impact: {impact}
             </span>
           )}
           {spaceNeeded && (
-            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              space: {spaceNeeded}
+            <span className="px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+              Space: {spaceNeeded}
             </span>
           )}
           {durationEstimate?.label && (
-            <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 font-semibold">
-              est: {durationEstimate.label}
+            <span className="px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--accent-tint)] border border-[var(--accent-border)] text-[var(--accent-text)] font-semibold">
+              Est: {durationEstimate.label}
             </span>
           )}
         </div>
       )}
 
       {Array.isArray(sources) && sources.length > 0 && (
-        <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 space-y-1.5">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
-            Fact-Checked Sources
+        <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+          <span className="text-xs font-semibold text-[var(--text-secondary)] block">
+            References
           </span>
           <div className="flex flex-wrap gap-2">
             {sources.map((src, sIdx) => (
@@ -256,7 +256,7 @@ export const ExerciseDescriptionBlock = ({
                 href={src.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[11px] font-mono text-sky-600 dark:text-sky-400 hover:underline bg-sky-500/5 border border-sky-500/20 px-2 py-0.5 rounded"
+                className="min-h-[44px] inline-flex items-center text-xs text-[var(--info-text)] hover:underline bg-[var(--info-tint)] border border-[var(--info-border)] px-3 py-1.5 rounded-[var(--r-md)]"
               >
                 {src.organisation || 'Reference'}: {src.title}
               </a>

@@ -123,15 +123,15 @@ export const FoodLoggerCard = ({
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+    <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h3 className="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
-            <Utensils className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-            Food Log & Goal-Fit Grading
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+        <div className="min-w-0">
+          <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text-primary)]">
+            <Utensils className="w-5 h-5 text-[var(--accent)] shrink-0" />
+            Food Log &amp; Goal-Fit Grading
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             Grades (A, B, C, D) describe objective macro alignment with your athletic goal. No moral judgment.
           </p>
         </div>
@@ -139,9 +139,9 @@ export const FoodLoggerCard = ({
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-1.5 transition-colors self-start sm:self-auto shrink-0"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 shrink-0" />
           Log Meal / Food
         </button>
       </div>
@@ -149,62 +149,61 @@ export const FoodLoggerCard = ({
       {/* Meals Table / List */}
       <div className="space-y-3">
         {meals.length === 0 ? (
-          <div className="p-8 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-400 space-y-2">
-            <Utensils className="w-8 h-8 mx-auto text-slate-300 dark:text-slate-700" />
-            <p>No food logged yet today. Tap "Log Meal / Food" above to add from the verified local seed bank or quick-add calories and protein.</p>
+          <div className="p-8 text-center rounded-xl border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] space-y-2">
+            <Utensils className="w-8 h-8 mx-auto text-[var(--text-muted)]" />
+            <p>No food logged yet today. Tap &quot;Log Meal / Food&quot; above to add from the verified local seed bank or quick-add calories and protein.</p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
             {meals.map((meal) => {
               const gradeColor =
                 meal.goalFitGrade === 'A'
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
+                  ? 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]'
                   : meal.goalFitGrade === 'B'
-                  ? 'bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400'
+                  ? 'bg-[var(--info-soft)] border-[var(--info-border)] text-[var(--info)]'
                   : meal.goalFitGrade === 'C'
-                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'
-                  : 'bg-slate-500/10 border-slate-500/30 text-slate-600 dark:text-slate-400';
+                  ? 'bg-[var(--warning-soft)] border-[var(--warning-border)] text-[var(--warning)]'
+                  : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]';
 
               return (
                 <div
                   key={meal._id}
-                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-slate-900/40 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] transition-colors"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-slate-900 dark:text-white">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-semibold text-sm text-[var(--text-primary)]">
                         {meal.name}
                       </span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-[var(--text-secondary)]">
                         ({meal.servings}x {meal.servingSize})
                       </span>
-                      {/* Goal Fit Grade Pill */}
                       <span
-                        className={`px-2 py-0.5 rounded-md border text-[10px] font-black tracking-wide ${gradeColor}`}
+                        className={`px-2 py-0.5 rounded-md border text-xs font-semibold ${gradeColor}`}
                         title={meal.goalFitExplanation}
                       >
                         Grade {meal.goalFitGrade}
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-sans">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       {meal.goalFitExplanation}
                     </p>
                   </div>
 
                   {/* Macros & Action */}
                   <div className="flex items-center justify-between sm:justify-end gap-4 text-xs shrink-0">
-                    <div className="flex items-center gap-3 font-mono">
-                      <span className="font-bold text-slate-900 dark:text-white">
+                    <div className="flex items-center flex-wrap gap-3 font-mono tabular-nums">
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {meal.calories} kcal
                       </span>
-                      <span className="text-blue-600 dark:text-blue-400 font-bold">
+                      <span className="text-[var(--info)] font-semibold">
                         {meal.protein}g P
                       </span>
-                      <span className="text-amber-600 dark:text-amber-400">
+                      <span className="text-[var(--warning)]">
                         {meal.carbs}g C
                       </span>
-                      <span className="text-emerald-600 dark:text-emerald-400">
+                      <span className="text-[var(--success)]">
                         {meal.fat}g F
                       </span>
                     </div>
@@ -212,10 +211,11 @@ export const FoodLoggerCard = ({
                     <button
                       type="button"
                       onClick={() => onDeleteMeal(meal._id)}
-                      className="p-1 rounded-md text-slate-400 hover:text-red-500 transition-colors"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)] transition-colors"
                       title="Remove meal"
+                      aria-label={`Remove ${meal.name}`}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -227,22 +227,22 @@ export const FoodLoggerCard = ({
 
       {/* Log Food Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg max-h-[88dvh] flex flex-col rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] overflow-hidden">
             {/* Modal Header */}
-            <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <h4 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                <Utensils className="w-4 h-4 text-orange-600" /> Log Meal / Fuel
+            <div className="p-5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
+              <h4 className="font-bold text-base text-[var(--text-primary)] flex items-center gap-2">
+                <Utensils className="w-4 h-4 text-[var(--accent)]" /> Log Meal / Fuel
               </h4>
 
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs">
                 <button
                   type="button"
                   onClick={() => setActiveTab('catalogue')}
-                  className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                  className={`min-h-[44px] px-3 py-1 rounded-lg font-semibold transition-colors ${
                     activeTab === 'catalogue'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   Seed Bank
@@ -250,10 +250,10 @@ export const FoodLoggerCard = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('quick')}
-                  className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                  className={`min-h-[44px] px-3 py-1 rounded-lg font-semibold transition-colors ${
                     activeTab === 'quick'
-                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   Quick Add
@@ -267,13 +267,13 @@ export const FoodLoggerCard = ({
                 <div className="space-y-3.5">
                   {/* Search Bar */}
                   <div className="relative">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       placeholder="Search whole foods (e.g. Chicken, Oats, Eggs, Whey)..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs"
+                      className="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                     />
                   </div>
 
@@ -284,10 +284,10 @@ export const FoodLoggerCard = ({
                         key={cat.id}
                         type="button"
                         onClick={() => setSelectedCategory(cat.id)}
-                        className={`px-2.5 py-1 rounded-lg font-semibold shrink-0 transition-all ${
+                        className={`min-h-[44px] px-3 py-1.5 rounded-xl font-semibold shrink-0 transition-colors ${
                           selectedCategory === cat.id
-                            ? 'bg-orange-600 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                            ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                       >
                         {cat.label}
@@ -296,49 +296,50 @@ export const FoodLoggerCard = ({
                   </div>
 
                   {/* Search Results List */}
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl max-h-52 overflow-y-auto">
+                  <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-xl max-h-52 overflow-y-auto">
                     {searchResults.map((food) => {
                       const isSelected = selectedFood?.id === food.id;
                       return (
-                        <div
+                        <button
                           key={food.id}
+                          type="button"
                           onClick={() => setSelectedFood(food)}
-                          className={`p-3 text-xs flex items-center justify-between cursor-pointer transition-colors ${
+                          className={`w-full min-h-[44px] p-3 text-xs text-left flex items-center justify-between gap-2 transition-colors ${
                             isSelected
-                              ? 'bg-orange-500/10 border-l-4 border-orange-500 text-orange-950 dark:text-orange-200'
-                              : 'hover:bg-slate-50 dark:hover:bg-slate-800/40 text-slate-700 dark:text-slate-300'
+                              ? 'bg-[var(--accent-soft)] border-l-4 border-l-[var(--accent)] text-[var(--text-primary)]'
+                              : 'hover:bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                           }`}
                         >
-                          <div>
-                            <div className="font-bold">{food.name}</div>
-                            <div className="text-[11px] text-slate-400">{food.servingSize}</div>
+                          <div className="min-w-0">
+                            <div className="font-semibold truncate">{food.name}</div>
+                            <div className="text-xs text-[var(--text-secondary)]">{food.servingSize}</div>
                           </div>
-                          <div className="text-right font-mono text-[11px]">
-                            <div className="font-bold text-slate-900 dark:text-white">
+                          <div className="text-right font-mono tabular-nums text-xs shrink-0">
+                            <div className="font-semibold text-[var(--text-primary)]">
                               {food.calories} kcal
                             </div>
-                            <div className="text-blue-500 font-bold">{food.protein}g protein</div>
+                            <div className="text-[var(--info)] font-semibold">{food.protein}g protein</div>
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
 
                   {/* Selected Item & Serving Adjuster */}
                   {selectedFood && (
-                    <div className="p-3.5 rounded-xl bg-orange-500/10 border border-orange-500/20 space-y-2 text-xs">
-                      <div className="flex items-center justify-between font-bold">
-                        <span className="text-orange-900 dark:text-orange-200">
+                    <div className="p-3.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] space-y-2.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                        <span className="text-[var(--text-primary)]">
                           Selected: {selectedFood.name}
                         </span>
-                        <span className="font-mono text-orange-600 dark:text-orange-400">
+                        <span className="font-mono tabular-nums text-[var(--accent)]">
                           {Math.round(selectedFood.calories * servings)} kcal •{' '}
                           {Math.round(selectedFood.protein * servings * 10) / 10}g protein
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-3">
-                        <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label className="text-xs font-medium text-[var(--text-secondary)]">
                           Servings:
                         </label>
                         <input
@@ -348,9 +349,9 @@ export const FoodLoggerCard = ({
                           max="10"
                           value={servings}
                           onChange={(e) => setServings(e.target.value)}
-                          className="w-20 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-bold text-center"
+                          className="w-24 min-h-[44px] px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-base font-mono font-bold text-center text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                         />
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-xs text-[var(--text-secondary)]">
                           ({selectedFood.servingSize})
                         </span>
                       </div>
@@ -361,7 +362,7 @@ export const FoodLoggerCard = ({
                 /* Quick Add Form */
                 <form onSubmit={handleQuickSubmit} className="space-y-3 text-xs">
                   <div>
-                    <label className="font-semibold text-slate-600 dark:text-slate-300">
+                    <label className="font-semibold text-[var(--text-primary)] block mb-1">
                       Food / Meal Description
                     </label>
                     <input
@@ -369,14 +370,14 @@ export const FoodLoggerCard = ({
                       placeholder="e.g. Scrambled eggs and toast"
                       value={quickName}
                       onChange={(e) => setQuickName(e.target.value)}
-                      className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                       required
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="font-semibold text-slate-600 dark:text-slate-300">
+                      <label className="font-semibold text-[var(--text-primary)] block mb-1">
                         Calories (kcal)
                       </label>
                       <input
@@ -384,13 +385,13 @@ export const FoodLoggerCard = ({
                         placeholder="e.g. 450"
                         value={quickCal}
                         onChange={(e) => setQuickCal(e.target.value)}
-                        className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-bold"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono font-semibold text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="font-semibold text-slate-600 dark:text-slate-300">
+                      <label className="font-semibold text-[var(--text-primary)] block mb-1">
                         Protein (g)
                       </label>
                       <input
@@ -398,40 +399,40 @@ export const FoodLoggerCard = ({
                         placeholder="e.g. 35"
                         value={quickProtein}
                         onChange={(e) => setQuickProtein(e.target.value)}
-                        className="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-bold"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono font-semibold text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <label className="text-[11px] text-slate-500">Carbs (g)</label>
+                      <label className="text-xs text-[var(--text-secondary)] block mb-1">Carbs (g)</label>
                       <input
                         type="number"
                         placeholder="0"
                         value={quickCarbs}
                         onChange={(e) => setQuickCarbs(e.target.value)}
-                        className="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
+                        className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)]"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-slate-500">Fat (g)</label>
+                      <label className="text-xs text-[var(--text-secondary)] block mb-1">Fat (g)</label>
                       <input
                         type="number"
                         placeholder="0"
                         value={quickFat}
                         onChange={(e) => setQuickFat(e.target.value)}
-                        className="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
+                        className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)]"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-slate-500">Fiber (g)</label>
+                      <label className="text-xs text-[var(--text-secondary)] block mb-1">Fiber (g)</label>
                       <input
                         type="number"
                         placeholder="0"
                         value={quickFiber}
                         onChange={(e) => setQuickFiber(e.target.value)}
-                        className="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950"
+                        className="w-full min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)]"
                       />
                     </div>
                   </div>
@@ -440,11 +441,11 @@ export const FoodLoggerCard = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-center justify-end gap-2 text-xs">
+            <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-center justify-end gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 font-bold hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-colors"
               >
                 Cancel
               </button>
@@ -454,7 +455,7 @@ export const FoodLoggerCard = ({
                   type="button"
                   disabled={!selectedFood || isLogging}
                   onClick={handleCatalogueSubmit}
-                  className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold shadow-sm disabled:opacity-50"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold transition-colors disabled:opacity-50"
                 >
                   {isLogging ? 'Logging...' : 'Add Selected Item'}
                 </button>
@@ -463,7 +464,7 @@ export const FoodLoggerCard = ({
                   type="button"
                   disabled={!quickName || !quickCal || isLogging}
                   onClick={handleQuickSubmit}
-                  className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold shadow-sm disabled:opacity-50"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold transition-colors disabled:opacity-50"
                 >
                   {isLogging ? 'Logging...' : 'Save Quick Meal'}
                 </button>

@@ -78,28 +78,28 @@ export default function ExerciseSwapModal({
   return (
     <div
       data-testid="adaptive-swap-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in font-mono"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-[var(--bg-scrim)] animate-fade-in"
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--r-xl)] w-full max-w-4xl max-h-[88dvh] flex flex-col shadow-[var(--shadow-md)] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 shrink-0">
+        <div className="flex items-start sm:items-center justify-between gap-3 p-4 sm:p-5 border-b border-[var(--border-subtle)] shrink-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
-                Smart Swap &amp; Alternatives
+              <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)]">
+                Smart swap &amp; alternatives
               </span>
               {sessionContext?.quietMode && (
-                <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center gap-1">
-                  <VolumeX size={11} /> Quiet Mode
+                <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] text-xs font-semibold bg-[var(--info-tint)] text-[var(--info-text)] border border-[var(--info-border)] flex items-center gap-1">
+                  <VolumeX size={12} /> Quiet mode
                 </span>
               )}
               {sessionContext?.spaceAvailable === 'compact' && (
-                <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300 flex items-center gap-1">
-                  <Maximize2 size={11} /> Compact Space
+                <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] text-xs font-semibold bg-[var(--info-tint)] text-[var(--info-text)] border border-[var(--info-border)] flex items-center gap-1">
+                  <Maximize2 size={12} /> Compact space
                 </span>
               )}
             </div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1 truncate">
+            <h3 className="text-base sm:text-lg font-bold font-display text-[var(--text-primary)] mt-1.5">
               Alternative for {currentExercise?.name}
             </h3>
           </div>
@@ -108,22 +108,22 @@ export default function ExerciseSwapModal({
             type="button"
             onClick={onClose}
             aria-label="Close Variation Swapper"
-            className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 shrink-0"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[var(--r-md)] border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* Mode Switcher */}
-        <div className="px-4 sm:px-5 pt-3 pb-2 border-b border-slate-100 dark:border-slate-800/80 flex items-center gap-2 shrink-0">
+        <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--border-subtle)] flex items-center gap-2 overflow-x-auto rz-tabs-scroller shrink-0">
           <button
             type="button"
             data-testid="swap-tab-adaptive"
             onClick={() => setMode('adaptive')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-colors ${
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-xs font-semibold transition-colors whitespace-nowrap ${
               mode === 'adaptive'
-                ? 'bg-orange-600 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
             }`}
           >
             Can&apos;t Do This Right Now
@@ -132,10 +132,10 @@ export default function ExerciseSwapModal({
             type="button"
             data-testid="swap-tab-chain"
             onClick={() => setMode('chain')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition-colors ${
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-xs font-semibold transition-colors whitespace-nowrap ${
               mode === 'chain'
-                ? 'bg-orange-600 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
             }`}
           >
             Progression Ladder
@@ -147,21 +147,21 @@ export default function ExerciseSwapModal({
           {mode === 'adaptive' ? (
             <div className="space-y-4">
               {/* Reason Chips */}
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-bold uppercase text-slate-400 block">
+              <div className="space-y-2">
+                <span className="text-xs font-semibold text-[var(--text-secondary)] block">
                   Why swap right now?
                 </span>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {ADAPTIVE_SWAP_REASONS.map((r) => (
                     <button
                       key={r.id}
                       type="button"
                       data-testid={`swap-reason-${r.id}`}
                       onClick={() => setReason(r.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                      className={`min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] text-xs font-semibold border transition-colors ${
                         reason === r.id
-                          ? 'bg-indigo-600 text-white border-indigo-500'
-                          : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+                          ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                       }`}
                     >
                       {r.label}
@@ -177,17 +177,17 @@ export default function ExerciseSwapModal({
                     <div
                       key={alt.key}
                       data-testid={`adaptive-alt-card-${alt.key}`}
-                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3 flex flex-col justify-between space-y-2.5"
+                      className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 flex flex-col justify-between space-y-3"
                     >
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-1">
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold uppercase">
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--success-tint)] text-[var(--success-text)] border border-[var(--success-border)] text-xs font-medium capitalize">
                             Noise: {alt.noiseLevel}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[9px] font-bold uppercase">
+                          <span className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--info-tint)] text-[var(--info-text)] border border-[var(--info-border)] text-xs font-medium capitalize">
                             Space: {alt.spaceNeeded}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[9px] font-bold uppercase">
+                          <span className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] text-xs font-medium capitalize">
                             {alt.difficulty}
                           </span>
                         </div>
@@ -196,15 +196,15 @@ export default function ExerciseSwapModal({
                           exerciseKey={alt.key}
                           compact={true}
                           showControls={false}
-                          className="h-[130px]"
+                          className="h-[140px]"
                         />
 
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                        <h4 className="text-sm font-bold font-display text-[var(--text-primary)]">
                           {alt.name}
                         </h4>
                         <p
                           data-testid={`adaptive-alt-why-${alt.key}`}
-                          className="text-[11px] font-sans text-slate-600 dark:text-slate-300 leading-relaxed"
+                          className="text-xs text-[var(--text-secondary)] leading-relaxed"
                         >
                           {alt.why}
                         </p>
@@ -214,9 +214,9 @@ export default function ExerciseSwapModal({
                         type="button"
                         data-testid={`adaptive-select-${alt.key}`}
                         onClick={() => onSelectVariation(alt)}
-                        className="w-full py-2 px-3 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                        className="w-full min-h-[44px] py-2 px-3 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
                       >
-                        <Shuffle size={13} />
+                        <Shuffle size={14} />
                         <span>Swap In (Counts as Adherence)</span>
                       </button>
                     </div>
@@ -225,27 +225,27 @@ export default function ExerciseSwapModal({
               ) : (
                 <div
                   data-testid="adaptive-honest-empty"
-                  className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 space-y-2 text-xs font-sans"
+                  className="p-4 rounded-[var(--r-md)] border border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning-text)] space-y-2 text-sm"
                 >
-                  <div className="flex items-center gap-2 font-mono font-bold uppercase text-amber-700 dark:text-amber-300">
-                    <AlertCircle size={15} />
-                    <span>No Direct Match Under All Constraints</span>
+                  <div className="flex items-center gap-2 font-semibold">
+                    <AlertCircle size={16} />
+                    <span>No direct match under all constraints</span>
                   </div>
-                  <p>{adaptiveResult.honestEmptyReason}</p>
+                  <p className="text-xs leading-relaxed">{adaptiveResult.honestEmptyReason}</p>
                 </div>
               )}
 
               {/* Honest No-Penalty Skip */}
               {onSkipWithoutPenalty && (
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-500 font-sans">
+                <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--text-secondary)]">
                     Constraint won&apos;t allow any alternative? Skipping records no streak penalty.
                   </span>
                   <button
                     type="button"
                     data-testid="swap-no-penalty-skip-btn"
                     onClick={() => onSkipWithoutPenalty(reason)}
-                    className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-xs text-slate-700 dark:text-slate-200"
+                    className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] font-semibold text-xs text-[var(--text-primary)]"
                   >
                     Skip Exercise Without Penalty
                   </button>
@@ -253,8 +253,8 @@ export default function ExerciseSwapModal({
               )}
             </div>
           ) : loading ? (
-            <div className="flex items-center justify-center py-12 text-xs text-slate-400">
-              <div className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin mr-3" />
+            <div className="flex items-center justify-center py-12 text-sm text-[var(--text-secondary)]">
+              <div className="w-5 h-5 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin mr-3" />
               <span>Loading progression steps…</span>
             </div>
           ) : (
@@ -266,38 +266,38 @@ export default function ExerciseSwapModal({
                 return (
                   <div
                     key={ex.key}
-                    className={`rounded-xl border p-3 flex flex-col justify-between transition-all ${
+                    className={`rounded-[var(--r-lg)] border p-3.5 flex flex-col justify-between transition-colors ${
                       isCurrent
-                        ? 'border-orange-500 ring-2 ring-orange-500/30 bg-orange-500/5'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-700 bg-slate-50 dark:bg-slate-950/40'
+                        ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                        : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--bg-elevated)]'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] font-bold text-slate-500">
+                          <span className="text-xs font-mono font-semibold text-[var(--text-secondary)]">
                             Step #{ex.progressionOrder}
                           </span>
-                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                          <span className="text-xs capitalize font-medium px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                             {ex.tier}
                           </span>
                         </div>
                         {isCurrent ? (
-                          <span className="text-[10px] font-bold text-orange-600 dark:text-orange-400 flex items-center gap-1">
-                            <Check size={12} /> Current
+                          <span className="text-xs font-semibold text-[var(--accent-text)] flex items-center gap-1">
+                            <Check size={14} /> Current
                           </span>
                         ) : isEasier ? (
-                          <span className="text-[10px] text-sky-500 font-bold flex items-center gap-1">
-                            <ArrowLeft size={10} /> Easier
+                          <span className="text-xs text-[var(--info-text)] font-semibold flex items-center gap-1">
+                            <ArrowLeft size={12} /> Easier
                           </span>
                         ) : (
-                          <span className="text-[10px] text-amber-500 font-bold flex items-center gap-1">
-                            Harder <ArrowRight size={10} />
+                          <span className="text-xs text-[var(--warning-text)] font-semibold flex items-center gap-1">
+                            Harder <ArrowRight size={12} />
                           </span>
                         )}
                       </div>
 
-                      <div className="mb-2">
+                      <div className="mb-2.5">
                         <ExerciseFigure
                           exerciseKey={ex.key}
                           compact={true}
@@ -306,26 +306,26 @@ export default function ExerciseSwapModal({
                         />
                       </div>
 
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      <h4 className="text-sm font-bold font-display text-[var(--text-primary)] truncate">
                         {ex.name}
                       </h4>
-                      <p className="text-[10px] text-slate-500 font-sans mt-0.5 line-clamp-2">
+                      <p className="text-xs text-[var(--text-secondary)] mt-0.5 line-clamp-2">
                         {ex.cues?.[0] || 'Standard calisthenic form checkpoints.'}
                       </p>
                     </div>
 
-                    <div className="mt-3 pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+                    <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex justify-end">
                       {isCurrent ? (
-                        <span className="px-3 py-1 rounded-lg bg-orange-500/20 text-orange-600 dark:text-orange-400 font-bold text-[11px]">
+                        <span className="min-h-[44px] inline-flex items-center px-3 py-1.5 rounded-[var(--r-md)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] font-semibold text-xs">
                           Currently Active
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => onSelectVariation(ex)}
-                          className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors"
+                          className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-1.5 transition-colors"
                         >
-                          <Shuffle size={12} />
+                          <Shuffle size={14} />
                           <span>Select Variation</span>
                         </button>
                       )}

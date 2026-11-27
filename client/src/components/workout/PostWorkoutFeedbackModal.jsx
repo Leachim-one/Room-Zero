@@ -78,25 +78,25 @@ export const PostWorkoutFeedbackModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-6 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+      <div className="w-full max-w-2xl rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 sm:p-6 shadow-[var(--shadow-lg)] space-y-5 max-h-[92dvh] flex flex-col">
         {/* Header */}
-        <div className="pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+        <div className="pb-4 border-b border-[var(--border-subtle)] shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-5 h-5" />
               </span>
-              <div>
-                <h3 className="font-black text-base text-slate-900 dark:text-white">
+              <div className="min-w-0">
+                <h3 className="font-bold text-base text-[var(--text-primary)]">
                   Post-Workout Adaptation Survey
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Takes &lt;30 seconds. Your biomechanical feedback directly tunes next week's exercises.
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Takes under 30 seconds. Your biomechanical feedback directly tunes next week&apos;s exercises.
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-mono text-orange-500 font-bold px-2.5 py-1 rounded-full bg-orange-500/10">
+            <span className="text-xs font-mono text-[var(--accent)] font-semibold px-2.5 py-1 rounded-md bg-[var(--accent-soft)]">
               Deterministic
             </span>
           </div>
@@ -106,8 +106,8 @@ export const PostWorkoutFeedbackModal = ({
         <form id="post-workout-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto space-y-5 pr-1">
           {/* Per-Exercise Evaluation Cards */}
           <div className="space-y-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-              1. Exercise-by-Exercise Form & Cadence
+            <span className="text-xs font-semibold text-[var(--text-secondary)] block">
+              1. Exercise-by-exercise form &amp; cadence
             </span>
 
             {exercises.map((ex) => {
@@ -117,38 +117,38 @@ export const PostWorkoutFeedbackModal = ({
                 <div
                   key={ex.exerciseKey}
                   data-testid={`feedback-card-${ex.exerciseKey}`}
-                  className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-3 text-xs"
+                  className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <strong className="text-sm font-bold text-slate-900 dark:text-white">
+                    <strong className="text-sm font-bold text-[var(--text-primary)]">
                       {ex.name}
                     </strong>
-                    <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                    <div className="flex items-center flex-wrap gap-1.5 text-xs font-mono">
                       {ex.exerciseEffort != null && (
-                        <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-semibold">
                           Effort {ex.exerciseEffort}/10
                         </span>
                       )}
                       {ex.formBrokeDown && (
-                        <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-500 font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[var(--danger-soft)] text-[var(--danger)] font-semibold">
                           Form broke down
                         </span>
                       )}
                       {ex.verificationStatus === 'unverified_as_prescribed' && (
-                        <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 font-bold">
+                        <span className="px-2 py-0.5 rounded bg-[var(--warning-soft)] text-[var(--warning)] font-semibold">
                           Unverified: as prescribed
                         </span>
                       )}
-                      <span className="text-slate-400">{ex.muscleGroup}</span>
+                      <span className="text-[var(--text-secondary)] font-sans">{ex.muscleGroup}</span>
                     </div>
                   </div>
 
                   {/* Difficulty Chips */}
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      Perceived Difficulty:
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Perceived difficulty:
                     </span>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {[
                         { key: 'too_easy', label: 'Too Easy (Progress)' },
                         { key: 'right', label: 'Right on Target' },
@@ -159,14 +159,14 @@ export const PostWorkoutFeedbackModal = ({
                           type="button"
                           data-testid={`diff-btn-${ex.exerciseKey}-${d.key}`}
                           onClick={() => updateExField(ex.exerciseKey, 'difficulty', d.key)}
-                          className={`py-2 px-2 rounded-xl text-center font-bold text-[11px] border transition-all ${
+                          className={`min-h-[44px] py-2 px-3 rounded-xl text-center font-semibold text-xs border transition-colors ${
                             fb.difficulty === d.key
                               ? d.key === 'too_easy'
-                                ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
+                                ? 'bg-[var(--success)] text-white border-[var(--success)]'
                                 : d.key === 'too_hard'
-                                ? 'bg-amber-600 text-white border-amber-500 shadow-sm'
-                                : 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                                ? 'bg-[var(--warning)] text-white border-[var(--warning)]'
+                                : 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                           }`}
                         >
                           {d.label}
@@ -176,11 +176,11 @@ export const PostWorkoutFeedbackModal = ({
                   </div>
 
                   {/* Discomfort & Pain Guardrail */}
-                  <div className="space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                      Joint / Tissue Discomfort:
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-medium text-[var(--text-secondary)] block">
+                      Joint / tissue discomfort:
                     </span>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {[
                         { key: 'none', label: 'None' },
                         { key: 'mild', label: 'Mild Fatigue' },
@@ -191,14 +191,14 @@ export const PostWorkoutFeedbackModal = ({
                           type="button"
                           data-testid={`discomfort-btn-${ex.exerciseKey}-${dc.key}`}
                           onClick={() => updateExField(ex.exerciseKey, 'discomfort', dc.key)}
-                          className={`py-1.5 px-2 rounded-xl text-center font-bold text-[11px] border transition-all ${
+                          className={`min-h-[44px] py-2 px-3 rounded-xl text-center font-semibold text-xs border transition-colors ${
                             fb.discomfort === dc.key
                               ? dc.key === 'sharp'
-                                ? 'bg-rose-600 text-white border-rose-500'
+                                ? 'bg-[var(--danger)] text-white border-[var(--danger)]'
                                 : dc.key === 'mild'
-                                ? 'bg-amber-600 text-white border-amber-500'
-                                : 'bg-emerald-600 text-white border-emerald-500'
-                              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                                ? 'bg-[var(--warning)] text-white border-[var(--warning)]'
+                                : 'bg-[var(--success)] text-white border-[var(--success)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                           }`}
                         >
                           {dc.label}
@@ -208,12 +208,12 @@ export const PostWorkoutFeedbackModal = ({
 
                     {/* Discomfort Area Dropdown if mild or sharp */}
                     {fb.discomfort !== 'none' && (
-                      <div className="pt-2 animate-fadeIn flex items-center gap-2">
-                        <span className="text-[11px] text-rose-500 font-bold">Location:</span>
+                      <div className="pt-2 flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-[var(--danger)] font-semibold">Location:</span>
                         <select
                           value={fb.discomfortArea}
                           onChange={(e) => updateExField(ex.exerciseKey, 'discomfortArea', e.target.value)}
-                          className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-mono"
+                          className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                         >
                           {BODY_AREAS.map((area) => (
                             <option key={area} value={area}>
@@ -226,41 +226,42 @@ export const PostWorkoutFeedbackModal = ({
                   </div>
 
                   {/* Enjoyment Stars (1-5) & Completed Reps */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-slate-200/60 dark:border-slate-800/60">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">Enjoyment:</span>
-                      <div className="flex items-center gap-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[var(--border-subtle)]">
+                    <div className="flex items-center flex-wrap gap-1.5">
+                      <span className="text-xs text-[var(--text-secondary)]">Enjoyment:</span>
+                      <div className="flex items-center gap-0.5">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <button
                             key={star}
                             type="button"
                             onClick={() => updateExField(ex.exerciseKey, 'enjoyment', star)}
-                            className={`p-1 rounded-lg transition-colors ${
-                              fb.enjoyment >= star ? 'text-amber-400' : 'text-slate-300 dark:text-slate-700'
+                            className={`min-h-[44px] min-w-[36px] flex items-center justify-center rounded-lg transition-colors ${
+                              fb.enjoyment >= star ? 'text-[var(--warning)]' : 'text-[var(--text-muted)]'
                             }`}
+                            aria-label={`Rate enjoyment ${star} out of 5`}
                           >
                             <Star className="w-4 h-4 fill-current" />
                           </button>
                         ))}
                       </div>
                       {fb.enjoyment <= 2 && (
-                        <span className="text-[10px] font-mono text-blue-500 bg-blue-500/10 px-1.5 py-0.5 rounded">
+                        <span className="text-xs font-medium text-[var(--info)] bg-[var(--info-soft)] px-2 py-0.5 rounded-md">
                           Will Swap
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">Reps:</span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs text-[var(--text-secondary)]">Reps:</span>
                       {['yes', 'mostly', 'no'].map((val) => (
                         <button
                           key={val}
                           type="button"
                           onClick={() => updateExField(ex.exerciseKey, 'completedReps', val)}
-                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase border transition-all ${
+                          className={`min-h-[44px] px-3 py-1 rounded-xl text-xs font-semibold uppercase border transition-colors ${
                             fb.completedReps === val
-                              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-transparent'
-                              : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800'
+                              ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                           }`}
                         >
                           {val}
@@ -274,50 +275,51 @@ export const PostWorkoutFeedbackModal = ({
           </div>
 
           {/* 2. Overall Session Exertion & Energy */}
-          <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
-              2. Overall Exertion & Energy
+          <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-4">
+            <span className="text-xs font-semibold text-[var(--text-secondary)] block">
+              2. Overall exertion &amp; energy
             </span>
 
             {/* RPE Selector (1-10) + Foster Training Load */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2 text-xs">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     Overall Session RPE (Duration-Weighted Prefill · 1-tap edit):
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowExertionHelp((p) => !p)}
-                    className="text-slate-400 hover:text-orange-500 transition-colors"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors"
                     title="How Exertion & Foster Load Work"
+                    aria-label="How Exertion and Foster Load Work"
                   >
-                    <HelpCircle className="w-3.5 h-3.5" />
+                    <HelpCircle className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="flex items-center gap-2 font-mono font-bold">
-                  <span className="text-orange-500">{overallRPE} / 10</span>
-                  <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 text-[10px]">
+                <div className="flex items-center gap-2 font-mono tabular-nums font-semibold">
+                  <span className="text-[var(--accent)]">{overallRPE} / 10</span>
+                  <span className="px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent)] text-xs">
                     Load: {fosterTrainingLoad} AU
                   </span>
                 </div>
               </div>
               {showExertionHelp && (
-                <div className="p-2.5 rounded-xl border border-orange-500/20 bg-orange-500/5 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
-                  <p className="font-semibold text-slate-800 dark:text-slate-100">{EXERTION_HELP_COPY.title}</p>
+                <div className="p-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs text-[var(--text-secondary)] space-y-1">
+                  <p className="font-semibold text-[var(--text-primary)]">{EXERTION_HELP_COPY.title}</p>
                   <p>{EXERTION_HELP_COPY.whyTwoLevels}</p>
                 </div>
               )}
-              <div className="flex items-center gap-1">
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                   <button
                     key={n}
                     type="button"
                     onClick={() => setOverallRPE(n)}
-                    className={`flex-1 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                    className={`min-h-[44px] rounded-xl text-xs font-mono font-semibold border transition-colors ${
                       overallRPE === n
-                        ? 'bg-orange-600 text-white border-orange-500 shadow-sm'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {n}
@@ -327,14 +329,14 @@ export const PostWorkoutFeedbackModal = ({
             </div>
 
             {/* Energy Level (1-5) */}
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">
-                  Post-Workout Energy Level:
+                <span className="font-semibold text-[var(--text-primary)]">
+                  Post-workout energy level:
                 </span>
-                <span className="font-mono font-bold text-blue-500">{overallEnergy} / 5</span>
+                <span className="font-mono tabular-nums font-semibold text-[var(--info)]">{overallEnergy} / 5</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {[
                   { lvl: 1, label: 'Depleted' },
                   { lvl: 2, label: 'Low' },
@@ -346,10 +348,10 @@ export const PostWorkoutFeedbackModal = ({
                     key={e.lvl}
                     type="button"
                     onClick={() => setOverallEnergy(e.lvl)}
-                    className={`flex-1 py-1.5 rounded-xl text-center font-bold text-[11px] border transition-all ${
+                    className={`min-h-[44px] rounded-xl text-center font-semibold text-xs border transition-colors ${
                       overallEnergy === e.lvl
-                        ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {e.label}
@@ -360,28 +362,28 @@ export const PostWorkoutFeedbackModal = ({
 
             {/* Optional Note */}
             <div>
-              <label className="text-[11px] text-slate-400 block mb-1">
-                Optional Notes for Next Session Tuning:
+              <label className="text-xs font-medium text-[var(--text-secondary)] block mb-1.5">
+                Optional notes for next session tuning:
               </label>
               <input
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Felt strong balance on pistol squats, clean lockout."
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
           </div>
         </form>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)] shrink-0">
           <button
             type="submit"
             form="post-workout-form"
             data-testid="submit-post-workout-feedback-btn"
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-orange-600/25 transition-all disabled:opacity-50"
+            className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-2 transition-colors disabled:opacity-50"
           >
             <span>{isSubmitting ? 'Tuning Program...' : 'Submit Feedback & Adapt Plan'}</span>
             <ChevronRight className="w-4 h-4" />

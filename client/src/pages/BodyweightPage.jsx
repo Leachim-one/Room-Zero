@@ -1466,29 +1466,26 @@ export const BodyweightPage = () => {
     currentSetIdx === currentEx.sets.length - 1;
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-fade-in font-mono max-w-full">
-      {/* Top Header (Streamlined Chrome) */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
-              Module 04 // Body Forge
-            </span>
+    <div className="space-y-4 sm:space-y-5 animate-fade-in max-w-full">
+      {/* Top Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl sm:text-[1.75rem] font-bold font-display tracking-tight text-[var(--text-primary)]">
+              Body Forge<span className="sr-only"> // Calisthenic Overload</span>
+            </h1>
             <button
               type="button"
               data-testid="safety-protocol-toggle-btn"
               onClick={() => setShowSafetyProtocol((prev) => !prev)}
-              className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors flex items-center gap-1"
+              className="min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] text-xs font-semibold border border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning-text)] hover:opacity-90 transition-opacity flex items-center gap-1.5"
             >
-              <ShieldAlert className="w-3 h-3" />
-              <span>{showSafetyProtocol ? 'Hide Safety Protocol' : 'Safety Protocol'}</span>
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>{showSafetyProtocol ? 'Hide form & recovery notes' : 'Form & recovery notes'}</span>
             </button>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
-            Body Forge
-          </h1>
-          <p className="text-xs text-slate-500 max-w-2xl mt-0.5 font-sans">
-            Zero-equipment progressive calisthenics calibrated to your schedule and recovery.
+          <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
+            Zero-equipment calisthenics adapted to your schedule and recovery.
           </p>
         </div>
 
@@ -1499,46 +1496,45 @@ export const BodyweightPage = () => {
             type="button"
             data-testid="daily-checkin-btn"
             onClick={() => setShowCheckInModal(true)}
-            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 border shadow-sm ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] text-sm font-semibold transition-colors flex items-center gap-2 border shadow-[var(--shadow-sm)] ${
               todayCheckIn
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
-                : 'bg-indigo-600 hover:bg-indigo-500 text-white border-transparent'
+                ? 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]'
+                : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] border-transparent'
             }`}
             title={todayCheckIn ? 'Today check-in logged (click to edit)' : 'Complete daily check-in'}
           >
             <Heart className="w-4 h-4 fill-current shrink-0" />
-            <span>{todayCheckIn ? 'Check-In ✓' : 'Daily Check-In'}</span>
+            <span>{todayCheckIn ? 'Checked in' : 'Daily check-in'}</span>
           </button>
 
           <button
             type="button"
             data-testid="feel-down-header-btn"
             onClick={() => setShowFeelDownModal(true)}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/30 text-xs font-bold transition-all flex items-center gap-2 shadow-sm"
-            title="Honest reset and Mentor guidance"
+            className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] bg-[var(--danger-tint)] hover:opacity-90 text-[var(--danger-text)] border border-[var(--danger-border)] text-sm font-semibold transition-opacity flex items-center gap-2 shadow-[var(--shadow-sm)]"
+            title="Recovery support and guidance"
           >
             <Heart className="w-4 h-4 shrink-0" />
-            <span>I Feel Down</span>
+            <span>I feel down</span>
           </button>
         </div>
         )}
       </div>
 
-      {/* Collapsible Safety Guardrail Banner (hidden behind toggle to keep chrome focused) */}
+      {/* Collapsible Safety Guardrail Banner */}
       {showSafetyProtocol && (
         <div
           data-testid="safety-protocol-banner"
-          className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-3"
+          className="p-4 rounded-[var(--r-lg)] border border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning-text)] text-sm flex items-start gap-3"
         >
-          <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-          <div className="space-y-0.5 font-sans">
-            <span className="font-bold uppercase tracking-wider block font-mono">
-              Safety &amp; Biomechanical Guardrail
+          <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <span className="font-semibold block text-[var(--text-primary)]">
+              Form &amp; recovery notes
             </span>
-            <p className="leading-relaxed text-[11px] opacity-90">
-              Stop immediately if you experience sharp or stabbing joint pain. The Crucible pushes
-              intense muscular effort, never reckless joint strain. Sunday is a mandatory full rest
-              day for central nervous system restoration.
+            <p className="leading-relaxed text-xs text-[var(--text-secondary)]">
+              Stop immediately if you feel sharp or stabbing joint pain. Train hard on the target
+              muscles without forcing stiff joints. Sunday is a dedicated full rest day for recovery.
             </p>
           </div>
         </div>
@@ -1558,7 +1554,7 @@ export const BodyweightPage = () => {
 
       {/* Mobile / Tablet Horizontal Tab Strip (< 1100px) — Scrollable edge fades + More sheet (O1 fix) */}
       {!isDesktop && (
-        <div className="sticky top-14 z-20 w-full max-w-full py-1.5 bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
+        <div className="sticky top-14 z-20 w-full max-w-full py-1.5 bg-[var(--bg-canvas)] backdrop-blur-sm">
           <Tabs
             ariaLabel="Body Forge Navigation"
             activeId={viewMode}
@@ -1623,38 +1619,38 @@ export const BodyweightPage = () => {
       {todayCheckIn && (todayCheckIn.intensityReduction > 0 || todayCheckIn.sessionAdjustment !== 'normal' || todayCheckIn.drillInstructorSilenced) && (
         <div
           data-testid="wellbeing-calibration-banner"
-          className={`p-4 rounded-xl border text-xs flex items-start gap-3 transition-all ${
+          className={`p-4 rounded-[var(--r-lg)] border text-sm flex items-start gap-3 ${
             todayCheckIn.sessionAdjustment === 'mandatory_rest'
-              ? 'border-red-500/40 bg-red-500/10 text-red-800 dark:text-red-300'
-              : 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300'
+              ? 'border-[var(--danger-border)] bg-[var(--danger-tint)] text-[var(--danger-text)]'
+              : 'border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning-text)]'
           }`}
         >
           {todayCheckIn.sessionAdjustment === 'mandatory_rest' ? (
-            <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
           ) : (
-            <Heart className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+            <Heart className="w-5 h-5 shrink-0 mt-0.5" />
           )}
-          <div className="space-y-1 font-sans flex-1">
+          <div className="space-y-1 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold uppercase tracking-wider font-mono">
+              <span className="font-semibold text-[var(--text-primary)]">
                 {todayCheckIn.sessionAdjustment === 'mandatory_rest'
                   ? 'Mandatory Rest Enforced'
                   : `Calisthenic Volume Eased by ${Math.round(todayCheckIn.intensityReduction * 100)}%`}
               </span>
               {todayCheckIn.drillInstructorSilenced && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-900/10 dark:bg-white/10 text-slate-700 dark:text-slate-300 flex items-center gap-1 font-semibold">
-                  <VolumeX className="w-3 h-3" /> Drill Instructor Muted
+                <span className="px-2.5 py-0.5 rounded-full text-xs bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] flex items-center gap-1 font-medium">
+                  <VolumeX className="w-3.5 h-3.5" /> Drill Instructor Muted
                 </span>
               )}
             </div>
-            <p className="leading-relaxed text-[11px] opacity-90">
+            <p className="leading-relaxed text-xs text-[var(--text-secondary)]">
               {todayCheckIn.sessionAdjustment === 'mandatory_rest'
-                ? 'Sharp pain reported. Heavy loading is halted today to protect your joints and connective tissue. Gentle mobility and hydration advised.'
-                : `Check-in indicated CNS fatigue (${todayCheckIn.sleepHours}h sleep, energy ${todayCheckIn.energy}/5). Volume is dialed back so you stimulate recovery without burning out.`}
+                ? 'Sharp pain reported. Heavy loading is halted today to protect your joints and connective tissue. Focus on gentle mobility and hydration.'
+                : `Check-in indicated fatigue (${todayCheckIn.sleepHours}h sleep, energy ${todayCheckIn.energy}/5). Volume is dialed back to support recovery.`}
             </p>
             {todayCheckIn.mentorMessage && (
-              <p className="text-[11px] italic pt-1 border-t border-amber-500/20 text-slate-700 dark:text-slate-300">
-                Mentor: "{todayCheckIn.mentorMessage}"
+              <p className="text-xs italic pt-1.5 border-t border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                Mentor: &ldquo;{todayCheckIn.mentorMessage}&rdquo;
               </p>
             )}
           </div>
@@ -1665,44 +1661,44 @@ export const BodyweightPage = () => {
       {cardioEnabled && analytics?.cardioRecoveryAdvisory?.needsLowerBodyRecovery && (
         <div
           data-testid="cardio-recovery-advisory-banner"
-          className={`p-4 rounded-xl border text-xs flex items-start gap-3 transition-all ${
+          className={`p-4 rounded-[var(--r-lg)] border text-sm flex items-start gap-3 ${
             analytics.cardioRecoveryAdvisory.severity === 'high'
-              ? 'border-orange-500/50 bg-orange-500/10 text-orange-800 dark:text-orange-200'
-              : 'border-sky-500/40 bg-sky-500/10 text-sky-900 dark:text-sky-200'
+              ? 'border-[var(--accent-border)] bg-[var(--accent-tint)] text-[var(--accent-text)]'
+              : 'border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info-text)]'
           }`}
         >
-          <Activity className="w-5 h-5 text-orange-500 shrink-0 mt-0.5" />
-          <div className="space-y-1 font-sans flex-1">
+          <Activity className="w-5 h-5 shrink-0 mt-0.5" />
+          <div className="space-y-1.5 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-bold uppercase tracking-wider font-mono">
-                Cardio Lower-Body Recovery Advisory ({analytics.cardioRecoveryAdvisory.severity.toUpperCase()})
+              <span className="font-semibold text-[var(--text-primary)]">
+                Lower-body recovery note ({analytics.cardioRecoveryAdvisory.severity.toLowerCase()})
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-900/10 dark:bg-white/10">
-                24h: {analytics.cardioRecoveryAdvisory.runsLast24hKm} km • 7d: {analytics.cardioRecoveryAdvisory.weeklyKm} km
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                24h: {analytics.cardioRecoveryAdvisory.runsLast24hKm} km · 7d: {analytics.cardioRecoveryAdvisory.weeklyKm} km
               </span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                Suggested Leg Scale: {Math.round((analytics.cardioRecoveryAdvisory.suggestedVolumeFactor || 1) * 100)}%
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-[var(--success-tint)] text-[var(--success-text)] border border-[var(--success-border)]">
+                Leg scale: {Math.round((analytics.cardioRecoveryAdvisory.suggestedVolumeFactor || 1) * 100)}%
               </span>
             </div>
-            <p className="leading-relaxed text-[11px] opacity-90" data-testid="cardio-recovery-message">
+            <p className="leading-relaxed text-xs text-[var(--text-secondary)]" data-testid="cardio-recovery-message">
               {analytics.cardioRecoveryAdvisory.message}
             </p>
           </div>
         </div>
       )}
 
-      {/* Interrupted Guided Workout Recovery Banner (visible across Weekly Split & Workout Chamber on refresh) */}
+      {/* Interrupted Guided Workout Recovery Banner */}
       {resumableCheckpoint && !isHandsFreeActive && (
         <div
           data-testid="resume-workout-banner"
-          className="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono"
+          className="p-4 rounded-[var(--r-lg)] border border-[var(--warning-border)] bg-[var(--warning-tint)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm"
         >
           <div>
-            <span className="font-bold text-amber-600 dark:text-amber-400 uppercase block">
-              Interrupted Guided Session Found
+            <span className="font-semibold text-[var(--warning-text)] block">
+              Unfinished guided workout
             </span>
-            <span className="text-slate-700 dark:text-slate-200 font-sans">
-              Resume <strong>{resumableCheckpoint.session?.programName || resumableCheckpoint.session?.muscleGroup}</strong> from your live timeline checkpoint?
+            <span className="text-xs text-[var(--text-secondary)]">
+              Resume <strong className="text-[var(--text-primary)]">{resumableCheckpoint.session?.programName || resumableCheckpoint.session?.muscleGroup}</strong> from where you paused?
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -1713,7 +1709,7 @@ export const BodyweightPage = () => {
                 clearActiveWorkoutCheckpoint();
                 setResumableCheckpoint(null);
               }}
-              className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold"
+              className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] font-semibold text-xs"
             >
               Discard
             </button>
@@ -1728,9 +1724,9 @@ export const BodyweightPage = () => {
                 setIsHandsFreeActive(true);
                 changeViewMode('player');
               }}
-              className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow"
+              className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs shadow-[var(--shadow-sm)]"
             >
-              Resume Workout
+              Resume workout
             </button>
           </div>
         </div>
@@ -1746,67 +1742,67 @@ export const BodyweightPage = () => {
           {analytics?.progressionTrajectory && (
             <div
               data-testid="planner-trajectory-summary"
-              className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+              className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <TrendingUp className="w-4 h-4 text-orange-500 shrink-0" />
-                <span className="font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0">
-                  Trajectory:
+              <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+                <TrendingUp className="w-4 h-4 text-[var(--accent-text)] shrink-0" />
+                <span className="font-semibold text-[var(--text-secondary)] shrink-0">
+                  Progress trend:
                 </span>
                 <span
                   data-testid="planner-trajectory-badge"
-                  className={`px-2 py-0.5 rounded font-mono text-[10px] font-black uppercase ${
+                  className={`px-2.5 py-0.5 rounded-[var(--r-sm)] font-mono text-xs font-semibold ${
                     analytics.progressionTrajectory.overallStatus === 'GAIN'
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                      ? 'bg-[var(--success-tint)] text-[var(--success-text)]'
                       : analytics.progressionTrajectory.overallStatus === 'LOSS'
-                      ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                      ? 'bg-[var(--danger-tint)] text-[var(--danger-text)]'
                       : analytics.progressionTrajectory.overallStatus === 'PLATEAU'
-                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                      : 'bg-slate-500/15 text-slate-600 dark:text-slate-400'
+                      ? 'bg-[var(--warning-tint)] text-[var(--warning-text)]'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                   }`}
                 >
                   {analytics.progressionTrajectory.overallStatus}
                 </span>
-                <span className="text-slate-600 dark:text-slate-300 truncate">
+                <span className="text-xs text-[var(--text-secondary)]">
                   {analytics.progressionTrajectory.summaryText}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => changeViewMode('stats')}
-                className="text-[11px] font-mono font-bold text-orange-600 dark:text-orange-400 hover:underline shrink-0 text-left sm:text-right"
+                className="min-h-[44px] text-xs font-semibold text-[var(--accent-text)] hover:underline shrink-0 text-left sm:text-right inline-flex items-center"
               >
-                Inspect PRs & Volume →
+                Inspect PRs &amp; Volume →
               </button>
             </div>
           )}
-          {/* Today's Mission Card */}
+          {/* Today's Session Card */}
           {scheduleData?.todaySchedule && (
-            <div className="p-4 sm:p-6 rounded-2xl border border-orange-500/30 bg-gradient-to-br from-orange-500/10 via-transparent to-transparent bg-white dark:bg-[#0c1220] shadow-card space-y-4 max-w-full min-w-0">
+            <div className="p-4 sm:p-6 rounded-[var(--r-xl)] border border-[var(--accent-border)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4 max-w-full min-w-0">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-orange-500/20 text-orange-600 dark:text-orange-400">
-                      Today's Assignment // {scheduleData.todaySchedule.dayName}
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)]">
+                      Today · {scheduleData.todaySchedule.dayName}
                     </span>
                     {scheduleData.todaySchedule.isInternshipDay && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-                        Internship Day (Condensed)
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--info-tint)] text-[var(--info-text)] border border-[var(--info-border)]">
+                        Workday (Condensed)
                       </span>
                     )}
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white truncate">
+                  <h2 className="text-xl sm:text-2xl font-bold font-display text-[var(--text-primary)]">
                     {scheduleData.todaySchedule.sessionType}
                   </h2>
-                  <p className="text-xs text-slate-500 font-sans">
+                  <p className="text-sm text-[var(--text-secondary)]">
                     {scheduleData.todaySchedule.tagline}
                   </p>
                 </div>
 
-                <div className="flex items-center flex-wrap sm:flex-nowrap gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+                <div className="flex items-center flex-wrap sm:flex-nowrap gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[var(--border-subtle)]">
                   <div className="text-left sm:text-right text-xs shrink-0 pr-1">
-                    <span className="text-slate-400 block text-[10px] uppercase font-mono">Duration</span>
-                    <span className="font-bold text-slate-900 dark:text-white font-mono">
+                    <span className="text-[var(--text-muted)] block">Duration</span>
+                    <span className="font-bold font-mono tabular-nums text-[var(--text-primary)]">
                       ~{scheduleData.todaySchedule.targetDurationMin} min
                     </span>
                   </div>
@@ -1822,7 +1818,7 @@ export const BodyweightPage = () => {
                             handsFree: true,
                           });
                         }}
-                        className="min-h-[44px] min-w-[44px] py-2.5 px-4 rounded-xl bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center justify-center gap-1.5 shadow-sm transition-all hover:scale-[1.02]"
+                        className="min-h-[44px] min-w-[44px] py-2.5 px-4 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm flex items-center justify-center gap-1.5 shadow-[var(--shadow-sm)] transition-colors"
                         title="Start Autonomous Voice-Guided Workout"
                       >
                         <Volume2 className="w-4 h-4 shrink-0" />
@@ -1832,7 +1828,7 @@ export const BodyweightPage = () => {
                         type="button"
                         data-testid="guided-settings-btn"
                         onClick={() => setShowPreWorkoutModal(true)}
-                        className="min-h-[44px] min-w-[44px] py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-orange-500/40 font-bold text-xs flex items-center justify-center gap-1.5"
+                        className="min-h-[44px] min-w-[44px] py-2.5 px-3 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-border)] font-semibold text-xs flex items-center justify-center gap-1.5"
                         title="Guided Voice & Timing Settings"
                       >
                         <Sliders className="w-4 h-4 shrink-0" />
@@ -1843,10 +1839,10 @@ export const BodyweightPage = () => {
                         data-testid="bf-send-telegram-btn"
                         onClick={handleSendTodayTelegram}
                         disabled={sendingTelegramBrief}
-                        className="min-h-[44px] min-w-[44px] py-2.5 px-3 rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-300 hover:bg-sky-500/20 font-bold text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
+                        className="min-h-[44px] min-w-[44px] py-2.5 px-3 rounded-[var(--r-md)] border border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info-text)] hover:opacity-90 font-semibold text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
                         title="Send today's exercises, rest timers & missed-exercise status to Telegram"
                       >
-                        <Send className="w-3.5 h-3.5 shrink-0" />
+                        <Send className="w-4 h-4 shrink-0" />
                         <span className="hidden md:inline">
                           {sendingTelegramBrief ? 'Sending...' : 'Send to Telegram'}
                         </span>
@@ -1854,8 +1850,8 @@ export const BodyweightPage = () => {
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                      <span className="min-h-[44px] px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold text-xs uppercase flex items-center justify-center">
-                        Rest Protocol
+                      <span className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-semibold text-xs flex items-center justify-center">
+                        Rest day
                       </span>
                       <button
                         type="button"
@@ -1864,30 +1860,31 @@ export const BodyweightPage = () => {
                           voiceAudioService.unlockAudio({ requestWakeLock: false });
                           await handleLaunchSession('chest', null, { handsFree: true });
                         }}
-                        className="min-h-[44px] min-w-[44px] py-2 px-3 rounded-xl bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center justify-center gap-1.5 shadow-sm"
+                        className="min-h-[44px] min-w-[44px] py-2 px-3.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm flex items-center justify-center gap-1.5 shadow-[var(--shadow-sm)]"
                         title="Optional Guided Recovery Session"
                       >
-                        <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                        <Volume2 className="w-4 h-4 shrink-0" />
                         <span>Guided Start</span>
                       </button>
                       <button
                         type="button"
                         data-testid="guided-settings-btn"
                         onClick={() => setShowPreWorkoutModal(true)}
-                        className="min-h-[44px] min-w-[44px] py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-orange-500/40 font-bold text-xs flex items-center justify-center"
+                        className="min-h-[44px] min-w-[44px] py-2 px-2.5 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-border)] font-semibold text-xs flex items-center justify-center"
                         title="Guided Voice & Timing Settings"
+                        aria-label="Guided Voice & Timing Settings"
                       >
-                        <Sliders className="w-3.5 h-3.5 shrink-0" />
+                        <Sliders className="w-4 h-4 shrink-0" />
                       </button>
                       <button
                         type="button"
                         data-testid="bf-send-telegram-btn"
                         onClick={handleSendTodayTelegram}
                         disabled={sendingTelegramBrief}
-                        className="min-h-[44px] min-w-[44px] py-2 px-3 rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-300 hover:bg-sky-500/20 font-bold text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
+                        className="min-h-[44px] min-w-[44px] py-2 px-3 rounded-[var(--r-md)] border border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info-text)] hover:opacity-90 font-semibold text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
                         title="Send today's rest/workout brief to Telegram"
                       >
-                        <Send className="w-3.5 h-3.5 shrink-0" />
+                        <Send className="w-4 h-4 shrink-0" />
                         <span className="hidden md:inline">
                           {sendingTelegramBrief ? 'Sending...' : 'Send to Telegram'}
                         </span>
@@ -1899,10 +1896,10 @@ export const BodyweightPage = () => {
               {telegramBriefStatus && (
                 <div
                   data-testid="bf-send-telegram-status"
-                  className={`px-3 py-2 rounded-xl border text-xs font-mono ${
+                  className={`px-3.5 py-2.5 rounded-[var(--r-md)] border text-xs ${
                     telegramBriefStatus.ok
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300'
-                      : 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                      ? 'border-[var(--success-border)] bg-[var(--success-tint)] text-[var(--success-text)]'
+                      : 'border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info-text)]'
                   }`}
                 >
                   {telegramBriefStatus.text}
@@ -1921,28 +1918,28 @@ export const BodyweightPage = () => {
           />
 
           {/* Custom Muscle-Group Focus Disclosure (Progressive Disclosure) */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card overflow-hidden">
+          <div className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] overflow-hidden">
             <button
               type="button"
               data-testid="toggle-custom-focus-btn"
               onClick={() => setShowCustomFocus((prev) => !prev)}
-              className="w-full p-5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors"
+              className="w-full min-h-[48px] p-4 sm:p-5 flex items-center justify-between gap-3 text-left hover:bg-[var(--bg-elevated)] transition-colors"
             >
               <div>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-wider">
-                  Custom Muscle-Group Focus Session
+                <h3 className="font-bold font-display text-sm text-[var(--text-primary)]">
+                  Custom muscle-group session
                 </h3>
-                <p className="text-xs text-slate-500 font-sans mt-0.5">
-                  Need an extra targeted calisthenic block outside today&apos;s prescribed split? Pick any focus group.
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                  Want an extra targeted session outside today&apos;s plan? Pick any muscle group.
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
+              <span className="min-h-[44px] inline-flex items-center px-3.5 py-1.5 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] shrink-0">
                 {showCustomFocus ? 'Hide Focus Grid' : 'Choose Focus'}
               </span>
             </button>
 
             {showCustomFocus && (
-              <div className="p-5 pt-0 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+              <div className="p-4 sm:p-5 pt-4 border-t border-[var(--border-subtle)] grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-3">
                 {MUSCLE_GROUPS.map((mg) => (
                   <button
                     key={mg.key}
@@ -1951,17 +1948,17 @@ export const BodyweightPage = () => {
                       setSelectedMuscle(mg.key);
                       handleLaunchSession(mg.key);
                     }}
-                    className={`p-4 rounded-xl border text-left transition-all hover:border-orange-500/50 hover:shadow-sm ${
+                    className={`min-h-[64px] p-4 rounded-[var(--r-md)] border text-left transition-colors hover:border-[var(--accent-border)] ${
                       selectedMuscle === mg.key
-                        ? 'border-orange-500 bg-orange-500/10'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40'
+                        ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]'
                     }`}
                   >
-                    <span className="font-bold text-xs text-slate-900 dark:text-white block">
+                    <span className="font-semibold text-sm text-[var(--text-primary)] block">
                       {mg.label}
                     </span>
-                    <span className="text-[10px] text-slate-400 font-sans block mt-1">
-                      Zero equipment progression chain
+                    <span className="text-xs text-[var(--text-secondary)] block mt-1">
+                      Zero equipment
                     </span>
                   </button>
                 ))}
@@ -1977,29 +1974,29 @@ export const BodyweightPage = () => {
       {/* ========================================================= */}
       {viewMode === 'player' && !activeSession && (
         <ErrorBoundary variant="section" name="Workout Chamber">
-          <div className="p-8 sm:p-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] text-center space-y-4 max-w-xl mx-auto shadow-card">
-            <div className="w-14 h-14 rounded-2xl bg-orange-500/10 text-orange-500 mx-auto flex items-center justify-center">
-              <Dumbbell className="w-7 h-7" />
+          <div className="p-6 sm:p-10 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center space-y-4 max-w-xl mx-auto shadow-[var(--shadow-sm)]">
+            <div className="w-12 h-12 rounded-[var(--r-lg)] bg-[var(--accent-tint)] border border-[var(--accent-border)] text-[var(--accent-text)] mx-auto flex items-center justify-center">
+              <Dumbbell className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-black text-slate-900 dark:text-white">
+            <h2 className="text-xl font-bold font-display text-[var(--text-primary)]">
               Workout Chamber Ready
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans max-w-md mx-auto leading-relaxed">
-              No active workout session is currently loaded. Launch today's calisthenic routine or choose a custom target muscle group to begin.
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
+              No active session loaded. Start today&apos;s session or return to the weekly split to choose a focus.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => handleLaunchSession(selectedMuscle)}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center gap-2"
+                className="min-h-[44px] px-5 py-2.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm shadow-[var(--shadow-sm)] transition-colors flex items-center gap-2"
               >
                 <Play className="w-4 h-4 fill-current" />
-                <span>Launch Today's Session</span>
+                <span>Start Today&apos;s Session</span>
               </button>
               <button
                 type="button"
                 onClick={() => changeViewMode('planner')}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs uppercase tracking-wider hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="min-h-[44px] px-4 py-2.5 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] font-semibold text-sm hover:bg-[var(--bg-canvas)] transition-colors"
               >
                 View Weekly Split
               </button>
@@ -2013,29 +2010,31 @@ export const BodyweightPage = () => {
           <div className="space-y-6">
           {/* Post-Workout Completion Summary Modal */}
           {workoutResult && (
-            <div className="p-6 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 text-xs space-y-4 shadow-card">
-              <div className="flex items-center justify-between border-b border-emerald-500/20 pb-3">
-                <div className="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-300 text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                  <span>Workout Logged // Crucible Auto-Completed</span>
+            <div className="p-5 sm:p-6 rounded-[var(--r-xl)] border border-[var(--success-border)] bg-[var(--success-tint)] text-sm space-y-4 shadow-[var(--shadow-sm)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--success-border)] pb-3">
+                <div className="flex items-center gap-2 font-bold text-[var(--success-text)] text-base">
+                  <CheckCircle2 className="w-5 h-5 shrink-0" />
+                  <span>
+                    Workout logged<span className="sr-only"> // Crucible Auto-Completed</span>
+                  </span>
                 </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold uppercase">
-                  Adaptive Overload Saved
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-surface)] text-[var(--success-text)] border border-[var(--success-border)] text-xs font-semibold">
+                  Progress saved
                 </span>
               </div>
 
-              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 font-sans">
+              <p className="text-sm font-medium text-[var(--text-primary)]">
                 {workoutResult.message}
               </p>
 
               {workoutResult.newPRs?.length > 0 && (
-                <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 space-y-1">
-                  <span className="font-bold text-amber-600 dark:text-amber-400 uppercase text-[11px] flex items-center gap-1.5">
+                <div className="p-3.5 rounded-[var(--r-md)] border border-[var(--warning-border)] bg-[var(--warning-tint)] space-y-1.5">
+                  <span className="font-semibold text-[var(--warning-text)] text-xs flex items-center gap-1.5">
                     <Award className="w-4 h-4" />
                     <span>New Personal Records Set!</span>
                   </span>
                   {workoutResult.newPRs.map((pr, i) => (
-                    <div key={i} className="text-slate-700 dark:text-slate-300">
+                    <div key={i} className="text-xs text-[var(--text-primary)]">
                       • <strong>{pr.exercise}</strong>: {pr.value} {pr.metric === 'reps' ? 'reps' : 'seconds hold'}
                     </div>
                   ))}
@@ -2050,7 +2049,7 @@ export const BodyweightPage = () => {
                     setWorkoutResult(null);
                     changeViewMode('planner');
                   }}
-                  className="px-4 py-2 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold uppercase text-xs hover:opacity-90 transition-opacity"
+                  className="min-h-[44px] px-5 py-2.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm transition-colors"
                 >
                   Return to Planner
                 </button>
@@ -2060,15 +2059,15 @@ export const BodyweightPage = () => {
 
           {!workoutResult && isHandsFreeActive && activeSession ? (
             <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs font-mono px-2">
-                <span className="text-orange-500 font-bold flex items-center gap-1.5">
-                  <Volume2 size={14} />
-                  <span>Hands-Free Voice-Guided Player Active</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs px-1">
+                <span className="text-[var(--accent-text)] font-semibold flex items-center gap-1.5">
+                  <Volume2 size={15} />
+                  <span>Guided voice player active</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsHandsFreeActive(false)}
-                  className="text-slate-400 hover:text-slate-200 underline font-mono text-[11px]"
+                  className="min-h-[44px] px-3 rounded-[var(--r-md)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline text-xs font-medium"
                 >
                   Switch to Manual Mode
                 </button>
@@ -2105,11 +2104,11 @@ export const BodyweightPage = () => {
               />
             </div>
           ) : !workoutResult && currentEx && (
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-6 shadow-card space-y-6 min-w-0">
-              {/* Session Context Bar: Quiet Mode, Space & Equipment (TG8) */}
+            <div className="rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-sm)] space-y-6 min-w-0">
+              {/* Session Context Bar: Quiet Mode, Space & Equipment */}
               <div
                 data-testid="session-context-bar"
-                className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+                className="p-3 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex flex-wrap items-center justify-between gap-2 text-xs"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -2120,13 +2119,13 @@ export const BodyweightPage = () => {
                       setQuietMode(next);
                       applyContextFilterToActiveSession(next, spaceAvailable, availableEquipment);
                     }}
-                    className={`min-h-[36px] px-3 py-1 rounded-lg font-bold border flex items-center gap-1.5 transition-colors ${
+                    className={`min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] font-semibold border flex items-center gap-1.5 transition-colors ${
                       quietMode
-                        ? 'bg-indigo-600 text-white border-indigo-500'
-                        : 'bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-strong)]'
                     }`}
                   >
-                    <VolumeX className="w-3.5 h-3.5" />
+                    <VolumeX className="w-4 h-4" />
                     <span>Quiet Mode: {quietMode ? 'ON' : 'OFF'}</span>
                   </button>
 
@@ -2139,7 +2138,7 @@ export const BodyweightPage = () => {
                       setSpaceAvailable(val);
                       applyContextFilterToActiveSession(quietMode, val, availableEquipment);
                     }}
-                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-bold"
+                    className="min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] font-medium"
                   >
                     <option value="standard">Space: Standard</option>
                     <option value="compact">Space: Compact</option>
@@ -2155,7 +2154,7 @@ export const BodyweightPage = () => {
                       setAvailableEquipment(val);
                       applyContextFilterToActiveSession(quietMode, spaceAvailable, val);
                     }}
-                    className="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-bold"
+                    className="min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] font-medium"
                   >
                     <option value="all">Equip: All Props</option>
                     <option value="none">Equip: Zero Only</option>
@@ -2171,36 +2170,36 @@ export const BodyweightPage = () => {
                     setSwapModalInitialMode('adaptive');
                     setShowSwapModal(true);
                   }}
-                  className="min-h-[36px] px-3 py-1 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 py-1.5 rounded-[var(--r-md)] border border-[var(--warning-border)] bg-[var(--warning-tint)] hover:opacity-90 text-[var(--warning-text)] font-semibold flex items-center gap-1.5"
                 >
-                  <Shuffle className="w-3.5 h-3.5" />
+                  <Shuffle className="w-4 h-4" />
                   <span>Can&apos;t do this right now</span>
                 </button>
               </div>
 
               {/* Exercise Header & Progress */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-orange-500/20 text-orange-600 dark:text-orange-400">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)]">
                       Exercise {currentExIdx + 1} of {activeSession.exercises.length}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-400">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-medium capitalize bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                       Tier: {currentEx.tier}
                     </span>
                     {currentEx.equipment === 'optional' && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-                        Improvised Table/Towel (Optional)
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--info-tint)] text-[var(--info-text)] border border-[var(--info-border)]">
+                        Table/Towel (Optional)
                       </span>
                     )}
                   </div>
-                  <h2 className="text-2xl font-black text-slate-900 dark:text-white mt-1">
+                  <h2 className="text-xl sm:text-2xl font-bold font-display text-[var(--text-primary)] mt-1.5">
                     {currentEx.name}
                   </h2>
                 </div>
 
-                {/* Unified Guided Start & Variation Swapper (TG9 + W2 Autonomous Player) */}
-                <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                {/* Unified Guided Start & Variation Swapper */}
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <button
                     type="button"
                     data-testid="chamber-guided-start-btn"
@@ -2211,30 +2210,30 @@ export const BodyweightPage = () => {
                       voiceAudioService.unlockAudio({ requestWakeLock: true });
                       setIsHandsFreeActive(true);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white flex items-center gap-1.5 font-bold shadow-sm"
+                    className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] flex items-center gap-1.5 font-semibold shadow-[var(--shadow-sm)]"
                     title="Launch Autonomous Hands-Free Guided Workout"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <Play className="w-4 h-4 fill-current" />
                     <span>Guided Start</span>
                   </button>
                   <button
                     type="button"
                     data-testid="guided-voice-mute-btn"
                     onClick={handleToggleGuidedMute}
-                    className={`px-2.5 py-1.5 rounded-lg border flex items-center gap-1 font-bold ${
+                    className={`min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border flex items-center gap-1.5 font-semibold ${
                       effectiveAudioState.shouldSpeak
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                        : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'border-[var(--success-border)] bg-[var(--success-tint)] text-[var(--success-text)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                     }`}
                   >
                     {effectiveAudioState.shouldSpeak ? (
                       <>
-                        <Volume2 className="w-3.5 h-3.5" />
+                        <Volume2 className="w-4 h-4" />
                         <span>Voice ON</span>
                       </>
                     ) : (
                       <>
-                        <VolumeX className="w-3.5 h-3.5" />
+                        <VolumeX className="w-4 h-4" />
                         <span>Muted</span>
                       </>
                     )}
@@ -2243,10 +2242,10 @@ export const BodyweightPage = () => {
                     type="button"
                     data-testid="guided-captions-toggle-btn"
                     onClick={() => setCaptionsEnabled((c) => !c)}
-                    className={`px-2.5 py-1.5 rounded-lg border font-bold ${
+                    className={`min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border font-semibold ${
                       captionsEnabled
-                        ? 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300'
-                        : 'border-slate-300 dark:border-slate-700 text-slate-500'
+                        ? 'border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info-text)]'
+                        : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                     }`}
                   >
                     Captions: {captionsEnabled ? 'ON' : 'OFF'}
@@ -2257,55 +2256,55 @@ export const BodyweightPage = () => {
                       setSwapModalInitialMode('chain');
                       setShowSwapModal(true);
                     }}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center gap-1 font-bold"
+                    className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] flex items-center gap-1.5 font-semibold"
                     title="Open progression variation picker modal"
                   >
-                    <Shuffle className="w-3.5 h-3.5" />
-                    <span>Swap</span>
+                    <Shuffle className="w-4 h-4" />
+                    <span>Swap Variation</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSwapVariation('easier')}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 text-slate-600 dark:text-slate-400"
+                    className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] flex items-center gap-1 text-[var(--text-secondary)] font-semibold"
                     title="Swap to easier progression variation"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <ArrowLeft className="w-4 h-4" />
                     <span>Easier</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleSwapVariation('harder')}
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 text-slate-600 dark:text-slate-400"
+                    className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] flex items-center gap-1 text-[var(--text-secondary)] font-semibold"
                     title="Swap to harder progression variation"
                   >
                     <span>Harder</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Guided Live Captions & Speech Fallback HUD (TG9) */}
+              {/* Guided Live Captions & Speech Fallback HUD */}
               {(!speechSupported || (captionsEnabled && (guidedCaption || guidedPhase !== 'IDLE'))) && (
-                <div className="p-3 rounded-xl border border-sky-500/30 bg-sky-500/5 space-y-1.5 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+                <div className="p-3.5 rounded-[var(--r-lg)] border border-[var(--info-border)] bg-[var(--info-tint)] space-y-1.5 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       data-testid="guided-phase-badge"
-                      className="px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] font-black uppercase"
+                      className="px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--info)] text-white text-xs font-semibold"
                     >
-                      Guided Phase: {guidedPhase}
+                      Phase: {guidedPhase}
                     </span>
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-[var(--text-secondary)]">
                       {effectiveAudioState.fallbackReason === 'quiet_mode_muted'
                         ? 'Quiet Mode: Captions + Vibration (Speech Muted)'
                         : effectiveAudioState.shouldSpeak
-                        ? 'Spoken Guidance Active'
-                        : 'Audio Muted (Captions Active)'}
+                        ? 'Spoken guidance active'
+                        : 'Audio muted (captions active)'}
                     </span>
                   </div>
                   {captionsEnabled && guidedCaption && (
                     <p
                       data-testid="guided-voice-captions"
-                      className="font-sans text-slate-800 dark:text-slate-100 font-medium leading-relaxed"
+                      className="text-[var(--text-primary)] font-medium leading-relaxed"
                     >
                       {guidedCaption}
                     </p>
@@ -2313,22 +2312,21 @@ export const BodyweightPage = () => {
                   {!speechSupported && (
                     <p
                       data-testid="speech-fallback-notice"
-                      className="text-[11px] font-mono text-amber-600 dark:text-amber-400"
+                      className="text-xs text-[var(--warning-text)]"
                     >
-                      Browser speech synthesis unavailable — live text captions &amp; haptic cues active automatically.
+                      Speech synthesis unavailable — live text captions &amp; haptic cues active automatically.
                     </p>
                   )}
                 </div>
               )}
 
-              {/* Animated Figure & Form Cues / "What to Avoid" Grid (WP-R5 + R1 N1) */}
+              {/* Animated Figure & Form Cues / "What to Avoid" Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                {/* Left: Bounded Media Box */}
                 <div className="lg:col-span-6 grid place-items-center gap-2 min-w-0">
                   <div
                     data-testid="workout-media-box"
                     style={{ contain: 'layout paint' }}
-                    className="w-full max-w-[380px] aspect-square overflow-hidden rounded-2xl"
+                    className="w-full max-w-[380px] aspect-square overflow-hidden rounded-[var(--r-lg)]"
                   >
                     <ExerciseFigure
                       key={currentEx.exerciseKey}
@@ -2342,46 +2340,44 @@ export const BodyweightPage = () => {
                     type="button"
                     data-testid="workout-inspect-detail-btn"
                     onClick={() => openExerciseDetail(currentEx, 'workout')}
-                    className="text-[11px] font-mono font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1"
+                    className="min-h-[44px] px-3 text-xs font-semibold text-[var(--accent-text)] hover:underline flex items-center gap-1.5"
                   >
-                    <Zap className="w-3 h-3" />
-                    <span>Inspect Full Form & Biomechanics</span>
+                    <Zap className="w-4 h-4" />
+                    <span>Inspect Full Form &amp; Biomechanics</span>
                   </button>
                 </div>
 
-                {/* Right: Form Checkpoints & "What to Avoid" mini-callout */}
-                <div className="lg:col-span-6 flex flex-col justify-between space-y-3.5 text-xs font-sans">
-                  {/* Form Checkpoints */}
-                  <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-2">
-                    <span className="font-bold uppercase tracking-wider text-slate-400 block font-mono text-[10px]">
-                      Form Execution Checkpoints
+                {/* Right: Form Checkpoints & "What to Avoid" */}
+                <div className="lg:col-span-6 flex flex-col justify-between space-y-3.5 text-sm">
+                  <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+                    <span className="font-semibold text-[var(--text-primary)] block text-xs">
+                      Form checkpoints
                     </span>
-                    <ul className="space-y-1 text-slate-700 dark:text-slate-300">
+                    <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
                       {currentEx.cues?.map((cue, i) => (
-                        <li key={i} className="flex items-start gap-1.5 leading-relaxed">
-                          <span className="text-orange-500 font-bold">•</span>
+                        <li key={i} className="flex items-start gap-2 leading-relaxed">
+                          <span className="text-[var(--accent-text)] font-bold">•</span>
                           <span>{cue}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* "What to Avoid" Mini-Callout */}
-                  <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-2">
-                    <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-bold uppercase text-[10px] font-mono">
-                      <AlertTriangle size={14} className="shrink-0" />
-                      <span>What to Avoid (Crucible Form Hazard)</span>
+                  <div className="p-4 rounded-[var(--r-lg)] border border-[var(--danger-border)] bg-[var(--danger-tint)] space-y-2">
+                    <div className="flex items-center gap-1.5 text-[var(--danger-text)] font-semibold text-xs">
+                      <AlertTriangle size={15} className="shrink-0" />
+                      <span>What to avoid</span>
                     </div>
-                    <ul className="space-y-1 text-slate-700 dark:text-slate-300">
+                    <ul className="space-y-1.5 text-xs text-[var(--text-primary)]">
                       {currentEx.commonMistakes?.map((m, i) => (
-                        <li key={i} className="flex items-start gap-1.5 leading-relaxed">
-                          <span className="text-rose-500 font-bold shrink-0">×</span>
+                        <li key={i} className="flex items-start gap-2 leading-relaxed">
+                          <span className="text-[var(--danger)] font-bold shrink-0">×</span>
                           <span>{m}</span>
                         </li>
                       ))}
                     </ul>
                     {currentEx.safety && (
-                      <p className="pt-1 text-[11px] text-amber-600 dark:text-amber-400 italic font-mono border-t border-rose-500/10">
+                      <p className="pt-2 text-xs text-[var(--warning-text)] border-t border-[var(--danger-border)]">
                         Safety: {currentEx.safety}
                       </p>
                     )}
@@ -2392,20 +2388,20 @@ export const BodyweightPage = () => {
               {/* Deterministic Coach Prescription & Live Set Card */}
               <div
                 data-testid="workout-coach-card"
-                className="p-4 rounded-xl border border-indigo-500/30 bg-indigo-500/5 space-y-1.5"
+                className="p-4 rounded-[var(--r-lg)] border border-[var(--info-border)] bg-[var(--info-tint)] space-y-1.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-                    <TrendingUp className="w-3.5 h-3.5" />
+                  <span className="text-xs font-semibold text-[var(--info-text)] flex items-center gap-1.5">
+                    <TrendingUp className="w-4 h-4" />
                     <span>Body Forge Coach · {currentEx.coachPrescription?.status?.replace('_', ' ') || 'Baseline'}</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-[10px] font-mono font-bold">
+                  <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-surface)] border border-[var(--info-border)] text-[var(--info-text)] text-xs font-mono font-semibold">
                     Next Target: {currentEx.isIsometric ? `${currentSet?.targetHoldSec || currentEx.coachPrescription?.targetHoldSec || 30}s` : `${currentSet?.targetReps || currentEx.coachPrescription?.targetReps || 10} reps`}
                   </span>
                 </div>
                 <p
                   data-testid="coach-why-text"
-                  className="text-xs font-sans text-slate-700 dark:text-slate-200 leading-relaxed"
+                  className="text-xs text-[var(--text-primary)] leading-relaxed"
                 >
                   {liveCoachNote ||
                     currentEx.coachPrescription?.why ||
@@ -2414,10 +2410,10 @@ export const BodyweightPage = () => {
               </div>
 
               {/* Current Set & Execution Inputs */}
-              <div className="p-5 rounded-xl border border-orange-500/30 bg-orange-500/5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs uppercase text-slate-700 dark:text-slate-300 font-mono">
-                    Set {currentSetIdx + 1} of {currentEx.sets.length} Target:{' '}
+              <div className="p-4 sm:p-5 rounded-[var(--r-lg)] border border-[var(--accent-border)] bg-[var(--bg-elevated)] space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-sm text-[var(--text-primary)] font-mono">
+                    Set {currentSetIdx + 1} of {currentEx.sets.length} · Target:{' '}
                     {currentEx.isIsometric
                       ? `${currentSet?.targetHoldSec}s Hold`
                       : `${currentSet?.targetReps} Reps`}
@@ -2428,13 +2424,13 @@ export const BodyweightPage = () => {
                     <button
                       type="button"
                       onClick={() => toggleHoldTimer(currentSet?.targetHoldSec || 30)}
-                      className={`px-3 py-1 rounded-lg font-bold text-xs flex items-center gap-1.5 uppercase transition-all ${
+                      className={`min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] font-semibold text-xs flex items-center gap-1.5 transition-colors ${
                         holdTimerActive
-                          ? 'bg-rose-600 text-white animate-pulse'
-                          : 'bg-orange-600 text-white'
+                          ? 'bg-[var(--danger)] text-white'
+                          : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)]'
                       }`}
                     >
-                      {holdTimerActive ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                      {holdTimerActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                       <span>
                         {holdTimerActive
                           ? `Holding (${holdTimeRemaining}s)`
@@ -2444,20 +2440,20 @@ export const BodyweightPage = () => {
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-orange-500/20">
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono">
-                    <Sliders className="w-3.5 h-3.5 text-orange-500" />
-                    <span className="uppercase font-bold text-slate-500 dark:text-slate-400">
-                      Exertion Logging:
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <Sliders className="w-4 h-4 text-[var(--accent-text)]" />
+                    <span className="font-semibold text-[var(--text-secondary)]">
+                      Effort logging:
                     </span>
                     <button
                       type="button"
                       data-testid="rpe-mode-quick-btn"
                       onClick={() => handleChangeRpeMode('quick')}
-                      className={`px-2 py-0.5 rounded font-bold uppercase transition-colors ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] font-semibold transition-colors border ${
                         rpeMode === 'quick'
-                          ? 'bg-orange-600 text-white'
-                          : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-500'
+                          ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                          : 'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--text-secondary)]'
                       }`}
                     >
                       Quick (Default)
@@ -2466,10 +2462,10 @@ export const BodyweightPage = () => {
                       type="button"
                       data-testid="rpe-mode-detailed-btn"
                       onClick={() => handleChangeRpeMode('detailed')}
-                      className={`px-2 py-0.5 rounded font-bold uppercase transition-colors ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] font-semibold transition-colors border ${
                         rpeMode === 'detailed'
-                          ? 'bg-orange-600 text-white'
-                          : 'bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-500'
+                          ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                          : 'bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--text-secondary)]'
                       }`}
                     >
                       Detailed
@@ -2479,26 +2475,26 @@ export const BodyweightPage = () => {
                     type="button"
                     data-testid="exertion-help-toggle"
                     onClick={() => setShowExertionHelp((prev) => !prev)}
-                    className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-orange-600 dark:text-orange-400 hover:underline"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:underline"
                   >
-                    <HelpCircle className="w-3.5 h-3.5" />
-                    <span>{showExertionHelp ? 'Hide Effort Guide' : 'Why Exercise + Session Effort?'}</span>
+                    <HelpCircle className="w-4 h-4" />
+                    <span>{showExertionHelp ? 'Hide effort guide' : 'How effort logging works'}</span>
                   </button>
                 </div>
 
                 {showExertionHelp && (
                   <div
                     data-testid="exertion-help-panel"
-                    className="p-3 rounded-xl border border-orange-500/25 bg-white/80 dark:bg-slate-900/80 text-[11px] font-sans text-slate-700 dark:text-slate-300 space-y-1.5"
+                    className="p-3.5 rounded-[var(--r-md)] border border-[var(--accent-border)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)] space-y-1.5"
                   >
                     <p>
-                      <strong className="text-orange-600 dark:text-orange-400">Why 2 levels?</strong>{' '}
+                      <strong className="text-[var(--accent-text)]">Why two ratings?</strong>{' '}
                       {EXERTION_HELP_COPY.whyTwoLevels}
                     </p>
-                    <ul className="space-y-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                    <ul className="space-y-1 text-xs text-[var(--text-secondary)]">
                       {EXERTION_HELP_COPY.tiers.map((tier) => (
                         <li key={tier.label}>
-                          • <strong>{tier.label}:</strong> {tier.detail}
+                          • <strong className="text-[var(--text-primary)]">{tier.label}:</strong> {tier.detail}
                         </li>
                       ))}
                     </ul>
@@ -2506,16 +2502,16 @@ export const BodyweightPage = () => {
                 )}
 
                 <div className={`grid grid-cols-1 ${rpeMode === 'detailed' ? 'sm:grid-cols-2' : ''} gap-4`}>
-                  {/* Reps or Hold Input with Stepper & Independent Ledger */}
+                  {/* Reps or Hold Input */}
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="chamber-set-volume-input"
-                        className="block text-[11px] text-slate-500 dark:text-slate-400 uppercase font-bold"
+                        className="block text-xs text-[var(--text-secondary)] font-semibold"
                       >
-                        {currentEx.isIsometric ? 'Actual Hold (Seconds)' : 'Reps Completed (Any >= 0)'}
+                        {currentEx.isIsometric ? 'Actual hold (seconds)' : 'Reps completed (0 or more)'}
                       </label>
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-xs font-mono text-[var(--text-muted)]">
                         Target: {currentEx.isIsometric ? `${currentSet?.targetHoldSec || 0}s` : `${currentSet?.targetReps || 0}`}
                       </span>
                     </div>
@@ -2526,7 +2522,7 @@ export const BodyweightPage = () => {
                         data-testid="chamber-reps-minus-btn"
                         aria-label="Decrease completed reps or hold"
                         onClick={() => handleAdjustSetVolume(-1)}
-                        className="min-w-[48px] min-h-[48px] rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-black text-lg hover:border-orange-500 transition-colors"
+                        className="min-w-[48px] min-h-[48px] rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold text-lg hover:border-[var(--accent)] transition-colors"
                       >
                         -1
                       </button>
@@ -2548,14 +2544,14 @@ export const BodyweightPage = () => {
                             setRepInput(raw);
                           }
                         }}
-                        className="flex-1 min-w-0 text-center py-2.5 text-2xl font-bold rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono focus:border-orange-500 outline-none"
+                        className="flex-1 min-w-0 min-h-[48px] text-center py-2.5 text-2xl font-bold rounded-[var(--r-md)] border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-mono focus:border-[var(--accent)] outline-none"
                       />
                       <button
                         type="button"
                         data-testid="chamber-reps-plus-btn"
                         aria-label="Increase completed reps or hold"
                         onClick={() => handleAdjustSetVolume(1)}
-                        className="min-w-[48px] min-h-[48px] rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-black text-lg hover:border-orange-500 transition-colors"
+                        className="min-w-[48px] min-h-[48px] rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold text-lg hover:border-[var(--accent)] transition-colors"
                       >
                         +1
                       </button>
@@ -2564,7 +2560,7 @@ export const BodyweightPage = () => {
                     {setVolumeError && (
                       <p
                         data-testid="chamber-set-error"
-                        className="text-[11px] font-mono text-rose-500 font-bold"
+                        className="text-xs font-medium text-[var(--danger-text)]"
                       >
                         {setVolumeError}
                       </p>
@@ -2585,14 +2581,14 @@ export const BodyweightPage = () => {
                           <span
                             key={s.setNumber || sIdx}
                             data-testid={`logged-set-pill-${sIdx}`}
-                            className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-bold border ${
+                            className={`px-2.5 py-1 rounded-[var(--r-sm)] text-xs font-mono font-semibold border ${
                               s.completed
                                 ? exceeded
-                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                                  : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40'
+                                  ? 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]'
+                                  : 'bg-[var(--warning-tint)] text-[var(--warning-text)] border-[var(--warning-border)]'
                                 : sIdx === currentSetIdx
-                                ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30'
-                                : 'bg-white/60 dark:bg-slate-900/60 text-slate-400 border-slate-200 dark:border-slate-800'
+                                ? 'bg-[var(--accent-tint)] text-[var(--accent-text)] border-[var(--accent-border)]'
+                                : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)]'
                             }`}
                           >
                             Set {s.setNumber || sIdx + 1}: Target {tVal} · {s.completed ? `Logged ${aVal}` : 'Pending'}
@@ -2605,20 +2601,20 @@ export const BodyweightPage = () => {
                   {/* Detailed mode ONLY: per-set RPE selector */}
                   {rpeMode === 'detailed' && (
                     <div data-testid="detailed-set-rpe-group">
-                      <div className="flex items-center justify-between text-[11px] text-slate-400 uppercase font-bold mb-1">
-                        <span>Per-Set RPE (Detailed Mode)</span>
-                        <span className="text-orange-500 font-bold">{setRpe} / 10</span>
+                      <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-semibold mb-1.5">
+                        <span>Per-set effort</span>
+                        <span className="text-[var(--accent-text)] font-mono font-bold">{setRpe} / 10</span>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         {[6, 7, 8, 9, 10].map((num) => (
                           <button
                             key={num}
                             type="button"
                             onClick={() => setSetRpe(num)}
-                            className={`flex-1 py-3 rounded-lg border font-bold text-xs transition-all ${
+                            className={`flex-1 min-h-[44px] py-2 rounded-[var(--r-md)] border font-mono font-bold text-sm transition-colors ${
                               setRpe === num
-                                ? 'border-orange-500 bg-orange-600 text-white shadow-sm'
-                                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400'
+                                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)] shadow-[var(--shadow-sm)]'
+                                : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                             }`}
                           >
                             {num}
@@ -2634,14 +2630,14 @@ export const BodyweightPage = () => {
                   currentEx.sets.every((s) => s.completed)) && (
                   <div
                     data-testid="exercise-effort-card"
-                    className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 space-y-2.5"
+                    className="p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="text-[11px] font-bold uppercase text-slate-800 dark:text-slate-200 font-mono block">
-                          Exercise Effort: {currentEx.name}
+                        <span className="text-xs font-semibold text-[var(--text-primary)] block">
+                          Exercise effort: {currentEx.name}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-sans">
+                        <span className="text-xs text-[var(--text-secondary)]">
                           {getEffortAnchorText(currentEx.exerciseEffort || 7)}
                         </span>
                       </div>
@@ -2649,16 +2645,16 @@ export const BodyweightPage = () => {
                         type="button"
                         data-testid="form-broke-down-btn"
                         onClick={() => handleToggleFormBrokeDown(currentExIdx)}
-                        className={`px-2.5 py-1 rounded-lg border text-[10px] font-bold uppercase transition-all ${
+                        className={`min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] border text-xs font-semibold transition-colors ${
                           currentEx.formBrokeDown
-                            ? 'bg-rose-600 text-white border-rose-500'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                            ? 'bg-[var(--danger)] text-white border-[var(--danger)]'
+                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-strong)]'
                         }`}
                       >
-                        {currentEx.formBrokeDown ? 'Form Broke Down ✓' : 'Flag: Form Broke Down'}
+                        {currentEx.formBrokeDown ? 'Form broke down ✓' : 'Flag form breakdown'}
                       </button>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1">
+                    <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                         <button
                           key={num}
@@ -2669,10 +2665,10 @@ export const BodyweightPage = () => {
                             EFFORT_SCALE_ANCHORS.find((a) => a.value === Math.max(6, num))?.description ||
                             getEffortAnchorText(num)
                           }
-                          className={`flex-1 min-w-[28px] py-1.5 rounded border font-mono font-bold text-xs transition-all ${
+                          className={`min-h-[44px] rounded-[var(--r-md)] border font-mono font-semibold text-sm transition-colors ${
                             (currentEx.exerciseEffort || 7) === num
-                              ? 'border-orange-500 bg-orange-600 text-white shadow-sm'
-                              : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400'
+                              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)] shadow-[var(--shadow-sm)]'
+                              : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                           }`}
                         >
                           {num}
@@ -2689,9 +2685,9 @@ export const BodyweightPage = () => {
                     data-testid="chamber-undo-set-btn"
                     onClick={handleUndoLastSet}
                     disabled={!activeSession?.exercises?.some((e) => e.sets?.some((s) => s.completed))}
-                    className="min-h-[44px] py-2 px-4 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 font-bold text-xs uppercase tracking-wider hover:border-orange-500 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all"
+                    className="min-h-[44px] py-2 px-4 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-semibold text-sm hover:border-[var(--accent)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-colors"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" />
+                    <RotateCcw className="w-4 h-4" />
                     <span>Undo Last Set</span>
                   </button>
 
@@ -2699,7 +2695,7 @@ export const BodyweightPage = () => {
                     type="button"
                     data-testid="log-set-btn"
                     onClick={handleCompleteSet}
-                    className="min-h-[44px] py-2.5 px-6 rounded-lg bg-orange-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-orange-500 flex items-center gap-2 shadow-sm transition-all"
+                    className="min-h-[44px] py-2.5 px-6 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm flex items-center gap-2 shadow-[var(--shadow-sm)] transition-colors"
                   >
                     <span>
                       {isLastSet && currentSet?.completed
@@ -2708,17 +2704,17 @@ export const BodyweightPage = () => {
                         ? `Set ${currentSetIdx + 1} Logged ✓`
                         : `Log Set ${currentSetIdx + 1}`}
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
 
               {/* Active Rest Countdown Bar */}
               {isRestActive && (
-                <div className="p-4 rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-300 text-xs flex items-center justify-between">
+                <div className="p-4 rounded-[var(--r-lg)] border border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info-text)] text-sm flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-sky-500" />
-                    <span className="font-bold uppercase tracking-wider">
+                    <Clock className="w-4 h-4 shrink-0" />
+                    <span className="font-mono font-semibold">
                       Rest Interval: {restTimeRemaining}s Remaining
                     </span>
                   </div>
@@ -2726,7 +2722,7 @@ export const BodyweightPage = () => {
                     type="button"
                     data-testid="manual-skip-rest-btn"
                     onClick={handleSkipManualRest}
-                    className="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-[10px] uppercase font-bold"
+                    className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] bg-[var(--info)] hover:opacity-90 text-white text-xs font-semibold"
                   >
                     Skip Rest
                   </button>
@@ -2734,31 +2730,31 @@ export const BodyweightPage = () => {
               )}
 
               {/* Overall Workout Exertion (RPE) & Foster Load */}
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 space-y-3">
+              <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold uppercase tracking-wider text-[11px] text-slate-800 dark:text-slate-200 font-mono">
-                        Overall Session Exertion (Overall RPE)
+                      <span className="font-semibold text-sm text-[var(--text-primary)]">
+                        Overall session effort
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 text-[10px] font-bold">
-                        {manualRpeOverridden ? 'Manual override' : 'Auto-weighted from exercises'}
+                      <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] text-xs font-semibold">
+                        {manualRpeOverridden ? 'Manual override' : 'Auto-weighted'}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-sans">
-                      Foster Load:{' '}
-                      <strong data-testid="manual-foster-load" className="text-slate-700 dark:text-slate-200 font-mono">
+                    <span className="text-xs text-[var(--text-secondary)] block mt-0.5">
+                      Session load:{' '}
+                      <strong data-testid="manual-foster-load" className="text-[var(--text-primary)] font-mono">
                         {computeFosterTrainingLoad(overallRpe, activeSession.targetDurationMin || 25)} AU
                       </strong>{' '}
-                      ({overallRpe} RPE × {activeSession.targetDurationMin || 25} min) — tracks systemic fatigue &amp; deloads.
+                      ({overallRpe} RPE × {activeSession.targetDurationMin || 25} min)
                     </span>
                   </div>
-                  <span className="text-sm font-bold text-orange-500 font-mono self-start sm:self-auto">
-                    {overallRpe} / 10 RPE
+                  <span className="text-sm font-bold text-[var(--accent-text)] font-mono self-start sm:self-auto">
+                    {overallRpe} / 10
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                     <button
                       key={num}
@@ -2768,10 +2764,10 @@ export const BodyweightPage = () => {
                         setManualRpeOverridden(true);
                         setOverallRpe(num);
                       }}
-                      className={`flex-1 min-w-[28px] py-2 rounded-lg border font-mono font-bold text-xs transition-all ${
+                      className={`min-h-[44px] rounded-[var(--r-md)] border font-mono font-semibold text-sm transition-colors ${
                         overallRpe === num
-                          ? 'border-orange-500 bg-orange-600 text-white shadow-sm'
-                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-400'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)] shadow-[var(--shadow-sm)]'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--text-primary)]'
                       }`}
                     >
                       {num}
@@ -2780,35 +2776,35 @@ export const BodyweightPage = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-400 uppercase font-bold mb-1 font-mono">
-                    Session Notes & Form Observations (Optional)
+                  <label className="block text-xs text-[var(--text-secondary)] font-semibold mb-1.5">
+                    Session notes (optional)
                   </label>
                   <textarea
                     rows={2}
                     value={sessionNotes}
                     onChange={(e) => setSessionNotes(e.target.value)}
                     placeholder="e.g. Crisp lockout on pushups; felt strong on hollow body hold..."
-                    className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white font-sans focus:border-orange-500 outline-none resize-none"
+                    className="w-full p-3 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] focus:border-[var(--accent)] outline-none resize-none"
                   />
                 </div>
               </div>
 
               {/* Session Finalization Section */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <span className="text-xs text-slate-400 font-sans">
+              <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <span className="text-xs text-[var(--text-secondary)]">
                   {isLastSet
-                    ? 'All sets accounted for. Review RPE above and commit workout.'
-                    : 'Log all sets or commit early if fatigue or joint discomfort dictates.'}
+                    ? 'All sets accounted for. Review effort above and save your workout.'
+                    : 'Log all sets or save early if fatigue or joint discomfort dictates.'}
                 </span>
 
                 <button
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleSubmitSession}
-                  className="w-full sm:w-auto py-2.5 px-6 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm transition-all"
+                  className="w-full sm:w-auto min-h-[44px] py-2.5 px-6 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm disabled:opacity-50 flex items-center justify-center gap-2 shadow-[var(--shadow-sm)] transition-colors"
                 >
                   <Check className="w-4 h-4" />
-                  <span>Finish & Commit Workout</span>
+                  <span>Finish &amp; Commit Workout</span>
                 </button>
               </div>
             </div>
@@ -2824,68 +2820,68 @@ export const BodyweightPage = () => {
         <ErrorBoundary variant="section" name="PRs & Volume">
           <div className="space-y-6">
           {/* Summary Metric Counters */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-[10px] text-slate-400 uppercase tracking-widest block">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">
                 Workouts Completed
               </span>
-              <span className="text-2xl font-black text-slate-900 dark:text-white mt-1 block">
+              <span className="text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
                 {analytics?.totalSessionsCompleted || 0}
               </span>
-              <span className="text-[10px] text-orange-500">Zero Equipment</span>
+              <span className="text-xs text-[var(--accent-text)] font-medium">Zero equipment</span>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-[10px] text-slate-400 uppercase tracking-widest block">
-                Total Reps Accumulated
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">
+                Total reps logged
               </span>
-              <span className="text-2xl font-black text-slate-900 dark:text-white mt-1 block">
+              <span className="text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
                 {analytics?.totalRepsAllTime || 0}
               </span>
-              <span className="text-[10px] text-emerald-500 font-bold">Bodyweight Load</span>
+              <span className="text-xs text-[var(--success-text)] font-semibold">Bodyweight work</span>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-[10px] text-slate-400 uppercase tracking-widest block">
-                Training Streak
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] min-[400px]:col-span-2 sm:col-span-1">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">
+                Training streak
               </span>
-              <span className="text-2xl font-black text-amber-500 mt-1 block flex items-center gap-1">
-                <Flame className="w-5 h-5 fill-current" />
+              <span className="text-2xl font-bold font-mono tabular-nums text-[var(--warning-text)] mt-1 flex items-center gap-1.5">
+                <Flame className="w-5 h-5 fill-current shrink-0" />
                 <span>{analytics?.streak || 0} Days</span>
               </span>
-              <span className="text-[10px] text-slate-400">Consistent Effort</span>
+              <span className="text-xs text-[var(--text-muted)]">Consistent training</span>
             </div>
           </div>
 
           {/* TG9: Per-Exercise Strength Trajectory & Progression Recommendations */}
           <div
             data-testid="strength-progression-trajectory-panel"
-            className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4"
+            className="p-5 sm:p-6 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-orange-500" />
-                <span>Strength Progression Trajectory</span>
+              <h3 className="font-bold font-display text-base text-[var(--text-primary)] flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-[var(--accent-text)]" />
+                <span>Strength progression trajectory</span>
               </h3>
               <span
                 data-testid="overall-trajectory-badge"
-                className={`px-2.5 py-0.5 rounded font-mono text-[10px] font-black uppercase self-start sm:self-auto ${
+                className={`px-2.5 py-0.5 rounded-[var(--r-sm)] font-mono text-xs font-semibold self-start sm:self-auto ${
                   analytics?.progressionTrajectory?.overallStatus === 'GAIN'
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                    ? 'bg-[var(--success-tint)] text-[var(--success-text)]'
                     : analytics?.progressionTrajectory?.overallStatus === 'LOSS'
-                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                    ? 'bg-[var(--danger-tint)] text-[var(--danger-text)]'
                     : analytics?.progressionTrajectory?.overallStatus === 'PLATEAU'
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                    : 'bg-slate-500/15 text-slate-600 dark:text-slate-400'
+                    ? 'bg-[var(--warning-tint)] text-[var(--warning-text)]'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                 }`}
               >
                 {analytics?.progressionTrajectory?.overallStatus || 'BASELINE'}
               </span>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-[var(--text-secondary)]">
               {analytics?.progressionTrajectory?.summaryText ||
-                'Log repeated sessions across core exercises to evaluate multi-week strength trajectory.'}
+                'Log repeated sessions across core exercises to see your multi-week strength trend.'}
             </p>
 
             {analytics?.progressionTrajectory?.exercises?.length > 0 ? (
@@ -2893,30 +2889,30 @@ export const BodyweightPage = () => {
                 {analytics.progressionTrajectory.exercises.map((ex) => (
                   <div
                     key={ex.exerciseKey}
-                    className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 space-y-1.5 text-xs"
+                    className="p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1.5 text-sm"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-slate-900 dark:text-white truncate">
+                      <span className="font-semibold text-[var(--text-primary)] truncate">
                         {ex.name}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded font-mono text-[10px] font-black uppercase shrink-0 ${
+                        className={`px-2 py-0.5 rounded-[var(--r-sm)] font-mono text-xs font-semibold shrink-0 ${
                           ex.status === 'GAIN'
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            ? 'bg-[var(--success-tint)] text-[var(--success-text)]'
                             : ex.status === 'LOSS'
-                            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                            ? 'bg-[var(--danger-tint)] text-[var(--danger-text)]'
                             : ex.status === 'PLATEAU'
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                            : 'bg-slate-500/15 text-slate-600 dark:text-slate-400'
+                            ? 'bg-[var(--warning-tint)] text-[var(--warning-text)]'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                         }`}
                       >
                         {ex.status} {ex.pctDelta !== 0 ? `(${ex.pctDelta > 0 ? '+' : ''}${ex.pctDelta}%)` : ''}
                       </span>
                     </div>
-                    <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                      {ex.sessionsCount} session{ex.sessionsCount === 1 ? '' : 's'} • Latest Work: {ex.latestScore}
+                    <div className="text-xs font-mono text-[var(--text-muted)]">
+                      {ex.sessionsCount} session{ex.sessionsCount === 1 ? '' : 's'} · Latest work: {ex.latestScore}
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                       {ex.recommendation}
                     </p>
                   </div>
@@ -2926,37 +2922,37 @@ export const BodyweightPage = () => {
           </div>
 
           {/* Personal Records (PRs) */}
-          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
+          <div className="p-5 sm:p-6 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <Award className="w-4 h-4 text-orange-500" />
-                <span>Calisthenic Personal Records (PRs)</span>
+              <h3 className="font-bold font-display text-base text-[var(--text-primary)] flex items-center gap-2">
+                <Award className="w-4 h-4 text-[var(--accent-text)]" />
+                <span>Personal records</span>
               </h3>
-              <span className="text-xs text-slate-400">Peak Performance</span>
+              <span className="text-xs text-[var(--text-muted)]">Best marks</span>
             </div>
 
             {!analytics?.personalRecords?.length ? (
-              <p className="text-xs text-slate-400 italic py-4">
-                No Personal Records recorded yet. Complete a workout session to establish baseline records.
+              <p className="text-sm text-[var(--text-secondary)] py-3">
+                No personal records yet. Complete a session to set your starting marks.
               </p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {analytics?.personalRecords?.map((pr) => (
                   <div
                     key={pr._id}
-                    className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-xs flex items-center justify-between"
+                    className="p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-sm flex items-center justify-between gap-2"
                   >
                     <div>
-                      <span className="font-bold text-slate-900 dark:text-white block">
+                      <span className="font-semibold text-[var(--text-primary)] block">
                         {pr.exerciseName}
                       </span>
-                      <span className="text-[10px] text-slate-400 uppercase">
+                      <span className="text-xs text-[var(--text-muted)] capitalize">
                         {pr.muscleGroup}
                       </span>
                     </div>
 
-                    <div className="text-right">
-                      <span className="font-black text-lg text-orange-600 dark:text-orange-400 block font-mono">
+                    <div className="text-right shrink-0">
+                      <span className="font-bold text-lg text-[var(--accent-text)] block font-mono tabular-nums">
                         {pr.value} {pr.metricType === 'reps' ? 'reps' : 'sec'}
                       </span>
                     </div>
@@ -2966,14 +2962,14 @@ export const BodyweightPage = () => {
             )}
           </div>
 
-          {/* 30-Day Calisthenic Volume Distribution Across Muscle Groups */}
-          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
+          {/* 30-Day Calisthenic Volume Distribution */}
+          <div className="p-5 sm:p-6 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                <Layers className="w-4 h-4 text-orange-500" />
+              <h3 className="font-bold font-display text-base text-[var(--text-primary)] flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[var(--accent-text)]" />
                 <span>30-Day Muscle Volume Distribution</span>
               </h3>
-              <span className="text-xs text-slate-400">Total Work Volume</span>
+              <span className="text-xs text-[var(--text-muted)]">Total work</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -2993,25 +2989,25 @@ export const BodyweightPage = () => {
                 return (
                   <div
                     key={mg.key}
-                    className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 text-xs space-y-2"
+                    className="p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-sm space-y-2"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-900 dark:text-white uppercase text-[11px]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--text-primary)] text-xs uppercase">
                         {mg.label.split(' ')[0]}
                       </span>
-                      <span className="text-[10px] font-mono font-bold text-orange-500">
+                      <span className="text-xs font-mono font-semibold text-[var(--accent-text)] tabular-nums">
                         {vol.totalReps} reps {vol.totalHoldSec > 0 ? `+ ${vol.totalHoldSec}s` : ''}
                       </span>
                     </div>
 
-                    <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div className="w-full bg-[var(--bg-surface)] h-2 rounded-full overflow-hidden">
                       <div
-                        className="bg-orange-500 h-full rounded-full transition-all duration-300"
+                        className="bg-[var(--accent)] h-full rounded-full transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
                       <span>{vol.totalSets} sets</span>
                       <span>{vol.sessionsCount} sessions</span>
                     </div>
@@ -3023,43 +3019,43 @@ export const BodyweightPage = () => {
 
           {/* Recent Training Sessions Log */}
           {analytics?.recentSessions?.length > 0 && (
-            <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-4">
+            <div className="p-5 sm:p-6 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-orange-500" />
+                <h3 className="font-bold font-display text-base text-[var(--text-primary)] flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[var(--accent-text)]" />
                   <span>Recent Calisthenic Sessions</span>
                 </h3>
-                <span className="text-xs text-slate-400">Telemetry History</span>
+                <span className="text-xs text-[var(--text-muted)]">Session history</span>
               </div>
 
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {analytics.recentSessions.map((session) => (
                   <div
                     key={session._id}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    className="p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
                   >
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-slate-900 dark:text-white">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-[var(--text-primary)]">
                           {session.programName}
                         </span>
-                        <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400">
+                        <span className="text-xs capitalize font-semibold px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)]">
                           {session.muscleGroup}
                         </span>
                       </div>
-                      <span className="text-[10px] text-slate-400 font-sans block mt-0.5">
-                        {session.date} • {session.durationMin} min duration • RPE {session.overallRPE}/10
-                        {session.notes ? ` • "${session.notes}"` : ''}
+                      <span className="text-xs text-[var(--text-secondary)] block mt-1">
+                        {session.date} · {session.durationMin} min · RPE {session.overallRPE}/10
+                        {session.notes ? ` · "${session.notes}"` : ''}
                       </span>
                       {session.exercises?.some((ex) => ex.sets?.some((s) => s.completed)) && (
-                        <div className="flex flex-wrap gap-1.5 mt-1.5" data-testid={`session-sets-summary-${session._id}`}>
+                        <div className="flex flex-wrap gap-1.5 mt-2" data-testid={`session-sets-summary-${session._id}`}>
                           {session.exercises.map((ex) =>
                             (ex.sets || [])
                               .filter((s) => s.completed)
                               .map((s, sIdx) => (
                                 <span
                                   key={`${ex.exerciseKey}-${sIdx}`}
-                                  className="px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300"
+                                  className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-secondary)]"
                                 >
                                   {ex.name} S{s.setNumber || sIdx + 1}:{' '}
                                   {ex.isIsometric
@@ -3072,8 +3068,8 @@ export const BodyweightPage = () => {
                       )}
                     </div>
 
-                    <span className="text-emerald-500 font-bold text-xs flex items-center gap-1 self-start sm:self-auto">
-                      <Check className="w-3.5 h-3.5" /> Completed
+                    <span className="text-[var(--success-text)] font-semibold text-xs flex items-center gap-1 self-start sm:self-auto shrink-0">
+                      <Check className="w-4 h-4" /> Completed
                     </span>
                   </div>
                 ))}
@@ -3085,7 +3081,7 @@ export const BodyweightPage = () => {
       )}
 
       {/* ========================================================= */}
-      {/* VIEW 4: EXERCISE CATALOGUE & ROUTE-BASED DETAIL (WP-R5 + R1) */}
+      {/* VIEW 4: EXERCISE CATALOGUE & ROUTE-BASED DETAIL (Protected Structure Preserved, O3 Responsive Fix) */}
       {/* ========================================================= */}
       {viewMode === 'catalogue' && exerciseKey && (
         <ErrorBoundary variant="section" name="Exercise Detail Page">
@@ -3129,22 +3125,22 @@ export const BodyweightPage = () => {
               onStartWorkout={(muscle, k) => handleLaunchSession(muscle, k)}
             />
           ) : catalogueLoading ? (
-            <div className="flex items-center justify-center p-16 text-slate-400 text-xs font-mono">
-              <div className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin mr-3" />
-              <span>Loading exercise biomechanics…</span>
+            <div className="flex items-center justify-center p-16 text-[var(--text-secondary)] text-sm">
+              <div className="w-5 h-5 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin mr-3" />
+              <span>Loading exercise guide…</span>
             </div>
           ) : (
-            <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] text-center space-y-4">
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
+            <div className="p-8 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center space-y-4">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
                 Exercise &ldquo;{exerciseKey}&rdquo; was not found in the catalogue.
               </p>
               <button
                 type="button"
                 data-testid="back-to-catalogue-btn"
                 onClick={handleCloseExerciseDetail}
-                className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold inline-flex items-center gap-1.5"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-4 h-4" />
                 <span>Back to Catalogue</span>
               </button>
             </div>
@@ -3216,128 +3212,129 @@ export const BodyweightPage = () => {
             const totalCount = catalogueList.length || 69;
 
             return (
-              <div className="space-y-6">
-                {/* Header & Controls Bar */}
-                <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
-                        Calisthenic Motion Bank
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        {totalCount} Exercise Models
-                      </span>
-                    </div>
-                    <h2 className="text-xl font-black text-slate-900 dark:text-white mt-1">
+              <div className="space-y-5">
+                {/* Header & O3 Full-Width Search + Uniform 3-Column Select Grid */}
+                <div className="p-4 sm:p-5 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="text-xl font-bold font-display text-[var(--text-primary)]">
                       Exercise Movement Catalogue
                     </h2>
+                    <span className="text-xs font-mono text-[var(--text-muted)]">
+                      {totalCount} exercises
+                    </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    {/* Search Field */}
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div className="space-y-3">
+                    {/* Full-width 16px search input (no truncated placeholder on 390px) */}
+                    <div className="relative w-full">
+                      <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
                       <input
                         type="text"
                         data-testid="catalogue-search-input"
-                        placeholder={`Search ${totalCount} exercises…`}
+                        placeholder={`Search all ${totalCount} exercises…`}
                         value={catalogueSearch}
                         onChange={(e) => {
                           setCatalogueSearch(e.target.value);
                           setCataloguePage(1);
                         }}
-                        className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white font-mono focus:border-orange-500 outline-none w-44 sm:w-52"
+                        className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--accent)] outline-none"
                       />
                     </div>
 
-                    {/* Sort Control */}
-                    <select
-                      aria-label="Sort exercises"
-                      data-testid="catalogue-sort-select"
-                      value={catalogueSort}
-                      onChange={(e) => {
-                        setCatalogueSort(e.target.value);
-                        setCataloguePage(1);
-                      }}
-                      className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 font-mono focus:border-orange-500 outline-none"
-                    >
-                      <option value="progression">Sort: Step Order</option>
-                      <option value="name">Sort: Name (A–Z)</option>
-                      <option value="tier">Sort: Tier</option>
-                    </select>
+                    {/* Uniform 3-column controls grid */}
+                    <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2.5">
+                      <select
+                        aria-label="Sort exercises"
+                        data-testid="catalogue-sort-select"
+                        value={catalogueSort}
+                        onChange={(e) => {
+                          setCatalogueSort(e.target.value);
+                          setCataloguePage(1);
+                        }}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] focus:border-[var(--accent)] outline-none"
+                      >
+                        <option value="progression">Sort: Step</option>
+                        <option value="name">Sort: A–Z</option>
+                        <option value="tier">Sort: Tier</option>
+                      </select>
 
-                    {/* Group Control */}
-                    <select
-                      aria-label="Group exercises"
-                      data-testid="catalogue-group-select"
-                      value={catalogueGroup}
-                      onChange={(e) => {
-                        setCatalogueGroup(e.target.value);
-                        setCataloguePage(1);
-                      }}
-                      className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 font-mono focus:border-orange-500 outline-none"
-                    >
-                      <option value="none">Group: Flat Grid</option>
-                      <option value="muscle">Group: Muscle</option>
-                      <option value="tier">Group: Tier</option>
-                    </select>
+                      <select
+                        aria-label="Group exercises"
+                        data-testid="catalogue-group-select"
+                        value={catalogueGroup}
+                        onChange={(e) => {
+                          setCatalogueGroup(e.target.value);
+                          setCataloguePage(1);
+                        }}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] focus:border-[var(--accent)] outline-none"
+                      >
+                        <option value="none">Group: Flat</option>
+                        <option value="muscle">Group: Muscle</option>
+                        <option value="tier">Group: Tier</option>
+                      </select>
 
-                    {/* Page Size */}
-                    <select
-                      aria-label="Items per page"
-                      data-testid="catalogue-pagesize-select"
-                      value={cataloguePageSize}
-                      onChange={(e) => {
-                        setCataloguePageSize(Number(e.target.value));
-                        setCataloguePage(1);
-                      }}
-                      className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-800 dark:text-slate-200 font-mono focus:border-orange-500 outline-none"
-                    >
-                      <option value={12}>12 / page</option>
-                      <option value={24}>24 / page</option>
-                      <option value={0}>Show All</option>
-                    </select>
+                      <select
+                        aria-label="Items per page"
+                        data-testid="catalogue-pagesize-select"
+                        value={cataloguePageSize}
+                        onChange={(e) => {
+                          setCataloguePageSize(Number(e.target.value));
+                          setCataloguePage(1);
+                        }}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] focus:border-[var(--accent)] outline-none"
+                      >
+                        <option value={12}>12 / page</option>
+                        <option value={24}>24 / page</option>
+                        <option value={0}>Show All</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
 
-                {/* Muscle Filter Pill Row */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-                  {['all', 'chest', 'triceps', 'shoulders', 'back', 'biceps', 'abs', 'legs', 'glutes', 'conditioning'].map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      data-testid={`catalogue-filter-${m}`}
-                      onClick={() => {
-                        setCatalogueMuscle(m);
-                        setCataloguePage(1);
-                      }}
-                      className={`px-3 py-1 rounded-lg uppercase font-bold transition-all shrink-0 ${
-                        catalogueMuscle === m
-                          ? 'bg-orange-600 text-white shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                      }`}
-                    >
-                      {m}
-                    </button>
-                  ))}
+                {/* Muscle Filter Pill Row (Scrollable 44px strip with right scroll fade) */}
+                <div className="relative">
+                  <div className="flex items-center gap-2 overflow-x-auto rz-tabs-scroller pb-1 pr-6 text-xs">
+                    {['all', 'chest', 'triceps', 'shoulders', 'back', 'biceps', 'abs', 'legs', 'glutes', 'conditioning'].map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        data-testid={`catalogue-filter-${m}`}
+                        onClick={() => {
+                          setCatalogueMuscle(m);
+                          setCataloguePage(1);
+                        }}
+                        className={`min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] capitalize font-semibold transition-colors shrink-0 border ${
+                          catalogueMuscle === m
+                            ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)] shadow-[var(--shadow-sm)]'
+                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 right-0 bottom-1 w-8 bg-gradient-to-l from-[var(--bg-canvas)] to-transparent"
+                  />
                 </div>
 
                 {/* Exercise Grid */}
                 {catalogueLoading ? (
-                  <div className="flex items-center justify-center p-16 text-slate-400 text-xs font-mono">
-                    <div className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin mr-3" />
-                    <span>Loading animated exercise motion models…</span>
+                  <div className="flex items-center justify-center p-16 text-[var(--text-secondary)] text-sm">
+                    <div className="w-5 h-5 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin mr-3" />
+                    <span>Loading exercises…</span>
                   </div>
                 ) : visibleExercises.length === 0 ? (
-                  <div className="p-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] text-center text-xs text-slate-400">
-                    No exercises match your current filter/search.
+                  <div className="p-10 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center text-sm text-[var(--text-secondary)]">
+                    No exercises match your current filter or search.
                   </div>
                 ) : (
                   <div id="catalogue-grid-container" className="space-y-6">
                     {groupedSections.map((section) => (
                       <div key={section.groupTitle || 'all'} className="space-y-3">
                         {section.groupTitle && (
-                          <h3 className="text-xs font-black uppercase tracking-wider text-orange-500 border-b border-slate-200 dark:border-slate-800 pb-1">
+                          <h3 className="text-sm font-bold font-display capitalize text-[var(--accent-text)] border-b border-[var(--border-subtle)] pb-1.5">
                             {section.groupTitle} ({section.items.length})
                           </h3>
                         )}
@@ -3351,48 +3348,48 @@ export const BodyweightPage = () => {
                               key={ex.key}
                               data-testid={`catalogue-card-${ex.key}`}
                               tabIndex={-1}
-                              className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card flex flex-col justify-between space-y-3 focus:outline-none focus:ring-2 focus:ring-orange-500 min-w-0"
+                              className="p-4 rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] flex flex-col justify-between space-y-3 focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)] min-w-0"
                             >
                               <div>
                                 {/* Badge Header */}
-                                <div className="flex items-center justify-between gap-1 mb-2">
-                                  <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400">
+                                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+                                  <span className="text-xs capitalize font-semibold px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)]">
                                     {ex.primaryMuscle}
                                   </span>
-                                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
                                     {dagAccess && (
                                       <span
                                         id={`catalogue-dag-badge-${ex.key}`}
                                         data-testid={`catalogue-dag-badge-${ex.key}`}
-                                        className={`px-1.5 py-0.5 rounded font-bold uppercase ${
+                                        className={`px-2 py-0.5 rounded-[var(--r-sm)] font-semibold border ${
                                           isLockedNode
-                                            ? 'bg-slate-800 text-slate-400 border border-slate-700'
+                                            ? 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                                             : dagAccess.status === 'active'
-                                            ? 'bg-orange-500/15 text-orange-400 border border-orange-500/30'
-                                            : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                                            ? 'bg-[var(--accent-tint)] text-[var(--accent-text)] border-[var(--accent-border)]'
+                                            : 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]'
                                         }`}
                                         title={
                                           isLockedNode
                                             ? dagAccess.unlockHint ||
                                               dagAccess.unmetPrerequisites?.map((u) => u.label || `${u.patternId} Lv ${u.level}`).join(', ')
-                                            : 'Unlocked in your progression DAG'
+                                            : 'Unlocked in your progression tree'
                                         }
                                       >
                                         {isLockedNode ? 'Locked' : dagAccess.status === 'active' ? 'Active Rung' : 'Unlocked'}
                                       </span>
                                     )}
-                                    <span className="uppercase font-bold">{ex.tier}</span>
-                                    <span>•</span>
-                                    <span>Step #{ex.progressionOrder}</span>
+                                    <span className="capitalize font-medium">{ex.tier}</span>
+                                    <span>·</span>
+                                    <span className="font-mono">#{ex.progressionOrder}</span>
                                   </div>
                                 </div>
 
-                                {/* Bounded Media Box (R1 N1) */}
+                                {/* Bounded Media Box */}
                                 <div className="mb-3 grid place-items-center">
                                   <div
                                     data-testid="exercise-media-box"
                                     style={{ contain: 'layout paint' }}
-                                    className="w-full max-w-[190px] aspect-square overflow-hidden rounded-xl"
+                                    className="w-full max-w-[190px] aspect-square overflow-hidden rounded-[var(--r-lg)]"
                                   >
                                     <ExerciseFigure
                                       exerciseKey={ex.key}
@@ -3404,29 +3401,29 @@ export const BodyweightPage = () => {
                                   </div>
                                 </div>
 
-                                <h3 className="font-black text-sm text-slate-900 dark:text-white truncate">
+                                <h3 className="font-bold font-display text-base text-[var(--text-primary)] truncate">
                                   {ex.name}
                                 </h3>
 
                                 {/* Primary Cue Snippet */}
-                                <p className="text-[11px] text-slate-500 font-sans mt-1 line-clamp-2">
+                                <p className="text-xs text-[var(--text-secondary)] mt-1 line-clamp-2">
                                   {ex.cues?.[0] || regEx?.cues?.[0] || 'Standard calisthenic form checkpoints.'}
                                 </p>
 
-                                {/* Muscle Legend & Drawn Props Chips (TG4) */}
+                                {/* Muscle Legend & Drawn Props Chips */}
                                 {regEx?.muscles && (
                                   <div
                                     data-testid={`card-muscles-${ex.key}`}
-                                    className="mt-2 flex flex-wrap gap-1"
+                                    className="mt-2.5 flex flex-wrap gap-1.5"
                                   >
                                     {(regEx.muscles.primary || []).map((m) => (
                                       <span
                                         key={`cp-${m}`}
                                         data-muscle-chip={m}
                                         data-muscle-role="primary"
-                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 font-mono text-[10px] font-semibold"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--danger-tint)] text-[var(--danger-text)] border border-[var(--danger-border)] text-xs font-medium"
                                       >
-                                        <span className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" />
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--danger)] shrink-0" />
                                         {getMuscle(m)?.plainAlias || m}
                                       </span>
                                     ))}
@@ -3435,9 +3432,9 @@ export const BodyweightPage = () => {
                                         key={`cs-${m}`}
                                         data-muscle-chip={m}
                                         data-muscle-role="secondary"
-                                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 font-mono text-[10px]"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] text-xs"
                                       >
-                                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
                                         {getMuscle(m)?.plainAlias || m}
                                       </span>
                                     ))}
@@ -3447,13 +3444,13 @@ export const BodyweightPage = () => {
                                 {regEx?.props?.length > 0 && (
                                   <div
                                     data-testid={`card-props-${ex.key}`}
-                                    className="mt-1.5 flex flex-wrap gap-1"
+                                    className="mt-1.5 flex flex-wrap gap-1.5"
                                   >
                                     {regEx.props.map((p) => (
                                       <span
                                         key={`cpr-${p.type}`}
                                         data-prop-chip={p.type}
-                                        className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-[10px] text-slate-600 dark:text-slate-400"
+                                        className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]"
                                       >
                                         {p.label}
                                       </span>
@@ -3463,32 +3460,32 @@ export const BodyweightPage = () => {
 
                                 {/* "What to avoid" mini preview */}
                                 {ex.commonMistakes?.[0] && (
-                                  <div className="mt-2.5 p-2 rounded-lg bg-rose-500/5 border border-rose-500/20 text-[10px] text-rose-600 dark:text-rose-400 font-sans flex items-start gap-1.5">
-                                    <span className="font-bold shrink-0">Avoid:</span>
+                                  <div className="mt-2.5 p-2.5 rounded-[var(--r-md)] bg-[var(--danger-tint)] border border-[var(--danger-border)] text-xs text-[var(--danger-text)] flex items-start gap-1.5">
+                                    <span className="font-semibold shrink-0">Avoid:</span>
                                     <span className="line-clamp-1">{ex.commonMistakes[0]}</span>
                                   </div>
                                 )}
                               </div>
 
-                              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                              <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs">
                                 <button
                                   type="button"
                                   data-testid={`inspect-3d-${ex.key}`}
                                   onClick={() => openExerciseDetail(ex, 'catalogue')}
-                                  className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-orange-500/40 text-slate-700 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 font-mono font-bold text-[11px] flex items-center gap-1 transition-colors"
+                                  className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:border-[var(--accent-border)] text-[var(--text-primary)] font-semibold text-xs flex items-center gap-1.5 transition-colors"
                                   title="Inspect Form & Muscle Biomechanics"
                                 >
-                                  <Zap size={11} className="text-orange-500" />
+                                  <Zap size={14} className="text-[var(--accent-text)]" />
                                   <span>Form Detail</span>
                                 </button>
 
                                 <button
                                   type="button"
                                   onClick={() => handleLaunchSession(ex.primaryMuscle, ex.key)}
-                                  className="text-orange-600 dark:text-orange-400 hover:underline font-bold text-xs flex items-center gap-1"
+                                  className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] text-[var(--accent-text)] hover:bg-[var(--accent-tint)] font-semibold text-xs flex items-center gap-1 transition-colors"
                                 >
                                   <span>Train</span>
-                                  <ArrowRight size={12} />
+                                  <ArrowRight size={14} />
                                 </button>
                               </div>
                             </div>
@@ -3502,28 +3499,28 @@ export const BodyweightPage = () => {
                     {totalPages > 1 && (
                       <div
                         data-testid="catalogue-pagination"
-                        className="flex items-center justify-between pt-2 text-xs font-mono"
+                        className="flex items-center justify-between gap-2 pt-2 text-xs font-mono"
                       >
                         <button
                           type="button"
                           data-testid="catalogue-page-prev"
                           disabled={safePage <= 1}
                           onClick={() => setCataloguePage((p) => Math.max(1, p - 1))}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] disabled:opacity-40 font-bold"
+                          className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] disabled:opacity-40 font-semibold"
                         >
-                          Prev Page
+                          Prev
                         </button>
-                        <span className="text-slate-500">
-                          Page {safePage} of {totalPages} ({sortedList.length} exercises)
+                        <span className="text-[var(--text-secondary)]">
+                          Page {safePage} of {totalPages} ({sortedList.length})
                         </span>
                         <button
                           type="button"
                           data-testid="catalogue-page-next"
                           disabled={safePage >= totalPages}
                           onClick={() => setCataloguePage((p) => Math.min(totalPages, p + 1))}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] disabled:opacity-40 font-bold"
+                          className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] disabled:opacity-40 font-semibold"
                         >
-                          Next Page
+                          Next
                         </button>
                       </div>
                     )}

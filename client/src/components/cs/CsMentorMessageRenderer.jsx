@@ -155,19 +155,19 @@ function CodeBlockWithCopy({ className = '', children }) {
   };
 
   return (
-    <div className="my-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-950 text-slate-100 overflow-hidden shadow-sm">
-      <div className="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[10px] font-mono text-slate-400">
-        <span className="font-bold tracking-wider uppercase text-sky-400">{lang}</span>
+    <div className="my-2.5 rounded-[12px] border border-[var(--border-subtle)] bg-[#141210] text-[#F4F1EA] overflow-hidden shadow-[var(--shadow-sm)]">
+      <div className="px-3.5 py-2 bg-[#1D1B18] border-b border-white/10 flex items-center justify-between text-xs font-mono text-[#BDB5AA]">
+        <span className="font-semibold text-[var(--accent)]">{lang}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+          className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-[8px] bg-white/10 hover:bg-white/15 text-[#F4F1EA] text-xs transition-colors"
         >
-          {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+          {copied ? <Check className="w-3.5 h-3.5 text-[var(--success)]" /> : <Copy className="w-3.5 h-3.5" />}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
-      <pre className="p-3 overflow-x-auto text-[11px] leading-relaxed font-mono">
+      <pre className="p-3.5 overflow-x-auto text-xs leading-relaxed font-mono">
         <code>{codeText}</code>
       </pre>
     </div>
@@ -178,7 +178,7 @@ function MalformedFallback({ tag, raw }) {
   return (
     <div
       data-testid={`rich-fallback-${tag}`}
-      className="my-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/60 text-[11px] font-sans text-slate-700 dark:text-slate-300 whitespace-pre-wrap"
+      className="my-2 p-3 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-sans text-[var(--text-secondary)] whitespace-pre-wrap"
     >
       {raw || `[${tag} details unavailable]`}
     </div>
@@ -190,50 +190,50 @@ function CalloutBlock({ data }) {
   const kind = String(data.kind || 'tip').toLowerCase();
   const styles = {
     'next-step': {
-      box: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100',
-      badge: 'text-emerald-600 dark:text-emerald-400',
+      box: 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--text-primary)]',
+      badge: 'text-[var(--success)]',
       Icon: ArrowRightCircle,
       defaultTitle: 'Next Step',
     },
     win: {
-      box: 'border-sky-500/40 bg-sky-500/10 text-slate-900 dark:text-sky-50',
-      badge: 'text-sky-600 dark:text-sky-400',
+      box: 'border-[var(--info-border)] bg-[var(--info-soft)] text-[var(--text-primary)]',
+      badge: 'text-[var(--info)]',
       Icon: Trophy,
       defaultTitle: 'Win',
     },
     warning: {
-      box: 'border-rose-500/40 bg-rose-500/10 text-rose-950 dark:text-rose-100',
-      badge: 'text-rose-600 dark:text-rose-400',
+      box: 'border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--text-primary)]',
+      badge: 'text-[var(--danger)]',
       Icon: AlertTriangle,
       defaultTitle: 'Heads Up',
     },
     why: {
-      box: 'border-amber-500/40 bg-amber-500/10 text-amber-950 dark:text-amber-50',
-      badge: 'text-amber-600 dark:text-amber-400',
+      box: 'border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--text-primary)]',
+      badge: 'text-[var(--warning)]',
       Icon: Quote,
       defaultTitle: 'Your Why',
     },
     tip: {
-      box: 'border-indigo-500/40 bg-indigo-500/10 text-slate-900 dark:text-indigo-50',
-      badge: 'text-indigo-600 dark:text-indigo-400',
+      box: 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]',
+      badge: 'text-[var(--accent)]',
       Icon: Lightbulb,
       defaultTitle: 'Note',
     },
   }[kind] || {
-    box: 'border-sky-500/30 bg-sky-500/10 text-slate-900 dark:text-slate-100',
-    badge: 'text-sky-600 dark:text-sky-400',
+    box: 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]',
+    badge: 'text-[var(--accent)]',
     Icon: Sparkles,
     defaultTitle: 'Note',
   };
 
   const Icon = styles.Icon;
   return (
-    <div data-testid="rich-block-callout" className={`my-2.5 p-3 rounded-xl border ${styles.box} space-y-1 font-sans`}>
-      <div className={`font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 ${styles.badge}`}>
-        <Icon className="w-3.5 h-3.5 shrink-0" />
+    <div data-testid="rich-block-callout" className={`my-2.5 p-3.5 rounded-[12px] border ${styles.box} space-y-1.5 font-sans`}>
+      <div className={`text-xs font-semibold flex items-center gap-1.5 ${styles.badge}`}>
+        <Icon className="w-4 h-4 shrink-0" />
         <span>{data.title || styles.defaultTitle}</span>
       </div>
-      {data.body && <p className="text-xs leading-relaxed">{data.body}</p>}
+      {data.body && <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">{data.body}</p>}
     </div>
   );
 }
@@ -253,14 +253,14 @@ function StepsBlock({ data }) {
   return (
     <div
       data-testid="rich-block-steps"
-      className="my-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 space-y-2"
+      className="my-2.5 p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5"
     >
       {data?.title && (
-        <div className="font-mono text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400">
+        <div className="text-xs font-semibold text-[var(--accent)]">
           {data.title}
         </div>
       )}
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {items.map((item, idx) => {
           const isObj = item && typeof item === 'object';
           const label = isObj ? item.label || item.title || item.text : String(item);
@@ -272,24 +272,24 @@ function StepsBlock({ data }) {
               type="button"
               onClick={() => toggle(idx)}
               data-testid={`rich-step-item-${idx}`}
-              className={`w-full text-left flex items-start gap-2.5 p-2 rounded-lg border transition-colors ${
+              className={`w-full min-h-[44px] text-left flex items-start gap-2.5 p-2.5 rounded-[10px] border transition-colors ${
                 isDone
-                  ? 'border-emerald-500/30 bg-emerald-500/5 text-slate-400 line-through'
-                  : 'border-slate-200/70 dark:border-slate-800 hover:border-sky-500/40 text-slate-800 dark:text-slate-100'
+                  ? 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--text-tertiary)] line-through'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] text-[var(--text-primary)]'
               }`}
             >
-              <span className="mt-0.5 shrink-0 text-sky-500">
+              <span className="mt-0.5 shrink-0 text-[var(--accent)]">
                 {isDone ? (
-                  <CheckSquare className="w-4 h-4 text-emerald-500" />
+                  <CheckSquare className="w-4 h-4 text-[var(--success)]" />
                 ) : (
                   <Square className="w-4 h-4" />
                 )}
               </span>
-              <span className="flex-1 min-w-0 font-sans text-xs">
-                <span className="font-mono text-[10px] font-bold text-sky-500 mr-1.5">{idx + 1}.</span>
+              <span className="flex-1 min-w-0 font-sans text-xs sm:text-sm">
+                <span className="font-mono tabular-nums text-xs font-semibold text-[var(--accent)] mr-1.5">{idx + 1}.</span>
                 <span className="font-medium">{label}</span>
                 {detail && (
-                  <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 no-underline">
+                  <span className="block text-xs text-[var(--text-secondary)] mt-0.5 no-underline">
                     {detail}
                   </span>
                 )}
@@ -309,10 +309,10 @@ function ProgressBlock({ data }) {
   return (
     <div
       data-testid="rich-block-progress"
-      className="my-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 space-y-2.5"
+      className="my-2.5 p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5"
     >
       {data?.title && (
-        <div className="font-mono text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+        <div className="text-xs font-semibold text-[var(--success)]">
           {data.title}
         </div>
       )}
@@ -323,19 +323,19 @@ function ProgressBlock({ data }) {
         const isNaira = it.unit === '₦' || it.unit === 'NGN';
         return (
           <div key={idx} className="space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-sans gap-2">
-              <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">{it.label}</span>
-              <span className="font-mono text-[10px] font-bold text-sky-600 dark:text-sky-400 shrink-0">
+            <div className="flex items-center justify-between text-xs font-sans gap-2">
+              <span className="font-semibold text-[var(--text-primary)] truncate">{it.label}</span>
+              <span className="font-mono tabular-nums text-xs font-semibold text-[var(--accent)] shrink-0">
                 {isNaira ? `${formatNaira(cur)} / ${formatNaira(target)}` : `${cur} / ${target} ${it.unit || ''}`}
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[var(--bg-inset)] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all"
+                className="h-full rounded-full bg-[var(--accent)] transition-all"
                 style={{ width: `${pct}%` }}
               />
             </div>
-            {it.caption && <div className="text-[10px] font-sans text-slate-500">{it.caption}</div>}
+            {it.caption && <div className="text-xs font-sans text-[var(--text-secondary)]">{it.caption}</div>}
           </div>
         );
       })}
@@ -352,11 +352,11 @@ function StatsBlock({ data }) {
       {items.map((s, idx) => (
         <div
           key={idx}
-          className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 space-y-0.5"
+          className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-0.5"
         >
-          <div className="font-mono text-[9px] uppercase text-slate-400 font-bold truncate">{s.label}</div>
-          <div className="font-mono text-sm font-bold text-slate-900 dark:text-white truncate">{s.value}</div>
-          {s.hint && <div className="font-sans text-[10px] text-slate-500 truncate">{s.hint}</div>}
+          <div className="text-xs text-[var(--text-tertiary)] font-medium truncate">{s.label}</div>
+          <div className="font-mono tabular-nums text-sm font-bold text-[var(--text-primary)] truncate">{s.value}</div>
+          {s.hint && <div className="font-sans text-xs text-[var(--text-secondary)] truncate">{s.hint}</div>}
         </div>
       ))}
     </div>
@@ -370,35 +370,35 @@ function TimelineBlock({ data }) {
   return (
     <div
       data-testid="rich-block-timeline"
-      className="my-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 space-y-2.5"
+      className="my-2.5 p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5"
     >
       {data?.title && (
-        <div className="font-mono text-[10px] font-bold uppercase text-indigo-500 flex items-center gap-1.5">
-          <Clock className="w-3 h-3" />
+        <div className="text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5 shrink-0" />
           <span>{data.title}</span>
         </div>
       )}
-      <div className="space-y-2.5 pl-3 border-l-2 border-slate-200 dark:border-slate-800">
+      <div className="space-y-2.5 pl-3 border-l-2 border-[var(--border-subtle)]">
         {items.map((it, idx) => {
           const st = String(it.status || 'upcoming').toLowerCase();
           const dotColor =
             st === 'done'
-              ? 'bg-emerald-500'
+              ? 'bg-[var(--success)]'
               : st === 'current'
-              ? 'bg-sky-500 ring-4 ring-sky-500/20'
-              : 'bg-slate-400';
+              ? 'bg-[var(--accent)] ring-4 ring-[var(--accent-soft)]'
+              : 'bg-[var(--text-tertiary)]';
           return (
             <div key={idx} className="relative pl-3 font-sans text-xs">
               <span className={`w-2.5 h-2.5 rounded-full absolute -left-[19px] top-1 ${dotColor}`} />
               <div className="flex flex-wrap items-center gap-2">
                 {it.when && (
-                  <span className="font-mono text-[10px] font-bold text-sky-600 dark:text-sky-400">
+                  <span className="font-mono tabular-nums text-xs font-semibold text-[var(--accent)]">
                     {it.when}
                   </span>
                 )}
-                <span className="font-bold text-slate-900 dark:text-white">{it.title}</span>
+                <span className="font-semibold text-[var(--text-primary)]">{it.title}</span>
               </div>
-              {it.detail && <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{it.detail}</p>}
+              {it.detail && <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">{it.detail}</p>}
             </div>
           );
         })}
@@ -417,10 +417,10 @@ function ChartBlock({ data }) {
   const maxVal = Math.max(1, ...values);
 
   const w = 340;
-  const h = 128;
-  const padX = 18;
-  const padTop = 18;
-  const padBot = 26;
+  const h = 136;
+  const padX = 20;
+  const padTop = 20;
+  const padBot = 28;
   const plotW = w - padX * 2;
   const plotH = h - padTop - padBot;
 
@@ -429,20 +429,19 @@ function ChartBlock({ data }) {
   return (
     <div
       data-testid="rich-block-chart"
-      className="my-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/70 space-y-2"
+      className="my-2.5 p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2"
     >
-      <div className="font-mono text-[10px] font-bold uppercase text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
-        <BarChart3 className="w-3.5 h-3.5" />
+      <div className="text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5">
+        <BarChart3 className="w-4 h-4 shrink-0" />
         <span>{data?.title || 'Trend'}</span>
       </div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto overflow-visible select-none">
-        <line x1={padX} y1={padTop + plotH} x2={w - padX} y2={padTop + plotH} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeWidth="1" />
+        <line x1={padX} y1={padTop + plotH} x2={w - padX} y2={padTop + plotH} stroke="var(--border-default)" strokeWidth="1" />
         {isLine ? (
           <>
             <polyline
               fill="none"
-              stroke="currentColor"
-              className="text-sky-500"
+              stroke="var(--accent)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -460,11 +459,11 @@ function ChartBlock({ data }) {
               const y = padTop + plotH - (val / maxVal) * plotH;
               return (
                 <g key={idx}>
-                  <circle cx={x} cy={y} r="3.5" className="fill-emerald-500" />
-                  <text x={x} y={y - 6} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8px] font-mono">
+                  <circle cx={x} cy={y} r="3.5" fill="var(--accent)" />
+                  <text x={x} y={y - 7} textAnchor="middle" fill="var(--text-primary)" className="text-[11px] font-mono tabular-nums">
                     {fmtVal(val)}
                   </text>
-                  <text x={x} y={h - 6} textAnchor="middle" className="fill-slate-500 text-[8px] font-mono">
+                  <text x={x} y={h - 6} textAnchor="middle" fill="var(--text-secondary)" className="text-[11px] font-mono">
                     {String(p.label || '').slice(0, 8)}
                   </text>
                 </g>
@@ -481,11 +480,11 @@ function ChartBlock({ data }) {
             const y = padTop + plotH - barH;
             return (
               <g key={idx}>
-                <rect x={x} y={y} width={barW} height={barH} rx="4" className="fill-sky-500/85 dark:fill-sky-400/85" />
-                <text x={x + barW / 2} y={y - 4} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[8px] font-mono">
+                <rect x={x} y={y} width={barW} height={barH} rx="4" fill="var(--accent)" />
+                <text x={x + barW / 2} y={y - 5} textAnchor="middle" fill="var(--text-primary)" className="text-[11px] font-mono tabular-nums">
                   {fmtVal(val)}
                 </text>
-                <text x={x + barW / 2} y={h - 6} textAnchor="middle" className="fill-slate-500 text-[8px] font-mono">
+                <text x={x + barW / 2} y={h - 6} textAnchor="middle" fill="var(--text-secondary)" className="text-[11px] font-mono">
                   {String(p.label || '').slice(0, 9)}
                 </text>
               </g>
@@ -518,34 +517,34 @@ export default function CsMentorMessageRenderer({ content = '', isStreaming = fa
   const markdownComponents = useMemo(
     () => ({
       h1: ({ children }) => (
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-2.5 mb-1 font-mono">{children}</h3>
+        <h3 className="font-display text-base font-semibold text-[var(--text-primary)] mt-3 mb-1.5">{children}</h3>
       ),
       h2: ({ children }) => (
-        <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-2.5 mb-1 font-mono uppercase tracking-wide">
+        <h4 className="font-display text-sm font-semibold text-[var(--text-primary)] mt-2.5 mb-1">
           {children}
         </h4>
       ),
       h3: ({ children }) => (
-        <h5 className="text-xs font-bold text-sky-600 dark:text-sky-400 mt-2 mb-1 font-sans">{children}</h5>
+        <h5 className="text-xs sm:text-sm font-semibold text-[var(--accent)] mt-2 mb-1 font-sans">{children}</h5>
       ),
-      p: ({ children }) => <p className="text-xs leading-relaxed my-1.5 last:mb-0 first:mt-0">{children}</p>,
-      strong: ({ children }) => <strong className="font-bold text-slate-900 dark:text-white">{children}</strong>,
+      p: ({ children }) => <p className="text-xs sm:text-sm leading-relaxed my-1.5 last:mb-0 first:mt-0">{children}</p>,
+      strong: ({ children }) => <strong className="font-semibold text-[var(--text-primary)]">{children}</strong>,
       a: ({ href, children }) => (
         <a
           href={sanitizeHref(href)}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sky-600 dark:text-sky-400 underline underline-offset-2 hover:text-sky-500 break-words"
+          className="text-[var(--accent)] underline underline-offset-2 hover:opacity-80 break-words"
         >
           {children}
         </a>
       ),
       blockquote: ({ children }) => (
-        <blockquote className="my-2 border-l-2 border-sky-500 bg-sky-500/5 dark:bg-sky-500/10 rounded-r-xl px-3 py-2 text-slate-700 dark:text-slate-200">
+        <blockquote className="my-2 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] rounded-r-[10px] px-3 py-2 text-[var(--text-primary)]">
           {children}
         </blockquote>
       ),
-      hr: () => <hr className="my-2 border-slate-200/40 dark:border-slate-800/40" />,
+      hr: () => <hr className="my-2.5 border-[var(--border-subtle)]" />,
       ul: ({ children }) => <ul className="my-2 space-y-1.5 pl-1">{children}</ul>,
       ol: ({ children }) => {
         let count = 0;
@@ -561,41 +560,41 @@ export default function CsMentorMessageRenderer({ content = '', isStreaming = fa
       li: ({ children, ...props }) => {
         const ordIndex = props['data-ol-index'];
         return (
-          <li className="flex items-start gap-2 text-xs leading-relaxed">
+          <li className="flex items-start gap-2 text-xs sm:text-sm leading-relaxed">
             {ordIndex ? (
-              <span className="mt-0.5 w-4 h-4 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
+              <span className="mt-0.5 w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-mono tabular-nums text-xs font-semibold flex items-center justify-center shrink-0">
                 {ordIndex}
               </span>
             ) : (
-              <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0" />
+              <span className="mt-[8px] w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" />
             )}
             <div className="flex-1 min-w-0 [&>p]:my-0">{children}</div>
           </li>
         );
       },
       table: ({ children }) => (
-        <div className="my-2.5 max-w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/60 shadow-sm">
-          <table className="min-w-full text-left border-collapse text-[11px] font-sans">{children}</table>
+        <div className="my-2.5 max-w-full overflow-x-auto rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+          <table className="min-w-full text-left border-collapse text-xs font-sans">{children}</table>
         </div>
       ),
       thead: ({ children }) => (
-        <thead className="bg-slate-100/90 dark:bg-slate-900 font-mono text-[10px] uppercase tracking-wider text-slate-700 dark:text-slate-200">
+        <thead className="bg-[var(--bg-inset)] font-semibold text-xs text-[var(--text-primary)]">
           {children}
         </thead>
       ),
-      tbody: ({ children }) => <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/80">{children}</tbody>,
-      tr: ({ children }) => <tr className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">{children}</tr>,
+      tbody: ({ children }) => <tbody className="divide-y divide-[var(--border-subtle)]">{children}</tbody>,
+      tr: ({ children }) => <tr className="hover:bg-[var(--bg-elevated)]">{children}</tr>,
       th: ({ children }) => (
-        <th className="px-3 py-2 font-bold border-b border-slate-200 dark:border-slate-800 whitespace-nowrap">
+        <th className="px-3 py-2.5 font-semibold border-b border-[var(--border-subtle)] whitespace-nowrap">
           {children}
         </th>
       ),
-      td: ({ children }) => <td className="px-3 py-2 align-top text-slate-700 dark:text-slate-200">{children}</td>,
+      td: ({ children }) => <td className="px-3 py-2.5 align-top text-[var(--text-secondary)]">{children}</td>,
       code: ({ inline, className, children }) => {
         const isInline = inline !== false && !String(children || '').includes('\n') && !className;
         if (isInline) {
           return (
-            <code className="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-sky-700 dark:text-sky-300 font-mono text-[11px]">
+            <code className="px-1.5 py-0.5 rounded-[4px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--accent)] font-mono text-xs">
               {children}
             </code>
           );
@@ -608,11 +607,11 @@ export default function CsMentorMessageRenderer({ content = '', isStreaming = fa
   );
 
   if (!segments.length) {
-    return isStreaming ? <span className="text-xs text-slate-400">Thinking...</span> : null;
+    return isStreaming ? <span className="text-xs text-[var(--text-secondary)]">Thinking...</span> : null;
   }
 
   return (
-    <div data-testid="cs-mentor-rich-message" className="min-w-0 max-w-full space-y-1.5 break-words">
+    <div data-testid="cs-mentor-rich-message" className="min-w-0 max-w-full space-y-2 break-words">
       {segments.map((seg, idx) => {
         if (seg.type === 'rich') {
           return <React.Fragment key={idx}>{renderRichBlock(seg.tag, seg.raw)}</React.Fragment>;
@@ -622,9 +621,9 @@ export default function CsMentorMessageRenderer({ content = '', isStreaming = fa
             <div
               key={idx}
               data-testid={`rich-streaming-${seg.tag}`}
-              className="my-2 px-3 py-2 rounded-xl border border-sky-500/30 bg-sky-500/5 text-[11px] font-mono text-sky-500 animate-pulse flex items-center gap-2"
+              className="my-2 px-3 py-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--accent-soft)] text-xs font-mono text-[var(--accent)] animate-pulse flex items-center gap-2"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-4 h-4 shrink-0" />
               <span>Preparing {seg.tag} card...</span>
             </div>
           );

@@ -17,21 +17,21 @@ export default function BoardThemePicker({
   return (
     <div data-testid="board-theme-picker" className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-          <Palette size={13} className="text-sky-500" />
+        <span className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+          <Palette size={14} className="text-[var(--accent)] shrink-0" />
           Board Theme
         </span>
         <span
           data-testid="active-board-theme-name"
-          className="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400"
+          className="text-xs font-semibold text-[var(--accent)]"
         >
           {active.name}
         </span>
       </div>
 
       <div
-        className={`grid gap-1.5 ${
-          compact ? 'grid-cols-4 sm:grid-cols-6' : 'grid-cols-4 sm:grid-cols-6'
+        className={`grid gap-2 ${
+          compact ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-3 sm:grid-cols-6'
         }`}
       >
         {CHESS_BOARD_THEMES.map((theme) => {
@@ -44,15 +44,15 @@ export default function BoardThemePicker({
               aria-pressed={isSelected}
               title={`${theme.name} (${theme.badge})`}
               onClick={() => onSelectTheme?.(theme.id)}
-              className={`group relative flex flex-col items-center gap-1 p-1.5 rounded-xl border text-center transition-all ${
+              className={`group relative min-h-[44px] flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl border text-center transition-colors ${
                 isSelected
-                  ? 'border-sky-500 bg-sky-500/10 ring-1 ring-sky-500/40 shadow-xs'
-                  : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 hover:border-slate-400 dark:hover:border-slate-600'
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--focus-ring)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)]'
               }`}
             >
               {/* 2x2 mini square preview */}
               <div
-                className="relative w-8 h-8 rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 border shadow-2xs shrink-0"
+                className="relative w-8 h-8 rounded-md overflow-hidden grid grid-cols-2 grid-rows-2 border shrink-0"
                 style={{ borderColor: theme.border }}
               >
                 <span style={{ backgroundColor: theme.lightSquare }} />
@@ -60,14 +60,14 @@ export default function BoardThemePicker({
                 <span style={{ backgroundColor: theme.darkSquare }} />
                 <span style={{ backgroundColor: theme.lightSquare }} />
                 {isSelected && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-slate-950/25">
-                    <span className="w-4 h-4 rounded-full bg-sky-500 text-white flex items-center justify-center shadow">
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+                    <span className="w-4 h-4 rounded-full bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center">
                       <Check size={10} strokeWidth={3} />
                     </span>
                   </span>
                 )}
               </div>
-              <span className="w-full truncate text-[9px] font-mono font-semibold text-slate-700 dark:text-slate-300">
+              <span className="w-full truncate text-xs font-medium text-[var(--text-secondary)]">
                 {theme.name.split(' ')[0]}
               </span>
             </button>
@@ -76,13 +76,13 @@ export default function BoardThemePicker({
       </div>
 
       {typeof onToggleApplyToLearn === 'function' && (
-        <label className="flex items-center gap-2 text-[11px] font-mono text-slate-500 dark:text-slate-400 cursor-pointer pt-0.5">
+        <label className="min-h-[44px] flex items-center gap-2.5 text-xs text-[var(--text-secondary)] cursor-pointer pt-0.5">
           <input
             type="checkbox"
             data-testid="apply-theme-to-learn-toggle"
             checked={Boolean(applyToLearn)}
             onChange={(e) => onToggleApplyToLearn(e.target.checked)}
-            className="rounded text-sky-600 focus:ring-sky-500"
+            className="w-4 h-4 rounded accent-[var(--accent)]"
           />
           <span>Apply board theme to Learn lessons too (default keeps Slate Blue)</span>
         </label>

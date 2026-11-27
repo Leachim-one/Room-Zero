@@ -159,14 +159,14 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
   return (
     <div className="chess-review-modal space-y-4">
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
         <div className="flex items-center gap-3">
-          <Bot className="w-5 h-5 text-sky-500" />
+          <Bot className="w-5 h-5 text-[var(--accent)] shrink-0" />
           <div>
-            <h2 className="text-base font-bold font-mono uppercase tracking-wider">
-              Tactical Game Analysis // Depth {analysis?.depth || 12}
+            <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
+              Tactical Game Analysis (Depth {analysis?.depth || 12})
             </h2>
-            <span className="text-xs text-slate-500 font-mono">
+            <span className="text-xs text-[var(--text-muted)] tabular-nums">
               Result: {game.result} ({game.outcomeReason?.replace('_', ' ')}) • {game.timeControl}
             </span>
           </div>
@@ -175,7 +175,7 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-mono font-bold uppercase text-slate-600 dark:text-slate-300 transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
           >
             Close Review
           </button>
@@ -183,39 +183,39 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
       </div>
 
       {/* Accuracy Header Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
-          <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <span className="text-xs text-[var(--text-muted)] block font-medium">
             {game.color === 'white' ? 'Your Accuracy (White)' : 'Engine Accuracy (White)'}
           </span>
-          <span data-testid="accuracy-white" className="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">
+          <span data-testid="accuracy-white" className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
             {analysis?.accuracyWhite ?? 0}%
           </span>
         </div>
-        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
-          <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+        <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <span className="text-xs text-[var(--text-muted)] block font-medium">
             {game.color === 'black' ? 'Your Accuracy (Black)' : 'Engine Accuracy (Black)'}
           </span>
-          <span data-testid="accuracy-black" className="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">
+          <span data-testid="accuracy-black" className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
             {analysis?.accuracyBlack ?? 0}%
           </span>
         </div>
-        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
-          <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+        <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <span className="text-xs text-[var(--text-muted)] block font-medium">
             Current Eval
           </span>
           <span
             data-testid="current-eval-display"
-            className={`text-xl font-black mt-0.5 block ${evalColorClass}`}
+            className={`text-xl font-bold font-mono tabular-nums mt-1 block ${evalColorClass}`}
           >
             {currentEvalText}
           </span>
         </div>
-        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
-          <span className="text-[10px] uppercase text-slate-400 block tracking-wider">
+        <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <span className="text-xs text-[var(--text-muted)] block font-medium">
             Critical Moments
           </span>
-          <span className="text-xl font-black text-amber-500 mt-0.5 block">
+          <span className="text-xl font-bold font-mono tabular-nums text-[var(--warning)] mt-1 block">
             {criticalMoments.length}
           </span>
         </div>
@@ -236,18 +236,19 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
               customLightSquareStyle={{ backgroundColor: activeBoardTheme.lightSquare }}
               customBoardStyle={{
                 borderRadius: '10px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
+                boxShadow: 'var(--shadow-md)',
               }}
             />
           </div>
 
           {/* Stepper Controls */}
-          <div className="flex items-center justify-center gap-2 font-mono">
+          <div className="flex items-center justify-center gap-2">
             <button
               type="button"
               onClick={firstMove}
               disabled={currentStep === 0}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 transition-colors"
+              aria-label="First move"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] disabled:opacity-35 transition-colors"
               title="First move (Home)"
             >
               <ChevronsLeft className="w-4 h-4" />
@@ -256,19 +257,21 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
               type="button"
               onClick={prevMove}
               disabled={currentStep === 0}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 transition-colors"
+              aria-label="Previous move"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] disabled:opacity-35 transition-colors"
               title="Previous move (Left arrow)"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-4 py-1 text-xs font-bold text-slate-600 dark:text-slate-300">
+            <span className="px-3 py-1 text-xs font-mono tabular-nums font-semibold text-[var(--text-secondary)]">
               {currentStep === 0 ? 'Start' : `Move ${Math.ceil(currentStep / 2)} (${currentPos.move?.san})`}
             </span>
             <button
               type="button"
               onClick={nextMove}
               disabled={currentStep === positions.length - 1}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 transition-colors"
+              aria-label="Next move"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] disabled:opacity-35 transition-colors"
               title="Next move (Right arrow)"
             >
               <ChevronRight className="w-4 h-4" />
@@ -277,7 +280,8 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
               type="button"
               onClick={lastMove}
               disabled={currentStep === positions.length - 1}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-35 transition-colors"
+              aria-label="Last move"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] disabled:opacity-35 transition-colors"
               title="Last move (End)"
             >
               <ChevronsRight className="w-4 h-4" />
@@ -285,25 +289,25 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
           </div>
 
           {/* Move classification badges summary bar */}
-          <div className="flex items-center justify-between text-[11px] font-mono px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-            <span className="text-emerald-500 font-bold">★ {breakdown.best}</span>
-            <span className="text-teal-500 font-bold">✓ {breakdown.excellent}</span>
-            <span className="text-sky-500">Good {breakdown.good}</span>
-            <span className="text-yellow-500 font-bold">?! {breakdown.inaccuracy}</span>
-            <span className="text-orange-500 font-bold">? {breakdown.mistake}</span>
-            <span className="text-rose-500 font-bold">?? {breakdown.blunder}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <span className="text-[var(--success)] font-semibold">★ {breakdown.best}</span>
+            <span className="text-[var(--success)] font-semibold">✓ {breakdown.excellent}</span>
+            <span className="text-[var(--info)]">Good {breakdown.good}</span>
+            <span className="text-[var(--warning)] font-semibold">?! {breakdown.inaccuracy}</span>
+            <span className="text-[var(--accent)] font-semibold">? {breakdown.mistake}</span>
+            <span className="text-[var(--danger)] font-semibold">?? {breakdown.blunder}</span>
           </div>
         </div>
 
         {/* Right: Coach feedback, PV, Critical Moments */}
-        <div className="lg:col-span-6 space-y-4 font-mono text-xs">
+        <div className="lg:col-span-6 space-y-4 text-xs">
           {/* Active move feedback card */}
           {activeAnalyzed ? (
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span
-                    className="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider"
+                    className="px-2.5 py-1 rounded-md text-xs font-semibold"
                     style={{
                       background: CLASSIFICATION_META[activeAnalyzed.classification]?.bg,
                       color: CLASSIFICATION_META[activeAnalyzed.classification]?.color,
@@ -311,12 +315,12 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
                   >
                     {CLASSIFICATION_META[activeAnalyzed.classification]?.badge}
                   </span>
-                  <span className="font-bold text-sm text-slate-800 dark:text-slate-100">
+                  <span className="font-bold font-mono text-sm text-[var(--text-primary)]">
                     {activeAnalyzed.san}
                   </span>
                 </div>
                 {activeAnalyzed.leakTag && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/10 text-rose-500 font-bold border border-rose-500/20">
+                  <span className="px-2.5 py-0.5 rounded-lg text-xs bg-[var(--danger-soft)] text-[var(--danger)] font-semibold border border-[var(--danger-border)]">
                     {LEAK_NAMES[activeAnalyzed.leakTag] || activeAnalyzed.leakTag}
                   </span>
                 )}
@@ -326,14 +330,14 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
               {activeAnalyzed.bestMoveSan &&
                 activeAnalyzed.classification !== 'best' &&
                 activeAnalyzed.bestMoveSan !== activeAnalyzed.san && (
-                <div data-testid="engine-best-card" className="p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 space-y-1">
-                  <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold">
-                    <Lightbulb className="w-3.5 h-3.5" />
+                <div data-testid="engine-best-card" className="p-3 rounded-xl border border-[var(--success-border)] bg-[var(--success-soft)] space-y-1">
+                  <div className="flex items-center gap-2 text-[var(--success)] font-semibold">
+                    <Lightbulb className="w-4 h-4 shrink-0" />
                     <span>Engine Best: {activeAnalyzed.bestMoveSan}</span>
                   </div>
                   {activeAnalyzed.pv?.length > 0 && (
-                    <div className="text-[11px] text-slate-600 dark:text-slate-400 font-sans">
-                      Continuation: <span className="font-mono font-semibold">{activeAnalyzed.pv.slice(0, 5).join(' ')}</span>
+                    <div className="text-xs text-[var(--text-secondary)]">
+                      Continuation: <span className="font-mono font-semibold text-[var(--text-primary)]">{activeAnalyzed.pv.slice(0, 5).join(' ')}</span>
                     </div>
                   )}
                 </div>
@@ -341,16 +345,16 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
 
               {/* Plain language explanation from Groq */}
               {activeAnalyzed.explanation && (
-                <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 font-sans text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                  <div className="font-mono font-bold text-[10px] uppercase text-sky-500 mb-1 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" /> Coach's Diagnostic
+                <div className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <div className="font-semibold text-xs text-[var(--accent)] mb-1 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" /> Coach's Diagnostic
                   </div>
                   {activeAnalyzed.explanation}
                 </div>
               )}
             </div>
           ) : (
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 text-center text-slate-400 font-sans">
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-center text-[var(--text-muted)]">
               Select a move or use the arrow keys to review evaluations and mistakes.
             </div>
           )}
@@ -362,7 +366,7 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
                 <InstructorCard
                   type="mentor"
                   variant="inline"
-                  title="The Mentor // Strategic Review"
+                  title="The Mentor — Strategic Review"
                   quote={analysis.coachDebrief.mentor}
                 />
               )}
@@ -370,7 +374,7 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
                 <InstructorCard
                   type="drill"
                   variant="inline"
-                  title="The Drill Instructor // Tactical Assessment"
+                  title="The Drill Instructor — Tactical Assessment"
                   quote={analysis.coachDebrief.drill}
                 />
               )}
@@ -380,7 +384,7 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
           {/* Critical Moments Jump List */}
           {criticalMoments.length > 0 && (
             <div className="space-y-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              <span className="text-xs font-semibold text-[var(--text-secondary)] block">
                 Critical Moments ({criticalMoments.length}):
               </span>
               <div className="flex gap-2 flex-wrap">
@@ -388,12 +392,12 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
                   <button
                     key={cm.stepIndex}
                     onClick={() => setCurrentStep(cm.stepIndex)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition-all ${
+                    className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-mono tabular-nums font-semibold border transition-colors ${
                       currentStep === cm.stepIndex
-                        ? 'border-sky-500 bg-sky-500 text-white'
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]'
                         : cm.classification === 'blunder'
-                        ? 'border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20'
-                        : 'border-amber-500/40 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20'
+                        ? 'border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)] hover:opacity-90'
+                        : 'border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--warning)] hover:opacity-90'
                     }`}
                   >
                     #{cm.stepIndex} {cm.san} ({cm.classification})

@@ -177,18 +177,18 @@ export const OnboardingWizardModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+      <div className="w-full max-w-2xl max-h-[90dvh] flex flex-col rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden">
         {/* Wizard Header & Progress Steps */}
-        <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-orange-600 text-white text-[11px] font-bold">
+        <div className="p-5 sm:p-6 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-xs font-semibold tabular-nums">
                 Step {step} of 4
               </span>
-              <span className="text-xs text-slate-400 font-medium">Everything is editable later</span>
+              <span className="text-xs text-[var(--text-muted)] font-medium">Everything is editable later</span>
             </div>
-            <h3 className="font-black text-xl text-slate-900 dark:text-white mt-1">
+            <h3 className="font-bold text-xl text-[var(--text-primary)] mt-1.5 font-display">
               {step === 1 && 'Biometrics & Units'}
               {step === 2 && 'Training Cadence & Experience'}
               {step === 3 && 'Limitations & Dietary Context'}
@@ -199,30 +199,31 @@ export const OnboardingWizardModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            aria-label="Close onboarding wizard"
+            className="min-h-[44px] min-w-[44px] rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Wizard Content Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-6">
+        <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-6">
           {/* STEP 1: Biometrics & Units */}
           {step === 1 && (
             <div className="space-y-5 animate-fadeIn">
               {/* Unit Toggle */}
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-[var(--text-secondary)]">
                   Preferred Units (Default: Metric kg/cm)
                 </label>
                 <div className="grid grid-cols-2 gap-3 mt-1.5">
                   <button
                     type="button"
                     onClick={() => switchUnits('metric')}
-                    className={`py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-semibold border transition-colors ${
                       units === 'metric'
-                        ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 shadow-sm'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                     }`}
                   >
                     Metric (kg / cm)
@@ -230,10 +231,10 @@ export const OnboardingWizardModal = ({
                   <button
                     type="button"
                     onClick={() => switchUnits('imperial')}
-                    className={`py-2.5 rounded-xl text-xs font-bold border transition-all ${
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-sm font-semibold border transition-colors ${
                       units === 'imperial'
-                        ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 shadow-sm'
-                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                     }`}
                   >
                     Imperial (lbs / inches)
@@ -244,7 +245,7 @@ export const OnboardingWizardModal = ({
               {/* Age & Sex */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Age
                   </label>
                   <input
@@ -253,18 +254,18 @@ export const OnboardingWizardModal = ({
                     max="120"
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
-                    className="w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                    className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Sex (Optional: used only for formulas)
                   </label>
                   <select
                     value={sex}
                     onChange={(e) => setSex(e.target.value)}
-                    className="w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-medium"
+                    className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   >
                     <option value="prefer_not_to_say">Prefer not to say</option>
                     <option value="male">Male</option>
@@ -276,19 +277,19 @@ export const OnboardingWizardModal = ({
               {/* Height & Weight */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Height ({heightUnit})
                   </label>
                   <input
                     type="number"
                     value={height}
                     onChange={(e) => setHeight(e.target.value)}
-                    className="w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                    className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Baseline Weight ({weightUnit})
                   </label>
                   <input
@@ -296,7 +297,7 @@ export const OnboardingWizardModal = ({
                     step="0.1"
                     value={weight}
                     onChange={(e) => setWeight(e.target.value)}
-                    className="w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                    className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
               </div>
@@ -307,10 +308,10 @@ export const OnboardingWizardModal = ({
           {step === 2 && (
             <div className="space-y-5 animate-fadeIn">
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-[var(--text-secondary)]">
                   Calisthenics Training Experience
                 </label>
-                <div className="grid grid-cols-3 gap-3 mt-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-1.5">
                   {[
                     { id: 'beginner', label: 'Beginner', desc: 'Starting out or < 6 months bodyweight' },
                     { id: 'intermediate', label: 'Intermediate', desc: 'Can perform 10+ pushups & clean squats' },
@@ -320,27 +321,27 @@ export const OnboardingWizardModal = ({
                       key={exp.id}
                       type="button"
                       onClick={() => setTrainingExperience(exp.id)}
-                      className={`p-3 rounded-xl border text-left transition-all ${
+                      className={`min-h-[44px] p-3.5 rounded-xl border text-left transition-colors ${
                         trainingExperience === exp.id
-                          ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 shadow-sm'
-                          : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                       }`}
                     >
-                      <div className="font-bold text-xs capitalize">{exp.label}</div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">{exp.desc}</div>
+                      <div className="font-semibold text-sm capitalize text-[var(--text-primary)]">{exp.label}</div>
+                      <div className="text-xs text-[var(--text-muted)] mt-1">{exp.desc}</div>
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-[var(--text-secondary)]">
                   Daily Activity Level
                 </label>
                 <select
                   value={activityLevel}
                   onChange={(e) => setActivityLevel(e.target.value)}
-                  className="w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-medium"
+                  className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
                   <option value="sedentary">Sedentary (desk work, minimal daily steps)</option>
                   <option value="light">Lightly Active (moderate walking, light movement)</option>
@@ -352,7 +353,7 @@ export const OnboardingWizardModal = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Days Available Per Week (1 - 7)
                   </label>
                   <input
@@ -361,13 +362,13 @@ export const OnboardingWizardModal = ({
                     max="7"
                     value={daysPerWeek}
                     onChange={(e) => setDaysPerWeek(e.target.value)}
-                    className="w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                    className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">Recommended: 4-5 days with at least 1 mandatory rest day.</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-1.5">Recommended: 4-5 days with at least 1 mandatory rest day.</p>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Target Minutes Per Session
                   </label>
                   <input
@@ -376,9 +377,9 @@ export const OnboardingWizardModal = ({
                     max="120"
                     value={minutesPerSession}
                     onChange={(e) => setMinutesPerSession(e.target.value)}
-                    className="w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                    className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">Typical Room Zero chamber: 30-35 min condensed, 45 min deep.</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-1.5">Typical Room Zero chamber: 30-35 min condensed, 45 min deep.</p>
                 </div>
               </div>
             </div>
@@ -388,7 +389,7 @@ export const OnboardingWizardModal = ({
           {step === 3 && (
             <div className="space-y-5 animate-fadeIn">
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-[var(--text-secondary)]">
                   Joint Limitations & Injuries (Used strictly to filter out stressing exercises)
                 </label>
                 <div className="mt-2">
@@ -401,7 +402,7 @@ export const OnboardingWizardModal = ({
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-[var(--text-secondary)]">
                   Injury Details / Context (Free text)
                 </label>
                 <input
@@ -409,13 +410,13 @@ export const OnboardingWizardModal = ({
                   value={injuryNotes}
                   onChange={(e) => setInjuryNotes(e.target.value)}
                   placeholder="e.g. Mild right wrist strain under deep extension, prefer pushup bars or fist placement"
-                  className="w-full mt-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs"
+                  className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Dietary Preferences
                   </label>
                   <input
@@ -423,12 +424,12 @@ export const OnboardingWizardModal = ({
                     value={dietaryPreferences}
                     onChange={(e) => setDietaryPreferences(e.target.value)}
                     placeholder="e.g. Omnivore, High Protein, Mediterranean"
-                    className="w-full mt-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs"
+                    className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <label className="text-sm font-medium text-[var(--text-secondary)]">
                     Food Allergies & Sensitivities
                   </label>
                   <input
@@ -436,7 +437,7 @@ export const OnboardingWizardModal = ({
                     value={allergies}
                     onChange={(e) => setAllergies(e.target.value)}
                     placeholder="e.g. Peanuts, lactose, shellfish (or none)"
-                    className="w-full mt-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs"
+                    className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                   />
                 </div>
               </div>
@@ -447,7 +448,7 @@ export const OnboardingWizardModal = ({
           {step === 4 && (
             <div className="space-y-5 animate-fadeIn">
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-[var(--text-secondary)]">
                   Select Primary Transformation Goal
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2">
@@ -459,20 +460,24 @@ export const OnboardingWizardModal = ({
                         key={g.id}
                         type="button"
                         onClick={() => setPrimaryGoal(g.id)}
-                        className={`p-3.5 rounded-2xl border text-left transition-all flex items-start gap-3 ${
+                        className={`min-h-[44px] p-3.5 rounded-xl border text-left transition-colors flex items-start gap-3 ${
                           isSelected
-                            ? 'border-orange-500 bg-orange-500/10 text-orange-900 dark:text-orange-200 shadow-sm'
-                            : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                         }`}
                       >
                         <div
-                          className={`w-9 h-9 rounded-xl bg-gradient-to-br ${g.color} text-white flex items-center justify-center shrink-0 shadow-sm`}
+                          className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected
+                              ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-fg)]'
+                              : 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
+                          }`}
                         >
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="space-y-0.5">
-                          <div className="font-bold text-sm">{g.title}</div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-sans">
+                          <div className="font-semibold text-sm text-[var(--text-primary)]">{g.title}</div>
+                          <div className="text-xs text-[var(--text-muted)]">
                             {g.subtitle}
                           </div>
                         </div>
@@ -483,7 +488,7 @@ export const OnboardingWizardModal = ({
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-[var(--text-secondary)]">
                   Target Weight ({weightUnit}) (Optional)
                 </label>
                 <input
@@ -492,12 +497,12 @@ export const OnboardingWizardModal = ({
                   value={targetWeight}
                   onChange={(e) => setTargetWeight(e.target.value)}
                   placeholder={`e.g. ${isImperial ? '165' : '75'}`}
-                  className="w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-sm font-bold"
+                  className="w-full min-h-[44px] mt-1.5 px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <label className="text-sm font-medium text-[var(--text-secondary)]">
                   Body-Map Focus Areas (Select muscle groups to emphasize)
                 </label>
                 <div className="mt-2">
@@ -513,11 +518,11 @@ export const OnboardingWizardModal = ({
         </div>
 
         {/* Wizard Footer Navigation */}
-        <div className="p-4 sm:p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+            className="min-h-[44px] px-3 py-2 rounded-xl text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors"
           >
             Skip for Now
           </button>
@@ -527,7 +532,7 @@ export const OnboardingWizardModal = ({
               <button
                 type="button"
                 onClick={handleBack}
-                className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-sm font-semibold hover:bg-[var(--bg-elevated)] flex items-center gap-1.5 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" /> Back
               </button>
@@ -537,7 +542,7 @@ export const OnboardingWizardModal = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-sm font-semibold flex items-center gap-1.5 transition-colors"
               >
                 Next <ArrowRight className="w-4 h-4" />
               </button>
@@ -546,7 +551,7 @@ export const OnboardingWizardModal = ({
                 type="button"
                 disabled={isSaving}
                 onClick={handleFinish}
-                className="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-sm flex items-center gap-1.5"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-sm font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
               >
                 <Check className="w-4 h-4" /> {isSaving ? 'Saving...' : 'Save & Finish'}
               </button>

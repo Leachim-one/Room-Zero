@@ -110,6 +110,19 @@
 
     --shadow-sm: 0 1px 2px rgba(28, 26, 23, 0.05);
     --shadow-md: 0 8px 24px rgba(28, 26, 23, 0.10);
+    --shadow-lg: 0 12px 32px rgba(28, 26, 23, 0.12);
+
+    /* Semantic & Component Aliases */
+    --accent-fg: #FFFFFF;
+    --accent-soft: #FFF3ED;
+    --text-on-accent: #FFFFFF;
+    --text-tertiary: #666058;
+    --border-default: #E4DFD5;
+    --success-soft: #ECFDF3;
+    --warning-soft: #FEF8EC;
+    --danger-soft: #FEF1F2;
+    --info-soft: #EFF6FF;
+    --r-xl: 16px;
 
     /* Legacy compatibility header vars */
     --header-height-mobile: 56px;
@@ -166,6 +179,19 @@
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.50);
+
+    /* Semantic & Component Aliases (Dark) */
+    --accent-fg: #14110F;
+    --accent-soft: #2B2019;
+    --text-on-accent: #14110F;
+    --text-tertiary: #9B9489;
+    --border-default: #2E2B27;
+    --success-soft: #17271D;
+    --warning-soft: #282114;
+    --danger-soft: #2B171B;
+    --info-soft: #17202D;
+    --r-xl: 16px;
   }
 
   html {
@@ -730,8 +756,8 @@ body.chess-game-active {
 
 .chess-ctrl-btn {
   min-width: 44px;
-  min-height: 40px;
-  padding: 0.45rem 0.65rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
   border-radius: var(--r-md);
 }
 
@@ -1255,6 +1281,15 @@ html.reduce-motion *::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
   .animate-fade-in,
   .animate-pulse {
     animation: none !important;

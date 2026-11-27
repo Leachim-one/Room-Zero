@@ -285,24 +285,24 @@ export const SettingsPage = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fadeIn">
       {/* Header */}
-      <div className="pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-2 mb-1">
-          <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest font-bold bg-slate-500/10 text-slate-600 dark:text-slate-400 border border-slate-500/20 rounded">
-            System Control
+      <div className="pb-6 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="px-2.5 py-0.5 text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] rounded-lg">
+            System control
           </span>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings & Diagnostics</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] font-display">Settings & Diagnostics</h1>
       </div>
 
       {/* Modules & Features Toggles (N2) */}
       <ModulesFeaturesCard />
 
       {/* AI Health Diagnostics Card (Dev Mode) */}
-      <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Cpu className="w-5 h-5 text-indigo-500" />
-            <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+            <Cpu className="w-5 h-5 text-[var(--accent)] shrink-0" />
+            <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
               Groq AI Overseer Diagnostics
             </h2>
           </div>
@@ -310,9 +310,9 @@ export const SettingsPage = () => {
             type="button"
             onClick={checkAiHealth}
             disabled={checkingAi}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-xs flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2 disabled:opacity-50 transition-colors"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${checkingAi ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${checkingAi ? 'animate-spin' : ''}`} />
             <span>Test Connection</span>
           </button>
         </div>
@@ -322,51 +322,51 @@ export const SettingsPage = () => {
             <div
               className={`p-4 rounded-xl border font-mono text-xs space-y-2 ${
                 aiHealth.ok
-                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400'
+                  ? 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]'
+                  : 'bg-[var(--danger-soft)] border-[var(--danger-border)] text-[var(--danger)]'
               }`}
             >
-              <div className="flex items-center justify-between font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
                 <span>Status: {aiHealth.ok ? 'OPERATIONAL (Groq Online)' : 'FALLBACK ACTIVE (Groq Unreachable)'}</span>
-                {aiHealth.latencyMs && <span>Latency: {aiHealth.latencyMs}ms</span>}
+                {aiHealth.latencyMs && <span className="tabular-nums">Latency: {aiHealth.latencyMs}ms</span>}
               </div>
               <div>Model: {aiHealth.model || 'Unknown'}</div>
               {!aiHealth.ok && (
-                <div className="text-[11px] pt-1 border-t border-rose-500/20">
+                <div className="text-xs pt-1.5 border-t border-[var(--danger-border)]">
                   Reason: {aiHealth.reason}
                 </div>
               )}
               {aiHealth.ok && (
-                <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
+                <div className="text-xs">
                   AI response verified: "{aiHealth.response}"
                 </div>
               )}
             </div>
 
             {aiHealth.resilience && (
-              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 font-mono text-xs space-y-3">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase">Cache Hit Rate</div>
-                    <div className="font-bold text-slate-900 dark:text-white">
+              <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs space-y-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <div className="text-xs text-[var(--text-muted)]">Cache Hit Rate</div>
+                    <div className="font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5">
                       {aiHealth.resilience.cacheHitRatePct ?? 0}% ({aiHealth.resilience.metrics?.cacheHits ?? 0})
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase">Deduped Calls</div>
-                    <div className="font-bold text-slate-900 dark:text-white">
+                  <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <div className="text-xs text-[var(--text-muted)]">Deduped Calls</div>
+                    <div className="font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5">
                       {aiHealth.resilience.metrics?.deduplicatedHits ?? 0}
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase">Key Failovers</div>
-                    <div className="font-bold text-slate-900 dark:text-white">
+                  <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <div className="text-xs text-[var(--text-muted)]">Key Failovers</div>
+                    <div className="font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5">
                       {aiHealth.resilience.metrics?.failoverRotations ?? 0}
                     </div>
                   </div>
-                  <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                    <div className="text-[10px] text-slate-500 uppercase">Est. Daily Load</div>
-                    <div className="font-bold text-slate-900 dark:text-white">
+                  <div className="p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <div className="text-xs text-[var(--text-muted)]">Est. Daily Load</div>
+                    <div className="font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5">
                       ~{aiHealth.resilience.dailyEstimate?.estimatedCachedUpstreamCallsPerDay ?? 11}/day
                     </div>
                   </div>
@@ -374,18 +374,18 @@ export const SettingsPage = () => {
 
                 {Array.isArray(aiHealth.resilience.keys) && aiHealth.resilience.keys.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
+                    <div className="text-xs text-[var(--text-muted)] font-semibold">
                       API Key Pool ({aiHealth.resilience.configuredKeysCount} configured • Rotation {aiHealth.resilience.multiKeyRotationEnabled ? 'Ready' : 'Single-Key'})
                     </div>
                     {aiHealth.resilience.keys.map((k) => (
                       <div
                         key={k.slot}
-                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-[11px]"
+                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-mono tabular-nums"
                       >
-                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                        <span className="font-bold text-[var(--text-primary)]">
                           {k.slot}: {k.maskedKey}
                         </span>
-                        <span className="text-slate-500 dark:text-slate-400">
+                        <span className="text-[var(--text-muted)]">
                           Calls: {k.calls} | 429s: {k.rateLimits} | Cooldown: {k.inCooldown ? `${k.cooldownRemainingSec}s` : 'Ready'}
                         </span>
                       </div>
@@ -396,22 +396,22 @@ export const SettingsPage = () => {
             )}
           </div>
         ) : (
-          <div className="text-xs font-mono text-slate-400">Probing AI status...</div>
+          <div className="text-xs text-[var(--text-muted)]">Probing AI status...</div>
         )}
       </div>
 
       {/* Units, Audio & Accessibility Preferences */}
       <div
         data-testid="settings-preferences-card"
-        className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-5"
+        className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5"
       >
-        <div className="flex items-center gap-2.5">
-          <Sliders className="w-5 h-5 text-cyan-500" />
+        <div className="flex items-start gap-2.5">
+          <Sliders className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
           <div>
-            <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+            <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
               Units, Audio & Accessibility
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Persisted across reloads for Cardio GPS, Body Forge strength tracking, and TTS drills.
             </p>
           </div>
@@ -419,8 +419,8 @@ export const SettingsPage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Distance Unit */}
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-2">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+            <div className="text-xs text-[var(--text-secondary)] font-semibold">
               Distance Unit
             </div>
             <div className="flex gap-2">
@@ -430,10 +430,10 @@ export const SettingsPage = () => {
                   type="button"
                   data-testid={`pref-distance-${unit}`}
                   onClick={() => updatePreference('distanceUnit', unit)}
-                  className={`flex-1 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                  className={`flex-1 min-h-[44px] py-2 rounded-xl border text-xs font-semibold uppercase transition-colors ${
                     preferences.distanceUnit === unit
-                      ? 'bg-cyan-600 text-white border-cyan-500'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                   }`}
                 >
                   {unit}
@@ -443,8 +443,8 @@ export const SettingsPage = () => {
           </div>
 
           {/* Weight Unit */}
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-2">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+            <div className="text-xs text-[var(--text-secondary)] font-semibold">
               Weight Unit
             </div>
             <div className="flex gap-2">
@@ -454,10 +454,10 @@ export const SettingsPage = () => {
                   type="button"
                   data-testid={`pref-weight-${unit}`}
                   onClick={() => updatePreference('weightUnit', unit)}
-                  className={`flex-1 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                  className={`flex-1 min-h-[44px] py-2 rounded-xl border text-xs font-semibold uppercase transition-colors ${
                     preferences.weightUnit === unit
-                      ? 'bg-cyan-600 text-white border-cyan-500'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                   }`}
                 >
                   {unit}
@@ -467,8 +467,8 @@ export const SettingsPage = () => {
           </div>
 
           {/* Audio Voice Speed */}
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-2">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+            <div className="text-xs text-[var(--text-secondary)] font-semibold">
               TTS Voice Speed
             </div>
             <div className="flex gap-1.5">
@@ -481,10 +481,10 @@ export const SettingsPage = () => {
                     updatePreference('voiceSpeed', speed);
                     voiceAudioService.updateSettings({ speechRate: speed });
                   }}
-                  className={`flex-1 py-1.5 rounded-lg border font-mono text-xs font-bold transition-colors ${
+                  className={`flex-1 min-h-[44px] py-2 rounded-xl border font-mono tabular-nums text-xs font-semibold transition-colors ${
                     Number(preferences.voiceSpeed) === speed
-                      ? 'bg-cyan-600 text-white border-cyan-500'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                   }`}
                 >
                   {speed}x
@@ -499,21 +499,21 @@ export const SettingsPage = () => {
             type="button"
             data-testid="pref-reduced-motion-toggle"
             onClick={() => updatePreference('reducedMotion', !preferences.reducedMotion)}
-            className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-left hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+            className="min-h-[44px] flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left hover:border-[var(--border-default)] transition-colors"
           >
             <div>
-              <div className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+              <div className="text-xs font-bold text-[var(--text-primary)]">
                 Reduced Motion
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-[var(--text-muted)] mt-0.5">
                 Minimize transitions and UI animations
               </div>
             </div>
             <span
-              className={`px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase ${
+              className={`px-3 py-1 rounded-lg text-xs font-semibold shrink-0 ${
                 preferences.reducedMotion
-                  ? 'bg-cyan-600 text-white'
-                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                  : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]'
               }`}
             >
               {preferences.reducedMotion ? 'ON' : 'OFF'}
@@ -524,21 +524,21 @@ export const SettingsPage = () => {
             type="button"
             data-testid="pref-high-contrast-toggle"
             onClick={() => updatePreference('highContrastOutdoor', !preferences.highContrastOutdoor)}
-            className="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-left hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+            className="min-h-[44px] flex items-center justify-between gap-3 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-left hover:border-[var(--border-default)] transition-colors"
           >
             <div>
-              <div className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+              <div className="text-xs font-bold text-[var(--text-primary)]">
                 High-Contrast Outdoor Mode
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-[var(--text-muted)] mt-0.5">
                 Boost HUD legibility under direct sunlight
               </div>
             </div>
             <span
-              className={`px-2.5 py-1 rounded-md font-mono text-[11px] font-bold uppercase ${
+              className={`px-3 py-1 rounded-lg text-xs font-semibold shrink-0 ${
                 preferences.highContrastOutdoor
-                  ? 'bg-cyan-600 text-white'
-                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                  : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]'
               }`}
             >
               {preferences.highContrastOutdoor ? 'ON' : 'OFF'}
@@ -562,16 +562,16 @@ export const SettingsPage = () => {
       {/* Body Forge Exertion Logging Mode & Quiet Hours (hidden cleanly when Body Forge is turned off) */}
       {bodyweightEnabled && (
         <>
-          {/* Body Forge Exertion Logging Mode (R1 C4) */}
-          <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4">
+          {/* Body Forge Exertion Logging Mode */}
+          <div className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <Zap className="w-5 h-5 text-orange-500" />
+              <div className="flex items-start gap-2.5">
+                <Zap className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
                 <div>
-                  <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+                  <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
                     Body Forge Exertion Logging Mode
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
                     Choose Quick (per-exercise + session effort, fastest) or Detailed (adds per-set RPE inside sets).
                   </p>
                 </div>
@@ -583,10 +583,10 @@ export const SettingsPage = () => {
                   disabled={savingRpeMode}
                   data-testid="settings-rpe-quick-btn"
                   onClick={() => handleSaveRpeMode('quick')}
-                  className={`px-3 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                  className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                     rpeMode === 'quick'
-                      ? 'bg-orange-600 text-white border-orange-500'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   Quick (Default)
@@ -596,10 +596,10 @@ export const SettingsPage = () => {
                   disabled={savingRpeMode}
                   data-testid="settings-rpe-detailed-btn"
                   onClick={() => handleSaveRpeMode('detailed')}
-                  className={`px-3 py-1.5 rounded-lg border font-mono text-xs font-bold uppercase transition-colors ${
+                  className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                     rpeMode === 'detailed'
-                      ? 'bg-orange-600 text-white border-orange-500'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   Detailed
@@ -608,116 +608,116 @@ export const SettingsPage = () => {
             </div>
           </div>
 
-          {/* Body Forge Quiet Hours & Night Schedule (TG8) */}
+          {/* Body Forge Quiet Hours & Night Schedule */}
           <div
             data-testid="settings-quiet-hours-card"
-            className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
+            className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4"
           >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              Body Forge Quiet Hours Schedule
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Automatically defaults Quiet Mode (silent, low-impact exercises + captions-first voice) during local rest hours.
-            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
+                  Body Forge Quiet Hours Schedule
+                </h2>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  Automatically defaults Quiet Mode (silent, low-impact exercises + captions-first voice) during local rest hours.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                data-testid="quiet-hours-enabled-toggle"
+                onClick={() =>
+                  updatePreference('quietHours', {
+                    ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
+                    enabled: !(preferences.quietHours?.enabled ?? true),
+                  })
+                }
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border transition-colors shrink-0 ${
+                  (preferences.quietHours?.enabled ?? true)
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                }`}
+              >
+                {(preferences.quietHours?.enabled ?? true) ? 'Quiet Hours ON' : 'Quiet Hours OFF'}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs">
+              <div>
+                <span className="font-semibold text-[var(--text-primary)] block">
+                  Guided Start Voice Guidance (Default ON)
+                </span>
+                <span className="text-xs text-[var(--text-muted)] mt-0.5 block">
+                  Speaks exercise intro, 3-2-1 countdown, and tempo cues automatically (automatically uses captions + vibration in Quiet Mode).
+                </span>
+              </div>
+              <button
+                type="button"
+                data-testid="settings-voice-default-toggle"
+                onClick={() => {
+                  const next = !voiceDefaultEnabled;
+                  setVoiceDefaultEnabled(next);
+                  voiceAudioService.setVoiceEnabled(next);
+                }}
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border transition-colors shrink-0 ${
+                  voiceDefaultEnabled
+                    ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                }`}
+              >
+                {voiceDefaultEnabled ? 'Voice ON' : 'Voice OFF'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label className="min-h-[44px] flex items-center justify-between gap-2 p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                <span className="font-semibold text-[var(--text-primary)]">Start Time (Local)</span>
+                <input
+                  type="time"
+                  data-testid="quiet-hours-start-input"
+                  value={preferences.quietHours?.start || '22:00'}
+                  onChange={(e) =>
+                    updatePreference('quietHours', {
+                      ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
+                      start: e.target.value,
+                    })
+                  }
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-mono tabular-nums text-base"
+                />
+              </label>
+              <label className="min-h-[44px] flex items-center justify-between gap-2 p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                <span className="font-semibold text-[var(--text-primary)]">End Time (Local)</span>
+                <input
+                  type="time"
+                  data-testid="quiet-hours-end-input"
+                  value={preferences.quietHours?.end || '07:00'}
+                  onChange={(e) =>
+                    updatePreference('quietHours', {
+                      ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
+                      end: e.target.value,
+                    })
+                  }
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-mono tabular-nums text-base"
+                />
+              </label>
+            </div>
           </div>
-
-          <button
-            type="button"
-            data-testid="quiet-hours-enabled-toggle"
-            onClick={() =>
-              updatePreference('quietHours', {
-                ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
-                enabled: !(preferences.quietHours?.enabled ?? true),
-              })
-            }
-            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase border transition-colors shrink-0 ${
-              (preferences.quietHours?.enabled ?? true)
-                ? 'bg-indigo-600 text-white border-indigo-500'
-                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
-            }`}
-          >
-            {(preferences.quietHours?.enabled ?? true) ? 'Quiet Hours ON' : 'Quiet Hours OFF'}
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 text-xs font-mono">
-          <div>
-            <span className="font-bold text-slate-800 dark:text-slate-200 block">
-              Guided Start Voice Guidance (Default ON)
-            </span>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-sans">
-              Speaks exercise intro, 3-2-1 countdown, and tempo cues automatically (automatically uses captions + vibration in Quiet Mode).
-            </span>
-          </div>
-          <button
-            type="button"
-            data-testid="settings-voice-default-toggle"
-            onClick={() => {
-              const next = !voiceDefaultEnabled;
-              setVoiceDefaultEnabled(next);
-              voiceAudioService.setVoiceEnabled(next);
-            }}
-            className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase border transition-colors shrink-0 ${
-              voiceDefaultEnabled
-                ? 'bg-emerald-600 text-white border-emerald-500'
-                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
-            }`}
-          >
-            {voiceDefaultEnabled ? 'Voice ON' : 'Voice OFF'}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60">
-            <span className="font-bold text-slate-700 dark:text-slate-300">Start Time (Local)</span>
-            <input
-              type="time"
-              data-testid="quiet-hours-start-input"
-              value={preferences.quietHours?.start || '22:00'}
-              onChange={(e) =>
-                updatePreference('quietHours', {
-                  ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
-                  start: e.target.value,
-                })
-              }
-              className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-            />
-          </label>
-          <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60">
-            <span className="font-bold text-slate-700 dark:text-slate-300">End Time (Local)</span>
-            <input
-              type="time"
-              data-testid="quiet-hours-end-input"
-              value={preferences.quietHours?.end || '07:00'}
-              onChange={(e) =>
-                updatePreference('quietHours', {
-                  ...(preferences.quietHours || { enabled: true, start: '22:00', end: '07:00' }),
-                  end: e.target.value,
-                })
-              }
-              className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-            />
-          </label>
-        </div>
-      </div>
         </>
       )}
 
       {/* Portable Data Backup (JSON Export / Import) */}
       <div
         data-testid="settings-backup-card"
-        className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-4"
+        className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Download className="w-5 h-5 text-emerald-500" />
+          <div className="flex items-start gap-2.5">
+            <Download className="w-5 h-5 text-[var(--success)] shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+              <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
                 Portable Data Backup
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
                 Download your track states, progress events, SRS missed words, and training logs as portable JSON, or restore from backup.
               </p>
             </div>
@@ -729,14 +729,14 @@ export const SettingsPage = () => {
               data-testid="settings-export-json-btn"
               onClick={handleExportJson}
               disabled={isExporting}
-              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--success)] hover:opacity-90 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 transition-opacity"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-4 h-4" />
               <span>{isExporting ? 'Exporting...' : 'Export JSON'}</span>
             </button>
 
-            <label className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors">
-              <Upload className="w-3.5 h-3.5" />
+            <label className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer transition-colors">
+              <Upload className="w-4 h-4" />
               <span>{isImporting ? 'Importing...' : 'Import JSON'}</span>
               <input
                 ref={importInputRef}
@@ -754,10 +754,10 @@ export const SettingsPage = () => {
         {backupStatus && (
           <div
             data-testid="settings-backup-status"
-            className={`p-3 rounded-xl border font-mono text-xs ${
+            className={`p-3.5 rounded-xl border text-xs ${
               backupStatus.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+                ? 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]'
+                : 'bg-[var(--danger-soft)] border-[var(--danger-border)] text-[var(--danger)]'
             }`}
           >
             {backupStatus.message}
@@ -768,30 +768,30 @@ export const SettingsPage = () => {
       {/* App Version & Level-Up Changelog */}
       <div
         data-testid="settings-version-card"
-        className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-3"
+        className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3"
       >
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <Info className="w-5 h-5 text-slate-500 dark:text-slate-400" />
-            <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+            <Info className="w-5 h-5 text-[var(--text-muted)] shrink-0" />
+            <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
               White Room Build & Release Notes
             </h2>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-mono text-[11px] font-bold">
+          <span className="px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] font-mono text-xs font-semibold">
             v2.4.0 — Adaptive Crucible
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-slate-600 dark:text-slate-300">
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
-            Account: <span className="font-bold text-slate-900 dark:text-white">{user?.email || 'Unknown'}</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[var(--text-secondary)]">
+          <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+            Account: <span className="font-mono font-semibold text-[var(--text-primary)]">{user?.email || 'Unknown'}</span>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
-            Timezone: <span className="font-bold text-slate-900 dark:text-white">{user?.timezone || 'Africa/Lagos'}</span>
+          <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+            Timezone: <span className="font-mono font-semibold text-[var(--text-primary)]">{user?.timezone || 'Africa/Lagos'}</span>
           </div>
         </div>
 
-        <ul className="text-xs text-slate-500 dark:text-slate-400 space-y-1 list-disc list-inside">
+        <ul className="text-xs text-[var(--text-muted)] space-y-1 list-disc list-inside leading-relaxed">
           <li>Unified Progress Events backbone + Groq resilience cache/dedupe/failover pool</li>
           <li>Chess Lab 25-tier calibrated bot ladder, GM character profiles, stars & Glicko-1</li>
           <li>Separated Cognitive Drills, dynamic EN/FR word engine, SM-2 SRS & Igbo Tonality Studio</li>
@@ -800,15 +800,15 @@ export const SettingsPage = () => {
       </div>
 
       {/* Danger Zone: Scoped Account Reset & Quick Calibration */}
-      <div className="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/5 shadow-sm space-y-6">
+      <div className="p-5 sm:p-6 rounded-2xl border border-[var(--danger-border)] bg-[var(--bg-surface)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400">
-            <ShieldAlert className="w-6 h-6 shrink-0" />
+          <div className="flex items-start gap-3 text-[var(--danger)]">
+            <ShieldAlert className="w-6 h-6 shrink-0 mt-0.5" />
             <div>
-              <h2 className="font-mono text-base font-bold uppercase tracking-wider">
+              <h2 className="text-base font-bold font-display">
                 Danger Zone: Scoped Reset & Calibration
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                 Reset training data to recalibrate your baseline. Operations are irreversible.
               </p>
             </div>
@@ -820,9 +820,9 @@ export const SettingsPage = () => {
               type="button"
               onClick={handleResetChessRating}
               disabled={isResettingChess}
-              className="px-3.5 py-2 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all disabled:opacity-50 shrink-0"
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-default)] text-xs font-semibold flex items-center gap-2 transition-colors disabled:opacity-50 shrink-0"
             >
-              <Crown className="w-3.5 h-3.5 text-amber-500" />
+              <Crown className="w-4 h-4 text-[var(--warning)]" />
               <span>{isResettingChess ? 'Recalibrating...' : 'Reset Chess Rating to 400'}</span>
             </button>
           )}
@@ -831,7 +831,7 @@ export const SettingsPage = () => {
         {chessResetResult && (
           <div
             data-testid="chess-reset-success-alert"
-            className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono flex items-center gap-2"
+            className="p-3.5 rounded-xl bg-[var(--success-soft)] border border-[var(--success-border)] text-[var(--success)] text-xs flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>Chess ratings recalibrated to 400 (provisional) successfully!</span>
@@ -839,18 +839,18 @@ export const SettingsPage = () => {
         )}
 
         {error && (
-          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-mono">
+          <div className="p-3.5 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--danger)] text-xs">
             {error}
           </div>
         )}
 
         {resetResult && (
-          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-mono space-y-2">
+          <div className="p-4 rounded-xl bg-[var(--success-soft)] border border-[var(--success-border)] text-[var(--success)] text-xs space-y-2">
             <div className="flex items-center gap-2 font-bold">
               <CheckCircle2 className="w-4 h-4" />
               <span>Reset successfully completed for scope: {resetResult.scope}</span>
             </div>
-            <pre className="text-[11px] bg-white/40 dark:bg-black/20 p-2.5 rounded-lg overflow-x-auto">
+            <pre className="text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] p-2.5 rounded-lg overflow-x-auto">
               {JSON.stringify(resetResult.deletedCounts, null, 2)}
             </pre>
           </div>
@@ -859,13 +859,13 @@ export const SettingsPage = () => {
         <form onSubmit={handleExecuteReset} className="space-y-4">
           {/* Scope Selector */}
           <div>
-            <label className="block text-xs font-mono font-bold uppercase text-slate-700 dark:text-slate-300 mb-2">
+            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
               Select Reset Scope
             </label>
             <select
               value={scope}
               onChange={(e) => setScope(e.target.value)}
-              className="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--danger)]"
             >
               <option value="everything">Everything (Return to Day 1 baseline)</option>
               <option value="cs">CS Track (Wipe completed topics & projects)</option>
@@ -876,25 +876,25 @@ export const SettingsPage = () => {
               <option value="calendar">Calendar Events & Reminders (Personal dates & subscriptions)</option>
               <option value="instructors">Instructor Messages (Purge feedback logs)</option>
             </select>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-1.5 leading-relaxed">
+            <p className="text-xs text-[var(--text-muted)] mt-1.5 leading-relaxed">
               {scopeDescriptions[scope]}
             </p>
           </div>
 
           {scope === 'everything' && (
-            <label className="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 cursor-pointer text-xs">
+            <label className="min-h-[44px] flex items-start gap-2.5 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] cursor-pointer text-xs">
               <input
                 type="checkbox"
                 data-testid="reset-also-settings-checkbox"
                 checked={alsoResetSettings}
                 onChange={(e) => setAlsoResetSettings(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 dark:border-slate-700 text-rose-600 focus:ring-rose-500"
+                className="mt-0.5 w-4 h-4 rounded accent-[var(--danger)]"
               />
               <div>
-                <span className="font-mono font-bold text-slate-800 dark:text-slate-200 block">
+                <span className="font-semibold text-[var(--text-primary)] block">
                   Also reset settings
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="text-xs text-[var(--text-muted)]">
                   Leave unchecked to preserve your Modules & Features toggles and display preferences during a full reset.
                 </span>
               </div>
@@ -903,15 +903,15 @@ export const SettingsPage = () => {
 
           {/* Type RESET Confirmation */}
           <div>
-            <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-1">
-              Type <strong className="text-rose-600 dark:text-rose-400 font-bold">RESET</strong> to confirm:
+            <label className="block text-xs text-[var(--text-secondary)] mb-1.5">
+              Type <strong className="text-[var(--danger)] font-bold">RESET</strong> to confirm:
             </label>
             <input
               type="text"
               value={confirmationInput}
               onChange={(e) => setConfirmationInput(e.target.value)}
               placeholder="RESET"
-              className="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--danger)]"
             />
           </div>
 
@@ -919,9 +919,9 @@ export const SettingsPage = () => {
           <button
             type="submit"
             disabled={confirmationInput !== 'RESET' || isResetting}
-            className="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-mono text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-sm"
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[var(--danger)] hover:opacity-90 disabled:opacity-40 text-white text-sm font-semibold transition-opacity flex items-center justify-center gap-2"
           >
-            <RotateCcw className={`w-3.5 h-3.5 ${isResetting ? 'animate-spin' : ''}`} />
+            <RotateCcw className={`w-4 h-4 ${isResetting ? 'animate-spin' : ''}`} />
             <span>{isResetting ? 'Executing Reset...' : `Execute ${scope.toUpperCase()} Reset`}</span>
           </button>
         </form>

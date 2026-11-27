@@ -119,26 +119,28 @@ export const CardioSummaryModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm overflow-y-auto"
       data-testid="cardio-summary-modal"
+      role="dialog"
+      aria-modal="true"
     >
-      <div className="relative w-full max-w-2xl bg-white dark:bg-[#0c1220] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto space-y-5 p-5 sm:p-6 text-slate-900 dark:text-white">
+      <div className="relative w-full max-w-2xl bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-lg)] overflow-hidden my-auto space-y-5 p-5 sm:p-6 text-[var(--text-primary)]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
-              <Award className="w-6 h-6" />
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)]">
                   Road Work Completed
                 </span>
-                <span className="text-xs font-mono text-slate-400">
+                <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
                   {formattedCompletedTime} WAT
                 </span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black tracking-tight mt-0.5">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight mt-1 font-display">
                 Session Performance Debrief
               </h2>
             </div>
@@ -148,7 +150,8 @@ export const CardioSummaryModal = ({
             type="button"
             data-testid="close-summary-modal-btn"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors shrink-0"
+            aria-label="Close session summary"
           >
             <X className="w-5 h-5" />
           </button>
@@ -158,10 +161,10 @@ export const CardioSummaryModal = ({
         {brokenBests && brokenBests.length > 0 && (
           <div
             data-testid="summary-pr-celebrations"
-            className="p-4 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-transparent space-y-2 animate-bounce-subtle"
+            className="p-4 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)] space-y-2"
           >
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-black font-mono text-xs uppercase tracking-wider">
-              <Sparkles className="w-4 h-4 fill-current" />
+            <div className="flex items-center gap-2 text-[var(--warning)] font-semibold text-xs">
+              <Sparkles className="w-4 h-4 shrink-0" />
               <span>Personal Record Achieved!</span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -169,9 +172,9 @@ export const CardioSummaryModal = ({
                 <span
                   key={idx}
                   data-testid="pr-badge"
-                  className="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-900 dark:text-amber-200 font-mono text-xs font-bold flex items-center gap-1.5"
+                  className="px-3 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--warning-border)] text-[var(--text-primary)] font-mono text-xs font-semibold flex items-center gap-1.5"
                 >
-                  <Award className="w-3.5 h-3.5 text-amber-500" />
+                  <Award className="w-3.5 h-3.5 text-[var(--warning)] shrink-0" />
                   <span>
                     {pr.category}: {pr.timeSec ? formatPace(pr.timeSec) : `${(pr.meters / 1000).toFixed(2)} km`}
                   </span>
@@ -183,46 +186,46 @@ export const CardioSummaryModal = ({
 
         {/* Main 4 Metric Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40">
-            <span className="text-[10px] font-mono uppercase text-slate-400 block">Distance</span>
-            <span className="text-xl sm:text-2xl font-black font-mono text-orange-600 dark:text-orange-400 mt-0.5 block" data-testid="summary-modal-distance">
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <span className="text-xs font-medium text-[var(--text-secondary)] block">Distance</span>
+            <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--accent)] mt-0.5 block" data-testid="summary-modal-distance">
               {distKm.toFixed(2)} km
             </span>
-            <span className="text-[10px] font-mono text-slate-500">
+            <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
               ({Math.round(totalMeters).toLocaleString()} m)
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40">
-            <span className="text-[10px] font-mono uppercase text-slate-400 block">Moving Time</span>
-            <span className="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white mt-0.5 block" data-testid="summary-modal-moving-time">
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <span className="text-xs font-medium text-[var(--text-secondary)] block">Moving Time</span>
+            <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5 block" data-testid="summary-modal-moving-time">
               {formatDuration(movingTimeSec)}
             </span>
-            <span className="text-[10px] font-mono text-slate-500">
+            <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
               Elapsed: {formatDuration(elapsedTimeSec)}
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40">
-            <span className="text-[10px] font-mono uppercase text-slate-400 block">Average Pace</span>
-            <span className="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white mt-0.5 block" data-testid="summary-modal-avg-pace">
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <span className="text-xs font-medium text-[var(--text-secondary)] block">Average Pace</span>
+            <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5 block" data-testid="summary-modal-avg-pace">
               {formatPace(avgPaceSec)}
             </span>
-            <span className="text-[10px] font-mono text-slate-500">Rolling base</span>
+            <span className="text-xs font-mono text-[var(--text-secondary)]">Rolling base</span>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40">
-            <span className="text-[10px] font-mono uppercase text-slate-400 block">Caloric Output</span>
-            <span className="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white mt-0.5 block">
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <span className="text-xs font-medium text-[var(--text-secondary)] block">Energy Burn</span>
+            <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5 block">
               ~{Math.round(distKm * 65)} kcal
             </span>
-            <span className="text-[10px] font-mono text-slate-500">Cadence burn</span>
+            <span className="text-xs font-mono text-[var(--text-secondary)]">Estimated</span>
           </div>
         </div>
 
         {/* Offline-Safe Vector SVG Route & Track Preview */}
         <div
-          className="relative w-full h-[200px] rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-100 dark:bg-[#070a12] flex items-center justify-center"
+          className="relative w-full h-[200px] rounded-xl border border-[var(--border-subtle)] overflow-hidden bg-[var(--bg-canvas)] flex items-center justify-center"
           data-testid="summary-svg-preview"
         >
           {svgPreview ? (
@@ -236,8 +239,7 @@ export const CardioSummaryModal = ({
                   <path
                     d="M 24 0 L 0 0 0 24"
                     fill="none"
-                    stroke="currentColor"
-                    className="text-slate-300/40 dark:text-slate-800/60"
+                    stroke="var(--border-subtle)"
                     strokeWidth="0.75"
                   />
                 </pattern>
@@ -247,7 +249,7 @@ export const CardioSummaryModal = ({
                 <path
                   d={svgPreview.plannedPath}
                   fill="none"
-                  stroke="#f97316"
+                  stroke="#E06D3B"
                   strokeWidth="3"
                   strokeDasharray="6 5"
                   strokeLinecap="round"
@@ -258,7 +260,7 @@ export const CardioSummaryModal = ({
                 <path
                   d={svgPreview.trackPath}
                   fill="none"
-                  stroke="#10b981"
+                  stroke="#3E9E72"
                   strokeWidth="4.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -266,11 +268,11 @@ export const CardioSummaryModal = ({
               )}
               {svgPreview.kmDots.map((dot) => (
                 <g key={dot.km} transform={`translate(${dot.xy[0]}, ${dot.xy[1]})`}>
-                  <circle r="8" fill="#0b1220" stroke="#34d399" strokeWidth="1.5" />
+                  <circle r="8" fill="#181613" stroke="#3E9E72" strokeWidth="1.5" />
                   <text
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fill="#ecfdf5"
+                    fill="#F5F2EC"
                     fontSize="8"
                     fontFamily="monospace"
                     fontWeight="bold"
@@ -284,7 +286,7 @@ export const CardioSummaryModal = ({
                   cx={svgPreview.startXY[0]}
                   cy={svgPreview.startXY[1]}
                   r="5.5"
-                  fill="#10b981"
+                  fill="#3E9E72"
                   stroke="#ffffff"
                   strokeWidth="2"
                 />
@@ -294,28 +296,28 @@ export const CardioSummaryModal = ({
                   cx={svgPreview.endXY[0]}
                   cy={svgPreview.endXY[1]}
                   r="5.5"
-                  fill="#f97316"
+                  fill="#E06D3B"
                   stroke="#ffffff"
                   strokeWidth="2"
                 />
               )}
             </svg>
           ) : (
-            <span className="text-xs font-mono text-slate-400">
+            <span className="text-xs font-mono text-[var(--text-secondary)]">
               GPS Track Preview Unavailable
             </span>
           )}
-          <div className="absolute bottom-2 left-2 z-10 px-2.5 py-1 rounded bg-black/75 text-[10px] font-mono text-white backdrop-blur-sm">
-            <span>● Start • ● Finish • Track Trace</span>
+          <div className="absolute bottom-2 left-2 z-10 px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--text-primary)]">
+            <span>Start • Finish • Track Trace</span>
           </div>
         </div>
 
         {/* Save Track as Reusable Route (Free Run & Custom) */}
         {onSaveAsRoute && (
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-              <RouteIcon className="w-4 h-4 text-emerald-500" />
-              <span>Save GPS Track as Reusable Route</span>
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+              <RouteIcon className="w-4 h-4 text-[var(--success)]" />
+              <span>Save GPS track as reusable route</span>
             </div>
 
             {isAdequateForRoute ? (
@@ -327,20 +329,20 @@ export const CardioSummaryModal = ({
                   onChange={(e) => setRouteName(e.target.value)}
                   placeholder="Route name (e.g. Evening Marina 5K)"
                   disabled={isRouteSaved || isSavingRoute}
-                  className="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0c1220] text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
                 <button
                   type="button"
                   data-testid="save-as-route-btn"
                   disabled={isRouteSaved || isSavingRoute}
                   onClick={() => onSaveAsRoute(routeName)}
-                  className={`min-h-[38px] px-4 py-2 rounded-lg font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all ${
+                  className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
                     isRouteSaved
-                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40'
-                      : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                      ? 'bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)]'
+                      : 'bg-[var(--success)] hover:opacity-90 text-white'
                   }`}
                 >
-                  <BookmarkPlus className="w-4 h-4" />
+                  <BookmarkPlus className="w-4 h-4 shrink-0" />
                   <span>
                     {isRouteSaved
                       ? 'Saved to Routes'
@@ -353,7 +355,7 @@ export const CardioSummaryModal = ({
             ) : (
               <div
                 data-testid="free-run-inadequate-notice"
-                className="text-xs text-slate-500 dark:text-slate-400 font-sans"
+                className="text-xs text-[var(--text-secondary)]"
               >
                 Cover at least 0.30 km (300 m) with 3+ GPS points to save this track as a reusable route.
               </div>
@@ -363,16 +365,16 @@ export const CardioSummaryModal = ({
 
         {/* Tab Toggle: Per-Kilometre Splits vs. Pace Chart */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-1">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 data-testid="summary-tab-splits"
                 onClick={() => setActiveTab('splits')}
-                className={`text-xs font-mono font-bold uppercase tracking-wider pb-1 transition-colors border-b-2 ${
+                className={`min-h-[44px] px-2 text-xs font-semibold transition-colors border-b-2 ${
                   activeTab === 'splits'
-                    ? 'border-orange-500 text-orange-600 dark:text-orange-400'
-                    : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+                    ? 'border-[var(--accent)] text-[var(--accent)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 Kilometre Splits ({splits.length})
@@ -381,10 +383,10 @@ export const CardioSummaryModal = ({
                 type="button"
                 data-testid="summary-tab-chart"
                 onClick={() => setActiveTab('chart')}
-                className={`text-xs font-mono font-bold uppercase tracking-wider pb-1 transition-colors border-b-2 ${
+                className={`min-h-[44px] px-2 text-xs font-semibold transition-colors border-b-2 ${
                   activeTab === 'chart'
-                    ? 'border-orange-500 text-orange-600 dark:text-orange-400'
-                    : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+                    ? 'border-[var(--accent)] text-[var(--accent)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 Pace Progression Chart
@@ -395,7 +397,7 @@ export const CardioSummaryModal = ({
           {activeTab === 'splits' ? (
             <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1 font-mono text-xs [scrollbar-width:thin]" data-testid="splits-list">
               {splits.length === 0 ? (
-                <div className="text-center py-4 text-slate-400 font-sans text-xs">
+                <div className="text-center py-4 text-[var(--text-secondary)] font-sans text-xs">
                   Run duration was under 1 kilometre; single split logged.
                 </div>
               ) : (
@@ -403,25 +405,25 @@ export const CardioSummaryModal = ({
                   <div
                     key={idx}
                     data-testid={`split-row-${s.km}`}
-                    className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 flex items-center justify-between"
+                    className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-center justify-between gap-2"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center font-bold text-[11px]">
+                      <span className="w-6 h-6 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center font-semibold text-xs">
                         {s.km}
                       </span>
-                      <span className="font-bold text-slate-800 dark:text-slate-200">
+                      <span className="font-semibold text-[var(--text-primary)] font-sans">
                         Kilometre {s.km}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-4 text-right">
+                    <div className="flex items-center gap-4 text-right tabular-nums">
                       <div>
-                        <span className="text-[10px] text-slate-400 block">Split Time</span>
-                        <span className="font-bold">{formatDuration(s.splitTimeSec)}</span>
+                        <span className="text-xs text-[var(--text-secondary)] font-sans block">Split Time</span>
+                        <span className="font-semibold">{formatDuration(s.splitTimeSec)}</span>
                       </div>
                       <div>
-                        <span className="text-[10px] text-slate-400 block">Pace</span>
-                        <span className="font-bold text-orange-600 dark:text-orange-400">
+                        <span className="text-xs text-[var(--text-secondary)] font-sans block">Pace</span>
+                        <span className="font-semibold text-[var(--accent)]">
                           {formatPace(s.splitPaceSecPerKm)}
                         </span>
                       </div>
@@ -431,24 +433,24 @@ export const CardioSummaryModal = ({
               )}
             </div>
           ) : (
-            <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2" data-testid="pace-chart">
-              <span className="text-[10px] font-mono uppercase text-slate-400 block">
-                Pace Consistency (Lower is Faster)
+            <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2" data-testid="pace-chart">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">
+                Pace consistency (lower bar is faster)
               </span>
-              <div className="flex items-end gap-3 h-24 pt-2 pb-1">
+              <div className="flex items-end gap-3 h-28 pt-2 pb-1">
                 {splits.map((s, idx) => {
                   const paceRatio = Math.min(1, Math.max(0.2, (s.splitPaceSecPerKm || 300) / maxPaceSec));
                   const barHeightPercent = Math.round(paceRatio * 100);
                   return (
                     <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                      <span className="text-[9px] font-mono text-slate-400">
+                      <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
                         {Math.floor((s.splitPaceSecPerKm || 300) / 60)}:{String(Math.round((s.splitPaceSecPerKm || 300) % 60)).padStart(2, '0')}
                       </span>
                       <div
-                        className="w-full bg-orange-500 dark:bg-orange-600 rounded-t-md transition-all"
+                        className="w-full bg-[var(--accent)] rounded-t-md transition-all"
                         style={{ height: `${barHeightPercent}%` }}
                       />
-                      <span className="text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300">
+                      <span className="text-xs font-mono font-semibold text-[var(--text-primary)]">
                         K{s.km}
                       </span>
                     </div>
@@ -460,11 +462,11 @@ export const CardioSummaryModal = ({
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono font-bold uppercase tracking-wider transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-semibold transition-colors"
           >
             Close
           </button>
@@ -475,7 +477,7 @@ export const CardioSummaryModal = ({
               data-testid="save-run-log-btn"
               onClick={onSaveToLog}
               disabled={isSaving}
-              className="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center gap-2 transition-colors disabled:opacity-50"
             >
               <BookmarkCheck className="w-4 h-4" />
               <span>{isSaving ? 'Logging to DB...' : 'Save & Log Run'}</span>

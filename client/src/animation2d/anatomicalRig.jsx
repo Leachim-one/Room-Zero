@@ -854,7 +854,12 @@ function fillRoundedRectCanvas(ctx, x, y, w, h, r, fill, stroke, lineWidth = 1) 
   }
 }
 
-function drawPropsCanvas(ctx, propsList, wallGrad) {
+function isStudioDarkMode() {
+  return typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+}
+
+function drawPropsCanvas(ctx, propsList, wallGrad, isDark = false) {
+  const floorStroke = isDark ? '#3B3732' : '#C7BFB2';
   for (let idx = 0; idx < propsList.length; idx++) {
     const prop = propsList[idx];
 
@@ -862,7 +867,7 @@ function drawPropsCanvas(ctx, propsList, wallGrad) {
       ctx.beginPath();
       ctx.moveTo(14, STAGE_VIEWBOX.floorY);
       ctx.lineTo(STAGE_VIEWBOX.width - 14, STAGE_VIEWBOX.floorY);
-      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeStyle = floorStroke;
       ctx.lineWidth = 1.3;
       ctx.lineCap = 'round';
       ctx.stroke();
@@ -1185,23 +1190,40 @@ function drawTowelLinksCanvas(ctx, pose) {
 }
 
 /**
- * Shared palette gradient cache per Canvas2D context (zero per-frame allocations).
+ * Shared palette gradient cache per Canvas2D context + theme mode (zero per-frame allocations).
  */
 const CANVAS_PALETTE_CACHE = new WeakMap();
 
-function getCanvasPalette(ctx) {
-  let pal = CANVAS_PALETTE_CACHE.get(ctx);
-  if (pal) return pal;
+function getCanvasPalette(ctx, isDark = isStudioDarkMode()) {
+  let themeCache = CANVAS_PALETTE_CACHE.get(ctx);
+  if (!themeCache) {
+    themeCache = {};
+    CANVAS_PALETTE_CACHE.set(ctx, themeCache);
+  }
+  const cacheKey = isDark ? 'dark' : 'light';
+  if (themeCache[cacheKey]) return themeCache[cacheKey];
 
   const bg = ctx.createLinearGradient(0, 0, 0, STAGE_VIEWBOX.height);
-  bg.addColorStop(0, '#ffffff');
-  bg.addColorStop(0.86, '#ffffff');
-  bg.addColorStop(1, '#f8fafc');
+  if (isDark) {
+    bg.addColorStop(0, '#23211E');
+    bg.addColorStop(0.86, '#23211E');
+    bg.addColorStop(1, '#1C1A18');
+  } else {
+    bg.addColorStop(0, '#F3EFE8');
+    bg.addColorStop(0.86, '#F3EFE8');
+    bg.addColorStop(1, '#EAE5DC');
+  }
 
   const wallGrad = ctx.createLinearGradient(0, 20, 0, STAGE_VIEWBOX.floorY);
-  wallGrad.addColorStop(0, '#e8eef5');
-  wallGrad.addColorStop(0.65, '#d5dde7');
-  wallGrad.addColorStop(1, '#cbd5e1');
+  if (isDark) {
+    wallGrad.addColorStop(0, '#2E2B27');
+    wallGrad.addColorStop(0.65, '#272420');
+    wallGrad.addColorStop(1, '#201E1B');
+  } else {
+    wallGrad.addColorStop(0, '#EAE5DC');
+    wallGrad.addColorStop(0.65, '#DFD9CE');
+    wallGrad.addColorStop(1, '#D1C9BC');
+  }
 
   const greyNear = ctx.createLinearGradient(60, 40, 260, 230);
   greyNear.addColorStop(0, '#e2e8f0');
@@ -1223,8 +1245,24 @@ function getCanvasPalette(ctx) {
   orangeGrad.addColorStop(0.6, '#f97316');
   orangeGrad.addColorStop(1, '#ea580c');
 
-  pal = { bg, wallGrad, greyNear, greyFar, redGrad, orangeGrad };
-  CANVAS_PALETTE_CACHE.set(ctx, pal);
+  const pal = {
+    bg,
+    wallGrad,
+    greyNear,
+    greyFar,
+    redGrad,
+    orangeGrad,
+    isDark,
+    shortsFill: isDark ? '#3B3732' : '#1E1B18',
+    shortsFarFill: isDark ? '#2E2A26' : '#332E29',
+    shortsStroke: isDark ? '#57514A' : '#14110F',
+    shortsFarStroke: isDark ? '#46413B' : '#1C1A17',
+    shortsSeam: isDark ? '#6E675E' : '#4E4942',
+    shadowCore: isDark ? 'rgba(0, 0, 0, 0.36)' : 'rgba(28, 26, 23, 0.22)',
+    shadowMid: isDark ? 'rgba(0, 0, 0, 0.14)' : 'rgba(28, 26, 23, 0.08)',
+    shadowEdge: isDark ? 'rgba(35, 33, 30, 0)' : 'rgba(243, 239, 232, 0)',
+  };
+  themeCache[cacheKey] = pal;
   return pal;
 }
 
@@ -1234,11 +1272,12 @@ function drawAnatomicalFrontViewCanvas(
   evaluation,
   isolatedMuscle = null,
   pixelW = 360,
-  pixelH = 270
+  pixelH = 270,
+  isDark = isStudioDarkMode()
 ) {
   const { pose, contractionIntensity = 0.7 } = evaluation;
   const propsList = buildPropsList(spec?.props || []);
-  const pal = getCanvasPalette(ctx);
+  const pal = getCanvasPalette(ctx, isDark);
   const sx = pixelW / STAGE_VIEWBOX.width;
   const sy = pixelH / STAGE_VIEWBOX.height;
 
@@ -1253,16 +1292,16 @@ function drawAnatomicalFrontViewCanvas(
   ctx.translate(180, STAGE_VIEWBOX.floorY + 3.5);
   ctx.scale(38, 5.5);
   const shGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  shGrad.addColorStop(0, 'rgba(15, 23, 42, 0.24)');
-  shGrad.addColorStop(0.7, 'rgba(51, 65, 85, 0.09)');
-  shGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  shGrad.addColorStop(0, pal.shadowCore);
+  shGrad.addColorStop(0.7, pal.shadowMid);
+  shGrad.addColorStop(1, pal.shadowEdge);
   ctx.fillStyle = shGrad;
   ctx.beginPath();
   ctx.arc(0, 0, 1, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
-  drawPropsCanvas(ctx, propsList, pal.wallGrad);
+  drawPropsCanvas(ctx, propsList, pal.wallGrad, pal.isDark);
 
   const { primary, secondary } = getRenderedHighlightedMuscles(spec);
   const primarySet = new Set(primary);
@@ -1477,9 +1516,9 @@ function drawAnatomicalFrontViewCanvas(
   ctx.lineTo(cx - 2, hipY + 15);
   ctx.lineTo(cx - hipHalf - 4.5, hipY + 15);
   ctx.closePath();
-  ctx.fillStyle = '#111827';
+  ctx.fillStyle = pal.shortsFill;
   ctx.fill();
-  ctx.strokeStyle = '#030712';
+  ctx.strokeStyle = pal.shortsStroke;
   ctx.lineWidth = 0.9;
   ctx.stroke();
 
@@ -1592,17 +1631,18 @@ export function drawAnatomicalRigToCanvas(
   isolatedMuscle = null,
   pixelW = 720,
   pixelH = 540,
-  viewMode = 'side'
+  viewMode = 'side',
+  isDark = isStudioDarkMode()
 ) {
   if (!ctx || !spec || !evaluation?.pose) return;
   if (viewMode === 'front') {
-    drawAnatomicalFrontViewCanvas(ctx, spec, evaluation, isolatedMuscle, pixelW, pixelH);
+    drawAnatomicalFrontViewCanvas(ctx, spec, evaluation, isolatedMuscle, pixelW, pixelH, isDark);
     return;
   }
 
   const { pose, contractionIntensity = 0.7 } = evaluation;
   const propsList = buildPropsList(spec?.props || []);
-  const pal = getCanvasPalette(ctx);
+  const pal = getCanvasPalette(ctx, isDark);
 
   const sx = pixelW / STAGE_VIEWBOX.width;
   const sy = pixelH / STAGE_VIEWBOX.height;
@@ -1640,9 +1680,9 @@ export function drawAnatomicalRigToCanvas(
   ctx.translate(shadowCx, STAGE_VIEWBOX.floorY + 3.5);
   ctx.scale(shadowRx, 5.5);
   const shGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  shGrad.addColorStop(0, 'rgba(15, 23, 42, 0.24)');
-  shGrad.addColorStop(0.7, 'rgba(51, 65, 85, 0.09)');
-  shGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  shGrad.addColorStop(0, pal.shadowCore);
+  shGrad.addColorStop(0.7, pal.shadowMid);
+  shGrad.addColorStop(1, pal.shadowEdge);
   ctx.fillStyle = shGrad;
   ctx.beginPath();
   ctx.arc(0, 0, 1, 0, Math.PI * 2);
@@ -1650,7 +1690,7 @@ export function drawAnatomicalRigToCanvas(
   ctx.restore();
 
   // 3. Soft-grey environment props
-  drawPropsCanvas(ctx, propsList, pal.wallGrad);
+  drawPropsCanvas(ctx, propsList, pal.wallGrad, pal.isDark);
 
   // Muscle role & pulse setup
   const { primary, secondary } = getRenderedHighlightedMuscles(spec);
@@ -1877,10 +1917,10 @@ export function drawAnatomicalRigToCanvas(
   // Far Shorts Leg Sleeve
   const farThighShortsEnd = lerpPt(pose.farHip, pose.farKnee, 0.37);
   traceBellyCanvas(ctx, pose.farHip, farThighShortsEnd, 6.8, 6.9, 5.9, 0.5);
-  ctx.fillStyle = '#1e293b';
+  ctx.fillStyle = pal.shortsFarFill;
   ctx.globalAlpha = 0.92;
   ctx.fill();
-  ctx.strokeStyle = '#0f172a';
+  ctx.strokeStyle = pal.shortsFarStroke;
   ctx.lineWidth = 0.8;
   ctx.stroke();
   ctx.globalAlpha = 1;
@@ -2094,19 +2134,19 @@ export function drawAnatomicalRigToCanvas(
   ctx.lineTo(shortsPts.gluteFold[0], shortsPts.gluteFold[1]);
   ctx.quadraticCurveTo(shortsPts.glutePeak[0], shortsPts.glutePeak[1], shortsPts.waistBack[0], shortsPts.waistBack[1]);
   ctx.closePath();
-  ctx.fillStyle = '#111827';
+  ctx.fillStyle = pal.shortsFill;
   ctx.fill();
-  ctx.strokeStyle = '#030712';
+  ctx.strokeStyle = pal.shortsStroke;
   ctx.lineWidth = 0.9;
   ctx.stroke();
 
   const nearThighShortsEnd = lerpPt(pose.nearHip, pose.nearKnee, 0.37);
   traceBellyCanvas(ctx, pose.nearHip, nearThighShortsEnd, 7.2, 7.3, 6.1, 0.5);
-  ctx.fillStyle = '#111827';
+  ctx.fillStyle = pal.shortsFill;
   ctx.globalAlpha = hipMusclesActive ? 0.82 : 1;
   ctx.fill();
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = '#030712';
+  ctx.strokeStyle = pal.shortsStroke;
   ctx.lineWidth = 0.9;
   ctx.stroke();
 
@@ -2114,7 +2154,7 @@ export function drawAnatomicalRigToCanvas(
   ctx.beginPath();
   ctx.moveTo(shortsPts.waistBack[0], shortsPts.waistBack[1]);
   ctx.lineTo(shortsPts.waistFront[0], shortsPts.waistFront[1]);
-  ctx.strokeStyle = '#374151';
+  ctx.strokeStyle = pal.shortsSeam;
   ctx.lineWidth = 1.1;
   ctx.stroke();
 
@@ -2529,15 +2569,15 @@ export function AnatomicalFigureSvg({
 export { SHARED_MUSCLE_NAMES };
 
 const CYCLE_FRAME_COUNT = 60;
-const MAX_CACHED_KEYS = 36;
+const MAX_CACHED_KEYS = 48;
 const CYCLE_CACHE = new Map();
 
-function getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side') {
-  return `${spec?.id || 'none'}::${viewMode}::${isolatedMuscle || 'all'}::${pixelW}x${pixelH}`;
+function getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side', isDark = isStudioDarkMode()) {
+  return `${spec?.id || 'none'}::${viewMode}::${isolatedMuscle || 'all'}::${pixelW}x${pixelH}::${isDark ? 'dark' : 'light'}`;
 }
 
-function getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side') {
-  const key = getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH, viewMode);
+function getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side', isDark = isStudioDarkMode()) {
+  const key = getCycleCacheKey(spec, isolatedMuscle, pixelW, pixelH, viewMode, isDark);
   const existing = CYCLE_CACHE.get(key);
   if (existing) {
     CYCLE_CACHE.delete(key);
@@ -2556,14 +2596,14 @@ function getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode = 
   return entry;
 }
 
-function renderFrameIntoCache(entry, frameIdx, spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side') {
+function renderFrameIntoCache(entry, frameIdx, spec, isolatedMuscle, pixelW, pixelH, viewMode = 'side', isDark = isStudioDarkMode()) {
   if (entry.frames[frameIdx]) return;
   const evalObj = evaluateMovementSpec(spec, frameIdx / CYCLE_FRAME_COUNT);
   const offCanvas = document.createElement('canvas');
   offCanvas.width = pixelW;
   offCanvas.height = pixelH;
   const offCtx = offCanvas.getContext('2d');
-  drawAnatomicalRigToCanvas(offCtx, spec, evalObj, isolatedMuscle, pixelW, pixelH, viewMode);
+  drawAnatomicalRigToCanvas(offCtx, spec, evalObj, isolatedMuscle, pixelW, pixelH, viewMode, isDark);
   entry.frames[frameIdx] = offCanvas;
   entry.evaluations[frameIdx] = evalObj;
 }
@@ -2577,16 +2617,17 @@ function getRenderedCycleFrame(
   isolatedMuscle = null,
   pixelW = 360,
   pixelH = 270,
-  viewMode = 'side'
+  viewMode = 'side',
+  isDark = isStudioDarkMode()
 ) {
-  const entry = getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode);
+  const entry = getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode, isDark);
   const wrapped = (((Number.isFinite(tNorm) ? tNorm : 0) % 1) + 1) % 1;
   const frameIdx = Math.min(
     CYCLE_FRAME_COUNT - 1,
     Math.max(0, Math.floor(wrapped * CYCLE_FRAME_COUNT))
   );
   if (!entry.frames[frameIdx]) {
-    renderFrameIntoCache(entry, frameIdx, spec, isolatedMuscle, pixelW, pixelH, viewMode);
+    renderFrameIntoCache(entry, frameIdx, spec, isolatedMuscle, pixelW, pixelH, viewMode, isDark);
   }
   return {
     canvas: entry.frames[frameIdx],
@@ -2603,13 +2644,14 @@ export function warmExerciseCycleCache(
   isolatedMuscle = null,
   pixelW = 360,
   pixelH = 270,
-  viewMode = 'side'
+  viewMode = 'side',
+  isDark = isStudioDarkMode()
 ) {
   if (!spec || typeof document === 'undefined') return;
-  const entry = getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode);
+  const entry = getOrCreateCycleEntry(spec, isolatedMuscle, pixelW, pixelH, viewMode, isDark);
   for (let i = 0; i < CYCLE_FRAME_COUNT; i++) {
     if (!entry.frames[i]) {
-      renderFrameIntoCache(entry, i, spec, isolatedMuscle, pixelW, pixelH, viewMode);
+      renderFrameIntoCache(entry, i, spec, isolatedMuscle, pixelW, pixelH, viewMode, isDark);
     }
   }
 }
@@ -2624,10 +2666,11 @@ export function drawAnatomicalFrameCached(
   isolatedMuscle = null,
   pixelW = 360,
   pixelH = 270,
-  viewMode = 'side'
+  viewMode = 'side',
+  isDark = isStudioDarkMode()
 ) {
   if (!ctx || !spec) return null;
-  const frame = getRenderedCycleFrame(spec, tNorm, isolatedMuscle, pixelW, pixelH, viewMode);
+  const frame = getRenderedCycleFrame(spec, tNorm, isolatedMuscle, pixelW, pixelH, viewMode, isDark);
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, pixelW, pixelH);

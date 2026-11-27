@@ -73,13 +73,17 @@ export const InstructorCard = ({
   if (variant === 'inline') {
     return (
       <div
-        className={`p-3.5 rounded-xl border transition-all ${cardTokenClasses} ${className}`}
+        className={`p-4 rounded-[12px] border transition-colors ${cardTokenClasses} ${className}`}
       >
-        <div className="flex items-center gap-1.5 mb-1 font-mono font-bold text-[10px] uppercase tracking-wider">
-          <IconComponent className={`w-3.5 h-3.5 ${isMentor ? 'text-sky-500 dark:text-sky-400' : 'text-rose-500 dark:text-rose-400'}`} />
+        <div className="flex items-center gap-2 mb-1.5 text-xs font-semibold">
+          <IconComponent
+            className={`w-4 h-4 shrink-0 ${
+              isMentor ? 'text-[var(--info)]' : 'text-[var(--accent)]'
+            }`}
+          />
           <span className={headerTextClasses}>{displayTitle}</span>
         </div>
-        <p className={`text-xs text-slate-800 dark:text-slate-200 leading-relaxed italic ${fontClass}`}>
+        <p className={`text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed ${fontClass}`}>
           {quote ? (quote.startsWith('"') ? quote : `"${quote}"`) : '—'}
         </p>
       </div>
@@ -90,17 +94,17 @@ export const InstructorCard = ({
   if (variant === 'compact') {
     return (
       <div
-        className={`p-4 rounded-xl border space-y-2 transition-all ${cardTokenClasses} ${className}`}
+        className={`p-4 rounded-[12px] border space-y-2.5 transition-colors ${cardTokenClasses} ${className}`}
       >
-        <div className="flex items-center gap-2">
-          <div className={`w-6 h-6 rounded-md ${iconBgClasses} flex items-center justify-center shrink-0`}>
-            <IconComponent className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-2.5">
+          <div className={`w-7 h-7 rounded-[8px] ${iconBgClasses} flex items-center justify-center shrink-0`}>
+            <IconComponent className="w-4 h-4" />
           </div>
-          <span className={`font-mono text-xs uppercase font-bold tracking-wider ${headerTextClasses}`}>
+          <span className={`font-display text-sm font-semibold ${headerTextClasses}`}>
             {displayTitle}
           </span>
         </div>
-        <p className={`text-xs sm:text-sm text-slate-800 dark:text-slate-200 italic leading-relaxed border-l-2 ${quoteBorderClasses} pl-3 py-0.5 ${fontClass}`}>
+        <p className={`text-sm text-[var(--text-primary)] leading-relaxed border-l-2 ${quoteBorderClasses} pl-3.5 py-0.5 ${fontClass}`}>
           {quote ? (quote.startsWith('"') ? quote : `"${quote}"`) : '—'}
         </p>
       </div>
@@ -111,20 +115,20 @@ export const InstructorCard = ({
   return (
     <div
       data-testid={isMentor ? 'mentor-card' : 'drill-instructor-card'}
-      className={`rounded-2xl border p-5 shadow-card relative overflow-hidden flex flex-col justify-between transition-all hover:shadow-elevation ${cardTokenClasses} ${className}`}
+      className={`rounded-[14px] border p-5 relative overflow-hidden flex flex-col justify-between transition-colors shadow-[var(--shadow-sm)] ${cardTokenClasses} ${className}`}
     >
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2.5">
-            <div className={`w-8 h-8 rounded-lg ${iconBgClasses} flex items-center justify-center shrink-0`}>
+            <div className={`w-9 h-9 rounded-[10px] ${iconBgClasses} flex items-center justify-center shrink-0`}>
               <IconComponent className="w-4 h-4" />
             </div>
             <div>
-              <h3 className={`text-sm font-semibold uppercase tracking-wider ${headerTextClasses}`}>
+              <h3 className={`font-display text-base font-semibold ${headerTextClasses}`}>
                 {displayTitle}
               </h3>
               {displaySubtitle && (
-                <span className={`text-[11px] block ${subtitleClasses}`}>
+                <span className={`text-xs block ${subtitleClasses}`}>
                   {displaySubtitle}
                 </span>
               )}
@@ -132,28 +136,28 @@ export const InstructorCard = ({
           </div>
 
           <span
-            className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wide ${
+            className={`px-2.5 py-0.5 rounded-[6px] border text-xs font-medium ${
               isFallback
-                ? 'bg-amber-500/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-                : 'bg-emerald-500/15 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+                ? 'bg-[var(--warning-soft)] border-[var(--border-subtle)] text-[var(--warning)]'
+                : 'bg-[var(--success-soft)] border-[var(--border-subtle)] text-[var(--success)]'
             }`}
           >
-            {isFallback ? 'Engine Fallback' : 'Groq AI Active'}
+            {isFallback ? 'Offline rule' : 'Live coach'}
           </span>
         </div>
 
-        <p className={`text-xs text-slate-800 dark:text-slate-200 italic leading-relaxed border-l-2 ${quoteBorderClasses} pl-3 py-1 my-2 ${fontClass}`}>
+        <p className={`text-sm text-[var(--text-primary)] leading-relaxed border-l-2 ${quoteBorderClasses} pl-3.5 py-1 my-2 ${fontClass}`}>
           {quote ? (quote.startsWith('"') ? quote : `"${quote}"`) : '—'}
         </p>
 
         {isFallback && fallbackReason && (
-          <div className="mt-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[10px] text-amber-900 dark:text-amber-200">
-            <span className="font-bold">Diagnostics:</span> {fallbackReason}
+          <div className="mt-2.5 p-2.5 rounded-[8px] bg-[var(--warning-soft)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)]">
+            <span className="font-semibold">Diagnostics:</span> {fallbackReason}
           </div>
         )}
       </div>
 
-      <span className={`text-[10px] text-slate-500 dark:text-slate-400 pt-2 block border-t ${footerBorderClasses}`}>
+      <span className={`text-xs text-[var(--text-tertiary)] pt-2.5 mt-2 block border-t ${footerBorderClasses}`}>
         Source: {model || 'room-zero-engine'}
       </span>
     </div>

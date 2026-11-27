@@ -94,7 +94,7 @@ export const WeeklyProgramPlanner = ({
 
   if (!program) {
     return (
-      <div className="p-12 text-center text-xs text-slate-400 font-mono animate-pulse">
+      <div className="p-12 text-center text-xs text-[var(--text-secondary)] font-mono">
         Generating calibrated weekly calisthenic schedule...
       </div>
     );
@@ -120,21 +120,21 @@ export const WeeklyProgramPlanner = ({
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* 1. Header Bar: Goal, Consistency & Controls */}
-      <div className="planner-card p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div>
+      <div className="planner-card p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)]">
+        <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="p-2 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+            <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
               <Calendar className="w-5 h-5" />
             </span>
-            <h2 className="text-lg font-black text-slate-900 dark:text-white">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
               Weekly Calisthenic Program Planner
             </h2>
-            <span className="px-3 py-1 rounded-xl text-xs font-mono font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 uppercase">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] uppercase">
               {goal.replace('_', ' ')}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Individually scaled to your internship schedule (Mon/Wed/Fri 30-35 min, Tue/Thu 40-45 min, Sun Rest).
+          <p className="text-xs text-[var(--text-secondary)] mt-1.5">
+            Individually scaled to your internship schedule (Mon/Wed/Fri 30–35 min, Tue/Thu 40–45 min, Sun Rest).
           </p>
         </div>
 
@@ -147,9 +147,9 @@ export const WeeklyProgramPlanner = ({
             type="button"
             data-testid="open-combine-modal-btn"
             onClick={() => setShowCombineModal(true)}
-            className="planner-btn planner-btn-secondary"
+            className="planner-btn planner-btn-secondary min-h-[44px]"
           >
-            <Activity className="w-4 h-4 text-orange-500 shrink-0" />
+            <Activity className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Combine Test</span>
           </button>
 
@@ -157,9 +157,9 @@ export const WeeklyProgramPlanner = ({
             type="button"
             data-testid="open-dev-report-btn"
             onClick={() => setShowDevReportModal(true)}
-            className="planner-btn planner-btn-secondary"
+            className="planner-btn planner-btn-secondary min-h-[44px]"
           >
-            <Sparkles className="w-4 h-4 text-blue-500 shrink-0" />
+            <Sparkles className="w-4 h-4 text-[var(--info)] shrink-0" />
             <span>Improve Body Forge</span>
           </button>
 
@@ -168,7 +168,7 @@ export const WeeklyProgramPlanner = ({
             data-testid="regenerate-program-btn"
             onClick={onRegenerateProgram}
             disabled={isLoading}
-            className="planner-btn planner-btn-primary is-primary"
+            className="planner-btn planner-btn-primary is-primary min-h-[44px]"
           >
             <RotateCcw className={`w-4 h-4 shrink-0 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Regenerate</span>
@@ -179,24 +179,24 @@ export const WeeklyProgramPlanner = ({
       {/* 1.5 Personal Trainer Hypertrophy Brain & Physique Gap Strip (Phase Q6 / R8) */}
       <div
         data-testid="trainer-priority-strip"
-        className="p-5 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/90 text-white border border-indigo-500/30 shadow-md space-y-3.5"
+        className="p-5 rounded-2xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent)] shadow-[var(--shadow-sm)] space-y-3.5"
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="space-y-1">
+          <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
-                <Target className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
+                <Target className="w-3.5 h-3.5 shrink-0" />
                 System Hypertrophy Trainer Brain
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)]">
                 {trainerAssessment?.assessment?.archetypeName || 'Lean Athletic V-Taper Blueprint'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-400/30">
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                 {trainerAssessment?.assessment?.activeMilestone?.title || 'Milestone 1 — Lean Foundation & Core Control'}
               </span>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Full-body hybrid split: the system schedules every major muscle group <strong className="text-white">≥ 2–3×/week</strong> with <strong className="text-white">≥ 6–15 sets/week</strong> (including direct triceps, lateral deltoid, upper chest, V-taper lats & core definition) while respecting joint contraindications and the ≤10% weekly volume cap.
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              Full-body hybrid split: the system schedules every major muscle group <strong className="text-[var(--text-primary)]">≥ 2–3×/week</strong> with <strong className="text-[var(--text-primary)]">≥ 6–15 sets/week</strong> (including direct triceps, lateral deltoid, upper chest, V-taper lats &amp; core definition) while respecting joint contraindications and the ≤10% weekly volume cap.
             </p>
           </div>
 
@@ -206,17 +206,17 @@ export const WeeklyProgramPlanner = ({
               data-testid="trainer-send-telegram-btn"
               disabled={trainerBriefState.loading}
               onClick={handleSendTrainerBrief}
-              className="px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-1.5 transition-colors"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-4 h-4 shrink-0" />
               {trainerBriefState.loading ? 'Dispatching...' : 'Send Trainer Brief to Telegram'}
             </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/10">
-          <span className="text-[10px] font-black uppercase tracking-wider text-indigo-300">
-            System Priority Focus:
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
+          <span className="text-xs font-semibold text-[var(--text-secondary)]">
+            Priority muscles:
           </span>
           {(
             trainerAssessment?.assessment?.priorityMuscles?.slice(0, 5) || [
@@ -230,14 +230,14 @@ export const WeeklyProgramPlanner = ({
             <span
               key={item.muscle}
               data-testid={`trainer-priority-pill-${item.muscle}`}
-              className="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold text-white border border-white/10"
+              className="px-2.5 py-1 rounded-lg bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)]"
             >
               {String(item.muscle).toUpperCase()} · ≥2×/wk
             </span>
           ))}
           {trainerAssessment?.assessment?.stallAlerts?.length > 0 && (
-            <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-[11px] font-bold text-amber-300 border border-amber-400/30">
-              Stall Intervention Active ({trainerAssessment.assessment.stallAlerts.length} exercise{trainerAssessment.assessment.stallAlerts.length > 1 ? 's' : ''})
+            <span className="px-2.5 py-1 rounded-lg bg-[var(--warning-soft)] text-xs font-semibold text-[var(--warning)] border border-[var(--warning-border)]">
+              Stall intervention active ({trainerAssessment.assessment.stallAlerts.length} exercise{trainerAssessment.assessment.stallAlerts.length > 1 ? 's' : ''})
             </span>
           )}
         </div>
@@ -245,14 +245,14 @@ export const WeeklyProgramPlanner = ({
         {trainerBriefState.message && (
           <div
             data-testid="trainer-brief-status"
-            className="p-3 rounded-2xl bg-white/5 border border-indigo-400/30 space-y-1.5 text-xs"
+            className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1.5 text-xs"
           >
-            <div className="flex items-center gap-1.5 font-bold text-emerald-300">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1.5 font-semibold text-[var(--success)]">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{trainerBriefState.message}</span>
             </div>
             {trainerBriefState.briefText && (
-              <p className="text-[11px] text-slate-200 whitespace-pre-line leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] whitespace-pre-line leading-relaxed">
                 {trainerBriefState.briefText}
               </p>
             )}
@@ -261,23 +261,23 @@ export const WeeklyProgramPlanner = ({
       </div>
 
       {/* 2. Muscle Coverage Tracker & Alert Bar */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
+      <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4 shadow-[var(--shadow-sm)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-orange-500" />
-              Weekly Muscle Coverage & Volume Balance
+            <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[var(--accent)] shrink-0" />
+              Weekly Muscle Coverage &amp; Volume Balance
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               Evaluates total working sets across all 10 kinetic muscle groups to guarantee structural balance.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono text-slate-400">Coverage Score:</span>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="text-xs text-[var(--text-secondary)]">Coverage score:</span>
             <span
               data-testid="weekly-coverage-score"
-              className="text-sm font-mono font-bold text-slate-900 dark:text-white"
+              className="text-sm font-mono tabular-nums font-bold text-[var(--text-primary)]"
             >
               {coverageScore}%
             </span>
@@ -286,16 +286,16 @@ export const WeeklyProgramPlanner = ({
 
         {/* Neglected Warning Alert */}
         {neglected.length > 0 && (
-          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2.5">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+          <div className="p-3.5 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] text-xs text-[var(--text-primary)] flex items-start sm:items-center gap-2.5">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--warning)] mt-0.5 sm:mt-0" />
             <span>
-              <strong>Neglected Muscle Alert:</strong> {neglected.join(', ').toUpperCase()} has fewer than 3 working sets planned. The program generator will prioritize these groups in subsequent overload cycles.
+              <strong>Low coverage:</strong> {neglected.join(', ').toUpperCase()} has fewer than 3 working sets planned. The program generator will prioritize these groups in subsequent overload cycles.
             </span>
           </div>
         )}
 
         {/* 10 Kinetic Muscle Badges */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
           {[
             'chest',
             'back',
@@ -316,27 +316,27 @@ export const WeeklyProgramPlanner = ({
               <div
                 key={grp}
                 data-testid={`coverage-badge-${grp}`}
-                className={`p-3 rounded-2xl border text-center transition-all ${
+                className={`p-3 rounded-xl border text-center transition-colors ${
                   isOpt
-                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                    ? 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--text-primary)]'
                     : isNeg
-                    ? 'bg-rose-500/10 border-rose-500/20 text-rose-700 dark:text-rose-300'
-                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                    ? 'bg-[var(--danger-soft)] border-[var(--danger-border)] text-[var(--text-primary)]'
+                    : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)]'
                 }`}
               >
-                <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                <div className="text-xs capitalize font-medium text-[var(--text-secondary)]">
                   {grp}
                 </div>
-                <div className="text-base font-black mt-0.5">
-                  {item.sets} <span className="text-[10px] font-normal text-slate-400">sets</span>
+                <div className="text-base font-bold font-mono tabular-nums mt-0.5">
+                  {item.sets} <span className="text-xs font-normal font-sans text-[var(--text-secondary)]">sets</span>
                 </div>
                 <div
-                  className={`text-[9px] uppercase font-bold mt-1 inline-block px-1.5 py-0.5 rounded ${
+                  className={`text-xs font-semibold capitalize mt-1 inline-block px-2 py-0.5 rounded-md ${
                     isOpt
-                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                      ? 'bg-[var(--bg-surface)] text-[var(--success)]'
                       : isNeg
-                      ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400'
-                      : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
+                      ? 'bg-[var(--bg-surface)] text-[var(--danger)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                   }`}
                 >
                   {item.status}
@@ -349,8 +349,8 @@ export const WeeklyProgramPlanner = ({
 
       {/* 3. 7-Day Schedule Matrix */}
       <div className="space-y-4">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-orange-500" />
+        <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+          <Calendar className="w-4 h-4 text-[var(--accent)] shrink-0" />
           7-Day Calisthenic Microcycle Split
         </h3>
 
@@ -359,34 +359,34 @@ export const WeeklyProgramPlanner = ({
             <div
               key={day.dayIndex}
               data-testid={`schedule-day-card-${day.dayName.toLowerCase()}`}
-              className={`p-5 rounded-3xl border flex flex-col justify-between space-y-4 transition-all shadow-sm ${
+              className={`p-5 rounded-2xl border flex flex-col justify-between space-y-4 transition-colors shadow-[var(--shadow-sm)] ${
                 day.isRest
-                  ? 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 opacity-90'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                  ? 'bg-[var(--bg-elevated)] border-[var(--border-subtle)]'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
               }`}
             >
               {/* Day Header */}
-              <div className="space-y-1.5 border-b border-slate-100 dark:border-slate-800/80 pb-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold text-orange-600 dark:text-orange-400 uppercase">
+              <div className="space-y-1.5 border-b border-[var(--border-subtle)] pb-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-xs font-mono font-bold text-[var(--accent)] uppercase">
                     {day.dayName}
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     {day.isInternshipDay && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center gap-1">
-                        <Briefcase className="w-3 h-3" /> Internship
+                      <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--info-soft)] text-[var(--info)] border border-[var(--info-border)] flex items-center gap-1">
+                        <Briefcase className="w-3 h-3 shrink-0" /> Internship
                       </span>
                     )}
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {day.targetDurationMin}m
+                    <span className="px-2 py-0.5 rounded-md text-xs font-mono tabular-nums bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] flex items-center gap-1">
+                      <Clock className="w-3 h-3 shrink-0" /> {day.targetDurationMin}m
                     </span>
                   </div>
                 </div>
 
-                <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                <h4 className="text-sm font-bold text-[var(--text-primary)]">
                   {day.sessionType}
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
+                <p className="text-xs text-[var(--text-secondary)] line-clamp-2">
                   {day.tagline}
                 </p>
               </div>
@@ -394,9 +394,9 @@ export const WeeklyProgramPlanner = ({
               {/* Planned Exercises */}
               <div className="space-y-2 flex-1">
                 {day.isRest ? (
-                  <div className="p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 space-y-1">
-                    <strong className="block font-bold">Mandatory Active Rest</strong>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="p-3 rounded-xl bg-[var(--success-soft)] border border-[var(--success-border)] text-xs space-y-1">
+                    <strong className="block font-semibold text-[var(--success)]">Mandatory Active Rest</strong>
+                    <p className="text-xs text-[var(--text-secondary)]">
                       Zero strenuous loading. Focus on restorative walking, hydration, and joint lubrication.
                     </p>
                   </div>
@@ -408,7 +408,7 @@ export const WeeklyProgramPlanner = ({
                       return (
                         <div
                           key={exIdx}
-                          className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 text-xs space-y-1"
+                          className="p-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs space-y-1"
                         >
                           <div className="flex items-center justify-between gap-2">
                             {canInspect ? (
@@ -416,25 +416,25 @@ export const WeeklyProgramPlanner = ({
                                 type="button"
                                 data-testid={`weekly-inspect-${exKey}`}
                                 onClick={() => onInspectExercise(exKey, ex.name)}
-                                className="text-left font-bold text-slate-900 dark:text-white text-xs hover:text-orange-500 transition-colors inline-flex items-center gap-1"
+                                className="min-h-[44px] py-1 text-left font-semibold text-[var(--text-primary)] text-xs hover:text-[var(--accent)] transition-colors inline-flex items-center gap-1 flex-1 min-w-0"
                               >
-                                <span>{ex.name}</span>
-                                <ChevronRight className="w-3 h-3 opacity-60 shrink-0" />
+                                <span className="truncate">{ex.name}</span>
+                                <ChevronRight className="w-3.5 h-3.5 opacity-70 shrink-0" />
                               </button>
                             ) : (
-                              <strong className="text-slate-900 dark:text-white text-xs">
+                              <strong className="text-[var(--text-primary)] text-xs">
                                 {ex.name}
                               </strong>
                             )}
-                            <span className="text-[10px] font-mono text-orange-500 font-bold shrink-0">
+                            <span className="text-xs font-mono tabular-nums text-[var(--accent)] font-semibold shrink-0">
                               {ex.targetSets} sets
                             </span>
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)] font-mono tabular-nums">
                             <span>
                               {ex.isIsometric ? `${ex.targetHoldSec}s hold` : `${ex.targetReps} reps`} • {ex.tempo}
                             </span>
-                            <span>Rest: {ex.restSec}s</span>
+                            <span>Rest {ex.restSec}s</span>
                           </div>
                         </div>
                       );
@@ -444,11 +444,11 @@ export const WeeklyProgramPlanner = ({
 
                 {/* Cardio & Mobility Blocks */}
                 {day.cardioBlock && day.cardioBlock.type !== 'none' && (
-                  <div className="p-2.5 rounded-xl bg-orange-500/5 border border-orange-500/10 text-xs flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold text-orange-600 dark:text-orange-400 uppercase truncate">
+                  <div className="p-2.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-xs flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[var(--accent)] truncate">
                       Cardio: {day.cardioBlock.title}
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-orange-500 shrink-0">
+                    <span className="text-xs font-mono tabular-nums font-semibold text-[var(--accent)] shrink-0">
                       {day.cardioBlock.durationMin}m
                     </span>
                   </div>
@@ -459,20 +459,20 @@ export const WeeklyProgramPlanner = ({
         </div>
       </div>
 
-      {/* 4. Weekly Review & Instructor Comments (Collapsible unless urgent adaptation active) */}
+      {/* 4. Weekly Review & Instructor Comments */}
       {(weeklyReview?.drillInstructorSilent || (weeklyReview?.changesApplied && weeklyReview.changesApplied.length > 0)) ? (
         <WeeklyReviewCard weeklyReview={weeklyReview} consistency={consistency} />
       ) : (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
           <button
             type="button"
             data-testid="toggle-weekly-review-btn"
             onClick={() => setShowWeeklyReview((prev) => !prev)}
-            className="w-full px-5 py-3.5 flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+            className="w-full min-h-[44px] px-5 py-3 flex items-center justify-between text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
           >
             <span>Weekly Adaptation &amp; Coach Review</span>
-            <span className="text-[11px] font-mono text-orange-600 dark:text-orange-400">
-              {showWeeklyReview ? 'Hide Review' : 'Show Review'}
+            <span className="text-xs font-semibold text-[var(--accent)]">
+              {showWeeklyReview ? 'Hide review' : 'Show review'}
             </span>
           </button>
           {showWeeklyReview && (
@@ -485,17 +485,17 @@ export const WeeklyProgramPlanner = ({
 
       {/* Combine Assessment Modal */}
       {showCombineModal && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <Activity className="w-4 h-4 text-orange-500" />
+        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 shadow-[var(--shadow-lg)] space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+              <h3 className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
+                <Activity className="w-4 h-4 text-[var(--accent)] shrink-0" />
                 Calisthenic Combine Assessment
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCombineModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-xs font-bold"
+                className="min-h-[44px] px-3 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-semibold"
               >
                 Close
               </button>
@@ -503,7 +503,7 @@ export const WeeklyProgramPlanner = ({
 
             <form onSubmit={handleCombineSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1.5">
                   Max Push-Ups (Continuous Form):
                 </label>
                 <input
@@ -512,12 +512,12 @@ export const WeeklyProgramPlanner = ({
                   max="150"
                   value={combineInputs.pushupsMax}
                   onChange={(e) => setCombineInputs({ ...combineInputs, pushupsMax: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1.5">
                   Max Inverted Rows or Pull-Ups:
                 </label>
                 <input
@@ -526,12 +526,12 @@ export const WeeklyProgramPlanner = ({
                   max="50"
                   value={combineInputs.pullupsMax}
                   onChange={(e) => setCombineInputs({ ...combineInputs, pullupsMax: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1.5">
                   Max Bodyweight Squats:
                 </label>
                 <input
@@ -540,12 +540,12 @@ export const WeeklyProgramPlanner = ({
                   max="200"
                   value={combineInputs.squatsMax}
                   onChange={(e) => setCombineInputs({ ...combineInputs, squatsMax: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block mb-1.5">
                   Plank Hold (Seconds):
                 </label>
                 <input
@@ -554,24 +554,24 @@ export const WeeklyProgramPlanner = ({
                   max="600"
                   value={combineInputs.plankSec}
                   onChange={(e) => setCombineInputs({ ...combineInputs, plankSec: Number(e.target.value) })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 font-mono"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   onClick={() => setShowCombineModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500"
+                  className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   data-testid="submit-combine-assessment-btn"
-                  className="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-sm"
+                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
                 >
-                  Save & Tune Program
+                  Save &amp; Tune Program
                 </button>
               </div>
             </form>

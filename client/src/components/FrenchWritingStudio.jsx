@@ -300,17 +300,17 @@ export default function FrenchWritingStudio() {
     return (
       <div
         data-testid="writing-feature-disabled"
-        className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] text-center space-y-3"
+        className="p-6 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center space-y-3"
       >
-        <p className="text-sm font-mono font-bold text-slate-900 dark:text-white">
+        <p className="text-base font-display font-bold text-[var(--text-primary)]">
           French Writing Studio is currently turned off.
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-[var(--text-secondary)]">
           Turn on French Writing Studio in Settings to resume your 3-word daily narration practice.
         </p>
         <Link
           to="/settings"
-          className="inline-flex px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold uppercase"
+          className="inline-flex min-h-[44px] items-center justify-center px-5 py-2.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-sm font-semibold transition-colors"
         >
           Open Settings
         </Link>
@@ -325,16 +325,16 @@ export default function FrenchWritingStudio() {
   if (!isTrackUnlocked) {
     return (
       <div className="max-w-2xl w-full min-w-0 mx-auto py-8 px-4 text-center overflow-x-hidden">
-        <div className="inline-flex p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 mb-4">
-          <Lock className="w-8 h-8 animate-pulse" />
+        <div className="inline-flex p-3.5 rounded-[var(--r-lg)] bg-[var(--warning-tint)] border border-[var(--warning-border)] text-[var(--warning)] mb-4">
+          <Lock className="w-8 h-8" />
         </div>
-        <h2 className="text-xl font-bold uppercase tracking-wider mb-2 font-mono">
-          Track Locked: French Writing
+        <h2 className="text-xl font-bold mb-2 font-display text-[var(--text-primary)]">
+          French Writing unlocks at Day 11
         </h2>
-        <p className="text-slate-600 dark:text-slate-400 mb-4 text-xs leading-relaxed">
-          The Crucible schedule unlocks French Writing at{' '}
-          <span className="font-semibold text-amber-600 dark:text-amber-400">Day 11</span>.
-          Current progress: <span className="font-semibold text-slate-900 dark:text-slate-100">Day {systemState?.dayNumber || 1}</span>.
+        <p className="text-[var(--text-secondary)] mb-4 text-sm leading-relaxed">
+          The schedule unlocks French Writing at{' '}
+          <span className="font-semibold text-[var(--warning-text)]">Day 11</span>.
+          Current progress: <span className="font-semibold text-[var(--text-primary)] rz-num">Day {systemState?.dayNumber || 1}</span>.
         </p>
       </div>
     );
@@ -348,109 +348,114 @@ export default function FrenchWritingStudio() {
   return (
     <div data-testid="french-writing-studio" className="space-y-4 min-w-0 max-w-full">
       {/* Compact Studio Status & Mode Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 rounded">
-            French Writing Studio
-          </span>
-          <span className="px-2 py-0.5 text-[11px] font-mono font-semibold rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-            Level {promptData?.userLevel || 1}
-          </span>
-          {tenseInfo && (
-            <span
-              data-testid="writing-tense-badge"
-              title={tenseInfo.tenseHintEn}
-              className="px-2 py-0.5 text-[11px] font-mono font-semibold rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20"
-            >
-              Tense: {tenseInfo.tenseLabel}
+      <div className="flex flex-col gap-3 p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-1 text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] rounded-[var(--r-sm)]">
+              French Writing Studio
             </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Prompt Mode Toggle: Raconte ta journée vs Category */}
-          <div className="flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-mono">
-            <button
-              type="button"
-              data-testid="writing-mode-narration"
-              onClick={() => handleSwitchPromptMode('narration')}
-              className={`px-2.5 py-1 rounded-md font-bold transition-all ${
-                promptMode === 'narration'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Raconte ta journée
-            </button>
-            <button
-              type="button"
-              data-testid="writing-mode-category"
-              onClick={() => handleSwitchPromptMode('category')}
-              className={`px-2.5 py-1 rounded-md font-bold transition-all ${
-                promptMode === 'category'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Topics
-            </button>
+            <span className="px-2.5 py-1 text-xs rz-num font-semibold rounded-[var(--r-sm)] bg-[var(--bg-inset)] text-[var(--text-primary)]">
+              Level {promptData?.userLevel || 1}
+            </span>
+            {tenseInfo && (
+              <span
+                data-testid="writing-tense-badge"
+                title={tenseInfo.tenseHintEn}
+                className="px-2.5 py-1 text-xs font-semibold rounded-[var(--r-sm)] bg-[var(--info-tint)] text-[var(--info-text)] border border-[var(--info-border)]"
+              >
+                Tense: {tenseInfo.tenseLabel}
+              </span>
+            )}
           </div>
 
-          {promptMode === 'category' && categoryChoices.length > 0 && (
-            <select
-              aria-label="Prompt topic category"
-              value={selectedCategory}
-              onChange={(e) => handleSelectCategory(e.target.value)}
-              className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[11px] font-mono text-slate-700 dark:text-slate-200"
-            >
-              <option value="">All Topics</option>
-              {categoryChoices.map((cat) => (
-                <option key={cat} value={cat}>
-                  {CATEGORY_LABELS[cat] || cat}
-                </option>
-              ))}
-            </select>
-          )}
-
-          <button
-            type="button"
-            data-testid="writing-new-prompt-btn"
-            onClick={() =>
-              loadPrompt({
-                mode: promptMode,
-                category: selectedCategory,
-                excludePromptId: promptData?.prompt?.id,
-              })
-            }
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-[11px] font-mono text-slate-600 dark:text-slate-300"
-            title="Load fresh 3-word combination"
-          >
-            <RefreshCw className="w-3 h-3" />
-            <span>New</span>
-          </button>
-
-          {/* Live Elapsed Timer */}
           <div
             data-testid="writing-elapsed-pill"
-            className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-mono text-xs flex items-center gap-1.5"
+            className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] rz-mono text-xs flex items-center gap-1.5"
           >
-            <Timer className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-slate-400">Elapsed:</span>
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
+            <Timer className="w-4 h-4 text-[var(--text-secondary)]" />
+            <span className="text-[var(--text-secondary)]">Elapsed:</span>
+            <span className="font-semibold text-[var(--text-primary)]">
               {formatTime(elapsedSeconds)}
             </span>
           </div>
+        </div>
 
-          {/* Adaptive Pressure */}
-          <TimePressureChip
-            pressurePct={promptData?.timePressurePct ?? 100}
-            testId="writing-pressure-pill"
-          />
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Prompt Mode Toggle: Raconte ta journée vs Category */}
+            <div className="inline-flex items-center p-1 rounded-[var(--r-md)] bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-xs">
+              <button
+                type="button"
+                data-testid="writing-mode-narration"
+                onClick={() => handleSwitchPromptMode('narration')}
+                className={`min-h-[44px] px-3.5 py-2 rounded-[var(--r-sm)] font-semibold transition-colors ${
+                  promptMode === 'narration'
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                Raconte ta journée
+              </button>
+              <button
+                type="button"
+                data-testid="writing-mode-category"
+                onClick={() => handleSwitchPromptMode('category')}
+                className={`min-h-[44px] px-3.5 py-2 rounded-[var(--r-sm)] font-semibold transition-colors ${
+                  promptMode === 'category'
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                Topics
+              </button>
+            </div>
+
+            {promptMode === 'category' && categoryChoices.length > 0 && (
+              <select
+                aria-label="Prompt topic category"
+                value={selectedCategory}
+                onChange={(e) => handleSelectCategory(e.target.value)}
+                className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-base font-sans text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
+              >
+                <option value="">All Topics</option>
+                {categoryChoices.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {CATEGORY_LABELS[cat] || cat}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <button
+              type="button"
+              data-testid="writing-new-prompt-btn"
+              onClick={() =>
+                loadPrompt({
+                  mode: promptMode,
+                  category: selectedCategory,
+                  excludePromptId: promptData?.prompt?.id,
+                })
+              }
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
+              title="Load fresh 3-word combination"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>New</span>
+            </button>
+          </div>
+
+          <div className="w-full lg:w-72 min-w-0">
+            <TimePressureChip
+              pressurePct={promptData?.timePressurePct ?? 100}
+              variant="compact"
+              testId="writing-pressure-pill"
+            />
+          </div>
         </div>
       </div>
 
       {error && (
-        <div className="p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs flex items-start gap-2.5">
+        <div className="p-3.5 rounded-[var(--r-md)] border border-[var(--danger-border)] bg-[var(--danger-tint)] text-[var(--danger-text)] text-xs flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -459,20 +464,20 @@ export default function FrenchWritingStudio() {
       {!result ? (
         <div className="space-y-4">
           {/* Prompt Card + 3 Target Vocabulary Words */}
-          <div className="p-4 sm:p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-xs space-y-3.5">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+          <div className="p-4 sm:p-5 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
                 <span>
                   Category:{' '}
-                  <strong className="text-slate-700 dark:text-slate-200">
+                  <strong className="text-[var(--text-primary)]">
                     {CATEGORY_LABELS[promptData?.prompt?.category] ||
                       promptData?.prompt?.category ||
                       'General'}
                   </strong>
                 </span>
-                <span>•</span>
-                <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
-                  <BookOpen className="w-3 h-3 text-slate-400" />
+                <span>·</span>
+                <span className="inline-flex items-center gap-1 text-[var(--text-primary)] rz-num">
+                  <BookOpen className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                   Min Words: <strong>{minWords}</strong>
                 </span>
               </div>
@@ -480,27 +485,29 @@ export default function FrenchWritingStudio() {
               <button
                 type="button"
                 onClick={() => setShowEnglishGuide((prev) => !prev)}
-                className="flex items-center gap-1 text-xs font-mono text-indigo-600 dark:text-indigo-400 hover:underline"
+                className="min-h-[44px] self-start sm:self-auto px-3 py-1.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-inset)] transition-colors"
               >
-                <HelpCircle className="w-3.5 h-3.5" />
-                {showEnglishGuide ? 'Hide English Translation' : 'Show English Translation'}
+                <HelpCircle className="w-4 h-4 shrink-0" />
+                <span>{showEnglishGuide ? 'Hide English Translation' : 'Show English Translation'}</span>
               </button>
             </div>
 
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="text-lg sm:text-xl font-bold font-display text-[var(--text-primary)]">
                 {promptData?.prompt?.title}
               </h2>
-              <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 font-serif leading-relaxed mt-0.5">
+              <p className="text-base text-[var(--text-primary)] leading-relaxed mt-1">
                 « {promptData?.prompt?.promptText} »
               </p>
             </div>
 
             {showEnglishGuide && promptData?.prompt?.promptEn && (
-              <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-400 font-sans">
-                <span className="font-semibold">English:</span> {promptData.prompt.promptEn}
+              <div className="p-3 rounded-[var(--r-md)] bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] font-sans space-y-1">
+                <div>
+                  <span className="font-semibold text-[var(--text-primary)]">English:</span> {promptData.prompt.promptEn}
+                </div>
                 {tenseInfo?.tenseHintEn && (
-                  <span className="block mt-1 text-[11px] text-sky-600 dark:text-sky-400">
+                  <span className="block text-xs text-[var(--info-text)]">
                     Tense goal: {tenseInfo.tenseHintEn}
                   </span>
                 )}
@@ -508,20 +515,20 @@ export default function FrenchWritingStudio() {
             )}
 
             {requiredWords.length > 0 && (
-              <div className="flex items-center gap-2 flex-wrap text-xs font-mono pt-1 border-t border-slate-100 dark:border-slate-800/70">
-                <span className="text-slate-400">Mandatory Expressions:</span>
+              <div className="flex items-center gap-2 flex-wrap text-xs pt-2 border-t border-[var(--border-subtle)]">
+                <span className="text-[var(--text-secondary)] font-medium">Mandatory Expressions:</span>
                 {requiredWordsStatus.map((item) => (
                   <span
                     key={item.word}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--r-sm)] text-xs font-semibold border ${
                       item.missingAccent
-                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30'
+                        ? 'bg-[var(--warning-tint)] text-[var(--warning-text)] border-[var(--warning-border)]'
                         : item.present
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                        ? 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]'
+                        : 'bg-[var(--bg-inset)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                     }`}
                   >
-                    {item.present ? <Check className="w-3 h-3" /> : <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />}
+                    {item.present ? <Check className="w-3.5 h-3.5" /> : <span className="w-1.5 h-1.5 rounded-full bg-[var(--warning)]" />}
                     "{item.word}"
                   </span>
                 ))}
@@ -530,73 +537,73 @@ export default function FrenchWritingStudio() {
 
             {/* 3 Target Words Cards */}
             {targetCatalogueWords.length > 0 && (
-              <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                <div className="flex items-center justify-between flex-wrap gap-1">
+              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     data-testid="target-vocab-counter"
-                    className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                    className="text-xs font-semibold text-[var(--text-primary)] rz-num"
                   >
                     Target Vocabulary ({targetCatalogueWordsStatus.filter((w) => w.present).length} /{' '}
                     {targetCatalogueWords.length} detected)
                   </span>
                   <span
                     data-testid="accepted-forms-banner"
-                    className="text-[10px] text-slate-400 font-mono"
+                    className="text-xs text-[var(--text-secondary)]"
                   >
                     {acceptedBannerText}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {targetCatalogueWordsStatus.map((target) => {
                     const cardCls = target.missingAccent
-                      ? 'border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-200'
+                      ? 'border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning-text)]'
                       : target.present
-                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400';
+                      ? 'border-[var(--success-border)] bg-[var(--success-tint)] text-[var(--success-text)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)]';
 
                     return (
                       <div
                         key={target.word}
                         data-testid={`target-word-card-${target.word}`}
-                        className={`p-2.5 rounded-xl border text-xs transition-all ${cardCls}`}
+                        className={`p-3 rounded-[var(--r-md)] border text-xs transition-colors ${cardCls}`}
                       >
-                        <div className="flex items-center justify-between gap-1 mb-0.5">
-                          <div className="flex items-center gap-1.5 font-bold font-mono min-w-0">
+                        <div className="flex items-center justify-between gap-1.5 mb-1">
+                          <div className="flex items-center gap-1.5 font-bold font-mono text-sm min-w-0 text-[var(--text-primary)]">
                             {target.missingAccent ? (
-                              <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                              <AlertTriangle className="w-3.5 h-3.5 text-[var(--warning)] shrink-0" />
                             ) : target.present ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                              <Check className="w-3.5 h-3.5 text-[var(--success)] shrink-0" />
                             ) : (
-                              <div className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
+                              <div className="w-2 h-2 rounded-full bg-[var(--text-muted)] shrink-0" />
                             )}
                             <span className="truncate">{target.word}</span>
                             {target.source === 'srs' && (
-                              <span className="px-1 py-0.2 text-[9px] rounded bg-amber-500/20 text-amber-600 dark:text-amber-300 font-bold uppercase shrink-0">
+                              <span className="px-1.5 py-0.5 text-xs rounded bg-[var(--warning-tint)] text-[var(--warning-text)] font-semibold shrink-0">
                                 SRS
                               </span>
                             )}
                           </div>
-                          <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 rounded bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold shrink-0">
+                          <span className="text-xs px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-medium shrink-0">
                             {target.partOfSpeech}
                           </span>
                         </div>
 
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
+                        <p className="text-xs text-[var(--text-secondary)] line-clamp-1">
                           {target.english}
                         </p>
 
-                        <div className="text-[10px] mt-1 leading-snug">
+                        <div className="text-xs mt-1.5 leading-snug">
                           {target.missingAccent ? (
-                            <span className="text-amber-600 dark:text-amber-300 font-bold font-mono">
+                            <span className="text-[var(--warning-text)] font-semibold">
                               ! "{target.matchedForm}" detected — add accent: "{target.expectedForm}"
                             </span>
                           ) : target.present ? (
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono">
+                            <span className="text-[var(--success-text)] font-semibold">
                               ✓ "{target.matchedForm}" {target.isInflected ? '(inflected)' : '(exact)'}
                             </span>
                           ) : (
-                            <span className="text-slate-400 italic">Hint: {target.targetFormHint}</span>
+                            <span className="text-[var(--text-muted)] italic">Hint: {target.targetFormHint}</span>
                           )}
                         </div>
                       </div>
@@ -607,22 +614,24 @@ export default function FrenchWritingStudio() {
             )}
           </div>
 
-          {/* Compact Accent Toolbar */}
-          <div className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-900/40 flex items-center gap-1 flex-wrap">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mr-1 select-none">
-              Accents:
+          {/* Symmetric Accent Toolbar */}
+          <div className="p-3 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2">
+            <span className="text-xs font-medium text-[var(--text-secondary)] block select-none">
+              French Accents &amp; Punctuation
             </span>
-            {FRENCH_ACCENTS.map((char) => (
-              <button
-                key={char}
-                type="button"
-                onClick={() => insertAccent(char)}
-                className="w-7 h-7 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all flex items-center justify-center active:scale-95"
-                title={`Insert ${char}`}
-              >
-                {char}
-              </button>
-            ))}
+            <div className="grid grid-cols-4 min-[360px]:grid-cols-6 sm:grid-cols-8 gap-1.5">
+              {FRENCH_ACCENTS.map((char) => (
+                <button
+                  key={char}
+                  type="button"
+                  onClick={() => insertAccent(char)}
+                  className="min-h-[44px] w-full rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-base font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-inset)] hover:border-[var(--accent)] transition-colors flex items-center justify-center"
+                  title={`Insert ${char}`}
+                >
+                  {char}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Writing Workspace */}
@@ -635,55 +644,55 @@ export default function FrenchWritingStudio() {
               onKeyDown={handleKeyDown}
               placeholder="Racontez votre journée en français ici en intégrant naturellement les 3 mots cibles..."
               rows={7}
-              className="w-full p-3.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 font-sans text-sm sm:text-base leading-relaxed resize-y shadow-inner transition-colors"
+              className="w-full p-4 rounded-[var(--r-lg)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] font-sans text-base leading-relaxed resize-y transition-colors"
             />
 
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs">
-              <div className="w-full sm:w-auto flex items-center gap-2.5">
-                <span className="text-slate-500">Words:</span>
+            <div className="p-3.5 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="w-full sm:w-auto flex items-center gap-2.5 rz-num">
+                <span className="text-[var(--text-secondary)]">Words:</span>
                 <span
                   data-testid="writing-word-count"
                   className={`font-bold ${
                     currentWordCount >= minWords
-                      ? 'text-emerald-500'
-                      : 'text-slate-700 dark:text-slate-300'
+                      ? 'text-[var(--success-text)]'
+                      : 'text-[var(--text-primary)]'
                   }`}
                 >
                   {currentWordCount} / {minWords}
                 </span>
-                <div className="w-24 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div className="w-24 h-2 bg-[var(--bg-inset)] rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all duration-300 ${
-                      currentWordCount >= minWords ? 'bg-emerald-500' : 'bg-indigo-500'
+                      currentWordCount >= minWords ? 'bg-[var(--success)]' : 'bg-[var(--accent)]'
                     }`}
                     style={{ width: `${wordCountProgress}%` }}
                   />
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap">
+              <div className="flex items-center gap-3 flex-wrap">
                 <div
-                  className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] ${
-                    hasAllCapitalized ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
+                  className={`flex items-center gap-1.5 text-xs ${
+                    hasAllCapitalized ? 'text-[var(--success-text)]' : 'text-[var(--text-secondary)]'
                   }`}
                 >
                   {hasAllCapitalized ? (
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
                   ) : (
-                    <div className="w-2 h-2 rounded-full border border-slate-400" />
+                    <div className="w-2 h-2 rounded-full border border-[var(--text-muted)]" />
                   )}
                   Capitalization
                 </div>
 
                 <div
-                  className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] ${
-                    hasFinalPunctuation ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
+                  className={`flex items-center gap-1.5 text-xs ${
+                    hasFinalPunctuation ? 'text-[var(--success-text)]' : 'text-[var(--text-secondary)]'
                   }`}
                 >
                   {hasFinalPunctuation ? (
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
                   ) : (
-                    <div className="w-2 h-2 rounded-full border border-slate-400" />
+                    <div className="w-2 h-2 rounded-full border border-[var(--text-muted)]" />
                   )}
                   Punctuation (.!?)
                 </div>
@@ -694,7 +703,7 @@ export default function FrenchWritingStudio() {
                   type="button"
                   onClick={() => setText('')}
                   disabled={!text || isSubmitting}
-                  className="px-2.5 py-1.5 text-xs font-mono text-slate-500 hover:text-rose-500 disabled:opacity-40"
+                  className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--danger-text)] disabled:opacity-40"
                 >
                   Clear
                 </button>
@@ -702,16 +711,16 @@ export default function FrenchWritingStudio() {
                   type="submit"
                   data-testid="writing-submit-btn"
                   disabled={!text.trim() || isSubmitting}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold tracking-wider uppercase flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all active:scale-95"
+                  className="min-h-[44px] flex-1 sm:flex-none px-5 py-2.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isSubmitting ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                       Grading...
                     </>
                   ) : (
                     <>
-                      <PenTool className="w-3.5 h-3.5" />
+                      <PenTool className="w-4 h-4" />
                       Evaluate (Ctrl+Enter)
                     </>
                   )}
@@ -724,68 +733,70 @@ export default function FrenchWritingStudio() {
         /* Evaluation & Results View */
         <div data-testid="writing-results-panel" className="space-y-5 animate-fade-in">
           {/* Score Banner */}
-          <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
+          <div className="p-5 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
               <div
-                className={`w-16 h-16 rounded-2xl flex flex-col items-center justify-center font-mono font-bold text-2xl border shrink-0 ${
+                className={`w-16 h-16 rounded-[var(--r-lg)] flex flex-col items-center justify-center rz-mono font-bold text-2xl border shrink-0 ${
                   result.score >= 90
-                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                    ? 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]'
                     : result.score >= 70
-                    ? 'bg-blue-500/10 text-blue-500 border-blue-500/30'
+                    ? 'bg-[var(--info-tint)] text-[var(--info-text)] border-[var(--info-border)]'
                     : result.score >= 55
-                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
-                    : 'bg-rose-500/10 text-rose-500 border-rose-500/30'
+                    ? 'bg-[var(--warning-tint)] text-[var(--warning-text)] border-[var(--warning-border)]'
+                    : 'bg-[var(--danger-tint)] text-[var(--danger-text)] border-[var(--danger-border)]'
                 }`}
               >
                 <span>{result.score}</span>
-                <span className="text-[9px] font-sans font-normal uppercase text-slate-400">
+                <span className="text-xs font-sans font-normal text-[var(--text-secondary)]">
                   / 100
                 </span>
               </div>
 
-              <div>
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-bold tracking-wider bg-indigo-500/15 text-indigo-500">
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)]">
                     Outcome: {result.adaptation.outcome.toUpperCase()}
                   </span>
                   {result.passed !== undefined && (
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase font-bold tracking-wider ${
+                      className={`px-2.5 py-0.5 rounded-[var(--r-sm)] text-xs font-semibold border ${
                         result.passed
-                          ? 'bg-emerald-500/20 text-emerald-500'
-                          : 'bg-rose-500/20 text-rose-500'
+                          ? 'bg-[var(--success-tint)] text-[var(--success-text)] border-[var(--success-border)]'
+                          : 'bg-[var(--danger-tint)] text-[var(--danger-text)] border-[var(--danger-border)]'
                       }`}
                     >
                       {result.passed ? '✓ Passed Criteria' : '✗ Needs Revision'}
                     </span>
                   )}
                   {result.isFallback && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-500">
+                    <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] text-xs bg-[var(--bg-inset)] text-[var(--text-secondary)]">
                       Offline Deterministic Check
                     </span>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono text-slate-500">
-                  <span>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 text-xs text-[var(--text-secondary)] rz-num">
+                  <span className="shrink-0 font-medium text-[var(--text-primary)]">
                     Level {result.adaptation.previousLevel} → Level {result.adaptation.newLevel}
                   </span>
-                  <TimePressureChip
-                    pressurePct={result.adaptation.timePressurePct}
-                    variant="compact"
-                    testId="writing-result-pressure-chip"
-                  />
+                  <div className="w-full sm:w-64 min-w-0">
+                    <TimePressureChip
+                      pressurePct={result.adaptation.timePressurePct}
+                      variant="compact"
+                      testId="writing-result-pressure-chip"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 border-t md:border-t-0 md:border-l border-slate-200 dark:border-slate-800 pt-3 md:pt-0 md:pl-5 font-mono text-xs">
+            <div className="flex items-center gap-5 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] pt-3 md:pt-0 md:pl-5 rz-num text-xs shrink-0">
               <div className="text-center">
-                <div className="text-slate-400">Deterministic</div>
-                <div className="text-base font-bold">{result.deterministicScore}</div>
+                <div className="text-[var(--text-secondary)]">Deterministic</div>
+                <div className="text-base font-bold text-[var(--text-primary)]">{result.deterministicScore}</div>
               </div>
               <div className="text-center">
-                <div className="text-slate-400">Rubric AI</div>
-                <div className="text-base font-bold">{result.aiScore}</div>
+                <div className="text-[var(--text-secondary)]">Rubric AI</div>
+                <div className="text-base font-bold text-[var(--text-primary)]">{result.aiScore}</div>
               </div>
             </div>
           </div>
@@ -795,14 +806,14 @@ export default function FrenchWritingStudio() {
               <InstructorCard
                 type="mentor"
                 variant="compact"
-                title="The Mentor // Socratic Analysis"
+                title="The Mentor — Socratic Analysis"
                 quote={result.instructors.mentor}
                 font="serif"
               />
               <InstructorCard
                 type="drill"
                 variant="compact"
-                title="The Drill Instructor // Verdict"
+                title="The Drill Instructor — Verdict"
                 quote={result.instructors.drill}
                 font="serif"
               />
@@ -811,14 +822,14 @@ export default function FrenchWritingStudio() {
 
           {/* Natural 3-Word Usage & Morphology Evaluation */}
           {result.deterministicBreakdown?.targetCatalogueWords?.length > 0 && (
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-3">
+            <div className="p-4 sm:p-5 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <BookOpen className="w-4 h-4 text-sky-500" />
+                <h3 className="font-display text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[var(--accent)]" />
                   3-Word Target Usage &amp; Naturalness
                 </h3>
                 {result.srsQueuedWords?.length > 0 && (
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                  <span className="text-xs px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--warning-tint)] text-[var(--warning-text)] font-medium">
                     Queued to SM-2 SRS: {result.srsQueuedWords.join(', ')}
                   </span>
                 )}
@@ -837,22 +848,22 @@ export default function FrenchWritingStudio() {
                   return (
                     <div
                       key={idx}
-                      className={`p-3 rounded-xl border text-xs space-y-1.5 ${
+                      className={`p-3 rounded-[var(--r-md)] border text-xs space-y-1.5 ${
                         ok
-                          ? 'border-emerald-500/30 bg-emerald-500/5'
+                          ? 'border-[var(--success-border)] bg-[var(--success-tint)]'
                           : item.missingAccent
-                          ? 'border-amber-500/30 bg-amber-500/5'
-                          : 'border-rose-500/30 bg-rose-500/5'
+                          ? 'border-[var(--warning-border)] bg-[var(--warning-tint)]'
+                          : 'border-[var(--danger-border)] bg-[var(--danger-tint)]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-1 font-mono font-bold">
+                      <div className="flex items-center justify-between gap-1 font-mono font-bold text-sm text-[var(--text-primary)]">
                         <span>{item.word}</span>
-                        <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <span className="text-xs font-sans font-medium px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                           {item.partOfSpeech}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-500">{item.english}</div>
-                      <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
+                      <div className="text-xs text-[var(--text-secondary)]">{item.english}</div>
+                      <p className="text-xs text-[var(--text-primary)] leading-snug">
                         {ctxUsage?.note || item.grammarNote}
                       </p>
                     </div>
@@ -864,34 +875,34 @@ export default function FrenchWritingStudio() {
 
           {/* Criteria Matrix */}
           {result.criteriaBreakdown && (
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-3">
-              <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <div className="p-4 sm:p-5 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3">
+              <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
                 Criteria Breakdown &amp; Pass Thresholds
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 {Object.entries(result.criteriaBreakdown).map(([key, item]) => (
                   <div
                     key={key}
-                    className={`p-3 rounded-xl border text-xs space-y-1 ${
+                    className={`p-3 rounded-[var(--r-md)] border text-xs space-y-1.5 ${
                       item.passed
-                        ? 'border-emerald-500/30 bg-emerald-500/5'
-                        : 'border-rose-500/30 bg-rose-500/5'
+                        ? 'border-[var(--success-border)] bg-[var(--success-tint)]'
+                        : 'border-[var(--danger-border)] bg-[var(--danger-tint)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1 font-bold">
-                      <span className="flex items-center gap-1">
+                    <div className="flex items-center justify-between gap-1 font-bold text-[var(--text-primary)]">
+                      <span className="flex items-center gap-1.5">
                         {item.passed ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" />
                         ) : (
-                          <XCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                          <XCircle className="w-4 h-4 text-[var(--danger)] shrink-0" />
                         )}
                         {item.label}
                       </span>
-                      <span className="text-[10px] font-mono">
+                      <span className="text-xs rz-num font-semibold">
                         {item.passed ? 'PASS' : 'FAIL'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300">{item.reason}</p>
+                    <p className="text-xs text-[var(--text-secondary)]">{item.reason}</p>
                   </div>
                 ))}
               </div>
@@ -900,59 +911,59 @@ export default function FrenchWritingStudio() {
 
           {/* Corrections & Rewrite */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-2.5">
-              <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5">
+              <h3 className="font-display text-sm font-bold text-[var(--text-primary)]">
                 Orthographic &amp; Grammar Corrections ({result.corrections?.length || 0})
               </h3>
               {!result.corrections?.length ? (
-                <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                <p className="text-xs text-[var(--success-text)]">
                   Flawless orthography. No accent or agreement errors flagged.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="divide-y divide-[var(--border-subtle)]">
                   {result.corrections.map((corr, idx) => (
-                    <div key={idx} className="py-2 first:pt-0 last:pb-0 space-y-1">
+                    <div key={idx} className="py-2.5 first:pt-0 last:pb-0 space-y-1">
                       <div className="flex items-center gap-1.5 flex-wrap font-mono text-xs">
-                        <span className="text-rose-500 line-through bg-rose-500/10 px-1.5 py-0.5 rounded">
+                        <span className="text-[var(--danger-text)] line-through bg-[var(--danger-tint)] px-2 py-0.5 rounded-[var(--r-sm)]">
                           {corr.original}
                         </span>
-                        <ArrowRight className="w-3 h-3 text-slate-400" />
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                        <ArrowRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+                        <span className="text-[var(--success-text)] font-semibold bg-[var(--success-tint)] px-2 py-0.5 rounded-[var(--r-sm)]">
                           {corr.fixed}
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-400">{corr.reason}</p>
+                      <p className="text-xs text-[var(--text-secondary)]">{corr.reason}</p>
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display text-sm font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[var(--accent)]" />
                   Polished Rewrite &amp; Strengths
                 </h3>
                 {result.rewrite && (
                   <button
                     type="button"
                     onClick={() => handleCopyRewrite(result.rewrite)}
-                    className="flex items-center gap-1 text-[11px] font-mono text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                    className="min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
-                    <Copy className="w-3 h-3" />
+                    <Copy className="w-3.5 h-3.5" />
                     {copiedRewrite ? 'Copied' : 'Copy'}
                   </button>
                 )}
               </div>
-              <p className="text-xs font-serif italic bg-slate-50 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200">
+              <p className="text-sm italic bg-[var(--bg-inset)] p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] text-[var(--text-primary)] leading-relaxed">
                 « {result.rewrite || text} »
               </p>
               {result.strengths?.length > 0 && (
-                <ul className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300 pt-1">
+                <ul className="space-y-1.5 text-xs text-[var(--text-secondary)] pt-1">
                   {result.strengths.map((str, i) => (
-                    <li key={i} className="flex items-start gap-1.5">
-                      <span className="text-emerald-500">✦</span>
+                    <li key={i} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
                       <span>{str}</span>
                     </li>
                   ))}
@@ -973,9 +984,9 @@ export default function FrenchWritingStudio() {
                   excludePromptId: promptData?.prompt?.id,
                 });
               }}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-mono text-xs font-bold uppercase flex items-center gap-2"
+              className="min-h-[44px] px-5 py-2.5 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-[var(--text-primary)] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
               Next Narration Prompt
             </button>
           </div>

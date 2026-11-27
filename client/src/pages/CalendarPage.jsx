@@ -31,43 +31,43 @@ import CalendarRemindersPanel, {
 const MODULE_META = {
   cs: {
     label: 'CS Track',
-    dot: 'bg-indigo-500',
-    badge: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30',
+    dot: 'bg-sky-500',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   drills: {
     label: 'Drills',
     dot: 'bg-amber-500',
-    badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   languages: {
     label: 'Languages',
-    dot: 'bg-sky-500',
-    badge: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30',
+    dot: 'bg-cyan-500',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   igbo: {
     label: 'Igbo Studio',
     dot: 'bg-teal-500',
-    badge: 'bg-teal-500/15 text-teal-600 dark:text-teal-300 border-teal-500/30',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   writing: {
     label: 'Writing',
-    dot: 'bg-violet-500',
-    badge: 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border-violet-500/30',
+    dot: 'bg-stone-400',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   bodyweight: {
     label: 'Body Forge',
-    dot: 'bg-orange-500',
-    badge: 'bg-orange-500/15 text-orange-600 dark:text-orange-300 border-orange-500/30',
+    dot: 'bg-[var(--accent)]',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   cardio: {
     label: 'Cardio GPS',
     dot: 'bg-rose-500',
-    badge: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   chess: {
     label: 'Chess Lab',
     dot: 'bg-emerald-500',
-    badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
 };
 
@@ -136,11 +136,11 @@ function formatDuration(sec) {
 }
 
 function getHeatClass(count, isSelected) {
-  const ring = isSelected ? 'ring-2 ring-sky-400 ring-offset-1 ring-offset-slate-950' : '';
-  if (!count) return `bg-slate-100 dark:bg-slate-800/80 ${ring}`;
-  if (count === 1) return `bg-emerald-400 dark:bg-emerald-500/65 ${ring}`;
-  if (count <= 3) return `bg-emerald-500 dark:bg-emerald-400/85 ${ring}`;
-  return `bg-emerald-600 dark:bg-emerald-300 ${ring}`;
+  const ring = isSelected ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--bg-surface)]' : '';
+  if (!count) return `bg-[var(--bg-elevated)] ${ring}`;
+  if (count === 1) return `bg-emerald-500/40 ${ring}`;
+  if (count <= 3) return `bg-emerald-500/70 ${ring}`;
+  return `bg-emerald-500 ${ring}`;
 }
 
 /**
@@ -503,17 +503,17 @@ export const CalendarPage = () => {
   return (
     <div data-testid="calendar-page" className="max-w-6xl mx-auto space-y-6 animate-fadeIn">
       {/* Header + View Switcher */}
-      <div className="pb-4 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="pb-4 border-b border-[var(--border-subtle)] flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 rounded">
-            Progress Ledger
+          <span className="inline-block px-2.5 py-0.5 text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] rounded-lg">
+            Training log &amp; schedule
           </span>
-          <h1 className="text-2xl font-bold tracking-tight mt-1 flex items-center gap-2">
-            <CalendarIcon className="w-6 h-6 text-sky-500" />
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] font-display mt-1.5 flex items-center gap-2">
+            <CalendarIcon className="w-6 h-6 text-[var(--accent)] shrink-0" />
             <span>Activity Calendar & Analytics</span>
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-            Timezone: {calendarData?.timezone || summaryData?.timezone || 'Africa/Lagos'} • Consolidated from Progress Events
+          <p className="text-xs text-[var(--text-muted)] mt-1">
+            Timezone: <span className="font-mono">{calendarData?.timezone || summaryData?.timezone || 'Africa/Lagos'}</span> • Consolidated from Progress Events
           </p>
         </div>
 
@@ -522,19 +522,19 @@ export const CalendarPage = () => {
             type="button"
             data-testid="calendar-add-event-btn"
             onClick={() => handleOpenNewEventModal(selectedDate)}
-            className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold inline-flex items-center gap-1"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" /> Event
+            <Plus className="w-4 h-4" /> Event
           </button>
           <button
             type="button"
             data-testid="calendar-observances-btn"
             onClick={() => setShowObsModal(true)}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-500/50 text-slate-700 dark:text-slate-200 font-mono text-xs font-bold inline-flex items-center gap-1"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-default)] text-[var(--text-primary)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <Globe className="w-3.5 h-3.5 text-amber-500" /> Observances
+            <Globe className="w-4 h-4 text-[var(--warning)]" /> Observances
           </button>
-          <div className="flex items-center gap-1.5 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div className="flex items-center gap-1 p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
             {[
               ['month', 'Month'],
               ['week', 'Week'],
@@ -545,10 +545,10 @@ export const CalendarPage = () => {
                 type="button"
                 data-testid={`calendar-view-${id}`}
                 onClick={() => setViewMode(id)}
-                className={`px-3 py-1.5 rounded-lg font-mono text-xs font-bold uppercase transition-colors ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   viewMode === id
-                    ? 'bg-sky-600 text-white'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
                 }`}
               >
                 {label}
@@ -560,42 +560,42 @@ export const CalendarPage = () => {
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-slate-500">
-            <Flame className="w-4 h-4 text-amber-500" />
+        <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
+            <Flame className="w-4 h-4 text-[var(--warning)] shrink-0" />
             <span>Current Streak</span>
           </div>
-          <div data-testid="calendar-current-streak" className="text-2xl sm:text-3xl font-bold font-mono mt-1.5">
+          <div data-testid="calendar-current-streak" className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1.5">
             {streaks.currentStreak ?? 0}d
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-slate-500">
-            <Trophy className="w-4 h-4 text-emerald-500" />
+        <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
+            <Trophy className="w-4 h-4 text-[var(--success)] shrink-0" />
             <span>Best Streak</span>
           </div>
-          <div data-testid="calendar-best-streak" className="text-2xl sm:text-3xl font-bold font-mono mt-1.5">
+          <div data-testid="calendar-best-streak" className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1.5">
             {streaks.longestStreak ?? 0}d
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-slate-500">
-            <CalendarIcon className="w-4 h-4 text-sky-500" />
+        <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
+            <CalendarIcon className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Active Days</span>
           </div>
-          <div data-testid="calendar-active-days" className="text-2xl sm:text-3xl font-bold font-mono mt-1.5">
+          <div data-testid="calendar-active-days" className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1.5">
             {streaks.totalActiveDays ?? 0}
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-slate-500">
-            <Activity className="w-4 h-4 text-violet-500" />
+        <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
+            <Activity className="w-4 h-4 text-[var(--info)] shrink-0" />
             <span>Logged Events</span>
           </div>
-          <div data-testid="calendar-total-events" className="text-2xl sm:text-3xl font-bold font-mono mt-1.5">
+          <div data-testid="calendar-total-events" className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1.5">
             {calendarData?.totalEvents ?? 0}
           </div>
         </div>
@@ -607,10 +607,10 @@ export const CalendarPage = () => {
           type="button"
           data-testid="calendar-filter-all"
           onClick={() => setModuleFilter('all')}
-          className={`px-3 py-1.5 rounded-full border font-mono text-xs font-bold uppercase transition-colors ${
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
             moduleFilter === 'all'
-              ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 border-slate-900 dark:border-slate-100'
-              : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400'
+              ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
           }`}
         >
           All Modules
@@ -624,13 +624,13 @@ export const CalendarPage = () => {
               type="button"
               data-testid={`calendar-filter-${mod}`}
               onClick={() => setModuleFilter(mod)}
-              className={`px-3 py-1.5 rounded-full border font-mono text-xs font-bold flex items-center gap-1.5 transition-colors ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors ${
                 isSelected
-                  ? meta.badge
-                  : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400'
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full ${meta.dot}`} />
+              <span className={`w-2 h-2 rounded-full shrink-0 ${meta.dot}`} />
               <span>{meta.label}</span>
             </button>
           );
@@ -640,29 +640,29 @@ export const CalendarPage = () => {
       {/* CS Track Topic/Project Filter & "When did I learn X?" Search (Section 3.11) */}
       <form
         onSubmit={handleCsLedgerSearch}
-        className="flex flex-wrap items-center gap-2 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]"
+        className="flex flex-wrap items-center gap-2.5 p-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
       >
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+        <div className="relative flex-1 w-full sm:w-auto min-w-[200px]">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
             type="text"
             data-testid="calendar-cs-search-input"
             value={csSearchQuery}
             onChange={(e) => setCsSearchQuery(e.target.value)}
-            placeholder='CS Ledger search: "When did I learn X?" or filter by topic/project...'
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-mono focus:outline-none focus:border-sky-500"
+            placeholder='CS search: "When did I learn X?" or filter by topic/project...'
+            className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           />
         </div>
         <button
           type="submit"
           data-testid="calendar-cs-search-btn"
-          className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold transition-colors"
         >
           Find Days
         </button>
         {csSearchMatchDates !== null && (
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-            <span className="text-slate-500">Matched: {csSearchMatchDates.length}d</span>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+            <span className="text-[var(--text-muted)]">Matched: {csSearchMatchDates.length}d</span>
             {csSearchMatchDates.slice(0, 5).map((dKey) => (
               <button
                 key={dKey}
@@ -671,7 +671,7 @@ export const CalendarPage = () => {
                   setSelectedDate(dKey);
                   setCursorDate(dKey);
                 }}
-                className="px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold"
+                className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-semibold tabular-nums"
               >
                 {dKey}
               </button>
@@ -682,7 +682,7 @@ export const CalendarPage = () => {
                 setCsSearchQuery('');
                 setCsSearchMatchDates(null);
               }}
-              className="text-slate-400 hover:text-rose-500 px-1"
+              className="min-h-[44px] px-2.5 text-[var(--text-muted)] hover:text-[var(--danger)]"
             >
               Clear
             </button>
@@ -691,17 +691,17 @@ export const CalendarPage = () => {
       </form>
 
       {error && (
-        <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 font-mono text-xs">
+        <div className="p-4 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)] text-xs">
           {error}
         </div>
       )}
 
       {/* Main Calendar Canvas + Day Detail Drawer */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-5">
+        <div className="lg:col-span-2 p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5">
           {/* Sub-header navigation for Month / Week */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-sm font-bold text-[var(--text-primary)] font-display">
               {viewMode === 'year'
                 ? '52-Week Activity Heatmap'
                 : viewMode === 'week'
@@ -714,7 +714,7 @@ export const CalendarPage = () => {
                 <button
                   type="button"
                   onClick={() => handleStepCursor(-1)}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-[var(--text-primary)]"
                   aria-label="Previous"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -725,14 +725,14 @@ export const CalendarPage = () => {
                     setCursorDate(todayKey);
                     setSelectedDate(todayKey);
                   }}
-                  className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 font-mono text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-default)]"
                 >
                   Today
                 </button>
                 <button
                   type="button"
                   onClick={() => handleStepCursor(1)}
-                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-[var(--text-primary)]"
                   aria-label="Next"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -742,22 +742,22 @@ export const CalendarPage = () => {
           </div>
 
           {loading ? (
-            <div className="py-12 text-center font-mono text-xs text-slate-400">
+            <div className="py-12 text-center text-xs text-[var(--text-muted)]">
               Synchronizing calendar events...
             </div>
           ) : viewMode === 'month' ? (
             <div className="space-y-2">
-              <div className="grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] uppercase text-slate-400">
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center text-xs font-medium text-[var(--text-muted)]">
                 {WEEKDAY_LABELS.map((w) => (
                   <div key={w} className="py-1">
                     {w}
                   </div>
                 ))}
               </div>
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                 {monthGridCells.map((dateKey, idx) => {
                   if (!dateKey) {
-                    return <div key={`blank-${idx}`} className="h-14 sm:h-16 rounded-xl bg-transparent" />;
+                    return <div key={`blank-${idx}`} className="min-h-[48px] sm:min-h-[64px] rounded-xl bg-transparent" />;
                   }
                   const entry = daysMap[dateKey];
                   const dayScheduled = occurrencesByDate[dateKey] || [];
@@ -775,24 +775,24 @@ export const CalendarPage = () => {
                       type="button"
                       data-testid={`calendar-day-${dateKey}`}
                       onClick={() => handleSelectDay(dateKey)}
-                      className={`h-14 sm:h-16 p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${
+                      className={`min-h-[48px] sm:min-h-[64px] p-1 sm:p-1.5 rounded-xl border text-left flex flex-col justify-between transition-colors ${
                         isSelected
-                          ? 'border-sky-500 bg-sky-500/10'
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                           : count > 0
-                          ? 'border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/60'
-                          : 'border-slate-200 dark:border-slate-800/80 bg-slate-50/40 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700'
+                          ? 'border-[var(--success-border)] bg-[var(--success-soft)] hover:border-[var(--success)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)]'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
                         <span
-                          className={`text-[11px] font-mono font-bold ${
-                            isToday ? 'text-sky-500 underline' : 'text-slate-700 dark:text-slate-300'
+                          className={`text-xs font-mono tabular-nums font-bold ${
+                            isToday ? 'text-[var(--accent)] underline' : 'text-[var(--text-primary)]'
                           }`}
                         >
                           {dayNum}
                         </span>
                         {count > 0 && (
-                          <span className="px-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-mono text-[9px] font-bold">
+                          <span className="px-1 rounded bg-[var(--success-soft)] text-[var(--success)] font-mono tabular-nums text-xs font-bold">
                             {count}
                           </span>
                         )}
@@ -801,13 +801,13 @@ export const CalendarPage = () => {
                         {(entry?.modules || []).slice(0, 4).map((m) => (
                           <span
                             key={m}
-                            className={`w-1.5 h-1.5 rounded-full ${MODULE_META[m]?.dot || 'bg-slate-400'}`}
+                            className={`w-1.5 h-1.5 rounded-full ${MODULE_META[m]?.dot || 'bg-[var(--text-muted)]'}`}
                           />
                         ))}
                         {entry?.csLedger?.hasLearning && (
                           <span
                             title="CS Learning Logged"
-                            className="ml-0.5 px-1 rounded bg-sky-500/20 text-sky-600 dark:text-sky-300 font-mono text-[8px] font-bold"
+                            className="ml-0.5 px-1 rounded bg-[var(--info-soft)] text-[var(--info)] font-mono text-xs font-semibold leading-tight"
                           >
                             L
                           </span>
@@ -815,7 +815,7 @@ export const CalendarPage = () => {
                         {entry?.csLedger?.hasBuilding && (
                           <span
                             title="CS Building Logged"
-                            className="px-1 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-mono text-[8px] font-bold"
+                            className="px-1 rounded bg-[var(--success-soft)] text-[var(--success)] font-mono text-xs font-semibold leading-tight"
                           >
                             B
                           </span>
@@ -824,7 +824,7 @@ export const CalendarPage = () => {
                           <span
                             data-testid={`calendar-day-event-indicator-${dateKey}`}
                             title={[...dayScheduled.map((e) => e.title), ...dayObs.map((o) => o.title)].join(' • ')}
-                            className="ml-auto w-2 h-2 rounded-full bg-amber-400 ring-1 ring-amber-500/40"
+                            className="ml-auto w-2 h-2 rounded-full bg-[var(--warning)]"
                           />
                         )}
                       </div>
@@ -845,38 +845,39 @@ export const CalendarPage = () => {
                     type="button"
                     data-testid={`calendar-day-${dateKey}`}
                     onClick={() => handleSelectDay(dateKey)}
-                    className={`w-full p-3 rounded-xl border text-left flex flex-wrap items-center justify-between gap-2 transition-all ${
+                    className={`w-full min-h-[48px] p-3.5 rounded-xl border text-left flex flex-wrap items-center justify-between gap-2 transition-colors ${
                       isSelected
-                        ? 'border-sky-500 bg-sky-500/10'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 hover:border-slate-400'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)]'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-8 font-mono text-xs font-bold text-slate-400 uppercase">
+                      <span className="w-9 text-xs font-semibold text-[var(--text-muted)]">
                         {WEEKDAY_LABELS[idx]}
                       </span>
-                      <span className="font-mono text-xs font-bold text-slate-900 dark:text-white">
+                      <span className="font-mono tabular-nums text-xs font-bold text-[var(--text-primary)]">
                         {dateKey}
                       </span>
                       {dateKey === todayKey && (
-                        <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 font-mono text-[10px] font-bold">
-                          TODAY
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-semibold">
+                          Today
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {(entry?.modules || []).map((m) => (
                         <span
                           key={m}
-                          className={`px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${
+                          className={`px-2 py-0.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${
                             MODULE_META[m]?.badge || ''
                           }`}
                         >
+                          <span className={`w-1.5 h-1.5 rounded-full ${MODULE_META[m]?.dot || 'bg-current'}`} />
                           {MODULE_META[m]?.label || m}
                         </span>
                       ))}
-                      <span className="font-mono text-xs text-slate-500">
+                      <span className="font-mono tabular-nums text-xs text-[var(--text-muted)]">
                         {count > 0
                           ? `${count} event${count === 1 ? '' : 's'} • ${formatDuration(entry?.totalDurationSec)}`
                           : 'No activity'}
@@ -916,11 +917,11 @@ export const CalendarPage = () => {
                   ))}
                 </div>
               </div>
-              <div className="flex items-center justify-end gap-2 font-mono text-[10px] text-slate-400">
+              <div className="flex items-center justify-end gap-2 text-xs text-[var(--text-muted)]">
                 <span>Less</span>
-                <span className="w-3 h-3 rounded-sm bg-slate-100 dark:bg-slate-800/80" />
-                <span className="w-3 h-3 rounded-sm bg-emerald-500/35" />
-                <span className="w-3 h-3 rounded-sm bg-emerald-500/65" />
+                <span className="w-3 h-3 rounded-sm bg-[var(--bg-elevated)] border border-[var(--border-subtle)]" />
+                <span className="w-3 h-3 rounded-sm bg-emerald-500/40" />
+                <span className="w-3 h-3 rounded-sm bg-emerald-500/70" />
                 <span className="w-3 h-3 rounded-sm bg-emerald-500" />
                 <span>More</span>
               </div>
@@ -930,13 +931,13 @@ export const CalendarPage = () => {
           {/* Module Color Legend */}
           <div
             data-testid="calendar-module-legend"
-            className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-3 text-[11px] font-mono text-slate-500 dark:text-slate-400"
+            className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap gap-3 text-xs text-[var(--text-secondary)]"
           >
             {MODULE_KEYS.map((mod) => (
-              <div key={mod} className="flex items-center gap-1.5">
-                <span className={`w-2.5 h-2.5 rounded-full ${MODULE_META[mod].dot}`} />
+              <div key={mod} className="flex items-center gap-1.5 tabular-nums">
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${MODULE_META[mod].dot}`} />
                 <span>{MODULE_META[mod].label}</span>
-                <span className="text-slate-400">({totalsByModule[mod] || 0})</span>
+                <span className="text-[var(--text-muted)] font-mono">({totalsByModule[mod] || 0})</span>
               </div>
             ))}
           </div>
@@ -945,14 +946,14 @@ export const CalendarPage = () => {
         {/* Day Detail Drawer */}
         <div
           data-testid="calendar-day-drawer"
-          className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-4"
+          className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4"
         >
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+              <div className="text-xs font-medium text-[var(--text-muted)]">
                 Selected Local Date
               </div>
-              <h2 className="font-mono text-base font-bold text-slate-900 dark:text-white">
+              <h2 className="font-mono tabular-nums text-base font-bold text-[var(--text-primary)] mt-0.5">
                 {selectedDate}
               </h2>
             </div>
@@ -960,7 +961,7 @@ export const CalendarPage = () => {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="lg:hidden p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400"
+                className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-muted)]"
                 aria-label="Close day detail"
               >
                 <X className="w-4 h-4" />
@@ -968,20 +969,20 @@ export const CalendarPage = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 font-mono text-xs">
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-              <div className="text-[10px] text-slate-400 uppercase">Events</div>
-              <div className="font-bold text-slate-900 dark:text-white">{selectedDayData.count || 0}</div>
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+              <div className="text-xs text-[var(--text-muted)]">Events</div>
+              <div className="font-bold font-mono tabular-nums text-base text-[var(--text-primary)] mt-0.5">{selectedDayData.count || 0}</div>
             </div>
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
-              <div className="text-[10px] text-slate-400 uppercase">Duration</div>
-              <div className="font-bold text-slate-900 dark:text-white">
+            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+              <div className="text-xs text-[var(--text-muted)]">Duration</div>
+              <div className="font-bold font-mono tabular-nums text-base text-[var(--text-primary)] mt-0.5">
                 {formatDuration(selectedDayData.totalDurationSec)}
               </div>
             </div>
           </div>
 
-          {/* Enriched CS Track Day Ledger (Section 3.11) */}
+          {/* Enriched CS Track Day Ledger */}
           {(selectedDayExtra || selectedDayData.csLedger) && (() => {
             const csDay = selectedDayExtra || selectedDayData.csLedger;
             const hasCsDetail =
@@ -995,22 +996,22 @@ export const CalendarPage = () => {
             return (
               <div
                 data-testid="calendar-day-cs-ledger"
-                className="p-3 rounded-xl border border-sky-500/30 bg-sky-500/5 space-y-2 text-xs font-mono"
+                className="p-3.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] space-y-2 text-xs"
               >
-                <div className="flex items-center justify-between text-[10px] uppercase font-bold text-sky-600 dark:text-sky-400">
-                  <span className="flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" />
-                    CS Track Day Ledger
+                <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent)]">
+                  <span className="flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    CS Track Day Log
                   </span>
-                  <span>
+                  <span className="font-mono tabular-nums">
                     {csDay.hoursLearned || 0}h Learn · {csDay.hoursBuilt || 0}h Build
                   </span>
                 </div>
 
                 {csDay.topicsStudied?.length > 0 && (
-                  <div className="space-y-1 font-sans">
+                  <div className="space-y-1">
                     {csDay.topicsStudied.slice(0, 4).map((t, i) => (
-                      <div key={i} className="text-[11px] text-slate-700 dark:text-slate-200">
+                      <div key={i} className="text-xs text-[var(--text-primary)]">
                         • <strong>{t.topicName}</strong>
                         {t.userNote || t.mentorSummary ? `: ${t.userNote || t.mentorSummary}` : ''}
                       </div>
@@ -1019,18 +1020,18 @@ export const CalendarPage = () => {
                 )}
 
                 {csDay.mentorDayVerdict?.summary && (
-                  <div className="pt-1 border-t border-sky-500/20 text-[11px] font-sans text-slate-600 dark:text-slate-300">
-                    <strong>Mentor Verdict:</strong> {csDay.mentorDayVerdict.summary}
+                  <div className="pt-1.5 border-t border-[var(--accent-border)] text-xs text-[var(--text-secondary)]">
+                    <strong className="text-[var(--text-primary)]">Mentor Verdict:</strong> {csDay.mentorDayVerdict.summary}
                   </div>
                 )}
 
                 {csDay.moneyLogs?.length > 0 && (
-                  <div className="pt-1 border-t border-sky-500/20 space-y-1 font-mono text-[10px]">
-                    <div className="font-bold text-emerald-500 uppercase">Money Log (₦)</div>
+                  <div className="pt-1.5 border-t border-[var(--accent-border)] space-y-1 font-mono text-xs tabular-nums">
+                    <div className="font-semibold text-[var(--success)]">Money Log (₦)</div>
                     {csDay.moneyLogs.map((m) => (
-                      <div key={m._id} className="flex justify-between text-slate-700 dark:text-slate-200">
+                      <div key={m._id} className="flex justify-between text-[var(--text-primary)]">
                         <span>{m.type === 'cost' ? 'Cost' : 'Received'}: {m.source}</span>
-                        <span className={m.type === 'cost' ? 'text-rose-500' : 'text-emerald-500'}>
+                        <span className={m.type === 'cost' ? 'text-[var(--danger)]' : 'text-[var(--success)]'}>
                           {m.type === 'cost' ? '-' : '+'}{m.displayAmount}
                         </span>
                       </div>
@@ -1041,38 +1042,38 @@ export const CalendarPage = () => {
             );
           })()}
 
-          {/* R10 Scheduled Events & Observances for Selected Date */}
+          {/* Scheduled Events & Observances for Selected Date */}
           {(() => {
             const dayEvents = occurrencesByDate[selectedDate] || [];
             const dayObs = observancesByDate[selectedDate] || [];
             return (
               <div
                 data-testid="calendar-day-scheduled"
-                className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-2 text-xs"
+                className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2.5 text-xs"
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold uppercase text-slate-500 flex items-center gap-1">
-                    <Bell className="w-3 h-3 text-sky-500" />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <Bell className="w-3.5 h-3.5 text-[var(--accent)]" />
                     Events &amp; Observances ({dayEvents.length + dayObs.length})
                   </span>
                   <button
                     type="button"
                     onClick={() => handleOpenNewEventModal(selectedDate)}
-                    className="font-mono text-[10px] font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-0.5"
+                    className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1"
                   >
-                    <Plus className="w-3 h-3" /> Add
+                    <Plus className="w-3.5 h-3.5" /> Add
                   </button>
                 </div>
                 {dayEvents.map((ev) => (
                   <div
                     key={`${ev.id}-${ev.occurrenceDate}`}
-                    className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
                   >
                     <div className="min-w-0">
-                      <div className={`font-bold truncate ${ev.completed ? 'line-through opacity-60' : ''}`}>
+                      <div className={`font-semibold text-[var(--text-primary)] truncate ${ev.completed ? 'line-through opacity-60' : ''}`}>
                         {ev.title}
                       </div>
-                      <div className="font-mono text-[10px] text-slate-400">
+                      <div className="text-xs text-[var(--text-muted)]">
                         {ev.category} · {ev.allDay ? 'All day' : ev.time}
                       </div>
                     </div>
@@ -1083,18 +1084,20 @@ export const CalendarPage = () => {
                           setEditingEvent(ev);
                           setShowEventModal(true);
                         }}
-                        className="p-1 text-slate-400 hover:text-sky-500"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--bg-elevated)]"
                         title="Edit event"
+                        aria-label="Edit event"
                       >
-                        <Edit3 className="w-3 h-3" />
+                        <Edit3 className="w-4 h-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteEvent(ev.id || ev._id)}
-                        className="p-1 text-slate-400 hover:text-rose-500"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)]"
                         title="Delete event"
+                        aria-label="Delete event"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -1102,14 +1105,14 @@ export const CalendarPage = () => {
                 {dayObs.map((obs) => (
                   <div
                     key={obs.id}
-                    className="p-2 rounded-lg bg-amber-500/5 border border-amber-500/20 text-[11px]"
+                    className="p-2.5 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] text-xs"
                   >
-                    <div className="font-bold text-slate-800 dark:text-slate-100">{obs.title}</div>
-                    {obs.note && <div className="text-[10px] text-slate-500 dark:text-slate-400">{obs.note}</div>}
+                    <div className="font-semibold text-[var(--text-primary)]">{obs.title}</div>
+                    {obs.note && <div className="text-xs text-[var(--text-secondary)] mt-0.5">{obs.note}</div>}
                   </div>
                 ))}
                 {dayEvents.length === 0 && dayObs.length === 0 && (
-                  <div className="text-[11px] font-mono text-slate-400">
+                  <div className="text-xs text-[var(--text-muted)]">
                     No events or observances on {selectedDate}.
                   </div>
                 )}
@@ -1120,45 +1123,46 @@ export const CalendarPage = () => {
           {!selectedDayData.items || selectedDayData.items.length === 0 ? (
             <div
               data-testid="calendar-day-empty"
-              className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-500 dark:text-slate-400"
+              className="p-4 rounded-xl border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-muted)]"
             >
               No activity recorded on this date.
             </div>
           ) : (
             <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
               {selectedDayData.items.map((item) => {
-                const meta = MODULE_META[item.module] || { label: item.module, badge: '' };
+                const meta = MODULE_META[item.module] || { label: item.module, badge: '', dot: 'bg-[var(--text-muted)]' };
                 const metricEntries = Object.entries(item.metrics || {}).filter(
                   ([, v]) => v !== null && v !== undefined && v !== ''
                 );
                 return (
                   <div
                     key={item.id}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-1.5 text-xs font-mono"
+                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${meta.badge}`}>
+                      <span className={`px-2 py-0.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${meta.badge}`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${meta.dot || 'bg-current'}`} />
                         {meta.label}
                       </span>
-                      <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
+                      <span className="text-xs font-mono tabular-nums text-[var(--text-muted)] flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" />
                         {item.localTime || '00:00'}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-slate-700 dark:text-slate-200">
+                    <div className="flex items-center justify-between text-[var(--text-primary)]">
                       <span>{item.kind}</span>
                       {typeof item.score === 'number' && (
-                        <span className="font-bold text-emerald-500">Score: {item.score}</span>
+                        <span className="font-bold font-mono tabular-nums text-[var(--success)]">Score: {item.score}</span>
                       )}
                     </div>
 
                     {metricEntries.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap gap-1.5 pt-1 text-xs text-[var(--text-muted)]">
                         {metricEntries.slice(0, 4).map(([k, v]) => (
                           <span
                             key={k}
-                            className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800"
+                            className="px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono"
                           >
                             {k}: {String(v)}
                           </span>
@@ -1174,9 +1178,9 @@ export const CalendarPage = () => {
       </div>
 
       {/* Absorbed Module Analytics Breakdown */}
-      <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-4">
-        <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-500">
-          <Layers className="w-4 h-4 text-sky-500" />
+      <div className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+          <Layers className="w-4 h-4 text-[var(--accent)]" />
           <span>Module Performance Breakdown</span>
         </div>
 
@@ -1184,22 +1188,22 @@ export const CalendarPage = () => {
           {activeModuleBreakdown.map((mod) => (
             <div
               key={mod.key}
-              className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 space-y-1.5 font-mono text-xs"
+              className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1.5 text-xs"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${mod.dot}`} />
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${mod.dot}`} />
                   {mod.label}
                 </span>
-                <span className="text-[11px] text-slate-400">{mod.stats.count || 0} evt</span>
+                <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">{mod.stats.count || 0} evt</span>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                Sessions: <span className="text-slate-900 dark:text-slate-200 font-bold">{mod.stats.completedSessions || 0}</span>
+              <div className="text-xs text-[var(--text-secondary)]">
+                Sessions: <span className="text-[var(--text-primary)] font-mono tabular-nums font-bold">{mod.stats.completedSessions || 0}</span>
                 {mod.stats.avgScore !== null && mod.stats.avgScore !== undefined
                   ? ` • Avg: ${mod.stats.avgScore}`
                   : ''}
               </div>
-              <div className="text-[10px] text-slate-400">
+              <div className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
                 Time: {formatDuration(mod.stats.totalDurationSec)}
               </div>
             </div>
@@ -1207,7 +1211,7 @@ export const CalendarPage = () => {
         </div>
       </div>
 
-      {/* R10 Scheduled Events, Multi-Lead Reminders & Catholic/Muslim Observances */}
+      {/* Scheduled Events, Multi-Lead Reminders & Observances */}
       <CalendarRemindersPanel
         events={calendarBundle.events}
         observances={calendarBundle.observances}
@@ -1224,13 +1228,13 @@ export const CalendarPage = () => {
         onOpenObservances={() => setShowObsModal(true)}
       />
 
-      {/* CS Track Automated Weekly & Monthly Mentor Summaries (Section 3.11) */}
+      {/* CS Track Automated Weekly & Monthly Mentor Summaries */}
       {csSummaries.length > 0 && (
         <div
           data-testid="calendar-cs-summaries"
-          className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-3"
+          className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3"
         >
-          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-sky-500">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent)]">
             <Sparkles className="w-4 h-4" />
             <span>CS Track Weekly &amp; Monthly Summaries</span>
           </div>
@@ -1238,16 +1242,16 @@ export const CalendarPage = () => {
             {csSummaries.slice(0, 4).map((s) => (
               <div
                 key={s._id}
-                className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-1 text-xs"
+                className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1.5 text-xs"
               >
-                <div className="flex justify-between font-mono text-[10px] font-bold">
-                  <span className="text-sky-500 uppercase">{s.periodType} · {s.periodKey}</span>
-                  <span className="text-slate-400">
+                <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold">
+                  <span className="text-[var(--accent)] capitalize">{s.periodType} · {s.periodKey}</span>
+                  <span className="text-[var(--text-muted)] font-mono tabular-nums">
                     {s.metrics?.hoursLearned || 0}h learn / {s.metrics?.hoursBuilt || 0}h build
                     {s.moneyMetrics ? ` · Net ₦${Math.round(s.moneyMetrics.netNaira || 0).toLocaleString('en-US')}` : ''}
                   </span>
                 </div>
-                <p className="font-sans text-slate-700 dark:text-slate-200">{s.narrativeSummary}</p>
+                <p className="text-[var(--text-primary)] leading-relaxed">{s.narrativeSummary}</p>
               </div>
             ))}
           </div>

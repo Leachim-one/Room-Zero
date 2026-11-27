@@ -81,8 +81,8 @@ test.describe('Phase P4 Languages Hub & Writing Merge E2E', () => {
     await page.getByTestId('nav-languages').click();
     await expect(page).toHaveURL(/\/languages$/);
     // Lands back on English -> Catalogue!
-    await expect(page.getByTestId('lang-tab-en')).toHaveClass(/bg-indigo-600/);
-    await expect(page.getByTestId('en-mode-catalogue')).toHaveClass(/bg-indigo-600/);
+    await expect(page.getByTestId('lang-tab-en')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('en-mode-catalogue')).toHaveAttribute('aria-pressed', 'true');
 
     // Switch back to Français -> Write and confirm returning to /languages lands on Français -> Write
     await page.getByTestId('lang-tab-fr').click();

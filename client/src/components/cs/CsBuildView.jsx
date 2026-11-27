@@ -377,33 +377,33 @@ export default function CsBuildView({
 
   return (
     <div data-testid="cs-build-view" className="space-y-5 overflow-x-hidden">
-      {/* Phase A4: World-Standard Portfolio Readiness Meter & Automated GitHub Rubric */}
+      {/* Phase A4: Portfolio Readiness Meter & Automated GitHub Rubric */}
       {buildStandards && (
         <section
           data-testid="cs-build-readiness-meter"
-          className="rounded-2xl border border-sky-500/30 bg-white dark:bg-[#0c1220] p-4 sm:p-5 space-y-4 shadow-sm"
+          className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <ShieldCheck className="w-4 h-4 text-sky-500 shrink-0" />
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <ShieldCheck className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
                   Portfolio Readiness Meter
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300">
+                <span className="px-2.5 py-0.5 rounded-[6px] text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
                   {buildStandards.readinessMeter?.readinessBand}
                 </span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
                 Stage {buildStandards.readinessMeter?.currentStageOrder} ({buildStandards.readinessMeter?.currentStageTitle}) ·{' '}
                 {buildStandards.readinessMeter?.completedStages}/{buildStandards.readinessMeter?.totalStages} stages done ·{' '}
                 {buildStandards.readinessMeter?.verifiedBuildsCount}/{buildStandards.readinessMeter?.targetBuildsCount} builds passed
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <span
                 data-testid="cs-readiness-pct"
-                className="font-mono text-xl font-extrabold text-sky-600 dark:text-sky-400"
+                className="font-mono tabular-nums text-xl font-bold text-[var(--accent)]"
               >
                 {buildStandards.readinessMeter?.readinessPct ?? 0}%
               </span>
@@ -416,78 +416,78 @@ export default function CsBuildView({
                       `Explain my current Build readiness (${buildStandards.readinessMeter?.readinessPct ?? 0}% on ${buildStandards.currentTier?.label}) and what I should focus on next before building a big project.`
                     )
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
                 >
-                  <MessageSquare className="w-3.5 h-3.5" /> Ask Mentor
+                  <MessageSquare className="w-4 h-4 shrink-0" /> Ask Mentor
                 </button>
               )}
             </div>
           </div>
 
-          <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="w-full h-2.5 rounded-full bg-[var(--bg-inset)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-300"
+              className="h-full rounded-full bg-[var(--accent)] transition-all duration-300"
               style={{ width: `${Math.min(100, Math.max(4, buildStandards.readinessMeter?.readinessPct ?? 0))}%` }}
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3 space-y-1.5">
-              <div className="font-semibold text-slate-800 dark:text-slate-100">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+            <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2">
+              <div className="font-semibold text-[var(--text-primary)]">
                 Active Tier Standard: {buildStandards.currentTier?.label}
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-secondary)]">
                 {buildStandards.currentTier?.focusNote}
               </p>
-              <ul className="list-disc pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+              <ul className="list-disc pl-4 space-y-1 text-xs sm:text-sm text-[var(--text-primary)]">
                 {(buildStandards.currentTier?.items || []).map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3 space-y-2">
-              <div className="font-semibold text-slate-800 dark:text-slate-100">
+            <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2.5">
+              <div className="font-semibold text-[var(--text-primary)]">
                 World-Standard Repo Rubric Check (0–100)
               </div>
-              <form onSubmit={handleInspectRepo} className="flex gap-2">
+              <form onSubmit={handleInspectRepo} className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="url"
                   data-testid="cs-build-inspect-input"
                   placeholder="https://github.com/username/project"
                   value={inspectRepoUrl}
                   onChange={(e) => setInspectRepoUrl(e.target.value)}
-                  className="flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-slate-900 dark:text-slate-100"
+                  className="flex-1 min-w-0 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
                 />
                 <button
                   type="submit"
                   disabled={inspectingRepo}
                   data-testid="cs-build-inspect-btn"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-sky-600 text-white font-medium shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] text-xs sm:text-sm font-semibold shrink-0 transition-colors"
                 >
-                  <SearchCheck className="w-3.5 h-3.5" />
+                  <SearchCheck className="w-4 h-4 shrink-0" />
                   {inspectingRepo ? 'Checking...' : 'Audit Repo'}
                 </button>
               </form>
 
               {repoInspection && (
-                <div data-testid="cs-build-inspect-result" className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-2.5 space-y-1.5">
+                <div data-testid="cs-build-inspect-result" className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
                   {repoInspection.inspected ? (
                     <>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold truncate">{repoInspection.repoSummary?.fullName}</span>
-                        <span className="font-mono font-bold text-sky-600 dark:text-sky-400">
+                        <span className="font-semibold truncate text-[var(--text-primary)]">{repoInspection.repoSummary?.fullName}</span>
+                        <span className="font-mono tabular-nums font-bold text-[var(--accent)] shrink-0">
                           {repoInspection.rubric?.totalScore}/100 ({repoInspection.rubric?.band})
                         </span>
                       </div>
-                      <div className="flex flex-wrap gap-1.5 text-[10px]">
+                      <div className="flex flex-wrap gap-1.5 text-xs">
                         {(repoInspection.rubric?.checks || []).map((c) => (
                           <span
                             key={c.key}
-                            className={`px-1.5 py-0.5 rounded ${
+                            className={`px-2 py-0.5 rounded-[6px] ${
                               c.passed
-                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                                ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                                : 'bg-[var(--danger-soft)] text-[var(--danger)]'
                             }`}
                           >
                             {c.passed ? '✓' : '×'} {c.label} ({c.earnedPoints}/{c.weight})
@@ -496,7 +496,7 @@ export default function CsBuildView({
                       </div>
                     </>
                   ) : (
-                    <p className="text-amber-700 dark:text-amber-300">{repoInspection.reason}</p>
+                    <p className="text-xs text-[var(--warning)]">{repoInspection.reason}</p>
                   )}
                 </div>
               )}
@@ -506,16 +506,16 @@ export default function CsBuildView({
                   type="button"
                   data-testid="cs-build-guide-toggle"
                   onClick={() => setGuideOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 dark:text-sky-400 hover:underline"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-2 rounded-[8px] text-xs font-semibold text-[var(--accent)] hover:underline text-left"
                 >
-                  {guideOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  {guideOpen ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
                   Beginner Step-by-Step Build Guide ({buildStandards.standardsReferences?.length || 4} World Standards)
                 </button>
                 {guideOpen && (
-                  <div className="mt-2 space-y-1.5 border-t border-slate-200 dark:border-slate-800 pt-2">
+                  <div className="mt-2 space-y-2 border-t border-[var(--border-subtle)] pt-2.5">
                     {(buildStandards.beginnerGuide || []).map((step) => (
-                      <div key={step.step} className="text-[11px]">
-                        <strong>{step.step}. {step.title}:</strong> {step.detail}
+                      <div key={step.step} className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                        <strong className="text-[var(--text-primary)]">{step.step}. {step.title}:</strong> {step.detail}
                       </div>
                     ))}
                   </div>
@@ -529,30 +529,30 @@ export default function CsBuildView({
       {/* Beginner Portfolio Primer & Config-Driven Standard */}
       <section
         data-testid="cs-portfolio-primer"
-        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-5 space-y-4 shadow-sm"
+        className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]"
       >
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--text-primary)]">
               What Is a Portfolio & What Makes It Good?
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-              {introCopy} Aim for <strong>{coreRequired} Core Builds</strong>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
+              {introCopy} Aim for <strong className="text-[var(--text-primary)]">{coreRequired} Core Builds</strong>
               {totalTarget > coreRequired ? (
                 <>
                   {' '}
-                  (plus <strong>1 Capstone = {totalTarget} total</strong>)
+                  (plus <strong className="text-[var(--text-primary)]">1 Capstone = {totalTarget} total</strong>)
                 </>
               ) : (
                 <> ({totalTarget} total)</>
               )}
-              {' '}at <strong>{thresholdScore}%+ evidence score</strong>:
+              {' '}at <strong className="text-[var(--text-primary)]">{thresholdScore}%+ evidence score</strong>:
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <span
               data-testid="portfolio-progress-pill"
-              className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+              className="px-2.5 py-1 rounded-[8px] text-xs font-mono tabular-nums bg-[var(--success-soft)] text-[var(--success)] font-medium"
             >
               {progress.verifiedCount} / {totalTarget} verified
             </span>
@@ -566,24 +566,24 @@ export default function CsBuildView({
                 }
                 setTuneOpen((v) => !v);
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
             >
-              <SlidersHorizontal className="w-3 h-3" /> Tune Standard
+              <SlidersHorizontal className="w-4 h-4 shrink-0" /> Tune Standard
             </button>
           </div>
         </div>
 
         {/* Beginner reassurance callout */}
-        <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-950 dark:text-sky-100 flex items-start gap-2">
-          <Info className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-[12px] bg-[var(--info-soft)] border border-[var(--border-subtle)] text-xs sm:text-sm text-[var(--text-primary)] flex items-start gap-2.5">
+          <Info className="w-4 h-4 text-[var(--info)] shrink-0 mt-0.5" />
           <span className="leading-relaxed">{beginnerRule}</span>
         </div>
 
         {/* Progress Bar */}
         <div className="space-y-1">
-          <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div className="h-2 w-full rounded-full bg-[var(--bg-inset)] overflow-hidden">
             <div
-              className="h-full bg-emerald-500 transition-all"
+              className="h-full bg-[var(--success)] transition-all"
               style={{
                 width: `${Math.min(
                   100,
@@ -599,45 +599,45 @@ export default function CsBuildView({
           <form
             onSubmit={handleSaveStandard}
             data-testid="portfolio-tune-panel"
-            className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 space-y-3 text-xs"
+            className="p-4 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-inset)] space-y-3 text-xs sm:text-sm"
           >
-            <div className="font-semibold text-slate-900 dark:text-white">
+            <div className="font-semibold text-[var(--text-primary)]">
               Customize Your Portfolio Target
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 data-testid="portfolio-preset-core_plus_capstone"
                 aria-pressed={editTargetMode === 'core_plus_capstone'}
                 onClick={() => setEditTargetMode('core_plus_capstone')}
-                className={`p-2.5 rounded-lg border text-left ${
+                className={`min-h-[56px] p-3 rounded-[10px] border text-left transition-colors ${
                   editTargetMode === 'core_plus_capstone'
-                    ? 'border-sky-500 bg-sky-500/10 text-sky-950 dark:text-sky-100'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                 }`}
               >
-                <div className="font-bold">5 Builds (Job-Ready Standard)</div>
-                <div className="text-[11px] opacity-80">4 Core Builds + 1 Problem-Solving Capstone</div>
+                <div className="font-semibold text-[var(--text-primary)]">5 Builds (Job-Ready Standard)</div>
+                <div className="text-xs text-[var(--text-secondary)] mt-0.5">4 Core Builds + 1 Problem-Solving Capstone</div>
               </button>
               <button
                 type="button"
                 data-testid="portfolio-preset-horizon1_lean"
                 aria-pressed={editTargetMode === 'horizon1_lean'}
                 onClick={() => setEditTargetMode('horizon1_lean')}
-                className={`p-2.5 rounded-lg border text-left ${
+                className={`min-h-[56px] p-3 rounded-[10px] border text-left transition-colors ${
                   editTargetMode === 'horizon1_lean'
-                    ? 'border-sky-500 bg-sky-500/10 text-sky-950 dark:text-sky-100'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                 }`}
               >
-                <div className="font-bold">3 Builds (Horizon-1 Lean)</div>
-                <div className="text-[11px] opacity-80">Personal Site + FE App + Backend/API to win early work faster</div>
+                <div className="font-semibold text-[var(--text-primary)]">3 Builds (Horizon-1 Lean)</div>
+                <div className="text-xs text-[var(--text-secondary)] mt-0.5">Personal Site + FE App + Backend/API to win early work faster</div>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <label className="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                <span className="font-medium">Passing Score Bar (%):</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label className="inline-flex items-center gap-2 text-[var(--text-primary)]">
+                <span className="font-medium text-xs sm:text-sm">Passing Score Bar (%):</span>
                 <input
                   type="number"
                   min={50}
@@ -645,14 +645,14 @@ export default function CsBuildView({
                   data-testid="portfolio-threshold-input"
                   value={editThreshold}
                   onChange={(e) => setEditThreshold(e.target.value)}
-                  className="w-20 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono"
+                  className="w-24 min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] font-mono tabular-nums"
                 />
               </label>
               <button
                 type="submit"
                 data-testid="portfolio-standard-save"
                 disabled={savingStandard}
-                className="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-semibold"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
               >
                 {savingStandard ? 'Saving...' : 'Save Standard'}
               </button>
@@ -660,7 +660,7 @@ export default function CsBuildView({
           </form>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {archetypes.map((cat, idx) => {
             const stInfo = archStatusMap.get(cat.key);
             const stStatus = stInfo?.status || 'not_started';
@@ -668,28 +668,28 @@ export default function CsBuildView({
               <div
                 key={cat.key || idx}
                 data-testid={`portfolio-archetype-${cat.key}`}
-                className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-xs space-y-1"
+                className="p-3.5 rounded-[12px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-xs sm:text-sm space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="font-semibold text-slate-900 dark:text-white">
+                  <div className="font-semibold text-[var(--text-primary)] tabular-nums">
                     {idx + 1}. {cat.title || cat.label}
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5">
                     {stStatus === 'verified' ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                      <span className="px-2 py-0.5 rounded-[6px] text-xs font-semibold bg-[var(--success-soft)] text-[var(--success)]">
                         Verified
                       </span>
                     ) : stStatus === 'needs_fixes' ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                      <span className="px-2 py-0.5 rounded-[6px] text-xs font-semibold bg-[var(--warning-soft)] text-[var(--warning)]">
                         Needs Fixes
                       </span>
                     ) : null}
                     {cat.tier && (
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium uppercase ${
+                        className={`px-2 py-0.5 rounded-[6px] text-xs font-medium capitalize ${
                           cat.tier === 'capstone'
-                            ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300'
-                            : 'bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                            : 'bg-[var(--info-soft)] text-[var(--info)]'
                         }`}
                       >
                         {cat.tier}
@@ -697,7 +697,7 @@ export default function CsBuildView({
                     )}
                   </div>
                 </div>
-                <p className="text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {cat.plainWhy || cat.summary}
                 </p>
               </div>
@@ -705,8 +705,8 @@ export default function CsBuildView({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
-          <span className="font-semibold text-slate-600 dark:text-slate-300 mr-1">
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+          <span className="font-semibold text-[var(--text-secondary)] mr-1">
             Weighted Rubric:
           </span>
           {qualityBars.map((bar, idx) => {
@@ -715,7 +715,7 @@ export default function CsBuildView({
             return (
               <span
                 key={(typeof bar === 'object' && bar?.key) || idx}
-                className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 dark:text-sky-300"
+                className="px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
               >
                 {label}
                 {w}
@@ -726,17 +726,17 @@ export default function CsBuildView({
       </section>
 
       {/* Prerequisite-Gated Starter Projects */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-5 space-y-4 shadow-sm">
+      <section className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="font-display text-base font-semibold text-[var(--text-primary)]">
               Concept-Gated Projects (Requires {minMasteryPct}%+ Mastery)
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
               Every project shows which concepts you need at {minMasteryPct}%+ before building so you never copy blind code.
             </p>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+          <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
             Stage {currentStage.order || 1} · {catalogData?.unlockedCount ?? 0} unlocked
           </span>
         </div>
@@ -745,10 +745,10 @@ export default function CsBuildView({
         <form
           onSubmit={handleCheckProjectIdea}
           data-testid="build-gate-check-form"
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-3 space-y-2.5"
+          className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-3"
         >
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
-            <SearchCheck className="w-4 h-4 text-sky-500 shrink-0" />
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
+            <SearchCheck className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Check If You Are Ready for a Project Idea</span>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
@@ -758,13 +758,13 @@ export default function CsBuildView({
               placeholder='Ask e.g. "build a calculator" or "weather dashboard"...'
               value={ideaQuery}
               onChange={(e) => setIdeaQuery(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100"
+              className="flex-1 min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
             />
             <button
               type="submit"
               data-testid="build-gate-check-btn"
               disabled={checkingIdea}
-              className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-semibold shrink-0"
+              className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] text-sm font-semibold shrink-0 transition-colors"
             >
               {checkingIdea ? 'Checking...' : 'Check Readiness'}
             </button>
@@ -773,10 +773,10 @@ export default function CsBuildView({
           {gateResult && (
             <div
               data-testid="build-gate-result"
-              className={`p-3 rounded-lg border text-xs space-y-2 ${
+              className={`p-3.5 rounded-[12px] border text-xs sm:text-sm space-y-2.5 ${
                 gateResult.allowed
-                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100'
-                  : 'border-amber-500/35 bg-amber-500/10 text-amber-950 dark:text-amber-100'
+                  ? 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--text-primary)]'
+                  : 'border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--text-primary)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2 flex-wrap font-semibold">
@@ -788,7 +788,7 @@ export default function CsBuildView({
                     : 'No matching project gate found — check your current stage exercises first.'}
                 </span>
                 {gateResult.requiredStageTitle && (
-                  <span className="text-[11px] font-mono opacity-80">
+                  <span className="text-xs font-mono text-[var(--text-secondary)]">
                     Requires {gateResult.requiredStageTitle}
                   </span>
                 )}
@@ -796,16 +796,16 @@ export default function CsBuildView({
 
               {gateResult.matched && !gateResult.allowed && (
                 <>
-                  <p className="leading-relaxed">{gateResult.refusalReason}</p>
+                  <p className="leading-relaxed text-[var(--text-secondary)]">{gateResult.refusalReason}</p>
                   {gateResult.conceptProgress?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
                       {gateResult.conceptProgress.map((c) => (
                         <span
                           key={c.conceptId}
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono ${
+                          className={`px-2 py-0.5 rounded-[6px] text-xs font-mono tabular-nums ${
                             c.met
-                              ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200'
-                              : 'bg-amber-500/20 text-amber-900 dark:text-amber-200'
+                              ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--warning)]'
                           }`}
                         >
                           {c.conceptId}: {c.score}%/{c.required}%
@@ -814,9 +814,9 @@ export default function CsBuildView({
                     </div>
                   )}
                   {gateResult.safeAlternative && (
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1 border-t border-amber-500/20">
-                      <span className="text-[11px]">
-                        <strong>Safe next step:</strong> {gateResult.safeAlternative}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                      <span className="text-xs text-[var(--text-secondary)]">
+                        <strong className="text-[var(--text-primary)]">Safe next step:</strong> {gateResult.safeAlternative}
                       </span>
                       <button
                         type="button"
@@ -825,9 +825,9 @@ export default function CsBuildView({
                             `Help me do this safe Stage ${currentStage.order || 1} practice instead of "${gateResult.project?.title || ideaQuery}": ${gateResult.safeAlternative}`
                           )
                         }
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-medium"
+                        className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
                       >
-                        <MessageSquare className="w-3 h-3" /> Practice Current Stage
+                        <MessageSquare className="w-4 h-4 shrink-0" /> Practice Current Stage
                       </button>
                     </div>
                   )}
@@ -844,9 +844,9 @@ export default function CsBuildView({
                         `Walk me through building "${gateResult.project?.title}" step by step now that I unlocked its prerequisites.`
                       )
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-medium"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
                   >
-                    <Unlock className="w-3 h-3" /> Start with Mentor
+                    <Unlock className="w-4 h-4 shrink-0" /> Start with Mentor
                   </button>
                 </div>
               )}
@@ -854,7 +854,7 @@ export default function CsBuildView({
           )}
         </form>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {beginnerProjects.map((project) => {
             const requiredOrder = project.minStageOrder ?? 3;
             const requiredTitle = project.requiredStageTitle || `Stage ${requiredOrder}`;
@@ -868,31 +868,31 @@ export default function CsBuildView({
                 key={project.id}
                 data-testid={`build-project-${project.id}`}
                 data-locked={isLocked ? 'true' : 'false'}
-                className={`p-3.5 rounded-xl border text-xs space-y-2.5 ${
+                className={`p-4 rounded-[12px] border text-xs sm:text-sm space-y-2.5 ${
                   isLocked
-                    ? 'border-amber-500/30 bg-amber-500/5'
-                    : 'border-emerald-500/30 bg-emerald-500/5'
+                    ? 'border-[var(--border-subtle)] bg-[var(--bg-inset)]'
+                    : 'border-[var(--success-border)] bg-[var(--success-soft)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-semibold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <div className="font-semibold text-sm sm:text-base text-[var(--text-primary)] flex items-center gap-1.5">
                       {isLocked ? (
-                        <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <Lock className="w-4 h-4 text-[var(--warning)] shrink-0" />
                       ) : (
-                        <Unlock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        <Unlock className="w-4 h-4 text-[var(--success)] shrink-0" />
                       )}
                       <span>{project.title}</span>
                     </div>
                     {project.description && (
-                      <p className="text-slate-600 dark:text-slate-300 mt-1">{project.description}</p>
+                      <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">{project.description}</p>
                     )}
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${
+                    className={`px-2.5 py-0.5 rounded-[6px] text-xs font-medium shrink-0 ${
                       isLocked
-                        ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                        : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                        ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--success)]'
                     }`}
                   >
                     {isLocked ? `Unlocks Stage ${requiredOrder}` : 'Unlocked'}
@@ -905,13 +905,13 @@ export default function CsBuildView({
                       <span
                         key={cp.conceptId}
                         data-testid={`project-concept-${project.id}-${cp.conceptId}`}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono border ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-xs font-mono tabular-nums border ${
                           cp.met
-                            ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
-                            : 'border-amber-500/30 bg-white/80 dark:bg-slate-900 text-amber-900 dark:text-amber-200'
+                            ? 'border-[var(--success-border)] bg-[var(--bg-surface)] text-[var(--success)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--warning)]'
                         }`}
                       >
-                        {cp.met && <CheckCircle2 className="w-2.5 h-2.5 shrink-0" />}
+                        {cp.met && <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />}
                         {cp.conceptId} {cp.score}%/{cp.required}%
                       </span>
                     ))}
@@ -919,9 +919,9 @@ export default function CsBuildView({
                 )}
 
                 {isLocked ? (
-                  <div className="p-2.5 rounded-lg bg-white/80 dark:bg-slate-950/60 border border-amber-500/20 text-slate-700 dark:text-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <span>
-                      <strong>Requires Stage {requiredOrder} ({requiredTitle}):</strong> {reason}
+                  <div className="p-3 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                    <span className="text-xs leading-relaxed">
+                      <strong className="text-[var(--text-primary)]">Requires Stage {requiredOrder} ({requiredTitle}):</strong> {reason}
                     </span>
                     <button
                       type="button"
@@ -930,14 +930,14 @@ export default function CsBuildView({
                           `Give me tiny variable exercises for Stage ${currentStage.order || 1} instead of jumping into ${project.title}.`
                         )
                       }
-                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium"
+                      className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
                     >
-                      <MessageSquare className="w-3 h-3" /> Give Stage {currentStage.order || 1} Practice Instead
+                      <MessageSquare className="w-4 h-4 shrink-0" /> Give Stage {currentStage.order || 1} Practice Instead
                     </button>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
-                    <span className="text-emerald-800 dark:text-emerald-300 font-medium">
+                    <span className="text-xs sm:text-sm text-[var(--success)] font-medium">
                       All {project.conceptProgress?.length || 0} required concepts mastered ({minMasteryPct}%+). Ready to build!
                     </span>
                     <button
@@ -947,9 +947,9 @@ export default function CsBuildView({
                           `Help me plan and build "${project.title}" step by step using only concepts I already passed.`
                         )
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
                     >
-                      <MessageSquare className="w-3 h-3" /> Build with Mentor
+                      <MessageSquare className="w-4 h-4 shrink-0" /> Build with Mentor
                     </button>
                   </div>
                 )}
@@ -959,34 +959,34 @@ export default function CsBuildView({
         </div>
 
         {advancedProjects.length > 0 && (
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="pt-2 border-t border-[var(--border-subtle)]">
             <button
               type="button"
               onClick={() => setShowAdvancedProjects((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
-              {showAdvancedProjects ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              {showAdvancedProjects ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               {showAdvancedProjects ? 'Hide' : 'Show'} Stage 9+ Advanced Curriculum Projects ({advancedProjects.length})
             </button>
 
             {showAdvancedProjects && (
-              <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {advancedProjects.slice(0, 18).map((project) => (
                   <div
                     key={project.id}
                     data-testid={`build-project-${project.id}`}
                     data-locked={project.locked ? 'true' : 'false'}
-                    className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 text-xs flex items-center justify-between gap-2"
+                    className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-xs flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                      <div className="font-semibold text-[var(--text-primary)] truncate">
                         {project.title}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      <div className="text-xs text-[var(--text-secondary)] truncate">
                         Unlocks Stage {project.minStageOrder} ({project.requiredStageTitle})
                       </div>
                     </div>
-                    <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <Lock className="w-4 h-4 text-[var(--text-tertiary)] shrink-0" />
                   </div>
                 ))}
               </div>
@@ -996,15 +996,15 @@ export default function CsBuildView({
       </section>
 
       {/* Honest Evidence-Based Portfolio & Repo Reviewer */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-5 space-y-4 shadow-sm">
+      <section className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4 shadow-[var(--shadow-sm)]">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
-            <FolderGit2 className="w-4 h-4 text-sky-500 shrink-0" />
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            <FolderGit2 className="w-4 h-4 text-[var(--accent)] shrink-0" />
+            <h3 className="font-display text-base font-semibold text-[var(--text-primary)]">
               Evidence-Based Portfolio & Repo Review
             </h3>
           </div>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-[var(--text-secondary)]">
             Zero flattery · Checks GitHub API + SSRF-safe live URL
           </span>
         </div>
@@ -1012,17 +1012,17 @@ export default function CsBuildView({
         <form
           onSubmit={handleSubmitReview}
           data-testid="portfolio-review-form"
-          className="space-y-3 text-xs"
+          className="space-y-3 text-sm"
         >
           <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               data-testid="portfolio-target-repo"
               onClick={() => setTargetType('repo')}
-              className={`px-3 py-1.5 rounded-lg border font-semibold ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors ${
                 targetType === 'repo'
-                  ? 'border-sky-500 bg-sky-500/15 text-sky-900 dark:text-sky-100'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
               }`}
             >
               Single Repository Review
@@ -1031,10 +1031,10 @@ export default function CsBuildView({
               type="button"
               data-testid="portfolio-target-profile"
               onClick={() => setTargetType('profile')}
-              className={`px-3 py-1.5 rounded-lg border font-semibold ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors ${
                 targetType === 'profile'
-                  ? 'border-sky-500 bg-sky-500/15 text-sky-900 dark:text-sky-100'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
               }`}
             >
               Full GitHub Profile Review
@@ -1046,7 +1046,7 @@ export default function CsBuildView({
               data-testid="portfolio-archetype-select"
               value={archetypeKey}
               onChange={(e) => setArchetypeKey(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base sm:text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
             >
               <option value="general">General / Unassigned Slot</option>
               {archetypes.map((a) => (
@@ -1061,7 +1061,7 @@ export default function CsBuildView({
               placeholder="Project or portfolio title (optional)"
               value={projectTitle}
               onChange={(e) => setProjectTitle(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
 
@@ -1076,7 +1076,7 @@ export default function CsBuildView({
               }
               value={githubRepoUrl}
               onChange={(e) => setGithubRepoUrl(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
             />
             <input
               type="text"
@@ -1084,7 +1084,7 @@ export default function CsBuildView({
               placeholder="Live demo URL (public https://... Vercel, Render, Netlify)"
               value={liveUrl}
               onChange={(e) => setLiveUrl(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
             />
           </div>
 
@@ -1094,16 +1094,16 @@ export default function CsBuildView({
             placeholder="Case study summary: what problem does this solve, what key engineering trade-off did you make?"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+            className="w-full px-3.5 py-2.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
           />
 
           <button
             type="submit"
             data-testid="portfolio-review-submit"
             disabled={submitting}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-semibold"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="w-4 h-4 shrink-0" />
             {submitting ? 'Gathering GitHub & Live Evidence...' : 'Run Evidence-Based Review'}
           </button>
         </form>
@@ -1112,23 +1112,23 @@ export default function CsBuildView({
         {selectedReview && (
           <div
             data-testid="portfolio-review-card"
-            className={`rounded-xl border p-4 space-y-3 text-xs ${
+            className={`rounded-[12px] border p-4 space-y-3 text-xs sm:text-sm ${
               selectedReview.isGoodYet
-                ? 'border-emerald-500/35 bg-emerald-500/5'
-                : 'border-amber-500/35 bg-amber-500/5'
+                ? 'border-[var(--success-border)] bg-[var(--success-soft)]'
+                : 'border-[var(--warning-border)] bg-[var(--warning-soft)]'
             }`}
           >
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div className="min-w-0">
-                <div className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                <div className="font-semibold text-base text-[var(--text-primary)] flex items-center gap-1.5">
                   {selectedReview.isGoodYet ? (
-                    <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-[var(--success)] shrink-0" />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+                    <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0" />
                   )}
                   <span className="break-words">{selectedReview.projectTitle}</span>
                 </div>
-                <p className="text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
                   {selectedReview.rubricNarrative}
                 </p>
               </div>
@@ -1136,24 +1136,24 @@ export default function CsBuildView({
               <div className="flex flex-col items-end gap-1 shrink-0">
                 <span
                   data-testid="portfolio-verdict-badge"
-                  className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] ${
+                  className={`px-2.5 py-0.5 rounded-[6px] font-semibold text-xs ${
                     selectedReview.isGoodYet
-                      ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200'
-                      : 'bg-amber-500/20 text-amber-900 dark:text-amber-200'
+                      ? 'bg-[var(--bg-surface)] text-[var(--success)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--warning)]'
                   }`}
                 >
                   {selectedReview.verdictLabel || (selectedReview.isGoodYet ? 'Ready for Portfolio' : 'Not Ready Yet')}
                 </span>
-                <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                <span className="font-mono tabular-nums text-xs text-[var(--text-primary)]">
                   Score: {selectedReview.deterministicScore ?? 0}/100 (bar {selectedReview.passingThreshold ?? 75})
                 </span>
               </div>
             </div>
 
             {/* Evidence Snapshot Pills */}
-            <div className="flex flex-wrap gap-1.5 text-[11px]">
+            <div className="flex flex-wrap gap-1.5 text-xs">
               {selectedReview.evidenceSnapshot?.github?.attempted && (
-                <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono">
+                <span className="px-2.5 py-1 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono">
                   GitHub:{' '}
                   {selectedReview.evidenceSnapshot.github.accessible
                     ? `${selectedReview.evidenceSnapshot.github.commitsChecked || 0} commits · ${selectedReview.evidenceSnapshot.github.readmeLength || 0}B README · ${selectedReview.evidenceSnapshot.github.testFilesCount || 0} tests`
@@ -1161,13 +1161,13 @@ export default function CsBuildView({
                 </span>
               )}
               {selectedReview.evidenceSnapshot?.live?.blockedBySsrf && (
-                <span className="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-800 dark:text-rose-200 border border-rose-500/30 font-semibold">
+                <span className="px-2.5 py-1 rounded-[8px] bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger-border)] font-semibold">
                   SSRF Security Block: Private/Localhost URL Rejected
                 </span>
               )}
               {selectedReview.evidenceSnapshot?.live?.attempted &&
                 !selectedReview.evidenceSnapshot?.live?.blockedBySsrf && (
-                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono">
+                  <span className="px-2.5 py-1 rounded-[8px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono">
                     Live URL:{' '}
                     {selectedReview.evidenceSnapshot.live.reachable
                       ? `HTTP ${selectedReview.evidenceSnapshot.live.httpStatus}`
@@ -1178,32 +1178,32 @@ export default function CsBuildView({
 
             {/* Deterministic Checklist */}
             {Array.isArray(selectedReview.checklist) && selectedReview.checklist.length > 0 && (
-              <div data-testid="portfolio-checklist" className="space-y-1.5 pt-1">
-                <div className="font-semibold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div data-testid="portfolio-checklist" className="space-y-2 pt-1">
+                <div className="font-semibold text-xs text-[var(--text-secondary)]">
                   Deterministic Quality Checklist
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {selectedReview.checklist.map((item) => (
                     <div
                       key={item.key}
-                      className="p-2.5 rounded-lg bg-white/90 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2"
+                      className="p-3 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-start justify-between gap-2"
                     >
                       <div className="flex items-start gap-2 min-w-0">
                         {item.passed ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
                         ) : (
-                          <XCircle className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
+                          <XCircle className="w-4 h-4 text-[var(--danger)] shrink-0 mt-0.5" />
                         )}
                         <div className="min-w-0">
-                          <div className="font-semibold text-slate-800 dark:text-slate-100">
+                          <div className="font-semibold text-[var(--text-primary)]">
                             {item.label}
                           </div>
-                          <div className="text-[11px] text-slate-600 dark:text-slate-400 break-words">
+                          <div className="text-xs text-[var(--text-secondary)] break-words">
                             {item.evidenceNote}
                           </div>
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] shrink-0 text-slate-600 dark:text-slate-300">
+                      <span className="font-mono tabular-nums text-xs shrink-0 text-[var(--text-primary)]">
                         {item.earnedPoints}/{item.weight}
                       </span>
                     </div>
@@ -1216,10 +1216,10 @@ export default function CsBuildView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               {selectedReview.whatsGood?.length > 0 && (
                 <div className="space-y-1">
-                  <div className="font-semibold text-emerald-700 dark:text-emerald-300">
+                  <div className="font-semibold text-[var(--success)]">
                     What Is Good
                   </div>
-                  <ul className="list-disc pl-4 space-y-0.5 text-slate-700 dark:text-slate-300">
+                  <ul className="list-disc pl-4 space-y-0.5 text-xs sm:text-sm text-[var(--text-secondary)]">
                     {selectedReview.whatsGood.map((g, i) => (
                       <li key={i} className="break-words">{g}</li>
                     ))}
@@ -1228,10 +1228,10 @@ export default function CsBuildView({
               )}
               {selectedReview.whatsMissing?.length > 0 && (
                 <div className="space-y-1">
-                  <div className="font-semibold text-amber-800 dark:text-amber-300">
+                  <div className="font-semibold text-[var(--warning)]">
                     What Is Missing / Blocked
                   </div>
-                  <ul className="list-disc pl-4 space-y-0.5 text-slate-700 dark:text-slate-300">
+                  <ul className="list-disc pl-4 space-y-0.5 text-xs sm:text-sm text-[var(--text-secondary)]">
                     {selectedReview.whatsMissing.map((m, i) => (
                       <li key={i} className="break-words">{m}</li>
                     ))}
@@ -1241,9 +1241,9 @@ export default function CsBuildView({
             </div>
 
             {selectedReview.nextThreeActions?.length > 0 && (
-              <div className="p-3 rounded-lg bg-white/90 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2">
+              <div className="p-3.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="font-bold text-sky-700 dark:text-sky-300">
+                  <span className="font-semibold text-[var(--accent)]">
                     Next 3 Concrete Actions
                   </span>
                   <button
@@ -1253,12 +1253,12 @@ export default function CsBuildView({
                         `Coach me step by step on action #1 for "${selectedReview.projectTitle}": ${selectedReview.nextThreeActions[0]}`
                       )
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium text-[11px]"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
                   >
-                    <MessageSquare className="w-3 h-3" /> Ask Mentor to Fix #1
+                    <MessageSquare className="w-4 h-4 shrink-0" /> Ask Mentor to Fix #1
                   </button>
                 </div>
-                <ol className="list-decimal pl-4 space-y-1 text-slate-700 dark:text-slate-200">
+                <ol className="list-decimal pl-4 space-y-1 text-xs sm:text-sm text-[var(--text-primary)]">
                   {selectedReview.nextThreeActions.map((act, i) => (
                     <li key={i} className="break-words">{act}</li>
                   ))}
@@ -1271,9 +1271,9 @@ export default function CsBuildView({
                 href={selectedReview.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 hover:underline break-all"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm text-[var(--accent)] hover:underline break-all"
               >
-                Live Demo <ExternalLink className="w-3 h-3 shrink-0" />
+                Live Demo <ExternalLink className="w-4 h-4 shrink-0" />
               </a>
             )}
           </div>
@@ -1283,9 +1283,9 @@ export default function CsBuildView({
         {reviews.length > 0 && (
           <div
             data-testid="portfolio-review-history"
-            className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800"
+            className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]"
           >
-            <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <div className="text-xs font-semibold text-[var(--text-secondary)]">
               Review History ({reviews.length})
             </div>
             <div className="space-y-2">
@@ -1296,21 +1296,21 @@ export default function CsBuildView({
                     key={r._id}
                     type="button"
                     onClick={() => setSelectedReviewId(r._id)}
-                    className={`w-full text-left p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 transition-colors ${
+                    className={`w-full min-h-[52px] text-left p-3 rounded-[10px] border text-xs sm:text-sm flex items-center justify-between gap-2 transition-colors ${
                       isSelected
-                        ? 'border-sky-500 bg-sky-500/10'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-900'
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold text-slate-900 dark:text-white truncate">
+                      <div className="font-semibold text-[var(--text-primary)] truncate">
                         {r.projectTitle}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                      <div className="text-xs text-[var(--text-secondary)] truncate">
                         {r.targetType === 'profile' ? 'GitHub Profile' : 'Repository'} · {r.verdictLabel}
                       </div>
                     </div>
-                    <span className="font-mono font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                    <span className="font-mono tabular-nums font-bold text-[var(--text-primary)] shrink-0">
                       {r.deterministicScore ?? 0}/100
                     </span>
                   </button>

@@ -56,7 +56,7 @@ export default function SecurePhotoImage({ src, alt = '', className = '', style,
   if (failed) {
     return (
       <div
-        className={`flex items-center justify-center bg-slate-200 dark:bg-slate-800 text-xs text-slate-500 dark:text-slate-400 ${className}`}
+        className={`flex items-center justify-center bg-[var(--bg-elevated)] text-xs text-[var(--text-muted)] ${className}`}
         style={style}
       >
         Unavailable
@@ -67,7 +67,7 @@ export default function SecurePhotoImage({ src, alt = '', className = '', style,
   if (!blobUrl) {
     return (
       <div
-        className={`animate-pulse bg-slate-200 dark:bg-slate-800 ${className}`}
+        className={`animate-pulse bg-[var(--bg-elevated)] ${className}`}
         style={style}
         aria-label={alt}
       />

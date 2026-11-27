@@ -42,19 +42,19 @@ export const MiniMuscleMap = ({
       <div className="flex items-center justify-center gap-4 py-2">
         {/* FRONT ANATOMICAL SILHOUETTE */}
         <div className="flex flex-col items-center">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+          <span className="text-xs font-medium text-[var(--text-secondary)] mb-1">
             Front
           </span>
           <svg
             viewBox="0 0 100 200"
-            className="w-20 h-40 text-slate-300 dark:text-slate-800 transition-colors drop-shadow-sm"
+            className="w-20 h-40 text-[var(--text-muted)] transition-colors"
             role="img"
             aria-label="Front muscle map silhouette"
           >
             {/* Neutral Body Base */}
-            <path d={baseSilhouette.head} fill="currentColor" opacity="0.25" />
-            <path d={baseSilhouette.neck} fill="currentColor" opacity="0.25" />
-            <path d={baseSilhouette.torsoArmsLegs} fill="currentColor" opacity="0.20" />
+            <path d={baseSilhouette.head} fill="currentColor" opacity="0.28" />
+            <path d={baseSilhouette.neck} fill="currentColor" opacity="0.28" />
+            <path d={baseSilhouette.torsoArmsLegs} fill="currentColor" opacity="0.22" />
 
             {/* Muscle Overlays */}
             {Object.values(MUSCLE_TAXONOMY).map((m) => {
@@ -78,19 +78,19 @@ export const MiniMuscleMap = ({
 
         {/* BACK ANATOMICAL SILHOUETTE */}
         <div className="flex flex-col items-center">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+          <span className="text-xs font-medium text-[var(--text-secondary)] mb-1">
             Back
           </span>
           <svg
             viewBox="0 0 100 200"
-            className="w-20 h-40 text-slate-300 dark:text-slate-800 transition-colors drop-shadow-sm"
+            className="w-20 h-40 text-[var(--text-muted)] transition-colors"
             role="img"
             aria-label="Back muscle map silhouette"
           >
             {/* Neutral Body Base */}
-            <path d={baseSilhouette.head} fill="currentColor" opacity="0.25" />
-            <path d={baseSilhouette.neck} fill="currentColor" opacity="0.25" />
-            <path d={baseSilhouette.torsoArmsLegs} fill="currentColor" opacity="0.20" />
+            <path d={baseSilhouette.head} fill="currentColor" opacity="0.28" />
+            <path d={baseSilhouette.neck} fill="currentColor" opacity="0.28" />
+            <path d={baseSilhouette.torsoArmsLegs} fill="currentColor" opacity="0.22" />
 
             {/* Muscle Overlays */}
             {Object.values(MUSCLE_TAXONOMY).map((m) => {
@@ -115,21 +115,21 @@ export const MiniMuscleMap = ({
 
       {/* Legend & Plain Aliases */}
       {showLegend && (
-        <div className="w-full mt-2 pt-2 border-t border-slate-200 dark:border-slate-800/80 font-mono text-[11px] space-y-1">
+        <div className="w-full mt-2 pt-2.5 border-t border-[var(--border-subtle)] text-xs space-y-1.5">
           {primaryMuscles.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="w-2 h-2 rounded-full bg-orange-600 dark:bg-orange-500 shrink-0" />
-              <span className="font-bold text-slate-600 dark:text-slate-400 uppercase text-[9px]">Primary:</span>
-              <span className="text-slate-800 dark:text-slate-200">
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
+              <span className="font-semibold text-[var(--text-secondary)]">Primary:</span>
+              <span className="text-[var(--text-primary)]">
                 {primaryMuscles.map((id) => `${getMuscle(id).anatomicalName} (${getMuscle(id).plainAlias})`).join(', ')}
               </span>
             </div>
           )}
           {secondaryMuscles.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0 opacity-80" />
-              <span className="font-bold text-slate-600 dark:text-slate-400 uppercase text-[9px]">Secondary:</span>
-              <span className="text-slate-700 dark:text-slate-300">
+              <span className="w-2 h-2 rounded-full bg-[var(--warning)] shrink-0 opacity-85" />
+              <span className="font-semibold text-[var(--text-secondary)]">Secondary:</span>
+              <span className="text-[var(--text-secondary)]">
                 {secondaryMuscles.map((id) => `${getMuscle(id).anatomicalName} (${getMuscle(id).plainAlias})`).join(', ')}
               </span>
             </div>

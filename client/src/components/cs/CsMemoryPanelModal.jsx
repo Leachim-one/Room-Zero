@@ -85,17 +85,17 @@ export default function CsMemoryPanelModal({ isOpen, onClose }) {
   return createPortal(
     <div
       data-testid="cs-memory-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
     >
-      <div className="bg-white dark:bg-[#0c1220] border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <Brain className="w-5 h-5 text-sky-500" />
-            <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-[14px] w-full max-w-2xl max-h-[88dvh] flex flex-col shadow-[var(--shadow-lg)] overflow-hidden">
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Brain className="w-5 h-5 text-[var(--accent)] shrink-0" />
+            <div className="min-w-0">
+              <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
                 What the Mentor Remembers (Web &amp; Telegram Shared)
               </h2>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Inspect, edit, or delete durable facts used across CS Mentor chat and your Telegram bot.
               </p>
             </div>
@@ -104,7 +104,8 @@ export default function CsMemoryPanelModal({ isOpen, onClose }) {
             type="button"
             data-testid="cs-memory-close"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            aria-label="Close mentor memory"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] shrink-0 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -112,16 +113,16 @@ export default function CsMemoryPanelModal({ isOpen, onClose }) {
 
         <div className="p-5 overflow-y-auto space-y-4">
           {howItWorks && (
-            <div className="p-3.5 rounded-xl bg-sky-500/5 border border-sky-500/20 text-xs space-y-1.5 text-slate-700 dark:text-slate-300">
-              <div className="flex items-center gap-1.5 font-semibold text-sky-600 dark:text-sky-400">
-                <Info className="w-3.5 h-3.5" />
+            <div className="p-3.5 rounded-[12px] bg-[var(--info-soft)] border border-[var(--border-subtle)] text-xs sm:text-sm space-y-1.5 text-[var(--text-primary)]">
+              <div className="flex items-center gap-1.5 font-semibold text-[var(--info)]">
+                <Info className="w-4 h-4 shrink-0" />
                 <span>How Mentor Memory Works</span>
               </div>
-              <p className="leading-relaxed">
-                <strong>Before:</strong> {howItWorks.before}
+              <p className="leading-relaxed text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">Before:</strong> {howItWorks.before}
               </p>
-              <p className="leading-relaxed">
-                <strong>Now:</strong> {howItWorks.now}
+              <p className="leading-relaxed text-[var(--text-secondary)]">
+                <strong className="text-[var(--text-primary)]">Now:</strong> {howItWorks.now}
               </p>
             </div>
           )}
@@ -130,7 +131,7 @@ export default function CsMemoryPanelModal({ isOpen, onClose }) {
             <select
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200"
+              className="min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base sm:text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -144,56 +145,57 @@ export default function CsMemoryPanelModal({ isOpen, onClose }) {
               value={newFact}
               onChange={(e) => setNewFact(e.target.value)}
               placeholder="Add durable fact (e.g. Completed BSc in Computer Science; Internship Mon/Wed/Fri)..."
-              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+              className="flex-1 min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
             />
             <button
               type="submit"
               data-testid="cs-memory-add-btn"
-              className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0"
+              className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
             >
-              <Plus className="w-3.5 h-3.5" /> Save
+              <Plus className="w-4 h-4 shrink-0" /> Save
             </button>
           </form>
 
           {loading ? (
-            <p className="text-xs text-slate-500">Loading memories...</p>
+            <p className="text-sm text-[var(--text-secondary)]">Loading memories...</p>
           ) : memories.length === 0 ? (
-            <p className="text-xs text-slate-500 italic py-4 text-center">
+            <p className="text-sm text-[var(--text-secondary)] py-6 text-center">
               No durable facts saved yet. Share your goals, BSc background, or constraints in chat or add one above.
             </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {memories.map((mem) => (
                 <div
                   key={mem._id}
                   data-testid={`cs-memory-item-${mem._id}`}
-                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-start justify-between gap-3"
+                  className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] flex items-start justify-between gap-3"
                 >
-                  <div className="flex-1 space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 text-[10px] font-mono uppercase">
-                      <span className="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold">
+                  <div className="flex-1 space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="px-2 py-0.5 rounded-[6px] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold capitalize">
                         {mem.category}
                       </span>
-                      <span className="text-slate-400">via {mem.source}</span>
+                      <span className="text-[var(--text-tertiary)]">via {mem.source}</span>
                     </div>
                     {editingId === mem._id ? (
-                      <div className="flex items-center gap-1.5 pt-1">
+                      <div className="flex items-center gap-2 pt-1">
                         <input
                           type="text"
                           value={editFact}
                           onChange={(e) => setEditFact(e.target.value)}
-                          className="flex-1 px-2.5 py-1 rounded-lg border border-sky-500 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-white"
+                          className="flex-1 min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--accent)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)]"
                         />
                         <button
                           type="button"
                           onClick={() => handleSaveEdit(mem._id)}
-                          className="p-1.5 rounded-lg bg-emerald-600 text-white"
+                          aria-label="Save edit"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] bg-[var(--success)] text-white shrink-0"
                         >
-                          <Check className="w-3.5 h-3.5" />
+                          <Check className="w-4 h-4" />
                         </button>
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+                      <p className="text-sm text-[var(--text-primary)] leading-relaxed">
                         {mem.fact}
                       </p>
                     )}
@@ -205,18 +207,20 @@ export default function CsMemoryPanelModal({ isOpen, onClose }) {
                         setEditingId(mem._id);
                         setEditFact(mem.fact);
                       }}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-sky-500"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] text-[var(--text-tertiary)] hover:text-[var(--accent)] hover:bg-[var(--bg-elevated)] transition-colors"
                       title="Edit memory"
+                      aria-label="Edit memory"
                     >
-                      <Pencil className="w-3.5 h-3.5" />
+                      <Pencil className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(mem._id)}
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500"
+                      className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] text-[var(--text-tertiary)] hover:text-[var(--danger)] hover:bg-[var(--bg-elevated)] transition-colors"
                       title="Delete memory"
+                      aria-label="Delete memory"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>

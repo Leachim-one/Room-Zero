@@ -139,8 +139,8 @@ export const NutritionFuelTab = () => {
 
   if (isLoading && !nutritionData) {
     return (
-      <div className="p-12 text-center text-xs text-slate-400 animate-pulse">
-        Loading Nutrition, Macro Calculator & Food Seed Bank...
+      <div className="p-12 text-center text-xs text-[var(--text-secondary)]">
+        Loading Nutrition, Macro Calculator &amp; Food Seed Bank...
       </div>
     );
   }
@@ -164,13 +164,13 @@ export const NutritionFuelTab = () => {
           type="button"
           data-testid="food-breather-toggle-btn"
           onClick={() => setShowBreatherPanel((prev) => !prev)}
-          className="text-xs font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300 flex items-center gap-1.5 transition-colors"
+          className="min-h-[44px] px-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] flex items-center gap-1.5 transition-colors"
         >
-          <Heart className="w-3.5 h-3.5 text-rose-500" />
+          <Heart className="w-4 h-4 text-[var(--danger)] shrink-0" />
           Need a breather from food numbers?
         </button>
         {targets?.deficitPaused && (
-          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--warning-soft)] border border-[var(--warning-border)] text-[var(--warning)]">
             Calorie deficit paused for healthy BMI safety
           </span>
         )}
@@ -179,37 +179,38 @@ export const NutritionFuelTab = () => {
       {showBreatherPanel && (
         <div
           data-testid="food-breather-panel"
-          className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-slate-700 dark:text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="p-4 rounded-2xl bg-[var(--info-soft)] border border-[var(--info-border)] text-xs text-[var(--text-primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <div className="space-y-1">
-            <div className="font-bold text-indigo-700 dark:text-indigo-300">
+            <div className="font-bold text-[var(--info)]">
               Rest from Numbers — Nourishment First
             </div>
-            <p className="leading-relaxed">{foodDistressSupport}</p>
+            <p className="leading-relaxed text-[var(--text-secondary)]">{foodDistressSupport}</p>
           </div>
           <button
             type="button"
             onClick={() => setShowBreatherPanel(false)}
-            className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold shrink-0"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] shrink-0"
           >
             Hide note
           </button>
         </div>
       )}
+
       {/* Sub-Navigation Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-2.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)]">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button
             type="button"
             data-testid="subtab-grader"
             onClick={() => setActiveSubTab('grader')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2 transition-colors ${
               activeSubTab === 'grader'
-                ? 'bg-orange-600 text-white shadow-sm ring-2 ring-orange-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Utensils className="w-4 h-4" />
+            <Utensils className="w-4 h-4 shrink-0" />
             Goal-Aware Meal Grader
           </button>
 
@@ -217,13 +218,13 @@ export const NutritionFuelTab = () => {
             type="button"
             data-testid="subtab-directory"
             onClick={() => setActiveSubTab('directory')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2 transition-colors ${
               activeSubTab === 'directory'
-                ? 'bg-orange-600 text-white shadow-sm ring-2 ring-orange-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <BookOpen className="w-4 h-4" />
+            <BookOpen className="w-4 h-4 shrink-0" />
             Nigerian Food Directory
           </button>
 
@@ -231,46 +232,48 @@ export const NutritionFuelTab = () => {
             type="button"
             data-testid="subtab-daily-log"
             onClick={() => setActiveSubTab('daily_log')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2 transition-colors ${
               activeSubTab === 'daily_log'
-                ? 'bg-orange-600 text-white shadow-sm ring-2 ring-orange-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Calendar className="w-4 h-4" />
-            Daily Fuel & Macros Log
+            <Calendar className="w-4 h-4 shrink-0" />
+            Daily Fuel &amp; Macros Log
           </button>
 
           <button
             type="button"
             data-testid="subtab-supplements"
             onClick={() => setActiveSubTab('supplements')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-2 transition-colors ${
               activeSubTab === 'supplements'
-                ? 'bg-orange-600 text-white shadow-sm ring-2 ring-orange-500/20'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <ShieldCheck className="w-4 h-4" />
-            Supplements & NAFDAC Guide
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            Supplements &amp; NAFDAC Guide
           </button>
         </div>
 
         {/* Date Selector for logging */}
-        <div className="flex items-center gap-2 px-2">
+        <div className="flex items-center gap-2 px-1 shrink-0">
           <input
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-mono"
+            aria-label="Nutrition log date"
+            className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           />
           <button
             type="button"
             onClick={() => fetchDailyNutrition(selectedDate)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
             title="Refresh daily records"
+            aria-label="Refresh daily nutrition records"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
         </div>
       </div>

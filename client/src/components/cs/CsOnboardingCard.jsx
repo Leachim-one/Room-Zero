@@ -54,17 +54,17 @@ export default function CsOnboardingCard({
   return (
     <section
       data-testid="cs-onboarding-card"
-      className="rounded-2xl border border-sky-500/35 bg-white dark:bg-[#0c1220] p-4 shadow-sm space-y-3 text-xs"
+      className="rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-4 text-sm"
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-2 min-w-0">
-          <Sparkles className="w-4 h-4 text-sky-500 mt-0.5 shrink-0" />
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <Sparkles className="w-4 h-4 text-[var(--accent)] mt-1 shrink-0" />
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
               Set Your Daily Pace in 20 Seconds
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
-              Tell your mentor how much time you actually have so your JavaScript stages match your real life. Beginners start right at <strong>Stage 1: JS Variables</strong>.
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">
+              Tell your mentor how much time you actually have so your JavaScript stages match your real life. Beginners start right at <strong className="text-[var(--text-primary)]">Stage 1: JS Variables</strong>.
             </p>
           </div>
         </div>
@@ -72,30 +72,30 @@ export default function CsOnboardingCard({
           type="button"
           onClick={onDismiss}
           aria-label="Skip onboarding setup"
-          className="px-2 py-1 rounded-lg text-[11px] text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 inline-flex items-center gap-1 shrink-0"
+          className="min-h-[44px] px-3 py-2 rounded-[10px] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] inline-flex items-center gap-1.5 shrink-0 transition-colors"
         >
-          <X className="w-3.5 h-3.5" /> Skip
+          <X className="w-4 h-4" /> Skip
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form onSubmit={handleSubmit} className="space-y-4">
         {/* Daily Hours */}
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-            <Clock className="w-3.5 h-3.5 text-sky-500" />
+        <div className="space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+            <Clock className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Realistic coding time per day</span>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {HOUR_OPTIONS.map((hrs) => (
               <button
                 key={hrs}
                 type="button"
                 data-testid={`onb-hours-${hrs}`}
                 onClick={() => setDailyHours(hrs)}
-                className={`px-3 py-1.5 rounded-lg border font-mono text-xs min-h-[34px] transition-colors ${
+                className={`px-3.5 py-2 rounded-[10px] border font-mono tabular-nums text-xs min-h-[44px] transition-colors ${
                   dailyHours === hrs
-                    ? 'border-sky-500 bg-sky-500/15 text-sky-800 dark:text-sky-200 font-semibold'
-                    : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300'
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 {hrs}h/day
@@ -105,23 +105,23 @@ export default function CsOnboardingCard({
         </div>
 
         {/* Schedule pattern + Goal */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-              <Calendar className="w-3.5 h-3.5 text-emerald-500" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+              <Calendar className="w-4 h-4 text-[var(--accent)] shrink-0" />
               <span>Weekly schedule</span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {SCHEDULE_PRESETS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   data-testid={`onb-schedule-${preset.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
                   onClick={() => setSchedulePreset(preset)}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[11px] min-h-[34px] transition-colors ${
+                  className={`px-3 py-2 rounded-[10px] border text-xs min-h-[44px] transition-colors ${
                     schedulePreset === preset
-                      ? 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-semibold'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   {preset}
@@ -130,21 +130,21 @@ export default function CsOnboardingCard({
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-              <Target className="w-3.5 h-3.5 text-violet-500" />
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+              <Target className="w-4 h-4 text-[var(--accent)] shrink-0" />
               <span>Main goal right now</span>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {GOAL_PRESETS.map((g) => (
                 <button
                   key={g}
                   type="button"
                   onClick={() => setGoal(g)}
-                  className={`px-2.5 py-1.5 rounded-lg border text-[11px] min-h-[34px] transition-colors ${
+                  className={`px-3 py-2 rounded-[10px] border text-xs min-h-[44px] transition-colors ${
                     goal === g
-                      ? 'border-violet-500 bg-violet-500/15 text-violet-800 dark:text-violet-200 font-semibold'
-                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   {g}
@@ -159,17 +159,17 @@ export default function CsOnboardingCard({
           value={customNote}
           onChange={(e) => setCustomNote(e.target.value)}
           placeholder="Optional note (e.g. classes Tue/Thu mornings, NEPA power drops afternoons)"
-          className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+          className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <button
             type="button"
             data-testid="cs-onboarding-diagnostic-btn"
             onClick={onOpenDiagnostic}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-sky-400 text-xs min-h-[38px]"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] text-xs font-medium min-h-[44px] transition-colors"
           >
-            <HelpCircle className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+            <HelpCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Optional Placement Check (Already know some JS?)</span>
           </button>
 
@@ -177,7 +177,7 @@ export default function CsOnboardingCard({
             type="submit"
             disabled={submitting}
             data-testid="cs-onboarding-submit"
-            className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-semibold text-xs min-h-[38px]"
+            className="px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-sm min-h-[44px] transition-colors"
           >
             {submitting ? 'Building Plan...' : 'Build My Starter Plan'}
           </button>

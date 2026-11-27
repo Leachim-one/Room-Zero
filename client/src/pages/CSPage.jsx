@@ -538,7 +538,7 @@ export const CSPage = () => {
           {shell?.autoEndedTimer && (
             <div
               data-testid="cs-auto-ended-banner"
-              className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200"
+              className="rounded-[12px] border border-[var(--border-default)] bg-[var(--warning-soft)] px-4 py-3 text-xs sm:text-sm text-[var(--text-primary)]"
             >
               Previous timer (<strong>{shell.autoEndedTimer.label}</strong>) hit the 4-hour safety cap and auto-logged {shell.autoEndedTimer.cappedMin} minutes.
             </div>
@@ -548,7 +548,7 @@ export const CSPage = () => {
             dismissedOverrunKey !== `${shell.overrunCheckIn.stageId}:${shell.overrunCheckIn.daysElapsed}` && (
               <div
                 data-testid="cs-overrun-banner"
-                className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-center justify-between gap-2 flex-wrap"
+                className="rounded-[12px] border border-[var(--border-default)] bg-[var(--warning-soft)] px-4 py-3 text-xs sm:text-sm text-[var(--text-primary)] flex items-center justify-between gap-3 flex-wrap"
               >
                 <span>{shell.overrunCheckIn.message}</span>
                 <button
@@ -558,7 +558,7 @@ export const CSPage = () => {
                       `${shell.overrunCheckIn.stageId}:${shell.overrunCheckIn.daysElapsed}`
                     )
                   }
-                  className="text-[11px] font-medium underline shrink-0"
+                  className="min-h-[44px] px-3 py-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] shrink-0 transition-colors"
                 >
                   Dismiss
                 </button>

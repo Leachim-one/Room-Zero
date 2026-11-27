@@ -176,42 +176,42 @@ export const FoodGraderCard = ({
   const getGradeBadgeStyle = (gradeKey) => {
     switch (gradeKey) {
       case 'very_good':
-        return 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400';
+        return 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]';
       case 'good':
-        return 'bg-green-500/10 border-green-500/30 text-green-600 dark:text-green-400';
+        return 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]';
       case 'okay':
-        return 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400';
+        return 'bg-[var(--warning-soft)] border-[var(--warning-border)] text-[var(--warning)]';
       case 'bad':
-        return 'bg-orange-500/10 border-orange-500/30 text-orange-600 dark:text-orange-400';
+        return 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]';
       case 'very_bad':
-        return 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400';
+        return 'bg-[var(--danger-soft)] border-[var(--danger-border)] text-[var(--danger)]';
       default:
-        return 'bg-slate-500/10 border-slate-500/30 text-slate-400';
+        return 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]';
     }
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6 shadow-sm">
+    <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-6 shadow-[var(--shadow-sm)]">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
-              <Utensils className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-              Goal-Aware Meal Grader & Plate Architect
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text-primary)]">
+              <Utensils className="w-5 h-5 text-[var(--accent)] shrink-0" />
+              Goal-Aware Meal Grader &amp; Plate Architect
             </h3>
-            <span className="px-2 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-600 dark:text-orange-400 text-[10px] font-bold">
+            <span className="px-2.5 py-0.5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-xs font-semibold">
               Deterministic 5-Tier
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
             Assemble multi-item Nigerian and global plates. Evaluates protein density, fiber, processing level, and caloric fit for your goal with zero shame.
           </p>
         </div>
 
         {/* Goal Selector Switcher */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">
+          <span className="text-xs font-semibold text-[var(--text-secondary)] mr-1">
             Goal:
           </span>
           {GOAL_OPTIONS.map((g) => (
@@ -219,10 +219,10 @@ export const FoodGraderCard = ({
               key={g.key}
               type="button"
               onClick={() => setSelectedGoal(g.key)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 selectedGoal === g.key
-                  ? 'bg-orange-600 text-white shadow-sm ring-2 ring-orange-500/20'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
               title={g.subtitle}
             >
@@ -234,8 +234,8 @@ export const FoodGraderCard = ({
 
       {/* Quick Add Frequent Nigerian Staples */}
       <div className="space-y-2">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          Frequent Trainee Staples (One-Tap Add)
+        <div className="text-xs font-semibold text-[var(--text-secondary)]">
+          Frequent trainee staples (one-tap add)
         </div>
         <div className="flex flex-wrap gap-2">
           {FREQUENT_FOODS.map((f) => (
@@ -243,9 +243,9 @@ export const FoodGraderCard = ({
               key={f.id}
               type="button"
               onClick={() => handleAddItem(f.id, f.defaultServings)}
-              className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-xs text-slate-700 dark:text-slate-300 hover:border-orange-500 dark:hover:border-orange-500 hover:text-orange-600 dark:hover:text-orange-400 transition-colors flex items-center gap-1.5"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors flex items-center gap-1.5"
             >
-              <Plus className="w-3 h-3 text-orange-500" />
+              <Plus className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
               {f.name}
             </button>
           ))}
@@ -255,49 +255,49 @@ export const FoodGraderCard = ({
       {/* Search Bar & Instant Filter */}
       <div className="space-y-3 relative">
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search 50+ Nigerian & global staples (e.g. Jollof, Eba, Suya, Plantain, Catfish, Zobo)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
+            className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           />
           {isSearching && (
-            <RefreshCw className="w-4 h-4 text-slate-400 animate-spin absolute right-3.5 top-3" />
+            <RefreshCw className="w-4 h-4 text-[var(--text-secondary)] animate-spin absolute right-3.5 top-1/2 -translate-y-1/2" />
           )}
         </div>
 
         {/* Search Results Dropdown */}
         {searchResults.length > 0 && (
-          <div className="absolute top-full left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-2 space-y-1">
+          <div className="absolute top-full left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] p-2 space-y-1">
             {searchResults.map((food) => (
               <div
                 key={food.id}
-                className="p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 flex items-center justify-between gap-3 transition-colors text-xs"
+                className="p-2.5 rounded-xl hover:bg-[var(--bg-elevated)] flex flex-wrap items-center justify-between gap-3 transition-colors text-xs"
               >
-                <div className="space-y-0.5">
-                  <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="font-semibold text-[var(--text-primary)] flex flex-wrap items-center gap-2">
                     {food.name}
                     {food.region === 'nigerian' && (
-                      <span className="px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[9px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-[var(--success-soft)] text-[var(--success)] text-xs font-semibold">
                         NGR
                       </span>
                     )}
                     {food.isEstimated && (
-                      <span className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[9px]">
-                        ESTIMATED
+                      <span className="px-2 py-0.5 rounded bg-[var(--warning-soft)] text-[var(--warning)] text-xs">
+                        Estimated
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
                     {food.servingSize} • {food.calories} kcal • {food.protein}g protein • {food.carbs}g carbs • {food.fat}g fat
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
                   <span
-                    className={`px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider ${getGradeBadgeStyle(
+                    className={`px-2 py-0.5 rounded-md border text-xs font-semibold uppercase ${getGradeBadgeStyle(
                       food.goalGrade
                     )}`}
                   >
@@ -306,7 +306,7 @@ export const FoodGraderCard = ({
                   <button
                     type="button"
                     onClick={() => handleAddItem(food.id, 1)}
-                    className="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-1 transition-colors"
+                    className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-1 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add
@@ -320,10 +320,10 @@ export const FoodGraderCard = ({
 
       {/* Active Meal Plate Section */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2">
             <span>Current Plate Items</span>
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-500">
+            <span className="px-2 py-0.5 rounded-full bg-[var(--bg-elevated)] text-xs text-[var(--text-secondary)]">
               {plateItems.length} {plateItems.length === 1 ? 'item' : 'items'}
             </span>
           </span>
@@ -332,7 +332,7 @@ export const FoodGraderCard = ({
             <button
               type="button"
               onClick={() => setPlateItems([])}
-              className="text-[11px] text-slate-400 hover:text-red-500 transition-colors"
+              className="min-h-[44px] px-2 text-xs text-[var(--text-secondary)] hover:text-[var(--danger)] transition-colors"
             >
               Clear plate
             </button>
@@ -340,7 +340,7 @@ export const FoodGraderCard = ({
         </div>
 
         {plateItems.length === 0 ? (
-          <div className="p-8 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+          <div className="p-8 text-center rounded-xl border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
             Plate is empty. Search items above or tap a frequent staple to start grading.
           </div>
         ) : (
@@ -348,27 +348,27 @@ export const FoodGraderCard = ({
             {gradeResult?.items?.map((item, idx) => (
               <div
                 key={item.foodId + idx}
-                className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 space-y-2 text-xs"
+                className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2 text-xs"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="space-y-0.5">
-                    <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="font-semibold text-[var(--text-primary)] flex flex-wrap items-center gap-2">
                       {item.foodName}
                       {item.isEstimated && (
-                        <span className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[9px]">
-                          ESTIMATED
+                        <span className="px-2 py-0.5 rounded bg-[var(--warning-soft)] text-[var(--warning)] text-xs">
+                          Estimated
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
                       {item.servingSize} • {item.metrics.calories} kcal • {item.metrics.protein}g protein • {item.metrics.carbs}g carbs • {item.metrics.fat}g fat
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center flex-wrap gap-2.5">
                     {/* Servings Stepper */}
-                    <div className="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1">
-                      <span className="text-[10px] text-slate-400 uppercase font-bold">Qty:</span>
+                    <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-2.5 py-1">
+                      <span className="text-xs text-[var(--text-secondary)] font-medium">Qty:</span>
                       <input
                         type="number"
                         min="0.25"
@@ -376,13 +376,14 @@ export const FoodGraderCard = ({
                         step="0.25"
                         value={item.servings}
                         onChange={(e) => handleUpdateServings(idx, e.target.value)}
-                        className="w-12 bg-transparent text-xs font-bold text-slate-900 dark:text-white text-center focus:outline-none"
+                        className="w-14 min-h-[36px] bg-transparent text-base font-mono font-bold text-[var(--text-primary)] text-center focus:outline-none"
+                        aria-label={`Quantity for ${item.foodName}`}
                       />
                     </div>
 
                     {/* Grade Chip */}
                     <span
-                      className={`px-2.5 py-1 rounded-lg border font-bold text-[10px] uppercase tracking-wider shrink-0 ${getGradeBadgeStyle(
+                      className={`px-2.5 py-1 rounded-lg border font-semibold text-xs uppercase shrink-0 ${getGradeBadgeStyle(
                         item.grade
                       )}`}
                     >
@@ -393,19 +394,20 @@ export const FoodGraderCard = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveItem(idx)}
-                      className="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-red-500/10 transition-colors"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--danger)] rounded-xl hover:bg-[var(--danger-soft)] transition-colors"
                       title="Remove item"
+                      aria-label={`Remove ${item.foodName}`}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
                 {/* Suboptimal Item Healthier Swap Action */}
                 {['bad', 'very_bad', 'okay'].includes(item.grade) && item.swaps && item.swaps.length > 0 && (
-                  <div className="pt-2 border-t border-slate-200/50 dark:border-slate-800/60 flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
-                      <Sparkles className="w-3 h-3" />
+                  <div className="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-[var(--warning)] font-semibold flex items-center gap-1">
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
                       Recommended Swap:
                     </span>
                     {item.swaps.map((swap, sIdx) => (
@@ -413,10 +415,10 @@ export const FoodGraderCard = ({
                         key={sIdx}
                         type="button"
                         onClick={() => handleApplySwap(item.foodId, swap.targetId)}
-                        className="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-medium flex items-center gap-1 transition-colors"
+                        className="min-h-[44px] px-3 py-1 rounded-xl bg-[var(--warning-soft)] text-[var(--warning)] font-medium flex items-center gap-1.5 hover:opacity-90 transition-opacity"
                         title={swap.reason}
                       >
-                        <ArrowRightLeft className="w-3 h-3" />
+                        <ArrowRightLeft className="w-3.5 h-3.5 shrink-0" />
                         Swap to {swap.name}
                       </button>
                     ))}
@@ -430,26 +432,26 @@ export const FoodGraderCard = ({
 
       {/* Composite Plate Grade Banner */}
       {gradeResult && (
-        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 space-y-4">
+        <div className="p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <div
-                className={`w-14 h-14 rounded-2xl flex flex-col items-center justify-center border font-bold text-sm shrink-0 ${getGradeBadgeStyle(
+                className={`w-16 h-16 rounded-2xl flex flex-col items-center justify-center border font-bold text-sm shrink-0 ${getGradeBadgeStyle(
                   gradeResult.overallGrade
                 )}`}
               >
-                <span className="text-xs">{gradeResult.overallScore}</span>
-                <span className="text-[9px] uppercase tracking-wider">{gradeResult.shortLabel}</span>
+                <span className="text-base font-mono tabular-nums">{gradeResult.overallScore}</span>
+                <span className="text-xs">{gradeResult.shortLabel}</span>
               </div>
 
-              <div>
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  Plate Alignment for {GOAL_OPTIONS.find((g) => g.key === selectedGoal)?.label}
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Plate alignment for {GOAL_OPTIONS.find((g) => g.key === selectedGoal)?.label}
                 </div>
-                <div className="text-base font-bold text-slate-900 dark:text-white">
+                <div className="text-base font-bold text-[var(--text-primary)]">
                   {gradeResult.label} ({gradeResult.overallScore} / 100)
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   {gradeResult.explanation}
                 </p>
               </div>
@@ -460,7 +462,7 @@ export const FoodGraderCard = ({
               type="button"
               disabled={isLoggingPlate || plateItems.length === 0}
               onClick={handleLogEntirePlate}
-              className="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all shrink-0 disabled:opacity-50"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center justify-center gap-2 transition-colors shrink-0 disabled:opacity-50"
             >
               {isLoggingPlate ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -472,45 +474,45 @@ export const FoodGraderCard = ({
           </div>
 
           {/* Macro Summary Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-3 border-t border-slate-200/60 dark:border-slate-800/80 text-center">
-            <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-              <div className="text-[10px] text-slate-400 uppercase font-bold">Calories</div>
-              <div className="text-sm font-bold text-slate-900 dark:text-white font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-3 border-t border-[var(--border-subtle)] text-center">
+            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+              <div className="text-xs text-[var(--text-secondary)] font-medium">Calories</div>
+              <div className="text-sm font-bold text-[var(--text-primary)] font-mono tabular-nums">
                 {gradeResult.totals.calories} kcal
               </div>
             </div>
 
-            <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-              <div className="text-[10px] text-blue-500 uppercase font-bold">Protein</div>
-              <div className="text-sm font-bold text-blue-600 dark:text-blue-400 font-mono">
+            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+              <div className="text-xs text-[var(--info)] font-medium">Protein</div>
+              <div className="text-sm font-bold text-[var(--info)] font-mono tabular-nums">
                 {gradeResult.totals.protein}g
               </div>
             </div>
 
-            <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-              <div className="text-[10px] text-amber-500 uppercase font-bold">Carbs</div>
-              <div className="text-sm font-bold text-amber-600 dark:text-amber-400 font-mono">
+            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+              <div className="text-xs text-[var(--warning)] font-medium">Carbs</div>
+              <div className="text-sm font-bold text-[var(--warning)] font-mono tabular-nums">
                 {gradeResult.totals.carbs}g
               </div>
             </div>
 
-            <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-              <div className="text-[10px] text-emerald-500 uppercase font-bold">Fat</div>
-              <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+              <div className="text-xs text-[var(--success)] font-medium">Fat</div>
+              <div className="text-sm font-bold text-[var(--success)] font-mono tabular-nums">
                 {gradeResult.totals.fat}g
               </div>
             </div>
 
-            <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-              <div className="text-[10px] text-purple-500 uppercase font-bold">Fiber</div>
-              <div className="text-sm font-bold text-purple-600 dark:text-purple-400 font-mono">
+            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+              <div className="text-xs text-[var(--accent)] font-medium">Fiber</div>
+              <div className="text-sm font-bold text-[var(--accent)] font-mono tabular-nums">
                 {gradeResult.totals.fiber}g
               </div>
             </div>
 
-            <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
-              <div className="text-[10px] text-rose-500 uppercase font-bold">Added Sugar</div>
-              <div className="text-sm font-bold text-rose-600 dark:text-rose-400 font-mono">
+            <div className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+              <div className="text-xs text-[var(--danger)] font-medium">Added Sugar</div>
+              <div className="text-sm font-bold text-[var(--danger)] font-mono tabular-nums">
                 {gradeResult.totals.addedSugar}g
               </div>
             </div>
@@ -519,13 +521,13 @@ export const FoodGraderCard = ({
           {/* Biomechanical Drivers / Reasons */}
           {gradeResult.reasons && gradeResult.reasons.length > 0 && (
             <div className="pt-2 space-y-1">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Evaluation Rationale:
+              <div className="text-xs font-semibold text-[var(--text-secondary)]">
+                Evaluation rationale:
               </div>
-              <ul className="text-xs space-y-1 text-slate-600 dark:text-slate-400">
+              <ul className="text-xs space-y-1 text-[var(--text-secondary)]">
                 {gradeResult.reasons.map((r, i) => (
                   <li key={i} className="flex items-start gap-1.5">
-                    <span className="text-orange-500 mt-0.5">•</span>
+                    <span className="text-[var(--accent)] mt-0.5">•</span>
                     <span>{r}</span>
                   </li>
                 ))}

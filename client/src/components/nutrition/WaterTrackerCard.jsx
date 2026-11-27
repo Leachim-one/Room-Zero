@@ -42,27 +42,27 @@ export const WaterTrackerCard = ({
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+    <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h3 className="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
-            <Droplets className="w-5 h-5 text-blue-500" />
+      <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
+        <div className="min-w-0">
+          <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text-primary)]">
+            <Droplets className="w-5 h-5 text-[var(--info)] shrink-0" />
             Hydration Tracker
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             Calibrated to 35 ml per kg bodyweight + 500 ml calisthenic workout recovery buffer.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {undoPreviousMl > 0 && waterIntakeMl === 0 && (
             <button
               type="button"
               data-testid="undo-water-reset-btn"
               onClick={handleUndoReset}
               disabled={isUpdating}
-              className="px-2.5 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold transition-colors"
+              className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--info-soft)] text-[var(--info)] text-xs font-semibold transition-opacity hover:opacity-90"
             >
               Undo Reset ({undoPreviousMl} ml)
             </button>
@@ -72,8 +72,9 @@ export const WaterTrackerCard = ({
             data-testid="reset-water-btn"
             onClick={handleResetWater}
             disabled={isUpdating}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
             title="Reset today's water"
+            aria-label="Reset today's water"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -88,51 +89,50 @@ export const WaterTrackerCard = ({
               cx="72"
               cy="72"
               r={radius}
-              className="text-slate-100 dark:text-slate-800"
+              stroke="var(--bg-elevated)"
               strokeWidth="10"
-              stroke="currentColor"
               fill="transparent"
             />
             <circle
               cx="72"
               cy="72"
               r={radius}
-              className="text-blue-500 transition-all duration-500"
+              stroke="var(--info)"
+              className="transition-all duration-500"
               strokeWidth="10"
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
               strokeLinecap="round"
-              stroke="currentColor"
               fill="transparent"
             />
           </svg>
 
           <div className="absolute flex flex-col items-center justify-center text-center">
-            <span className="text-2xl font-black text-slate-900 dark:text-white">
+            <span className="text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
               {percent}%
             </span>
-            <span className="text-[10px] font-bold text-blue-500 tracking-wider uppercase">
+            <span className="text-xs font-semibold text-[var(--info)]">
               {waterIntakeMl >= waterTargetMl ? 'Goal Met' : 'Hydrated'}
             </span>
           </div>
         </div>
 
         {/* Status & Quick Increment Buttons */}
-        <div className="flex-1 space-y-4 w-full">
-          <div className="flex items-center justify-between text-xs font-mono">
+        <div className="flex-1 space-y-4 w-full min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
             <div>
-              <span className="text-slate-400">Intake: </span>
-              <strong data-testid="water-intake-val" className="text-slate-900 dark:text-white text-base">
+              <span className="text-[var(--text-secondary)] font-sans">Intake: </span>
+              <strong data-testid="water-intake-val" className="text-[var(--text-primary)] text-base">
                 {waterIntakeMl}
               </strong>
-              <span className="text-slate-400"> / {waterTargetMl} ml</span>
+              <span className="text-[var(--text-secondary)]"> / {waterTargetMl} ml</span>
             </div>
             {remainingMl > 0 ? (
-              <span className="text-slate-500 dark:text-slate-400">
+              <span className="text-[var(--text-secondary)]">
                 {remainingMl} ml left
               </span>
             ) : (
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+              <span className="text-[var(--success)] font-semibold flex items-center gap-1 font-sans">
                 <Check className="w-4 h-4" /> Target Saturated
               </span>
             )}
@@ -145,7 +145,7 @@ export const WaterTrackerCard = ({
               data-testid="add-water-250"
               disabled={isUpdating}
               onClick={() => onLogWater(250, 'increment')}
-              className="py-2.5 px-3 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-bold text-xs flex items-center justify-center gap-1 transition-all border border-blue-500/20 shadow-sm"
+              className="min-h-[44px] py-2 px-3 rounded-xl bg-[var(--info-soft)] hover:opacity-90 text-[var(--info)] font-semibold text-xs flex items-center justify-center gap-1 transition-opacity border border-[var(--info-border)]"
             >
               <Plus className="w-3.5 h-3.5" /> 250 ml
             </button>
@@ -154,14 +154,14 @@ export const WaterTrackerCard = ({
               data-testid="add-water-500"
               disabled={isUpdating}
               onClick={() => onLogWater(500, 'increment')}
-              className="py-2.5 px-3 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 font-bold text-xs flex items-center justify-center gap-1 transition-all border border-blue-500/20 shadow-sm"
+              className="min-h-[44px] py-2 px-3 rounded-xl bg-[var(--info-soft)] hover:opacity-90 text-[var(--info)] font-semibold text-xs flex items-center justify-center gap-1 transition-opacity border border-[var(--info-border)]"
             >
               <Plus className="w-3.5 h-3.5" /> 500 ml
             </button>
             <button
               type="button"
               onClick={() => setShowCustom(!showCustom)}
-              className="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center gap-1 transition-all"
+              className="min-h-[44px] py-2 px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-canvas)] text-[var(--text-primary)] font-semibold text-xs flex items-center justify-center gap-1 transition-colors"
             >
               Custom
             </button>
@@ -169,7 +169,7 @@ export const WaterTrackerCard = ({
 
           {/* Custom Input Dropdown */}
           {showCustom && (
-            <form onSubmit={handleCustomSubmit} className="flex items-center gap-2 pt-1 animate-fadeIn">
+            <form onSubmit={handleCustomSubmit} className="flex items-center gap-2 pt-1">
               <input
                 type="number"
                 min="50"
@@ -178,12 +178,12 @@ export const WaterTrackerCard = ({
                 placeholder="ml amount (e.g. 350)"
                 value={customAmount}
                 onChange={(e) => setCustomAmount(e.target.value)}
-                className="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-mono"
+                className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base font-mono text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               />
               <button
                 type="submit"
                 disabled={!customAmount || isUpdating}
-                className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors disabled:opacity-50"
               >
                 Add
               </button>

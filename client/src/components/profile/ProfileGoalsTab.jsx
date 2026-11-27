@@ -200,8 +200,8 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
 
   if (isLoading) {
     return (
-      <div className="p-12 text-center text-xs text-slate-400 animate-pulse">
-        Loading Trainee Profile & Timeline Engine...
+      <div className="p-10 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center text-sm text-[var(--text-muted)] animate-pulse">
+        Loading trainee profile and timeline engine...
       </div>
     );
   }
@@ -221,30 +221,30 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
   return (
     <div className="space-y-8 animate-fadeIn">
       {/* Overview Profile Bio Header */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center font-black text-xl shadow-md">
-              <User className="w-7 h-7" />
+      <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-12 h-12 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <User className="w-6 h-6" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-black text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-bold text-[var(--text-primary)] font-display">
                   Trainee Profile & Blueprint
                 </h2>
                 {profile.onboardingCompleted ? (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[var(--success-soft)] border border-[var(--success-border)] text-[var(--success)] text-xs font-semibold">
                     Profile Active
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-[var(--warning-soft)] border border-[var(--warning-border)] text-[var(--warning)] text-xs font-semibold">
                     Onboarding Pending
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-muted)] mt-1">
                 Primary Goal:{' '}
-                <strong className="text-slate-700 dark:text-slate-300 capitalize">
+                <strong className="text-[var(--text-secondary)] capitalize">
                   {profile.primaryGoal?.replace('_', ' ')}
                 </strong>{' '}
                 • {profile.daysPerWeek || 4} days/week • {profile.trainingExperience || 'beginner'}{' '}
@@ -256,7 +256,7 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
           <button
             type="button"
             onClick={() => setShowWizard(true)}
-            className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold text-sm flex items-center gap-2 transition-colors self-start sm:self-auto shrink-0"
           >
             <Edit3 className="w-4 h-4" />
             Edit Profile / Wizard
@@ -265,40 +265,40 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
 
         {/* Quick Stat Badges */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
               Current Weight
             </div>
-            <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
+            <div className="text-lg font-bold tabular-nums text-[var(--text-primary)] mt-1">
               {toDisplayWeight(profile.weight)} {weightUnit}
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              Height / Age
+          <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
+              Height & Age
             </div>
-            <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
+            <div className="text-lg font-bold tabular-nums text-[var(--text-primary)] mt-1">
               {toDisplayHeight(profile.height)} {heightUnit} • {profile.age} yrs
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
               Target Weight
             </div>
-            <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5">
+            <div className="text-lg font-bold tabular-nums text-[var(--text-primary)] mt-1">
               {profile.targetWeight
                 ? `${toDisplayWeight(profile.targetWeight)} ${weightUnit}`
                 : 'Not Set'}
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
               Preferred Units
             </div>
-            <div className="text-lg font-black text-slate-900 dark:text-white mt-0.5 capitalize">
+            <div className="text-lg font-bold text-[var(--text-primary)] mt-1 capitalize">
               {profile.units || 'metric'}
             </div>
           </div>
@@ -307,16 +307,16 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
         {/* Focus Areas & Limitations Chips */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           {/* Focus Areas */}
-          <div className="space-y-1.5">
-            <div className="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <Target className="w-3.5 h-3.5 text-orange-500" />
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+              <Target className="w-3.5 h-3.5 text-[var(--accent)]" />
               Focus Areas
             </div>
             <div className="flex flex-wrap gap-1.5">
               {profile.focusAreas?.map((fa) => (
                 <span
                   key={fa}
-                  className="px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/20 text-orange-700 dark:text-orange-300 text-xs font-semibold capitalize"
+                  className="px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-xs font-medium capitalize"
                 >
                   {fa}
                 </span>
@@ -325,9 +325,9 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
           </div>
 
           {/* Joint Limitations / Injuries */}
-          <div className="space-y-1.5">
-            <div className="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+              <ShieldAlert className="w-3.5 h-3.5 text-[var(--warning)]" />
               Filtered Joint Limitations
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -335,13 +335,14 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
                 profile.injuries.map((inj) => (
                   <span
                     key={inj}
-                    className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold capitalize"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--warning-soft)] border border-[var(--warning-border)] text-[var(--warning)] text-xs font-medium capitalize"
                   >
-                    ⚠️ {inj} Filtered
+                    <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                    <span>{inj} Filtered</span>
                   </span>
                 ))
               ) : (
-                <span className="text-xs text-slate-400 italic">No movement limitations logged</span>
+                <span className="text-xs text-[var(--text-muted)] italic">No movement limitations logged</span>
               )}
             </div>
           </div>
@@ -351,23 +352,23 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
       {/* R8 Lean Athletic Physique Blueprint & Monthly Circumference Measurements */}
       <div
         data-testid="physique-measurements-card"
-        className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5"
+        className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-5"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <Sparkles className="w-5 h-5 text-orange-500" />
-              <h3 className="text-lg font-black text-slate-900 dark:text-white">
+              <Sparkles className="w-5 h-5 text-[var(--accent)] shrink-0" />
+              <h3 className="text-lg font-bold text-[var(--text-primary)] font-display">
                 {physiqueAssessment?.archetypeName || 'Lean Athletic V-Taper Blueprint'}
               </h3>
               <span
                 data-testid="physique-active-milestone"
-                className="px-2.5 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-600 dark:text-orange-400 text-[11px] font-mono font-bold"
+                className="px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)] text-xs font-semibold"
               >
                 {physiqueAssessment?.activeMilestone?.title || 'Milestone 1: Structural Posture & Core Control'}
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs text-[var(--text-muted)] mt-1.5 leading-relaxed">
               {physiqueAssessment?.tagline ||
                 'Low-bulk athletic definition: broad deltoids, V-taper lats, defined upper chest & arms, and visible core control.'}
             </p>
@@ -377,15 +378,15 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
         {physiqueAssessment?.safetyWarning && (
           <div
             data-testid="physique-health-floor-warning"
-            className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs flex items-start gap-2.5"
+            className="p-3.5 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] text-[var(--warning)] text-xs flex items-start gap-2.5"
           >
-            <ShieldAlert className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{physiqueAssessment.safetyWarning}</span>
           </div>
         )}
 
         {/* Current vs Target Proportion Ratios */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           {[
             {
               key: 'shouldersToWaist',
@@ -414,12 +415,12 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
           ].map((r) => (
             <div
               key={r.key}
-              className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800"
+              className="p-3.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]"
             >
-              <div className="text-[10px] font-bold text-slate-400 uppercase">{r.label}</div>
-              <div className="text-base font-black text-slate-900 dark:text-white mt-0.5">
+              <div className="text-xs font-medium text-[var(--text-muted)]">{r.label}</div>
+              <div className="text-base font-bold tabular-nums text-[var(--text-primary)] mt-1">
                 {r.cur ?? '—'}{' '}
-                <span className="text-[11px] font-normal text-slate-400">/ {r.target}</span>
+                <span className="text-xs font-normal text-[var(--text-muted)]">/ {r.target}</span>
               </div>
             </div>
           ))}
@@ -427,18 +428,18 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
 
         {/* System Priority Muscle Groups */}
         {physiqueAssessment?.priorityMuscles?.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="text-[11px] font-mono font-bold uppercase text-slate-500">
-              Trainer Brain Priority Muscle Ranking (Auto-Programmed ≥2x/Week)
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-[var(--text-secondary)]">
+              Priority Muscle Allocation (2+ sessions per week)
             </div>
             <div className="flex flex-wrap gap-1.5">
               {physiqueAssessment.priorityMuscles.slice(0, 6).map((pm, idx) => (
                 <span
                   key={pm.muscle}
-                  className={`px-2.5 py-1 rounded-lg border text-xs font-mono font-bold capitalize ${
+                  className={`px-2.5 py-1 rounded-lg border text-xs font-medium tabular-nums capitalize ${
                     idx < 3
-                      ? 'bg-orange-500/15 border-orange-500/30 text-orange-700 dark:text-orange-300'
-                      : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
+                      : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                   }`}
                 >
                   #{idx + 1} {pm.muscle} ({pm.recommendedSetsRange})
@@ -449,12 +450,12 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
         )}
 
         {/* Monthly Circumference Logger Form */}
-        <form onSubmit={handleLogMeasurements} className="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-700 dark:text-slate-300">
+        <form onSubmit={handleLogMeasurements} className="space-y-3 pt-3 border-t border-[var(--border-subtle)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-[var(--text-primary)]">
               Log Monthly Circumference Measurements ({heightUnit})
             </span>
-            <span className="text-[11px] font-mono text-slate-400">
+            <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
               Latest: Waist {toDisplayMeasure(profile.measurements?.waistCm)} • Shoulders{' '}
               {toDisplayMeasure(profile.measurements?.shouldersCm)} • Chest{' '}
               {toDisplayMeasure(profile.measurements?.chestCm)} • Arm{' '}
@@ -462,7 +463,7 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs font-mono">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
             {[
               { key: 'waist', label: `Waist (${heightUnit})`, placeholder: isImperial ? '30' : '76' },
               { key: 'shoulders', label: `Shoulders (${heightUnit})`, placeholder: isImperial ? '45' : '114' },
@@ -471,7 +472,7 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
               { key: 'thigh', label: `Thigh (${heightUnit})`, placeholder: isImperial ? '21' : '54' },
             ].map((f) => (
               <label key={f.key} className="space-y-1">
-                <span className="text-[10px] uppercase text-slate-500 block">{f.label}</span>
+                <span className="text-xs text-[var(--text-muted)] block">{f.label}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -481,14 +482,14 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
                     setMeasurementInputs((prev) => ({ ...prev, [f.key]: e.target.value }))
                   }
                   placeholder={f.placeholder}
-                  className="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 />
               </label>
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <p className="text-xs text-[var(--text-muted)] leading-relaxed">
               {physiqueAssessment?.geneticDisclaimer ||
                 'Every frame has unique clavicle width and muscle insertions. Ratios guide your personal training allocation — never body comparisons.'}
             </p>
@@ -496,7 +497,7 @@ export const ProfileGoalsTab = ({ onProfileUpdated }) => {
               type="submit"
               data-testid="save-measurements-btn"
               disabled={isSaving}
-              className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-mono text-xs font-bold shrink-0 disabled:opacity-50"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-sm font-semibold shrink-0 disabled:opacity-50 transition-colors"
             >
               {isSaving ? 'Saving...' : 'Save Measurements'}
             </button>

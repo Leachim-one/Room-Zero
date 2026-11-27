@@ -17,11 +17,11 @@ import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 
 const MOOD_LEVELS = [
-  { val: 1, label: 'Depleted', desc: 'Heavy / struggling', color: 'text-red-500 border-red-500/30 bg-red-500/10' },
-  { val: 2, label: 'Low', desc: 'Fatigued / muted', color: 'text-amber-500 border-amber-500/30 bg-amber-500/10' },
-  { val: 3, label: 'Steady', desc: 'Balanced / calm', color: 'text-blue-500 border-blue-500/30 bg-blue-500/10' },
-  { val: 4, label: 'High', desc: 'Focused / driven', color: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10' },
-  { val: 5, label: 'Peak', desc: 'Unstoppable / sharp', color: 'text-purple-500 border-purple-500/30 bg-purple-500/10' },
+  { val: 1, label: 'Depleted', desc: 'Heavy / struggling', color: 'text-[var(--danger)] border-[var(--danger-border)] bg-[var(--danger-soft)]' },
+  { val: 2, label: 'Low', desc: 'Fatigued / muted', color: 'text-[var(--warning)] border-[var(--warning-border)] bg-[var(--warning-soft)]' },
+  { val: 3, label: 'Steady', desc: 'Balanced / calm', color: 'text-[var(--info)] border-[var(--info-border)] bg-[var(--info-soft)]' },
+  { val: 4, label: 'High', desc: 'Focused / driven', color: 'text-[var(--success)] border-[var(--success-border)] bg-[var(--success-soft)]' },
+  { val: 5, label: 'Peak', desc: 'Unstoppable / sharp', color: 'text-[var(--accent)] border-[var(--accent-border)] bg-[var(--accent-soft)]' },
 ];
 
 const BODY_AREAS = [
@@ -205,7 +205,7 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/75 backdrop-blur-md overflow-hidden"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm overflow-hidden"
       onClick={onClose}
     >
       <div
@@ -214,14 +214,14 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
         aria-modal="true"
         aria-labelledby="checkin-modal-title"
         aria-describedby="checkin-modal-desc"
-        className="w-full max-w-xl max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2.5rem)] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl text-xs overflow-hidden"
+        className="w-full max-w-xl max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2.5rem)] flex flex-col rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl text-xs overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Safety Escalation Overlay if Triggered */}
         {safetyResponse ? (
           <div className="flex flex-col h-full max-h-full overflow-hidden">
-            <header className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-red-500/20 bg-red-500/5">
-              <div className="flex items-center gap-2 font-bold text-sm text-red-600 dark:text-red-400">
+            <header className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-[var(--danger-border)] bg-[var(--danger-soft)]">
+              <div className="flex items-center gap-2 font-bold text-sm text-[var(--danger)]">
                 <ShieldAlert className="w-5 h-5 shrink-0" />
                 <span id="checkin-modal-title">{safetyResponse.headline}</span>
               </div>
@@ -229,47 +229,47 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center shrink-0"
+                className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </header>
 
             <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]">
-              <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-900 dark:text-red-300">
+              <div className="p-4 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--text-primary)]">
                 <p id="checkin-modal-desc" className="leading-relaxed text-xs">{safetyResponse.message}</p>
               </div>
 
               <div className="space-y-2">
-                <div className="font-bold text-slate-900 dark:text-white uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                  <PhoneCall className="w-4 h-4 text-emerald-500 shrink-0" />
+                <div className="font-semibold text-[var(--text-primary)] text-xs flex items-center gap-1.5">
+                  <PhoneCall className="w-4 h-4 text-[var(--success)] shrink-0" />
                   Free 24/7 Confidential Crisis Resources:
                 </div>
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                   {safetyResponse.localHelplines.map((h, i) => (
                     <div
                       key={i}
-                      className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 space-y-1"
+                      className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1"
                     >
-                      <div className="flex items-center justify-between">
-                        <strong className="text-slate-900 dark:text-white text-xs">{h.name}</strong>
-                        <span className="text-[10px] text-slate-400">{h.country}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <strong className="text-[var(--text-primary)] text-xs">{h.name}</strong>
+                        <span className="text-xs text-[var(--text-muted)] shrink-0">{h.country}</span>
                       </div>
-                      <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-xs">
+                      <div className="font-mono tabular-nums font-bold text-[var(--success)] text-xs">
                         {h.contact}
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">{h.description}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{h.description}</p>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            <footer className="shrink-0 flex items-center justify-end px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+            <footer className="shrink-0 flex items-center justify-end px-4 sm:px-6 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold hover:opacity-90 transition-opacity text-xs"
+                className="w-full sm:w-auto min-h-[44px] px-6 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold transition-colors text-sm"
               >
                 Close & Take Rest
               </button>
@@ -278,16 +278,16 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col h-full max-h-full overflow-hidden">
             {/* 1. FIXED HEADER */}
-            <header className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3 sm:py-3.5 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm z-10">
+            <header className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3 sm:py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] z-10">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
                   <Activity className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 id="checkin-modal-title" className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                  <h3 id="checkin-modal-title" className="font-bold text-sm text-[var(--text-primary)] font-display">
                     Daily Biometric & Wellbeing Check-In
                   </h3>
-                  <p id="checkin-modal-desc" className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                  <p id="checkin-modal-desc" className="text-xs text-[var(--text-muted)]">
                     Takes 20 seconds. Deterministically tunes today's calisthenic volume.
                   </p>
                 </div>
@@ -296,18 +296,18 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                 type="button"
                 onClick={onClose}
                 aria-label="Close Check-In Modal"
-                className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors flex items-center justify-center shrink-0"
+                className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors flex items-center justify-center shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </header>
 
             {/* 2. SCROLLABLE BODY */}
-            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]">
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-4 space-y-5 [scrollbar-width:thin] [-webkit-overflow-scrolling:touch]">
               {/* 1. Mood Rating */}
-              <div className="space-y-1.5">
-                <label className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-                  <Heart className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+              <div className="space-y-2">
+                <label className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 text-xs">
+                  <Heart className="w-4 h-4 text-[var(--danger)] shrink-0" />
                   Current Mood & Cognitive Space
                 </label>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -317,30 +317,30 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                       type="button"
                       data-testid={`mood-btn-${m.val}`}
                       onClick={() => setMood(m.val)}
-                      className={`min-h-[44px] p-2 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${
+                      className={`min-h-[48px] p-2 rounded-xl border text-center transition-colors flex flex-col items-center justify-center ${
                         mood === m.val
-                          ? `${m.color} ring-2 ring-orange-500/20 font-bold shadow-sm`
-                          : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                          ? `${m.color} font-bold ring-2 ring-[var(--focus-ring)]`
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                       }`}
                     >
-                      <div className="text-sm font-bold leading-none mb-0.5">{m.val}</div>
-                      <div className="text-[10px] truncate max-w-full">{m.label}</div>
+                      <div className="text-sm font-bold tabular-nums leading-none mb-1">{m.val}</div>
+                      <div className="text-xs truncate max-w-full">{m.label}</div>
                     </button>
                   ))}
                 </div>
                 {mood <= 2 && (
-                  <p className="text-[11px] text-amber-600 dark:text-amber-400 italic">
+                  <p className="text-xs text-[var(--warning)] italic">
                     Note: Low mood detected. Drill Instructor will stay strictly silent; session volume eased.
                   </p>
                 )}
               </div>
 
               {/* 2. Energy & Sleep */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 {/* Energy Level */}
-                <div className="space-y-1.5">
-                  <label className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-                    <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <div className="space-y-2">
+                  <label className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 text-xs">
+                    <Zap className="w-4 h-4 text-[var(--warning)] shrink-0" />
                     Physical Energy (1-5)
                   </label>
                   <div className="flex gap-1.5">
@@ -350,10 +350,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                         type="button"
                         data-testid={`energy-btn-${lvl}`}
                         onClick={() => setEnergy(lvl)}
-                        className={`min-h-[40px] flex-1 py-1.5 rounded-lg border font-bold text-xs transition-all flex items-center justify-center ${
+                        className={`min-h-[44px] flex-1 py-1.5 rounded-xl border font-bold tabular-nums text-xs transition-colors flex items-center justify-center ${
                           energy === lvl
-                            ? 'border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-2 ring-amber-500/20'
-                            : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 text-slate-600 dark:text-slate-400'
+                            ? 'border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--warning)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                         }`}
                       >
                         {lvl}
@@ -363,10 +363,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                 </div>
 
                 {/* Sleep Hours */}
-                <div className="space-y-1.5">
-                  <label className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-                    <Moon className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                    Sleep: <span className="font-mono text-orange-600 dark:text-orange-400 font-bold ml-1">{sleepHours} hrs</span>
+                <div className="space-y-2">
+                  <label className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 text-xs">
+                    <Moon className="w-4 h-4 text-[var(--info)] shrink-0" />
+                    Sleep: <span className="font-mono tabular-nums text-[var(--accent)] font-bold ml-1">{sleepHours} hrs</span>
                   </label>
                   <input
                     type="range"
@@ -375,10 +375,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                     step="0.5"
                     value={sleepHours}
                     onChange={(e) => setSleepHours(Number(e.target.value))}
-                    className="w-full accent-orange-600 h-6"
+                    className="w-full accent-[var(--accent)] min-h-[44px] py-2"
                   />
                   {sleepHours < 6 && (
-                    <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                    <p className="text-xs text-[var(--warning)]">
                       &lt; 6 hrs sleep triggers automatic 20% volume reduction to protect CNS.
                     </p>
                   )}
@@ -386,9 +386,9 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
               </div>
 
               {/* 3. Joint Soreness */}
-              <div className="space-y-1.5 pt-1">
-                <label className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-                  <Activity className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <div className="space-y-2 pt-1">
+                <label className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 text-xs">
+                  <Activity className="w-4 h-4 text-[var(--success)] shrink-0" />
                   Muscular Soreness / Tightness (Select all that apply)
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -398,10 +398,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                       type="button"
                       data-testid={`soreness-btn-${area.key}`}
                       onClick={() => toggleSorenessArea(area.key)}
-                      className={`min-h-[36px] px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all flex items-center justify-center ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors flex items-center justify-center ${
                         sorenessAreas.includes(area.key)
-                          ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold'
-                          : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 text-slate-600 dark:text-slate-400'
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                       }`}
                     >
                       {area.label}
@@ -410,12 +410,12 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                 </div>
 
                 {/* Soreness Severity & Stress Level */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
-                  <div className="space-y-1.5">
-                    <label className="font-bold text-slate-900 dark:text-white text-xs block">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                  <div className="space-y-2">
+                    <label className="font-semibold text-[var(--text-primary)] text-xs block">
                       Soreness Intensity
                     </label>
-                    <div className="grid grid-cols-4 gap-1">
+                    <div className="grid grid-cols-4 gap-1.5">
                       {[
                         { key: 'none', label: 'None' },
                         { key: 'mild', label: 'Mild' },
@@ -427,10 +427,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                           type="button"
                           data-testid={`soreness-sev-${sev.key}`}
                           onClick={() => setSorenessSeverity(sev.key)}
-                          className={`min-h-[34px] rounded-lg border text-[11px] font-bold transition-all ${
+                          className={`min-h-[44px] rounded-xl border text-xs font-semibold transition-colors ${
                             sorenessSeverity === sev.key
-                              ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 text-slate-500 dark:text-slate-400'
+                              ? 'border-[var(--success)] bg-[var(--success-soft)] text-[var(--success)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:border-[var(--border-default)]'
                           }`}
                         >
                           {sev.label}
@@ -439,8 +439,8 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                     </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label className="font-bold text-slate-900 dark:text-white text-xs block">
+                  <div className="space-y-2">
+                    <label className="font-semibold text-[var(--text-primary)] text-xs block">
                       Daily Stress Load (1-5)
                     </label>
                     <div className="flex gap-1.5">
@@ -450,10 +450,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                           type="button"
                           data-testid={`stress-btn-${lvl}`}
                           onClick={() => setStress(lvl)}
-                          className={`min-h-[34px] flex-1 rounded-lg border font-bold text-xs transition-all ${
+                          className={`min-h-[44px] flex-1 rounded-xl border font-bold tabular-nums text-xs transition-colors ${
                             stress === lvl
-                              ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-2 ring-indigo-500/20'
-                              : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 text-slate-600 dark:text-slate-400'
+                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                           }`}
                         >
                           {lvl}
@@ -461,7 +461,7 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                       ))}
                     </div>
                     {stress >= 4 && (
-                      <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                      <p className="text-xs text-[var(--warning)]">
                         High stress detected: +10% recovery buffer applied automatically.
                       </p>
                     )}
@@ -470,10 +470,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
               </div>
 
               {/* 4. Sharp Pain / Joint Distress Warning Toggle */}
-              <div className="p-3.5 rounded-xl border border-red-500/20 bg-red-500/5 space-y-2">
+              <div className="p-3.5 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold text-red-600 dark:text-red-400 flex items-center gap-1.5 text-xs">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span className="font-semibold text-[var(--danger)] flex items-center gap-1.5 text-xs">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
                     Sharp Pain or Joint Pinching Present?
                   </span>
                   <div className="flex gap-1.5">
@@ -485,10 +485,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                         setPainReported(false);
                         setPainLocation('none');
                       }}
-                      className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-bold transition-all flex items-center justify-center ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center ${
                         painSeverity === 'none'
-                          ? 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white'
-                          : 'border-transparent text-slate-400'
+                          ? 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--text-primary)]'
+                          : 'border-transparent text-[var(--text-muted)]'
                       }`}
                     >
                       None
@@ -500,10 +500,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                         setPainSeverity('mild');
                         setPainReported(true);
                       }}
-                      className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-bold transition-all flex items-center justify-center ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center ${
                         painSeverity === 'mild'
-                          ? 'bg-amber-500/20 border-amber-500 text-amber-700 dark:text-amber-300'
-                          : 'border-transparent text-slate-400'
+                          ? 'bg-[var(--warning-soft)] border-[var(--warning)] text-[var(--warning)]'
+                          : 'border-transparent text-[var(--text-muted)]'
                       }`}
                     >
                       Mild
@@ -515,10 +515,10 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                         setPainSeverity('sharp');
                         setPainReported(true);
                       }}
-                      className={`min-h-[36px] px-3 py-1 rounded-lg border text-xs font-bold transition-all flex items-center justify-center ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center ${
                         painSeverity === 'sharp'
-                          ? 'bg-red-600 border-red-600 text-white shadow-sm'
-                          : 'border-transparent text-slate-400'
+                          ? 'bg-[var(--danger)] border-[var(--danger)] text-white'
+                          : 'border-transparent text-[var(--text-muted)]'
                       }`}
                     >
                       Sharp (Alert)
@@ -527,12 +527,12 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                 </div>
 
                 {painSeverity !== 'none' && (
-                  <div className="flex items-center gap-2 pt-1 text-[11px]">
-                    <span className="text-slate-400">Location:</span>
+                  <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                    <span className="text-[var(--text-secondary)] font-medium">Location:</span>
                     <select
                       value={painLocation}
                       onChange={(e) => setPainLocation(e.target.value)}
-                      className="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+                      className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-base"
                     >
                       <option value="none">Select joint/muscle</option>
                       {BODY_AREAS.map((a) => (
@@ -546,8 +546,8 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
               </div>
 
               {/* 5. Optional Trainee Notes */}
-              <div className="space-y-1">
-                <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-[var(--text-secondary)] block">
                   Optional Wellbeing Notes
                 </label>
                 <textarea
@@ -555,17 +555,17 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Any cognitive friction, physical twinges, or context for the day..."
                   rows={2}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] resize-none"
                 />
               </div>
             </div>
 
             {/* 3. FIXED FOOTER */}
-            <footer className="shrink-0 flex items-center justify-end gap-3 px-4 sm:px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-sm z-10">
+            <footer className="shrink-0 flex items-center justify-end gap-3 px-4 sm:px-6 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)] z-10">
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] font-semibold hover:text-[var(--text-primary)] transition-colors text-sm"
               >
                 Skip for Now
               </button>
@@ -573,7 +573,7 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                 type="submit"
                 data-testid="submit-checkin-btn"
                 disabled={isSubmitting}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold transition-colors flex items-center gap-2 disabled:opacity-50 text-sm"
               >
                 {isSubmitting ? (
                   <span>Calibrating...</span>

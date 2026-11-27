@@ -1435,7 +1435,7 @@ export const CardioVectorMap = ({
       routeCoords.forEach((c) => bounds.extend(c));
 
       map.fitBounds(bounds, {
-        padding: { top: 60, bottom: 60, left: 60, right: 60 },
+        padding: { top: 76, bottom: 52, left: 48, right: 84 },
         duration: prefersReducedMotion ? 0 : 800,
         essential: true,
       });
@@ -1904,13 +1904,21 @@ export const CardioVectorMap = ({
     };
   }, [isFullscreen, exitFullscreen, triggerMapResize]);
 
+  const showScrubBar = Boolean(
+    !isDrawingMode && !isLiveMode && totalRouteMeters > 0 && routeCoords.length >= 2
+  );
+
+  useEffect(() => {
+    triggerMapResize();
+  }, [showScrubBar, triggerMapResize]);
+
   return (
     <div
       ref={rootContainerRef}
       className={
         isFullscreen
-          ? 'fixed inset-0 z-[100] w-screen h-[100dvh] rounded-none border-0 bg-slate-100 dark:bg-[#070a12] overflow-hidden shadow-none'
-          : `relative w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#070a12] shadow-card transition-all ${heightClass} ${className}`
+          ? 'fixed inset-0 z-[100] w-screen h-[100dvh] flex flex-col rounded-none border-0 bg-[var(--bg-canvas)] overflow-hidden shadow-none'
+          : `relative w-full flex flex-col rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-canvas)] transition-all ${heightClass} ${className}`
       }
       style={
         isFullscreen
@@ -1923,318 +1931,342 @@ export const CardioVectorMap = ({
       data-testid="cardio-vector-map-root"
       data-fullscreen={isFullscreen ? 'true' : 'false'}
     >
-      {/* SKELETON / LOADING OVERLAY */}
-      {!mapLoaded && !loadError && (
-        <div className="absolute inset-0 z-30 pointer-events-none transition-opacity duration-300">
-          <CardioMapSkeleton />
-        </div>
-      )}
-
-      {/* ERROR FALLBACK BANNER */}
-      {loadError && (
-        <div
-          data-testid="map-load-error-banner"
-          className="absolute inset-0 z-30 bg-slate-900/90 flex flex-col items-center justify-center p-6 text-center text-white space-y-3"
-        >
-          <AlertCircle className="w-8 h-8 text-rose-500" />
-          <div className="font-mono text-sm font-bold uppercase tracking-wider text-rose-400">
-            Vector Tile Service Interrupted
+      <div className="relative flex-1 min-h-0 w-full overflow-hidden">
+        {/* SKELETON / LOADING OVERLAY */}
+        {!mapLoaded && !loadError && (
+          <div className="absolute inset-0 z-30 pointer-events-none transition-opacity duration-300">
+            <CardioMapSkeleton />
           </div>
-          <p className="text-xs text-slate-400 max-w-sm">
-            Unable to stream vector cartography from OpenFreeMap. Please check internet connection or retry.
-          </p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2"
+        )}
+
+        {/* ERROR FALLBACK BANNER */}
+        {loadError && (
+          <div
+            data-testid="map-load-error-banner"
+            className="absolute inset-0 z-30 bg-[var(--bg-canvas)] flex flex-col items-center justify-center p-6 text-center text-[var(--text-primary)] space-y-3"
           >
-            <RefreshCw className="w-4 h-4" />
-            Reload Map Cartography
-          </button>
-        </div>
-      )}
+            <AlertCircle className="w-8 h-8 text-[var(--danger)]" />
+            <div className="text-sm font-semibold text-[var(--danger)]">
+              Vector tile service interrupted
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] max-w-sm">
+              Unable to stream vector cartography from OpenFreeMap. Check your connection or reload.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center gap-2 transition-colors"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Reload Map Cartography
+            </button>
+          </div>
+        )}
 
-      {/* MAPLIBRE GL CONTAINER */}
-      <div
-        ref={mapContainerRef}
-        data-testid="maplibre-gl-container"
-        className="w-full h-full cardio-map-container"
-        style={{ touchAction: isDrawingMode ? 'none' : 'auto' }}
-      />
-
-      {/* FLOATING DRAWING CONTROLS OVERLAY (When drawing mode active) */}
-      {isDrawingMode && (
+        {/* MAPLIBRE GL CONTAINER */}
         <div
-          data-testid="drawing-controls-overlay"
-          className="absolute top-4 left-4 right-16 z-20 p-2.5 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-cyan-500/50 shadow-xl flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
-        >
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
-            <span className="font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider text-[11px]">
-              Drawing Mode Active
+          ref={mapContainerRef}
+          data-testid="maplibre-gl-container"
+          className="w-full h-full cardio-map-container"
+          style={{ touchAction: isDrawingMode ? 'none' : 'auto' }}
+        />
+
+        {/* FLOATING DRAWING CONTROLS OVERLAY (When drawing mode active) */}
+        {isDrawingMode && (
+          <div
+            data-testid="drawing-controls-overlay"
+            className="absolute top-3 left-3 right-16 z-20 p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--accent-border)] shadow-[var(--shadow-md)] flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] shrink-0" />
+              <span className="font-semibold text-[var(--accent)]">
+                Drawing mode active
+              </span>
+              <span
+                className="text-xs font-mono tabular-nums text-[var(--text-secondary)] font-semibold"
+                data-testid="live-stroke-length"
+              >
+                {(computePathDistanceMeters(rawStroke) / 1000).toFixed(2)} km (
+                {Math.round(computePathDistanceMeters(rawStroke))} m)
+              </span>
+            </div>
+
+            <div className="flex items-center flex-wrap gap-1.5">
+              <button
+                type="button"
+                data-testid="draw-undo-btn"
+                onClick={() => {
+                  const updated = strokeBufferRef.current.slice(0, -1);
+                  strokeBufferRef.current = updated;
+                  setRawStroke?.(updated);
+                }}
+                disabled={rawStroke.length === 0}
+                className="px-3 min-h-[44px] rounded-xl border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold transition-colors disabled:opacity-40"
+                title="Undo last stroke point"
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                data-testid="draw-clear-btn"
+                onClick={() => {
+                  strokeBufferRef.current = [];
+                  setRawStroke?.([]);
+                  onClearDrawing?.();
+                }}
+                disabled={rawStroke.length === 0}
+                className="px-3 min-h-[44px] rounded-xl border border-[var(--danger-border)] hover:bg-[var(--danger-soft)] text-[var(--danger)] text-xs font-semibold transition-colors disabled:opacity-40"
+                title="Clear drawn stroke"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                data-testid="draw-snap-btn"
+                onClick={() => onSnapToRoads?.(rawStroke)}
+                disabled={rawStroke.length < 2 || isSnapping}
+                className="px-3.5 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors disabled:opacity-50 flex items-center gap-1.5"
+                title="Snap drawn stroke to walkable roads"
+              >
+                {isSnapping ? 'Snapping...' : 'Snap to Roads'}
+              </button>
+              <button
+                type="button"
+                data-testid="draw-cancel-btn"
+                onClick={() => setIsDrawingMode?.(false)}
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
+                title="Exit drawing mode"
+                aria-label="Exit drawing mode"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* NON-MODAL SNAPPING WARNING */}
+        {snapError && (
+          <div
+            data-testid="snap-error-toast"
+            className="absolute bottom-3 left-3 right-3 z-20 p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--warning-border)] text-[var(--text-primary)] text-xs flex flex-wrap items-center justify-between gap-2 shadow-[var(--shadow-md)]"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="w-4 h-4 text-[var(--warning)] shrink-0" />
+              <span className="text-xs text-[var(--text-secondary)]">{snapError}</span>
+            </div>
+            <div className="flex items-center flex-wrap gap-2">
+              <button
+                type="button"
+                data-testid="snap-retry-btn"
+                onClick={onRetrySnap}
+                className="px-3 min-h-[44px] rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
+              >
+                Retry snapping
+              </button>
+              <button
+                type="button"
+                data-testid="snap-straight-line-btn"
+                onClick={onAcceptStraightLine}
+                className="px-3 min-h-[44px] rounded-xl border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-semibold hover:bg-[var(--bg-elevated)] transition-colors"
+              >
+                Run as drawn (straight-line)
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* OPT-IN DEV TELEMETRY STRIP (explicit window.__CARDIO_DEBUG__ only) */}
+        {import.meta.env.DEV && typeof window !== 'undefined' && Boolean(window.__CARDIO_DEBUG__) && (
+          <div
+            data-testid="cardio-dev-debug-strip"
+            className="hidden sm:block absolute bottom-3 left-3 z-20 pointer-events-auto bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-2.5 py-1.5 font-mono text-xs shadow-[var(--shadow-md)] max-w-[280px] space-y-0.5 select-none"
+          >
+            <div className="flex items-center justify-between font-semibold text-[var(--text-primary)] border-b border-[var(--border-subtle)] pb-0.5">
+              <span>Map telemetry Tier {activeTier}</span>
+              <span className={mapLoaded ? 'text-[var(--success)]' : 'text-[var(--warning)]'}>
+                {mapLoaded ? 'Loaded' : 'Pending'}
+              </span>
+            </div>
+            <div>Tiles: OK {tileStats.ok} | Fail {tileStats.failed}</div>
+            <div>
+              Center: {mapStateDebug.center[0].toFixed(4)}°E, {mapStateDebug.center[1].toFixed(4)}°N
+            </div>
+            <div>Zoom: {mapStateDebug.zoom.toFixed(2)} | Layers: {mapStateDebug.layerCount}</div>
+            <div className="text-[var(--text-muted)]">
+              Basemap:{' '}
+              {activeTier === 1
+                ? 'OpenFreeMap Vector'
+                : activeTier === 2
+                ? 'Alternate Vector'
+                : activeTier === 3
+                ? 'OSM Raster Fallback'
+                : 'Offline Canvas Fallback'}
+            </div>
+          </div>
+        )}
+
+        {/* MAP FALLBACK ALERT BANNER (Watchdog & Fallback Tiers 2-4) */}
+        {(watchdogTriggered || activeTier > 1) && (
+          <div
+            data-testid="cardio-map-fallback-banner"
+            className="absolute top-3 left-3 right-16 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-30 pointer-events-auto bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--warning-border)] rounded-xl px-3.5 py-2 text-xs shadow-[var(--shadow-md)] flex flex-wrap items-center gap-2.5"
+          >
+            <AlertCircle className="w-4 h-4 text-[var(--warning)] shrink-0" />
+            <span className="flex-1 min-w-0">
+              {activeTier >= 4
+                ? 'Offline basemap — route geometry and live GPS remain active'
+                : activeTier === 3
+                ? 'Vector service unavailable — using OSM raster fallback'
+                : 'Vector tiles delayed — alternate basemap active'}
             </span>
-            <span
-              className="text-[11px] text-slate-500 dark:text-slate-400 font-bold"
-              data-testid="live-stroke-length"
+            <button
+              type="button"
+              data-testid="retry-primary-basemap-btn"
+              onClick={handleRetryPrimaryBasemap}
+              className="min-h-[44px] px-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
             >
-              {(computePathDistanceMeters(rawStroke) / 1000).toFixed(2)} km (
-              {Math.round(computePathDistanceMeters(rawStroke))} m)
-            </span>
+              Retry primary
+            </button>
           </div>
+        )}
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              data-testid="draw-undo-btn"
-              onClick={() => {
-                const updated = strokeBufferRef.current.slice(0, -1);
-                strokeBufferRef.current = updated;
-                setRawStroke?.(updated);
-              }}
-              disabled={rawStroke.length === 0}
-              className="px-2.5 py-1 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold uppercase transition-colors disabled:opacity-40"
-              title="Undo last stroke point"
-            >
-              Undo
-            </button>
-            <button
-              type="button"
-              data-testid="draw-clear-btn"
-              onClick={() => {
-                strokeBufferRef.current = [];
-                setRawStroke?.([]);
-                onClearDrawing?.();
-              }}
-              disabled={rawStroke.length === 0}
-              className="px-2.5 py-1 min-h-[36px] rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-bold uppercase transition-colors disabled:opacity-40"
-              title="Clear drawn stroke"
-            >
-              Clear
-            </button>
-            <button
-              type="button"
-              data-testid="draw-snap-btn"
-              onClick={() => onSnapToRoads?.(rawStroke)}
-              disabled={rawStroke.length < 2 || isSnapping}
-              className="px-3 py-1 min-h-[36px] rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm transition-all disabled:opacity-50 flex items-center gap-1"
-              title="Snap drawn stroke to walkable roads"
-            >
-              {isSnapping ? 'Snapping...' : 'Snap to Roads'}
-            </button>
-            <button
-              type="button"
-              data-testid="draw-cancel-btn"
-              onClick={() => setIsDrawingMode?.(false)}
-              className="p-1 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
-              title="Exit drawing mode"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* NON-MODAL SNAPPING WARNING (Phase 2 integration) */}
-      {snapError && (
-        <div
-          data-testid="snap-error-toast"
-          className="absolute bottom-16 left-4 right-4 z-20 p-3 rounded-xl bg-amber-500/10 dark:bg-amber-950/80 backdrop-blur-md border border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center justify-between gap-3 shadow-lg"
-        >
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
-            <span className="font-mono text-[11px]">{snapError}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              data-testid="snap-retry-btn"
-              onClick={onRetrySnap}
-              className="px-2.5 py-1 min-h-[34px] rounded-lg bg-amber-600 text-white font-mono text-[11px] font-bold uppercase"
-            >
-              Retry Snapping
-            </button>
-            <button
-              type="button"
-              data-testid="snap-straight-line-btn"
-              onClick={onAcceptStraightLine}
-              className="px-2.5 py-1 min-h-[34px] rounded-lg border border-amber-500/40 text-amber-800 dark:text-amber-300 font-mono text-[11px] font-bold uppercase hover:bg-amber-500/20"
-            >
-              Run as Drawn (Straight-line)
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* DEV-ONLY CARTOGRAPHY TELEMETRY STRIP */}
-      {import.meta.env.DEV && (
-        <div
-          data-testid="cardio-dev-debug-strip"
-          className="hidden sm:block absolute top-4 left-4 z-20 pointer-events-auto bg-slate-900/90 text-slate-300 border border-slate-700/80 rounded-lg px-2.5 py-1.5 font-mono text-[9px] shadow-lg backdrop-blur-md max-w-[280px] space-y-0.5 select-none"
-        >
-          <div className="flex items-center justify-between text-[10px] font-bold text-white border-b border-slate-700/60 pb-0.5">
-            <span>MAP DEBUG // TIER {activeTier}</span>
-            <span className={mapLoaded ? 'text-emerald-400' : 'text-amber-400'}>
-              {mapLoaded ? 'LOADED' : 'PENDING'}
-            </span>
-          </div>
-          <div>TILES: OK {tileStats.ok} | FAIL {tileStats.failed}</div>
-          <div>
-            CENTER: {mapStateDebug.center[0].toFixed(4)}°E, {mapStateDebug.center[1].toFixed(4)}°N
-          </div>
-          <div>ZOOM: {mapStateDebug.zoom.toFixed(2)} | LAYERS: {mapStateDebug.layerCount}</div>
-          <div className="text-[8px] text-slate-400">
-            BASEMAP:{' '}
-            {activeTier === 1
-              ? 'OpenFreeMap Vector'
-              : activeTier === 2
-              ? 'Alternate Vector'
-              : activeTier === 3
-              ? 'OSM Raster Fallback'
-              : 'Offline Canvas Fallback'}
-          </div>
-        </div>
-      )}
-
-      {/* MAP FALLBACK ALERT BANNER (Watchdog & Fallback Tiers 2-4) */}
-      {(watchdogTriggered || activeTier > 1) && (
-        <div
-          data-testid="cardio-map-fallback-banner"
-          className="absolute top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto bg-amber-950/90 text-amber-200 border border-amber-600/80 rounded-xl px-3.5 py-2 font-sans text-xs shadow-xl backdrop-blur-md flex items-center gap-2.5 animate-in fade-in"
-        >
-          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-          <span>
-            {activeTier >= 4
-              ? 'Offline basemap — route geometry & live GPS remain active'
-              : activeTier === 3
-              ? 'Vector service unavailable — operating on OSM Raster Fallback'
-              : 'Vector tiles delayed — alternate basemap active'}
-          </span>
+        {/* FLOATING MAP CONTROLS (Right Side, all 44x44 px targets) */}
+        <div className="absolute top-3 right-3 z-20 flex flex-col gap-2">
           <button
             type="button"
-            data-testid="retry-primary-basemap-btn"
-            onClick={handleRetryPrimaryBasemap}
-            className="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white font-mono text-[10px] font-bold uppercase transition-colors"
+            data-testid="cardio-recenter-btn"
+            onClick={handleRecenterClick}
+            className="w-11 h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--accent)] shadow-[var(--shadow-sm)] flex items-center justify-center hover:bg-[var(--bg-elevated)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] active:scale-95"
+            title="Recenter Map on Trainee Position"
+            aria-label="Recenter Map"
           >
-            Retry Primary
+            <Crosshair className="w-5 h-5" />
           </button>
-        </div>
-      )}
 
-      {/* FLOATING HIGH-TECH MAP CONTROLS (Right Side) */}
-      <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
-        {/* Recenter / Locate Button (44px target) */}
-        <button
-          type="button"
-          data-testid="cardio-recenter-btn"
-          onClick={handleRecenterClick}
-          className="w-11 h-11 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-md flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 active:scale-95"
-          title="Recenter Map on Trainee Position"
-          aria-label="Recenter Map"
-        >
-          <Crosshair className="w-5 h-5 text-orange-500" />
-        </button>
-
-        {/* Reset North / Compass Button */}
-        <button
-          type="button"
-          data-testid="cardio-compass-btn"
-          onClick={handleResetNorth}
-          className="w-11 h-11 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-md flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 active:scale-95"
-          title="Reset Map North Orientation"
-          aria-label="Reset North"
-        >
-          <Compass className="w-5 h-5 text-cyan-500" />
-        </button>
-
-        {/* Safety POIs Toggle Button */}
-        <button
-          type="button"
-          data-testid="cardio-safety-pois-btn"
-          onClick={() => setShowSafetyPois((prev) => !prev)}
-          className={`w-11 h-11 rounded-xl backdrop-blur-md border shadow-md flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-orange-500 active:scale-95 ${
-            showSafetyPois
-              ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-500'
-              : 'bg-white/95 dark:bg-[#0c1220]/95 border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
-          }`}
-          title={showSafetyPois ? 'Hide Safety POIs (Hospitals & Police)' : 'Show Safety POIs (Hospitals & Police)'}
-          aria-label="Toggle Safety POIs"
-        >
-          <Shield className="w-5 h-5" />
-        </button>
-
-        {/* Zoom In / Zoom Out Controls */}
-        <div className="flex flex-col rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md shadow-md">
           <button
             type="button"
-            data-testid="cardio-zoom-in-btn"
-            onClick={handleZoomIn}
-            className="w-11 h-10 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors border-b border-slate-200 dark:border-slate-800"
-            title="Zoom In"
-            aria-label="Zoom In"
+            data-testid="cardio-compass-btn"
+            onClick={handleResetNorth}
+            className="w-11 h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-sm)] flex items-center justify-center hover:bg-[var(--bg-elevated)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] active:scale-95"
+            title="Reset Map North Orientation"
+            aria-label="Reset North"
           >
-            <ZoomIn className="w-4 h-4" />
+            <Compass className="w-5 h-5" />
           </button>
+
           <button
             type="button"
-            data-testid="cardio-zoom-out-btn"
-            onClick={handleZoomOut}
-            className="w-11 h-10 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            title="Zoom Out"
-            aria-label="Zoom Out"
+            data-testid="cardio-safety-pois-btn"
+            onClick={() => setShowSafetyPois((prev) => !prev)}
+            className={`w-11 h-11 rounded-xl border shadow-[var(--shadow-sm)] flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] active:scale-95 ${
+              showSafetyPois
+                ? 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]'
+                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+            }`}
+            title={showSafetyPois ? 'Hide Safety POIs (Hospitals & Police)' : 'Show Safety POIs (Hospitals & Police)'}
+            aria-label="Toggle Safety POIs"
           >
-            <ZoomOut className="w-4 h-4" />
+            <Shield className="w-5 h-5" />
+          </button>
+
+          <div className="flex flex-col rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+            <button
+              type="button"
+              data-testid="cardio-zoom-in-btn"
+              onClick={handleZoomIn}
+              className="w-11 h-11 flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors border-b border-[var(--border-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              title="Zoom In"
+              aria-label="Zoom In"
+            >
+              <ZoomIn className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              data-testid="cardio-zoom-out-btn"
+              onClick={handleZoomOut}
+              className="w-11 h-11 flex items-center justify-center text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              title="Zoom Out"
+              aria-label="Zoom Out"
+            >
+              <ZoomOut className="w-4 h-4" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            data-testid="cardio-fullscreen-btn"
+            onClick={toggleFullscreen}
+            className="w-11 h-11 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] shadow-[var(--shadow-sm)] flex items-center justify-center hover:bg-[var(--bg-elevated)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] active:scale-95"
+            title={isFullscreen ? 'Exit Fullscreen Map' : 'Expand Map to Fullscreen'}
+            aria-label="Toggle Fullscreen Map"
+          >
+            {isFullscreen ? <Minimize2 className="w-5 h-5 text-[var(--accent)]" /> : <Maximize2 className="w-5 h-5" />}
           </button>
         </div>
 
-        {/* Fullscreen / Expand Toggle */}
-        <button
-          type="button"
-          data-testid="cardio-fullscreen-btn"
-          onClick={toggleFullscreen}
-          className="w-11 h-11 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 shadow-md flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-orange-500 active:scale-95"
-          title={isFullscreen ? 'Exit Fullscreen Map' : 'Expand Map to Fullscreen'}
-          aria-label="Toggle Fullscreen Map"
-        >
-          {isFullscreen ? <Minimize2 className="w-5 h-5 text-orange-500" /> : <Maximize2 className="w-5 h-5" />}
-        </button>
+        {/* PROMINENT EXIT FULLSCREEN ACTION WHEN EXPANDED */}
+        {isFullscreen && (
+          <button
+            type="button"
+            data-testid="cardio-exit-fullscreen-btn"
+            onClick={() => exitFullscreen()}
+            className="absolute top-3 left-1/2 -translate-x-1/2 z-40 pointer-events-auto min-h-[44px] px-4 py-2 rounded-full bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] shadow-[var(--shadow-md)] text-xs font-semibold flex items-center gap-2 hover:bg-[var(--bg-elevated)] transition-colors"
+          >
+            <Minimize2 className="w-4 h-4 text-[var(--accent)]" />
+            <span>Exit Fullscreen</span>
+          </button>
+        )}
+
+        {/* LIVE FULLSCREEN HUD OVERLAY (Supplied cleanly by CardioLiveScreen when expanded) */}
+        {isFullscreen && fullscreenHud && (
+          <div
+            data-testid="cardio-fullscreen-live-hud"
+            className="absolute top-16 left-3 right-3 sm:left-4 sm:right-auto sm:w-[420px] z-30 pointer-events-auto"
+          >
+            {fullscreenHud}
+          </div>
+        )}
+
+        {/* CHILDREN OVERLAYS (Compact Distance HUD etc.) */}
+        {children}
+
+        {/* COMPLIANT VECTOR CARTOGRAPHY ATTRIBUTION BAR */}
+        <div className="absolute bottom-2 right-2 z-10 pointer-events-auto text-xs text-[var(--text-secondary)] flex items-center gap-1 select-none bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2 py-0.5 rounded-md shadow-[var(--shadow-sm)]">
+          <span>©</span>
+          <a
+            href="https://openfreemap.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline hover:text-[var(--accent)]"
+          >
+            OpenFreeMap
+          </a>
+          <span>•</span>
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline hover:text-[var(--accent)]"
+          >
+            OpenStreetMap
+          </a>
+        </div>
       </div>
 
-      {/* PROMINENT EXIT FULLSCREEN ACTION WHEN EXPANDED */}
-      {isFullscreen && (
-        <button
-          type="button"
-          data-testid="cardio-exit-fullscreen-btn"
-          onClick={() => exitFullscreen()}
-          className="absolute top-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto px-4 py-2 rounded-full bg-slate-900/90 dark:bg-white/95 text-white dark:text-slate-900 border border-slate-700/60 dark:border-slate-200 shadow-xl backdrop-blur-md text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 hover:opacity-90 transition-opacity"
-        >
-          <Minimize2 className="w-4 h-4 text-orange-500" />
-          <span>Exit Fullscreen</span>
-        </button>
-      )}
-
-      {/* LIVE FULLSCREEN HUD OVERLAY (Supplied cleanly by CardioLiveScreen when expanded) */}
-      {isFullscreen && fullscreenHud && (
-        <div
-          data-testid="cardio-fullscreen-live-hud"
-          className="absolute top-16 left-3 right-3 sm:left-4 sm:right-auto sm:w-[420px] z-30 pointer-events-auto"
-        >
-          {fullscreenHud}
-        </div>
-      )}
-
-      {/* INTERACTIVE POLYLINE DISTANCE SCRUB TOOLTIP BAR (hidden in live run mode) */}
-      {!isDrawingMode && !isLiveMode && totalRouteMeters > 0 && routeCoords.length >= 2 && (
+      {/* DOCKED POLYLINE DISTANCE SCRUB BAR (outside map canvas to avoid overlap, hidden in live run mode) */}
+      {showScrubBar && (
         <div
           data-testid="cardio-route-scrub-bar"
-          className="absolute bottom-12 left-3 right-3 sm:left-4 sm:right-auto sm:w-80 z-20 pointer-events-auto bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-lg space-y-1.5"
+          className="shrink-0 w-full z-20 pointer-events-auto bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-4 py-3 space-y-2"
         >
-          <div className="flex items-center justify-between text-[11px] font-mono">
-            <span className="font-bold text-cyan-600 dark:text-cyan-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums">
+            <span className="font-semibold text-[var(--accent)] inline-flex items-center gap-1.5">
+              <Navigation className="w-3.5 h-3.5 shrink-0" />
               {scrubMeters !== null
-                ? `📍 ${(scrubMeters / 1000).toFixed(2)} / ${(totalRouteMeters / 1000).toFixed(2)} km`
-                : `📏 Route: ${(totalRouteMeters / 1000).toFixed(2)} km`}
+                ? `${(scrubMeters / 1000).toFixed(2)} / ${(totalRouteMeters / 1000).toFixed(2)} km`
+                : `Route: ${(totalRouteMeters / 1000).toFixed(2)} km`}
             </span>
-            <span className="text-slate-500 dark:text-slate-400">
+            <span className="text-[var(--text-secondary)] font-sans">
               {scrubMeters !== null
                 ? `Est. ${formatDuration(Math.round((scrubMeters / 1000) * 330))}`
                 : routeData?.provider
@@ -2242,43 +2274,20 @@ export const CardioVectorMap = ({
                 : 'Drag to inspect'}
             </span>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={totalRouteMeters}
-            step={Math.max(25, Math.round(totalRouteMeters / 100))}
-            value={scrubMeters ?? 0}
-            onChange={(e) => setScrubMeters(Number(e.target.value))}
-            aria-label="Scrub distance along route polyline"
-            className="w-full accent-cyan-500 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
-          />
+          <div className="min-h-[28px] flex items-center">
+            <input
+              type="range"
+              min={0}
+              max={totalRouteMeters}
+              step={Math.max(25, Math.round(totalRouteMeters / 100))}
+              value={scrubMeters ?? 0}
+              onChange={(e) => setScrubMeters(Number(e.target.value))}
+              aria-label="Scrub distance along route polyline"
+              className="w-full accent-[var(--accent)] h-2 bg-[var(--bg-elevated)] rounded-lg cursor-pointer"
+            />
+          </div>
         </div>
       )}
-
-      {/* CHILDREN OVERLAYS (Distance HUD, Telemetry Pill, etc.) */}
-      {children}
-
-      {/* COMPLIANT VECTOR CARTOGRAPHY ATTRIBUTION BAR */}
-      <div className="absolute bottom-1 right-2 z-10 pointer-events-auto text-[9px] font-mono text-slate-400/80 dark:text-slate-500/80 flex items-center gap-1 select-none bg-white/60 dark:bg-slate-950/60 backdrop-blur-xs px-2 py-0.5 rounded">
-        <span>©</span>
-        <a
-          href="https://openfreemap.org"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:underline hover:text-sky-400"
-        >
-          OpenFreeMap
-        </a>
-        <span>•</span>
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:underline hover:text-sky-400"
-        >
-          OpenStreetMap
-        </a>
-      </div>
     </div>
   );
 };

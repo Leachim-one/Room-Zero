@@ -22,6 +22,12 @@ import {
   ShieldAlert,
   ArrowRight,
   Brain,
+  Zap,
+  Headphones,
+  PenLine,
+  BookOpen,
+  Layers,
+  RefreshCw,
 } from 'lucide-react';
 
 const IGBO_LEVELS = [
@@ -91,7 +97,6 @@ export const LanguagesPage = () => {
       ? saved.lang
       : 'ig';
 
-    // Ensure chosen initial lang points to an enabled tab when none was explicitly requested
     const availableLangs = [
       igboEnabled ? 'ig' : null,
       anyFrenchModeEnabled ? 'fr' : null,
@@ -143,7 +148,7 @@ export const LanguagesPage = () => {
   const [activeIgboLevel, setActiveIgboLevel] = useState(1);
   const [showPitchNote, setShowPitchNote] = useState(false);
 
-  // Sync URL query transitions (e.g. /writing -> /languages?lang=fr&mode=write) even if already mounted
+  // Sync URL query transitions (e.g. /writing -> /languages?lang=fr&mode=write)
   useEffect(() => {
     const qLang = String(searchParams.get('lang') || '').toLowerCase();
     const qMode = String(searchParams.get('mode') || '').toLowerCase();
@@ -158,7 +163,7 @@ export const LanguagesPage = () => {
     }
   }, [searchParams]);
 
-  // Load persisted preference once user ID finishes hydrating if no explicit URL params overridden it
+  // Load persisted preference once user ID finishes hydrating if no explicit URL params overrode it
   const hydratedUserKeyRef = useRef(null);
   useEffect(() => {
     if (!user?._id || hydratedUserKeyRef.current === user._id) return;
@@ -174,7 +179,6 @@ export const LanguagesPage = () => {
     if (VALID_IG_MODES.has(saved.igMode)) setIgboMode(saved.igMode);
   }, [user?._id]);
 
-  // Persist last active language + mode whenever they change
   useEffect(() => {
     writeSavedLanguageState(user?._id, {
       lang: subTrack,
@@ -184,7 +188,6 @@ export const LanguagesPage = () => {
     });
   }, [user?._id, subTrack, frenchMode, englishMode, igboMode]);
 
-  // Keep selected subTrack/subMode aligned when user toggles sub-features in Settings
   useEffect(() => {
     const hasExplicitWriteDeepLink =
       searchParams.get('lang') === 'fr' && searchParams.get('mode') === 'write';
@@ -205,7 +208,6 @@ export const LanguagesPage = () => {
     }
   }, [igboEnabled, frenchEnabled, writeEnabled, anyFrenchModeEnabled, englishEnabled, subTrack, frenchMode, searchParams]);
 
-  // Clear stale ?lang=&mode= query params when user manually clicks tabs so next reload uses persisted state cleanly
   const clearQueryParamsIfPresent = () => {
     if (searchParams.get('lang') || searchParams.get('mode')) {
       setSearchParams({}, { replace: true });
@@ -288,6 +290,8 @@ export const LanguagesPage = () => {
   const [isLoadingStories, setIsLoadingStories] = useState(false);
   const [isEvaluatingDictation, setIsEvaluatingDictation] = useState(false);
   const [hasFrenchTtsVoice, setHasFrenchTtsVoice] = useState(true);
+  const [frAudioStatus, setFrAudioStatus] = useState('idle'); // idle | playing_normal | playing_slow
+  const [showDictationMeaning, setShowDictationMeaning] = useState(false); // collapsed by default
   const [frenchInput, setFrenchInput] = useState('');
   const [frenchFeedback, setFrenchFeedback] = useState(null);
   const frenchInputRef = useRef(null);
@@ -337,6 +341,7 @@ export const LanguagesPage = () => {
       setCurrentStoryIdx(0);
       setFrenchFeedback(null);
       setFrenchInput('');
+      setShowDictationMeaning(false);
       dictationStartedAtRef.current = Date.now();
     } catch (err) {
       console.warn('Failed to load French story dictation:', err);
@@ -457,6 +462,7 @@ export const LanguagesPage = () => {
   const speakFrench = (text, rate = 1.0) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window) || !text) {
       setHasFrenchTtsVoice(false);
+      setFrAudioStatus('idle');
       return;
     }
     try {
@@ -468,8 +474,12 @@ export const LanguagesPage = () => {
       const frVoice = voices.find((v) => v.lang?.toLowerCase().startsWith('fr'));
       setHasFrenchTtsVoice(Boolean(frVoice));
       if (frVoice) utterance.voice = frVoice;
+      setFrAudioStatus(rate < 1 ? 'playing_slow' : 'playing_normal');
+      utterance.onend = () => setFrAudioStatus('idle');
+      utterance.onerror = () => setFrAudioStatus('idle');
       window.speechSynthesis.speak(utterance);
     } catch (e) {
+      setFrAudioStatus('idle');
       console.warn('SpeechSynthesis error:', e);
     }
   };
@@ -478,6 +488,7 @@ export const LanguagesPage = () => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
+    setFrAudioStatus('idle');
   };
 
   const startRecording = async () => {
@@ -709,97 +720,104 @@ export const LanguagesPage = () => {
   const allSubmodesOff = !igboEnabled && !anyFrenchModeEnabled && !englishEnabled;
 
   return (
-    <div data-testid="languages-page" className="space-y-4 animate-fade-in min-w-0 max-w-full overflow-x-hidden">
-      {/* Compact Unified Workspace Header */}
-      <div className="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-3">
+    <div data-testid="languages-page" className="space-y-5 animate-fade-in min-w-0 max-w-full overflow-x-hidden">
+      {/* Unified Workspace Header */}
+      <div className="p-4 sm:p-5 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
-                Module 03 // Polyglot Lab
-              </span>
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white mt-0.5">
+            <h1 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
               Languages
             </h1>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+              Offline-ready spelling, audio dictation, French composition, and tonal Igbo speaking practice.
+            </p>
           </div>
 
-          {/* Compact Primary Language Switcher */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono flex-wrap w-fit max-w-full">
+          {/* Equal-width Language Switcher (zero flags / emojis) */}
+          <div className="grid grid-flow-col auto-cols-fr gap-1.5 p-1 rounded-[12px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] w-full sm:w-auto">
             {igboEnabled && (
               <button
                 type="button"
                 data-testid="lang-tab-ig"
+                aria-pressed={subTrack === 'ig'}
                 onClick={() => handleSelectLanguage('ig')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all ${
+                className={`min-h-[44px] flex items-center justify-center px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                   subTrack === 'ig'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <span>🇳🇬 Asụsụ Ịgbò</span>
+                <span>Asụsụ Ịgbò</span>
               </button>
             )}
             {anyFrenchModeEnabled && (
               <button
                 type="button"
                 data-testid="lang-tab-fr"
+                aria-pressed={subTrack === 'fr'}
                 onClick={() => handleSelectLanguage('fr')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all ${
+                className={`min-h-[44px] flex items-center justify-center px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                   subTrack === 'fr'
-                    ? 'bg-sky-600 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <span>🇫🇷 Français</span>
+                <span>Français</span>
               </button>
             )}
             {englishEnabled && (
               <button
                 type="button"
                 data-testid="lang-tab-en"
+                aria-pressed={subTrack === 'en'}
                 onClick={() => handleSelectLanguage('en')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold transition-all ${
+                className={`min-h-[44px] flex items-center justify-center px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                   subTrack === 'en'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                <span>🇬🇧 English</span>
+                <span>English</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Compact Secondary Mode Bar (Contextual for Active Language) */}
+        {/* Scrollable Secondary Mode Strip (Fix O7: smooth horizontal scroll, zero awkward wrapping, zero emojis) */}
         {subTrack === 'fr' && (anyFrenchModeEnabled || searchParams.get('mode') === 'write') && (
-          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono flex-wrap max-w-full">
+          <div className="pt-3 border-t border-[var(--border-subtle)]">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-[12px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] w-full sm:w-fit max-w-full">
               {frenchEnabled && (
                 <>
                   <button
                     type="button"
                     data-testid="fr-mode-spelling"
+                    aria-pressed={frenchMode === 'spelling'}
                     onClick={() => handleSelectFrenchMode('spelling')}
-                    className={`px-3 py-1 rounded-md font-bold transition-all ${
+                    className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                       frenchMode === 'spelling'
-                        ? 'bg-sky-600 text-white shadow-xs'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    ⚡ Spelling &amp; SRS
+                    <Zap className="w-4 h-4 shrink-0" />
+                    <span>Spelling &amp; SRS</span>
                   </button>
                   <button
                     type="button"
                     data-testid="fr-mode-dictation"
+                    aria-pressed={frenchMode === 'dictation'}
                     onClick={() => handleSelectFrenchMode('dictation')}
-                    className={`px-3 py-1 rounded-md font-bold transition-all ${
+                    className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                       frenchMode === 'dictation'
-                        ? 'bg-sky-600 text-white shadow-xs'
-                        : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    🎧 Dictation Mode
+                    <Headphones className="w-4 h-4 shrink-0" />
+                    <span>
+                      Dictation<span className="sr-only"> Mode</span>
+                    </span>
                   </button>
                 </>
               )}
@@ -807,28 +825,32 @@ export const LanguagesPage = () => {
                 <button
                   type="button"
                   data-testid="fr-mode-write"
+                  aria-pressed={frenchMode === 'write'}
                   onClick={() => handleSelectFrenchMode('write')}
-                  className={`px-3 py-1 rounded-md font-bold transition-all ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                     frenchMode === 'write'
-                      ? 'bg-sky-600 text-white shadow-xs'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  ✍️ Write
+                  <PenLine className="w-4 h-4 shrink-0" />
+                  <span>Write</span>
                 </button>
               )}
               {frenchEnabled && (
                 <button
                   type="button"
                   data-testid="fr-mode-catalogue"
+                  aria-pressed={frenchMode === 'catalogue'}
                   onClick={() => handleSelectFrenchMode('catalogue')}
-                  className={`px-3 py-1 rounded-md font-bold transition-all ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                     frenchMode === 'catalogue'
-                      ? 'bg-sky-600 text-white shadow-xs'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  📖 Catalogue
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>Catalogue</span>
                 </button>
               )}
             </div>
@@ -836,112 +858,130 @@ export const LanguagesPage = () => {
         )}
 
         {subTrack === 'en' && englishEnabled && (
-          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono w-fit flex-wrap max-w-full">
-            <button
-              type="button"
-              data-testid="en-mode-spelling"
-              onClick={() => handleSelectEnglishMode('spelling')}
-              className={`px-3 py-1 rounded-md font-bold transition-all ${
-                englishMode === 'spelling'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              ⚡ Spelling &amp; SRS
-            </button>
-            <button
-              type="button"
-              data-testid="en-mode-catalogue"
-              onClick={() => handleSelectEnglishMode('catalogue')}
-              className={`px-3 py-1 rounded-md font-bold transition-all ${
-                englishMode === 'catalogue'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              📖 Catalogue
-            </button>
+          <div className="pt-3 border-t border-[var(--border-subtle)]">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-[12px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] w-full sm:w-fit max-w-full">
+              <button
+                type="button"
+                data-testid="en-mode-spelling"
+                aria-pressed={englishMode === 'spelling'}
+                onClick={() => handleSelectEnglishMode('spelling')}
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
+                  englishMode === 'spelling'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Zap className="w-4 h-4 shrink-0" />
+                <span>Spelling &amp; SRS</span>
+              </button>
+              <button
+                type="button"
+                data-testid="en-mode-catalogue"
+                aria-pressed={englishMode === 'catalogue'}
+                onClick={() => handleSelectEnglishMode('catalogue')}
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
+                  englishMode === 'catalogue'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>Catalogue</span>
+              </button>
+            </div>
           </div>
         )}
 
         {subTrack === 'ig' && igboEnabled && (
-          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1 max-w-full p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
+          <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-[12px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] max-w-full">
               <button
                 type="button"
                 data-testid="ig-mode-shadowing"
+                aria-pressed={igboMode === 'shadowing'}
                 onClick={() => {
                   clearQueryParamsIfPresent();
                   setIgboMode('shadowing');
                 }}
-                className={`px-2.5 py-1 rounded-md font-bold transition-all ${
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                   igboMode === 'shadowing'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                🎙️ Shadowing
+                <Mic className="w-4 h-4 shrink-0" />
+                <span>Shadowing</span>
               </button>
               <button
                 type="button"
                 data-testid="ig-mode-drills"
+                aria-pressed={igboMode === 'drills'}
                 onClick={() => {
                   clearQueryParamsIfPresent();
                   setIgboMode('drills');
                   startIgboDrill('listen_pick');
                 }}
-                className={`px-2.5 py-1 rounded-md font-bold transition-all ${
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                   igboMode === 'drills'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                🧩 Drills
+                <Layers className="w-4 h-4 shrink-0" />
+                <span>Drills</span>
               </button>
               <button
                 type="button"
                 data-testid="ig-mode-bank"
+                aria-pressed={igboMode === 'bank'}
                 onClick={() => {
                   clearQueryParamsIfPresent();
                   setIgboMode('bank');
                 }}
-                className={`px-2.5 py-1 rounded-md font-bold transition-all ${
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                   igboMode === 'bank'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                📚 Bank ({igboItems.length})
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>
+                  <span className="sr-only">Vocabulary </span>Bank ({igboItems.length})
+                </span>
               </button>
               <button
                 type="button"
                 data-testid="ig-mode-srs"
+                aria-pressed={igboMode === 'srs'}
                 onClick={() => {
                   clearQueryParamsIfPresent();
                   setIgboMode('srs');
                   fetchIgboSrs();
                 }}
-                className={`px-2.5 py-1 rounded-md font-bold transition-all ${
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                   igboMode === 'srs'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                🧠 SRS ({igboSrsQueue.dueCount} due)
+                <Brain className="w-4 h-4 shrink-0" />
+                <span>
+                  <span className="sr-only">Personal Igbo </span>SRS ({igboSrsQueue.dueCount} due)
+                </span>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 text-xs font-mono">
+            <div className="grid grid-cols-7 gap-1.5 text-xs font-mono">
               {IGBO_LEVELS.map((lvl) => (
                 <button
                   key={lvl.level}
                   type="button"
                   title={lvl.name}
                   onClick={() => setActiveIgboLevel(lvl.level)}
-                  className={`px-2 py-1 rounded text-[11px] font-bold transition-all ${
+                  className={`min-h-[44px] min-w-[44px] rounded-[10px] text-xs font-semibold tabular-nums transition-colors ${
                     activeIgboLevel === lvl.level
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                      : 'bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   L{lvl.level}
@@ -955,17 +995,17 @@ export const LanguagesPage = () => {
       {allSubmodesOff && !(searchParams.get('lang') === 'fr' && searchParams.get('mode') === 'write') && (
         <div
           data-testid="languages-all-submodes-disabled"
-          className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] text-center space-y-3"
+          className="p-6 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center space-y-3"
         >
-          <p className="text-sm font-mono font-bold text-slate-900 dark:text-white">
+          <p className="font-display text-base font-semibold text-[var(--text-primary)]">
             All language sub-modes are currently turned off.
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[var(--text-secondary)]">
             Turn on Igbo, Français, French Writing Studio, or English in Settings to resume practice here.
           </p>
           <Link
             to="/settings"
-            className="inline-flex px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold uppercase"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
           >
             Open Settings
           </Link>
@@ -977,62 +1017,62 @@ export const LanguagesPage = () => {
       {/* ========================================================= */}
       {subTrack === 'ig' && igboEnabled && (
         <div className="space-y-4">
-          {/* Compact Igbo Telemetry + Collapsible Pitch Note */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
+          {/* Telemetry Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs text-[var(--text-tertiary)] block">
                 Minutes Spoken
               </span>
-              <span className="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">
+              <span className="font-mono tabular-nums text-xl font-bold text-[var(--text-primary)] mt-1 block">
                 {igboTelemetry.minutesSpoken}m
               </span>
             </div>
 
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs text-[var(--text-tertiary)] block">
                 Phrases Mastered
               </span>
-              <span className="text-xl font-black text-slate-900 dark:text-white mt-0.5 block">
+              <span className="font-mono tabular-nums text-xl font-bold text-[var(--text-primary)] mt-1 block">
                 {igboTelemetry.phrasesMastered}
               </span>
             </div>
 
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs text-[var(--text-tertiary)] block">
                 Igbo Streak
               </span>
-              <span className="text-xl font-black text-amber-500 mt-0.5 flex items-center gap-1">
+              <span className="font-mono tabular-nums text-xl font-bold text-[var(--accent)] mt-1 flex items-center gap-1">
                 <Flame className="w-4 h-4 fill-current" />
                 <span>{igboTelemetry.streak}d</span>
               </span>
             </div>
 
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
+            <div className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs text-[var(--text-tertiary)] block">
                 Items Due
               </span>
-              <span className="text-xl font-black text-sky-500 mt-0.5 block">
+              <span className="font-mono tabular-nums text-xl font-bold text-[var(--text-primary)] mt-1 block">
                 {igboTelemetry.itemsDueForReview}
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 text-emerald-800 dark:text-emerald-300 text-xs">
+          <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--info-soft)] text-[var(--text-primary)] text-xs sm:text-sm">
             <button
               type="button"
               onClick={() => setShowPitchNote((v) => !v)}
-              className="w-full px-3.5 py-2 flex items-center justify-between text-left font-bold uppercase tracking-wider text-[11px]"
+              className="w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between text-left font-semibold text-xs sm:text-sm text-[var(--info)]"
             >
               <span className="flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Honest Constraint // Native Audio &amp; Pitch Inflection</span>
+                <ShieldAlert className="w-4 h-4 shrink-0" />
+                <span>Native Audio &amp; Pitch Constraint</span>
               </span>
               <ChevronDown
-                className={`w-4 h-4 transition-transform ${showPitchNote ? 'rotate-180' : ''}`}
+                className={`w-4 h-4 transition-transform shrink-0 ${showPitchNote ? 'rotate-180' : ''}`}
               />
             </button>
             {showPitchNote && (
-              <p className="px-3.5 pb-3 text-xs leading-relaxed opacity-90 border-t border-emerald-500/15 pt-2">
+              <p className="px-4 pb-3.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)] pt-2.5">
                 Igbo is a tone language (High, Low, Downstep). Browser speech synthesis cannot
                 correctly evaluate or synthesize Igbo tonal inflections. We use native reference
                 audio, browser recording comparisons, and self-evaluated pitch ratings (1-5) to feed
@@ -1043,38 +1083,38 @@ export const LanguagesPage = () => {
 
           {/* MODE 1: SHADOWING PRACTICE */}
           {igboMode === 'shadowing' && selectedShadowItem && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-5 shadow-xs space-y-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                      Shadowing Target // Level {selectedShadowItem.level} ({selectedShadowItem.type})
+                    <span className="text-xs font-mono text-[var(--text-secondary)]">
+                      Shadowing · Level {selectedShadowItem.level} ({selectedShadowItem.type})
                     </span>
                     {!selectedShadowItem.verified ? (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-500 border border-amber-500/30">
-                        Unverified
+                      <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--border-subtle)]">
+                        Unverified<span className="sr-only"> — Verify with Native Speaker</span>
                       </span>
                     ) : (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">
+                      <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--success-soft)] text-[var(--success)] border border-[var(--border-subtle)]">
                         Verified
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => handleAddIgboItemToSrs(selectedShadowItem)}
-                      className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border border-indigo-500/30 bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/20"
+                      className="min-h-[44px] px-3 py-1.5 rounded-[10px] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--accent)] hover:border-[var(--border-strong)] transition-colors"
                     >
                       + Personal SRS
                     </button>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">
+                  <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] mt-2">
                     {selectedShadowItem.igbo}
                   </h2>
-                  <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                    "{selectedShadowItem.english}"
+                  <p className="text-sm sm:text-base font-medium text-[var(--success)] mt-1">
+                    &ldquo;{selectedShadowItem.english}&rdquo;
                   </p>
                   {selectedShadowItem.notes && (
-                    <p className="text-xs text-slate-500 mt-1 italic">
+                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
                       Note: {selectedShadowItem.notes}
                     </p>
                   )}
@@ -1091,16 +1131,16 @@ export const LanguagesPage = () => {
                     setRecordedAudioBlob(null);
                     setRecordedAudioUrl(null);
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 shrink-0"
+                  className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] flex items-center gap-1 shrink-0"
                 >
                   <span>Next</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div className="p-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2.5">
+                  <span className="text-xs font-semibold text-[var(--text-secondary)] block">
                     1. Reference Native Audio
                   </span>
                   {selectedShadowItem.audioUrl ? (
@@ -1108,24 +1148,24 @@ export const LanguagesPage = () => {
                       ref={refAudioPlayerRef}
                       src={selectedShadowItem.audioUrl}
                       controls
-                      className="w-full h-9"
+                      className="w-full h-11"
                     />
                   ) : (
-                    <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs flex items-center gap-2">
+                    <div className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--warning-soft)] text-[var(--warning)] text-xs flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 shrink-0" />
                       <span>No reference audio recorded yet for this item.</span>
                     </div>
                   )}
                 </div>
 
-                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2">
+                <div className="p-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                    <span className="text-xs font-semibold text-[var(--text-secondary)] block">
                       2. Your Shadowing Attempt
                     </span>
                     {isRecording && (
-                      <span className="text-xs font-bold text-rose-500 flex items-center gap-1 animate-pulse">
-                        <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />
+                      <span className="text-xs font-semibold text-[var(--danger)] flex items-center gap-1.5 animate-pulse">
+                        <span className="w-2 h-2 rounded-full bg-[var(--danger)] inline-block" />
                         Recording ({recordingSeconds}s)...
                       </span>
                     )}
@@ -1136,18 +1176,18 @@ export const LanguagesPage = () => {
                       <button
                         type="button"
                         onClick={startRecording}
-                        className="py-2 px-3.5 rounded-lg bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-emerald-500 flex items-center gap-1.5"
+                        className="min-h-[44px] py-2 px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-colors"
                       >
-                        <Mic className="w-3.5 h-3.5" />
+                        <Mic className="w-4 h-4 shrink-0" />
                         <span>Record</span>
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={stopRecording}
-                        className="py-2 px-3.5 rounded-lg bg-rose-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-rose-500 flex items-center gap-1.5 animate-pulse"
+                        className="min-h-[44px] py-2 px-4 rounded-[10px] bg-[var(--danger)] text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 animate-pulse"
                       >
-                        <Square className="w-3.5 h-3.5 fill-current" />
+                        <Square className="w-4 h-4 fill-current shrink-0" />
                         <span>Stop</span>
                       </button>
                     )}
@@ -1157,18 +1197,18 @@ export const LanguagesPage = () => {
                         ref={traineeAudioPlayerRef}
                         src={recordedAudioUrl}
                         controls
-                        className="flex-1 h-9 min-w-[160px]"
+                        className="flex-1 h-11 min-w-[160px]"
                       />
                     )}
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 block">
+              <div className="p-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-3">
+                <span className="text-xs font-semibold text-[var(--text-secondary)] block">
                   3. Self-Rating on Tone &amp; Fluency (SM-2)
                 </span>
-                <div className="grid grid-cols-5 gap-1.5 text-xs font-mono">
+                <div className="grid grid-cols-5 gap-2 text-xs">
                   {[
                     { val: 1, label: 'Struggling' },
                     { val: 2, label: 'Approx.' },
@@ -1180,14 +1220,14 @@ export const LanguagesPage = () => {
                       key={rate.val}
                       type="button"
                       onClick={() => setShadowRating(rate.val)}
-                      className={`p-2 rounded-lg border text-center transition-all ${
+                      className={`min-h-[52px] p-2 rounded-[10px] border text-center transition-colors ${
                         shadowRating === rate.val
-                          ? 'border-emerald-500 bg-emerald-500 text-white font-bold'
-                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                       }`}
                     >
-                      <span className="block font-black text-sm">{rate.val}</span>
-                      <span className="text-[10px] block truncate">{rate.label}</span>
+                      <span className="block font-mono font-bold text-sm tabular-nums">{rate.val}</span>
+                      <span className="text-xs block truncate">{rate.label}</span>
                     </button>
                   ))}
                 </div>
@@ -1197,10 +1237,10 @@ export const LanguagesPage = () => {
                     type="button"
                     disabled={isSubmittingRating}
                     onClick={handleSaveShadowing}
-                    className="py-2 px-5 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-90 flex items-center gap-1.5"
+                    className="min-h-[44px] py-2 px-5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-sm flex items-center gap-2 transition-colors"
                   >
                     <span>Commit Evaluation</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4 shrink-0" />
                   </button>
                 </div>
               </div>
@@ -1209,15 +1249,15 @@ export const LanguagesPage = () => {
 
           {/* MODE 2: IGBO CRUCIBLE DRILLS */}
           {igboMode === 'drills' && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-5 shadow-xs space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5 text-xs font-mono flex-wrap">
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-4">
+              <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3 text-xs sm:text-sm overflow-x-auto no-scrollbar">
                 <button
                   type="button"
                   onClick={() => startIgboDrill('listen_pick')}
-                  className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                  className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-[10px] font-medium transition-colors ${
                     drillType === 'listen_pick'
-                      ? 'bg-emerald-600 text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-inset)]'
                   }`}
                 >
                   1. Listen &amp; Pick
@@ -1225,10 +1265,10 @@ export const LanguagesPage = () => {
                 <button
                   type="button"
                   onClick={() => startIgboDrill('typed')}
-                  className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                  className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-[10px] font-medium transition-colors ${
                     drillType === 'typed'
-                      ? 'bg-emerald-600 text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-inset)]'
                   }`}
                 >
                   2. Typed Igbo
@@ -1236,10 +1276,10 @@ export const LanguagesPage = () => {
                 <button
                   type="button"
                   onClick={() => startIgboDrill('phrase_builder')}
-                  className={`px-3 py-1 rounded-lg font-bold transition-all ${
+                  className={`shrink-0 min-h-[44px] px-3.5 py-2 rounded-[10px] font-medium transition-colors ${
                     drillType === 'phrase_builder'
-                      ? 'bg-emerald-600 text-white'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-inset)]'
                   }`}
                 >
                   3. Phrase Builder
@@ -1248,29 +1288,29 @@ export const LanguagesPage = () => {
 
               {activeDrillData && activeDrillData.questions[currentDrillIdx] && (
                 <div className="space-y-4 max-w-xl mx-auto py-2">
-                  <div className="text-center space-y-2">
+                  <div className="text-center space-y-2.5">
                     <div className="flex items-center justify-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400">
-                        Query {currentDrillIdx + 1} of {activeDrillData.questions.length}
+                      <span className="text-xs font-mono text-[var(--text-tertiary)] tabular-nums">
+                        Question {currentDrillIdx + 1} of {activeDrillData.questions.length}
                       </span>
                       {!activeDrillData.questions[currentDrillIdx].verified ? (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-500/20 text-amber-500">
-                          Unverified
+                        <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--warning-soft)] text-[var(--warning)]">
+                          Unverified<span className="sr-only"> — Verify with Native Speaker</span>
                         </span>
                       ) : (
-                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-500/20 text-emerald-500">
+                        <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--success-soft)] text-[var(--success)]">
                           Verified
                         </span>
                       )}
                     </div>
 
                     {drillType === 'listen_pick' && (
-                      <div className="space-y-3">
-                        <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto border border-emerald-500/20">
+                      <div className="space-y-3.5">
+                        <div className="w-12 h-12 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center mx-auto border border-[var(--border-subtle)]">
                           <Volume2 className="w-6 h-6" />
                         </div>
-                        <div className="text-2xl font-black text-slate-900 dark:text-white">
-                          "{activeDrillData.questions[currentDrillIdx].igboText}"
+                        <div className="font-display text-2xl font-semibold text-[var(--text-primary)]">
+                          &ldquo;{activeDrillData.questions[currentDrillIdx].igboText}&rdquo;
                         </div>
                         {activeDrillData.questions[currentDrillIdx].audioUrl ? (
                           <audio
@@ -1279,12 +1319,12 @@ export const LanguagesPage = () => {
                             className="mx-auto"
                           />
                         ) : (
-                          <span className="text-xs text-amber-500 font-bold block">
-                            [No recorded reference audio yet]
+                          <span className="text-xs text-[var(--warning)] font-medium block">
+                            No recorded reference audio yet
                           </span>
                         )}
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                           {activeDrillData.questions[currentDrillIdx].choices.map((choice, i) => (
                             <button
                               key={i}
@@ -1300,7 +1340,7 @@ export const LanguagesPage = () => {
                                     : `Discrepancy. Correct: "${q.correctEnglish}"`,
                                 });
                               }}
-                              className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left text-xs font-semibold hover:border-emerald-500"
+                              className="min-h-[48px] p-3 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-left text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent)] transition-colors"
                             >
                               {choice}
                             </button>
@@ -1310,9 +1350,9 @@ export const LanguagesPage = () => {
                     )}
 
                     {drillType === 'typed' && (
-                      <div className="space-y-3">
-                        <div className="text-xl font-black text-slate-900 dark:text-white">
-                          "{activeDrillData.questions[currentDrillIdx].promptEnglish}"
+                      <div className="space-y-3.5">
+                        <div className="font-display text-xl font-semibold text-[var(--text-primary)]">
+                          &ldquo;{activeDrillData.questions[currentDrillIdx].promptEnglish}&rdquo;
                         </div>
 
                         <input
@@ -1324,16 +1364,17 @@ export const LanguagesPage = () => {
                             if (e.key === 'Enter') handleEvaluateTypedIgbo();
                           }}
                           placeholder="Type Igbo text with tones..."
-                          className="w-full text-center py-2.5 text-lg font-bold rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono focus:border-emerald-500 outline-none"
+                          className="w-full min-h-[48px] text-center px-3.5 py-2.5 text-base font-medium rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-[var(--text-primary)] font-mono focus:border-[var(--accent)] outline-none"
                         />
 
-                        <div className="flex items-center justify-center gap-1 flex-wrap">
+                        {/* Symmetric 7x2 Diacritic Pad */}
+                        <div className="grid grid-cols-7 gap-1.5 max-w-sm mx-auto">
                           {IGBO_DIACRITICS.map((char) => (
                             <button
                               key={char}
                               type="button"
                               onClick={() => insertDiacritic(char)}
-                              className="w-7 h-7 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold text-xs"
+                              className="min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] text-[var(--text-primary)] font-semibold text-base transition-colors"
                             >
                               {char}
                             </button>
@@ -1343,23 +1384,23 @@ export const LanguagesPage = () => {
                         <button
                           type="button"
                           onClick={handleEvaluateTypedIgbo}
-                          className="py-2 px-5 rounded-lg bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-emerald-500"
+                          className="min-h-[44px] py-2 px-5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm transition-colors"
                         >
-                          Verify Answer [Enter]
+                          Verify Answer
                         </button>
                       </div>
                     )}
 
                     {drillType === 'phrase_builder' && (
-                      <div className="space-y-3">
-                        <div className="text-lg font-bold text-slate-900 dark:text-white">
-                          "{activeDrillData.questions[currentDrillIdx].english}"
+                      <div className="space-y-3.5">
+                        <div className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                          &ldquo;{activeDrillData.questions[currentDrillIdx].english}&rdquo;
                         </div>
 
-                        <div className="min-h-[44px] p-2.5 rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 flex items-center justify-center gap-2 flex-wrap">
+                        <div className="min-h-[56px] p-3 rounded-[10px] border border-dashed border-[var(--border-default)] bg-[var(--bg-inset)] flex items-center justify-center gap-2 flex-wrap">
                           {selectedTokens.length === 0 ? (
-                            <span className="text-xs text-slate-400 italic">
-                              Click tokens below in order...
+                            <span className="text-xs text-[var(--text-tertiary)] italic">
+                              Tap words below in order...
                             </span>
                           ) : (
                             selectedTokens.map((tok, i) => (
@@ -1370,7 +1411,7 @@ export const LanguagesPage = () => {
                                   setSelectedTokens((prev) => prev.filter((_, idx) => idx !== i));
                                   setPhraseTokens((prev) => [...prev, tok]);
                                 }}
-                                className="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold text-xs"
+                                className="min-h-[44px] px-3 py-1.5 rounded-[8px] bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold text-xs sm:text-sm"
                               >
                                 {tok} ×
                               </button>
@@ -1378,7 +1419,7 @@ export const LanguagesPage = () => {
                           )}
                         </div>
 
-                        <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                        <div className="flex items-center justify-center gap-2 flex-wrap">
                           {phraseTokens.map((tok, i) => (
                             <button
                               key={i}
@@ -1387,7 +1428,7 @@ export const LanguagesPage = () => {
                                 setSelectedTokens((prev) => [...prev, tok]);
                                 setPhraseTokens((prev) => prev.filter((_, idx) => idx !== i));
                               }}
-                              className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 font-bold text-xs hover:border-emerald-500"
+                              className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] font-medium text-xs sm:text-sm hover:border-[var(--accent)] transition-colors"
                             >
                               {tok}
                             </button>
@@ -1410,7 +1451,7 @@ export const LanguagesPage = () => {
                                 : `Incorrect order. Target: "${q.expectedSentence}"`,
                             });
                           }}
-                          className="py-2 px-5 rounded-lg bg-emerald-600 text-white font-bold text-xs uppercase"
+                          className="min-h-[44px] py-2 px-5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm transition-colors"
                         >
                           Verify Phrase
                         </button>
@@ -1419,17 +1460,17 @@ export const LanguagesPage = () => {
 
                     {drillFeedback && (
                       <div
-                        className={`p-3.5 rounded-xl border text-xs text-left ${
+                        className={`p-4 rounded-[12px] border text-xs sm:text-sm text-left ${
                           drillFeedback.isCorrect
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                            : 'border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300'
+                            ? 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success)]'
+                            : 'border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)]'
                         }`}
                       >
-                        <div className="flex items-center gap-2 font-bold mb-1">
+                        <div className="flex items-center gap-2 font-semibold mb-1">
                           {drillFeedback.isCorrect ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                            <CheckCircle2 className="w-4 h-4 shrink-0" />
                           ) : (
-                            <XCircle className="w-4 h-4 text-rose-500" />
+                            <XCircle className="w-4 h-4 shrink-0" />
                           )}
                           <span>
                             {drillFeedback.isCorrect
@@ -1439,8 +1480,8 @@ export const LanguagesPage = () => {
                               : 'Discrepancy'}
                           </span>
                         </div>
-                        <p>{drillFeedback.feedback}</p>
-                        <div className="mt-2.5 flex justify-end">
+                        <p className="text-[var(--text-primary)]">{drillFeedback.feedback}</p>
+                        <div className="mt-3 flex justify-end">
                           <button
                             type="button"
                             onClick={async () => {
@@ -1464,9 +1505,9 @@ export const LanguagesPage = () => {
                                 startIgboDrill(drillType);
                               }
                             }}
-                            className="px-3.5 py-1.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold text-xs uppercase"
+                            className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs sm:text-sm"
                           >
-                            Next Query →
+                            Next Question →
                           </button>
                         </div>
                       </div>
@@ -1479,13 +1520,13 @@ export const LanguagesPage = () => {
 
           {/* MODE 3: VOCABULARY BANK */}
           {igboMode === 'bank' && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-5 shadow-xs space-y-3">
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-3.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                  <h3 className="font-display font-semibold text-base text-[var(--text-primary)]">
                     Level {activeIgboLevel} Vocabulary Bank
                   </h3>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs sm:text-sm text-[var(--text-secondary)]">
                     Add entries or queue phrases to your Personal SRS deck.
                   </span>
                 </div>
@@ -1493,34 +1534,34 @@ export const LanguagesPage = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(true)}
-                  className="py-1.5 px-3 rounded-lg bg-emerald-600 text-white font-bold text-xs uppercase flex items-center gap-1.5"
+                  className="min-h-[44px] py-2 px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs sm:text-sm flex items-center gap-1.5"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4 shrink-0" />
                   <span>Add Item</span>
                 </button>
               </div>
 
-              <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
+              <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
                 {isLoadingItems ? (
-                  <p className="py-6 text-center text-xs text-slate-400">Loading items...</p>
+                  <p className="py-8 text-center text-sm text-[var(--text-secondary)]">Loading items...</p>
                 ) : (
                   igboItems.map((item) => (
-                    <div key={item._id} className="py-2.5 flex items-center justify-between gap-2 text-xs flex-wrap">
+                    <div key={item._id} className="py-3 flex items-center justify-between gap-2 text-xs sm:text-sm flex-wrap">
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-slate-900 dark:text-white">{item.igbo}</span>
+                          <span className="font-semibold text-[var(--text-primary)]">{item.igbo}</span>
                           {!item.verified ? (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-500/20 text-amber-500">
-                              Unverified
+                            <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--warning-soft)] text-[var(--warning)]">
+                              Unverified<span className="sr-only"> — Verify with Native Speaker</span>
                             </span>
                           ) : (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-500/20 text-emerald-500">
+                            <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--success-soft)] text-[var(--success)]">
                               Verified
                             </span>
                           )}
-                          <span className="text-[10px] text-slate-400 uppercase">[{item.type}]</span>
+                          <span className="text-xs text-[var(--text-tertiary)] capitalize">[{item.type}]</span>
                         </div>
-                        <p className="text-slate-600 dark:text-slate-400">"{item.english}"</p>
+                        <p className="text-[var(--text-secondary)]">&ldquo;{item.english}&rdquo;</p>
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -1528,8 +1569,9 @@ export const LanguagesPage = () => {
                           <button
                             type="button"
                             onClick={() => new Audio(item.audioUrl).play()}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-emerald-500"
+                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--accent)]"
                             title="Play Reference Audio"
+                            aria-label="Play Reference Audio"
                           >
                             <Volume2 className="w-4 h-4" />
                           </button>
@@ -1537,14 +1579,14 @@ export const LanguagesPage = () => {
                         <button
                           type="button"
                           onClick={() => handleAddIgboItemToSrs(item)}
-                          className="px-2 py-1 rounded text-[10px] font-bold border border-indigo-500/30 text-indigo-500 hover:bg-indigo-500/10"
+                          className="min-h-[44px] px-3 py-1.5 rounded-[10px] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--accent)] hover:border-[var(--border-strong)]"
                         >
                           + Personal SRS
                         </button>
                         <button
                           type="button"
                           onClick={() => toggleVerified(item)}
-                          className="px-2 py-1 rounded text-[10px] font-bold border border-slate-200 dark:border-slate-800"
+                          className="min-h-[44px] px-3 py-1.5 rounded-[10px] text-xs font-medium border border-[var(--border-default)] bg-[var(--bg-inset)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                         >
                           {item.verified ? 'Mark Unverified' : 'Mark Verified'}
                         </button>
@@ -1558,38 +1600,38 @@ export const LanguagesPage = () => {
 
           {/* MODE 4: PERSONAL IGBO SM-2 SRS DECK */}
           {igboMode === 'srs' && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-5 shadow-xs space-y-4">
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Brain className="w-4 h-4 text-emerald-500" />
+                <h3 className="font-display font-semibold text-base text-[var(--text-primary)] flex items-center gap-2">
+                  <Brain className="w-4 h-4 text-[var(--accent)] shrink-0" />
                   <span>Personal Igbo SM-2 SRS Deck</span>
                 </h3>
-                <div className="flex items-center gap-2 text-xs font-mono">
-                  <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 font-bold">
+                <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
+                  <span className="px-2.5 py-0.5 rounded-[6px] bg-[var(--success-soft)] text-[var(--success)] font-semibold">
                     {igboSrsQueue.dueCount} Due Now
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">
+                  <span className="px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-semibold">
                     {igboSrsQueue.totalSaved} Saved
                   </span>
                 </div>
               </div>
 
               {isLoadingIgboSrs ? (
-                <div className="py-8 text-center text-xs text-slate-400">
+                <div className="py-8 text-center text-sm text-[var(--text-secondary)]">
                   Loading Personal Igbo SRS queue...
                 </div>
               ) : igboSrsQueue.due.length > 0 && igboSrsQueue.due[igboSrsIdx] ? (
-                <div className="rounded-xl border border-emerald-500/30 bg-slate-50 dark:bg-slate-900/70 p-4 space-y-3">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-                    <span>Card {igboSrsIdx + 1} of {igboSrsQueue.due.length}</span>
-                    <span className="uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 font-bold">
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 space-y-4">
+                  <div className="flex items-center justify-between text-xs font-mono text-[var(--text-secondary)]">
+                    <span className="tabular-nums">Card {igboSrsIdx + 1} of {igboSrsQueue.due.length}</span>
+                    <span className="capitalize px-2.5 py-0.5 rounded-[6px] bg-[var(--warning-soft)] text-[var(--warning)] font-semibold">
                       {igboSrsQueue.due[igboSrsIdx].errorType || 'review'}
                     </span>
                   </div>
 
                   <div className="text-center py-2 space-y-1">
-                    <div className="text-lg font-black text-slate-900 dark:text-white">
-                      "{igboSrsQueue.due[igboSrsIdx].translation || igboSrsQueue.due[igboSrsIdx].meaning || igboSrsQueue.due[igboSrsIdx].word}"
+                    <div className="font-display text-xl font-semibold text-[var(--text-primary)]">
+                      &ldquo;{igboSrsQueue.due[igboSrsIdx].translation || igboSrsQueue.due[igboSrsIdx].meaning || igboSrsQueue.due[igboSrsIdx].word}&rdquo;
                     </div>
                   </div>
 
@@ -1598,19 +1640,19 @@ export const LanguagesPage = () => {
                       <button
                         type="button"
                         onClick={() => setIgboSrsReveal(true)}
-                        className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs uppercase hover:bg-emerald-500"
+                        className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm transition-colors"
                       >
                         Reveal Igbo &amp; Tone Breakdown
                       </button>
                     </div>
                   ) : (
-                    <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3">
+                    <div className="space-y-3.5 border-t border-[var(--border-subtle)] pt-3.5">
                       <div className="text-center space-y-1">
-                        <div className="text-xl font-black font-mono text-emerald-500">
+                        <div className="text-2xl font-bold font-mono text-[var(--success)]">
                           {igboSrsQueue.due[igboSrsIdx].word}
                         </div>
                         {igboSrsQueue.due[igboSrsIdx].spellingBreakdown && (
-                          <div className="text-xs font-mono text-slate-500">
+                          <div className="text-xs sm:text-sm font-mono text-[var(--text-secondary)]">
                             {igboSrsQueue.due[igboSrsIdx].spellingBreakdown}
                           </div>
                         )}
@@ -1618,16 +1660,16 @@ export const LanguagesPage = () => {
 
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {[
-                          { label: 'Again (1d)', quality: 1, cls: 'bg-rose-500/15 text-rose-500 border-rose-500/30' },
-                          { label: 'Hard', quality: 3, cls: 'bg-amber-500/15 text-amber-500 border-amber-500/30' },
-                          { label: 'Good', quality: 4, cls: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' },
-                          { label: 'Easy', quality: 5, cls: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30' },
+                          { label: 'Again (1d)', quality: 1, cls: 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger-border)]' },
+                          { label: 'Hard', quality: 3, cls: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning-border)]' },
+                          { label: 'Good', quality: 4, cls: 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success-border)]' },
+                          { label: 'Easy', quality: 5, cls: 'bg-[var(--info-soft)] text-[var(--info)] border-[var(--info-border)]' },
                         ].map((btn) => (
                           <button
                             key={btn.label}
                             type="button"
                             onClick={() => handleReviewIgboSrs(igboSrsQueue.due[igboSrsIdx]._id, btn.quality)}
-                            className={`py-2 px-3 rounded-lg border font-bold text-xs ${btn.cls}`}
+                            className={`min-h-[44px] py-2 px-3 rounded-[10px] border font-semibold text-xs sm:text-sm ${btn.cls}`}
                           >
                             {btn.label}
                           </button>
@@ -1637,9 +1679,9 @@ export const LanguagesPage = () => {
                   )}
                 </div>
               ) : (
-                <div className="py-8 text-center space-y-2 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-                  <CheckCircle2 className="w-6 h-6 text-emerald-500 mx-auto" />
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">
+                <div className="py-8 text-center space-y-2 rounded-[12px] border border-dashed border-[var(--border-default)]">
+                  <CheckCircle2 className="w-6 h-6 text-[var(--success)] mx-auto" />
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {igboSrsQueue.totalSaved > 0
                       ? 'All saved Igbo SRS cards reviewed for now!'
                       : 'No personal Igbo SRS cards yet.'}
@@ -1659,35 +1701,36 @@ export const LanguagesPage = () => {
           {frenchMode === 'write' && <FrenchWritingStudio />}
 
           {frenchMode === 'dictation' && frenchEnabled && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-4 sm:p-5 shadow-xs space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-sm)] space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 block">
-                    French Audio Dictation // Sentence &amp; Story
-                  </span>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[var(--text-primary)]">
                     {dictationSubMode === 'story'
                       ? 'Long Story Dictation (3–6 Cohesive Sentences)'
                       : 'Single Sentence Precision Dictation'}
                   </h3>
+                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+                    Listen carefully, transcribe with exact French accents, and inspect word-level feedback.
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  <div className="grid grid-cols-2 p-1 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-xs w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => {
                         setDictationSubMode('story');
                         setFrenchFeedback(null);
                         setFrenchInput('');
+                        setShowDictationMeaning(false);
                       }}
-                      className={`px-2.5 py-1 rounded font-bold ${
+                      className={`min-h-[44px] px-3.5 py-2 rounded-[8px] font-medium transition-colors ${
                         dictationSubMode === 'story'
-                          ? 'bg-sky-600 text-white'
-                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      📖 Story
+                      Story
                     </button>
                     <button
                       type="button"
@@ -1695,40 +1738,44 @@ export const LanguagesPage = () => {
                         setDictationSubMode('sentence');
                         setFrenchFeedback(null);
                         setFrenchInput('');
+                        setShowDictationMeaning(false);
                       }}
-                      className={`px-2.5 py-1 rounded font-bold ${
+                      className={`min-h-[44px] px-3.5 py-2 rounded-[8px] font-medium transition-colors ${
                         dictationSubMode === 'sentence'
-                          ? 'bg-sky-600 text-white'
-                          : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      📝 Sentence
+                      Sentence
                     </button>
                   </div>
 
                   {dictationSubMode === 'story' ? (
-                    <div className="flex items-center gap-1">
-                      {[1, 2, 3, 4, 5].map((lvl) => (
-                        <button
-                          key={`dict-lvl-${lvl}`}
-                          type="button"
-                          onClick={() => setDictationLevel(lvl)}
-                          className={`px-2 py-1 rounded text-[11px] font-mono font-bold ${
-                            dictationLevel === lvl
-                              ? 'bg-sky-600 text-white'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
-                          }`}
-                        >
-                          L{lvl}
-                        </button>
-                      ))}
+                    <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                      <div className="grid grid-cols-5 gap-1.5 flex-1 sm:flex-initial">
+                        {[1, 2, 3, 4, 5].map((lvl) => (
+                          <button
+                            key={`dict-lvl-${lvl}`}
+                            type="button"
+                            onClick={() => setDictationLevel(lvl)}
+                            className={`min-h-[44px] min-w-[44px] rounded-[10px] text-xs font-mono font-semibold tabular-nums transition-colors ${
+                              dictationLevel === lvl
+                                ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                                : 'bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                            }`}
+                          >
+                            L{lvl}
+                          </button>
+                        ))}
+                      </div>
                       <button
                         type="button"
                         disabled={isLoadingStories}
                         onClick={() => fetchFrenchStories(dictationLevel, true)}
-                        className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-mono hover:border-sky-500"
+                        className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center gap-1.5 shrink-0 transition-colors"
                       >
-                        {isLoadingStories ? 'Loading...' : 'New ↻'}
+                        <RefreshCw className={`w-3.5 h-3.5 ${isLoadingStories ? 'animate-spin' : ''}`} />
+                        <span>{isLoadingStories ? 'Loading...' : 'New'}</span>
                       </button>
                     </div>
                   ) : (
@@ -1742,19 +1789,20 @@ export const LanguagesPage = () => {
                         setCurrentFrenchIdx(next);
                         setFrenchInput('');
                         setFrenchFeedback(null);
+                        setShowDictationMeaning(false);
                         dictationStartedAtRef.current = Date.now();
                       }}
-                      className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-mono"
+                      className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)]"
                     >
-                      Next Sentence →
+                      Next sentence →
                     </button>
                   )}
                 </div>
               </div>
 
               {!hasFrenchTtsVoice && (
-                <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <div className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--warning-soft)] text-[var(--warning)] text-xs flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
                     No native <code>fr-FR</code> SpeechSynthesis voice found; text diff &amp; accent grading remains active.
                   </span>
@@ -1769,53 +1817,107 @@ export const LanguagesPage = () => {
 
                 if (!activeTarget) {
                   return (
-                    <div className="py-8 text-center text-xs text-slate-400">
+                    <div className="py-10 text-center text-sm text-[var(--text-secondary)]">
                       Loading French dictation material...
                     </div>
                   );
                 }
 
                 return (
-                  <div className="space-y-3.5 max-w-2xl mx-auto">
-                    <div className="flex flex-wrap items-center justify-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => speakFrench(activeTarget.french, 1.0)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-bold uppercase"
-                      >
-                        <Volume2 className="w-4 h-4" />
-                        <span>Play Normal (1.0x)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => speakFrench(activeTarget.french, 0.75)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase"
-                      >
-                        <Clock className="w-4 h-4" />
-                        <span>Play Slow (0.75x)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={stopFrenchAudio}
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-500 text-xs font-mono font-bold"
-                      >
-                        <Square className="w-3.5 h-3.5" />
-                        <span>Stop</span>
-                      </button>
+                  <div className="space-y-4 max-w-2xl mx-auto">
+                    {/* Unified Audio Player Card (O6 fix: equal 3-button sizing + live playback state) */}
+                    <div className="p-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                        <span className="inline-flex items-center gap-2 font-medium">
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              frAudioStatus === 'idle'
+                                ? 'bg-[var(--border-strong)]'
+                                : 'bg-[var(--accent)] animate-pulse'
+                            }`}
+                          />
+                          {frAudioStatus === 'playing_normal'
+                            ? 'Playing at normal speed (1.0x)…'
+                            : frAudioStatus === 'playing_slow'
+                            ? 'Playing slowly (0.75x)…'
+                            : 'Ready to listen'}
+                        </span>
+                        {activeTarget.title && (
+                          <span className="text-xs font-medium text-[var(--text-primary)] truncate max-w-xs">
+                            {activeTarget.title}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => speakFrench(activeTarget.french, 1.0)}
+                          className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors ${
+                            frAudioStatus === 'playing_normal'
+                              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <Volume2 className="w-4 h-4 shrink-0" />
+                          <span>
+                            Play normal<span className="sr-only"> (1.0x)</span>
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => speakFrench(activeTarget.french, 0.75)}
+                          className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors ${
+                            frAudioStatus === 'playing_slow'
+                              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <Clock className="w-4 h-4 shrink-0" />
+                          <span>
+                            Play slow<span className="sr-only"> (0.75x)</span>
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={stopFrenchAudio}
+                          className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--danger)] hover:border-[var(--danger-border)] text-xs sm:text-sm font-semibold transition-colors"
+                        >
+                          <Square className="w-4 h-4 shrink-0" />
+                          <span>Stop</span>
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="text-center space-y-1">
-                      <span className="text-[11px] text-slate-400 uppercase tracking-widest block">
-                        English Meaning {activeTarget.title ? `— ${activeTarget.title}` : ''}
-                      </span>
-                      <div className="text-sm font-semibold text-slate-700 dark:text-slate-300 leading-relaxed">
-                        "{activeTarget.english}"
-                      </div>
+                    {/* Collapsible English Meaning (Collapsed by default per D3 approval) */}
+                    <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setShowDictationMeaning((v) => !v)}
+                        className="w-full min-h-[44px] px-4 py-2.5 flex items-center justify-between gap-2 text-left text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      >
+                        <span>
+                          English meaning{activeTarget.title ? ` — ${activeTarget.title}` : ''}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] shrink-0">
+                          {showDictationMeaning ? 'Hide' : 'Show'}
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform ${
+                              showDictationMeaning ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </span>
+                      </button>
+                      {showDictationMeaning && (
+                        <div className="px-4 pb-3.5 pt-2 border-t border-[var(--border-subtle)] text-sm text-[var(--text-primary)] leading-relaxed">
+                          &ldquo;{activeTarget.english}&rdquo;
+                        </div>
+                      )}
                     </div>
 
                     <textarea
                       ref={frenchInputRef}
-                      rows={dictationSubMode === 'story' ? 4 : 2}
+                      rows={dictationSubMode === 'story' ? 5 : 3}
                       value={frenchInput}
                       onChange={(e) => setFrenchInput(e.target.value)}
                       placeholder={
@@ -1823,71 +1925,78 @@ export const LanguagesPage = () => {
                           ? 'Transcrivez tout le paragraphe en français avec les accents exacts...'
                           : 'Tapez la phrase exacte avec les accents...'
                       }
-                      className="w-full p-3 text-sm font-medium rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono focus:border-sky-500 outline-none leading-relaxed"
+                      className="w-full p-3.5 text-base font-medium rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] font-sans focus:border-[var(--accent)] outline-none leading-relaxed resize-y"
                     />
 
-                    <div className="flex items-center justify-center gap-1 flex-wrap">
-                      {FRENCH_ACCENTS.map((char) => (
-                        <button
-                          key={char}
-                          type="button"
-                          onClick={() => insertFrenchAccent(char)}
-                          className="w-7 h-7 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold text-xs"
-                        >
-                          {char}
-                        </button>
-                      ))}
+                    {/* Symmetric 6x2 French Accent Keypad (O6 fix: no uneven 10+2 wrap) */}
+                    <div className="space-y-1.5">
+                      <span className="text-xs text-[var(--text-tertiary)] block text-center">
+                        Tap to insert accent
+                      </span>
+                      <div className="grid grid-cols-6 gap-2 max-w-md mx-auto">
+                        {FRENCH_ACCENTS.map((char) => (
+                          <button
+                            key={char}
+                            type="button"
+                            onClick={() => insertFrenchAccent(char)}
+                            className="min-w-[44px] min-h-[44px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] text-[var(--text-primary)] font-semibold text-base transition-colors"
+                          >
+                            {char}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
-                    <div className="text-center">
+                    {/* Sticky Primary Action Bar (above mobile nav) */}
+                    <div className="sticky bottom-20 md:bottom-4 z-10 p-2.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-md shadow-[var(--shadow-md)] flex justify-end">
                       <button
                         type="button"
                         disabled={isEvaluatingDictation}
                         onClick={handleCheckFrenchDictation}
-                        className="py-2 px-5 rounded-lg bg-sky-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-sky-500 disabled:opacity-50"
+                        className="w-full sm:w-auto min-h-[44px] py-2.5 px-6 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-sm transition-colors"
                       >
-                        {isEvaluatingDictation ? 'Evaluating Diff...' : 'Verify Dictation'}
+                        {isEvaluatingDictation ? 'Evaluating Diff...' : 'Verify dictation'}
                       </button>
                     </div>
 
                     {frenchFeedback && (
                       <div
-                        className={`p-4 rounded-xl border text-xs text-left space-y-2.5 ${
+                        className={`p-4 rounded-[12px] border text-xs sm:text-sm text-left space-y-3 ${
                           frenchFeedback.isCorrect
-                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                            : 'border-amber-500/30 bg-slate-50 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200'
+                            ? 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success)]'
+                            : 'border-[var(--warning-border)] bg-[var(--bg-inset)] text-[var(--text-primary)]'
                         }`}
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
-                          <span>
+                        <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                          <span className="tabular-nums">
                             {frenchFeedback.isCorrect
                               ? '100% Exact Transcription'
                               : `${Math.round((frenchFeedback.accuracy || 0) * 100)}% Exact Accuracy`}
                           </span>
-                          <span className="font-mono text-[11px] text-slate-500">
+                          <span className="font-mono text-xs text-[var(--text-secondary)]">
                             {frenchFeedback.message}
                           </span>
                         </div>
 
                         {Array.isArray(frenchFeedback.diffs) && frenchFeedback.diffs.length > 0 && (
-                          <div className="p-3 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-wrap gap-x-2 gap-y-2 leading-loose text-sm font-mono">
+                          <div className="p-3.5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-wrap gap-x-2 gap-y-2 leading-loose text-sm font-mono">
                             {frenchFeedback.diffs.map((tok) => (
-                              <span key={`diff-${tok.index}`} className="inline-flex items-center gap-1">
+                              <span key={`diff-${tok.index}`} className="inline-flex items-center gap-1.5">
                                 {tok.status === 'exact' ? (
-                                  <span className="underline decoration-emerald-500 decoration-2 underline-offset-4 text-emerald-700 dark:text-emerald-400">
+                                  <span className="underline decoration-[var(--success)] decoration-2 underline-offset-4 text-[var(--success)]">
                                     {tok.expected}
                                   </span>
                                 ) : tok.status === 'accent_error' ? (
-                                  <span className="inline-flex items-center gap-1 px-1 rounded bg-amber-500/15">
-                                    <span className="underline decoration-wavy decoration-amber-500 decoration-2 underline-offset-4 text-amber-700 dark:text-amber-300 font-bold">
+                                  <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-[6px] bg-[var(--warning-soft)]">
+                                    <span className="underline decoration-wavy decoration-[var(--warning)] decoration-2 underline-offset-4 text-[var(--warning)] font-semibold">
                                       {tok.expected}
                                     </span>
-                                    <span className="text-[9px] uppercase font-bold px-1 rounded bg-amber-500 text-slate-950">
-                                      Accent Error
+                                    <span className="text-xs font-sans font-semibold px-1.5 py-0.5 rounded-[6px] bg-[var(--warning)] text-white">
+                                      Accent error
                                     </span>
                                   </span>
                                 ) : (
-                                  <span className="underline decoration-rose-500 decoration-2 underline-offset-4 bg-rose-500/15 text-rose-700 dark:text-rose-300 px-1 rounded font-bold">
+                                  <span className="underline decoration-[var(--danger)] decoration-2 underline-offset-4 bg-[var(--danger-soft)] text-[var(--danger)] px-1.5 py-0.5 rounded-[6px] font-semibold">
                                     {tok.expected}
                                   </span>
                                 )}
@@ -1928,23 +2037,25 @@ export const LanguagesPage = () => {
 
       {/* MODAL: ADD IGBO ITEM */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-2xl space-y-4">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)] space-y-4">
+            <h3 className="font-display text-lg font-semibold text-[var(--text-primary)]">
               Add Igbo Vocabulary Item
             </h3>
-            <form onSubmit={handleCreateItem} className="space-y-3 text-xs">
+            <form onSubmit={handleCreateItem} className="space-y-3.5 text-sm">
               <div>
-                <label className="block text-slate-400 mb-1">Igbo Text (with diacritics)</label>
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                  Igbo Text (with diacritics)
+                </label>
                 <input
                   type="text"
                   required
                   value={newItemForm.igbo}
                   onChange={(e) => setNewItemForm({ ...newItemForm, igbo: e.target.value })}
                   placeholder="e.g. Ndēwō, Ákwá"
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] font-mono text-base text-[var(--text-primary)]"
                 />
-                <div className="flex items-center gap-1 flex-wrap pt-2">
+                <div className="grid grid-cols-7 gap-1.5 pt-2.5">
                   {IGBO_DIACRITICS.map((char) => (
                     <button
                       key={`modal-${char}`}
@@ -1952,7 +2063,7 @@ export const LanguagesPage = () => {
                       onClick={() =>
                         setNewItemForm((prev) => ({ ...prev, igbo: `${prev.igbo}${char}` }))
                       }
-                      className="w-7 h-7 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 font-bold text-xs"
+                      className="min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] font-semibold text-base text-[var(--text-primary)]"
                     >
                       {char}
                     </button>
@@ -1961,26 +2072,30 @@ export const LanguagesPage = () => {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">English Translation</label>
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                  English Translation
+                </label>
                 <input
                   type="text"
                   required
                   value={newItemForm.english}
                   onChange={(e) => setNewItemForm({ ...newItemForm, english: e.target.value })}
                   placeholder="e.g. Hello, Cry"
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base text-[var(--text-primary)]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">Level (1-7)</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                    Level (1-7)
+                  </label>
                   <select
                     value={newItemForm.level}
                     onChange={(e) =>
                       setNewItemForm({ ...newItemForm, level: Number(e.target.value) })
                     }
-                    className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base sm:text-sm text-[var(--text-primary)]"
                   >
                     {[1, 2, 3, 4, 5, 6, 7].map((l) => (
                       <option key={l} value={l}>
@@ -1991,11 +2106,13 @@ export const LanguagesPage = () => {
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 mb-1">Type</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                    Type
+                  </label>
                   <select
                     value={newItemForm.type}
                     onChange={(e) => setNewItemForm({ ...newItemForm, type: e.target.value })}
-                    className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base sm:text-sm text-[var(--text-primary)]"
                   >
                     <option value="word">Word</option>
                     <option value="phrase">Phrase</option>
@@ -2005,27 +2122,29 @@ export const LanguagesPage = () => {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">Linguistic / Tone Notes</label>
+                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
+                  Linguistic / Tone Notes
+                </label>
                 <input
                   type="text"
                   value={newItemForm.notes}
                   onChange={(e) => setNewItemForm({ ...newItemForm, notes: e.target.value })}
                   placeholder="e.g. High-High pitch tone minimal pair"
-                  className="w-full p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base text-[var(--text-primary)]"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3">
+              <div className="flex justify-end gap-2.5 pt-3">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-400 font-semibold"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] font-medium text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm"
                 >
                   Create (Unverified)
                 </button>

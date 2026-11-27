@@ -26,9 +26,9 @@ export default function ExerciseFigure({
         data-testid="exercise-media-box"
         data-exercise-id=""
         style={{ contain: 'layout paint' }}
-        className={`relative aspect-square w-full max-w-full rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center p-4 text-center ${className}`}
+        className={`relative aspect-square w-full max-w-full rounded-[var(--r-lg)] overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-col items-center justify-center p-4 text-center ${className}`}
       >
-        <span className="text-xs font-mono font-medium text-slate-400">Exercise Unavailable</span>
+        <span className="text-xs font-medium text-[var(--text-muted)]">Exercise unavailable</span>
       </div>
     );
   }
@@ -58,8 +58,8 @@ export default function ExerciseFigure({
         data-testid="exercise-media-box"
         data-exercise-id={key}
         style={{ contain: 'layout paint' }}
-        className={`relative aspect-square w-full max-w-full rounded-2xl overflow-hidden bg-white border border-slate-200 dark:border-slate-800 flex items-center justify-center shadow-sm group ${
-          onOpenDetail ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500' : ''
+        className={`relative aspect-square w-full max-w-full rounded-[var(--r-lg)] overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shadow-[var(--shadow-sm)] group ${
+          onOpenDetail ? 'cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]' : ''
         } ${className}`}
       >
         <Exercise2DStage
@@ -78,7 +78,7 @@ export default function ExerciseFigure({
       data-testid="exercise-media-box"
       data-exercise-id={key}
       style={{ contain: 'layout paint' }}
-      className={`grid place-items-center w-full max-w-full overflow-hidden rounded-2xl ${className}`}
+      className={`grid place-items-center w-full max-w-full overflow-hidden rounded-[var(--r-lg)] ${className}`}
     >
       <Exercise2DStage
         exerciseId={key}

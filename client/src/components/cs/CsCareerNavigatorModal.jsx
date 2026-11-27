@@ -101,21 +101,21 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
   const modal = (
     <div
       data-testid="cs-career-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-2xl overflow-hidden text-xs">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
-          <div className="flex items-center gap-2 font-semibold text-sm text-slate-900 dark:text-slate-100">
-            <Compass className="w-4 h-4 text-sky-500" />
+      <div className="w-full max-w-3xl max-h-[88dvh] flex flex-col rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-lg)] overflow-hidden text-sm">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[var(--border-subtle)]">
+          <div className="flex items-center gap-2 font-display font-semibold text-base text-[var(--text-primary)]">
+            <Compass className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Career Navigator & LinkedIn Review</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors shrink-0"
             aria-label="Close Career Navigator"
           >
             <X className="w-4 h-4" />
@@ -123,7 +123,7 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
         </div>
 
         {/* Sub-tabs */}
-        <div className="flex items-center gap-1.5 px-4 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+        <div className="flex flex-wrap items-center gap-2 px-4 sm:px-5 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-inset)]">
           {[
             { id: 'focus', label: 'Focus / Skip / 5-Year' },
             { id: 'linkedin', label: 'LinkedIn Review' },
@@ -133,10 +133,10 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
               type="button"
               data-testid={`career-tab-${item.id}`}
               onClick={() => setTab(item.id)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
                 tab === item.id
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                  ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
               }`}
             >
               {item.label}
@@ -144,93 +144,93 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {loading && <p className="text-slate-500">Loading Career Navigator...</p>}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+          {loading && <p className="text-sm text-[var(--text-secondary)]">Loading Career Navigator...</p>}
 
           {!loading && tab === 'focus' && nav && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-1.5">
-                <div className="font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+              <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--success-soft)] p-3.5 space-y-2">
+                <div className="font-semibold text-[var(--success)] flex items-center gap-1.5 text-sm">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>What to Focus on Now (Stage {nav.currentStage?.order}: {nav.currentStage?.title})</span>
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {(nav.whatToFocusNow || []).map((f, i) => (
-                    <div key={i} className="rounded-lg bg-white/80 dark:bg-slate-900/70 p-2 border border-slate-200/70 dark:border-slate-800">
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">{f.title}</div>
-                      <p className="text-slate-600 dark:text-slate-300 mt-0.5">{f.reason}</p>
-                      <div className="text-[11px] text-emerald-700 dark:text-emerald-300 mt-0.5">Next: {f.action}</div>
+                    <div key={i} className="rounded-[10px] bg-[var(--bg-surface)] p-3 border border-[var(--border-subtle)]">
+                      <div className="font-semibold text-[var(--text-primary)] text-sm">{f.title}</div>
+                      <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1 leading-relaxed">{f.reason}</p>
+                      <div className="text-xs text-[var(--success)] font-medium mt-1">Next: {f.action}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1.5">
-                <div className="font-semibold text-slate-800 dark:text-slate-100">Next Weeks & Months</div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300">
+              <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2">
+                <div className="font-semibold text-[var(--text-primary)] text-sm">Next Weeks & Months</div>
+                <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                   {(nav.nextWeeksPlan || []).map((line, i) => (
                     <li key={i}>{line}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3 space-y-1.5">
-                <div className="font-semibold text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
-                  <ShieldAlert className="w-3.5 h-3.5" />
+              <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--danger-soft)] p-3.5 space-y-2">
+                <div className="font-semibold text-[var(--danger)] flex items-center gap-1.5 text-sm">
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
                   <span>What to Skip (Protects Your Engineering Momentum)</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {(nav.whatToSkip || []).slice(0, 6).map((s, i) => (
-                    <div key={i} className="rounded-lg bg-white/80 dark:bg-slate-900/70 p-2 border border-rose-500/20">
-                      <div className="font-semibold text-slate-800 dark:text-slate-100">{s.title}</div>
-                      <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">{s.reason}</p>
+                    <div key={i} className="rounded-[10px] bg-[var(--bg-surface)] p-3 border border-[var(--border-subtle)]">
+                      <div className="font-semibold text-[var(--text-primary)] text-sm">{s.title}</div>
+                      <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">{s.reason}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
               {nav.fiveYearView && (
-                <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 space-y-2">
-                  <div className="flex items-center justify-between flex-wrap gap-1">
-                    <span className="font-semibold text-sky-800 dark:text-sky-300">Honest 5-Year Career Outlook</span>
-                    <span className="text-[10px] text-slate-500">{nav.fiveYearView.knowledgeLabel}</span>
+                <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--info-soft)] p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between flex-wrap gap-1.5">
+                    <span className="font-semibold text-[var(--info)] text-sm">Honest 5-Year Career Outlook</span>
+                    <span className="text-xs text-[var(--text-tertiary)]">{nav.fiveYearView.knowledgeLabel}</span>
                   </div>
-                  <p className="text-slate-700 dark:text-slate-200">{nav.fiveYearView.summary}</p>
-                  <div className="space-y-1.5">
+                  <p className="text-xs sm:text-sm text-[var(--text-primary)] leading-relaxed">{nav.fiveYearView.summary}</p>
+                  <div className="space-y-2">
                     {nav.fiveYearView.scenarios.map((sc, i) => (
-                      <div key={i} className="p-2 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                        <div className="font-semibold text-slate-800 dark:text-slate-100">{sc.name}</div>
-                        <p className="text-slate-600 dark:text-slate-300">{sc.outlook}</p>
+                      <div key={i} className="p-3 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                        <div className="font-semibold text-[var(--text-primary)] text-sm">{sc.name}</div>
+                        <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5 leading-relaxed">{sc.outlook}</p>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
 
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-300">
-                Looking for the 11 scored M8 Side-Hustles &amp; Custom Opportunity Evaluator? Open <strong>CS Track → Online Opportunities → Side-Hustle Library</strong>.
+              <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
+                Looking for the 11 scored M8 Side-Hustles &amp; Custom Opportunity Evaluator? Open <strong className="text-[var(--text-primary)]">CS Track → Online Opportunities → Side-Hustle Library</strong>.
               </div>
             </div>
           )}
 
           {!loading && tab === 'linkedin' && (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div
                 data-testid="linkedin-disclosure-banner"
-                className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 flex items-start gap-2 text-amber-900 dark:text-amber-200"
+                className="rounded-[12px] border border-[var(--border-default)] bg-[var(--warning-soft)] p-3.5 flex items-start gap-2.5 text-[var(--text-primary)]"
               >
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[var(--warning)]" />
                 <div>
-                  <div className="font-semibold">Automatic LinkedIn Reading Is Blocked by Login Wall & ToS</div>
-                  <p className="mt-0.5 leading-relaxed text-[11px]">
+                  <div className="font-semibold text-sm">Automatic LinkedIn Reading Is Blocked by Login Wall & ToS</div>
+                  <p className="mt-1 leading-relaxed text-xs text-[var(--text-secondary)]">
                     Room Zero stores your LinkedIn URL as a convenient reference link only. Because automated scraping of logged-in LinkedIn profiles is blocked and violates Terms of Service, upload your LinkedIn PDF export (&quot;More → Save to PDF&quot;) or paste your profile text below for an instant prioritized review and tailored rewrites.
                   </p>
                 </div>
               </div>
 
-              <form onSubmit={handleLinkedInSubmit} className="space-y-2.5">
+              <form onSubmit={handleLinkedInSubmit} className="space-y-3">
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                     LinkedIn Profile URL (saved as link only)
                   </label>
                   <input
@@ -239,60 +239,60 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
                     placeholder="https://www.linkedin.com/in/your-handle"
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-slate-900 dark:text-slate-100"
+                    className="w-full min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Current Headline</label>
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Current Headline</label>
                     <input
                       type="text"
                       data-testid="linkedin-headline-input"
                       placeholder="e.g. Computer Science Graduate | Web Developer"
                       value={headline}
                       onChange={(e) => setHeadline(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5"
+                      className="w-full min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                   <div>
-                    <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Skills</label>
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Skills</label>
                     <input
                       type="text"
                       placeholder="JavaScript, Node.js, React, MongoDB, Git..."
                       value={skills}
                       onChange={(e) => setSkills(e.target.value)}
-                      className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5"
+                      className="w-full min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">About / Summary</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">About / Summary</label>
                   <textarea
                     rows={3}
                     data-testid="linkedin-about-input"
                     placeholder="Paste your LinkedIn About section..."
                     value={about}
                     onChange={(e) => setAbout(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5"
+                    className="w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Experience & Projects</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Experience & Projects</label>
                   <textarea
                     rows={3}
                     placeholder="Paste Experience roles, university projects, or responsibilities..."
                     value={experience}
                     onChange={(e) => setExperience(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5"
+                    className="w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <Upload className="w-3.5 h-3.5 text-sky-500" />
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <label className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs sm:text-sm text-[var(--text-primary)] cursor-pointer hover:border-[var(--border-strong)] transition-colors">
+                    <Upload className="w-4 h-4 text-[var(--accent)] shrink-0" />
                     <span>{pdfFile ? pdfFile.name : 'Upload LinkedIn PDF export (optional)'}</span>
                     <input
                       type="file"
@@ -306,54 +306,62 @@ export default function CsCareerNavigatorModal({ isOpen, onClose, initialTab = '
                     type="submit"
                     disabled={reviewingLinkedIn}
                     data-testid="linkedin-review-submit"
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
                   >
-                    <Linkedin className="w-3.5 h-3.5" />
+                    <Linkedin className="w-4 h-4 shrink-0" />
                     <span>{reviewingLinkedIn ? 'Reviewing...' : 'Save Link & Review'}</span>
                   </button>
                 </div>
               </form>
 
               {linkedinReview && (
-                <div data-testid="linkedin-review-output" className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-3">
-                  <div className="text-slate-700 dark:text-slate-200 font-medium">{linkedinReview.summary}</div>
+                <div data-testid="linkedin-review-output" className="space-y-3 border-t border-[var(--border-subtle)] pt-3">
+                  <div className="text-[var(--text-primary)] font-medium">{linkedinReview.summary}</div>
 
                   {linkedinReview.prioritizedFixes?.length > 0 && (
-                    <div className="space-y-1.5">
-                      <div className="font-semibold text-slate-800 dark:text-slate-100">Prioritized Fixes</div>
+                    <div className="space-y-2">
+                      <div className="font-semibold text-[var(--text-primary)]">Prioritized Fixes</div>
                       {linkedinReview.prioritizedFixes.map((fx, i) => (
-                        <div key={i} className="rounded-lg border border-slate-200 dark:border-slate-800 p-2">
-                          <span className="uppercase text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 mr-2">
+                        <div key={i} className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 text-xs sm:text-sm">
+                          <span className="capitalize text-xs font-semibold px-2 py-0.5 rounded-[6px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] mr-2">
                             {fx.priority}
                           </span>
-                          <strong>{fx.section}:</strong> {fx.issue} — <span className="text-emerald-700 dark:text-emerald-300">{fx.fix}</span>
+                          <strong>{fx.section}:</strong> {fx.issue} — <span className="text-[var(--success)]">{fx.fix}</span>
                         </div>
                       ))}
                     </div>
                   )}
 
                   {linkedinReview.rewrites && (
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2">
-                      <div className="font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" /> Tailored Rewrites (Ready to Copy)
+                    <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--success-soft)] p-3.5 space-y-3">
+                      <div className="font-semibold text-[var(--success)] flex items-center gap-1.5 text-sm">
+                        <Sparkles className="w-4 h-4 shrink-0" /> Tailored Rewrites (Ready to Copy)
                       </div>
                       <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-medium">Headline</span>
-                          <button type="button" onClick={() => copyText(linkedinReview.rewrites.headline)} className="text-sky-600 inline-flex items-center gap-1">
-                            <Copy className="w-3 h-3" /> Copy
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-xs sm:text-sm text-[var(--text-primary)]">Headline</span>
+                          <button
+                            type="button"
+                            onClick={() => copyText(linkedinReview.rewrites.headline)}
+                            className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent)] inline-flex items-center gap-1 hover:underline"
+                          >
+                            <Copy className="w-3.5 h-3.5" /> Copy
                           </button>
                         </div>
-                        <p className="p-2 mt-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">{linkedinReview.rewrites.headline}</p>
+                        <p className="p-3 mt-1 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs sm:text-sm text-[var(--text-primary)]">{linkedinReview.rewrites.headline}</p>
                       </div>
                       <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-medium">About Summary</span>
-                          <button type="button" onClick={() => copyText(linkedinReview.rewrites.about)} className="text-sky-600 inline-flex items-center gap-1">
-                            <Copy className="w-3 h-3" /> Copy
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-xs sm:text-sm text-[var(--text-primary)]">About Summary</span>
+                          <button
+                            type="button"
+                            onClick={() => copyText(linkedinReview.rewrites.about)}
+                            className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent)] inline-flex items-center gap-1 hover:underline"
+                          >
+                            <Copy className="w-3.5 h-3.5" /> Copy
                           </button>
                         </div>
-                        <p className="p-2 mt-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">{linkedinReview.rewrites.about}</p>
+                        <p className="p-3 mt-1 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs sm:text-sm text-[var(--text-primary)]">{linkedinReview.rewrites.about}</p>
                       </div>
                     </div>
                   )}

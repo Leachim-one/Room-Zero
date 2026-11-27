@@ -41,13 +41,13 @@ export const BodyAreaPicker = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
         <span>
           {mode === 'limitations'
             ? 'Select any joints or areas with pain or limitations (used strictly to filter exercises):'
             : 'Select muscle groups you wish to prioritize for calisthenic adaptation:'}
         </span>
-        <span className="font-semibold text-orange-600 dark:text-orange-400">
+        <span className="font-semibold text-[var(--accent)] font-mono tabular-nums">
           {selected.length} selected
         </span>
       </div>
@@ -61,35 +61,35 @@ export const BodyAreaPicker = ({
               type="button"
               disabled={disabled}
               onClick={() => toggleItem(item.id)}
-              className={`text-left p-3 rounded-xl border transition-all flex items-start justify-between gap-3 ${
+              className={`min-h-[44px] text-left p-3.5 rounded-xl border transition-colors flex items-start justify-between gap-3 ${
                 isSelected
                   ? mode === 'limitations'
-                    ? 'border-amber-500 bg-amber-500/10 text-amber-900 dark:text-amber-300'
-                    : 'border-orange-500 bg-orange-500/10 text-orange-900 dark:text-orange-300 shadow-sm'
-                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--text-primary)]'
+                    : 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-default)]'
               }`}
             >
-              <div className="space-y-0.5">
-                <div className="font-bold text-sm flex items-center gap-1.5">
+              <div className="space-y-0.5 min-w-0">
+                <div className="font-semibold text-sm flex items-center gap-1.5">
                   {mode === 'limitations' ? (
-                    <ShieldAlert className="w-4 h-4 text-amber-500" />
+                    <ShieldAlert className="w-4 h-4 text-[var(--warning)] shrink-0" />
                   ) : (
-                    <Target className="w-4 h-4 text-orange-500" />
+                    <Target className="w-4 h-4 text-[var(--accent)] shrink-0" />
                   )}
                   {item.label}
                 </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                <div className="text-xs text-[var(--text-secondary)]">
                   {mode === 'limitations' ? item.warning : item.desc}
                 </div>
               </div>
 
               <div
-                className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-all ${
+                className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
                   isSelected
                     ? mode === 'limitations'
-                      ? 'bg-amber-500 border-amber-500 text-white'
-                      : 'bg-orange-500 border-orange-500 text-white'
-                    : 'border-slate-300 dark:border-slate-700'
+                      ? 'bg-[var(--warning)] border-[var(--warning)] text-white'
+                      : 'bg-[var(--accent)] border-[var(--accent)] text-[var(--text-on-accent)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-elevated)]'
                 }`}
               >
                 {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}

@@ -16,7 +16,7 @@ import {
 
 const CATEGORIES = [
   { key: 'all', label: 'All Foods' },
-  { key: 'nigerian', label: '🇳🇬 Nigerian Staples' },
+  { key: 'nigerian', label: 'Nigerian Staples' },
   { key: 'swallow_soup', label: 'Swallow & Soups' },
   { key: 'protein', label: 'Proteins & Suya' },
   { key: 'carbs', label: 'Carbs & Plantain' },
@@ -73,48 +73,48 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
   const getGradeBadgeStyle = (gradeKey) => {
     switch (gradeKey) {
       case 'very_good':
-        return 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400';
+        return 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]';
       case 'good':
-        return 'bg-green-500/10 border-green-500/30 text-green-600 dark:text-green-400';
+        return 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]';
       case 'okay':
-        return 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400';
+        return 'bg-[var(--warning-soft)] border-[var(--warning-border)] text-[var(--warning)]';
       case 'bad':
-        return 'bg-orange-500/10 border-orange-500/30 text-orange-600 dark:text-orange-400';
+        return 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]';
       case 'very_bad':
-        return 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400';
+        return 'bg-[var(--danger-soft)] border-[var(--danger-border)] text-[var(--danger)]';
       default:
-        return 'bg-slate-500/10 border-slate-500/30 text-slate-400';
+        return 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]';
     }
   };
 
   return (
-    <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6 shadow-sm">
+    <div className="p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-6 shadow-[var(--shadow-sm)]">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="font-bold text-base flex items-center gap-2 text-slate-900 dark:text-white">
-              <BookOpen className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-              Nigerian Food Directory & Whole-Food Database
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-bold text-base flex items-center gap-2 text-[var(--text-primary)]">
+              <BookOpen className="w-5 h-5 text-[var(--accent)] shrink-0" />
+              Nigerian Food Directory &amp; Whole-Food Database
             </h3>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold">
-              FAO/INFOODS & USDA
+            <span className="px-2.5 py-0.5 rounded-md bg-[var(--success-soft)] border border-[var(--success-border)] text-[var(--success)] text-xs font-semibold">
+              FAO/INFOODS &amp; USDA
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
             Verified nutritional values, typical Nigerian portions, and objective goal alignments. Estimated market recipes are clearly cited.
           </p>
         </div>
 
         {/* View Toggle Tabs */}
-        <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <div className="flex items-center flex-wrap bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-1 rounded-xl gap-1 self-start md:self-auto">
           <button
             type="button"
             onClick={() => setActiveTab('catalogue')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               activeTab === 'catalogue'
-                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[var(--shadow-sm)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             All Staples ({foods.length})
@@ -122,13 +122,13 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
           <button
             type="button"
             onClick={() => setActiveTab('avoid_list')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
               activeTab === 'avoid_list'
-                ? 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
-                : 'text-slate-500 hover:text-red-500'
+                ? 'bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger-border)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--danger)]'
             }`}
           >
-            <ShieldAlert className="w-3.5 h-3.5" />
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
             Avoid / Limit for {userGoal} ({avoidList.length})
           </button>
         </div>
@@ -139,13 +139,13 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
           {/* Search & Filter Bar */}
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Filter by food name, ingredient, or tag (e.g. egusi, jollof, high_fiber)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                className="w-full min-h-[44px] pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
 
@@ -156,10 +156,10 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
                   key={cat.key}
                   type="button"
                   onClick={() => setSelectedCat(cat.key)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                     selectedCat === cat.key
-                      ? 'bg-orange-600 text-white shadow-sm'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {cat.label}
@@ -170,11 +170,11 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
 
           {/* Foods Grid */}
           {isLoading ? (
-            <div className="p-12 text-center text-xs text-slate-400 animate-pulse">
+            <div className="p-12 text-center text-xs text-[var(--text-secondary)]">
               Loading verified food catalogue...
             </div>
           ) : filteredFoods.length === 0 ? (
-            <div className="p-8 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs text-slate-400">
+            <div className="p-8 text-center rounded-xl border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
               No matching foods found for your filter.
             </div>
           ) : (
@@ -182,15 +182,15 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
               {filteredFoods.map((food) => (
                 <div
                   key={food.id}
-                  className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 space-y-2.5 flex flex-col justify-between text-xs"
+                  className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2.5 flex flex-col justify-between text-xs"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="font-bold text-slate-900 dark:text-white leading-snug">
+                      <div className="font-semibold text-[var(--text-primary)] leading-snug text-sm">
                         {food.name}
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider shrink-0 ${getGradeBadgeStyle(
+                        className={`px-2 py-0.5 rounded-md border text-xs font-semibold uppercase shrink-0 ${getGradeBadgeStyle(
                           food.goalGrade
                         )}`}
                       >
@@ -198,42 +198,42 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-slate-400">
+                    <div className="text-xs text-[var(--text-secondary)]">
                       <strong>Portion:</strong> {food.servingSize}
                     </div>
 
                     {/* Macro Strip */}
-                    <div className="grid grid-cols-4 gap-1 text-center py-1 px-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 font-mono text-[11px]">
+                    <div className="grid grid-cols-4 gap-1 text-center py-1.5 px-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono tabular-nums text-xs">
                       <div>
-                        <span className="text-[9px] block text-slate-400 uppercase font-sans">Kcal</span>
-                        <strong className="text-slate-900 dark:text-white">{food.calories}</strong>
+                        <span className="text-xs block text-[var(--text-secondary)] font-sans">Kcal</span>
+                        <strong className="text-[var(--text-primary)]">{food.calories}</strong>
                       </div>
                       <div>
-                        <span className="text-[9px] block text-blue-500 uppercase font-sans">Prot</span>
-                        <strong className="text-blue-600 dark:text-blue-400">{food.protein}g</strong>
+                        <span className="text-xs block text-[var(--info)] font-sans">Prot</span>
+                        <strong className="text-[var(--info)]">{food.protein}g</strong>
                       </div>
                       <div>
-                        <span className="text-[9px] block text-amber-500 uppercase font-sans">Carb</span>
-                        <strong className="text-amber-600 dark:text-amber-400">{food.carbs}g</strong>
+                        <span className="text-xs block text-[var(--warning)] font-sans">Carb</span>
+                        <strong className="text-[var(--warning)]">{food.carbs}g</strong>
                       </div>
                       <div>
-                        <span className="text-[9px] block text-emerald-500 uppercase font-sans">Fat</span>
-                        <strong className="text-emerald-600 dark:text-emerald-400">{food.fat}g</strong>
+                        <span className="text-xs block text-[var(--success)] font-sans">Fat</span>
+                        <strong className="text-[var(--success)]">{food.fat}g</strong>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10px]">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
                       {food.region === 'nigerian' && (
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
-                          🇳🇬 Nigerian Staple
+                        <span className="px-2 py-0.5 rounded bg-[var(--success-soft)] text-[var(--success)] font-semibold">
+                          Nigerian Staple
                         </span>
                       )}
                       {food.isEstimated ? (
-                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <span className="px-2 py-0.5 rounded bg-[var(--warning-soft)] text-[var(--warning)]">
                           Estimated Recipe
                         </span>
                       ) : (
-                        <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-500">
+                        <span className="px-2 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                           Laboratory Standard
                         </span>
                       )}
@@ -241,15 +241,15 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-2 border-t border-slate-200/50 dark:border-slate-800/60 flex items-center justify-between gap-2">
-                    <span className="text-[10px] text-slate-400 truncate max-w-[150px]" title={food.source}>
+                  <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                    <span className="text-xs text-[var(--text-secondary)] truncate max-w-[160px]" title={food.source}>
                       {food.source}
                     </span>
                     {onAddToPlate && (
                       <button
                         type="button"
                         onClick={() => onAddToPlate(food.id, 1)}
-                        className="px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-1 transition-colors shrink-0"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-1 transition-colors shrink-0"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         Add to Plate
@@ -264,13 +264,13 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
       ) : (
         /* Avoid / Limit List for Active Goal */
         <div className="space-y-4">
-          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-900 dark:text-red-300 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-border)] text-xs text-[var(--text-primary)] flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-[var(--danger)] shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <div className="font-bold uppercase tracking-wider text-[11px]">
-                Caution & Avoid List for {userGoal.replace('_', ' ').toUpperCase()}
+              <div className="font-semibold text-xs text-[var(--danger)]">
+                Caution &amp; Avoid List for {userGoal.replace('_', ' ').toUpperCase()}
               </div>
-              <p className="leading-relaxed">
+              <p className="leading-relaxed text-[var(--text-secondary)]">
                 These foods receive a <strong>Bad</strong> or <strong>Very Bad</strong> rating because their macronutrient density, processing level, or added sugar directly conflicts with your active training goal. Body Forge never passes moral judgment on food; each item simply includes healthier swaps to keep your momentum high.
               </p>
             </div>
@@ -280,31 +280,31 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
             {avoidList.map((item) => (
               <div
                 key={item.id}
-                className="p-4 rounded-xl border border-red-200/60 dark:border-red-950/60 bg-red-50/40 dark:bg-red-950/10 space-y-3 text-xs"
+                className="p-4 rounded-xl border border-[var(--danger-border)] bg-[var(--bg-elevated)] space-y-3 text-xs"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <div className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <div className="font-semibold text-[var(--text-primary)] flex flex-wrap items-center gap-2 text-sm">
                       {item.name}
-                      <span className="px-2 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-400 text-[10px] font-bold uppercase tracking-wider">
+                      <span className="px-2 py-0.5 rounded bg-[var(--danger-soft)] text-[var(--danger)] text-xs font-semibold uppercase">
                         {item.label} (Score: {item.score})
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                      Standard Portion: {item.servingSize} • {item.calories} kcal
+                    <div className="text-xs text-[var(--text-secondary)] mt-0.5 font-mono tabular-nums">
+                      Standard portion: {item.servingSize} • {item.calories} kcal
                     </div>
                   </div>
                 </div>
 
                 {/* Conflict Rationale */}
                 <div className="space-y-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <div className="text-xs font-semibold text-[var(--text-secondary)]">
                     Why it conflicts with {userGoal}:
                   </div>
-                  <ul className="space-y-1 text-slate-600 dark:text-slate-400">
+                  <ul className="space-y-1 text-[var(--text-secondary)]">
                     {item.reasons.map((r, rIdx) => (
                       <li key={rIdx} className="flex items-start gap-1.5">
-                        <span className="text-red-500 mt-0.5">•</span>
+                        <span className="text-[var(--danger)] mt-0.5">•</span>
                         <span>{r}</span>
                       </li>
                     ))}
@@ -313,22 +313,22 @@ export const NigerianFoodDirectory = ({ onAddToPlate, userGoal = 'superhuman' })
 
                 {/* Healthier Swaps */}
                 {item.swaps && item.swaps.length > 0 && (
-                  <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800/80 space-y-1.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      Healthier Whole-Food Swaps:
+                  <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+                    <div className="text-xs font-semibold text-[var(--success)] flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      Healthier whole-food swaps:
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {item.swaps.map((swap, sIdx) => (
                         <div
                           key={sIdx}
-                          className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-0.5"
+                          className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-0.5"
                         >
-                          <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1">
-                            <ArrowRightLeft className="w-3 h-3 text-emerald-500" />
+                          <div className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                            <ArrowRightLeft className="w-3.5 h-3.5 text-[var(--success)] shrink-0" />
                             {swap.name}
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-xs text-[var(--text-secondary)]">
                             {swap.reason}
                           </p>
                         </div>

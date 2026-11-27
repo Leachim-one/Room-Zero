@@ -1148,7 +1148,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
 
   if (loading && !curriculum) {
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-8 text-center text-sm font-mono text-slate-500">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-muted)]">
         Loading 43-lesson interactive curriculum...
       </div>
     );
@@ -1156,12 +1156,12 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
 
   if (loadError) {
     return (
-      <div className="rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 p-6 text-center">
-        <p className="text-sm text-rose-700 dark:text-rose-300 font-medium">{loadError}</p>
+      <div className="rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-soft)] p-6 text-center space-y-3">
+        <p className="text-sm text-[var(--danger)] font-medium">{loadError}</p>
         <button
           type="button"
           onClick={() => fetchCurriculum()}
-          className="mt-3 px-4 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-mono hover:bg-rose-500"
+          className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--danger)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
         >
           Retry
         </button>
@@ -1176,16 +1176,16 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
 
   const curriculumListNode = (
     <div className="space-y-3">
-      <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-        <div className="flex items-center justify-between text-xs font-mono mb-1.5">
-          <span className="text-slate-600 dark:text-slate-400 uppercase tracking-wider">Mastery</span>
-          <span className="font-bold text-slate-900 dark:text-white" data-testid="curriculum-mastered-count">
+      <div className="p-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="flex items-center justify-between text-xs mb-2">
+          <span className="text-[var(--text-secondary)] font-semibold">Mastery</span>
+          <span className="font-bold font-mono tabular-nums text-[var(--text-primary)]" data-testid="curriculum-mastered-count">
             {curriculum?.masteredLessonsCount || 0} / {curriculum?.totalLessons || 43} Mastered
           </span>
         </div>
-        <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div className="w-full h-2 rounded-full bg-[var(--bg-inset)] overflow-hidden">
           <div
-            className="h-full bg-emerald-500 transition-all"
+            className="h-full bg-[var(--success)] transition-all"
             style={{
               width: `${Math.round(((curriculum?.masteredLessonsCount || 0) / Math.max(1, curriculum?.totalLessons || 43)) * 100)}%`,
             }}
@@ -1194,9 +1194,9 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       </div>
 
       {curriculum?.recommendations?.length > 0 && (
-        <div className="p-2.5 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/20">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-sky-700 dark:text-sky-300 mb-1.5 flex items-center gap-1">
-            <Sparkles size={12} /> Recommended Next
+        <div className="p-3 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] space-y-1.5">
+          <div className="text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5">
+            <Sparkles size={13} /> Recommended Next
           </div>
           <div className="space-y-1">
             {curriculum.recommendations.slice(0, 2).map((rec) => (
@@ -1208,7 +1208,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                   setActiveLessonId(rec.lessonId);
                   setShowSidebarMobile(false);
                 }}
-                className="w-full text-left text-xs px-2 py-1 rounded-md hover:bg-sky-100 dark:hover:bg-sky-900/40 text-slate-800 dark:text-slate-200 transition truncate"
+                className="w-full min-h-[44px] text-left text-xs px-2.5 py-2 rounded-xl hover:bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium transition-colors truncate"
               >
                 {rec.title}
               </button>
@@ -1219,16 +1219,16 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
 
       <div className="space-y-2 max-h-[62vh] overflow-y-auto pr-1">
         {(curriculum?.modules || []).map((mod) => (
-          <div key={mod.key} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b111e] overflow-hidden">
-            <div className="px-3 py-2 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold font-mono uppercase tracking-wider text-slate-700 dark:text-slate-300 truncate">
+          <div key={mod.key} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+            <div className="px-3.5 py-2.5 bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
                 {mod.order}. {mod.title}
               </span>
-              <span className="text-[10px] font-mono text-slate-500 shrink-0">
+              <span className="text-xs font-mono tabular-nums text-[var(--text-muted)] shrink-0">
                 {mod.masteredCount}/{mod.totalCount}
               </span>
             </div>
-            <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {mod.lessons.map((lesson) => {
                 const isSelected = lesson.id === activeLesson?.id;
                 const req = lesson.requiredChallenges || 2;
@@ -1244,24 +1244,24 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                       setActiveLessonId(lesson.id);
                       setShowSidebarMobile(false);
                     }}
-                    className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 text-xs transition ${
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs transition-colors ${
                       isSelected
-                        ? 'bg-sky-50 dark:bg-sky-950/40 text-sky-900 dark:text-sky-100 font-semibold border-l-2 border-sky-500'
+                        ? 'bg-[var(--accent-soft)] text-[var(--text-primary)] font-semibold border-l-2 border-[var(--accent)]'
                         : lesson.isLocked
-                          ? 'opacity-50 cursor-not-allowed text-slate-400'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50 text-slate-700 dark:text-slate-300'
+                          ? 'opacity-50 cursor-not-allowed text-[var(--text-muted)]'
+                          : 'hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                     }`}
                   >
                     <span className="truncate">{lesson.title}</span>
-                    <span className="shrink-0 flex items-center gap-1 text-[10px] font-mono">
+                    <span className="shrink-0 flex items-center gap-1 text-xs font-mono tabular-nums">
                       {lesson.isLocked ? (
-                        <Lock size={12} />
+                        <Lock size={13} />
                       ) : lesson.isMastered ? (
-                        <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                          <CheckCircle2 size={13} /> {pts}/{req}
+                        <span className="text-[var(--success)] flex items-center gap-1">
+                          <CheckCircle2 size={14} /> {pts}/{req}
                         </span>
                       ) : pts > 0 ? (
-                        <span className="text-amber-600 dark:text-amber-400">{pts}/{req}</span>
+                        <span className="text-[var(--warning)]">{pts}/{req}</span>
                       ) : null}
                     </span>
                   </button>
@@ -1280,16 +1280,16 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-4 items-start overflow-x-hidden"
     >
       {/* Mobile Curriculum Toggle */}
-      <div className="lg:hidden flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] px-3 py-2">
+      <div className="lg:hidden flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
         <button
           type="button"
           onClick={() => setShowSidebarMobile((v) => !v)}
-          className="text-xs font-mono font-semibold text-sky-600 dark:text-sky-400 flex items-center gap-1.5"
+          className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5"
         >
-          <BookOpen size={14} />
+          <BookOpen size={15} />
           {showSidebarMobile ? 'Hide Curriculum' : `Lessons (${curriculum?.masteredLessonsCount || 0}/${curriculum?.totalLessons || 43})`}
         </button>
-        <span className="text-[11px] font-mono text-slate-500 truncate max-w-[180px]">
+        <span className="text-xs text-[var(--text-muted)] truncate max-w-[180px]">
           {activeLesson?.title}
         </span>
       </div>
@@ -1301,20 +1301,20 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
 
       {/* Main Teaching Chamber */}
       {activeLesson && (
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-3 sm:p-5 min-w-0">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 min-w-0">
           {/* Top Lesson Bar + 4-Step Loop */}
-          <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
                 <span>{activeLesson.moduleTitle}</span>
                 <span>•</span>
-                <span className={activeLesson.isMastered ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : ''}>
+                <span className={activeLesson.isMastered ? 'text-[var(--success)] font-semibold' : ''}>
                   {activeLesson.isMastered
                     ? `Mastered (${activeLesson.masteryPoints || 2}/${activeLesson.requiredChallenges || 2})`
                     : `Progress: ${activeLesson.masteryPoints || 0}/${activeLesson.requiredChallenges || 2}`}
                 </span>
               </div>
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5 truncate">
+              <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] font-display mt-0.5 truncate">
                 {activeLesson.title}
               </h2>
             </div>
@@ -1334,15 +1334,15 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                     disabled={locked}
                     data-testid={`lesson-step-tab-${s.id}`}
                     onClick={() => goToStep(s.id)}
-                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-mono font-semibold flex items-center gap-1.5 transition border ${
+                    className={`min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors border ${
                       active
-                        ? 'bg-slate-900 text-white border-slate-900 dark:bg-sky-500 dark:text-slate-950 dark:border-sky-400'
+                        ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
                         : locked
-                          ? 'opacity-45 cursor-not-allowed bg-slate-100 dark:bg-slate-900 text-slate-400 border-slate-200 dark:border-slate-800'
-                          : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-sky-400'
+                          ? 'opacity-45 cursor-not-allowed bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-subtle)]'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    {locked ? <Lock size={12} /> : <Icon size={13} />}
+                    {locked ? <Lock size={13} /> : <Icon size={14} />}
                     <span>{s.label}</span>
                   </button>
                 );
@@ -1355,7 +1355,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
             {/* Large Fit-to-Page Interactive Board */}
             <div ref={boardWrapRef} className="lesson-board-container w-full flex flex-col items-center xl:items-start">
               <div
-                className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm"
+                className="relative rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-sm"
                 style={{ width: boardWidth, height: boardWidth, maxWidth: '100%' }}
               >
                 <Chessboard
@@ -1378,9 +1378,9 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                   <div
                     role="dialog"
                     aria-label="Choose pawn promotion piece"
-                    className="absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center p-4 z-20"
+                    className="absolute inset-0 bg-black/75 flex flex-col items-center justify-center p-4 z-20"
                   >
-                    <p className="text-xs font-mono text-white mb-2 uppercase tracking-wider">
+                    <p className="text-xs text-white mb-3 font-semibold">
                       Promote Pawn (Q / R / B / N • Esc cancel)
                     </p>
                     <div className="grid grid-cols-4 gap-2">
@@ -1394,7 +1394,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                             setPendingPromo(null);
                             if (normalized) executePlayerMove(from, to, normalized);
                           }}
-                          className="px-3 py-2 rounded-lg bg-white text-slate-900 font-bold text-sm hover:bg-sky-200 transition"
+                          className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] font-bold text-sm hover:border-[var(--accent)] transition-colors"
                         >
                           {PROMO_LABELS[pieceCode]}
                         </button>
@@ -1404,7 +1404,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                 )}
 
                 {step === 'do' && (isHandlingTurn || stockfish.isThinking) && (
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-950/80 text-white text-[11px] font-mono">
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/80 text-white text-xs font-medium">
                     Stockfish evaluating...
                   </div>
                 )}
@@ -1412,7 +1412,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
 
               {/* Compact Move Strip below board during Watch / Do */}
               {(step === 'watch' || step === 'do') && (
-                <div className="w-full mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-mono" style={{ maxWidth: boardWidth }}>
+                <div className="w-full mt-2.5 flex flex-wrap gap-1.5 text-xs font-mono" style={{ maxWidth: boardWidth }}>
                   {step === 'watch'
                     ? (activeLesson.demo?.moves || []).map((mv, idx) => (
                         <button
@@ -1422,10 +1422,10 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                             setIsAutoPlaying(false);
                             setDemoStepIdx(idx + 1);
                           }}
-                          className={`px-2 py-0.5 rounded border transition ${
+                          className={`min-h-[44px] px-2.5 py-1.5 rounded-lg border transition-colors tabular-nums ${
                             demoStepIdx === idx + 1
-                              ? 'bg-sky-600 text-white border-sky-600'
-                              : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                              ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)] font-semibold'
+                              : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                           }`}
                         >
                           {Math.floor(idx / 2) + 1}
@@ -1436,10 +1436,10 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                     : movesPlayed.map((m, idx) => (
                         <span
                           key={`${m.san}-${idx}`}
-                          className={`px-2 py-0.5 rounded border ${
+                          className={`px-2.5 py-1 rounded-lg border tabular-nums ${
                             m.by === 'user'
-                              ? 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200'
-                              : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                              ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-semibold'
+                              : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                           }`}
                         >
                           {idx + 1}. {m.san}
@@ -1454,9 +1454,9 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
               {/* STEP 1: WATCH */}
               {step === 'watch' && (
                 <div data-testid="lesson-step-watch" className="space-y-4">
-                  <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 space-y-3">
+                  <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                      <span className="text-xs font-semibold text-[var(--accent)] tabular-nums">
                         Watch: Animated Concept ({demoStepIdx} / {Math.max(0, demoSnapshots.length - 1)})
                       </span>
                       <div className="flex items-center gap-1">
@@ -1465,10 +1465,10 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                             key={spd}
                             type="button"
                             onClick={() => setPlaybackSpeed(spd)}
-                            className={`px-2 py-0.5 rounded text-[11px] font-mono border ${
+                            className={`min-h-[44px] min-w-[44px] px-2 py-1 rounded-lg text-xs font-mono tabular-nums border transition-colors ${
                               playbackSpeed === spd
-                                ? 'bg-slate-900 text-white border-slate-900 dark:bg-sky-500 dark:text-slate-950 dark:border-sky-400'
-                                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                                ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)] font-semibold'
+                                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                             }`}
                           >
                             {spd}x
@@ -1477,7 +1477,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                       </div>
                     </div>
 
-                    <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200" data-testid="watch-caption">
+                    <p className="text-sm leading-relaxed text-[var(--text-primary)]" data-testid="watch-caption">
                       {activeSnap?.caption || activeLesson.summary}
                     </p>
 
@@ -1491,9 +1491,9 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           }
                           setIsAutoPlaying((p) => !p);
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 text-xs font-mono font-semibold flex items-center gap-1.5"
+                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
                       >
-                        {isAutoPlaying ? <Pause size={13} /> : <Play size={13} />}
+                        {isAutoPlaying ? <Pause size={14} /> : <Play size={14} />}
                         {isAutoPlaying ? 'Pause' : 'Play'}
                       </button>
                       <button
@@ -1504,9 +1504,9 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           setIsAutoPlaying(false);
                           setDemoStepIdx((i) => Math.max(0, i - 1));
                         }}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono disabled:opacity-40 flex items-center gap-1 text-slate-700 dark:text-slate-200"
+                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium disabled:opacity-40 flex items-center gap-1 text-[var(--text-primary)]"
                       >
-                        <ChevronLeft size={13} /> Back
+                        <ChevronLeft size={14} /> Back
                       </button>
                       <button
                         type="button"
@@ -1516,9 +1516,9 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           setIsAutoPlaying(false);
                           setDemoStepIdx((i) => Math.min(demoSnapshots.length - 1, i + 1));
                         }}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono disabled:opacity-40 flex items-center gap-1 text-slate-700 dark:text-slate-200"
+                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium disabled:opacity-40 flex items-center gap-1 text-[var(--text-primary)]"
                       >
-                        Step <ChevronRight size={13} />
+                        Step <ChevronRight size={14} />
                       </button>
                       <button
                         type="button"
@@ -1527,9 +1527,9 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           setDemoStepIdx(0);
                           setIsAutoPlaying(true);
                         }}
-                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono flex items-center gap-1 text-slate-700 dark:text-slate-200"
+                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium flex items-center gap-1.5 text-[var(--text-primary)]"
                       >
-                        <RotateCcw size={13} /> Restart
+                        <RotateCcw size={14} /> Restart
                       </button>
                     </div>
                   </div>
@@ -1538,7 +1538,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                     type="button"
                     data-testid="watch-continue-read"
                     onClick={() => goToStep('read')}
-                    className="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
+                    className="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                   >
                     Continue to Read <ChevronRight size={16} />
                   </button>
@@ -1548,29 +1548,29 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
               {/* STEP 2: READ */}
               {step === 'read' && (
                 <div data-testid="lesson-step-read" className="space-y-4">
-                  <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 space-y-3">
-                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                  <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2.5">
+                    <div className="text-xs font-semibold text-[var(--accent)]">
                       Read: Core Principle
                     </div>
-                    <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200" data-testid="read-summary">
+                    <p className="text-sm leading-relaxed text-[var(--text-primary)]" data-testid="read-summary">
                       {activeLesson.text?.summary || activeLesson.summary}
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/20">
-                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1 flex items-center gap-1.5">
-                      <Lightbulb size={14} /> Key Idea
+                  <div className="p-4 rounded-xl border border-[var(--success-border)] bg-[var(--success-soft)]">
+                    <div className="text-xs font-semibold text-[var(--success)] mb-1.5 flex items-center gap-1.5">
+                      <Lightbulb size={15} /> Key Idea
                     </div>
-                    <p className="text-sm text-emerald-950 dark:text-emerald-100 font-medium">
+                    <p className="text-sm text-[var(--text-primary)] font-medium leading-relaxed">
                       {activeLesson.text?.keyIdea}
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/20">
-                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2">
+                  <div className="p-4 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)]">
+                    <div className="text-xs font-semibold text-[var(--warning)] mb-2">
                       Common Mistakes to Avoid
                     </div>
-                    <ul className="space-y-1.5 text-sm text-amber-950 dark:text-amber-100 list-disc pl-5">
+                    <ul className="space-y-1.5 text-sm text-[var(--text-primary)] list-disc pl-5">
                       {(activeLesson.text?.commonMistakes || []).map((m, i) => (
                         <li key={i}>{m}</li>
                       ))}
@@ -1581,7 +1581,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                     <button
                       type="button"
                       onClick={() => goToStep('watch')}
-                      className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-700 dark:text-slate-300"
+                      className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)]"
                     >
                       Rewatch Demo
                     </button>
@@ -1589,7 +1589,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                       type="button"
                       data-testid="read-start-do"
                       onClick={() => goToStep('do')}
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
+                      className="min-h-[44px] flex-1 py-2.5 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                     >
                       Practice Now (Do) <Target size={16} />
                     </button>
@@ -1601,36 +1601,36 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
               {step === 'do' && (
                 <div data-testid="lesson-step-do" className="space-y-4">
                   {challengeLoading ? (
-                    <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 text-sm font-mono text-slate-500">
+                    <div className="p-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-sm text-[var(--text-muted)]">
                       Loading live challenge position...
                     </div>
                   ) : (
                     <>
-                      <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 space-y-2.5">
+                      <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs font-mono font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+                          <span className="text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5">
                             <Target size={14} /> {challengeData?.goalLabel || 'Interactive Challenge'}
                           </span>
-                          <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200" data-testid="do-move-budget">
+                          <span className="text-xs font-mono tabular-nums px-2.5 py-0.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]" data-testid="do-move-budget">
                             Moves: {userMovesCount} / {challengeData?.moveBudget || 8}
                           </span>
                         </div>
 
-                        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                        <p className="text-sm font-medium text-[var(--text-primary)] leading-relaxed">
                           {challengeData?.goal === 'coordinate_task' && challengeData?.tasks?.[taskIndex]
                             ? `Task ${taskIndex + 1}/${challengeData.tasks.length}: ${challengeData.tasks[taskIndex].prompt}`
                             : challengeData?.instruction}
                         </p>
 
                         {openingInfo && (
-                          <div className="text-xs font-mono px-2.5 py-1.5 rounded-lg border border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/30 text-sky-900 dark:text-sky-200">
+                          <div className="text-xs px-3 py-2 rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text-primary)]">
                             Book: {openingInfo.name || 'Classical System'} {openingInfo.ecos?.length ? `[${openingInfo.ecos[0]}]` : ''} • CC0 Lichess Theory
                           </div>
                         )}
 
                         {latestEval && challengeData?.goal !== 'coordinate_task' && (
-                          <div className="text-xs font-mono text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                            <TrendingUp size={13} /> Engine Eval: <strong className="text-slate-800 dark:text-slate-200">{formatEvalLabel(latestEval.scoreCp, latestEval.mateIn)}</strong>
+                          <div className="text-xs font-mono tabular-nums text-[var(--text-muted)] flex items-center gap-2">
+                            <TrendingUp size={13} /> Engine Eval: <strong className="text-[var(--text-primary)]">{formatEvalLabel(latestEval.scoreCp, latestEval.mateIn)}</strong>
                           </div>
                         )}
                       </div>
@@ -1640,12 +1640,12 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           data-testid="do-feedback"
                           className={`p-3.5 rounded-xl border text-sm leading-relaxed ${
                             feedback.type === 'success'
-                              ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-100'
+                              ? 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--text-primary)]'
                               : feedback.type === 'error'
-                                ? 'border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-900 dark:text-rose-100'
+                                ? 'border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--text-primary)]'
                                 : feedback.type === 'warning'
-                                  ? 'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-100'
-                                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 text-slate-700 dark:text-slate-200'
+                                  ? 'border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--text-primary)]'
+                                  : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                           }`}
                         >
                           {feedback.text}
@@ -1658,7 +1658,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           data-testid="do-hint-btn"
                           disabled={Boolean(challengeOutcome) || hintTier >= 3}
                           onClick={handleHint}
-                          className="px-3 py-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 text-xs font-mono font-semibold flex items-center gap-1.5 disabled:opacity-45"
+                          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--warning)] text-xs font-semibold flex items-center gap-1.5 disabled:opacity-45"
                         >
                           <HelpCircle size={14} />
                           Hint ({hintTier}/3)
@@ -1668,22 +1668,22 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           type="button"
                           data-testid="do-retry-same"
                           onClick={() => loadChallenge(activeLesson.id, variantSeed)}
-                          className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:border-sky-400"
+                          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium flex items-center gap-1.5 text-[var(--text-primary)] hover:border-[var(--border-default)]"
                         >
-                          <RotateCcw size={13} /> Reset Board
+                          <RotateCcw size={14} /> Reset Board
                         </button>
 
                         <button
                           type="button"
                           data-testid="do-new-variant"
                           onClick={() => loadChallenge(activeLesson.id, variantSeed + 1)}
-                          className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-mono flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:border-sky-400"
+                          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium flex items-center gap-1.5 text-[var(--text-primary)] hover:border-[var(--border-default)]"
                         >
-                          <Sparkles size={13} /> New Position
+                          <Sparkles size={14} /> New Position
                         </button>
                       </div>
 
-                      <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                         {hintsUsed >= 2
                           ? 'Reduced mastery credit active (0.5x point for this solve due to 2+ hints).'
                           : 'Mastery: Solve 2 varied challenges with <=1 hint each for full credit (2+ hints grant 0.5 credit).'}
@@ -1694,7 +1694,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           type="button"
                           data-testid="do-open-review"
                           onClick={() => goToStep('review')}
-                          className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
+                          className="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[var(--success)] hover:opacity-90 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-opacity"
                         >
                           Continue to Review & Analysis <Award size={16} />
                         </button>
@@ -1707,55 +1707,55 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
               {/* STEP 4: REVIEW */}
               {step === 'review' && challengeOutcome && (
                 <div data-testid="lesson-step-review" className="space-y-4">
-                  <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/20 flex flex-wrap items-center justify-between gap-3">
+                  <div className="p-4 rounded-xl border border-[var(--success-border)] bg-[var(--success-soft)] flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1.5">
+                      <div className="text-xs text-[var(--success)] font-semibold flex items-center gap-1.5">
                         <ShieldCheck size={15} /> Challenge Completed
                       </div>
-                      <p className="text-sm font-medium text-emerald-950 dark:text-emerald-100 mt-0.5">
+                      <p className="text-sm font-medium text-[var(--text-primary)] mt-1">
                         {challengeOutcome.reason}
                       </p>
                     </div>
-                    <div className="text-right font-mono">
-                      <div className="text-xl font-bold text-emerald-700 dark:text-emerald-300" data-testid="review-efficiency-score">
+                    <div className="text-right font-mono tabular-nums">
+                      <div className="text-xl font-bold text-[var(--success)]" data-testid="review-efficiency-score">
                         {challengeOutcome.efficiencyScore} / 100
                       </div>
-                      <div className="text-[10px] uppercase text-emerald-600 dark:text-emerald-400">
+                      <div className="text-xs text-[var(--success)]">
                         Efficiency Score
                       </div>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-                      <div className="text-[11px] font-mono uppercase text-slate-500 mb-1">Your Played Line</div>
-                      <p className="text-xs font-mono text-slate-900 dark:text-slate-100 break-words">
+                    <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                      <div className="text-xs font-medium text-[var(--text-muted)] mb-1">Your Played Line</div>
+                      <p className="text-xs font-mono text-[var(--text-primary)] break-words">
                         {challengeOutcome.lineMoves?.map((m) => m.san).join(' ') || 'Completed'}
                       </p>
-                      <div className="text-[11px] font-mono text-slate-500 mt-2">
-                        Final Eval: <strong className="text-slate-800 dark:text-slate-200">{formatEvalLabel(challengeOutcome.finalEval?.scoreCp, challengeOutcome.finalEval?.mateIn)}</strong>
+                      <div className="text-xs font-mono tabular-nums text-[var(--text-muted)] mt-2">
+                        Final Eval: <strong className="text-[var(--text-primary)]">{formatEvalLabel(challengeOutcome.finalEval?.scoreCp, challengeOutcome.finalEval?.mateIn)}</strong>
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
-                      <div className="text-[11px] font-mono uppercase text-slate-500 mb-1">Stockfish Ideal Continuation</div>
-                      <p className="text-xs font-mono text-sky-700 dark:text-sky-300 break-words">
+                    <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                      <div className="text-xs font-medium text-[var(--text-muted)] mb-1">Stockfish Ideal Continuation</div>
+                      <p className="text-xs font-mono text-[var(--accent)] break-words">
                         {challengeOutcome.idealLineSan?.length
                           ? challengeOutcome.idealLineSan.join(' ')
                           : challengeData?.solutionMoves?.slice(0, 3).join(' ') || 'Position converted cleanly'}
                       </p>
-                      <div className="text-[11px] font-mono text-slate-500 mt-2">
-                        Hints Used: <strong>{hintsUsed}</strong>
+                      <div className="text-xs font-mono tabular-nums text-[var(--text-muted)] mt-2">
+                        Hints Used: <strong className="text-[var(--text-primary)]">{hintsUsed}</strong>
                         {challengeOutcome.attemptResp?.reducedCreditApplied ? ' (0.5 credit awarded)' : ' (+1.0 full credit)'}
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                    <span className="text-slate-600 dark:text-slate-400">
+                  <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="text-[var(--text-secondary)]">
                       Lesson Mastery Progress
                     </span>
-                    <span className="font-bold text-slate-900 dark:text-white" data-testid="review-mastery-status">
+                    <span className="font-bold font-mono tabular-nums text-[var(--text-primary)]" data-testid="review-mastery-status">
                       {challengeOutcome.attemptResp?.masteryPoints ?? activeLesson.masteryPoints ?? 1} /{' '}
                       {challengeOutcome.attemptResp?.requiredChallenges ?? activeLesson.requiredChallenges ?? 2}{' '}
                       {challengeOutcome.attemptResp?.mastered ? '• LESSON MASTERED!' : '• Solve 1 more variant to master'}
@@ -1770,7 +1770,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                         setStep('do');
                         loadChallenge(activeLesson.id, variantSeed + 1);
                       }}
-                      className="px-4 py-2.5 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/30 text-sky-800 dark:text-sky-200 text-xs font-mono font-semibold flex items-center gap-1.5"
+                      className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold flex items-center gap-1.5 hover:border-[var(--accent)] transition-colors"
                     >
                       <Sparkles size={14} /> Practice New Variant
                     </button>
@@ -1783,7 +1783,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           latestLessonIdRef.current = null;
                           setActiveLessonId(nextLessonId);
                         }}
-                        className="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-sky-500 text-white dark:text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition"
+                        className="min-h-[44px] flex-1 py-2.5 px-4 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                       >
                         Next Lesson <ChevronRight size={16} />
                       </button>

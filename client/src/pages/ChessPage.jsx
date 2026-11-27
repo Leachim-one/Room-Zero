@@ -1024,39 +1024,39 @@ export default function ChessPage() {
   return (
     <div className={`chess-lab ${isGameActive ? 'chess-game-active' : ''}`}>
       {gameStatus === 'playing' ? (
-        <div className="flex items-center justify-between px-3 py-1 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 shrink-0 font-mono text-xs">
-          <div className="flex items-center gap-2">
-            <Crown size={15} className="text-amber-500" />
-            <span className="font-bold tracking-wider uppercase text-slate-800 dark:text-slate-100">Live Match</span>
-            <span className="text-slate-400">·</span>
-            <span className="text-slate-500">{timeControl}</span>
-            <span className="text-slate-400">·</span>
-            <span className="text-slate-500">{opponentSub}</span>
+        <div className="flex items-center justify-between px-3 py-1 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shrink-0 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <Crown size={15} className="text-[var(--accent)] shrink-0" />
+            <span className="font-semibold text-[var(--text-primary)] truncate">Live Match</span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span className="font-mono tabular-nums text-[var(--text-secondary)] shrink-0">{timeControl}</span>
+            <span className="text-[var(--text-muted)] hidden sm:inline">·</span>
+            <span className="text-[var(--text-secondary)] truncate hidden sm:inline">{opponentSub}</span>
           </div>
           <button
             onClick={() => setShowResignConfirm(true)}
-            className="px-2 py-0.5 rounded text-[11px] font-bold border border-rose-300 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
+            className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--danger-border)] text-[var(--danger)] hover:bg-[var(--danger-soft)] transition-colors shrink-0"
           >
             Leave Match
           </button>
         </div>
       ) : (
-        <header className={`${view === 'learn' ? '' : 'max-w-6xl mx-auto w-full '}flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pt-1 pb-3 mb-3 shrink-0 font-mono`}>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20 shadow-xs">
-              <Crown size={22} />
+        <header className={`${view === 'learn' ? '' : 'max-w-6xl mx-auto w-full '}flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pt-1 pb-3 mb-3 shrink-0`}>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--accent-border)]">
+              <Crown size={20} />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] font-display">
                   Chess Lab
                 </h1>
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <span className="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
                   Stockfish Engine
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Tactical Coach & Adaptive Crucible
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                Tactical Coach & Adaptive Arena
               </p>
             </div>
           </div>
@@ -1135,14 +1135,14 @@ export default function ChessPage() {
 
       {/* Analysis Running Progress Banner */}
       {isAnalyzing && (
-        <div className="my-2 mx-3 p-3 rounded-xl border border-sky-500/40 bg-sky-500/10 flex items-center justify-between font-mono text-xs shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="my-2 mx-3 p-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] flex items-center justify-between text-xs shrink-0">
+          <div className="flex items-center gap-3 text-[var(--text-primary)]">
             <span className="spinner-dot" />
             <span>
               Analyzing with Stockfish (Depth 12): Move {analysisProgress.current} of {analysisProgress.total}...
             </span>
           </div>
-          <span className="font-bold text-sky-500">
+          <span className="font-bold font-mono tabular-nums text-[var(--accent)]">
             {analysisProgress.total ? Math.round((analysisProgress.current / analysisProgress.total) * 100) : 0}%
           </span>
         </div>
@@ -1150,7 +1150,7 @@ export default function ChessPage() {
 
       {/* Interactive Review Modal */}
       {reviewingGame && (
-        <div className="max-w-6xl mx-auto w-full my-4 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card flex-1 min-h-0 overflow-y-auto">
+        <div className="max-w-6xl mx-auto w-full my-4 p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex-1 min-h-0 overflow-y-auto">
           <ChessGameReview
             game={reviewingGame}
             boardTheme={activeBoardTheme}
@@ -1163,7 +1163,7 @@ export default function ChessPage() {
         <>
           {gameStatus === 'playing' || gameStatus === 'ended' ? (
             /* ═══════════════════════════════════════════════════════════════
-               FOCUSED GAME LAYOUT (R2: BIG BOARD, ZERO SCROLL, AUTO-ORIENT)
+               FOCUSED GAME LAYOUT (BIG BOARD, ZERO SCROLL, AUTO-ORIENT)
                ═══════════════════════════════════════════════════════════════ */
             <div className="chess-focused-container">
               {isLandscape ? (
@@ -1216,7 +1216,7 @@ export default function ChessPage() {
                           arePiecesDraggable={isPlayerTurn}
                           customBoardStyle={{
                             borderRadius: '8px',
-                            boxShadow: '0 6px 24px rgba(0,0,0,0.2)',
+                            boxShadow: 'var(--shadow-md)',
                           }}
                         />
                       </div>
@@ -1228,25 +1228,25 @@ export default function ChessPage() {
                         <div className="flex flex-col min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <Trophy size={16} className="shrink-0" />
-                            <span className="font-bold text-xs truncate">{result.message}</span>
-                            {saving && <span className="chess-saving shrink-0 text-[10px]">Saving…</span>}
+                            <span className="font-semibold text-xs truncate">{result.message}</span>
+                            {saving && <span className="chess-saving shrink-0 text-xs">Saving…</span>}
                           </div>
                           {lastSavedGame && (
-                            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                            <div className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
                               {lastSavedGame.category === 'unrated' ? (
-                                <span className="text-slate-500 font-semibold">Unrated match • Rating unchanged</span>
+                                <span className="text-[var(--text-muted)] font-semibold">Unrated match • Rating unchanged</span>
                               ) : (
                                 <span>
-                                  Rating: <span className="font-bold">{lastSavedGame.eloBefore}</span> →{' '}
-                                  <span className="font-bold">{lastSavedGame.eloAfter ?? lastSavedGame.newRating}</span>
-                                  {lastSavedGame.isProvisional && <span className="text-amber-500 font-bold ml-0.5" title="Provisional">?</span>}{' '}
-                                  <span className={`font-bold ${lastSavedGame.eloChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                  Rating: <span className="font-bold text-[var(--text-primary)]">{lastSavedGame.eloBefore}</span> →{' '}
+                                  <span className="font-bold text-[var(--text-primary)]">{lastSavedGame.eloAfter ?? lastSavedGame.newRating}</span>
+                                  {lastSavedGame.isProvisional && <span className="text-[var(--warning)] font-bold ml-0.5" title="Provisional">?</span>}{' '}
+                                  <span className={`font-bold ${lastSavedGame.eloChange >= 0 ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
                                     ({lastSavedGame.eloChange >= 0 ? `+${lastSavedGame.eloChange}` : lastSavedGame.eloChange})
                                   </span>
                                 </span>
                               )}
                               {lastSavedGame.starsEarned > 0 && (
-                                <span data-testid="match-stars-earned" className="ml-2 inline-flex items-center gap-0.5 text-amber-500 font-bold">
+                                <span data-testid="match-stars-earned" className="ml-2 inline-flex items-center gap-0.5 text-[var(--warning)] font-bold">
                                   {'★'.repeat(lastSavedGame.starsEarned)}
                                 </span>
                               )}
@@ -1256,14 +1256,14 @@ export default function ChessPage() {
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             onClick={startGame}
-                            className="px-2.5 py-1 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-xs font-mono font-bold flex items-center gap-1 hover:opacity-90"
+                            className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
                           >
-                            <RefreshCw size={12} />
+                            <RefreshCw size={13} />
                             <span>Play Again</span>
                           </button>
                           <button
                             onClick={returnToSetup}
-                            className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 text-xs font-mono hover:bg-slate-100 dark:hover:bg-slate-800"
+                            className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-medium hover:bg-[var(--bg-elevated)] transition-colors"
                           >
                             Setup
                           </button>
@@ -1271,9 +1271,9 @@ export default function ChessPage() {
                             <button
                               onClick={() => handleAnalyzeGame(lastSavedGame)}
                               disabled={isAnalyzing}
-                              className="px-2 py-1 rounded border border-sky-400 bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-mono font-bold flex items-center gap-1"
+                              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-semibold flex items-center gap-1.5"
                             >
-                              <Bot size={12} />
+                              <Bot size={13} />
                               <span>Review</span>
                             </button>
                           )}
@@ -1298,11 +1298,11 @@ export default function ChessPage() {
                   <div className="chess-focused-sidebar">
                     {/* Moves Panel with internal scroll */}
                     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 dark:border-slate-800 shrink-0">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500">
+                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--border-subtle)] shrink-0">
+                        <span className="text-xs font-semibold text-[var(--text-secondary)]">
                           Moves ({history.length})
                         </span>
-                        <span className="text-[11px] font-mono text-slate-400">{timeControl}</span>
+                        <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">{timeControl}</span>
                       </div>
                       <div className="flex-1 min-h-0 overflow-y-auto pr-1">
                         <MoveList history={history} />
@@ -1310,11 +1310,11 @@ export default function ChessPage() {
                     </div>
 
                     {/* Controls Row */}
-                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 shrink-0">
+                    <div className="pt-2 border-t border-[var(--border-subtle)] shrink-0">
                       <div className="flex items-center justify-between gap-1">
                         <button
                           onClick={() => setBoardFlipped((f) => !f)}
-                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors"
                           title="Flip Board"
                         >
                           <RotateCcw size={16} />
@@ -1323,7 +1323,7 @@ export default function ChessPage() {
                           <button
                             onClick={handleTakeback}
                             disabled={history.length < 2 || gameStatus !== 'playing'}
-                            className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-30 transition-colors"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] disabled:opacity-30 transition-colors"
                             title="Takeback"
                           >
                             <ChevronLeft size={16} />
@@ -1332,7 +1332,7 @@ export default function ChessPage() {
                         <button
                           onClick={handleOfferDraw}
                           disabled={gameStatus !== 'playing'}
-                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-30 transition-colors"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] disabled:opacity-30 transition-colors"
                           title="Offer Draw"
                         >
                           <Handshake size={16} />
@@ -1340,21 +1340,21 @@ export default function ChessPage() {
                         <button
                           onClick={() => setShowResignConfirm(true)}
                           disabled={gameStatus !== 'playing'}
-                          className="p-2 rounded-lg border border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 disabled:opacity-30 transition-colors"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--danger-border)] hover:bg-[var(--danger-soft)] text-[var(--danger)] disabled:opacity-30 transition-colors"
                           title="Resign"
                         >
                           <Flag size={16} />
                         </button>
                         <button
                           onClick={() => setSoundEnabled((s) => !s)}
-                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors"
                           title={soundEnabled ? 'Mute' : 'Unmute'}
                         >
                           {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
                         </button>
                         <button
                           onClick={() => setShowSettingsModal(true)}
-                          className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-colors"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition-colors"
                           title="Rotation & Game Settings"
                         >
                           <Settings2 size={16} />
@@ -1366,13 +1366,13 @@ export default function ChessPage() {
                     {isDevTools && (
                       <div
                         data-testid="dev-promotion-sandbox"
-                        className="mt-3 p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs font-mono"
+                        className="mt-3 p-2.5 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)] text-xs"
                       >
-                        <div className="font-bold text-amber-500 mb-1 flex items-center justify-between">
+                        <div className="font-semibold text-[var(--warning)] mb-1 flex items-center justify-between">
                           <span>Promotion Sandbox (DEV)</span>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">DEV</span>
+                          <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--warning)]">DEV</span>
                         </div>
-                        <div className="text-[10px] text-slate-400 mb-1.5">
+                        <div className="text-xs text-[var(--text-muted)] mb-2">
                           Load single-pawn promotion positions to verify Queen, Rook, Bishop, Knight.
                         </div>
                         <div className="grid grid-cols-2 gap-2">
@@ -1380,7 +1380,7 @@ export default function ChessPage() {
                             type="button"
                             data-testid="sandbox-white-promo"
                             onClick={() => loadPromotionSandbox('white')}
-                            className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-800 dark:text-slate-200 text-[11px] font-bold border border-slate-300 dark:border-slate-700 transition-colors text-center"
+                            className="min-h-[44px] px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:border-[var(--warning)] text-[var(--text-primary)] text-xs font-semibold border border-[var(--border-subtle)] transition-colors text-center"
                           >
                             White (a7→a8)
                           </button>
@@ -1388,7 +1388,7 @@ export default function ChessPage() {
                             type="button"
                             data-testid="sandbox-black-promo"
                             onClick={() => loadPromotionSandbox('black')}
-                            className="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-800 dark:text-slate-200 text-[11px] font-bold border border-slate-300 dark:border-slate-700 transition-colors text-center"
+                            className="min-h-[44px] px-2 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:border-[var(--warning)] text-[var(--text-primary)] text-xs font-semibold border border-[var(--border-subtle)] transition-colors text-center"
                           >
                             Black (a2→a1)
                           </button>
@@ -1445,7 +1445,7 @@ export default function ChessPage() {
                         arePiecesDraggable={isPlayerTurn}
                         customBoardStyle={{
                           borderRadius: '8px',
-                          boxShadow: '0 6px 24px rgba(0,0,0,0.2)',
+                          boxShadow: 'var(--shadow-md)',
                         }}
                       />
                     </div>
@@ -1457,41 +1457,41 @@ export default function ChessPage() {
                       <div className="flex flex-col min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <Trophy size={14} className="shrink-0" />
-                          <span className="font-bold truncate">{result.message}</span>
-                          {saving && <span className="chess-saving shrink-0 text-[10px]">Saving…</span>}
+                          <span className="font-semibold truncate">{result.message}</span>
+                          {saving && <span className="chess-saving shrink-0 text-xs">Saving…</span>}
                         </div>
                         {lastSavedGame && (
-                          <div className="text-[10px] font-mono text-slate-600 dark:text-slate-300">
+                          <div className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
                             {lastSavedGame.category === 'unrated' ? (
-                              <span className="text-slate-500 font-semibold">Unrated match • Rating unchanged</span>
+                              <span className="text-[var(--text-muted)] font-semibold">Unrated match • Rating unchanged</span>
                             ) : (
                               <span>
-                                Rating: <span className="font-bold">{lastSavedGame.eloBefore}</span> →{' '}
-                                <span className="font-bold">{lastSavedGame.eloAfter ?? lastSavedGame.newRating}</span>
-                                {lastSavedGame.isProvisional && <span className="text-amber-500 font-bold ml-0.5">?</span>}{' '}
-                                <span className={`font-bold ${lastSavedGame.eloChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                Rating: <span className="font-bold text-[var(--text-primary)]">{lastSavedGame.eloBefore}</span> →{' '}
+                                <span className="font-bold text-[var(--text-primary)]">{lastSavedGame.eloAfter ?? lastSavedGame.newRating}</span>
+                                {lastSavedGame.isProvisional && <span className="text-[var(--warning)] font-bold ml-0.5">?</span>}{' '}
+                                <span className={`font-bold ${lastSavedGame.eloChange >= 0 ? 'text-[var(--success)]' : 'text-[var(--danger)]'}`}>
                                   ({lastSavedGame.eloChange >= 0 ? `+${lastSavedGame.eloChange}` : lastSavedGame.eloChange})
                                 </span>
                               </span>
                             )}
                             {lastSavedGame.starsEarned > 0 && (
-                              <span data-testid="match-stars-earned" className="ml-1.5 inline-flex items-center gap-0.5 text-amber-500 font-bold">
+                              <span data-testid="match-stars-earned" className="ml-1.5 inline-flex items-center gap-0.5 text-[var(--warning)] font-bold">
                                 {'★'.repeat(lastSavedGame.starsEarned)}
                               </span>
                             )}
                           </div>
                         )}
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           onClick={startGame}
-                          className="px-2 py-0.5 rounded bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-[11px] font-mono font-bold"
+                          className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold"
                         >
                           Play Again
                         </button>
                         <button
                           onClick={returnToSetup}
-                          className="px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-[11px] font-mono"
+                          className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-medium"
                         >
                           Setup
                         </button>
@@ -1515,50 +1515,50 @@ export default function ChessPage() {
                   <div className="chess-compact-controls">
                     <button
                       onClick={() => setShowMovesDrawer(true)}
-                      className="px-2.5 py-1 rounded text-xs font-mono font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center gap-1"
+                      className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] flex items-center gap-1.5 shrink-0"
                     >
-                      <BarChart2 size={13} />
+                      <BarChart2 size={14} />
                       <span>Moves ({history.length})</span>
                     </button>
                     <button
                       onClick={() => setBoardFlipped((f) => !f)}
-                      className="p-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
                       title="Flip Board"
                     >
-                      <RotateCcw size={14} />
+                      <RotateCcw size={15} />
                     </button>
                     {timeControl === 'unlimited' && takebackEnabled && (
                       <button
                         onClick={handleTakeback}
                         disabled={history.length < 2 || gameStatus !== 'playing'}
-                        className="p-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-30"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] disabled:opacity-30"
                         title="Takeback"
                       >
-                        <ChevronLeft size={14} />
+                        <ChevronLeft size={15} />
                       </button>
                     )}
                     <button
                       onClick={handleOfferDraw}
                       disabled={gameStatus !== 'playing'}
-                      className="p-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-30"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] disabled:opacity-30"
                       title="Draw"
                     >
-                      <Handshake size={14} />
+                      <Handshake size={15} />
                     </button>
                     <button
                       onClick={() => setShowResignConfirm(true)}
                       disabled={gameStatus !== 'playing'}
-                      className="p-1.5 rounded border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 disabled:opacity-30"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)] disabled:opacity-30"
                       title="Resign"
                     >
-                      <Flag size={14} />
+                      <Flag size={15} />
                     </button>
                     <button
                       onClick={() => setShowSettingsModal(true)}
-                      className="p-1.5 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
                       title="Settings"
                     >
-                      <Settings2 size={14} />
+                      <Settings2 size={15} />
                     </button>
                   </div>
                 </div>
@@ -1585,7 +1585,7 @@ export default function ChessPage() {
                     customLightSquareStyle={{ backgroundColor: activeBoardTheme.lightSquare }}
                     customBoardStyle={{
                       borderRadius: '12px',
-                      boxShadow: '0 10px 28px rgba(0,0,0,0.22)',
+                      boxShadow: 'var(--shadow-md)',
                     }}
                   />
                 </div>
@@ -1593,7 +1593,7 @@ export default function ChessPage() {
                 <div className="w-full mt-4 space-y-2.5" style={{ maxWidth: `${setupBoardSize}px` }}>
                   <button
                     type="button"
-                    className="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 flex items-center justify-center gap-2 text-sm font-bold uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                    className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center justify-center gap-2 text-sm font-semibold transition-colors cursor-pointer"
                     onClick={startGame}
                   >
                     <Swords size={18} />
@@ -1604,13 +1604,13 @@ export default function ChessPage() {
                   {isDevTools && (
                     <div
                       data-testid="dev-promotion-sandbox-setup"
-                      className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/5 text-xs font-mono"
+                      className="p-3 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)] text-xs"
                     >
-                      <div className="font-bold text-amber-500 mb-1 flex items-center justify-between">
+                      <div className="font-semibold text-[var(--warning)] mb-1 flex items-center justify-between">
                         <span>Promotion Sandbox (DEV)</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">DEV</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--warning)]">DEV</span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mb-2">
+                      <div className="text-xs text-[var(--text-muted)] mb-2">
                         Load pawn promotion test positions directly:
                       </div>
                       <div className="grid grid-cols-2 gap-2">
@@ -1618,7 +1618,7 @@ export default function ChessPage() {
                           type="button"
                           data-testid="sandbox-setup-white-promo"
                           onClick={() => loadPromotionSandbox('white')}
-                          className="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-800 dark:text-slate-200 font-bold border border-slate-300 dark:border-slate-700 text-center transition-colors"
+                          className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:border-[var(--warning)] text-[var(--text-primary)] font-semibold border border-[var(--border-subtle)] text-center transition-colors"
                         >
                           White (a7→a8)
                         </button>
@@ -1626,7 +1626,7 @@ export default function ChessPage() {
                           type="button"
                           data-testid="sandbox-setup-black-promo"
                           onClick={() => loadPromotionSandbox('black')}
-                          className="px-2.5 py-1.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-amber-500/20 text-slate-800 dark:text-slate-200 font-bold border border-slate-300 dark:border-slate-700 text-center transition-colors"
+                          className="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] hover:border-[var(--warning)] text-[var(--text-primary)] font-semibold border border-[var(--border-subtle)] text-center transition-colors"
                         >
                           Black (a2→a1)
                         </button>
@@ -1647,37 +1647,45 @@ export default function ChessPage() {
                     <button
                       type="button"
                       data-testid="side-white"
-                      className={`chess-color-btn ${selectedSide === 'white' ? 'active' : ''}`}
+                      className={`chess-color-btn flex items-center justify-center gap-2 ${selectedSide === 'white' ? 'active' : ''}`}
                       onClick={() => {
                         setSelectedSide('white');
                         setPlayerColor('white');
                         localStorage.setItem('room_zero_chess_selected_side', 'white');
                       }}
                     >
-                      ⬜ White
+                      <span className="w-3.5 h-3.5 rounded-sm bg-neutral-100 border border-neutral-400 shrink-0" aria-hidden="true" />
+                      <span>White</span>
                     </button>
                     <button
                       type="button"
                       data-testid="side-black"
-                      className={`chess-color-btn ${selectedSide === 'black' ? 'active' : ''}`}
+                      className={`chess-color-btn flex items-center justify-center gap-2 ${selectedSide === 'black' ? 'active' : ''}`}
                       onClick={() => {
                         setSelectedSide('black');
                         setPlayerColor('black');
                         localStorage.setItem('room_zero_chess_selected_side', 'black');
                       }}
                     >
-                      ⬛ Black
+                      <span className="w-3.5 h-3.5 rounded-sm bg-neutral-900 border border-neutral-500 shrink-0" aria-hidden="true" />
+                      <span>Black</span>
                     </button>
                     <button
                       type="button"
                       data-testid="side-random"
-                      className={`chess-color-btn ${selectedSide === 'random' ? 'active' : ''}`}
+                      className={`chess-color-btn flex items-center justify-center gap-2 ${selectedSide === 'random' ? 'active' : ''}`}
                       onClick={() => {
                         setSelectedSide('random');
                         localStorage.setItem('room_zero_chess_selected_side', 'random');
                       }}
                     >
-                      🎲 Random
+                      <span className="w-3.5 h-3.5 rounded-sm border border-current grid grid-cols-2 grid-rows-2 overflow-hidden shrink-0" aria-hidden="true">
+                        <span className="bg-current" />
+                        <span className="bg-transparent" />
+                        <span className="bg-transparent" />
+                        <span className="bg-current" />
+                      </span>
+                      <span>Random</span>
                     </button>
                   </div>
 
@@ -1693,26 +1701,26 @@ export default function ChessPage() {
                           onClick={() => handleTimeControlChange(tc)}
                         >
                           <span className="font-bold block">{tc}</span>
-                          <span className="text-[9px] uppercase tracking-wider block opacity-75">{cat}</span>
+                          <span className="text-xs block opacity-80 font-sans capitalize">{cat}</span>
                         </button>
                       );
                     })}
                   </div>
 
                   {/* Opponent strength */}
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="chess-label mb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                    <label className="chess-label mb-0 mt-0">
                       Opponent Strength
                       {adaptiveMode && !selectedCharacterId && <span className="chess-adaptive-badge ml-1.5">Adaptive</span>}
                       {activeCharacter && <span className="chess-adaptive-badge ml-1.5">Grandmaster</span>}
                     </label>
                     <div className="flex items-center gap-2">
                       {selectedBotStars > 0 && (
-                        <span data-testid="setup-bot-stars" className="text-xs text-amber-500 font-bold" title="Best stars earned vs this opponent">
+                        <span data-testid="setup-bot-stars" className="text-xs text-[var(--warning)] font-bold" title="Best stars earned vs this opponent">
                           {'★'.repeat(selectedBotStars)}
                         </span>
                       )}
-                      <span data-testid="engine-strength-label" className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
+                      <span data-testid="engine-strength-label" className="text-xs font-mono tabular-nums font-bold text-[var(--text-primary)]">
                         {activeCharacter
                           ? `${activeCharacter.name} (${activeCharacter.rating} FIDE)`
                           : adaptiveMode
@@ -1732,17 +1740,17 @@ export default function ChessPage() {
                       disabled={adaptiveMode || Boolean(selectedCharacterId)}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-                    <span>Level 1 (400)</span>
-                    <span>Level 10 (1320)</span>
-                    <span>Level 20 (2400)</span>
-                    <span>Level 25 (2750)</span>
+                  <div className="flex items-center justify-between text-xs font-mono tabular-nums text-[var(--text-muted)]">
+                    <span>Lvl 1 (400)</span>
+                    <span>Lvl 10 (1320)</span>
+                    <span>Lvl 20 (2400)</span>
+                    <span>Lvl 25 (2750)</span>
                   </div>
 
                   {/* Grandmaster Characters Quick Bar */}
-                  <div className="pt-2 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                  <div className="pt-3 space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-semibold text-[var(--text-secondary)]">
                         Grandmaster Characters ({ALL_CHESS_MASTERS.length} Masters)
                       </span>
                       <button
@@ -1752,7 +1760,7 @@ export default function ChessPage() {
                           setInspectCharacterId(null);
                           setView('masters');
                         }}
-                        className="text-[11px] font-mono font-bold text-sky-500 hover:underline"
+                        className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center"
                       >
                         Browse {ALL_CHESS_MASTERS.length} Masters →
                       </button>
@@ -1767,20 +1775,18 @@ export default function ChessPage() {
                             type="button"
                             data-testid={`setup-char-${gm.id}`}
                             onClick={() => handleSelectCharacter(isSelected ? null : gm.id)}
-                            className={`px-2 py-2 rounded-xl border text-left transition-all text-[11px] font-mono flex items-center gap-2 ${
+                            className={`min-h-[44px] px-2 py-2 rounded-xl border text-left transition-colors text-xs flex items-center gap-2 ${
                               isSelected
-                                ? 'border-amber-500 bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold shadow-xs'
-                                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:border-amber-500/40'
+                                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-border)]'
                             }`}
                           >
-                            <MasterAvatarSvg characterId={gm.id} size={28} className="rounded-lg" />
+                            <MasterAvatarSvg characterId={gm.id} size={28} className="rounded-lg shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1">
-                                <span className="truncate font-bold">{gm.shortName}</span>
-                              </div>
-                              <div className="text-[10px] opacity-75 flex items-center gap-1">
+                              <div className="truncate font-semibold">{gm.shortName}</div>
+                              <div className="text-xs font-mono tabular-nums text-[var(--text-muted)] flex items-center gap-1">
                                 <span>{gm.rating}</span>
-                                {stars > 0 && <span className="text-amber-500">{'★'.repeat(stars)}</span>}
+                                {stars > 0 && <span className="text-[var(--warning)]">{'★'.repeat(stars)}</span>}
                               </div>
                             </div>
                           </button>
@@ -1788,9 +1794,9 @@ export default function ChessPage() {
                       })}
                     </div>
                     {activeCharacter && (
-                      <div className="flex items-center justify-between text-[11px] font-mono px-2.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-300">
+                      <div className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--text-primary)]">
                         <span className="flex items-center gap-2 min-w-0">
-                          <MasterAvatarSvg characterId={activeCharacter.id} size={22} className="rounded-md" />
+                          <MasterAvatarSvg characterId={activeCharacter.id} size={22} className="rounded-md shrink-0" />
                           <span className="truncate">Playing {activeCharacter.title} {activeCharacter.name} ({activeCharacter.rating})</span>
                         </span>
                         <div className="flex items-center gap-2 shrink-0 ml-2">
@@ -1800,14 +1806,14 @@ export default function ChessPage() {
                               setInspectCharacterId(activeCharacter.id);
                               setView('masters');
                             }}
-                            className="underline font-bold"
+                            className="min-h-[44px] px-2 text-xs underline font-semibold text-[var(--accent)]"
                           >
                             Bio
                           </button>
                           <button
                             type="button"
                             onClick={() => handleSelectCharacter(null)}
-                            className="underline font-bold"
+                            className="min-h-[44px] px-2 text-xs underline font-semibold text-[var(--text-secondary)]"
                           >
                             Use Bot
                           </button>
@@ -1817,7 +1823,7 @@ export default function ChessPage() {
                   </div>
 
                   {/* Board Theme Picker */}
-                  <div className="pt-3 mt-1 border-t border-slate-100 dark:border-slate-800/80">
+                  <div className="pt-3 mt-1 border-t border-[var(--border-subtle)]">
                     <BoardThemePicker
                       selectedThemeId={boardThemeId}
                       onSelectTheme={handleSelectBoardTheme}
@@ -1829,8 +1835,8 @@ export default function ChessPage() {
 
                   {/* Dev Engine Debug Line (gated behind devtools) */}
                   {isDevTools && (
-                    <div data-testid="engine-debug-line" className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 font-mono text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                      <span className="text-emerald-500 font-bold">Engine:</span> Level {stockfish.debugInfo.level}, about {stockfish.debugInfo.approxElo} Elo, options sent: <span className="text-slate-700 dark:text-slate-200">{stockfish.debugInfo.optionsSent}</span>
+                    <div data-testid="engine-debug-line" className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono text-xs text-[var(--text-muted)] leading-relaxed">
+                      <span className="text-[var(--success)] font-semibold">Engine:</span> Level {stockfish.debugInfo.level}, about {stockfish.debugInfo.approxElo} Elo, options sent: <span className="text-[var(--text-primary)]">{stockfish.debugInfo.optionsSent}</span>
                     </div>
                   )}
 
@@ -1839,6 +1845,7 @@ export default function ChessPage() {
                       type="checkbox"
                       checked={adaptiveMode}
                       onChange={(e) => handleToggleAdaptive(e.target.checked)}
+                      className="w-4 h-4 accent-[var(--accent)]"
                     />
                     <span>Adaptive opponent (adjusts to your {activeRatingInfo.category} rating)</span>
                   </label>
@@ -1849,6 +1856,7 @@ export default function ChessPage() {
                       type="checkbox"
                       checked={autoOrient}
                       onChange={(e) => handleToggleAutoOrient(e.target.checked)}
+                      className="w-4 h-4 accent-[var(--accent)]"
                     />
                     <span>Auto-orient to my colour (Black at bottom when playing Black)</span>
                   </label>
@@ -1859,13 +1867,14 @@ export default function ChessPage() {
                       checked={timeControl === 'unlimited' && takebackEnabled}
                       disabled={timeControl !== 'unlimited'}
                       onChange={(e) => setTakebackEnabled(e.target.checked)}
+                      className="w-4 h-4 accent-[var(--accent)]"
                     />
                     <span>
                       Allow takebacks{' '}
                       {timeControl !== 'unlimited' ? (
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">(Disabled in rated matches)</span>
+                        <span className="text-xs text-[var(--text-muted)] font-normal">(Disabled in rated matches)</span>
                       ) : (
-                        <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-normal">(Unrated only)</span>
+                        <span className="text-xs text-[var(--success)] font-normal">(Unrated only)</span>
                       )}
                     </span>
                   </label>
@@ -1873,12 +1882,12 @@ export default function ChessPage() {
 
                 {/* Profile Strip */}
                 {profile && (
-                  <div className="chess-profile-strip flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <div className="chess-profile-strip flex flex-wrap items-center gap-x-4 gap-y-1.5 tabular-nums">
                     <div className="flex items-center gap-1.5">
-                      <TrendingUp size={14} className="text-amber-500" />
+                      <TrendingUp size={14} className="text-[var(--warning)]" />
                       <span>
                         Bullet:{' '}
-                        <strong>
+                        <strong className="font-mono text-[var(--text-primary)]">
                           {(profile.profile.bullet?.gamesPlayed ?? 0) === 0
                             ? '—'
                             : `${profile.profile.bullet?.rating ?? 400}${(profile.profile.bullet?.rd ?? 350) > 110 ? '?' : ''}`}
@@ -1886,10 +1895,10 @@ export default function ChessPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <TrendingUp size={14} className="text-sky-500" />
+                      <TrendingUp size={14} className="text-[var(--info)]" />
                       <span>
                         Blitz:{' '}
-                        <strong>
+                        <strong className="font-mono text-[var(--text-primary)]">
                           {(profile.profile.blitz?.gamesPlayed ?? 0) === 0
                             ? '—'
                             : `${profile.profile.blitz?.rating ?? 400}${(profile.profile.blitz?.rd ?? 350) > 110 ? '?' : ''}`}
@@ -1897,10 +1906,10 @@ export default function ChessPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <TrendingUp size={14} className="text-emerald-500" />
+                      <TrendingUp size={14} className="text-[var(--success)]" />
                       <span>
                         Rapid:{' '}
-                        <strong>
+                        <strong className="font-mono text-[var(--text-primary)]">
                           {(profile.profile.rapid?.gamesPlayed ?? 0) === 0
                             ? '—'
                             : `${profile.profile.rapid?.rating ?? 400}${(profile.profile.rapid?.rd ?? 350) > 110 ? '?' : ''}`}
@@ -1908,9 +1917,9 @@ export default function ChessPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Star size={14} className="text-amber-500 fill-amber-400" />
+                      <Star size={14} className="text-[var(--warning)] fill-current" />
                       <span>
-                        Stars: <strong data-testid="setup-total-stars">{profile.profile.totalStars ?? 0}</strong>
+                        Stars: <strong className="font-mono text-[var(--text-primary)]" data-testid="setup-total-stars">{profile.profile.totalStars ?? 0}</strong>
                       </span>
                     </div>
                   </div>
@@ -1929,15 +1938,16 @@ export default function ChessPage() {
       {showMovesDrawer && (
         <div className="chess-drawer-overlay" onClick={() => setShowMovesDrawer(false)}>
           <div className="chess-drawer-content" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
-              <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-subtle)]">
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
                 Move List ({history.length} moves)
               </span>
               <button
                 onClick={() => setShowMovesDrawer(false)}
-                className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-mono text-xs"
+                aria-label="Close moves drawer"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto max-h-[45vh]">
@@ -1951,26 +1961,26 @@ export default function ChessPage() {
       {showResignConfirm && (
         <div className="chess-drawer-overlay flex items-center justify-center p-4" onClick={() => setShowResignConfirm(false)}>
           <div
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-w-sm w-full shadow-2xl"
+            className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 max-w-sm w-full shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3 mb-3 text-rose-600 dark:text-rose-400">
-              <AlertTriangle size={24} />
-              <h3 className="font-mono font-bold text-sm uppercase tracking-wider">Confirm Resignation</h3>
+            <div className="flex items-center gap-3 mb-3 text-[var(--danger)]">
+              <AlertTriangle size={22} className="shrink-0" />
+              <h3 className="font-bold text-base font-display text-[var(--text-primary)]">Confirm Resignation</h3>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mb-5 font-mono">
+            <p className="text-xs text-[var(--text-secondary)] mb-5 leading-relaxed">
               Are you sure you want to resign this game? The engine will be awarded the victory.
             </p>
-            <div className="flex items-center justify-end gap-2 font-mono text-xs">
+            <div className="flex items-center justify-end gap-2 text-xs">
               <button
                 onClick={() => setShowResignConfirm(false)}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-[var(--text-primary)] font-medium"
               >
                 Cancel
               </button>
               <button
                 onClick={handleResign}
-                className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--danger)] hover:opacity-90 text-white font-semibold"
               >
                 Yes, Resign
               </button>
@@ -1983,79 +1993,80 @@ export default function ChessPage() {
       {showSettingsModal && (
         <div className="chess-drawer-overlay flex items-center justify-center p-4" onClick={() => setShowSettingsModal(false)}>
           <div
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-w-sm w-full shadow-2xl"
+            className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 max-w-sm w-full shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Settings2 size={16} />
-                <h3 className="font-mono font-bold text-xs uppercase tracking-wider">Board & Rotation Settings</h3>
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-subtle)]">
+              <div className="flex items-center gap-2 text-[var(--text-primary)]">
+                <Settings2 size={16} className="text-[var(--accent)]" />
+                <h3 className="font-bold text-sm font-display">Board & Rotation Settings</h3>
               </div>
               <button
                 onClick={() => setShowSettingsModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-mono text-xs"
+                aria-label="Close board settings"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="flex flex-col gap-3 text-xs font-mono">
-              <label className="flex items-start gap-2.5 cursor-pointer">
+            <div className="flex flex-col gap-3 text-xs">
+              <label className="min-h-[44px] flex items-start gap-2.5 cursor-pointer py-1">
                 <input
                   type="checkbox"
                   checked={autoOrient}
                   onChange={(e) => handleToggleAutoOrient(e.target.checked)}
-                  className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                  className="mt-0.5 w-4 h-4 rounded accent-[var(--accent)]"
                 />
                 <div>
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">Auto-orient to my colour</div>
-                  <div className="text-[10px] text-slate-500">Board automatically shows your pieces at the bottom (Default: ON)</div>
+                  <div className="font-semibold text-[var(--text-primary)]">Auto-orient to my colour</div>
+                  <div className="text-xs text-[var(--text-muted)]">Board automatically shows your pieces at the bottom (Default: ON)</div>
                 </div>
               </label>
 
-              <label className="flex items-start gap-2.5 cursor-pointer">
+              <label className="min-h-[44px] flex items-start gap-2.5 cursor-pointer py-1">
                 <input
                   type="checkbox"
                   checked={rotateEveryMove}
                   onChange={(e) => handleToggleRotateEveryMove(e.target.checked)}
-                  className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                  className="mt-0.5 w-4 h-4 rounded accent-[var(--accent)]"
                 />
                 <div>
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">Rotate board every move</div>
-                  <div className="text-[10px] text-slate-500">Pass-and-play hotseat mode only (does not rotate in engine matches)</div>
+                  <div className="font-semibold text-[var(--text-primary)]">Rotate board every move</div>
+                  <div className="text-xs text-[var(--text-muted)]">Pass-and-play hotseat mode only (does not rotate in engine matches)</div>
                 </div>
               </label>
 
-              <label className="flex items-start gap-2.5 cursor-pointer">
+              <label className="min-h-[44px] flex items-start gap-2.5 cursor-pointer py-1">
                 <input
                   type="checkbox"
                   checked={soundEnabled}
                   onChange={(e) => setSoundEnabled(e.target.checked)}
-                  className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                  className="mt-0.5 w-4 h-4 rounded accent-[var(--accent)]"
                 />
                 <div>
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">Sound effects</div>
-                  <div className="text-[10px] text-slate-500">Play audio clicks on moves and captures</div>
+                  <div className="font-semibold text-[var(--text-primary)]">Sound effects</div>
+                  <div className="text-xs text-[var(--text-muted)]">Play audio clicks on moves and captures</div>
                 </div>
               </label>
 
-              <label className={`flex items-start gap-2.5 ${timeControl !== 'unlimited' ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}>
+              <label className={`min-h-[44px] flex items-start gap-2.5 py-1 ${timeControl !== 'unlimited' ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}>
                 <input
                   type="checkbox"
                   checked={timeControl === 'unlimited' && takebackEnabled}
                   disabled={timeControl !== 'unlimited'}
                   onChange={(e) => setTakebackEnabled(e.target.checked)}
-                  className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                  className="mt-0.5 w-4 h-4 rounded accent-[var(--accent)]"
                 />
                 <div>
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">
-                    Allow takebacks {timeControl !== 'unlimited' && <span className="text-[11px] text-amber-500 font-normal ml-1">(Disabled in rated matches)</span>}
+                  <div className="font-semibold text-[var(--text-primary)]">
+                    Allow takebacks {timeControl !== 'unlimited' && <span className="text-xs text-[var(--warning)] font-normal ml-1">(Disabled in rated matches)</span>}
                   </div>
-                  <div className="text-[10px] text-slate-500">Enable undoing moves against the engine (unrated / unlimited only)</div>
+                  <div className="text-xs text-[var(--text-muted)]">Enable undoing moves against the engine (unrated / unlimited only)</div>
                 </div>
               </label>
 
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="pt-3 border-t border-[var(--border-subtle)]">
                 <BoardThemePicker
                   selectedThemeId={boardThemeId}
                   onSelectTheme={handleSelectBoardTheme}
@@ -2067,7 +2078,7 @@ export default function ChessPage() {
             <div className="mt-5 flex justify-end">
               <button
                 onClick={() => setShowSettingsModal(false)}
-                className="px-4 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-xs font-mono font-bold"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold transition-colors"
               >
                 Done
               </button>
@@ -2152,9 +2163,9 @@ function GameHistory({ profile, onReviewGame }) {
 
   if (loading) return <div className="chess-loading max-w-6xl mx-auto w-full">Loading game history…</div>;
   if (!games.length) return (
-    <div className="max-w-6xl mx-auto w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-10 text-center space-y-2 shadow-sm">
-      <Clock size={32} className="mx-auto text-slate-400" />
-      <p className="text-sm font-mono text-slate-500 dark:text-slate-400">No games yet. Play your first game!</p>
+    <div className="max-w-6xl mx-auto w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center space-y-2">
+      <Clock size={32} className="mx-auto text-[var(--text-muted)]" />
+      <p className="text-sm text-[var(--text-secondary)]">No games yet. Play your first game!</p>
     </div>
   );
 
@@ -2162,9 +2173,9 @@ function GameHistory({ profile, onReviewGame }) {
     <div className="chess-history max-w-6xl mx-auto w-full space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="chess-section-title mb-0">Recent Games</h3>
-        <span className="text-xs font-mono text-slate-500">{games.length} Recorded</span>
+        <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">{games.length} Recorded</span>
       </div>
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="chess-history-table">
             <thead>
@@ -2188,27 +2199,27 @@ function GameHistory({ profile, onReviewGame }) {
                 const hasAnalysis = Boolean(g.analysis?.completedAt);
                 const oppText = g.opponentName ? `${g.opponentName} (${g.opponentElo})` : `${g.opponentElo}`;
                 return (
-                  <tr key={g._id} className={`chess-history-row ${cls} hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors`}>
+                  <tr key={g._id} className={`chess-history-row ${cls} hover:bg-[var(--bg-elevated)] transition-colors`}>
                     <td><span className={`chess-result-badge ${cls}`}>{label}</span></td>
                     <td style={{ textTransform: 'capitalize' }}>{g.color}</td>
                     <td>
-                      <span>{oppText}</span>
+                      <span className="font-mono tabular-nums">{oppText}</span>
                       {g.starsEarned > 0 && (
-                        <span className="ml-1.5 text-amber-500 font-bold" title={`${g.starsEarned} star(s) earned`}>
+                        <span className="ml-1.5 text-[var(--warning)] font-bold" title={`${g.starsEarned} star(s) earned`}>
                           {'★'.repeat(g.starsEarned)}
                         </span>
                       )}
                     </td>
-                    <td>{g.timeControl}</td>
+                    <td className="font-mono tabular-nums">{g.timeControl}</td>
                     <td style={{ textTransform: 'capitalize' }}>{g.outcomeReason?.replace('_', ' ')}</td>
-                    <td className={`chess-elo-delta ${g.eloChange >= 0 ? 'positive' : 'negative'}`}>
+                    <td className={`chess-elo-delta font-mono tabular-nums ${g.eloChange >= 0 ? 'positive' : 'negative'}`}>
                       {sign}{g.eloChange}
                     </td>
                     <td>
                       <button
                         type="button"
                         onClick={() => openGameForReview(g._id)}
-                        className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 border border-sky-500/30 transition-colors"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] border border-[var(--accent-border)] transition-colors"
                       >
                         {hasAnalysis ? 'Review' : 'Analyze'}
                       </button>
@@ -2239,9 +2250,9 @@ function LeaksPanel({ onSelectLesson }) {
   if (loading) return <div className="chess-loading max-w-6xl mx-auto w-full">Analyzing recurring tactical leaks…</div>;
   if (!leaksData || leaksData.totalMistakesAnalyzed === 0) {
     return (
-      <div className="max-w-6xl mx-auto w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-10 text-center space-y-2 shadow-sm">
-        <ShieldAlert size={32} className="mx-auto text-slate-400" />
-        <p className="text-sm font-mono text-slate-500 dark:text-slate-400">
+      <div className="max-w-6xl mx-auto w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center space-y-2">
+        <ShieldAlert size={32} className="mx-auto text-[var(--text-muted)]" />
+        <p className="text-sm text-[var(--text-secondary)]">
           No mistakes detected yet. Play and review games to build your tactical leaks profile.
         </p>
       </div>
@@ -2253,15 +2264,15 @@ function LeaksPanel({ onSelectLesson }) {
   return (
     <div className="space-y-6 max-w-6xl mx-auto w-full">
       {/* Top 3 Leaks Banner */}
-      <div className="p-6 rounded-2xl border border-rose-500/30 bg-rose-500/5 shadow-sm space-y-4 font-mono">
-        <div className="flex items-center justify-between">
+      <div className="p-5 sm:p-6 rounded-2xl border border-[var(--danger-border)] bg-[var(--bg-surface)] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-rose-500" />
-            <h3 className="text-base font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-              Primary Tactical Leaks // Top 3
+            <AlertTriangle className="w-5 h-5 text-[var(--danger)] shrink-0" />
+            <h3 className="text-base font-bold font-display text-[var(--danger)]">
+              Primary Tactical Leaks — Top 3
             </h3>
           </div>
-          <span className="text-xs text-rose-500 font-bold">
+          <span className="text-xs text-[var(--danger)] font-semibold font-mono tabular-nums">
             {totalMistakesAnalyzed} Mistakes Analyzed
           </span>
         </div>
@@ -2270,18 +2281,18 @@ function LeaksPanel({ onSelectLesson }) {
           {top3.map((leak, idx) => (
             <div
               key={leak.key}
-              className="p-4 rounded-xl border border-rose-500/20 bg-white dark:bg-slate-900/80 space-y-2.5 flex flex-col justify-between"
+              className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2.5 flex flex-col justify-between"
             >
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-slate-800 dark:text-slate-100">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[var(--text-primary)]">
                     #{idx + 1} {leak.label}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-rose-500/20 text-rose-500 font-bold">
+                  <span className="px-2 py-0.5 rounded-lg text-xs bg-[var(--danger-soft)] text-[var(--danger)] font-semibold font-mono tabular-nums shrink-0">
                     {leak.count}x
                   </span>
                 </div>
-                <p className="text-xs font-sans text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {leak.tip}
                 </p>
               </div>
@@ -2291,10 +2302,10 @@ function LeaksPanel({ onSelectLesson }) {
                   type="button"
                   data-testid={`leak-study-btn-${leak.key}`}
                   onClick={() => onSelectLesson?.(leak.recommendedLessonId)}
-                  className="w-full mt-2 py-2 px-3 rounded-lg border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 font-mono text-[11px] font-bold flex items-center justify-between transition-colors shadow-sm"
+                  className="w-full min-h-[44px] mt-2 py-2 px-3 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] text-[var(--accent)] text-xs font-semibold flex items-center justify-between transition-colors"
                 >
                   <span className="truncate">Study: {leak.recommendedLessonTitle}</span>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0 ml-1.5" />
+                  <ArrowRight className="w-4 h-4 shrink-0 ml-1.5" />
                 </button>
               )}
             </div>
@@ -2305,7 +2316,7 @@ function LeaksPanel({ onSelectLesson }) {
       {/* Full Leak Distribution Table */}
       <div className="chess-history space-y-3">
         <h3 className="chess-section-title mb-0">All Tracked Tactical Mistake Patterns</h3>
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 shadow-sm overflow-hidden">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="chess-history-table">
               <thead>
@@ -2317,12 +2328,12 @@ function LeaksPanel({ onSelectLesson }) {
               </thead>
               <tbody>
                 {rankedLeaks.map((l) => (
-                  <tr key={l.key} className="chess-history-row hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
-                    <td className="font-bold text-slate-800 dark:text-slate-200">{l.label}</td>
+                  <tr key={l.key} className="chess-history-row hover:bg-[var(--bg-elevated)] transition-colors">
+                    <td className="font-semibold text-[var(--text-primary)]">{l.label}</td>
                     <td>
-                      <span className="font-bold text-rose-500">{l.count} occurrences</span>
+                      <span className="font-semibold font-mono tabular-nums text-[var(--danger)]">{l.count} occurrences</span>
                     </td>
-                    <td className="text-xs font-sans text-slate-600 dark:text-slate-400">{l.tip}</td>
+                    <td className="text-xs text-[var(--text-secondary)]">{l.tip}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2338,9 +2349,9 @@ function LeaksPanel({ onSelectLesson }) {
 function ProfilePanel({ profile, loading }) {
   if (loading) return <div className="chess-loading max-w-6xl mx-auto w-full">Loading profile…</div>;
   if (!profile) return (
-    <div className="max-w-6xl mx-auto w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-10 text-center space-y-2 shadow-sm">
-      <User size={32} className="mx-auto text-slate-400" />
-      <p className="text-sm font-mono text-slate-500 dark:text-slate-400">No profile yet — play a game first!</p>
+    <div className="max-w-6xl mx-auto w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center space-y-2">
+      <User size={32} className="mx-auto text-[var(--text-muted)]" />
+      <p className="text-sm text-[var(--text-secondary)]">No profile yet — play a game first!</p>
     </div>
   );
 
@@ -2369,45 +2380,45 @@ function ProfilePanel({ profile, loading }) {
   return (
     <div className="chess-profile-panel max-w-6xl mx-auto w-full space-y-5" data-testid="profile-overview-card">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <h3 className="chess-section-title mb-0"><Trophy size={18} className="text-amber-500" /> Chess Profile</h3>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-mono font-bold self-start sm:self-auto">
-          <Star size={14} className="fill-amber-400 text-amber-400" />
+        <h3 className="chess-section-title mb-0"><Trophy size={18} className="text-[var(--accent)]" /> Chess Profile</h3>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] text-[var(--warning)] text-xs font-mono tabular-nums font-semibold self-start sm:self-auto">
+          <Star size={14} className="fill-current" />
           <span>{totalStars || 0} Bot &amp; GM Stars Earned</span>
         </div>
       </div>
 
       {/* Category Ratings Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono">
-        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between">
           <div>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Bullet (1+1)</span>
-            <span className="text-xl font-black text-slate-900 dark:text-white">
+            <span className="text-xs text-[var(--text-muted)] block">Bullet (1+1)</span>
+            <span className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
               {bullet?.rating ?? 400}{(bullet?.rd ?? 350) > 110 ? '?' : ''}
             </span>
           </div>
-          <span className="text-[11px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 font-bold">
+          <span className="text-xs px-2.5 py-0.5 rounded-lg bg-[var(--warning-soft)] text-[var(--warning)] font-mono tabular-nums font-semibold">
             {bullet?.gamesPlayed || 0}G
           </span>
         </div>
-        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm flex items-center justify-between">
+        <div className="p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between">
           <div>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Blitz (3+2 / 5+0)</span>
-            <span className="text-xl font-black text-slate-900 dark:text-white">
+            <span className="text-xs text-[var(--text-muted)] block">Blitz (3+2 / 5+0)</span>
+            <span className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
               {blitz?.rating ?? 400}{(blitz?.rd ?? 350) > 110 ? '?' : ''}
             </span>
           </div>
-          <span className="text-[11px] px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-500 font-bold">
+          <span className="text-xs px-2.5 py-0.5 rounded-lg bg-[var(--info-soft)] text-[var(--info)] font-mono tabular-nums font-semibold">
             {blitz?.gamesPlayed || 0}G
           </span>
         </div>
-        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm flex items-center justify-between">
+        <div className="p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between">
           <div>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400 block">Rapid (10+0 / 15+10)</span>
-            <span className="text-xl font-black text-slate-900 dark:text-white">
+            <span className="text-xs text-[var(--text-muted)] block">Rapid (10+0 / 15+10)</span>
+            <span className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]">
               {rapid?.rating ?? rating ?? 400}{(rapid?.rd ?? 350) > 110 ? '?' : ''}
             </span>
           </div>
-          <span className="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 font-bold">
+          <span className="text-xs px-2.5 py-0.5 rounded-lg bg-[var(--success-soft)] text-[var(--success)] font-mono tabular-nums font-semibold">
             {rapid?.gamesPlayed || 0}G
           </span>
         </div>
@@ -2425,7 +2436,7 @@ function ProfilePanel({ profile, loading }) {
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Tactics Rating</span>
-          <span className="chess-stat-value text-amber-500">{puzzleRating || 400}</span>
+          <span className="chess-stat-value text-[var(--warning)]">{puzzleRating || 400}</span>
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Peak Tactics</span>
@@ -2433,11 +2444,11 @@ function ProfilePanel({ profile, loading }) {
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Puzzles Solved</span>
-          <span className="chess-stat-value text-emerald-500">{puzzlesSolved || 0}</span>
+          <span className="chess-stat-value text-[var(--success)]">{puzzlesSolved || 0}</span>
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Lessons Mastered</span>
-          <span className="chess-stat-value text-emerald-500" data-testid="profile-lessons-mastered">
+          <span className="chess-stat-value text-[var(--success)]" data-testid="profile-lessons-mastered">
             {masteredLessonsCount || 0} / {lessonDenom}
           </span>
         </div>
@@ -2463,22 +2474,25 @@ function ProfilePanel({ profile, loading }) {
         </div>
         <div className="chess-stat-card">
           <span className="chess-stat-label">Streak</span>
-          <span className="chess-stat-value">{currentStreak} 🔥</span>
+          <span className="chess-stat-value flex items-center gap-1.5">
+            <span>{currentStreak}</span>
+            <TrendingUp size={16} className="text-[var(--accent)]" />
+          </span>
         </div>
       </div>
 
       {/* Rating Ladder Progress Bar (calibrated past 2400 up to 3000) */}
-      <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm space-y-2.5 font-mono">
+      <div className="p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-bold text-slate-700 dark:text-slate-200">
+          <span className="font-semibold text-[var(--text-primary)]">
             Rating Scale Progress (400 – {MAX_RATING_BAR_ELO} Elo)
           </span>
-          <span className="font-bold text-sky-500">
+          <span className="font-bold font-mono tabular-nums text-[var(--accent)]">
             {rating || 400} / {MAX_RATING_BAR_ELO}
           </span>
         </div>
         <div
-          className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"
+          className="w-full h-2.5 rounded-full bg-[var(--bg-inset)] overflow-hidden"
           role="progressbar"
           aria-valuenow={rating || 400}
           aria-valuemin={400}
@@ -2486,13 +2500,13 @@ function ProfilePanel({ profile, loading }) {
           data-testid="chess-rating-progressbar"
         >
           <div
-            className="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-amber-500 rounded-full transition-all"
+            className="h-full bg-[var(--accent)] rounded-full transition-all"
             style={{
               width: `${Math.min(100, Math.max(2, Math.round((((rating || 400) - 400) / (MAX_RATING_BAR_ELO - 400)) * 100)))}%`,
             }}
           />
         </div>
-        <div className="flex items-center justify-between text-[10px] text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono tabular-nums text-[var(--text-muted)]">
           <span>400 Beginner</span>
           <span>1320 Engine Floor</span>
           <span>2400 Master</span>
@@ -2507,7 +2521,7 @@ function ProfilePanel({ profile, loading }) {
 // ─── MoveList Helper ──────────────────────────────────────────────────────────
 function MoveList({ history }) {
   if (!history || history.length === 0) {
-    return <p className="text-xs font-mono text-slate-400 italic py-2">No moves played yet.</p>;
+    return <p className="text-xs text-[var(--text-muted)] italic py-2">No moves played yet.</p>;
   }
   const movePairs = [];
   for (let i = 0; i < history.length; i += 2) {
@@ -2519,15 +2533,15 @@ function MoveList({ history }) {
   }
 
   return (
-    <div className="flex flex-col gap-0.5 text-xs font-mono">
+    <div className="flex flex-col gap-0.5 text-xs font-mono tabular-nums">
       {movePairs.map((pair) => (
         <div
           key={pair.num}
-          className="grid grid-cols-[2rem_1fr_1fr] gap-1 items-center py-0.5 px-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+          className="grid grid-cols-[2rem_1fr_1fr] gap-1 items-center py-0.5 px-1.5 rounded-lg hover:bg-[var(--bg-elevated)] transition-colors"
         >
-          <span className="text-slate-400 text-[11px]">{pair.num}.</span>
-          <span className="font-semibold text-slate-800 dark:text-slate-200">{pair.white?.san}</span>
-          <span className="font-semibold text-slate-700 dark:text-slate-300">{pair.black?.san || ''}</span>
+          <span className="text-[var(--text-muted)] text-xs">{pair.num}.</span>
+          <span className="font-semibold text-[var(--text-primary)]">{pair.white?.san}</span>
+          <span className="font-semibold text-[var(--text-secondary)]">{pair.black?.san || ''}</span>
         </div>
       ))}
     </div>
@@ -2549,11 +2563,11 @@ function PlayerBar({
   return (
     <div className={`chess-player-bar ${isActive ? 'active-turn' : ''}`}>
       <div className="flex items-center gap-2 min-w-0">
-        <div className="w-5 h-5 rounded bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0">
-          {isBot ? <Bot size={13} className="text-sky-500" /> : <User size={13} className="text-emerald-500" />}
+        <div className="w-5 h-5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
+          {isBot ? <Bot size={13} className="text-[var(--accent)]" /> : <User size={13} className="text-[var(--success)]" />}
         </div>
-        <span className="font-bold truncate text-slate-900 dark:text-slate-100">{name}</span>
-        {sub && <span className="text-[10px] text-slate-500 truncate hidden sm:inline">({sub})</span>}
+        <span className="font-semibold truncate text-[var(--text-primary)]">{name}</span>
+        {sub && <span className="text-xs text-[var(--text-muted)] truncate hidden sm:inline">({sub})</span>}
         {/* Captured display */}
         <div className="flex items-center gap-0.5 ml-1">
           {capturedPieces.map((p, i) => (
@@ -2562,25 +2576,23 @@ function PlayerBar({
             </span>
           ))}
           {advantage > 0 && (
-            <span className="text-[10px] font-bold text-emerald-500 ml-1 font-mono">+{advantage}</span>
+            <span className="text-xs font-semibold text-[var(--success)] ml-1 font-mono tabular-nums">+{advantage}</span>
           )}
         </div>
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
         {isThinking && (
-          <span className="flex items-center gap-1 text-[10px] text-sky-500 font-mono">
+          <span className="flex items-center gap-1.5 text-xs text-[var(--accent)] font-mono">
             <span className="spinner-dot" />
             <span className="hidden sm:inline">Thinking...</span>
           </span>
         )}
         <div
-          className={`px-2 py-0.5 rounded font-mono font-bold text-xs sm:text-sm tracking-wide transition-colors ${
+          className={`px-2.5 py-0.5 rounded-lg font-mono tabular-nums font-bold text-xs sm:text-sm tracking-wide transition-colors ${
             isActive
-              ? isBot
-                ? 'bg-slate-900 text-white dark:bg-sky-400 dark:text-slate-950 ring-2 ring-sky-500/30'
-                : 'bg-slate-900 text-white dark:bg-emerald-400 dark:text-slate-950 ring-2 ring-emerald-500/30'
-              : 'bg-slate-200/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300'
+              ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+              : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
           }`}
         >
           {formatClock(clockMs)}

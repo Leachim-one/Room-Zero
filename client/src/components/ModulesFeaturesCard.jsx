@@ -17,19 +17,24 @@ function FeatureSwitch({ checked, disabled, onClick, testId, label }) {
       data-testid={testId}
       disabled={disabled}
       onClick={onClick}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
+      className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
         disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'
-      } ${
-        checked
-          ? 'bg-sky-600 border-sky-500'
-          : 'bg-slate-300 dark:bg-slate-700 border-slate-400/50 dark:border-slate-600'
       }`}
     >
       <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
-          checked ? 'translate-x-6' : 'translate-x-1'
+        aria-hidden="true"
+        className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${
+          checked
+            ? 'bg-[var(--accent)] border-[var(--accent)]'
+            : 'bg-[var(--bg-inset)] border-[var(--border-default)]'
         }`}
-      />
+      >
+        <span
+          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
+            checked ? 'translate-x-6' : 'translate-x-1'
+          }`}
+        />
+      </span>
     </button>
   );
 }
@@ -72,16 +77,16 @@ export default function ModulesFeaturesCard() {
   return (
     <div
       data-testid="settings-features-card"
-      className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-5"
+      className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <SlidersHorizontal className="w-5 h-5 text-sky-500 shrink-0 mt-0.5" />
+          <SlidersHorizontal className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
           <div>
-            <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
+            <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
               Modules and Features
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
               Show or hide optional modules and sections across the navigation bar, Dashboard, Calendar, and mentor context without deleting any progress.
             </p>
           </div>
@@ -93,19 +98,19 @@ export default function ModulesFeaturesCard() {
             data-testid="feature-enable-all-btn"
             disabled={saving}
             onClick={handleEnableAll}
-            className="px-3 py-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 font-mono text-xs font-bold uppercase flex items-center gap-1.5 disabled:opacity-50 shrink-0 transition-colors"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] text-[var(--accent)] text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 shrink-0 transition-colors"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-4 h-4" />
             <span>Enable All</span>
           </button>
         )}
       </div>
 
       {/* Live Navigation Preview */}
-      <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 space-y-2">
-        <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-500">
+      <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+        <div className="flex items-center justify-between text-xs text-[var(--text-muted)] font-medium">
           <span>Live Navigation Preview</span>
-          <span>
+          <span className="tabular-nums">
             {previewNavItems.length} item{previewNavItems.length === 1 ? '' : 's'} visible + Settings
           </span>
         </div>
@@ -117,12 +122,12 @@ export default function ModulesFeaturesCard() {
             <span
               key={item.id}
               data-testid={`nav-preview-${item.key}`}
-              className="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200"
+              className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)]"
             >
               {item.label}
             </span>
           ))}
-          <span className="px-2.5 py-1 rounded-md bg-slate-200/70 dark:bg-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-400">
+          <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-inset)] text-xs text-[var(--text-muted)]">
             Settings
           </span>
         </div>
@@ -136,19 +141,19 @@ export default function ModulesFeaturesCard() {
             <div
               key={group.id}
               data-testid={`feature-group-${group.id}`}
-              className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 space-y-3"
+              className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3"
             >
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                    <span className="text-sm font-bold text-[var(--text-primary)]">
                       {group.label}
                     </span>
-                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                    <span className="text-xs px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
                       {group.category}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">
                     {group.description}
                   </p>
                 </div>
@@ -163,7 +168,7 @@ export default function ModulesFeaturesCard() {
               </div>
 
               {group.children.length > 0 && (
-                <div className="pl-3 sm:pl-4 pt-2 border-t border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                <div className="pl-3 sm:pl-4 pt-2.5 border-t border-[var(--border-subtle)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {group.children.map((child) => {
                     const childEffectiveEnabled = isFeatureEnabled(child.id);
                     const disabledReason = !parentEnabled
@@ -173,17 +178,17 @@ export default function ModulesFeaturesCard() {
                       <div
                         key={child.id}
                         data-testid={`feature-item-${child.id}`}
-                        className={`p-3 rounded-lg border flex items-start justify-between gap-3 transition-opacity ${
+                        className={`p-3 rounded-xl border flex items-start justify-between gap-2 transition-opacity ${
                           parentEnabled
-                            ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
-                            : 'border-slate-200/60 dark:border-slate-800/50 bg-slate-100/60 dark:bg-slate-900/40 opacity-75'
+                            ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] opacity-75'
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                          <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
                             {child.shortLabel || child.label}
                           </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
+                          <div className="text-xs text-[var(--text-muted)] leading-snug mt-0.5">
                             {disabledReason || child.description}
                           </div>
                         </div>
@@ -206,10 +211,10 @@ export default function ModulesFeaturesCard() {
       </div>
 
       {/* Orthogonal Clarity Note: Toggles (Your Choice) vs Progression Unlocks */}
-      <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-start gap-2.5 text-[11px] text-slate-600 dark:text-slate-400">
-        <Info className="w-4 h-4 text-sky-500 shrink-0 mt-0.5" />
-        <span>
-          <strong>Feature Toggles vs. Progression Unlocks:</strong> These switches reflect your personal workspace layout choice and work independently of crucible day-based progression unlocks (or <code className="font-mono">UNLOCK_ALL</code>). Resetting training data keeps your toggles unchanged unless you explicitly check &ldquo;Also reset settings&rdquo;.
+      <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-start gap-2.5 text-xs text-[var(--text-secondary)]">
+        <Info className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+        <span className="leading-relaxed">
+          <strong className="text-[var(--text-primary)]">Feature Toggles vs. Progression Unlocks:</strong> These switches reflect your personal workspace layout choice and work independently of crucible day-based progression unlocks (or <code className="font-mono">UNLOCK_ALL</code>). Resetting training data keeps your toggles unchanged unless you explicitly check &ldquo;Also reset settings&rdquo;.
         </span>
       </div>
     </div>

@@ -17,10 +17,10 @@ export function BodyForgeLevelBar({
       <div
         id="bodyforge-level-bar"
         data-testid="bodyforge-level-bar"
-        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 animate-pulse"
+        className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[var(--r-lg)] p-4 animate-pulse"
       >
-        <div className="h-5 w-48 bg-slate-200 dark:bg-slate-800 rounded mb-2" />
-        <div className="h-2 w-full bg-slate-100 dark:bg-slate-800/70 rounded" />
+        <div className="h-5 w-48 bg-[var(--bg-elevated)] rounded mb-2" />
+        <div className="h-2 w-full bg-[var(--bg-elevated)] rounded" />
       </div>
     );
   }
@@ -52,40 +52,40 @@ export function BodyForgeLevelBar({
           if (onOpenSkillTree) onOpenSkillTree();
         }
       }}
-      className="w-full text-left bg-white dark:bg-slate-900 hover:border-orange-500/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:px-5 transition-all shadow-sm cursor-pointer space-y-3"
+      className="w-full text-left bg-[var(--bg-surface)] hover:border-[var(--accent-border)] border border-[var(--border-subtle)] rounded-[var(--r-lg)] p-4 sm:px-5 transition-colors shadow-[var(--shadow-sm)] cursor-pointer space-y-3"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-[var(--r-md)] bg-[var(--accent)] text-[var(--text-on-accent)] flex items-center justify-center font-bold font-mono text-base shadow-[var(--shadow-sm)] shrink-0">
             L{ratingData.overallLevel}
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-black text-sm text-slate-900 dark:text-white">
+              <span className="font-bold font-display text-sm text-[var(--text-primary)]">
                 Level {ratingData.overallLevel} — {ratingData.tier}
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-600 dark:text-orange-400 text-[10px] font-bold font-mono">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-tint)] border border-[var(--accent-border)] text-[var(--accent-text)] text-xs font-mono font-semibold tabular-nums">
                 {ratingData.rating} Rating
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold font-mono">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-xs font-mono font-semibold tabular-nums">
                 {ratingData.totalXp || 0} Total XP
               </span>
               {deloadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
-                  {deloadCount} Deload Active
+                <span className="px-2.5 py-0.5 rounded-full bg-[var(--warning-tint)] border border-[var(--warning-border)] text-[var(--warning-text)] text-xs font-semibold">
+                  {deloadCount} Deload active
                 </span>
               )}
             </div>
 
             {!compact && (
-              <div className="mt-1.5 flex items-center gap-2 max-w-md">
-                <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="mt-2 flex items-center gap-2 max-w-md">
+                <div className="flex-1 h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-500"
+                    className="h-full bg-[var(--accent)] rounded-full transition-all duration-500"
                     style={{ width: `${ratingData.progressPercent || 0}%` }}
                   />
                 </div>
-                <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                <span className="text-xs font-mono tabular-nums text-[var(--text-muted)] shrink-0">
                   {ratingData.progressPercent || 0}% to {ratingData.nextTierRating}
                 </span>
               </div>
@@ -100,30 +100,30 @@ export function BodyForgeLevelBar({
             e.stopPropagation();
             if (onOpenSkillTree) onOpenSkillTree();
           }}
-          className="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors self-start sm:self-center shrink-0"
+          className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold flex items-center gap-1.5 shadow-[var(--shadow-sm)] transition-colors self-start sm:self-center shrink-0"
         >
-          <GitBranch className="w-3.5 h-3.5" />
-          Open Skill Tree &amp; Movement Ladders
-          <ChevronRight className="w-3.5 h-3.5" />
+          <GitBranch className="w-4 h-4 shrink-0" />
+          <span>Skill tree &amp; ladders</span>
+          <ChevronRight className="w-4 h-4 shrink-0" />
         </button>
       </div>
 
       {/* Full 7-pattern strip only when not in compact mode */}
       {!compact && patterns.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-3 border-t border-[var(--border-subtle)]">
           {patterns.map((p) => (
             <div
               key={p.patternId}
-              className="p-2 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800/80 space-y-0.5"
+              className="p-2.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1"
             >
-              <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
+              <div className="flex items-center justify-between gap-1 text-xs font-medium text-[var(--text-muted)]">
                 <span className="truncate">{p.name}</span>
-                <span className="text-orange-600 dark:text-orange-400 font-mono">
+                <span className="text-[var(--accent-text)] font-mono tabular-nums font-semibold shrink-0">
                   L{p.currentLevel}/{p.maxLevel}
                 </span>
               </div>
-              <div className="text-[11px] font-bold text-slate-800 dark:text-slate-200 truncate flex items-center gap-1">
-                <Flame className="w-3 h-3 text-orange-500 shrink-0" />
+              <div className="text-xs font-semibold text-[var(--text-primary)] truncate flex items-center gap-1">
+                <Flame className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
                 <span className="truncate">{p.exerciseName}</span>
               </div>
             </div>

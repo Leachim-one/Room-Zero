@@ -42,19 +42,19 @@ export const DevFeedbackReportModal = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full max-w-3xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-5 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+      <div className="w-full max-w-3xl rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 sm:p-6 shadow-[var(--shadow-lg)] space-y-5 max-h-[90dvh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
+        <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)] shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
               <Terminal className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-                Improve Body Forge // Dev Feedback Report
+            <div className="min-w-0">
+              <h3 className="font-bold text-base text-[var(--text-primary)]">
+                Improve Body Forge — Developer Feedback Report
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Aggregated trainee feedback patterns compiled into a prompt for Antigravity.
               </p>
             </div>
@@ -63,7 +63,8 @@ export const DevFeedbackReportModal = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors shrink-0"
+            aria-label="Close developer feedback modal"
           >
             <X className="w-5 h-5" />
           </button>
@@ -72,28 +73,28 @@ export const DevFeedbackReportModal = ({ isOpen, onClose }) => {
         {/* Content Body */}
         <div className="flex-1 overflow-y-auto space-y-4 pr-1">
           {isLoading ? (
-            <div className="p-12 text-center text-xs text-slate-400 font-mono animate-pulse">
+            <div className="p-12 text-center text-xs text-[var(--text-secondary)] font-mono">
               Synthesizing trainee session logs and difficulty skew...
             </div>
           ) : (
             <>
               {/* Quick Summary Pill Bar */}
-              <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <span className="text-slate-400 block text-[10px] uppercase">Evaluated Sessions</span>
-                  <strong className="text-sm text-slate-900 dark:text-white">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center text-xs">
+                <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                  <span className="text-[var(--text-secondary)] block text-xs">Evaluated sessions</span>
+                  <strong className="text-sm font-mono tabular-nums text-[var(--text-primary)] mt-0.5 block">
                     {reportData?.metrics?.sessionsCount || 0}
                   </strong>
                 </div>
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <span className="text-slate-400 block text-[10px] uppercase">Too Easy / Hard</span>
-                  <strong className="text-sm text-orange-500">
+                <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                  <span className="text-[var(--text-secondary)] block text-xs">Too easy / hard</span>
+                  <strong className="text-sm font-mono tabular-nums text-[var(--accent)] mt-0.5 block">
                     {reportData?.metrics?.difficultyCounts?.too_easy || 0} / {reportData?.metrics?.difficultyCounts?.too_hard || 0}
                   </strong>
                 </div>
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <span className="text-slate-400 block text-[10px] uppercase">Discomfort Reports</span>
-                  <strong className="text-sm text-rose-500">
+                <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                  <span className="text-[var(--text-secondary)] block text-xs">Discomfort reports</span>
+                  <strong className="text-sm font-mono tabular-nums text-[var(--danger)] mt-0.5 block">
                     {Object.keys(reportData?.metrics?.discomfortCounts || {}).length}
                   </strong>
                 </div>
@@ -101,7 +102,7 @@ export const DevFeedbackReportModal = ({ isOpen, onClose }) => {
 
               {/* Formatted Markdown Box */}
               <div className="relative">
-                <pre className="p-4 rounded-2xl bg-slate-950 text-slate-300 font-mono text-xs whitespace-pre-wrap leading-relaxed overflow-x-auto border border-slate-800 max-h-[360px]">
+                <pre className="p-4 rounded-xl bg-[var(--bg-canvas)] text-[var(--text-primary)] font-mono text-xs whitespace-pre-wrap leading-relaxed overflow-x-auto border border-[var(--border-subtle)] max-h-[360px]">
                   {reportData?.markdown}
                 </pre>
               </div>
@@ -110,16 +111,16 @@ export const DevFeedbackReportModal = ({ isOpen, onClose }) => {
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
-          <span className="text-[11px] text-slate-400 font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border-subtle)] shrink-0">
+          <span className="text-xs text-[var(--text-secondary)]">
             Click copy to paste this report directly into the Antigravity prompt box.
           </span>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-colors"
             >
               Close
             </button>
@@ -128,9 +129,9 @@ export const DevFeedbackReportModal = ({ isOpen, onClose }) => {
               data-testid="copy-dev-report-btn"
               onClick={handleCopyMarkdown}
               disabled={isLoading || !reportData?.markdown}
-              className="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-orange-600/20 transition-all disabled:opacity-50"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-2 transition-colors disabled:opacity-50"
             >
-              {copied ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? 'Copied Prompt!' : 'Copy Markdown'}</span>
             </button>
           </div>

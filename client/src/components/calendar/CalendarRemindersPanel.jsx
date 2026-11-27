@@ -15,31 +15,31 @@ import {
 const CATEGORY_META = {
   document_expiry: {
     label: 'Document Expiry',
-    badge: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30',
+    badge: 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger-border)]',
   },
   birthday: {
     label: 'Birthday',
-    badge: 'bg-pink-500/15 text-pink-600 dark:text-pink-300 border-pink-500/30',
+    badge: 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   catholic: {
     label: 'Catholic',
-    badge: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30',
+    badge: 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   muslim: {
     label: 'Muslim Festival',
-    badge: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30',
+    badge: 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   milestone: {
     label: 'Milestone',
-    badge: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-500/30',
+    badge: 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   appointment: {
     label: 'Appointment',
-    badge: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30',
+    badge: 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
   custom: {
     label: 'Custom',
-    badge: 'bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30',
+    badge: 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
   },
 };
 
@@ -183,42 +183,42 @@ export function CalendarEventModal({
   return (
     <div
       data-testid="calendar-event-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <CalendarPlus className="w-5 h-5 text-sky-500" />
-            <h3 className="font-mono text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+      <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <CalendarPlus className="w-5 h-5 text-[var(--accent)] shrink-0" />
+            <h3 className="text-base font-bold font-display text-[var(--text-primary)] truncate">
               {initialEvent ? 'Edit Calendar Event' : 'Add Calendar Event & Reminders'}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
             aria-label="Close event modal"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Templates */}
-        <div className="space-y-1.5">
-          <div className="text-[10px] font-mono uppercase font-bold text-slate-500">
+        <div className="space-y-2">
+          <div className="text-xs font-semibold text-[var(--text-muted)]">
             Quick Templates
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {QUICK_TEMPLATES.map((t) => (
               <button
                 key={t.key}
                 type="button"
                 data-testid={`calendar-template-${t.key}`}
                 onClick={() => applyTemplate(t)}
-                className={`px-2.5 py-1 rounded-lg border font-mono text-[11px] font-bold transition-colors ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                   templateKey === t.key
-                    ? 'bg-sky-600 text-white border-sky-500'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-sky-500/50'
+                    ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                 }`}
               >
                 {t.label}
@@ -227,9 +227,9 @@ export function CalendarEventModal({
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-slate-500 mb-1">
+            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
               Title
             </label>
             <input
@@ -238,13 +238,13 @@ export function CalendarEventModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Nigerian Passport Renewal or Chinedu's Birthday"
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block font-mono text-[10px] font-bold uppercase text-slate-500 mb-1">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Date
               </label>
               <input
@@ -252,19 +252,19 @@ export function CalendarEventModal({
                 data-testid="calendar-event-date-input"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-slate-900 dark:text-white"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono tabular-nums text-base text-[var(--text-primary)]"
               />
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] font-bold uppercase text-slate-500 mb-1">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Category
               </label>
               <select
                 data-testid="calendar-event-category-select"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-slate-900 dark:text-white"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)]"
               >
                 <option value="custom">Custom</option>
                 <option value="document_expiry">Document Expiry</option>
@@ -277,14 +277,14 @@ export function CalendarEventModal({
             </div>
 
             <div>
-              <label className="block font-mono text-[10px] font-bold uppercase text-slate-500 mb-1">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Recurrence
               </label>
               <select
                 data-testid="calendar-event-recurrence-select"
                 value={recurrenceFreq}
                 onChange={(e) => setRecurrenceFreq(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-slate-900 dark:text-white"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)]"
               >
                 <option value="none">One-time</option>
                 <option value="yearly">Yearly</option>
@@ -295,12 +295,12 @@ export function CalendarEventModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <label className="inline-flex items-center gap-2 font-mono text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
+            <label className="min-h-[44px] inline-flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={allDay}
                 onChange={(e) => setAllDay(e.target.checked)}
-                className="rounded border-slate-300 dark:border-slate-700 text-sky-600"
+                className="w-4 h-4 rounded accent-[var(--accent)]"
               />
               <span>All-day (notifies around 09:00)</span>
             </label>
@@ -309,16 +309,16 @@ export function CalendarEventModal({
                 type="time"
                 value={time}
                 onChange={(e) => setTime(e.target.value)}
-                className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-slate-900 dark:text-white"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-mono tabular-nums text-base text-[var(--text-primary)]"
               />
             )}
           </div>
 
           {/* Multi-Lead Reminders Builder */}
-          <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] font-bold uppercase text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                <Bell className="w-3.5 h-3.5 text-sky-500" />
+          <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                <Bell className="w-4 h-4 text-[var(--accent)]" />
                 Notifications &amp; Lead Times (Default: 1 day before)
               </span>
               {reminders.length < 8 && (
@@ -331,19 +331,19 @@ export function CalendarEventModal({
                       { unit: 'hours', value: 2, channel: 'both', ringMode: false },
                     ])
                   }
-                  className="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-300 font-mono text-[10px] font-bold inline-flex items-center gap-1"
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] text-[var(--accent)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                 >
-                  <Plus className="w-3 h-3" /> Add Offset
+                  <Plus className="w-3.5 h-3.5" /> Add Offset
                 </button>
               )}
             </div>
 
-            <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
               {reminders.map((rem, idx) => (
                 <div
                   key={idx}
                   data-testid={`calendar-reminder-row-${idx}`}
-                  className="flex flex-wrap items-center gap-1.5 p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+                  className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                 >
                   <input
                     type="number"
@@ -356,7 +356,7 @@ export function CalendarEventModal({
                         prev.map((item, i) => (i === idx ? { ...item, value: val } : item))
                       );
                     }}
-                    className="w-16 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs"
+                    className="w-20 min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] font-mono tabular-nums text-base"
                   />
                   <select
                     value={rem.unit}
@@ -366,7 +366,7 @@ export function CalendarEventModal({
                         prev.map((item, i) => (i === idx ? { ...item, unit } : item))
                       );
                     }}
-                    className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs"
+                    className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base"
                   >
                     <option value="months">month(s) before</option>
                     <option value="weeks">week(s) before</option>
@@ -382,13 +382,13 @@ export function CalendarEventModal({
                         prev.map((item, i) => (i === idx ? { ...item, channel: ch } : item))
                       );
                     }}
-                    className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-[11px]"
+                    className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-base"
                   >
                     <option value="both">Telegram + App</option>
                     <option value="telegram">Telegram Only</option>
                     <option value="in_app">In-App Only</option>
                   </select>
-                  <label className="inline-flex items-center gap-1 px-1.5 py-1 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold cursor-pointer">
+                  <label className="min-h-[44px] inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[var(--warning-soft)] text-[var(--warning)] text-xs font-semibold cursor-pointer">
                     <input
                       type="checkbox"
                       checked={Boolean(rem.ringMode)}
@@ -398,17 +398,18 @@ export function CalendarEventModal({
                           prev.map((item, i) => (i === idx ? { ...item, ringMode: checked } : item))
                         );
                       }}
+                      className="w-4 h-4 accent-[var(--warning)]"
                     />
-                    <BellRing className="w-3 h-3" /> Ring
+                    <BellRing className="w-3.5 h-3.5" /> Ring
                   </label>
                   {reminders.length > 1 && (
                     <button
                       type="button"
                       onClick={() => setReminders((prev) => prev.filter((_, i) => i !== idx))}
-                      className="ml-auto p-1 text-slate-400 hover:text-rose-500"
+                      className="ml-auto min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)]"
                       aria-label="Remove reminder"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -417,7 +418,7 @@ export function CalendarEventModal({
           </div>
 
           <div>
-            <label className="block font-mono text-[10px] font-bold uppercase text-slate-500 mb-1">
+            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
               Notes (Optional)
             </label>
             <textarea
@@ -425,21 +426,21 @@ export function CalendarEventModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Location, reference number, gift idea..."
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white resize-none"
+              className="w-full px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base resize-none"
             />
           </div>
 
           {localError && (
-            <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 font-mono text-xs">
+            <div className="p-3 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger-border)] text-[var(--danger)] text-xs">
               {localError}
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-mono font-bold text-slate-600 dark:text-slate-300"
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Cancel
             </button>
@@ -447,7 +448,7 @@ export function CalendarEventModal({
               type="submit"
               data-testid="calendar-event-save-btn"
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-mono font-bold disabled:opacity-50"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] font-semibold disabled:opacity-50 transition-colors"
             >
               {saving ? 'Saving...' : initialEvent ? 'Update Event' : 'Save Event'}
             </button>
@@ -495,22 +496,23 @@ export function CalendarObservancesModal({
   return (
     <div
       data-testid="calendar-observances-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Globe className="w-5 h-5 text-amber-500" />
-            <h3 className="font-mono text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Globe className="w-5 h-5 text-[var(--warning)] shrink-0" />
+            <h3 className="text-base font-bold font-display text-[var(--text-primary)] truncate">
               Catholic &amp; Muslim Observances
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"
+            aria-label="Close observances modal"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--bg-elevated)] text-[var(--text-muted)] shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -549,30 +551,30 @@ export function CalendarObservancesModal({
           ].map((item) => (
             <label
               key={item.key}
-              className="flex items-start justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 cursor-pointer"
+              className="min-h-[44px] flex items-start justify-between gap-3 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] cursor-pointer"
             >
               <div>
-                <div className="font-bold text-slate-800 dark:text-slate-100">{item.title}</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{item.desc}</div>
+                <div className="font-semibold text-[var(--text-primary)]">{item.title}</div>
+                <div className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">{item.desc}</div>
               </div>
               <input
                 type="checkbox"
                 data-testid={`obs-toggle-${item.key}`}
                 checked={Boolean(form[item.key])}
                 onChange={() => toggle(item.key)}
-                className="mt-1 rounded border-slate-300 dark:border-slate-700 text-sky-600"
+                className="mt-1 w-4 h-4 rounded accent-[var(--accent)] shrink-0"
               />
             </label>
           ))}
 
-          <div className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60">
-            <span className="font-mono font-bold text-slate-700 dark:text-slate-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+            <span className="font-semibold text-[var(--text-primary)]">
               Default Advance Notice (Observances)
             </span>
             <select
               value={form.defaultLeadDays}
               onChange={(e) => setForm((p) => ({ ...p, defaultLeadDays: Number(e.target.value) }))}
-              className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs"
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-base"
             >
               <option value={0}>Same day</option>
               <option value={1}>1 day before (Default)</option>
@@ -581,7 +583,7 @@ export function CalendarObservancesModal({
             </select>
           </div>
 
-          <div className="p-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-[11px] font-mono text-emerald-700 dark:text-emerald-300 flex items-start gap-2">
+          <div className="p-3 rounded-xl border border-[var(--success-border)] bg-[var(--success-soft)] text-xs text-[var(--success)] flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
               Novelty/internet days (e.g., Dog Day, Cat Day) are never added or notified.
@@ -589,11 +591,11 @@ export function CalendarObservancesModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-mono text-xs font-bold"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold"
           >
             Close
           </button>
@@ -602,7 +604,7 @@ export function CalendarObservancesModal({
             data-testid="obs-save-btn"
             disabled={saving}
             onClick={() => onSave(form)}
-            className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold disabled:opacity-50"
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold disabled:opacity-50 transition-colors"
           >
             {saving ? 'Saving...' : 'Save Subscriptions'}
           </button>
@@ -630,15 +632,15 @@ export default function CalendarRemindersPanel({
   return (
     <div
       data-testid="calendar-upcoming-section"
-      className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] space-y-5"
+      className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            <Bell className="w-4 h-4 text-sky-500" />
+          <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)] font-display">
+            <Bell className="w-4 h-4 text-[var(--accent)]" />
             <span>Scheduled Events, Reminders &amp; Observances</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-[var(--text-muted)] mt-1">
             Track passport expiries, birthdays, and Catholic &amp; Muslim dates with Telegram multi-lead alerts (default 1 day before).
           </p>
         </div>
@@ -646,42 +648,42 @@ export default function CalendarRemindersPanel({
           <button
             type="button"
             onClick={onOpenObservances}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-xs font-bold"
+            className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)]"
           >
             Observances
           </button>
           <button
             type="button"
             onClick={() => onOpenNewEvent(todayKey)}
-            className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold inline-flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" /> Add Event
+            <Plus className="w-4 h-4" /> Add Event
           </button>
         </div>
       </div>
 
       {/* Due In-App Reminders */}
       {dueInAppReminders.length > 0 && (
-        <div className="p-3.5 rounded-xl border border-amber-500/35 bg-amber-500/10 space-y-2">
-          <div className="font-mono text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
+        <div className="p-3.5 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)] space-y-2">
+          <div className="text-xs font-semibold text-[var(--warning)]">
             Active Reminders ({dueInAppReminders.length})
           </div>
           <div className="space-y-1.5">
             {dueInAppReminders.slice(0, 5).map((r) => (
               <div
                 key={r._id || r.id}
-                className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-white/80 dark:bg-slate-900/80 border border-amber-500/20 text-xs font-mono"
+                className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--warning-border)] text-xs"
               >
                 <div>
-                  <span className="font-bold text-slate-900 dark:text-white">{r.title}</span>
-                  <span className="text-slate-500 dark:text-slate-400 ml-2">
+                  <span className="font-semibold text-[var(--text-primary)]">{r.title}</span>
+                  <span className="text-[var(--text-muted)] ml-2 font-mono tabular-nums">
                     ({r.leadLabel} • {r.eventDate})
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onDismissReminder(r._id || r.id)}
-                  className="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-[10px] font-bold"
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)]"
                 >
                   Dismiss
                 </button>
@@ -694,11 +696,11 @@ export default function CalendarRemindersPanel({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Personal Events */}
         <div className="space-y-2.5">
-          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="text-xs font-semibold text-[var(--text-secondary)]">
             Personal Events &amp; Expiries ({upcomingEvents.length})
           </div>
           {upcomingEvents.length === 0 ? (
-            <div className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-500">
+            <div className="p-4 rounded-xl border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
               No personal events yet. Add a passport expiry, birthday, or appointment above.
             </div>
           ) : (
@@ -710,32 +712,32 @@ export default function CalendarRemindersPanel({
                   <div
                     key={ev.id || ev._id}
                     data-testid={`calendar-event-item-${ev.id || ev._id}`}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-1.5 text-xs"
+                    className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1.5 text-xs"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className={`px-1.5 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${cat.badge}`}>
+                          <span className={`px-2 py-0.5 rounded-md border text-xs font-medium ${cat.badge}`}>
                             {cat.label}
                           </span>
-                          <span className="font-mono text-[11px] font-bold text-slate-500">
+                          <span className="font-mono tabular-nums text-xs font-semibold text-[var(--text-muted)]">
                             {ev.date}
                           </span>
                           {ev.recurrence?.freq && ev.recurrence.freq !== 'none' && (
-                            <span className="font-mono text-[10px] text-sky-500 uppercase">
+                            <span className="text-xs text-[var(--accent)] capitalize">
                               · {ev.recurrence.freq}
                             </span>
                           )}
                         </div>
                         <div
-                          className={`font-bold text-slate-900 dark:text-white mt-1 ${
+                          className={`font-semibold text-sm text-[var(--text-primary)] mt-1 ${
                             ev.completed ? 'line-through opacity-60' : ''
                           }`}
                         >
                           {ev.title}
                         </div>
                         {remText && (
-                          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                          <div className="text-xs text-[var(--text-muted)] mt-0.5">
                             Alerts: {remText}
                           </div>
                         )}
@@ -745,29 +747,32 @@ export default function CalendarRemindersPanel({
                           type="button"
                           onClick={() => onToggleComplete(ev)}
                           title={ev.completed ? 'Reopen event' : 'Mark completed'}
-                          className={`p-1.5 rounded-lg border ${
+                          aria-label={ev.completed ? 'Reopen event' : 'Mark completed'}
+                          className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-colors ${
                             ev.completed
-                              ? 'bg-emerald-600 text-white border-emerald-500'
-                              : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:text-emerald-500'
+                              ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--success)]'
                           }`}
                         >
-                          <Check className="w-3.5 h-3.5" />
+                          <Check className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onEditEvent(ev)}
                           title="Edit event"
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-sky-500"
+                          aria-label="Edit event"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--accent)]"
                         >
-                          <Edit3 className="w-3.5 h-3.5" />
+                          <Edit3 className="w-4 h-4" />
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteEvent(ev.id || ev._id)}
                           title="Delete event"
-                          className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-500"
+                          aria-label="Delete event"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--danger)]"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -780,11 +785,11 @@ export default function CalendarRemindersPanel({
 
         {/* Upcoming Observances */}
         <div className="space-y-2.5">
-          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="text-xs font-semibold text-[var(--text-secondary)]">
             Upcoming Catholic &amp; Muslim Dates ({upcomingObservances.length})
           </div>
           {upcomingObservances.length === 0 ? (
-            <div className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-xs font-mono text-slate-500">
+            <div className="p-4 rounded-xl border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
               No subscribed observances in this horizon. Click Observances to customize subscriptions.
             </div>
           ) : (
@@ -794,27 +799,24 @@ export default function CalendarRemindersPanel({
                 return (
                   <div
                     key={obs.id}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 text-xs space-y-1"
+                    className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs space-y-1.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span
-                        className={`px-1.5 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${
-                          obs.isObligation
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30'
-                            : isMuslim
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30'
-                            : 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30'
-                        }`}
-                      >
+                      <span className="px-2 py-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)] inline-flex items-center gap-1.5">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            obs.isObligation ? 'bg-[var(--warning)]' : isMuslim ? 'bg-[var(--success)]' : 'bg-[var(--accent)]'
+                          }`}
+                        />
                         {obs.isObligation ? 'CBCN Obligation' : isMuslim ? 'Muslim Festival' : 'Catholic Feast'}
                       </span>
-                      <span className="font-mono text-[11px] font-bold text-slate-500">
+                      <span className="font-mono tabular-nums text-xs font-semibold text-[var(--text-muted)]">
                         {obs.date}
                       </span>
                     </div>
-                    <div className="font-bold text-slate-900 dark:text-white">{obs.title}</div>
+                    <div className="font-semibold text-sm text-[var(--text-primary)]">{obs.title}</div>
                     {obs.note && (
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{obs.note}</div>
+                      <div className="text-xs text-[var(--text-muted)]">{obs.note}</div>
                     )}
                   </div>
                 );

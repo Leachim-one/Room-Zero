@@ -687,15 +687,15 @@ export default function AutomaticWorkoutPlayer({
       case WORKOUT_PLAYER_STATES.SETUP_COUNTDOWN:
         return { label: 'GET READY', cls: 'bg-amber-500 text-slate-950' };
       case WORKOUT_PLAYER_STATES.SET_ACTIVE:
-        return { label: 'WORK', cls: 'bg-emerald-600 text-white' };
+        return { label: 'WORK', cls: 'bg-[var(--success)] text-white' };
       case WORKOUT_PLAYER_STATES.REST:
-        return { label: 'REST', cls: 'bg-sky-600 text-white' };
+        return { label: 'REST', cls: 'bg-[var(--info)] text-white' };
       case WORKOUT_PLAYER_STATES.DONE:
-        return { label: 'COMPLETE', cls: 'bg-emerald-600 text-white' };
+        return { label: 'COMPLETE', cls: 'bg-[var(--success)] text-white' };
       case WORKOUT_PLAYER_STATES.STOPPED_EARLY:
-        return { label: 'STOPPED', cls: 'bg-rose-600 text-white' };
+        return { label: 'STOPPED', cls: 'bg-[var(--danger)] text-white' };
       default:
-        return { label: playerState, cls: 'bg-slate-600 text-white' };
+        return { label: playerState, cls: 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' };
     }
   }, [playerState]);
 
@@ -705,48 +705,48 @@ export default function AutomaticWorkoutPlayer({
     <div
       data-testid="automatic-workout-player"
       data-player-state={playerState}
-      className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b111e] p-4 sm:p-6 shadow-2xl space-y-4 font-sans select-none"
+      className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-sm)] space-y-4 select-none"
     >
       {/* Top Bar: Progress, ETA, Quiet/Mute/Settings/Emergency Stop */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div className="flex-1 space-y-1.5 min-w-0">
           <div className="flex items-center justify-between gap-2 text-xs font-mono">
             <div className="flex items-center gap-2 min-w-0">
               <span
                 data-testid="guided-phase-badge"
-                className={`px-2 py-0.5 rounded font-black text-[10px] uppercase tracking-wider shrink-0 ${stateBadgeConfig.cls}`}
+                className={`px-2 py-0.5 rounded-md font-semibold text-xs uppercase tracking-wider shrink-0 ${stateBadgeConfig.cls}`}
               >
                 {stateBadgeConfig.label}
               </span>
-              <span className="font-bold uppercase text-orange-600 dark:text-orange-400 truncate">
+              <span className="font-semibold text-[var(--accent)] truncate font-sans">
                 {session?.programName || session?.muscleGroup || 'Guided Session'}
               </span>
             </div>
-            <span className="text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
+            <span className="text-[var(--text-secondary)] shrink-0 tabular-nums">
               Set {Math.min(totalWorkoutSets, completedSetsCount + (playerState === WORKOUT_PLAYER_STATES.SET_ACTIVE ? 1 : 0))} of {totalWorkoutSets} ({overallPercent}%)
             </span>
           </div>
 
-          <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-300"
+              className="h-full bg-[var(--accent)] rounded-full transition-all duration-300"
               style={{ width: `${overallPercent}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-0.5">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Clock size={12} className="text-orange-500 shrink-0" />
-              <span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--text-secondary)] pt-0.5">
+            <div className="flex items-center gap-1.5 flex-wrap font-sans">
+              <Clock size={12} className="text-[var(--accent)] shrink-0" />
+              <span className="tabular-nums">
                 Started {formattedStartTime} · Est. finish {projectedEndTimeStr}
               </span>
               {(timeline.workoutExtendedSec || 0) > 0 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning-border)]">
                   +{timeline.workoutExtendedSec}s
                 </span>
               )}
             </div>
-            <span className="shrink-0 tabular-nums font-bold">
+            <span className="shrink-0 tabular-nums font-semibold">
               {Math.ceil(totalRemainingWorkoutSec / 60)}m left
             </span>
           </div>
@@ -758,10 +758,10 @@ export default function AutomaticWorkoutPlayer({
             type="button"
             data-testid="guided-voice-mute-btn"
             onClick={handleToggleMute}
-            className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-mono font-bold flex items-center gap-1.5 transition-colors ${
+            className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               effectiveAudioState.shouldSpeak
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                ? 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
             }`}
           >
             {effectiveAudioState.shouldSpeak ? (
@@ -782,10 +782,10 @@ export default function AutomaticWorkoutPlayer({
               type="button"
               data-testid="context-quiet-mode-toggle"
               onClick={onToggleQuietMode}
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-mono font-bold transition-colors ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                 quietMode
-                  ? 'bg-indigo-600 text-white border-indigo-500'
-                  : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                  ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
               }`}
             >
               Quiet: {quietMode ? 'ON' : 'OFF'}
@@ -797,7 +797,7 @@ export default function AutomaticWorkoutPlayer({
               type="button"
               data-testid="player-settings-btn"
               onClick={onOpenSettings}
-              className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-orange-500/40 text-xs font-mono font-bold flex items-center gap-1"
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-border)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
               title="Voice & Timing Settings"
             >
               <Sliders size={14} />
@@ -816,7 +816,7 @@ export default function AutomaticWorkoutPlayer({
                   voiceAudioService.releaseWakeLock();
                   onSwitchToManual();
                 }}
-                className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-mono"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-semibold transition-colors"
               >
                 Manual
               </button>
@@ -832,11 +832,11 @@ export default function AutomaticWorkoutPlayer({
                 onMouseLeave={cancelEmergencyHold}
                 onTouchStart={startEmergencyHold}
                 onTouchEnd={cancelEmergencyHold}
-                className="relative min-h-[38px] px-3 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-mono text-xs font-bold flex items-center gap-1.5 overflow-hidden transition-all active:scale-95"
+                className="relative min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] hover:opacity-90 text-[var(--danger)] text-xs font-semibold flex items-center gap-1.5 overflow-hidden transition-opacity active:scale-95"
                 title="Press and hold 2 seconds to stop immediately for pain or dizziness"
               >
                 <div
-                  className="absolute inset-0 bg-rose-600/30 transition-all pointer-events-none"
+                  className="absolute inset-0 bg-[var(--danger-soft)] transition-all pointer-events-none"
                   style={{ width: `${emergencyHoldProgress * 100}%` }}
                 />
                 <AlertOctagon size={14} className="shrink-0 relative z-10" />
@@ -854,17 +854,17 @@ export default function AutomaticWorkoutPlayer({
       {(effectiveAudioState.captionsActive || !speechSupported) &&
         playerState !== WORKOUT_PLAYER_STATES.DONE &&
         playerState !== WORKOUT_PLAYER_STATES.STOPPED_EARLY && (
-          <div className="px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div className="px-3.5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-orange-500 shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0" />
               <p
                 data-testid="guided-voice-captions"
-                className="font-mono font-semibold text-slate-800 dark:text-slate-100 truncate"
+                className="font-semibold text-[var(--text-primary)] truncate"
               >
                 {liveCaption || `Get ready for ${currentExTitle}.`}
               </p>
             </div>
-            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
+            <span className="text-xs text-[var(--text-secondary)] shrink-0">
               {effectiveAudioState.fallbackReason === 'quiet_mode_muted'
                 ? 'Quiet Mode: Captions + Vibration'
                 : effectiveAudioState.shouldSpeak
@@ -877,7 +877,7 @@ export default function AutomaticWorkoutPlayer({
       {!speechSupported && (
         <p
           data-testid="speech-fallback-notice"
-          className="text-[11px] font-mono text-amber-600 dark:text-amber-400 px-1"
+          className="text-xs text-[var(--warning)] px-1"
         >
           Browser speech synthesis unavailable — live text captions &amp; haptic cues active automatically.
         </p>
@@ -885,8 +885,8 @@ export default function AutomaticWorkoutPlayer({
 
       {/* STATE 1: SETUP_COUNTDOWN (2m-readable Get Ready Stage + Form Preview) */}
       {playerState === WORKOUT_PLAYER_STATES.SETUP_COUNTDOWN && (
-        <div className="p-5 sm:p-8 rounded-3xl border-2 border-amber-500/40 bg-amber-50/70 dark:bg-slate-900 flex flex-col items-center text-center space-y-4 min-h-[380px]">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase text-amber-700 dark:text-amber-400">
+        <div className="p-5 sm:p-8 rounded-2xl border border-[var(--warning-border)] bg-[var(--warning-soft)] flex flex-col items-center text-center space-y-4 min-h-[380px]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--warning)]">
             <span>Get Ready · First Exercise</span>
             <span>•</span>
             <span>Set 1 of {activeSeg?.totalSetsForEx || 1}</span>
@@ -894,25 +894,25 @@ export default function AutomaticWorkoutPlayer({
 
           <h2
             data-testid="active-exercise-title"
-            className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight"
+            className="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] tracking-tight font-display"
           >
             {currentExTitle}
           </h2>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-6 w-full py-2">
-            <div className="w-32 h-32 rounded-full border-4 border-amber-500 flex flex-col items-center justify-center bg-white dark:bg-slate-950 shadow-lg shrink-0">
+            <div className="w-32 h-32 rounded-full border-4 border-[var(--warning)] flex flex-col items-center justify-center bg-[var(--bg-surface)] shadow-[var(--shadow-md)] shrink-0">
               <span
                 data-testid="setup-countdown-number"
-                className="text-5xl font-black font-mono tabular-nums text-amber-600 dark:text-amber-400"
+                className="text-5xl font-bold font-mono tabular-nums text-[var(--warning)]"
               >
                 {remainingSec}
               </span>
-              <span className="text-[10px] font-mono uppercase text-slate-400">sec</span>
+              <span className="text-xs font-mono uppercase text-[var(--text-secondary)]">sec</span>
             </div>
 
             <div
               style={{ contain: 'layout paint' }}
-              className="w-full max-w-[240px] aspect-square overflow-hidden rounded-2xl border border-amber-500/20 bg-white dark:bg-slate-950"
+              className="w-full max-w-[240px] aspect-square overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
             >
               <ExerciseFigure
                 key={`setup_${currentExKey}`}
@@ -923,7 +923,7 @@ export default function AutomaticWorkoutPlayer({
             </div>
           </div>
 
-          <p className="text-xs font-mono text-slate-600 dark:text-slate-300">
+          <p className="text-xs font-mono text-[var(--text-secondary)]">
             Target: {isIsometric ? `${targetHoldSec}s hold` : `${targetReps} reps`} · Starts automatically on Go
           </p>
         </div>
@@ -931,45 +931,45 @@ export default function AutomaticWorkoutPlayer({
 
       {/* STATE 2: SET_ACTIVE (High-Contrast Glanceable Work Stage) */}
       {playerState === WORKOUT_PLAYER_STATES.SET_ACTIVE && (
-        <div className="p-5 sm:p-6 rounded-3xl border-2 border-emerald-500/40 bg-emerald-50/40 dark:bg-slate-900/70 space-y-5">
+        <div className="p-5 sm:p-6 rounded-2xl border border-[var(--success-border)] bg-[var(--success-soft)] space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase bg-emerald-600 text-white">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--success)] text-white">
                   Exercise {currentExIdx + 1} of {exercises.length}
                 </span>
-                <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)]">
                   Set {currentSetIdx + 1} of {activeSeg?.totalSetsForEx || currentEx?.sets?.length || 1}
                 </span>
               </div>
               <h2
                 data-testid="active-exercise-title"
-                className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1.5 tracking-tight"
+                className="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] mt-2 tracking-tight font-display"
               >
                 {currentExTitle}
               </h2>
             </div>
 
             {/* Giant Rep / Hold Ticker */}
-            <div className="bg-white dark:bg-slate-950 border border-emerald-500/30 rounded-2xl px-6 py-3 min-w-[165px] text-right font-mono shadow-sm">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">
+            <div className="bg-[var(--bg-surface)] border border-[var(--success-border)] rounded-2xl px-6 py-3 min-w-[165px] text-right font-mono shadow-[var(--shadow-sm)]">
+              <span className="text-xs text-[var(--text-secondary)] font-sans font-semibold block">
                 {isIsometric ? 'Hold Remaining' : 'Rep Counter'}
               </span>
               <div className="flex items-baseline justify-end gap-1.5">
                 <span
                   data-testid="active-rep-counter"
-                  className="text-5xl sm:text-6xl font-black tabular-nums text-emerald-600 dark:text-emerald-400 leading-none"
+                  className="text-5xl sm:text-6xl font-bold tabular-nums text-[var(--success)] leading-none"
                 >
                   {isIsometric ? `${remainingSec}s` : currentRep}
                 </span>
-                <span className="text-sm text-slate-400 font-bold tabular-nums">
+                <span className="text-sm text-[var(--text-secondary)] font-semibold tabular-nums">
                   /{isIsometric ? `${targetHoldSec}s` : targetReps}
                 </span>
               </div>
               {!isIsometric && (
-                <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mt-2">
+                <div className="w-full h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden mt-2">
                   <div
-                    className="h-full bg-emerald-500 transition-all duration-100"
+                    className="h-full bg-[var(--success)] transition-all duration-100"
                     style={{ width: `${repSubProgressPct}%` }}
                   />
                 </div>
@@ -981,7 +981,7 @@ export default function AutomaticWorkoutPlayer({
           <div className="grid grid-cols-1 place-items-center w-full">
             <div
               style={{ contain: 'layout paint' }}
-              className="w-full max-w-[320px] sm:max-w-[360px] aspect-square overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950"
+              className="w-full max-w-[320px] sm:max-w-[360px] aspect-square overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
             >
               <ExerciseFigure
                 key={`${currentExKey}_${currentSetIdx}`}
@@ -994,25 +994,25 @@ export default function AutomaticWorkoutPlayer({
 
           {/* Next Up Preview Strip */}
           {nextExTitle && (
-            <div className="p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/80 flex items-center justify-between text-xs font-mono text-slate-500 dark:text-slate-400">
-              <span>Next Up:</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1">
+            <div className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
+              <span>Next up:</span>
+              <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1">
                 <span>{nextExTitle}</span>
-                <ChevronRight size={14} className="text-orange-500" />
+                <ChevronRight size={14} className="text-[var(--accent)]" />
               </span>
             </div>
           )}
         </div>
       )}
 
-      {/* STATE 3: REST (Calm Sky Recovery Card + +15s / Skip Rest / Adaptive Swap / Quick-Log) */}
+      {/* STATE 3: REST (Calm Recovery Card + +15s / Skip Rest / Adaptive Swap / Quick-Log) */}
       {playerState === WORKOUT_PLAYER_STATES.REST && (
-        <div className="p-6 sm:p-8 rounded-3xl border-2 border-sky-500/40 bg-sky-50/70 dark:bg-slate-900 flex flex-col items-center justify-center text-center space-y-5 min-h-[380px]">
-          <div className="space-y-1">
-            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-sky-600 text-white uppercase tracking-wider">
+        <div className="p-6 sm:p-8 rounded-2xl border border-[var(--info-border)] bg-[var(--info-soft)] flex flex-col items-center justify-center text-center space-y-5 min-h-[380px]">
+          <div className="space-y-1.5">
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--info)] text-white inline-block">
               Rest Interval
             </span>
-            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 font-mono pt-1">
+            <h3 className="text-lg font-bold text-[var(--text-primary)] pt-1">
               Catch Your Breath
             </h3>
           </div>
@@ -1025,8 +1025,7 @@ export default function AutomaticWorkoutPlayer({
                 cy="88"
                 r="76"
                 fill="none"
-                stroke="currentColor"
-                className="text-slate-200 dark:text-slate-800"
+                stroke="var(--border-subtle)"
                 strokeWidth="9"
               />
               <circle
@@ -1034,7 +1033,7 @@ export default function AutomaticWorkoutPlayer({
                 cy="88"
                 r="76"
                 fill="none"
-                stroke="#0284c7"
+                stroke="var(--info)"
                 strokeWidth="9"
                 strokeDasharray="477.5"
                 strokeDashoffset={
@@ -1046,20 +1045,20 @@ export default function AutomaticWorkoutPlayer({
             <div className="absolute inset-0 flex flex-col items-center justify-center font-mono">
               <span
                 data-testid="rest-countdown-number"
-                className="text-5xl font-black tabular-nums text-sky-600 dark:text-sky-400"
+                className="text-5xl font-bold tabular-nums text-[var(--info)]"
               >
                 {remainingSec}
               </span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">
+              <span className="text-xs text-[var(--text-secondary)] font-sans font-medium">
                 Seconds
               </span>
             </div>
           </div>
 
           {/* Next Up Preview */}
-          <div className="text-sm font-mono text-slate-600 dark:text-slate-300">
+          <div className="text-sm text-[var(--text-secondary)]">
             <span>Next up: </span>
-            <strong className="text-slate-900 dark:text-white">{nextExTitle || 'Next Exercise'}</strong>
+            <strong className="text-[var(--text-primary)]">{nextExTitle || 'Next Exercise'}</strong>
           </div>
 
           {/* Non-blocking Rest Controls */}
@@ -1070,10 +1069,10 @@ export default function AutomaticWorkoutPlayer({
                 data-testid="extend-rest-btn"
                 onClick={handleExtendRest}
                 disabled={!canExtendRest}
-                className={`flex items-center gap-1.5 px-5 py-2.5 rounded-2xl text-xs font-mono font-bold transition-all shadow ${
+                className={`min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
                   canExtendRest
-                    ? 'bg-sky-600 hover:bg-sky-500 text-white active:scale-95'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'
+                    ? 'bg-[var(--info)] hover:opacity-90 text-white active:scale-95'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed'
                 }`}
               >
                 <Plus size={15} />
@@ -1085,10 +1084,10 @@ export default function AutomaticWorkoutPlayer({
                 data-testid="skip-rest-btn"
                 onClick={handleSkipRest}
                 disabled={!canSkipRest}
-                className={`flex items-center gap-1.5 px-5 py-2.5 rounded-2xl text-xs font-mono font-bold transition-all border ${
+                className={`min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors border ${
                   canSkipRest
-                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-500 shadow active:scale-95'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed border-slate-300 dark:border-slate-700'
+                    ? 'bg-[var(--success)] hover:opacity-90 text-white border-[var(--success)] active:scale-95'
+                    : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed border-[var(--border-subtle)]'
                 }`}
               >
                 <SkipForward size={15} />
@@ -1104,7 +1103,7 @@ export default function AutomaticWorkoutPlayer({
                   type="button"
                   data-testid="cant-do-right-now-btn"
                   onClick={() => onOpenSwapModal(activeSeg?.nextExIdx ?? currentExIdx)}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-mono font-bold border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 transition-colors"
+                  className="min-h-[44px] flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold border border-[var(--warning-border)] bg-[var(--warning-soft)] hover:opacity-90 text-[var(--warning)] transition-opacity"
                 >
                   <Shuffle size={14} />
                   <span>Can&apos;t do next exercise</span>
@@ -1112,7 +1111,7 @@ export default function AutomaticWorkoutPlayer({
               )}
             </div>
 
-            <div className="text-[10px] font-mono text-slate-500 space-x-2">
+            <div className="text-xs font-mono tabular-nums text-[var(--text-secondary)] space-x-2">
               <span>
                 Interval: +{activeSeg?.extendedSec || 0}s / {REST_EXTEND_MAX_PER_REST_SEC}s max
               </span>
@@ -1129,18 +1128,18 @@ export default function AutomaticWorkoutPlayer({
             return (
               <div
                 data-testid="rest-quick-log-strip"
-                className="w-full max-w-lg rounded-2xl border border-orange-500/30 bg-white dark:bg-slate-950/90 p-3.5 text-left space-y-2.5"
+                className="w-full max-w-lg rounded-xl border border-[var(--accent-border)] bg-[var(--bg-surface)] p-4 text-left space-y-3"
               >
-                <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-                  <span className="font-bold text-orange-600 dark:text-orange-400">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[var(--accent)]">
                     Quick-Log ({quickLogContext.exerciseName})
                   </span>
-                  <span className="text-slate-400">Optional</span>
+                  <span className="text-[var(--text-secondary)]">Optional</span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-mono">
-                  <span className="text-slate-600 dark:text-slate-300">Effort (1–10):</span>
-                  <div className="flex items-center gap-1 flex-wrap">
+                <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+                  <span className="text-[var(--text-secondary)]">Effort (1–10):</span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     {[6, 7, 8, 9, 10].map((val) => (
                       <button
                         key={val}
@@ -1149,10 +1148,10 @@ export default function AutomaticWorkoutPlayer({
                         onClick={() =>
                           updateExerciseLog(quickLogContext.exerciseKey, { exerciseEffort: val })
                         }
-                        className={`px-2.5 py-1 rounded-lg font-bold border transition-all ${
+                        className={`min-h-[44px] min-w-[44px] px-2.5 py-1 rounded-xl font-mono font-semibold border transition-colors ${
                           qLog.exerciseEffort === val
-                            ? 'bg-orange-600 text-white border-orange-500'
-                            : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                            : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                         }`}
                       >
                         {val === 6 ? '≤6' : val}
@@ -1161,7 +1160,7 @@ export default function AutomaticWorkoutPlayer({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 flex-wrap text-[10px] font-mono text-slate-400">
+                <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-[var(--text-secondary)]">
                   <span>{getEffortAnchorText(qLog.exerciseEffort || 7)}</span>
                   <button
                     type="button"
@@ -1171,13 +1170,13 @@ export default function AutomaticWorkoutPlayer({
                         formBrokeDown: !qLog.formBrokeDown,
                       })
                     }
-                    className={`px-2.5 py-1 rounded-lg font-bold border transition-colors ${
+                    className={`min-h-[44px] px-3 py-1 rounded-xl font-semibold border transition-colors ${
                       qLog.formBrokeDown
-                        ? 'bg-rose-600/20 text-rose-500 border-rose-500/40'
-                        : 'bg-slate-50 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700'
+                        ? 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger-border)]'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                     }`}
                   >
-                    {qLog.formBrokeDown ? 'Form Broke Down ✓' : 'Form Broke Down?'}
+                    {qLog.formBrokeDown ? 'Form broke down ✓' : 'Form broke down?'}
                   </button>
                 </div>
               </div>
@@ -1195,17 +1194,17 @@ export default function AutomaticWorkoutPlayer({
         const fosterLoad = computeFosterTrainingLoad(overallRpe, elapsedMins);
 
         return (
-          <div className="p-6 rounded-3xl border border-emerald-500/30 bg-emerald-500/5 space-y-5 font-mono">
-            <div className="flex items-start justify-between gap-3 border-b border-emerald-500/20 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-emerald-500/20 text-emerald-500 border border-emerald-500/30">
-                  <CheckCircle2 size={24} />
+          <div className="p-5 sm:p-6 rounded-2xl border border-[var(--success-border)] bg-[var(--success-soft)] space-y-5">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--success-border)] pb-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface)] text-[var(--success)] border border-[var(--success-border)] flex items-center justify-center shrink-0">
+                  <CheckCircle2 size={22} />
                 </div>
-                <div>
-                  <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                    Workout Complete // Quick Review (&le;30s)
+                <div className="min-w-0">
+                  <h2 className="text-xl font-bold text-[var(--text-primary)] font-display">
+                    Workout Complete — Quick Review (&le;30s)
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                  <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                     Confirm sets and adjust actual reps or holds freely (never clamped to target).
                   </p>
                 </div>
@@ -1214,9 +1213,9 @@ export default function AutomaticWorkoutPlayer({
                 type="button"
                 data-testid="exertion-help-toggle"
                 onClick={() => setShowExertionHelp((p) => !p)}
-                className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1 hover:border-orange-500/40 shrink-0"
+                className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5 hover:border-[var(--accent-border)] shrink-0"
               >
-                <HelpCircle size={14} className="text-orange-500" />
+                <HelpCircle size={14} className="text-[var(--accent)]" />
                 <span>Why 2 Levels?</span>
               </button>
             </div>
@@ -1224,11 +1223,11 @@ export default function AutomaticWorkoutPlayer({
             {showExertionHelp && (
               <div
                 data-testid="exertion-help-panel"
-                className="p-3.5 rounded-2xl border border-orange-500/25 bg-orange-500/5 text-xs font-sans text-slate-700 dark:text-slate-300 space-y-1.5"
+                className="p-4 rounded-xl border border-[var(--accent-border)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)] space-y-1.5"
               >
-                <p className="font-bold font-mono text-orange-500">{EXERTION_HELP_COPY.title}</p>
+                <p className="font-semibold text-[var(--accent)]">{EXERTION_HELP_COPY.title}</p>
                 <p>{EXERTION_HELP_COPY.whyTwoLevels}</p>
-                <ul className="list-disc pl-5 space-y-0.5 text-[11px]">
+                <ul className="list-disc pl-5 space-y-0.5 text-xs">
                   {EXERTION_HELP_COPY.tiers.map((t) => (
                     <li key={t.label}>
                       <strong>{t.label}:</strong> {t.detail}
@@ -1247,33 +1246,33 @@ export default function AutomaticWorkoutPlayer({
                   <div
                     key={ex.exerciseKey}
                     data-testid={`review-card-${ex.exerciseKey}`}
-                    className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-2.5"
+                    className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-slate-900 dark:text-white text-xs">
+                          <span className="font-semibold text-[var(--text-primary)] text-sm">
                             {ex.name}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${
+                            className={`px-2 py-0.5 rounded text-xs font-semibold ${
                               isVerified
-                                ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                                : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
+                                ? 'bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)]'
+                                : 'bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning-border)]'
                             }`}
                           >
                             {isVerified ? 'Verified' : 'Unverified: as prescribed'}
                           </span>
                         </div>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-xs text-[var(--text-secondary)] block mt-0.5 font-mono tabular-nums">
                           {ex.sets?.length} sets • Target:{' '}
                           {ex.isIsometric ? `${ex.sets?.[0]?.targetHoldSec}s` : `${ex.sets?.[0]?.targetReps} reps`}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-1.5 text-xs flex-wrap">
-                        <div className="flex items-center gap-1 mr-1 border border-slate-200 dark:border-slate-700 rounded-xl px-1.5 py-0.5 bg-slate-50 dark:bg-slate-950">
-                          <span className="text-[10px] text-slate-400 mr-1">
+                        <div className="flex items-center gap-1 mr-1 border border-[var(--border-subtle)] rounded-xl px-2 py-1 bg-[var(--bg-elevated)]">
+                          <span className="text-xs text-[var(--text-secondary)] mr-1">
                             {ex.isIsometric ? 'Hold(s):' : 'Actual:'}
                           </span>
                           <button
@@ -1292,7 +1291,7 @@ export default function AutomaticWorkoutPlayer({
                                 true
                               );
                             }}
-                            className="w-6 h-6 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold"
+                            className="min-w-[44px] min-h-[44px] rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-bold text-sm"
                           >
                             -
                           </button>
@@ -1318,7 +1317,7 @@ export default function AutomaticWorkoutPlayer({
                                 );
                               }
                             }}
-                            className="w-12 text-center bg-transparent font-bold text-slate-900 dark:text-white outline-none"
+                            className="w-14 min-h-[44px] text-center bg-transparent text-base font-mono font-bold text-[var(--text-primary)] outline-none"
                           />
                           <button
                             type="button"
@@ -1336,7 +1335,7 @@ export default function AutomaticWorkoutPlayer({
                                 true
                               );
                             }}
-                            className="w-6 h-6 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold"
+                            className="min-w-[44px] min-h-[44px] rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-bold text-sm"
                           >
                             +
                           </button>
@@ -1348,14 +1347,14 @@ export default function AutomaticWorkoutPlayer({
                             onClick={() =>
                               updateExerciseLog(ex.exerciseKey, { completionLevel: val }, true)
                             }
-                            className={`px-2.5 py-1 rounded-xl font-bold capitalize transition-all border ${
+                            className={`min-h-[44px] px-3 py-1 rounded-xl font-semibold capitalize transition-colors border ${
                               logEntry.completionLevel === val
                                 ? val === 'yes'
-                                  ? 'bg-emerald-600 text-white border-emerald-500'
+                                  ? 'bg-[var(--success)] text-white border-[var(--success)]'
                                   : val === 'mostly'
-                                  ? 'bg-amber-600 text-white border-amber-500'
-                                  : 'bg-slate-700 text-white border-slate-600'
-                                : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                                  ? 'bg-[var(--warning)] text-white border-[var(--warning)]'
+                                  : 'bg-[var(--text-secondary)] text-white border-transparent'
+                                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                             }`}
                           >
                             {val === 'yes' ? 'All Hit' : val === 'mostly' ? 'Mostly' : 'Short'}
@@ -1364,9 +1363,9 @@ export default function AutomaticWorkoutPlayer({
                       </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/70 text-[11px]">
-                      <div className="flex items-center gap-1 flex-wrap">
-                        <span className="text-slate-400 mr-1">Exercise Effort:</span>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2.5 border-t border-[var(--border-subtle)] text-xs">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[var(--text-secondary)] mr-1">Exercise effort:</span>
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                           <button
                             key={num}
@@ -1374,10 +1373,10 @@ export default function AutomaticWorkoutPlayer({
                             onClick={() =>
                               updateExerciseLog(ex.exerciseKey, { exerciseEffort: num }, true)
                             }
-                            className={`w-6 h-6 rounded-lg font-bold border transition-all ${
+                            className={`min-w-[36px] min-h-[44px] px-2 rounded-lg font-mono font-semibold border transition-colors ${
                               logEntry.exerciseEffort === num
-                                ? 'bg-orange-600 text-white border-orange-500'
-                                : 'bg-slate-100 dark:bg-slate-950 text-slate-500 border-slate-200 dark:border-slate-800'
+                                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                             }`}
                           >
                             {num}
@@ -1394,10 +1393,10 @@ export default function AutomaticWorkoutPlayer({
                             true
                           )
                         }
-                        className={`px-2.5 py-1 rounded-lg font-bold border text-[10px] self-start sm:self-auto ${
+                        className={`min-h-[44px] px-3 py-1 rounded-xl font-semibold border text-xs self-start sm:self-auto ${
                           logEntry.formBrokeDown
-                            ? 'bg-rose-600 text-white border-rose-500'
-                            : 'bg-slate-100 dark:bg-slate-950 text-slate-500 border-slate-200 dark:border-slate-800'
+                            ? 'bg-[var(--danger)] text-white border-[var(--danger)]'
+                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                         }`}
                       >
                         {logEntry.formBrokeDown ? 'Form broke down ✓' : 'Form broke down'}
@@ -1408,33 +1407,33 @@ export default function AutomaticWorkoutPlayer({
               })}
             </div>
 
-            <div className="flex flex-wrap gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap gap-2 text-xs text-[var(--text-secondary)]">
               {EFFORT_SCALE_ANCHORS.map((a) => (
                 <span
                   key={a.value}
-                  className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+                  className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
                 >
-                  <strong>{a.label}:</strong> {a.description}
+                  <strong className="text-[var(--text-primary)]">{a.label}:</strong> {a.description}
                 </span>
               ))}
             </div>
 
-            <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-2">
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
                   Overall Session Effort
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-orange-500">{overallRpe} / 10</span>
+                  <span className="text-sm font-mono font-bold text-[var(--accent)]">{overallRpe} / 10</span>
                   <span
                     data-testid="foster-training-load"
-                    className="px-2 py-0.5 rounded bg-orange-500/10 text-orange-500 text-[11px] font-bold"
+                    className="px-2.5 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-mono tabular-nums font-semibold"
                   >
                     Foster Load: {fosterLoad} AU ({overallRpe} × {elapsedMins}m)
                   </span>
                 </div>
               </div>
-              <div className="flex items-center gap-1 flex-wrap">
+              <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                   <button
                     key={n}
@@ -1443,10 +1442,10 @@ export default function AutomaticWorkoutPlayer({
                       manualRpeOverrideRef.current = true;
                       setOverallRpe(n);
                     }}
-                    className={`flex-1 min-w-[28px] py-2 rounded-xl text-xs font-bold border transition-all ${
+                    className={`min-h-[44px] py-2 rounded-xl text-xs font-mono font-semibold border transition-colors ${
                       overallRpe === n
-                        ? 'bg-orange-600 text-white border-orange-500'
-                        : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                     }`}
                   >
                     {n}
@@ -1456,15 +1455,15 @@ export default function AutomaticWorkoutPlayer({
             </div>
 
             <div>
-              <label className="text-[11px] text-slate-400 block mb-1">
-                Trainee Notes (Optional)
+              <label className="text-xs font-medium text-[var(--text-secondary)] block mb-1.5">
+                Trainee notes (optional)
               </label>
               <input
                 type="text"
                 value={sessionNotes}
                 onChange={(e) => setSessionNotes(e.target.value)}
                 placeholder="e.g. Clean lockout on pushups, felt strong cadence."
-                className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-orange-500"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               />
             </div>
 
@@ -1474,7 +1473,7 @@ export default function AutomaticWorkoutPlayer({
                 data-testid="log-follow-along-session-btn"
                 onClick={handleSubmitSession}
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-xl font-bold text-xs bg-orange-600 hover:bg-orange-500 text-white shadow-lg shadow-orange-600/25 transition-all flex items-center gap-2 disabled:opacity-50"
+                className="min-h-[44px] px-6 py-2.5 rounded-xl font-semibold text-xs bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] transition-colors flex items-center gap-2 disabled:opacity-50"
               >
                 <span>{isSubmitting ? 'Logging...' : 'Save & Complete Habit'}</span>
                 <ChevronRight size={14} />
@@ -1486,29 +1485,29 @@ export default function AutomaticWorkoutPlayer({
 
       {/* STATE 5: STOPPED EARLY (Emergency Pain or Dizziness) */}
       {playerState === WORKOUT_PLAYER_STATES.STOPPED_EARLY && (
-        <div className="p-6 rounded-3xl border border-rose-500/40 bg-rose-500/10 space-y-4 font-mono">
-          <div className="flex items-center gap-3 border-b border-rose-500/20 pb-3">
-            <div className="p-2.5 rounded-2xl bg-rose-500/20 text-rose-500 border border-rose-500/30">
-              <HeartHandshake size={24} />
+        <div className="p-5 sm:p-6 rounded-2xl border border-[var(--danger-border)] bg-[var(--danger-soft)] space-y-4">
+          <div className="flex items-center gap-3 border-b border-[var(--danger-border)] pb-3">
+            <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface)] text-[var(--danger)] border border-[var(--danger-border)] flex items-center justify-center shrink-0">
+              <HeartHandshake size={22} />
             </div>
             <div>
-              <h2 className="text-lg font-black text-rose-500">
+              <h2 className="text-lg font-bold text-[var(--danger)]">
                 Workout Stopped for Trainee Safety
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300 font-sans mt-0.5">
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                 Session ended immediately. Rest, hydrate, and breathe deeply.
               </p>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 font-sans space-y-2">
-            <p className="font-semibold text-rose-600 dark:text-rose-300">
+          <div className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] space-y-2">
+            <p className="font-semibold text-[var(--danger)]">
               {WORKOUT_VOICE_CONFIG.voiceScript.emergencyStop}
             </p>
           </div>
 
-          <div className="space-y-3 font-mono">
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block uppercase">
+          <div className="space-y-2.5">
+            <span className="text-xs font-semibold text-[var(--text-primary)] block">
               Where did you experience pain, dizziness, or distress?
             </span>
             <div className="flex flex-wrap gap-2">
@@ -1527,10 +1526,10 @@ export default function AutomaticWorkoutPlayer({
                   key={loc}
                   type="button"
                   onClick={() => setPainLocation(loc)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
                     painLocation === loc
-                      ? 'bg-rose-600 text-white border-rose-500'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800'
+                      ? 'bg-[var(--danger)] text-white border-[var(--danger)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                   }`}
                 >
                   {loc}
@@ -1544,7 +1543,7 @@ export default function AutomaticWorkoutPlayer({
               type="button"
               data-testid="return-to-planner-btn"
               onClick={onCancel}
-              className="px-5 py-2.5 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-white transition-colors"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl font-semibold text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] transition-colors"
             >
               Return to Planner
             </button>

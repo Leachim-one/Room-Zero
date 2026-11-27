@@ -213,27 +213,27 @@ export const DrillPage = () => {
     switch (outcome) {
       case 'up':
         return {
-          label: 'LEVEL UP // ACCELERATED',
-          color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-          icon: <TrendingUp className="w-5 h-5 text-emerald-500" />,
+          label: 'Level up — faster pace unlocked',
+          color: 'border-[var(--success-border)] bg-[var(--success-tint)] text-[var(--success-text)]',
+          icon: <TrendingUp className="w-5 h-5 text-[var(--success)] shrink-0" />,
         };
       case 'hold-tight':
         return {
-          label: 'HOLD TIGHT // TIGHTENED TIME PRESSURE',
-          color: 'border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400',
-          icon: <Zap className="w-5 h-5 text-sky-500" />,
+          label: 'Steady — tighter clock next round',
+          color: 'border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info-text)]',
+          icon: <Zap className="w-5 h-5 text-[var(--info)] shrink-0" />,
         };
       case 'down':
         return {
-          label: 'LEVEL DOWN // PRESSURE EASED',
-          color: 'border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-400',
-          icon: <TrendingDown className="w-5 h-5 text-rose-500" />,
+          label: 'Step down — eased pace for accuracy',
+          color: 'border-[var(--danger-border)] bg-[var(--danger-tint)] text-[var(--danger-text)]',
+          icon: <TrendingDown className="w-5 h-5 text-[var(--danger)] shrink-0" />,
         };
       default:
         return {
-          label: 'HOLD // MARGINAL DRIFT',
-          color: 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-          icon: <RotateCcw className="w-5 h-5 text-amber-500" />,
+          label: 'Steady — holding current pace',
+          color: 'border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning-text)]',
+          icon: <RotateCcw className="w-5 h-5 text-[var(--warning)] shrink-0" />,
         };
     }
   };
@@ -243,21 +243,21 @@ export const DrillPage = () => {
   }
 
   return (
-    <div className="max-w-3xl w-full min-w-0 mx-auto space-y-6 animate-fadeIn font-mono overflow-x-hidden">
+    <div className="max-w-3xl w-full min-w-0 mx-auto space-y-6 animate-fadeIn">
       {/* Cognitive Track Selector Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+        <div className="flex items-center gap-2 overflow-x-auto rz-tabs-scroller pb-1 -mx-1 px-1">
           <button
             type="button"
             disabled={isDrillActive}
             onClick={() => setActiveTrack('maths')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap border ${
               activeTrack === 'maths'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-transparent font-semibold shadow-[var(--shadow-sm)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Flame className="w-3.5 h-3.5 text-amber-500" />
+            <Flame className="w-4 h-4 shrink-0" />
             <span>Mental Maths</span>
           </button>
 
@@ -265,13 +265,13 @@ export const DrillPage = () => {
             type="button"
             disabled={isDrillActive}
             onClick={() => setActiveTrack('working_memory')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap border ${
               activeTrack === 'working_memory'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-transparent font-semibold shadow-[var(--shadow-sm)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Brain className="w-3.5 h-3.5 text-indigo-500" />
+            <Brain className="w-4 h-4 shrink-0" />
             <span>Working Memory</span>
           </button>
 
@@ -279,13 +279,13 @@ export const DrillPage = () => {
             type="button"
             disabled={isDrillActive}
             onClick={() => setActiveTrack('logic')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap border ${
               activeTrack === 'logic'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-transparent font-semibold shadow-[var(--shadow-sm)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Cpu className="w-3.5 h-3.5 text-sky-500" />
+            <Cpu className="w-4 h-4 shrink-0" />
             <span>Logic</span>
           </button>
 
@@ -293,22 +293,24 @@ export const DrillPage = () => {
             type="button"
             disabled={isDrillActive}
             onClick={() => setActiveTrack('processing_speed')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`min-h-[44px] shrink-0 px-3.5 py-2 rounded-[var(--r-md)] text-sm font-medium transition-colors flex items-center gap-2 whitespace-nowrap border ${
               activeTrack === 'processing_speed'
-                ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-transparent font-semibold shadow-[var(--shadow-sm)]'
+                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Zap className="w-3.5 h-3.5 text-emerald-500" />
+            <Zap className="w-4 h-4 shrink-0" />
             <span>Processing Speed</span>
           </button>
         </div>
 
         {session && (
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] self-start">
-              <span className="text-slate-400">Level: </span>
-              <span className="font-bold text-amber-500">{session.level}</span>
+          <div className="flex flex-wrap items-center gap-2.5 text-sm shrink-0">
+            <div className="min-h-[40px] px-3 py-1.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center gap-1.5">
+              <span className="text-xs text-[var(--text-muted)]">Level</span>
+              <span className="font-mono tabular-nums font-bold text-[var(--accent-text)]">
+                {session.level}
+              </span>
             </div>
             <TimePressureChip
               pressurePct={session.timePressurePct}
@@ -320,47 +322,48 @@ export const DrillPage = () => {
 
       {/* General Error Alert */}
       {error && !session && (
-        <div className="p-6 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/20 text-rose-800 dark:text-rose-200 text-xs">
-          <div className="flex items-center gap-2 mb-2 font-bold uppercase">
-            <AlertCircle className="w-4 h-4 text-rose-500" />
-            <span>Crucible Error</span>
+        <div className="p-6 rounded-[var(--r-lg)] border border-[var(--danger-border)] bg-[var(--danger-tint)] text-[var(--danger-text)] text-sm">
+          <div className="flex items-center gap-2 mb-2 font-semibold">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>Could not load drill</span>
           </div>
-          <p className="mb-4">{error}</p>
+          <p className="mb-4 text-[var(--text-primary)]">{error}</p>
           <button
+            type="button"
             onClick={() => initDrill(activeTrack)}
-            className="px-3 py-1.5 rounded bg-rose-600 text-white font-semibold text-xs uppercase"
+            className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--danger)] text-white font-semibold text-sm hover:opacity-90 transition-opacity"
           >
-            Retry Connection
+            Try again
           </button>
         </div>
       )}
 
       {/* STATE 1: PRE-DRILL BRIEFING */}
       {!isDrillActive && !result && session && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-8 shadow-sm space-y-6 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto border border-amber-500/20">
+        <div className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8 shadow-[var(--shadow-sm)] space-y-6 text-center">
+          <div className="w-12 h-12 rounded-[var(--r-lg)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] flex items-center justify-center mx-auto">
             {activeTrack === 'working_memory' ? (
-              <Brain className="w-7 h-7 text-indigo-500" />
+              <Brain className="w-6 h-6" />
             ) : activeTrack === 'logic' ? (
-              <Cpu className="w-7 h-7 text-sky-500" />
+              <Cpu className="w-6 h-6" />
             ) : activeTrack === 'processing_speed' ? (
-              <Zap className="w-7 h-7 text-emerald-500" />
+              <Zap className="w-6 h-6" />
             ) : (
-              <Flame className="w-7 h-7" />
+              <Flame className="w-6 h-6" />
             )}
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-xl font-bold">
+            <h1 className="text-xl sm:text-2xl font-bold font-display text-[var(--text-primary)]">
               {activeTrack === 'working_memory'
-                ? `Working Memory Span // Level ${session.level}`
+                ? `Working Memory Span — Level ${session.level}`
                 : activeTrack === 'logic'
-                ? `Logic & Pattern Induction // Level ${session.level}`
+                ? `Logic & Pattern Induction — Level ${session.level}`
                 : activeTrack === 'processing_speed'
-                ? `Processing Speed // Level ${session.level}`
-                : `Mental Arithmetic // Level ${session.level}`}
-            </h2>
-            <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                ? `Processing Speed — Level ${session.level}`
+                : `Mental Arithmetic — Level ${session.level}`}
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
               {activeTrack === 'working_memory'
                 ? '10 memory sequences flashed briefly before hiding. Recall forward, reverse, or edge-digit sums under time pressure.'
                 : activeTrack === 'logic'
@@ -371,62 +374,74 @@ export const DrillPage = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 max-w-md mx-auto text-xs py-2">
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 block uppercase">Queries</span>
-              <span className="font-bold text-sm">{session.questions.length}</span>
-              <span className="text-[10px] text-slate-400 block">challenges</span>
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-3 max-w-md mx-auto py-1">
+            <div className="p-3.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+              <span className="text-xs text-[var(--text-muted)] block">Questions</span>
+              <span className="font-mono tabular-nums font-bold text-lg text-[var(--text-primary)] mt-0.5 block">
+                {session.questions.length}
+              </span>
+              <span className="text-xs text-[var(--text-secondary)] block">in set</span>
             </div>
 
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 block uppercase">Target Pace</span>
-              <span className="font-bold text-sm text-emerald-500">{session.targetAvgSeconds}s</span>
-              <span className="text-[10px] text-slate-400 block">60% of limit</span>
+            <div className="p-3.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+              <span className="text-xs text-[var(--text-muted)] block">Target pace</span>
+              <span className="font-mono tabular-nums font-bold text-lg text-[var(--success-text)] mt-0.5 block">
+                {session.targetAvgSeconds}s
+              </span>
+              <span className="text-xs text-[var(--text-secondary)] block">60% of limit</span>
             </div>
 
-            <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] text-slate-400 block uppercase">Target Acc</span>
-              <span className="font-bold text-sm text-sky-500">≥ 90%</span>
-              <span className="text-[10px] text-slate-400 block">for level-up</span>
+            <div className="p-3.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+              <span className="text-xs text-[var(--text-muted)] block">Level-up goal</span>
+              <span className="font-mono tabular-nums font-bold text-lg text-[var(--accent-text)] mt-0.5 block">
+                ≥ 90%
+              </span>
+              <span className="text-xs text-[var(--text-secondary)] block">accuracy</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={handleStartDrill}
-            className="w-full max-w-sm mx-auto py-3 px-6 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold text-xs uppercase tracking-widest hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-sm"
+            className="w-full max-w-sm mx-auto min-h-[48px] py-3 px-6 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm transition-colors flex items-center justify-center gap-2 shadow-[var(--shadow-sm)]"
           >
             <Play className="w-4 h-4 fill-current" />
-            <span>Engage Crucible [Enter]</span>
+            <span>
+              Start Drill<span className="sr-only"> (Engage Crucible)</span>
+            </span>
           </button>
         </div>
       )}
 
       {/* STATE 2: ACTIVE DRILL IN PROGRESS */}
       {isDrillActive && session && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-8 shadow-sm space-y-8">
+        <div className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-8 shadow-[var(--shadow-sm)] space-y-6">
           {/* Top Telemetry */}
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400">
-              Query <strong className="text-slate-900 dark:text-white">{currentIdx + 1}</strong> of{' '}
-              {session.questions.length}
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-[var(--text-secondary)]">
+              Question{' '}
+              <strong className="text-[var(--text-primary)] font-mono tabular-nums">
+                {currentIdx + 1}
+              </strong>{' '}
+              of{' '}
+              <span className="font-mono tabular-nums">{session.questions.length}</span>
             </span>
 
-            <div className="flex items-center gap-1.5 font-bold text-amber-500">
+            <div className="flex items-center gap-1.5 font-mono tabular-nums font-bold text-[var(--accent-text)]">
               <Timer className="w-4 h-4" />
               <span>{(timeRemainingMs / 1000).toFixed(1)}s</span>
             </div>
           </div>
 
           {/* Countdown Progress Bar */}
-          <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden shadow-inner">
+          <div className="w-full h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
             <div
               className={`h-full transition-all duration-100 ease-linear ${
                 timeRemainingMs < 2000
-                  ? 'bg-rose-500 animate-pulse'
+                  ? 'bg-[var(--danger)]'
                   : timeRemainingMs < 4000
-                  ? 'bg-amber-500'
-                  : 'bg-emerald-500'
+                  ? 'bg-[var(--warning)]'
+                  : 'bg-[var(--success)]'
               }`}
               style={{
                 width: `${Math.min(
@@ -434,30 +449,30 @@ export const DrillPage = () => {
                   Math.max(0, (timeRemainingMs / session.questions[currentIdx].questionTimeLimitMs) * 100)
                 )}%`,
               }}
-            ></div>
+            />
           </div>
 
           {/* Working Memory Flash Prompt, Logic Sequence, Processing Speed, or Mental Maths */}
           <div className="text-center py-4 space-y-3">
             {session.questions[currentIdx].displayMode === 'working_memory' ? (
               <div className="space-y-4">
-                <div className="min-h-[72px] flex items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-6 py-4 max-w-md mx-auto">
+                <div className="min-h-[76px] flex items-center justify-center rounded-[var(--r-md)] border border-[var(--accent-border)] bg-[var(--accent-tint)] px-6 py-4 max-w-md mx-auto">
                   {memoryVisible ? (
-                    <span className="text-3xl sm:text-4xl font-mono font-black tracking-[0.35em] text-indigo-400">
+                    <span className="text-3xl sm:text-4xl font-mono tabular-nums font-bold tracking-[0.28em] text-[var(--accent-text)]">
                       {session.questions[currentIdx].flashSequence}
                     </span>
                   ) : (
-                    <span className="text-xs font-mono uppercase tracking-widest text-slate-400">
-                      Sequence hidden — recall from working memory
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">
+                      Sequence hidden — recall from memory
                     </span>
                   )}
                 </div>
-                <p className="text-sm sm:text-base font-bold text-slate-700 dark:text-slate-200 max-w-md mx-auto">
+                <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] max-w-md mx-auto">
                   {session.questions[currentIdx].prompt}
                 </p>
               </div>
             ) : (
-              <div className="text-2xl sm:text-4xl font-extrabold tracking-wide select-none text-slate-900 dark:text-white max-w-2xl mx-auto leading-snug">
+              <div className="text-2xl sm:text-4xl font-bold font-mono tabular-nums tracking-wide select-none text-[var(--text-primary)] max-w-2xl mx-auto leading-snug">
                 {session.questions[currentIdx].prompt}
               </div>
             )}
@@ -478,34 +493,34 @@ export const DrillPage = () => {
                   ? 'Next value / letter...'
                   : activeTrack === 'processing_speed'
                   ? 'Fast answer (number, Y/N, L/R)...'
-                  : 'Answer...'
+                  : 'Your answer...'
               }
               autoFocus
-              className="w-full text-center py-3 text-2xl font-bold rounded-lg border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-slate-100 transition-all font-mono"
+              className="w-full min-h-[52px] text-center px-4 py-3 text-xl font-bold font-mono rounded-[var(--r-md)] border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
             />
 
             {/* Keyboard Shortcuts Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
               <div className="flex items-center gap-3">
-                <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[10px]">
+                <span className="flex items-center gap-1.5">
+                  <kbd className="px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-mono font-semibold text-xs">
                     Enter ↵
                   </kbd>
                   <span>Submit</span>
                 </span>
-                <span className="flex items-center gap-1">
-                  <kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[10px]">
+                <span className="flex items-center gap-1.5">
+                  <kbd className="px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-mono font-semibold text-xs">
                     Esc
                   </kbd>
-                  <span>Abort</span>
+                  <span>Stop</span>
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleCancelDrill}
-                className="text-slate-400 hover:text-rose-500 transition-colors uppercase font-bold text-[10px]"
+                className="min-h-[44px] px-3 rounded-[var(--r-md)] text-[var(--danger-text)] hover:bg-[var(--danger-tint)] font-semibold text-xs transition-colors"
               >
-                Cancel Drill [Esc]
+                Cancel Drill
               </button>
             </div>
           </div>
@@ -514,10 +529,10 @@ export const DrillPage = () => {
 
       {/* STATE 3: SUBMISSION IN FLIGHT */}
       {isSubmitting && (
-        <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3">
-          <div className="w-8 h-8 border-2 border-slate-300 dark:border-slate-700 border-t-slate-900 dark:border-t-slate-100 rounded-full animate-spin"></div>
-          <span className="text-xs uppercase tracking-widest text-slate-500">
-            Evaluating Neural Adaptation & Accuracy...
+        <div className="min-h-[40dvh] flex flex-col items-center justify-center gap-3">
+          <div className="w-8 h-8 border-2 border-[var(--border-strong)] border-t-[var(--accent)] rounded-full animate-spin" />
+          <span className="text-sm font-medium text-[var(--text-secondary)]">
+            Scoring your answers...
           </span>
         </div>
       )}
@@ -527,17 +542,17 @@ export const DrillPage = () => {
         <div className="space-y-6">
           {/* Outcome Header Banner */}
           <div
-            className={`p-5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+            className={`p-5 rounded-[var(--r-lg)] border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
               getOutcomeBadge(result.outcome).color
             }`}
           >
             <div className="flex items-center gap-3">
               {getOutcomeBadge(result.outcome).icon}
               <div>
-                <span className="text-[10px] uppercase tracking-wider block opacity-75">
-                  Adaptation Outcome
+                <span className="text-xs font-medium block opacity-85">
+                  Session result
                 </span>
-                <span className="text-base font-bold">
+                <span className="text-base font-bold font-display">
                   {getOutcomeBadge(result.outcome).label}
                 </span>
               </div>
@@ -551,92 +566,102 @@ export const DrillPage = () => {
           </div>
 
           {/* Performance Metrics Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-slate-400 block text-[10px] uppercase">Accuracy</span>
-              <span className="text-xl font-bold mt-1 block">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs text-[var(--text-muted)] block">Accuracy</span>
+              <span className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
                 {result.correctCount} / {result.totalQuestions}
               </span>
-              <span className="text-[10px] text-slate-500">
+              <span className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
                 {Math.round(result.accuracy * 100)}%
               </span>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-slate-400 block text-[10px] uppercase">Avg Response</span>
-              <span className="text-xl font-bold mt-1 block">{result.avgSeconds}s</span>
-              <span className="text-[10px] text-slate-500">Target: {result.targetSeconds}s</span>
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs text-[var(--text-muted)] block">Avg response</span>
+              <span className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
+                {result.avgSeconds}s
+              </span>
+              <span className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
+                Target: {result.targetSeconds}s
+              </span>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-slate-400 block text-[10px] uppercase">Track Level</span>
-              <span className="text-xl font-bold mt-1 block">
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs text-[var(--text-muted)] block">Track level</span>
+              <span className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
                 {result.previousLevel} → {result.newLevel}
               </span>
-              <span className="text-[10px] text-slate-500">
-                {result.newLevel > result.previousLevel ? 'Ascended' : 'Maintained'}
+              <span className="text-xs text-[var(--text-secondary)]">
+                {result.newLevel > result.previousLevel ? 'Level up' : 'Steady'}
               </span>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]">
-              <span className="text-slate-400 block text-[10px] uppercase">Time Scale (ts)</span>
-              <span className="text-xl font-bold mt-1 block">{result.newTimeScale}</span>
-              <span className="text-[10px] text-slate-500">Prev: {result.previousTimeScale}</span>
+            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-xs text-[var(--text-muted)] block">Pace multiplier</span>
+              <span className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
+                {result.newTimeScale}
+              </span>
+              <span className="text-xs text-[var(--text-secondary)] font-mono tabular-nums">
+                Prev: {result.previousTimeScale}
+              </span>
             </div>
           </div>
 
-          {/* AI Instructor Debrief (if available) */}
+          {/* Instructor Debrief */}
           {result.instructors && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <InstructorCard
                 type="mentor"
                 variant="compact"
-                title="The Mentor // Diagnosis"
+                title="Mentor review"
                 quote={result.instructors.mentor}
               />
               <InstructorCard
                 type="drill"
                 variant="compact"
-                title="The Drill Instructor // Verdict"
+                title="Coach review"
                 quote={result.instructors.drill}
               />
             </div>
           )}
 
           {/* Breakdown Table */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-sm space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Query Breakdown
-            </h3>
+          <div className="rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+              Question breakdown
+            </h2>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {result.breakdown.map((item, idx) => (
                 <div
                   key={item.id}
-                  className={`p-3 rounded-lg border text-xs flex flex-col gap-2 ${
+                  className={`p-3.5 rounded-[var(--r-md)] border text-sm flex flex-col gap-2 ${
                     item.isCorrect
-                      ? 'border-emerald-500/20 bg-emerald-500/5'
-                      : 'border-rose-500/20 bg-rose-500/5'
+                      ? 'border-[var(--success-border)] bg-[var(--success-tint)]'
+                      : 'border-[var(--danger-border)] bg-[var(--danger-tint)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       {item.isCorrect ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                        <XCircle className="w-4 h-4 text-[var(--danger)] shrink-0" />
                       )}
-                      <span className="font-bold text-slate-900 dark:text-white">
+                      <span className="font-semibold text-[var(--text-primary)] font-mono tabular-nums">
                         #{idx + 1}: {item.prompt}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-4 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums">
                       <div>
-                        <span className="text-slate-400">Your: </span>
+                        <span className="text-[var(--text-muted)]">You: </span>
                         <span
                           className={
-                            item.isCorrect ? 'text-emerald-500' : 'text-rose-500 font-bold'
+                            item.isCorrect
+                              ? 'text-[var(--success-text)] font-semibold'
+                              : 'text-[var(--danger-text)] font-bold'
                           }
                         >
                           {item.submittedAnswer ?? 'Timeout'}
@@ -645,27 +670,24 @@ export const DrillPage = () => {
 
                       {!item.isCorrect && (
                         <div>
-                          <span className="text-slate-400">Correct: </span>
-                          <span className="text-slate-900 dark:text-white font-bold">
+                          <span className="text-[var(--text-muted)]">Answer: </span>
+                          <span className="text-[var(--text-primary)] font-bold">
                             {item.expectedAnswer}
                           </span>
                         </div>
                       )}
 
-                      <div className="text-slate-400 text-[10px]">
+                      <div className="text-[var(--text-muted)]">
                         {(item.clientElapsedMs / 1000).toFixed(1)}s
                       </div>
                     </div>
                   </div>
 
                   {!item.isCorrect && item.why && (
-                    <div className="pt-2 border-t border-rose-500/20 text-[11px] text-rose-600 dark:text-rose-400 flex items-start gap-1.5 font-sans">
-                      <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-rose-500" />
+                    <div className="pt-2 border-t border-[var(--danger-border)] text-xs text-[var(--danger-text)] flex items-start gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                       <span>
-                        <strong className="uppercase tracking-wider text-[10px] font-bold">
-                          Diagnostic:
-                        </strong>{' '}
-                        {item.why}
+                        <strong className="font-semibold">Note:</strong> {item.why}
                       </span>
                     </div>
                   )}
@@ -675,13 +697,14 @@ export const DrillPage = () => {
           </div>
 
           {/* Next Drill Action */}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-3 pt-1">
             <button
+              type="button"
               onClick={() => initDrill(activeTrack)}
-              className="py-2.5 px-6 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center gap-2"
+              className="min-h-[44px] py-2.5 px-5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-sm transition-colors flex items-center gap-2 shadow-[var(--shadow-sm)]"
             >
-              <span>Commence Next Session</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>Start next set</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>

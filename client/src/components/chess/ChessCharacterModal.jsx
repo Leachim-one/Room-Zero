@@ -58,119 +58,119 @@ export default function ChessCharactersView({
     };
 
     return (
-      <div className="space-y-4 font-mono max-w-6xl mx-auto w-full" data-testid={`character-page-${activeChar.id}`}>
+      <div className="space-y-4 max-w-6xl mx-auto w-full" data-testid={`character-page-${activeChar.id}`}>
         <button
           type="button"
           onClick={() => setActiveId(null)}
-          className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors shadow-2xs"
+          className="min-h-[44px] inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] transition-colors"
         >
-          <ArrowLeft size={14} /> Back to Masters Roster
+          <ArrowLeft size={15} /> Back to Masters Roster
         </button>
 
-        <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-sm space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
-            <div className="flex items-center gap-4">
-              <div className="rounded-3xl p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shadow-sm shrink-0">
+        <div className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="rounded-2xl p-1 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shrink-0">
                 <MasterAvatarSvg characterId={activeChar.id} size={96} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning-border)]">
                     {activeChar.title}
                   </span>
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
                     {activeChar.category || meta.category}
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] font-display">
                     {activeChar.name}
                   </h2>
-                  <span className="text-[11px] text-slate-500 font-semibold">({activeChar.federation})</span>
+                  <span className="text-xs text-[var(--text-muted)] font-medium">({activeChar.federation})</span>
                 </div>
-                <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                  Rating: <strong className="text-slate-900 dark:text-slate-100">{activeChar.rating}</strong> ({activeChar.ratingScale}) • {meta.era}
+                <div className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                  Rating: <strong className="font-mono tabular-nums text-[var(--text-primary)]">{activeChar.rating}</strong> ({activeChar.ratingScale}) • {meta.era}
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col sm:items-end gap-2.5 shrink-0">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-slate-500">Stars Earned:</span>
+                <span className="text-xs text-[var(--text-muted)]">Stars Earned:</span>
                 <StarRow count={stats.bestStars || starCount} size={16} />
               </div>
               <button
                 type="button"
                 data-testid={`challenge-char-${activeChar.id}`}
                 onClick={() => onChallengeCharacter?.(activeChar.id)}
-                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-colors"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
               >
-                <Swords size={15} /> Challenge {activeChar.shortName}
+                <Swords size={16} /> Challenge {activeChar.shortName}
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500 flex items-center gap-1.5">
-                <Shield size={13} className="text-sky-500" /> Profile & Playing Style
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+              <div className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                <Shield size={14} className="text-[var(--accent)]" /> Profile & Playing Style
               </div>
-              <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
+              <div className="text-sm font-bold text-[var(--text-primary)]">
                 {activeChar.playingStyle}
               </div>
-              <p className="font-sans text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 {activeChar.bio}
               </p>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2.5">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500 flex items-center gap-1.5">
-                <Award size={13} className="text-amber-500" /> Engine Calibration & Record
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2.5">
+              <div className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                <Award size={14} className="text-[var(--warning)]" /> Engine Calibration & Record
               </div>
               <div className="grid grid-cols-4 gap-2 text-center py-1">
-                <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] text-slate-500">Played</div>
-                  <div className="text-sm font-bold text-slate-800 dark:text-slate-100">{stats.gamesPlayed || 0}</div>
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                  <div className="text-xs text-[var(--text-muted)]">Played</div>
+                  <div className="text-sm font-bold font-mono tabular-nums text-[var(--text-primary)]">{stats.gamesPlayed || 0}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] text-emerald-500">Wins</div>
-                  <div className="text-sm font-bold text-emerald-500">{stats.wins || 0}</div>
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                  <div className="text-xs text-[var(--success)]">Wins</div>
+                  <div className="text-sm font-bold font-mono tabular-nums text-[var(--success)]">{stats.wins || 0}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] text-slate-500">Draws</div>
-                  <div className="text-sm font-bold text-slate-700 dark:text-slate-300">{stats.draws || 0}</div>
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                  <div className="text-xs text-[var(--text-muted)]">Draws</div>
+                  <div className="text-sm font-bold font-mono tabular-nums text-[var(--text-secondary)]">{stats.draws || 0}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[10px] text-rose-500">Losses</div>
-                  <div className="text-sm font-bold text-rose-500">{stats.losses || 0}</div>
+                <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                  <div className="text-xs text-[var(--danger)]">Losses</div>
+                  <div className="text-sm font-bold font-mono tabular-nums text-[var(--danger)]">{stats.losses || 0}</div>
                 </div>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="text-xs text-[var(--text-muted)]">
                 Engine mode: {activeChar.uciElo ? `Calibrated UCI ${activeChar.uciElo}` : `Unthrottled Skill Level ${activeChar.skillLevel}`} • Depth cap {activeChar.depthCap} • Full match intensity ({activeChar.calibratedPlayElo} calibrated target Elo).
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-2">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500">
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+              <div className="text-xs font-semibold text-[var(--text-secondary)]">
                 Key Strengths
               </div>
-              <ul className="space-y-1.5 text-xs font-sans text-slate-700 dark:text-slate-300">
+              <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
                 {activeChar.strengths.map((s) => (
                   <li key={s} className="flex items-start gap-2">
-                    <span className="text-amber-500 font-bold">•</span>
+                    <span className="text-[var(--accent)] font-bold">•</span>
                     <span>{s}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 space-y-2">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500">
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
+              <div className="text-xs font-semibold text-[var(--text-secondary)]">
                 Characteristic Opening Structures
               </div>
-              <ul className="space-y-1.5 text-xs font-mono text-slate-700 dark:text-slate-300">
+              <ul className="space-y-1.5 text-xs font-mono text-[var(--text-primary)]">
                 {activeChar.preferredOpenings.map((op) => (
-                  <li key={op} className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/70">
+                  <li key={op} className="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                     {op}
                   </li>
                 ))}
@@ -178,7 +178,7 @@ export default function ChessCharactersView({
             </div>
           </div>
 
-          <p className="text-[11px] font-sans text-slate-400 dark:text-slate-500 pt-1">
+          <p className="text-xs text-[var(--text-muted)] pt-1">
             Original cartoon illustration inspired by chess grandmasters. Play profiles calibrate Stockfish parameters locally in your browser.
           </p>
         </div>
@@ -192,28 +192,28 @@ export default function ChessCharactersView({
       : ALL_CHESS_MASTERS.filter((gm) => (gm.category || getMasterMeta(gm.id).category) === activeCategory);
 
   return (
-    <div className="space-y-4 font-mono max-w-6xl mx-auto w-full" data-testid="chess-masters-roster">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/75 shadow-sm">
-        <div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Trophy size={18} className="text-amber-500" />
-            Grandmaster Characters Roster
-            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold shrink-0 whitespace-nowrap">
+    <div className="space-y-4 max-w-6xl mx-auto w-full" data-testid="chess-masters-roster">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="min-w-0">
+          <h3 className="text-base font-bold text-[var(--text-primary)] flex flex-wrap items-center gap-2 font-display">
+            <Trophy size={18} className="text-[var(--accent)] shrink-0" />
+            <span>Grandmaster Characters Roster</span>
+            <span className="text-xs px-2.5 py-0.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-semibold shrink-0 whitespace-nowrap tabular-nums">
               {ALL_CHESS_MASTERS.length} Masters
             </span>
           </h3>
-          <p className="text-xs font-sans text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-[var(--text-muted)] mt-1.5 leading-relaxed">
             Challenge world champions, modern professionals, historical legends, and rising prodigies. Win cleanly with 0 hints or takebacks for 3 stars.
           </p>
         </div>
-        <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-bold shrink-0">
-          <Star size={14} className="fill-amber-400 text-amber-400" />
+        <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] text-[var(--warning)] text-xs font-semibold shrink-0 self-start sm:self-auto tabular-nums">
+          <Star size={14} className="fill-current" />
           <span>{totalStars} Total Stars</span>
         </div>
       </div>
 
       {/* Category Filter Strip */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin" role="tablist" aria-label="Filter masters by category">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin" role="tablist" aria-label="Filter masters by category">
         {CHESS_MASTER_CATEGORIES.map((category) => {
           const count =
             category === 'All'
@@ -229,14 +229,14 @@ export default function ChessCharactersView({
               aria-selected={isSelected}
               data-testid={`masters-filter-${slug}`}
               onClick={() => setActiveCategory(category)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition-all flex items-center gap-1.5 ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 border transition-colors flex items-center gap-2 ${
                 isSelected
-                  ? 'bg-slate-900 text-white border-slate-900 dark:bg-sky-500 dark:text-slate-950 dark:border-sky-400 shadow-xs'
-                  : 'bg-white dark:bg-slate-900/70 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-sky-400/50'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                  : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-default)]'
               }`}
             >
               <span>{category}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/20 dark:bg-slate-950/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+              <span className={`text-xs px-1.5 py-0.5 rounded-md tabular-nums ${isSelected ? 'bg-black/20 text-[var(--accent-fg)]' : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'}`}>
                 {count}
               </span>
             </button>
@@ -255,47 +255,47 @@ export default function ChessCharactersView({
             <div
               key={gm.id}
               data-testid={`character-card-${gm.id}`}
-              className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-sm flex flex-col justify-between gap-3.5 hover:border-sky-500/40 transition-colors"
+              className="p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between gap-3.5 hover:border-[var(--accent-border)] transition-colors"
             >
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-2xl p-0.5 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shrink-0 shadow-2xs">
+                  <div className="rounded-xl p-0.5 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shrink-0">
                     <MasterAvatarSvg characterId={gm.id} size={64} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning-border)]">
                           {gm.title}
                         </span>
-                        <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
                           {gm.federation}
                         </span>
                       </div>
                       <StarRow count={stars} size={13} />
                     </div>
-                    <h4 className="font-bold text-sm text-slate-900 dark:text-white mt-1 truncate">
+                    <h4 className="font-bold text-sm text-[var(--text-primary)] mt-1 truncate">
                       {gm.name}
                     </h4>
-                    <div className="text-xs text-slate-500 mt-0.5">
-                      <span className="font-bold text-slate-800 dark:text-slate-100">{gm.rating}</span>{' '}
-                      <span className="text-[10px]">({gm.ratingScale})</span>
+                    <div className="text-xs text-[var(--text-muted)] mt-0.5">
+                      <span className="font-semibold font-mono tabular-nums text-[var(--text-primary)]">{gm.rating}</span>{' '}
+                      <span>({gm.ratingScale})</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-sky-600 dark:text-sky-400 font-semibold truncate">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--accent)] font-semibold truncate">
                     {gm.playingStyle}
                   </span>
                 </div>
 
-                <p className="font-sans text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-2">
                   {gm.bio}
                 </p>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-[10px] font-semibold">
+                <div className="flex items-center justify-between text-xs text-[var(--text-muted)] pt-0.5 tabular-nums">
+                  <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-medium">
                     {categoryLabel}
                   </span>
                   <span>
@@ -304,12 +304,12 @@ export default function ChessCharactersView({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2 pt-2.5 border-t border-[var(--border-subtle)]">
                 <button
                   type="button"
                   data-testid={`open-char-${gm.id}`}
                   onClick={() => setActiveId(gm.id)}
-                  className="flex-1 py-2 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors"
+                  className="flex-1 min-h-[44px] py-2 px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
                 >
                   View Profile
                 </button>
@@ -317,9 +317,9 @@ export default function ChessCharactersView({
                   type="button"
                   data-testid={`quick-challenge-${gm.id}`}
                   onClick={() => onChallengeCharacter?.(gm.id)}
-                  className="flex-1 py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-sky-500 dark:hover:bg-sky-400 dark:text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+                  className="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Swords size={12} /> Play
+                  <Swords size={14} /> Play
                 </button>
               </div>
             </div>
@@ -327,8 +327,8 @@ export default function ChessCharactersView({
         })}
       </div>
 
-      <p className="text-[11px] font-sans text-slate-400 dark:text-slate-500 flex items-center gap-1.5 pt-1">
-        <Sparkles size={12} className="text-sky-500 shrink-0" />
+      <p className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 pt-1">
+        <Sparkles size={14} className="text-[var(--accent)] shrink-0" />
         <span>Original cartoon illustrations inspired by chess masters. Ratings reflect FIDE Classical Standard lists or historical peak ratings.</span>
       </p>
     </div>

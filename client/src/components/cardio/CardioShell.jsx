@@ -1093,21 +1093,24 @@ ${gpxPoints}
   }
 
   return (
-    <div className="space-y-6 max-w-full min-w-0" data-testid="cardio-shell-container">
+    <div className="space-y-3.5 max-w-full min-w-0" data-testid="cardio-shell-container">
       {/* ========================================================= */}
       {/* HEADER: CARDIO & ROAD WORK                                 */}
       {/* ========================================================= */}
-      <div className="p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1">
+      <div className="px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
-                Aerobic Conditioning // GPS Telemetry
+              <h1 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] tracking-tight font-display">
+                Cardio &amp; Road Work
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
+                Outdoor road work &amp; GPS
               </span>
               {isSimulated && (
                 <span
                   data-testid="simulated-badge"
-                  className="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20"
+                  className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--info-soft)] text-[var(--info)] border border-[var(--info-border)]"
                 >
                   Dev Simulator Active (Lagos)
                 </span>
@@ -1115,36 +1118,32 @@ ${gpxPoints}
               {routeData && (
                 <span
                   data-testid="route-active-badge"
-                  className="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1"
+                  className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)] inline-flex items-center gap-1"
                 >
-                  <Sparkles className="w-3 h-3" /> Route Snapped ({formatProviderName(routeData)})
+                  <Sparkles className="w-3.5 h-3.5" /> Route Snapped ({formatProviderName(routeData)})
                 </span>
               )}
               {wakeLockActive && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                  <Lock className="w-3 h-3" /> Screen Wake Lock
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)] inline-flex items-center gap-1">
+                  <Lock className="w-3.5 h-3.5" /> Screen Wake Lock
                 </span>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Cardio & Road Work
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
               Precision route mapping, outdoor distance pacing, and local telemetry.
             </p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0">
-            {/* PRs & History View Toggle */}
             <button
               type="button"
               data-testid="toggle-history-view-btn"
               onClick={() => setCardioTab('history')}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl border border-orange-500/30 bg-orange-500/10 hover:bg-orange-500/20 text-orange-600 dark:text-orange-400 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-sm"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)] text-[var(--accent)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
               title="View Personal Bests & Run History"
             >
-              <Trophy className="w-4 h-4 text-orange-500" />
-              <span>PRs & History</span>
+              <Trophy className="w-4 h-4 shrink-0" />
+              <span>PRs &amp; History</span>
             </button>
 
             {safetyCardDismissed && (
@@ -1152,10 +1151,10 @@ ${gpxPoints}
                 type="button"
                 data-testid="reopen-safety-card-btn"
                 onClick={() => setSafetyCardDismissed(false)}
-                className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-semibold transition-colors flex items-center gap-1.5"
                 title="View Lagos road safety guide"
               >
-                <ShieldAlert className="w-4 h-4 text-amber-500" />
+                <ShieldAlert className="w-4 h-4 text-[var(--warning)] shrink-0" />
                 <span>Safety Briefing</span>
               </button>
             )}
@@ -1164,14 +1163,14 @@ ${gpxPoints}
               type="button"
               data-testid="toggle-platform-limits-btn"
               onClick={() => setShowPlatformLimits((prev) => !prev)}
-              className="min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all flex items-center gap-1.5"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-semibold transition-colors flex items-center gap-1.5"
             >
-              <Smartphone className="w-4 h-4 text-sky-500" />
+              <Smartphone className="w-4 h-4 text-[var(--info)] shrink-0" />
               <span>Platform Limits</span>
               {showPlatformLimits ? (
-                <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronUp className="w-4 h-4 text-[var(--text-secondary)]" />
               ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronDown className="w-4 h-4 text-[var(--text-secondary)]" />
               )}
             </button>
           </div>
@@ -1184,18 +1183,18 @@ ${gpxPoints}
       {restoredCheckpoint && (
         <div
           data-testid="cardio-resume-checkpoint-banner"
-          className="p-4 sm:p-5 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="p-4 sm:p-5 rounded-2xl border border-[var(--warning-border)] bg-[var(--warning-soft)] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <div className="space-y-1">
-            <h3 className="text-sm font-black uppercase font-mono tracking-wider text-amber-700 dark:text-amber-300">
+          <div className="space-y-1 min-w-0">
+            <h3 className="text-sm font-bold text-[var(--warning)]">
               Interrupted Road Work Session Detected
             </h3>
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
               {(restoredCheckpoint.coveredMeters / 1000).toFixed(2)} km • Wall-clock timer:{' '}
               {formatDuration(restoredCheckpoint.timers?.elapsedSec || 0)}
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               data-testid="cardio-resume-checkpoint-btn"
@@ -1203,7 +1202,7 @@ ${gpxPoints}
                 setActiveCheckpoint(restoredCheckpoint);
                 setIsLiveTracking(true);
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-mono font-bold uppercase tracking-wider"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--warning)] hover:opacity-90 text-white text-xs font-semibold transition-opacity"
             >
               Resume Session
             </button>
@@ -1214,7 +1213,7 @@ ${gpxPoints}
                 localStorage.removeItem(CARDIO_LIVE_CHECKPOINT_KEY);
                 setRestoredCheckpoint(null);
               }}
-              className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
             >
               Discard
             </button>
@@ -1228,18 +1227,18 @@ ${gpxPoints}
       {completedRun && (
         <div
           data-testid="completed-run-celebration"
-          className="p-5 sm:p-6 rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent bg-white dark:bg-[#0c1220] shadow-card space-y-4"
+          className="p-5 sm:p-6 rounded-2xl border border-[var(--success-border)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4"
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[var(--success-soft)] text-[var(--success)] flex items-center justify-center shrink-0">
                 <Award className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white uppercase font-mono tracking-wider">
-                  Road Work Session Recorded!
+              <div className="min-w-0">
+                <h3 className="text-base font-bold text-[var(--text-primary)]">
+                  Road work session recorded
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                <p className="text-xs text-[var(--text-secondary)]">
                   GPS telemetry and distance logged successfully.
                 </p>
               </div>
@@ -1248,35 +1247,36 @@ ${gpxPoints}
               type="button"
               data-testid="dismiss-celebration-btn"
               onClick={() => setCompletedRun(null)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors shrink-0"
+              aria-label="Dismiss completed run summary"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
-              <span className="text-[10px] font-mono uppercase text-slate-400 block">Distance</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+            <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">Distance</span>
               <span
-                className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5 block"
+                className="text-xl font-bold font-mono tabular-nums text-[var(--success)] mt-0.5 block"
                 data-testid="summary-distance"
               >
                 {(completedRun.coveredMeters / 1000).toFixed(2)} km
               </span>
             </div>
-            <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
-              <span className="text-[10px] font-mono uppercase text-slate-400 block">Moving Time</span>
+            <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">Moving time</span>
               <span
-                className="text-xl font-black font-mono text-slate-900 dark:text-white mt-0.5 block"
+                className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5 block"
                 data-testid="summary-time"
               >
                 {formatDuration(completedRun.movingSec)}
               </span>
             </div>
-            <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
-              <span className="text-[10px] font-mono uppercase text-slate-400 block">Average Pace</span>
+            <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+              <span className="text-xs font-medium text-[var(--text-secondary)] block">Average pace</span>
               <span
-                className="text-xl font-black font-mono text-slate-900 dark:text-white mt-0.5 block"
+                className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-0.5 block"
                 data-testid="summary-pace"
               >
                 {formatPace(completedRun.avgPaceSec)}
@@ -1286,36 +1286,36 @@ ${gpxPoints}
         </div>
       )}
 
-      {/* Compact Privacy Explainer & GPS Controls Strip (keeps Vector Map above the fold) */}
+      {/* Compact Privacy Explainer & GPS Controls Strip */}
       {permissionStatus !== 'granted' && showPrivacyNotice && (
         <div
           data-testid="privacy-explainer-card"
-          className="p-3.5 sm:p-4 rounded-2xl border border-sky-500/30 bg-sky-500/5 dark:bg-sky-950/20 text-slate-800 dark:text-slate-200 space-y-3"
+          className="px-4 py-2.5 rounded-2xl border border-[var(--info-border)] bg-[var(--bg-surface)] text-[var(--text-primary)] space-y-2 shadow-[var(--shadow-sm)]"
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[var(--info-soft)] text-[var(--info)] flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Privacy-First Road Work
                   </h3>
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--info-soft)] text-[var(--info)] border border-[var(--info-border)]">
                     Local Telemetry
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)]">
                     Zero AI Sharing
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 font-sans mt-0.5">
+                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   Used only while you run; never sent to AI; deletable on reset.{' '}
                   <button
                     type="button"
                     data-testid="toggle-privacy-details-btn"
                     onClick={() => setShowPrivacyDetails((prev) => !prev)}
-                    className="text-sky-600 dark:text-sky-400 font-semibold hover:underline ml-1"
+                    className="inline-flex items-center min-h-[44px] sm:min-h-0 py-0.5 px-1 text-[var(--accent)] font-semibold hover:underline"
                   >
                     {showPrivacyDetails ? 'Hide details' : 'Privacy details'}
                   </button>
@@ -1329,9 +1329,9 @@ ${gpxPoints}
                 data-testid="cardio-request-location-btn"
                 onClick={handleRequestLocation}
                 disabled={isLocating}
-                className="min-h-[38px] px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50"
               >
-                <Navigation className="w-3.5 h-3.5" />
+                <Navigation className="w-4 h-4" />
                 <span>{isLocating ? 'Acquiring GPS Signal...' : 'Enable Location Tracking'}</span>
               </button>
 
@@ -1339,37 +1339,40 @@ ${gpxPoints}
                 type="button"
                 data-testid="cardio-simulate-btn"
                 onClick={handleUseSimulatedLocation}
-                className="min-h-[38px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
               >
-                <Compass className="w-3.5 h-3.5 text-sky-500" />
+                <Compass className="w-4 h-4 text-[var(--info)]" />
                 <span>Simulate GPS (Lagos Dev)</span>
               </button>
             </div>
           </div>
 
           {showPrivacyDetails && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-sky-500/20 text-xs">
-              <div className="p-2.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-sky-500/20 space-y-0.5">
-                <span className="font-bold text-slate-900 dark:text-white block font-mono text-[11px]">
-                  🛡️ Zero AI Sharing &amp; Private Telemetry
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-[var(--border-subtle)] text-xs">
+              <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+                <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--success)]" />
+                  Zero AI Sharing &amp; Private Telemetry
                 </span>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Live GPS tracks never leave your device. Planned waypoints route only through our proxy and never go to Groq or any AI model.
                 </p>
               </div>
-              <div className="p-2.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-sky-500/20 space-y-0.5">
-                <span className="font-bold text-slate-900 dark:text-white block font-mono text-[11px]">
-                  ⏱️ Active Run Only
+              <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+                <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[var(--info)]" />
+                  Active Run Only
                 </span>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Location requests operate strictly during outdoor sessions. Background polling is never sustained.
                 </p>
               </div>
-              <div className="p-2.5 rounded-xl bg-white/60 dark:bg-slate-900/60 border border-sky-500/20 space-y-0.5">
-                <span className="font-bold text-slate-900 dark:text-white block font-mono text-[11px]">
-                  🗑️ Total Deletability
+              <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+                <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                  <Trash2 className="w-3.5 h-3.5 text-[var(--danger)]" />
+                  Total Deletability
                 </span>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Tracks and telemetry can be wiped at any point in Settings or via Bodyweight Reset.
                 </p>
               </div>
@@ -1384,26 +1387,26 @@ ${gpxPoints}
       {permissionError && (
         <div
           data-testid="cardio-permission-error"
-          className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-3"
+          className="p-4 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--text-primary)] text-xs flex items-start gap-3"
         >
-          <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
-          <div className="space-y-1 font-sans flex-1">
-            <span className="font-bold uppercase tracking-wider block font-mono">
+          <AlertTriangle className="w-5 h-5 text-[var(--danger)] shrink-0 mt-0.5" />
+          <div className="space-y-1.5 flex-1 min-w-0">
+            <span className="font-semibold block text-[var(--danger)]">
               Location Acquisition Issue ({permissionStatus})
             </span>
-            <p className="leading-relaxed text-[11px] opacity-90">{permissionError}</p>
-            <div className="pt-2 flex items-center gap-2">
+            <p className="leading-relaxed text-xs text-[var(--text-secondary)]">{permissionError}</p>
+            <div className="pt-1 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleRequestLocation}
-                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--danger)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
               >
                 Retry GPS
               </button>
               <button
                 type="button"
                 onClick={handleUseSimulatedLocation}
-                className="px-3 py-1 rounded-lg border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-500/20 transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--danger-border)] bg-[var(--bg-surface)] text-[var(--danger)] text-xs font-semibold hover:bg-[var(--bg-elevated)] transition-colors"
               >
                 Use Lagos Dev Simulator
               </button>
@@ -1417,29 +1420,29 @@ ${gpxPoints}
         <div
           data-testid="cardio-route-error"
           id="routing-engine-advisory"
-          className="p-4 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300 text-xs flex items-start gap-3"
+          className="p-4 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--text-primary)] text-xs flex items-start gap-3"
         >
-          <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
-          <div className="space-y-1 font-sans flex-1">
-            <div className="flex items-center gap-2">
-              <span className="font-bold uppercase tracking-wider font-mono">
+          <AlertCircle className="w-5 h-5 text-[var(--danger)] shrink-0 mt-0.5" />
+          <div className="space-y-1.5 flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-[var(--danger)]">
                 Routing Engine Advisory
               </span>
-              <span className="px-2 py-0.5 rounded text-[10px] bg-rose-500/20 font-mono">
+              <span className="px-2 py-0.5 rounded text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                 OpenRouteService
               </span>
             </div>
-            <p className="leading-relaxed text-[11px] opacity-90">{routeError}</p>
-            <p className="text-[11px] opacity-80 pt-1">
+            <p className="leading-relaxed text-xs text-[var(--text-secondary)]">{routeError}</p>
+            <p className="text-xs text-[var(--text-secondary)] pt-0.5">
               To resolve this in development, ensure routing engine credentials are
               configured in <code className="font-mono">server/.env</code>. Alternatively, switch
               to <strong>Free Run</strong> mode to track distance freely without a pre-drawn line.
             </p>
-            <div className="pt-2 flex items-center gap-2">
+            <div className="pt-1 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setRouteMode('free')}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold font-mono tracking-wider uppercase hover:bg-emerald-700 transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--success)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
               >
                 Switch to Free Run Mode
               </button>
@@ -1449,7 +1452,7 @@ ${gpxPoints}
                   setCooldownSeconds(0);
                   handleGenerateRoute();
                 }}
-                className="px-3 py-1.5 rounded-lg border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold font-mono tracking-wider uppercase hover:bg-rose-500/20 transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--danger-border)] bg-[var(--bg-surface)] text-[var(--danger)] text-xs font-semibold hover:bg-[var(--bg-elevated)] transition-colors"
               >
                 Retry Route
               </button>
@@ -1460,8 +1463,8 @@ ${gpxPoints}
 
       {/* Saved Success Notice */}
       {savedMessage && (
-        <div className="p-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2 font-mono">
-          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+        <div className="p-3.5 rounded-xl border border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--text-primary)] text-xs flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[var(--success)] shrink-0" />
           <span>{savedMessage}</span>
         </div>
       )}
@@ -1476,25 +1479,25 @@ ${gpxPoints}
             data-testid="cardio-gps-advisory-banner"
             className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
               gpsLockState.warning
-                ? 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200'
-                : 'border-emerald-500/25 bg-emerald-500/5 text-slate-800 dark:text-slate-200'
+                ? 'border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--text-primary)]'
+                : 'border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--text-primary)]'
             }`}
           >
             <div className="flex items-start sm:items-center gap-2.5 min-w-0">
               {gpsLockState.warning ? (
-                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
+                <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5 sm:mt-0" />
               ) : (
-                <Navigation className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5 sm:mt-0" />
+                <Navigation className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5 sm:mt-0" />
               )}
-              <div className="space-y-0.5 min-w-0 font-sans">
-                <p className="font-semibold text-xs">
+              <div className="space-y-0.5 min-w-0">
+                <p className="font-semibold text-xs text-[var(--text-primary)]">
                   {gpsLockState.label}
                   {coords && !gpsLockState.warning
                     ? ` (${coords[0].toFixed(4)}°N, ${coords[1].toFixed(4)}°E)`
                     : ''}
                 </p>
                 {gpsLockState.warning && (
-                  <p className="text-[11px] opacity-90">{gpsLockState.warning}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{gpsLockState.warning}</p>
                 )}
               </div>
             </div>
@@ -1504,7 +1507,7 @@ ${gpxPoints}
                 type="button"
                 data-testid="cardio-retry-location-btn"
                 onClick={handleRequestLocation}
-                className="min-h-[34px] px-3 py-1.5 rounded-lg bg-white/90 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:border-orange-500/50 text-slate-800 dark:text-slate-200 text-xs font-mono font-bold transition-colors"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent-border)] text-[var(--text-primary)] text-xs font-semibold transition-colors"
               >
                 {isLocating ? 'Retrying GPS…' : 'Retry location'}
               </button>
@@ -1516,7 +1519,7 @@ ${gpxPoints}
                     setIsDrawingMode(false);
                     mapPreviewSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   }}
-                  className="min-h-[34px] px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-mono font-bold transition-colors"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
                 >
                   Set my start point on the map
                 </button>
@@ -1528,10 +1531,64 @@ ${gpxPoints}
       {/* ========================================================= */}
       {/* MAIN CARDIO INTERFACE: MAP & CONTROL PANEL                */}
       {/* ========================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px] gap-6 items-start">
-        {/* VECTOR MAP VIEW - Sticky desktop layout with full height and zero dead space */}
-        <div ref={mapPreviewSectionRef} className="space-y-3 min-w-0 lg:sticky lg:top-20">
-          <div className="relative w-full h-[52dvh] sm:h-[580px] lg:h-[calc(100vh-140px)] min-h-[480px] max-h-[920px] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-card bg-slate-100 dark:bg-[#070a12]">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_370px] gap-4 items-start">
+        {/* VECTOR MAP VIEW - Non-overlapping status bar above map frame */}
+        <div ref={mapPreviewSectionRef} className="space-y-2 min-w-0 lg:sticky lg:top-20">
+          {(() => {
+            const status = getGpsStatus();
+            return (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  data-testid="gps-status-pill"
+                  onClick={status.clickable ? handleStatusPillClick : undefined}
+                  title={status.title || status.label}
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] flex flex-wrap items-center gap-2 text-xs transition-all max-w-full ${
+                    status.clickable
+                      ? 'cursor-pointer hover:border-[var(--accent-border)]'
+                      : 'cursor-default'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${status.dotClass}`} />
+                    <span
+                      className={`font-semibold font-mono ${status.textClass}`}
+                      data-testid="gps-status-label"
+                    >
+                      {status.label}
+                    </span>
+                  </span>
+
+                  {coords && (
+                    <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
+                      {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
+                    </span>
+                  )}
+
+                  {status.clickable && (
+                    <span className="text-xs text-[var(--text-secondary)] inline-flex items-center gap-0.5">
+                      <span>Tap to resolve</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </span>
+                  )}
+                </button>
+
+                {status.isCoarse && (
+                  <div
+                    data-testid="cardio-coarse-gps-advisory"
+                    className="px-3 py-2 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] text-[var(--warning)] text-xs font-medium flex items-center gap-2"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>
+                      This looks approximate — Retry location or tap map to pin start
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          <div className="relative w-full h-[56dvh] sm:h-[580px] lg:h-[calc(100vh-150px)] min-h-[460px] max-h-[880px] rounded-2xl border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-sm)] bg-[var(--bg-canvas)]">
             <Suspense fallback={<CardioMapSkeleton className="w-full h-full" />}>
               <CardioVectorMap
                 center={mapCenterTarget}
@@ -1569,101 +1626,44 @@ ${gpxPoints}
                 }}
                 heightClass="h-full w-full"
               >
-                {/* Floating Route Distance HUD on Map (When route active) */}
+                {/* Floating Route Distance HUD (kept compact top-left away from right-side controls) */}
                 {routeData && (
                   <div
                     data-testid="route-metrics-hud"
-                    className="absolute top-3 left-3 sm:top-28 sm:left-4 z-20 p-2.5 sm:p-3 rounded-xl bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-lg space-y-1 font-mono text-xs pointer-events-auto max-w-[215px] sm:max-w-xs"
+                    className="absolute top-3 left-3 z-20 p-2.5 sm:p-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-md)] space-y-1 text-xs pointer-events-auto max-w-[calc(100%-76px)] sm:max-w-[260px]"
                   >
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] uppercase font-bold text-orange-600 dark:text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">
+                      <span className="text-xs font-medium text-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 rounded-md">
                         {(routeData.mode || routeMode).toUpperCase()} CIRCUIT
                       </span>
                       {routeData.tolerancePercent !== undefined && (
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                        <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
                           ±{routeData.tolerancePercent}% target
                         </span>
                       )}
                     </div>
                     <div
-                      className="text-sm sm:text-base font-black text-slate-900 dark:text-white"
+                      className="text-sm sm:text-base font-bold font-mono tabular-nums text-[var(--text-primary)]"
                       data-testid="hud-total-distance"
                     >
                       {routeData.distanceKm.toFixed(2)} km{' '}
-                      <span className="text-xs font-normal text-slate-500">
+                      <span className="text-xs font-normal text-[var(--text-secondary)]">
                         ({routeData.distanceMeters.toLocaleString()} m)
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 font-sans">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    <div className="text-xs text-[var(--text-secondary)] flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
                       <span>
-                        Est. Duration: ~{Math.round(routeData.estimatedDurationSec / 60)} min
+                        Est. duration: ~{Math.round(routeData.estimatedDurationSec / 60)} min
                       </span>
                     </div>
                   </div>
                 )}
-
-                {/* Floating Telemetry Pill at Bottom of Map (Single accuracy display) */}
-                <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none flex flex-col items-center gap-1.5">
-                  {(() => {
-                    const status = getGpsStatus();
-                    return (
-                      <>
-                        <button
-                          type="button"
-                          data-testid="gps-status-pill"
-                          onClick={status.clickable ? handleStatusPillClick : undefined}
-                          title={status.title || status.label}
-                          className={`pointer-events-auto px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#0c1220]/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md flex items-center gap-2.5 text-[11px] font-mono transition-all ${
-                            status.clickable
-                              ? 'cursor-pointer hover:border-orange-500/50 hover:shadow-lg'
-                              : 'cursor-default'
-                          }`}
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <span className={`w-2 h-2 rounded-full ${status.dotClass}`} />
-                            <span
-                              className={`font-bold uppercase tracking-wider ${status.textClass}`}
-                              data-testid="gps-status-label"
-                            >
-                              {status.label}
-                            </span>
-                          </span>
-
-                          {coords && (
-                            <span className="text-slate-500 dark:text-slate-400 hidden sm:inline">
-                              {coords[0].toFixed(4)}°N, {coords[1].toFixed(4)}°E
-                            </span>
-                          )}
-
-                          {status.clickable && (
-                            <span className="text-slate-400 dark:text-slate-500 flex items-center gap-0.5 text-[10px]">
-                              <span>Tap to resolve</span>
-                              <ChevronRight className="w-3 h-3" />
-                            </span>
-                          )}
-                        </button>
-
-                        {status.isCoarse && (
-                          <div
-                            data-testid="cardio-coarse-gps-advisory"
-                            className="pointer-events-auto px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[11px] font-sans shadow-sm flex items-center gap-1.5 animate-in fade-in"
-                          >
-                            <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                            <span>
-                              This looks approximate — Retry location or tap map to pin start
-                            </span>
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
               </CardioVectorMap>
             </Suspense>
           </div>
 
-          <div className="text-[11px] text-slate-400 dark:text-slate-500 font-mono flex items-center justify-between px-1">
+          <div className="text-xs text-[var(--text-secondary)] font-mono flex flex-wrap items-center justify-between gap-2 px-1">
             <span>
               Engine: {routeData ? formatProviderName(routeData) : 'OSRM Foot / Valhalla'} + OpenFreeMap
             </span>
@@ -1672,13 +1672,13 @@ ${gpxPoints}
         </div>
 
         {/* CONTROL PANEL (MOBILE-FIRST) */}
-        <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-card space-y-5">
-          <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wider font-mono">
-                Mission Control
+        <div className="p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-5">
+          <div className="border-b border-[var(--border-subtle)] pb-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-base font-bold text-[var(--text-primary)]">
+                Route setup
               </h2>
-              <p className="text-xs text-slate-500 font-sans">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Select your road work mode and configure route parameters.
               </p>
             </div>
@@ -1687,20 +1687,20 @@ ${gpxPoints}
                 type="button"
                 data-testid="cardio-clear-route-btn"
                 onClick={handleClearRoute}
-                className="text-xs font-mono text-slate-400 hover:text-rose-500 flex items-center gap-1 transition-colors"
+                className="min-h-[44px] px-3 rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--danger)] hover:bg-[var(--bg-elevated)] flex items-center gap-1 transition-colors shrink-0"
                 title="Clear route"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
                 <span>Clear</span>
               </button>
             )}
           </div>
 
           {/* Mode Selector Tabs */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
-              Navigation Mode
-            </label>
+          <div className="space-y-2">
+            <span className="text-xs font-semibold text-[var(--text-secondary)] block">
+              Navigation mode
+            </span>
             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Route Mode Selector">
               {[
                 { key: 'loop', label: 'Loop Circuit', icon: RotateCcw },
@@ -1724,10 +1724,10 @@ ${gpxPoints}
                         setIsDrawingMode(false);
                       }
                     }}
-                    className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 border text-left ${
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 border text-left ${
                       isSelected
-                        ? 'bg-orange-500/10 border-orange-500 text-orange-600 dark:text-orange-400 shadow-sm'
-                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-850'
+                        ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -1738,22 +1738,22 @@ ${gpxPoints}
             </div>
           </div>
 
-          {/* Phase 2: Custom Circuit Drawing Mission Control Card */}
+          {/* Custom Circuit Drawing Mission Control Card */}
           {routeMode === 'custom' && (
-            <div className="p-4 rounded-xl border border-cyan-500/30 bg-cyan-500/5 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold font-mono uppercase text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
+            <div className="p-4 rounded-xl border border-[var(--info-border)] bg-[var(--info-soft)] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--info)] flex items-center gap-1.5">
                   <Pencil className="w-3.5 h-3.5" />
-                  Custom Circuit Drawing
+                  Custom circuit drawing
                 </span>
                 {rawStroke.length > 0 && (
-                  <span className="text-[11px] font-mono text-cyan-500 font-bold" data-testid="custom-measured-distance">
+                  <span className="text-xs font-mono tabular-nums text-[var(--info)] font-semibold" data-testid="custom-measured-distance">
                     {(computePathDistanceMeters(rawStroke) / 1000).toFixed(2)} km
                   </span>
                 )}
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Draw a freehand loop on the map or click sequential points. The engine will snap to pedestrian-safe roads and automatically close the loop if within ~80m.
               </p>
 
@@ -1771,7 +1771,7 @@ ${gpxPoints}
                           ?.scrollIntoView({ behavior: 'auto', block: 'center' });
                       }
                     }}
-                    className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all"
+                    className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
                   >
                     <Pencil className="w-4 h-4" />
                     <span>{rawStroke.length > 0 ? 'Resume Drawing' : 'Start Drawing on Map'}</span>
@@ -1783,7 +1783,7 @@ ${gpxPoints}
                       data-testid="custom-snap-btn"
                       onClick={() => handleSnapCustomPath()}
                       disabled={rawStroke.length < 2 || isSnapping}
-                      className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-all disabled:opacity-50"
+                      className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
                     >
                       <Sparkles className={`w-4 h-4 ${isSnapping ? 'animate-spin' : ''}`} />
                       <span>{isSnapping ? 'Snapping to Roads...' : 'Snap to Roads'}</span>
@@ -1791,7 +1791,7 @@ ${gpxPoints}
                     <button
                       type="button"
                       onClick={() => setIsDrawingMode(false)}
-                      className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase"
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold"
                     >
                       Done
                     </button>
@@ -1801,14 +1801,14 @@ ${gpxPoints}
             </div>
           )}
 
-          {/* Target Distance Selector (Only for loop and out-and-back) */}
+          {/* Target Distance Selector */}
           {routeMode !== 'custom' && (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                  Target Distance
-                </label>
-                <span className="text-sm font-black font-mono text-orange-600 dark:text-orange-400">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Target distance
+                </span>
+                <span className="text-sm font-bold font-mono tabular-nums text-[var(--accent)]">
                   {targetDistanceKm.toFixed(1)} km ({(targetDistanceKm * 1000).toLocaleString()} m)
                 </span>
               </div>
@@ -1821,10 +1821,10 @@ ${gpxPoints}
                     type="button"
                     data-testid={`quick-dist-${dist}km`}
                     onClick={() => setTargetDistanceKm(dist)}
-                    className={`flex-1 min-h-[36px] rounded-lg text-xs font-mono font-bold border transition-colors ${
+                    className={`flex-1 min-h-[44px] rounded-xl text-xs font-mono font-semibold border transition-colors ${
                       targetDistanceKm === dist
-                        ? 'bg-orange-600 text-white border-orange-600'
-                        : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {dist === 21.1 ? '21k' : `${dist}k`}
@@ -1832,52 +1832,49 @@ ${gpxPoints}
                 ))}
               </div>
 
-              {/* Fine-Tuning Slider */}
-              <input
-                type="range"
-                min="0.5"
-                max="21.1"
-                step="0.5"
-                value={targetDistanceKm}
-                onChange={(e) => setTargetDistanceKm(parseFloat(e.target.value))}
-                className="w-full accent-orange-600 cursor-pointer h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none"
-                aria-label="Target Distance Slider"
-              />
+              <div className="min-h-[28px] flex items-center">
+                <input
+                  type="range"
+                  min="0.5"
+                  max="21.1"
+                  step="0.5"
+                  value={targetDistanceKm}
+                  onChange={(e) => setTargetDistanceKm(parseFloat(e.target.value))}
+                  className="w-full accent-[var(--accent)] cursor-pointer h-2 bg-[var(--bg-elevated)] rounded-lg appearance-none"
+                  aria-label="Target Distance Slider"
+                />
+              </div>
             </div>
           )}
 
           {/* Route Preferences */}
           {routeMode !== 'free' && (
-            <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2 text-xs">
-              <span className="font-mono font-bold uppercase tracking-wider text-[10px] text-slate-400 block">
-                Terrain & Safety Filters
+            <div className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1 text-xs">
+              <span className="font-semibold text-[var(--text-secondary)] block pb-1">
+                Terrain &amp; safety filters
               </span>
-              <div className="flex items-center justify-between">
-                <label className="text-slate-600 dark:text-slate-300 font-sans cursor-pointer flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={avoidSteps}
-                    onChange={(e) => setAvoidSteps(e.target.checked)}
-                    className="rounded text-orange-600 focus:ring-orange-500"
-                  />
-                  <span>Avoid Pedestrian Steps & Overpasses</span>
-                </label>
-              </div>
-              <div className="flex items-center justify-between">
-                <label className="text-slate-600 dark:text-slate-300 font-sans cursor-pointer flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={preferGreen}
-                    onChange={(e) => setPreferGreen(e.target.checked)}
-                    className="rounded text-orange-600 focus:ring-orange-500"
-                  />
-                  <span>Favor Quiet / Residential Pavements</span>
-                </label>
-              </div>
+              <label className="min-h-[44px] text-[var(--text-primary)] cursor-pointer flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={avoidSteps}
+                  onChange={(e) => setAvoidSteps(e.target.checked)}
+                  className="w-4 h-4 rounded accent-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)]"
+                />
+                <span>Avoid Pedestrian Steps &amp; Overpasses</span>
+              </label>
+              <label className="min-h-[44px] text-[var(--text-primary)] cursor-pointer flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={preferGreen}
+                  onChange={(e) => setPreferGreen(e.target.checked)}
+                  className="w-4 h-4 rounded accent-[var(--accent)] focus:ring-2 focus:ring-[var(--focus-ring)]"
+                />
+                <span>Favor Quiet / Residential Pavements</span>
+              </label>
             </div>
           )}
 
-          {/* Active Generated Route Summary Display (Step 5: Verified Real Geometry Only) */}
+          {/* Active Generated Route Summary Display */}
           {(() => {
             const hasValidRouteGeometry = Boolean(routeData?.geometry?.coordinates?.length >= 2);
             const measuredRouteMeters = hasValidRouteGeometry
@@ -1887,9 +1884,9 @@ ${gpxPoints}
 
             if (hasValidRouteGeometry) {
               return (
-                <div className="p-4 rounded-xl border border-orange-500/40 bg-orange-500/5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold font-mono uppercase text-orange-600 dark:text-orange-400">
+                <div className="p-4 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-xs font-semibold text-[var(--accent)]">
                       {routeMode === 'custom' && routeData.isStraightLine
                         ? 'Custom Freehand Route'
                         : routeMode === 'custom'
@@ -1898,45 +1895,45 @@ ${gpxPoints}
                         ? 'Out & Back Route'
                         : 'Loop Circuit Route'}
                     </span>
-                    <span className="text-[11px] font-mono text-slate-500" data-testid="route-seed-label">
-                      Seed: #{routeData.seed}
+                    <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)]" data-testid="route-seed-label">
+                      Seed #{routeData.seed}
                     </span>
                   </div>
 
                   <div className="space-y-1">
-                    <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                      Target: {targetDistanceKm.toFixed(2)} km | Route:{' '}
-                      <span className="font-bold text-slate-900 dark:text-white">{measuredRouteKm} km</span>
+                    <div className="text-xs font-mono tabular-nums text-[var(--text-secondary)]">
+                      Target: {targetDistanceKm.toFixed(2)} km • Route:{' '}
+                      <span className="font-semibold text-[var(--text-primary)]">{measuredRouteKm} km</span>
                     </div>
                     <div
-                      className="text-xl font-black font-mono text-slate-900 dark:text-white"
+                      className="text-xl font-bold font-mono tabular-nums text-[var(--text-primary)]"
                       data-testid="route-total-distance"
                     >
                       {measuredRouteKm} km{' '}
-                      <span className="text-xs font-normal text-slate-500">
+                      <span className="text-xs font-normal text-[var(--text-secondary)]">
                         ({measuredRouteMeters.toLocaleString()} m)
                       </span>
                     </div>
-                    <div className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2 font-sans">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    <div className="text-xs text-[var(--text-secondary)] flex items-center gap-2">
+                      <Clock className="w-3.5 h-3.5 shrink-0" />
                       <span>
-                        Est. Duration: ~{Math.round((routeData.estimatedDurationSec || (measuredRouteMeters / 1000) * 330) / 60)} min (@ 5:30/km)
+                        Est. duration: ~{Math.round((routeData.estimatedDurationSec || (measuredRouteMeters / 1000) * 330) / 60)} min (@ 5:30/km)
                       </span>
                     </div>
 
                     {routeData.metrics && (
                       <div
                         data-testid="route-quality-stats"
-                        className="flex items-center flex-wrap gap-2 pt-1 text-[10px] font-mono text-slate-500 dark:text-slate-400"
+                        className="flex items-center flex-wrap gap-1.5 pt-1 text-xs font-mono tabular-nums text-[var(--text-secondary)]"
                       >
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                        <span className="px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                           {routeData.metrics.streetCount || 0} streets
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                        <span className="px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                           {routeData.metrics.turnsPerKm ?? 0} turns/km
                         </span>
                         {routeData.metrics.backtrackingRatio !== undefined && (
-                          <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+                          <span className="px-2 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                             {Math.round((routeData.metrics.backtrackingRatio || 0) * 100)}% overlap
                           </span>
                         )}
@@ -1944,11 +1941,11 @@ ${gpxPoints}
                     )}
                   </div>
 
-                  {/* Loop Alternatives Selector (Real Street Candidates) */}
+                  {/* Loop Alternatives Selector */}
                   {routeData.alternatives && routeData.alternatives.length > 1 && (
-                    <div className="pt-1.5 border-t border-orange-500/20">
-                      <div className="text-[10px] font-mono uppercase text-slate-500 mb-1">
-                        Street Loop Variants
+                    <div className="pt-2 border-t border-[var(--accent-border)]">
+                      <div className="text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                        Street loop options
                       </div>
                       <div className="grid grid-cols-3 gap-1.5" data-testid="route-alternatives-container">
                         {routeData.alternatives.map((alt, idx) => {
@@ -1959,16 +1956,16 @@ ${gpxPoints}
                               type="button"
                               data-testid={`alt-loop-btn-${idx}`}
                               onClick={() => handleSelectAlternative(idx)}
-                              className={`px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold transition-all text-center border ${
+                              className={`min-h-[44px] px-2 py-1.5 rounded-xl text-xs font-semibold transition-colors text-center border ${
                                 isSelected
-                                  ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
-                                  : 'bg-white/60 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-orange-500/10'
+                                  ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                                  : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
                               }`}
                             >
-                              <div>{alt.label || `Loop ${String.fromCharCode(65 + idx)}`}</div>
+                              <div className="truncate">{alt.label || `Loop ${String.fromCharCode(65 + idx)}`}</div>
                               <div
-                                className={`text-[10px] font-normal ${
-                                  isSelected ? 'text-white/80' : 'text-slate-400'
+                                className={`text-xs font-mono tabular-nums ${
+                                  isSelected ? 'opacity-90' : 'text-[var(--text-secondary)]'
                                 }`}
                               >
                                 {alt.distanceKm.toFixed(2)} km
@@ -1982,8 +1979,8 @@ ${gpxPoints}
 
                   {/* Custom Path Waypoints Summary & Re-draw */}
                   {routeMode === 'custom' && (
-                    <div className="pt-1.5 border-t border-orange-500/20 flex items-center justify-between text-xs font-mono">
-                      <span className="text-slate-600 dark:text-slate-400">
+                    <div className="pt-2 border-t border-[var(--accent-border)] flex items-center justify-between text-xs">
+                      <span className="text-[var(--text-secondary)]">
                         {customWaypoints.length > 0
                           ? `${customWaypoints.length} Road-Snapped Waypoints`
                           : 'Custom Drawn Route'}
@@ -1995,20 +1992,20 @@ ${gpxPoints}
                           setIsDrawingMode(true);
                           setRouteData(null);
                         }}
-                        className="text-xs text-orange-600 dark:text-orange-400 font-bold hover:underline"
+                        className="min-h-[44px] px-2 text-xs text-[var(--accent)] font-semibold hover:underline"
                       >
                         Re-draw
                       </button>
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button
                       type="button"
                       data-testid="cardio-regenerate-route-btn"
                       onClick={handleRegenerateRoute}
                       disabled={isGeneratingRoute || cooldownSeconds > 0}
-                      className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                      className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
                       title="Try a different candidate seed"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingRoute ? 'animate-spin' : ''}`} />
@@ -2019,10 +2016,10 @@ ${gpxPoints}
                       type="button"
                       data-testid="cardio-save-route-btn"
                       onClick={handleSaveRoute}
-                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                      className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                       title="Save to your road work routes"
                     >
-                      <Bookmark className="w-3.5 h-3.5 text-sky-500" />
+                      <Bookmark className="w-3.5 h-3.5 text-[var(--info)]" />
                       <span>Save</span>
                     </button>
 
@@ -2030,10 +2027,10 @@ ${gpxPoints}
                       type="button"
                       data-testid="cardio-export-gpx-btn"
                       onClick={handleExportGPX}
-                      className="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
+                      className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                       title="Download route as GPX file"
                     >
-                      <Download className="w-3.5 h-3.5 text-emerald-500" />
+                      <Download className="w-3.5 h-3.5 text-[var(--success)]" />
                       <span>GPX</span>
                     </button>
                   </div>
@@ -2043,28 +2040,28 @@ ${gpxPoints}
 
             return (
               /* Pacing & Duration Estimates prior to generation */
-              <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-sans flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" /> Est. Duration (5:30/km)
+              <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 shrink-0" /> Est. duration (5:30/km)
                   </span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
                     ~{Math.round(targetDistanceKm * 5.5)} min
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-sans flex items-center gap-1.5">
-                    <Flame className="w-3.5 h-3.5 text-amber-500" /> Est. Caloric Burn
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <Flame className="w-3.5 h-3.5 text-[var(--warning)] shrink-0" /> Est. energy burn
                   </span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  <span className="font-mono tabular-nums font-semibold text-[var(--text-primary)]">
                     ~{Math.round(targetDistanceKm * 65)} kcal
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-sans flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 text-sky-500" /> Surface Rating
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 text-[var(--info)] shrink-0" /> Surface rating
                   </span>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     Urban Flat (Paved)
                   </span>
                 </div>
@@ -2072,25 +2069,25 @@ ${gpxPoints}
             );
           })()}
 
-          {/* Route Generation Error Banner with Retry (Step 5) */}
+          {/* Route Generation Error Banner with Retry */}
           {routeError && (
             <div
               data-testid="cardio-route-error-banner"
-              className="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-900 dark:text-rose-200 text-xs space-y-2 animate-in fade-in"
+              className="p-3.5 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--text-primary)] text-xs space-y-2"
             >
-              <div className="flex items-center gap-2 font-mono font-bold uppercase text-[11px] text-rose-500">
+              <div className="flex items-center gap-2 font-semibold text-[var(--danger)]">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>Route Generation Failed</span>
+                <span>Route generation failed</span>
               </div>
-              <p className="font-sans text-[11px] opacity-90">{routeError}</p>
+              <p className="text-xs text-[var(--text-secondary)]">{routeError}</p>
               <button
                 type="button"
                 data-testid="cardio-retry-route-btn"
                 onClick={() => handleGenerateRoute()}
-                className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-mono text-xs font-bold uppercase flex items-center gap-1.5 transition-colors shadow-sm"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--danger)] hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5 transition-opacity"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>Retry Route Generation</span>
+                <span>Retry route generation</span>
               </button>
             </div>
           )}
@@ -2099,14 +2096,14 @@ ${gpxPoints}
           {sunsetAdvisory.passesSunset && (
             <div
               data-testid="cardio-sunset-warning"
-              className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5 animate-in fade-in"
+              className="p-3.5 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--text-primary)] text-xs flex items-start gap-2.5"
             >
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-              <div className="space-y-0.5 flex-1 font-sans">
-                <span className="font-bold font-mono uppercase text-[10px] block text-amber-900 dark:text-amber-300">
-                  Daylight Safety // Lagos Sunset Advisory
+              <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" />
+              <div className="space-y-0.5 flex-1">
+                <span className="font-semibold block text-[var(--warning)]">
+                  Daylight notice — Lagos sunset advisory
                 </span>
-                <p className="text-[11px] leading-relaxed opacity-90">
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                   {sunsetAdvisory.warningMessage}
                 </p>
               </div>
@@ -2114,9 +2111,9 @@ ${gpxPoints}
           )}
 
           {/* Action Launch Buttons */}
-          <div className="space-y-2 pt-2">
+          <div className="space-y-2 pt-1">
             {routeMode === 'free' ? (
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <button
                   type="button"
                   data-testid="cardio-start-free-run-btn"
@@ -2137,25 +2134,25 @@ ${gpxPoints}
                       handleRequestLocation();
                     }
                   }}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Play className="w-4 h-4" />
-                  <span>Start Free Run Tracking ({targetDistanceKm.toFixed(1)} km)</span>
+                  <span>Start Free Run ({targetDistanceKm.toFixed(1)} km)</span>
                 </button>
                 {permissionStatus !== 'granted' ? (
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center font-sans">
-                    Click above to acquire live GPS, or tap{' '}
+                  <p className="text-xs text-[var(--text-secondary)] text-center">
+                    Tap above to acquire live GPS, or use{' '}
                     <button
                       type="button"
                       onClick={handleUseSimulatedLocation}
-                      className="text-sky-600 dark:text-sky-400 underline font-semibold"
+                      className="text-[var(--accent)] underline font-semibold min-h-[44px] px-1"
                     >
                       Simulate GPS
                     </button>{' '}
                     for indoor testing.
                   </p>
                 ) : !gpsLockState.canStartRun ? (
-                  <p className="text-[11px] text-amber-600 dark:text-amber-400 text-center font-sans">
+                  <p className="text-xs text-[var(--warning)] text-center">
                     Waiting for GPS lock (≤50m accuracy) — Retry location or tap map to set start.
                   </p>
                 ) : null}
@@ -2175,13 +2172,13 @@ ${gpxPoints}
                     stopLocationAcquisition();
                     setIsLiveTracking(true);
                   }}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Play className="w-4 h-4" />
                   <span>Start Road Work Run</span>
                 </button>
                 {!isSimulated && !manualStartPinned && permissionStatus !== 'prompt' && !gpsLockState.canStartRun && (
-                  <p className="text-[11px] text-amber-600 dark:text-amber-400 text-center font-sans">
+                  <p className="text-xs text-[var(--warning)] text-center">
                     GPS accuracy must lock within 50m (or tap map to pin start) before launching.
                   </p>
                 )}
@@ -2199,7 +2196,7 @@ ${gpxPoints}
                       ?.scrollIntoView({ behavior: 'auto', block: 'center' });
                   }
                 }}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
                 <Pencil className="w-4 h-4" />
                 <span>{rawStroke.length > 0 ? 'Resume Drawing' : 'Draw Custom Route on Map'}</span>
@@ -2210,7 +2207,7 @@ ${gpxPoints}
                 data-testid="cardio-generate-route-btn"
                 disabled={isGeneratingRoute || cooldownSeconds > 0}
                 onClick={() => handleGenerateRoute()}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Generate walking route via OpenRouteService"
               >
                 <Navigation className={`w-4 h-4 ${isGeneratingRoute ? 'animate-spin' : ''}`} />
@@ -2232,43 +2229,44 @@ ${gpxPoints}
                   setRouteMode('free');
                   setRouteData(null);
                 }}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
               >
-                <Play className="w-4 h-4 text-emerald-500" />
-                <span>Or Run Free (No Pre-Set Route)</span>
+                <Play className="w-4 h-4 text-[var(--success)]" />
+                <span>Or run free (no pre-set route)</span>
               </button>
             )}
           </div>
 
           {/* Saved Routes Gallery Drawer */}
           {savedRoutes.length > 0 && (
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
-              <span className="text-[10px] font-mono font-bold uppercase text-slate-400 block">
-                Saved Routes ({savedRoutes.length})
+            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+              <span className="text-xs font-semibold text-[var(--text-secondary)] block">
+                Saved routes ({savedRoutes.length})
               </span>
-              <div className="space-y-1.5 max-h-[160px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+              <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1 [scrollbar-width:thin]">
                 {savedRoutes.map((saved) => {
                   const sid = saved.id || saved._id;
                   return (
                     <div
                       key={sid}
                       data-testid={`saved-route-item-${sid}`}
-                      className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex items-center justify-between text-xs font-mono"
+                      className="px-2.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-center justify-between gap-2 text-xs"
                     >
                       <button
                         type="button"
                         onClick={() => handleLoadSavedRoute(saved)}
-                        className="font-bold text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 text-left truncate flex-1"
+                        className="min-h-[44px] font-medium text-[var(--text-primary)] hover:text-[var(--accent)] text-left truncate flex-1"
                       >
                         {saved.name}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteSavedRoute(sid)}
-                        className="text-slate-400 hover:text-rose-500 p-1 transition-colors"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--danger)] transition-colors shrink-0"
                         title="Delete saved route"
+                        aria-label={`Delete saved route ${saved.name}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   );
@@ -2279,22 +2277,23 @@ ${gpxPoints}
         </div>
       </div>
 
-      {/* Lagos Practical Road Safety & Platform Advisory (Positioned below Map for Clean Desktop Focus) */}
+      {/* Lagos Practical Road Safety & Platform Advisory (O5 stacked mobile-friendly layout) */}
       {!safetyCardDismissed && (
         <div
           data-testid="cardio-safety-card"
-          className="p-4 sm:p-5 rounded-2xl border border-amber-500/40 bg-gradient-to-br from-amber-500/10 via-transparent to-transparent bg-white dark:bg-[#0c1220] shadow-card space-y-3"
+          className="p-4 sm:p-5 rounded-2xl border border-[var(--warning-border)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[var(--warning-soft)] text-[var(--warning)] flex items-center justify-center shrink-0">
                 <ShieldAlert className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider font-mono">
-                  Practical Road Safety // Lagos Road Work
+              <div className="min-w-0 flex-1 space-y-1">
+                <h3 className="text-base font-bold text-[var(--text-primary)] leading-snug">
+                  Road awareness in Lagos
+                  <span className="sr-only"> (Practical Road Safety // Lagos Road Work)</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   Pragmatic guidelines for outdoor running in urban environments.
                 </p>
               </div>
@@ -2304,59 +2303,61 @@ ${gpxPoints}
               type="button"
               data-testid="cardio-safety-dismiss-btn"
               onClick={handleDismissSafetyCard}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-bold font-mono tracking-wider uppercase hover:opacity-90 transition-opacity flex items-center gap-1.5 shrink-0"
+              className="w-full sm:w-auto sm:self-start min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Got it, Stay Alert</span>
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>
+                Got it<span className="sr-only">, stay alert</span>
+              </span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1 text-xs">
-            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
-              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
-                1. Daylight & Ground
+            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+              <span className="font-semibold text-[var(--text-primary)] block">
+                1. Daylight &amp; ground
               </span>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Run in daylight or well-lit avenues. Lagos curbs and walkways can have sudden
                 drainage openings or uneven slabs.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
-              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
-                2. Traffic & Okadas
+            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+              <span className="font-semibold text-[var(--text-primary)] block">
+                2. Traffic &amp; bikes
               </span>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Run facing oncoming vehicular flow when off sidewalks. Keep one ear unplugged from
                 headphones for bike awareness.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
-              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
-                3. Share Your Route
+            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+              <span className="font-semibold text-[var(--text-primary)] block">
+                3. Share your route
               </span>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Share your intended loop and estimated turnaround time with a trusted contact before
                 leaving.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
-              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
-                4. Enclosed Circuits
+            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+              <span className="font-semibold text-[var(--text-primary)] block">
+                4. Enclosed circuits
               </span>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Prefer gated residential estates (e.g. Lekki 1, Ikoyi, Ikeja GRA) or protected
                 loops over unseparated expressways.
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
-              <span className="font-bold text-amber-900 dark:text-amber-300 block font-mono text-[11px]">
-                5. Phone & Emergency ID
+            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1">
+              <span className="font-semibold text-[var(--text-primary)] block">
+                5. Phone &amp; ID
               </span>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                 Carry a charged mobile phone with emergency numbers saved, alongside a form of
                 identification.
               </p>
@@ -2368,43 +2369,46 @@ ${gpxPoints}
       {showPlatformLimits && (
         <div
           data-testid="platform-limits-card"
-          className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs space-y-3"
+          className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs space-y-3 shadow-[var(--shadow-sm)]"
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold font-mono text-xs uppercase tracking-wider">
-              <Smartphone className="w-4 h-4 text-sky-500" />
-              <span>Platform Constraints & Technical Advisory</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[var(--text-primary)] font-semibold text-sm">
+              <Smartphone className="w-4 h-4 text-[var(--info)]" />
+              <span>Platform Constraints &amp; Technical Advisory</span>
             </div>
             <button
               type="button"
               onClick={() => setShowPlatformLimits(false)}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
               title="Hide platform limits"
+              aria-label="Hide platform limits"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-slate-600 dark:text-slate-400">
-            <div className="space-y-1">
-              <span className="font-bold text-slate-800 dark:text-slate-200 block font-mono text-[11px]">
-                🔒 Secure Context (HTTPS) for Mobile Testing
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[var(--text-secondary)]">
+            <div className="space-y-1 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+              <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 text-xs">
+                <Lock className="w-3.5 h-3.5 text-[var(--accent)]" />
+                Secure Context (HTTPS) for Mobile Testing
               </span>
-              <p className="leading-relaxed text-[11px]">
+              <p className="leading-relaxed text-xs">
                 Modern mobile browsers strictly enforce secure contexts for Geolocation APIs. While{' '}
-                <code className="text-orange-600 dark:text-orange-400 font-mono">http://localhost</code>{' '}
+                <code className="text-[var(--accent)] font-mono">http://localhost</code>{' '}
                 operates freely on your PC, testing on your smartphone over local Wi-Fi requires an
                 HTTPS tunnel (such as{' '}
-                <code className="font-mono text-sky-600 dark:text-sky-400">ngrok http 5174</code> or
+                <code className="font-mono text-[var(--info)]">ngrok http 5174</code> or
                 Cloudflare Tunnel) or an SSL deployment.
               </p>
             </div>
 
-            <div className="space-y-1">
-              <span className="font-bold text-slate-800 dark:text-slate-200 block font-mono text-[11px]">
-                ⚡ Browser Background Throttling
+            <div className="space-y-1 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+              <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5 text-xs">
+                <Zap className="w-3.5 h-3.5 text-[var(--warning)]" />
+                Browser Background Throttling
               </span>
-              <p className="leading-relaxed text-[11px]">
+              <p className="leading-relaxed text-xs">
                 Mobile web applications cannot sustain uninhibited GPS polling once the device
                 screen locks or the browser tab is minimized. Room Zero automatically engages the{' '}
                 <strong>Screen Wake Lock API</strong> to keep the screen active during road work. A
@@ -2434,79 +2438,79 @@ ${gpxPoints}
       {showPermissionModal && (
         <div
           data-testid="cardio-permission-modal"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
+          className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md bg-white dark:bg-[#0c1220] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4 font-sans text-slate-800 dark:text-slate-200">
-            <div className="flex items-center justify-between">
+          <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 shadow-[var(--shadow-lg)] space-y-4 text-[var(--text-primary)]">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
-                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-slate-900 dark:text-white">
-                  Enable Location Access
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  Enable location access
                 </h3>
               </div>
               <button
                 type="button"
                 data-testid="close-permission-modal-btn"
                 onClick={() => setShowPermissionModal(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
               Your browser has denied location access for this site. To track live outdoor road work,
               restore permissions in 3 steps:
             </p>
 
-            <ol className="text-xs space-y-2.5 font-sans">
-              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center shrink-0 font-bold font-mono text-[11px] mt-0.5">
+            <ol className="text-xs space-y-2.5">
+              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                <span className="w-6 h-6 rounded-full bg-[var(--accent)] text-[var(--text-on-accent)] flex items-center justify-center shrink-0 font-bold font-mono text-xs mt-0.5">
                   1
                 </span>
                 <div className="space-y-0.5">
-                  <strong className="text-slate-900 dark:text-white block font-mono text-xs">
-                    Click the Site Settings Icon
+                  <strong className="text-[var(--text-primary)] block text-xs">
+                    Click the Site Settings icon
                   </strong>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed block">
+                  <span className="text-xs text-[var(--text-secondary)] leading-relaxed block">
                     In your browser URL / address bar, click the padlock or site settings control icon.
                   </span>
                 </div>
               </li>
-              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center shrink-0 font-bold font-mono text-[11px] mt-0.5">
+              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                <span className="w-6 h-6 rounded-full bg-[var(--accent)] text-[var(--text-on-accent)] flex items-center justify-center shrink-0 font-bold font-mono text-xs mt-0.5">
                   2
                 </span>
                 <div className="space-y-0.5">
-                  <strong className="text-slate-900 dark:text-white block font-mono text-xs">
-                    Toggle Location to "Allow"
+                  <strong className="text-[var(--text-primary)] block text-xs">
+                    Toggle Location to &quot;Allow&quot;
                   </strong>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed block">
-                    Locate "Location" under Site Permissions and switch permission from "Block" to "Allow".
+                  <span className="text-xs text-[var(--text-secondary)] leading-relaxed block">
+                    Locate &quot;Location&quot; under Site Permissions and switch permission from &quot;Block&quot; to &quot;Allow&quot;.
                   </span>
                 </div>
               </li>
-              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                <span className="w-5 h-5 rounded-full bg-orange-600 text-white flex items-center justify-center shrink-0 font-bold font-mono text-[11px] mt-0.5">
+              <li className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                <span className="w-6 h-6 rounded-full bg-[var(--accent)] text-[var(--text-on-accent)] flex items-center justify-center shrink-0 font-bold font-mono text-xs mt-0.5">
                   3
                 </span>
                 <div className="space-y-0.5">
-                  <strong className="text-slate-900 dark:text-white block font-mono text-xs">
-                    Retry GPS Acquisition
+                  <strong className="text-[var(--text-primary)] block text-xs">
+                    Retry GPS acquisition
                   </strong>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed block">
+                  <span className="text-xs text-[var(--text-secondary)] leading-relaxed block">
                     Click Retry GPS below or reload the page to acquire satellite telemetry.
                   </span>
                 </div>
               </li>
             </ol>
 
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               <button
                 type="button"
                 data-testid="modal-retry-gps-btn"
@@ -2514,7 +2518,7 @@ ${gpxPoints}
                   setShowPermissionModal(false);
                   handleRequestLocation();
                 }}
-                className="flex-1 min-h-[42px] px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-sm"
+                className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Navigation className="w-3.5 h-3.5" />
                 <span>Retry GPS</span>
@@ -2526,7 +2530,7 @@ ${gpxPoints}
                   setShowPermissionModal(false);
                   handleUseSimulatedLocation();
                 }}
-                className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold uppercase transition-all"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-semibold transition-colors"
               >
                 Dev Simulator
               </button>

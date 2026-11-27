@@ -80,9 +80,12 @@ export default function Exercise2DStage({
   const [speed, setSpeed] = useState(1.0);
   const [viewOverride, setViewOverride] = useState(null);
   const [reducedMotionPref, setReducedMotionPref] = useState(false);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
   const activeView = viewOverride || initialView || spec?.cameraView || 'side';
 
-  // Detect OS prefers-reduced-motion & Room Zero reduced-motion html class
+  // Detect OS prefers-reduced-motion & Room Zero reduced-motion / dark theme classes
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,10 +94,21 @@ export default function Exercise2DStage({
         typeof document !== 'undefined' &&
         document.documentElement.classList.contains('reduce-motion');
       setReducedMotionPref(mq.matches || domReduced);
+      if (typeof document !== 'undefined') {
+        setIsDark(document.documentElement.classList.contains('dark'));
+      }
     };
     sync();
     mq.addEventListener?.('change', sync);
-    return () => mq.removeEventListener?.('change', sync);
+    const mo =
+      typeof MutationObserver !== 'undefined' && typeof document !== 'undefined'
+        ? new MutationObserver(sync)
+        : null;
+    mo?.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      mq.removeEventListener?.('change', sync);
+      mo?.disconnect();
+    };
   }, []);
 
   // Reset phase cleanly when exerciseId changes
@@ -145,7 +159,7 @@ export default function Exercise2DStage({
         if (frameIdx === lastFrameIdxRef.current) return;
         lastFrameIdxRef.current = frameIdx;
         if (ctx) {
-          drawAnatomicalFrameCached(ctx, spec, clampedT, isolatedMuscle, canvasW, canvasH, activeView);
+          drawAnatomicalFrameCached(ctx, spec, clampedT, isolatedMuscle, canvasW, canvasH, activeView, isDark);
         }
         return;
       }
@@ -160,7 +174,8 @@ export default function Exercise2DStage({
           isolatedMuscle,
           canvasW,
           canvasH,
-          activeView
+          activeView,
+          isDark
         );
       }
 
@@ -187,21 +202,21 @@ export default function Exercise2DStage({
         scrubRef.current.value = String(clampedT);
       }
     },
-    [spec, isolatedMuscle, forcedTNorm, canvasW, canvasH, activeView]
+    [spec, isolatedMuscle, forcedTNorm, canvasW, canvasH, activeView, isDark]
   );
 
-  // Initial & prop-driven draw (zero re-runs on animation frames)
+  // Initial, theme-change & prop-driven draw (always paints t=0 immediately so offscreen cards never flash blank white boxes)
   useEffect(() => {
-    if (!spec || !inView) return;
+    if (!spec) return;
     const t = forcedTNorm !== null ? forcedTNorm : tNormRef.current;
     renderAtT(t, true);
-  }, [spec, forcedTNorm, renderAtT, showControls, compact, inView, canvasW, canvasH, activeView]);
+  }, [spec, forcedTNorm, renderAtT, showControls, compact, inView, canvasW, canvasH, activeView, isDark]);
 
   // Imperative zero-React-render animation loop via shared rAF clock
   useEffect(() => {
     if (!isAnimating || !spec) return;
     if (!compact) {
-      warmExerciseCycleCache(spec, isolatedMuscle, canvasW, canvasH, activeView);
+      warmExerciseCycleCache(spec, isolatedMuscle, canvasW, canvasH, activeView, isDark);
     }
     const tempo = deriveSpecTempo(spec);
     const cycleSec = Math.max(0.6, tempo.total || spec.duration || 2.4);
@@ -210,7 +225,7 @@ export default function Exercise2DStage({
       tNormRef.current = nextT;
       renderAtT(nextT, false);
     });
-  }, [isAnimating, spec, effectiveSpeed, renderAtT, isolatedMuscle, canvasW, canvasH, activeView]);
+  }, [isAnimating, spec, effectiveSpeed, renderAtT, isolatedMuscle, canvasW, canvasH, activeView, isDark, compact]);
 
   const initialEval = useMemo(
     () => (spec ? evaluateMovementSpec(spec, forcedTNorm ?? 0) : null),
@@ -224,15 +239,15 @@ export default function Exercise2DStage({
         ref={containerRef}
         data-exercise-id={exerciseId || ''}
         data-missing-spec="true"
-        className={`relative flex flex-col items-center justify-center w-full h-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center ${className}`}
+        className={`relative flex flex-col items-center justify-center w-full h-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-[var(--r-lg)] p-4 text-center ${className}`}
       >
-        <div className="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-600 flex items-center justify-center text-slate-500 text-xs font-mono mb-2">
+        <div className="w-8 h-8 rounded-full border border-[var(--border-strong)] flex items-center justify-center text-[var(--text-muted)] text-xs font-mono mb-2">
           2D
         </div>
-        <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-          Animation in production
+        <p className="text-xs font-semibold text-[var(--text-primary)]">
+          Animation in progress
         </p>
-        <p className="text-[11px] text-slate-400 mt-0.5 font-mono">{exerciseId || 'unassigned'}</p>
+        <p className="text-xs text-[var(--text-muted)] mt-0.5 font-mono">{exerciseId || 'unassigned'}</p>
       </div>
     );
   }
@@ -247,22 +262,18 @@ export default function Exercise2DStage({
       data-in-view={inView ? 'true' : 'false'}
       data-animating={isAnimating ? 'true' : 'false'}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
-      className={`relative flex flex-col w-full h-full overflow-hidden rounded-xl bg-white border border-slate-200 dark:border-slate-700 ${className}`}
+      className={`relative flex flex-col w-full h-full overflow-hidden rounded-[var(--r-lg)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] ${className}`}
     >
-      {/* White Studio Anatomical Canvas */}
-      <div className="relative flex-1 min-h-0 w-full bg-white flex items-center justify-center">
-        {inView ? (
-          <canvas
-            ref={canvasRef}
-            width={canvasW}
-            height={canvasH}
-            className="w-full h-full object-contain block bg-white select-none"
-            role="img"
-            aria-label={`${spec?.label || 'Exercise'} anatomical movement diagram`}
-          />
-        ) : (
-          <div className="w-full h-full bg-white" />
-        )}
+      {/* Theme-Aware Warm Studio Anatomical Canvas */}
+      <div className="relative flex-1 min-h-0 w-full bg-[var(--bg-elevated)] flex items-center justify-center">
+        <canvas
+          ref={canvasRef}
+          width={canvasW}
+          height={canvasH}
+          className="w-full h-full object-contain block select-none"
+          role="img"
+          aria-label={`${spec?.label || 'Exercise'} anatomical movement diagram`}
+        />
 
         <AnatomicalMuscleManifestSvg spec={spec} isolatedMuscle={isolatedMuscle} />
 
@@ -270,7 +281,7 @@ export default function Exercise2DStage({
           <span
             ref={phaseBadgeRef}
             data-testid="stage-phase-badge"
-            className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/85 border border-slate-700/70 text-[10px] font-mono font-semibold tracking-wider uppercase text-white pointer-events-none"
+            className="absolute top-2 left-2 px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-mono font-semibold text-[var(--text-primary)] pointer-events-none shadow-[var(--shadow-sm)]"
           >
             {initialEval?.activePhase || 'MOVE'}
           </span>
@@ -281,16 +292,16 @@ export default function Exercise2DStage({
             type="button"
             data-testid="reduced-motion-play-btn"
             onClick={() => setReducedManualPlay(true)}
-            className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-white text-[10px] font-mono font-bold border border-slate-700 shadow-sm transition-colors"
+            className="absolute bottom-2 right-2 min-h-[44px] px-3 py-2 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold shadow-[var(--shadow-sm)] transition-colors"
           >
-            Reduced Motion · Play
+            Play motion
           </button>
         )}
       </div>
 
-      {/* Controls Bar (Play/Pause, Start/Mid/End, Timeline Scrub, Slow-Mo Speed) */}
+      {/* Controls Bar */}
       {showControls && (
-        <div className="flex flex-wrap items-center gap-1.5 px-2.5 py-1.5 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 px-2.5 py-2 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] text-xs text-[var(--text-primary)] shrink-0">
           <button
             type="button"
             data-testid="stage-play-pause-btn"
@@ -304,7 +315,7 @@ export default function Exercise2DStage({
                 setUserPlaying((p) => !p);
               }
             }}
-            className="px-2 py-1 rounded bg-slate-900 text-white dark:bg-slate-800 hover:opacity-90 font-semibold transition-colors"
+            className="min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold transition-colors"
             aria-label={activePlaying ? 'Pause animation' : 'Play animation'}
           >
             {activePlaying ? 'Pause' : 'Play'}
@@ -318,7 +329,7 @@ export default function Exercise2DStage({
               tNormRef.current = 0;
               renderAtT(0, true);
             }}
-            className="px-1.5 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-mono text-slate-700 dark:text-slate-300"
+            className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-mono font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
           >
             Start
           </button>
@@ -331,7 +342,7 @@ export default function Exercise2DStage({
               tNormRef.current = peak;
               renderAtT(peak, true);
             }}
-            className="px-1.5 py-1 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-mono text-red-600 dark:text-red-400 font-bold"
+            className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-mono font-semibold text-[var(--accent-text)] hover:border-[var(--accent-border)]"
           >
             Mid
           </button>
@@ -351,10 +362,10 @@ export default function Exercise2DStage({
               tNormRef.current = val;
               renderAtT(val, true);
             }}
-            className="flex-1 min-w-[54px] accent-red-600 h-1.5 cursor-pointer"
+            className="flex-1 min-w-[64px] min-h-[44px] accent-[var(--accent)] cursor-pointer"
           />
 
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex flex-wrap items-center gap-1 shrink-0">
             <button
               type="button"
               data-testid="stage-view-toggle-btn"
@@ -363,7 +374,7 @@ export default function Exercise2DStage({
                   (v || spec?.cameraView || 'side') === 'side' ? 'front' : 'side'
                 )
               }
-              className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-orange-500 transition-colors shrink-0"
+              className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-[var(--r-md)] text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-border)] transition-colors shrink-0"
               title="Toggle Side / Front anatomical view"
             >
               {activeView === 'side' ? 'Side' : 'Front'}
@@ -373,10 +384,10 @@ export default function Exercise2DStage({
                 key={s}
                 type="button"
                 onClick={() => setSpeed(s)}
-                className={`px-1.5 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                className={`min-h-[44px] min-w-[44px] px-2 py-1.5 rounded-[var(--r-md)] text-xs font-mono font-semibold transition-colors ${
                   effectiveSpeed === s
-                    ? 'bg-red-600 text-white font-bold'
-                    : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                    : 'bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {s}x

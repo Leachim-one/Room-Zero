@@ -331,52 +331,44 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
   };
 
   return (
-    <div className="space-y-6 font-mono text-xs">
+    <div className="space-y-5 font-sans text-sm">
       {/* Top Banner & "Get Word to Try" Action Bar */}
-      <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] shadow-sm space-y-4">
+      <div className="p-5 sm:p-6 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-sm)] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                  isFrench
-                    ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20'
-                    : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                }`}
-              >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] text-xs font-semibold bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)]">
                 {isFrench ? 'French Orthographic Catalogue' : 'English Spelling Dictionary'}
               </span>
-              <span className="text-slate-400">{totalCount} Catalogue Entries</span>
+              <span className="text-xs text-[var(--text-secondary)] rz-num">{totalCount} Catalogue Entries</span>
             </div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold font-display text-[var(--text-primary)]">
               {isFrench
                 ? 'French Word Catalogue & Interactive Dictionary'
                 : 'English Spelling & Vocabulary Catalogue'}
             </h2>
-            <p className="text-slate-500 max-w-xl font-sans mt-0.5">
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-xl mt-1">
               Browse words by level, theme, and part of speech. Click any entry to inspect IPA, etymology, memory hooks, and practice spelling instantly.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
             <button
               type="button"
               onClick={handleGetRandomWord}
               disabled={isLoadingTrial}
-              className={`px-4 py-2 rounded-xl text-white font-bold flex items-center gap-2 transition-transform active:scale-95 shadow-sm ${
-                isFrench ? 'bg-sky-600 hover:bg-sky-500' : 'bg-emerald-600 hover:bg-emerald-500'
-              }`}
+              className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-4 h-4" />
               <span>{isLoadingTrial ? 'Drawing Word...' : 'Get Word for Me to Try'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors"
+              className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-[var(--text-primary)] text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>Add Word</span>
             </button>
           </div>
@@ -384,47 +376,47 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
         {/* Interactive Trial Chamber (When active) */}
         {activeTrialWord && (
-          <div className="p-5 rounded-xl border border-sky-500/30 bg-sky-500/5 dark:bg-sky-950/20 space-y-4 animate-fade-in">
-            <div className="flex items-center justify-between border-b border-sky-500/20 pb-3 flex-wrap gap-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded bg-sky-500/20 text-sky-600 dark:text-sky-300 font-bold uppercase text-[10px]">
-                  Dictionary Challenge // Level {activeTrialWord.level}
+          <div className="p-4 sm:p-5 rounded-[var(--r-lg)] border border-[var(--info-border)] bg-[var(--info-tint)] space-y-4 animate-fade-in">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 flex-wrap gap-2">
+              <div className="flex items-center gap-2 flex-wrap text-xs">
+                <span className="px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-surface)] text-[var(--info-text)] font-semibold">
+                  Dictionary Challenge · Level {activeTrialWord.level}
                 </span>
-                <span className="text-slate-500">Category: {activeTrialWord.category}</span>
-                <span className="text-slate-400">· Part of Speech: {activeTrialWord.partOfSpeech}</span>
+                <span className="text-[var(--text-secondary)]">Category: {activeTrialWord.category}</span>
+                <span className="text-[var(--text-secondary)]">· Part of Speech: {activeTrialWord.partOfSpeech}</span>
                 {activeTrialWord.gender && activeTrialWord.gender !== 'n/a' && (
-                  <span className="text-indigo-400">· Gender: {activeTrialWord.gender}</span>
+                  <span className="text-[var(--accent-text)]">· Gender: {activeTrialWord.gender}</span>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTrialWord(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-[11px]"
+                className="min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium"
               >
-                Close Challenge ✕
+                Close Challenge
               </button>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="text-center sm:text-left space-y-1">
-                <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
+                <span className="text-xs font-medium text-[var(--text-secondary)] block">
                   {isFrench ? 'English Meaning / Clue' : 'Definition'}
                 </span>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                <div className="text-xl sm:text-2xl font-bold font-display text-[var(--text-primary)]">
                   "{activeTrialWord.meaning}"
                 </div>
                 {activeTrialWord.phonetic && (
-                  <span className="text-xs text-slate-400 font-mono block">
+                  <span className="text-xs text-[var(--text-secondary)] font-mono block">
                     Phonetic: {activeTrialWord.phonetic}
                   </span>
                 )}
                 {activeTrialWord.irregularPlural && (
-                  <span className="text-xs text-indigo-500 font-mono block">
+                  <span className="text-xs text-[var(--accent-text)] font-mono block">
                     Irregular Plural: {activeTrialWord.irregularPlural}
                   </span>
                 )}
                 {activeTrialWord.notes && (
-                  <span className="text-xs text-slate-500 italic font-sans block">
+                  <span className="text-xs text-[var(--text-secondary)] italic block">
                     Note: {activeTrialWord.notes}
                   </span>
                 )}
@@ -433,16 +425,16 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
               <button
                 type="button"
                 onClick={() => speakWord(activeTrialWord.targetWord)}
-                className="px-4 py-2.5 rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20 flex items-center gap-2 font-bold uppercase tracking-wider text-xs active:scale-95 transition-all shrink-0"
+                className="min-h-[44px] px-4 py-2.5 rounded-[var(--r-md)] border border-[var(--info-border)] bg-[var(--bg-surface)] text-[var(--info-text)] hover:bg-[var(--bg-elevated)] inline-flex items-center justify-center gap-2 font-semibold text-sm transition-colors shrink-0"
               >
-                <Volume2 className="w-4 h-4 animate-pulse" />
+                <Volume2 className="w-4 h-4" />
                 <span>Hear Pronunciation</span>
               </button>
             </div>
 
             {/* Trial Typing Input */}
             <form onSubmit={handleCheckTrial} className="space-y-3 pt-2">
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   ref={trialInputRef}
                   type="text"
@@ -453,12 +445,12 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                       ? 'Type the French spelling with accents...'
                       : 'Type the English spelling...'
                   }
-                  className="flex-1 p-3 rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-base font-bold focus:outline-none focus:border-sky-500"
+                  className="flex-1 min-h-[44px] px-3.5 py-2.5 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] font-mono text-base font-semibold focus:outline-none focus:border-[var(--accent)]"
                   autoFocus
                 />
                 <button
                   type="submit"
-                  className="px-6 py-3 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold uppercase tracking-wider hover:opacity-90"
+                  className="min-h-[44px] px-6 py-2.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] font-semibold text-sm transition-colors"
                 >
                   Verify
                 </button>
@@ -466,18 +458,20 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
               {/* French Accents Toolbar */}
               {isFrench && (
-                <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                  <span className="text-[10px] text-slate-400 uppercase mr-1">Accents:</span>
-                  {FRENCH_ACCENTS.map((char) => (
-                    <button
-                      key={char}
-                      type="button"
-                      onClick={() => insertAccent(char)}
-                      className="w-7 h-7 rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                    >
-                      {char}
-                    </button>
-                  ))}
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-xs text-[var(--text-secondary)] block">Accents:</span>
+                  <div className="grid grid-cols-5 min-[360px]:grid-cols-6 sm:grid-cols-7 gap-1.5">
+                    {FRENCH_ACCENTS.map((char) => (
+                      <button
+                        key={char}
+                        type="button"
+                        onClick={() => insertAccent(char)}
+                        className="min-h-[44px] w-full rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-semibold text-base hover:bg-[var(--bg-inset)] transition-colors"
+                      >
+                        {char}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </form>
@@ -485,28 +479,28 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
             {/* Trial Feedback */}
             {trialFeedback && (
               <div
-                className={`p-4 rounded-xl border text-xs flex flex-col gap-3 animate-fade-in ${
+                className={`p-4 rounded-[var(--r-md)] border text-xs flex flex-col gap-3 animate-fade-in ${
                   trialFeedback.isCorrect
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
-                    : 'border-rose-500/40 bg-rose-500/10 text-rose-800 dark:text-rose-300'
+                    ? 'border-[var(--success-border)] bg-[var(--success-tint)] text-[var(--success-text)]'
+                    : 'border-[var(--danger-border)] bg-[var(--danger-tint)] text-[var(--danger-text)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3 flex-wrap">
                   <div className="flex items-start gap-3">
                     {trialFeedback.isCorrect ? (
-                      <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-500 mt-0.5" />
+                      <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-[var(--success)] mt-0.5" />
                     ) : (
-                      <XCircle className="w-5 h-5 flex-shrink-0 text-rose-500 mt-0.5" />
+                      <XCircle className="w-5 h-5 flex-shrink-0 text-[var(--danger)] mt-0.5" />
                     )}
                     <div className="space-y-1">
-                      <div className="font-bold">
+                      <div className="font-bold text-sm">
                         {trialFeedback.isCorrect ? 'Correct!' : 'Incorrect'}
                       </div>
                       <p>{trialFeedback.message}</p>
                       {!trialFeedback.isCorrect && (
-                        <div className="pt-1 flex items-center gap-3">
+                        <div className="pt-1 flex flex-wrap items-center gap-3">
                           <span>
-                            Target: <strong className="font-mono text-emerald-500">{trialFeedback.expected}</strong>
+                            Target: <strong className="font-mono text-[var(--success-text)]">{trialFeedback.expected}</strong>
                           </span>
                           <span>
                             Your input: <span className="font-mono line-through opacity-75">{trialFeedback.submitted}</span>
@@ -520,7 +514,7 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                     type="button"
                     disabled={isLookingUpUsage}
                     onClick={() => handleLookupWordUsage(trialFeedback.expected)}
-                    className="px-3 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold text-[11px] hover:bg-sky-500/25 inline-flex items-center gap-1.5 shrink-0"
+                    className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--info-border)] bg-[var(--bg-surface)] text-[var(--info-text)] font-semibold text-xs hover:bg-[var(--bg-elevated)] inline-flex items-center gap-1.5 shrink-0"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{isLookingUpUsage ? 'Loading...' : 'Meaning / Use Case'}</span>
@@ -528,7 +522,7 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                 </div>
 
                 {lookupUsage && (
-                  <div className="p-3 rounded-lg bg-white/80 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
+                  <div className="p-3 rounded-[var(--r-md)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] space-y-1">
                     <div>
                       <strong>Meaning:</strong> {lookupUsage.meaning}
                     </div>
@@ -538,10 +532,10 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                       </div>
                     )}
                     {lookupUsage.exampleSentence && (
-                      <div className="italic text-slate-500">"{lookupUsage.exampleSentence}"</div>
+                      <div className="italic text-[var(--text-secondary)]">"{lookupUsage.exampleSentence}"</div>
                     )}
                     {lookupUsage.spellingBreakdown && (
-                      <div className="font-mono text-amber-500">
+                      <div className="font-mono text-[var(--warning-text)]">
                         Breakdown: {lookupUsage.spellingBreakdown}
                       </div>
                     )}
@@ -553,107 +547,105 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
         )}
 
         {/* Filter & Search Bar */}
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            {/* Search Input */}
-            <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search words, meanings, etymology..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:border-slate-400 text-xs"
-              />
-            </form>
+        <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-3">
+          {/* Search Input */}
+          <form onSubmit={handleSearchSubmit} className="relative w-full">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search words, meanings, etymology..."
+              className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] text-base"
+            />
+          </form>
 
-            {/* Filter Selectors */}
-            <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 flex-wrap">
-              {/* Level Filter */}
-              <select
-                value={selectedLevel}
-                onChange={(e) => setSelectedLevel(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs"
-              >
-                <option value="">All Levels</option>
-                {[1, 2, 3, 4, 5, 6].map((l) => (
-                  <option key={l} value={l}>Level {l}</option>
-                ))}
-              </select>
+          {/* Filter Selectors */}
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-5 gap-2.5 w-full">
+            <select
+              aria-label="Filter by level"
+              value={selectedLevel}
+              onChange={(e) => setSelectedLevel(e.target.value)}
+              className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
+            >
+              <option value="">All Levels</option>
+              {[1, 2, 3, 4, 5, 6].map((l) => (
+                <option key={l} value={l}>Level {l}</option>
+              ))}
+            </select>
 
-              {/* Theme Filter */}
-              <select
-                value={selectedTheme}
-                onChange={(e) => setSelectedTheme(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs"
-              >
-                {THEMES.map((t) => (
-                  <option key={t.id} value={t.id}>{t.label}</option>
-                ))}
-              </select>
+            <select
+              aria-label="Filter by theme"
+              value={selectedTheme}
+              onChange={(e) => setSelectedTheme(e.target.value)}
+              className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
+            >
+              {THEMES.map((t) => (
+                <option key={t.id} value={t.id}>{t.label}</option>
+              ))}
+            </select>
 
-              {/* Part of Speech Filter */}
-              <select
-                value={selectedPartOfSpeech}
-                onChange={(e) => setSelectedPartOfSpeech(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs"
-              >
-                {PARTS_OF_SPEECH.map((pos) => (
-                  <option key={pos.id} value={pos.id}>{pos.label}</option>
-                ))}
-              </select>
+            <select
+              aria-label="Filter by part of speech"
+              value={selectedPartOfSpeech}
+              onChange={(e) => setSelectedPartOfSpeech(e.target.value)}
+              className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
+            >
+              {PARTS_OF_SPEECH.map((pos) => (
+                <option key={pos.id} value={pos.id}>{pos.label}</option>
+              ))}
+            </select>
 
-              {/* Category Filter */}
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-xs"
-              >
-                <option value="">All Categories</option>
-                {isFrench ? (
-                  <>
-                    <option value="common">Common</option>
-                    <option value="accents">Accents</option>
-                    <option value="double_and_silent_letters">Double & Silent Letters</option>
-                    <option value="long_professional">Long Professional</option>
-                    <option value="tricky_words">Tricky</option>
-                    <option value="advanced">Advanced</option>
-                  </>
-                ) : (
-                  <>
-                    <option value="common">Common</option>
-                    <option value="double_letters">Double Letters</option>
-                    <option value="silent_letters">Silent Letters</option>
-                    <option value="frequently_misspelled">Frequently Misspelled</option>
-                    <option value="academic">Academic</option>
-                    <option value="advanced">Advanced</option>
-                  </>
-                )}
-              </select>
+            <select
+              aria-label="Filter by category"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
+            >
+              <option value="">All Categories</option>
+              {isFrench ? (
+                <>
+                  <option value="common">Common</option>
+                  <option value="accents">Accents</option>
+                  <option value="double_and_silent_letters">Double &amp; Silent Letters</option>
+                  <option value="long_professional">Long Professional</option>
+                  <option value="tricky_words">Tricky</option>
+                  <option value="advanced">Advanced</option>
+                </>
+              ) : (
+                <>
+                  <option value="common">Common</option>
+                  <option value="double_letters">Double Letters</option>
+                  <option value="silent_letters">Silent Letters</option>
+                  <option value="frequently_misspelled">Frequently Misspelled</option>
+                  <option value="academic">Academic</option>
+                  <option value="advanced">Advanced</option>
+                </>
+              )}
+            </select>
 
-              <button
-                type="button"
-                onClick={fetchCatalogue}
-                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1"
-                title="Reset filters and reload"
-              >
-                <RotateCcw className="w-3 h-3 text-slate-400" />
-                <span>Refresh</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={fetchCatalogue}
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-[var(--text-primary)] font-semibold text-sm inline-flex items-center justify-center gap-1.5 min-[420px]:col-span-2 lg:col-span-1"
+              title="Reset filters and reload"
+            >
+              <RotateCcw className="w-4 h-4 text-[var(--text-secondary)]" />
+              <span>Refresh</span>
+            </button>
           </div>
         </div>
       </div>
 
       {/* Words Grid Display */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400">Loading dictionary catalogue…</div>
+        <div className="py-12 text-center text-[var(--text-secondary)]">Loading dictionary catalogue…</div>
       ) : words.length === 0 ? (
-        <div className="p-8 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 text-slate-400">
+        <div className="p-8 text-center rounded-[var(--r-lg)] border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)]">
           No words found matching your search. Try adjusting your filters or click "Add Word".
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {words.map((item) => {
             const wordText = isFrench ? item.french : item.word;
             const meaningText = isFrench ? item.english : item.definition;
@@ -661,27 +653,27 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
             return (
               <div
                 key={item._id}
-                className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] hover:border-slate-300 dark:hover:border-slate-700 transition-all space-y-2.5 shadow-2xs flex flex-col justify-between"
+                className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] transition-colors space-y-3 flex flex-col justify-between"
               >
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {/* Badges row */}
-                  <div className="flex items-center justify-between flex-wrap gap-1">
-                    <div className="flex items-center gap-1 flex-wrap">
-                      <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-inset)] text-[var(--text-secondary)] rz-num">
                         Lvl {item.level}
                       </span>
                       {item.partOfSpeech && (
-                        <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--info-tint)] text-[var(--info-text)] border border-[var(--info-border)]">
                           {item.partOfSpeech}
                         </span>
                       )}
                       {item.gender && item.gender !== 'n/a' && (
-                        <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
-                          {item.gender === 'masculine' ? '♂ Masc' : item.gender === 'feminine' ? '♀ Fém' : item.gender}
+                        <span className="text-xs font-medium px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)]">
+                          {item.gender === 'masculine' ? 'Masc' : item.gender === 'feminine' ? 'Fém' : item.gender}
                         </span>
                       )}
                       {item.theme && (
-                        <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-slate-400">
+                        <span className="text-xs px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-inset)] text-[var(--text-secondary)]">
                           {item.theme.replace('_', ' ')}
                         </span>
                       )}
@@ -690,33 +682,34 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                     <button
                       type="button"
                       onClick={() => speakWord(wordText)}
-                      className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-sky-500 transition-colors"
+                      className="min-w-[44px] min-h-[44px] p-2 rounded-[var(--r-md)] border border-[var(--border-subtle)] hover:bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors inline-flex items-center justify-center shrink-0"
                       title="Pronounce word"
+                      aria-label={`Pronounce ${wordText}`}
                     >
-                      <Volume2 className="w-3.5 h-3.5" />
+                      <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* Word title & IPA */}
                   <div>
-                    <div className="flex items-baseline gap-2">
-                      <h3 className="text-base font-black text-slate-900 dark:text-white">
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <h3 className="text-base font-bold font-display text-[var(--text-primary)]">
                         {wordText}
                       </h3>
                       {item.phonetic && (
-                        <span className="text-[11px] text-slate-400 font-mono">
+                        <span className="text-xs text-[var(--text-secondary)] font-mono">
                           {item.phonetic}
                         </span>
                       )}
                     </div>
-                    <p className="text-slate-600 dark:text-slate-300 text-xs font-sans mt-0.5 leading-snug">
+                    <p className="text-[var(--text-secondary)] text-sm mt-0.5 leading-snug">
                       {meaningText}
                     </p>
                   </div>
 
                   {/* Irregular Plural if present */}
                   {item.irregularPlural && (
-                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] font-mono">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--warning-tint)] text-[var(--warning-text)] border border-[var(--warning-border)] text-xs font-mono">
                       <span>Plural:</span>
                       <strong className="font-bold">{item.irregularPlural}</strong>
                     </div>
@@ -724,33 +717,33 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
                   {/* Example sentence or notes */}
                   {(item.exampleSentence || item.notes) && (
-                    <p className="text-[11px] text-slate-500 italic font-sans border-t border-slate-100 dark:border-slate-800/80 pt-1.5 line-clamp-2">
+                    <p className="text-xs text-[var(--text-secondary)] italic border-t border-[var(--border-subtle)] pt-2 line-clamp-2">
                       "{item.exampleSentence || item.notes}"
                     </p>
                   )}
                 </div>
 
                 {/* Card footer actions */}
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between gap-2">
+                <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setLookupUsage(null);
                       setSelectedWordDetail(item);
                     }}
-                    className="px-2.5 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-[11px] flex items-center gap-1 transition-colors"
+                    className="min-h-[44px] px-3 py-2 rounded-[var(--r-md)] hover:bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium text-xs inline-flex items-center gap-1.5 transition-colors"
                   >
-                    <Info className="w-3 h-3" />
+                    <Info className="w-4 h-4" />
                     <span>Details</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => startWordTrial(item)}
-                    className="px-3 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-[11px] flex items-center gap-1.5 transition-colors active:scale-95"
+                    className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-[var(--text-primary)] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors"
                   >
                     <span>Practice Now</span>
-                    <ArrowRight className="w-3 h-3 text-slate-400" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                   </button>
                 </div>
               </div>
@@ -762,64 +755,66 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
       {/* Rich Word Detail Modal */}
       {selectedWordDetail &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto">
-            <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-2xl space-y-5 animate-fade-in my-8 max-h-[90vh] overflow-y-auto">
+          <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-[var(--bg-scrim)] p-4 overflow-y-auto">
+            <div className="w-full max-w-lg rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-lg)] space-y-5 animate-fade-in my-8 max-h-[90vh] overflow-y-auto">
               {/* Header with Title and Voice */}
-              <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold uppercase">
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-inset)] text-[var(--text-secondary)] text-xs font-semibold">
                       Level {selectedWordDetail.level}
                     </span>
                     {selectedWordDetail.partOfSpeech && (
-                      <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[10px] font-bold uppercase">
+                      <span className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--info-tint)] text-[var(--info-text)] border border-[var(--info-border)] text-xs font-semibold">
                         {selectedWordDetail.partOfSpeech}
                       </span>
                     )}
                     {selectedWordDetail.gender && selectedWordDetail.gender !== 'n/a' && (
-                      <span className="px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 text-[10px] font-bold uppercase">
-                        {selectedWordDetail.gender === 'masculine' ? '♂ Masculine' : selectedWordDetail.gender === 'feminine' ? '♀ Feminine' : selectedWordDetail.gender}
+                      <span className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--accent-tint)] text-[var(--accent-text)] border border-[var(--accent-border)] text-xs font-semibold">
+                        {selectedWordDetail.gender === 'masculine' ? 'Masculine' : selectedWordDetail.gender === 'feminine' ? 'Feminine' : selectedWordDetail.gender}
                       </span>
                     )}
                     {selectedWordDetail.theme && (
-                      <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-400 text-[10px] uppercase">
+                      <span className="px-2 py-0.5 rounded-[var(--r-sm)] bg-[var(--bg-inset)] text-[var(--text-secondary)] text-xs">
                         {selectedWordDetail.theme.replace('_', ' ')}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-baseline gap-3 pt-1">
-                    <h2 className="text-2xl font-black text-slate-900 dark:text-white">
+                  <div className="flex items-baseline gap-3 pt-1 flex-wrap">
+                    <h2 className="text-2xl font-bold font-display text-[var(--text-primary)]">
                       {isFrench ? selectedWordDetail.french : selectedWordDetail.word}
                     </h2>
                     {selectedWordDetail.phonetic && (
-                      <span className="text-sm font-mono text-slate-400">
+                      <span className="text-sm font-mono text-[var(--text-secondary)]">
                         {selectedWordDetail.phonetic}
                       </span>
                     )}
                   </div>
 
-                  <div className="text-sm text-slate-600 dark:text-slate-300 font-sans font-medium">
+                  <div className="text-sm text-[var(--text-secondary)] font-medium">
                     {isFrench ? selectedWordDetail.english : selectedWordDetail.definition}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() =>
                       speakWord(isFrench ? selectedWordDetail.french : selectedWordDetail.word)
                     }
-                    className="p-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/30 transition-all active:scale-95"
+                    className="min-w-[44px] min-h-[44px] p-2.5 rounded-[var(--r-md)] bg-[var(--info-tint)] hover:opacity-90 text-[var(--info-text)] border border-[var(--info-border)] transition-opacity inline-flex items-center justify-center"
                     title="Pronounce word"
+                    aria-label="Pronounce word"
                   >
-                    <Volume2 className="w-5 h-5 animate-pulse" />
+                    <Volume2 className="w-5 h-5" />
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setSelectedWordDetail(null)}
-                    className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm"
+                    className="min-w-[44px] min-h-[44px] p-2 rounded-[var(--r-md)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-inset)] text-base inline-flex items-center justify-center"
+                    aria-label="Close details"
                   >
                     ✕
                   </button>
@@ -828,9 +823,9 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
               {/* Irregular Plural section */}
               {selectedWordDetail.irregularPlural && (
-                <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 space-y-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5">
-                    <Tag className="w-3 h-3" />
+                <div className="p-3.5 rounded-[var(--r-md)] border border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning-text)] space-y-1">
+                  <div className="text-xs font-semibold flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5" />
                     <span>Irregular Plural Form</span>
                   </div>
                   <div className="text-sm font-mono font-bold">
@@ -841,12 +836,12 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
               {/* Etymology Section */}
               {selectedWordDetail.etymology && (
-                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 space-y-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <Globe className="w-3 h-3 text-sky-500" />
-                    <span>Etymology & Historical Roots</span>
+                <div className="p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-1">
+                  <div className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-[var(--info)]" />
+                    <span>Etymology &amp; Historical Roots</span>
                   </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 font-sans leading-relaxed">
+                  <p className="text-sm text-[var(--text-primary)] leading-relaxed">
                     {selectedWordDetail.etymology}
                   </p>
                 </div>
@@ -854,12 +849,12 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
               {/* Memory Hook / Mnemonic Section */}
               {selectedWordDetail.memoryHook && (
-                <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/5 dark:bg-amber-950/20 text-amber-900 dark:text-amber-200 space-y-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                    <Lightbulb className="w-3.5 h-3.5" />
-                    <span>Memory Hook & Orthographic Mnemonic</span>
+                <div className="p-3.5 rounded-[var(--r-md)] border border-[var(--warning-border)] bg-[var(--warning-tint)] text-[var(--warning-text)] space-y-1">
+                  <div className="text-xs font-semibold flex items-center gap-1.5">
+                    <Lightbulb className="w-4 h-4" />
+                    <span>Memory Hook &amp; Orthographic Mnemonic</span>
                   </div>
-                  <p className="text-xs font-sans leading-relaxed">
+                  <p className="text-sm text-[var(--text-primary)] leading-relaxed">
                     {selectedWordDetail.memoryHook}
                   </p>
                 </div>
@@ -867,15 +862,15 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
               {/* Example Sentences */}
               {(selectedWordDetail.exampleSentence || selectedWordDetail.notes) && (
-                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 space-y-1.5">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-1.5">
+                  <div className="text-xs font-semibold text-[var(--text-secondary)]">
                     Contextual Example
                   </div>
-                  <p className="text-xs font-serif italic text-slate-800 dark:text-slate-200">
+                  <p className="text-sm italic text-[var(--text-primary)]">
                     « {selectedWordDetail.exampleSentence || selectedWordDetail.notes} »
                   </p>
                   {selectedWordDetail.exampleSentenceEn && (
-                    <p className="text-[11px] font-sans text-slate-500">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       "{selectedWordDetail.exampleSentenceEn}"
                     </p>
                   )}
@@ -886,14 +881,14 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
               {Array.isArray(selectedWordDetail.acceptedForms) &&
                 selectedWordDetail.acceptedForms.length > 0 && (
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                      Accepted Morphological & Grammatical Forms
+                    <span className="text-xs font-semibold text-[var(--text-secondary)] block">
+                      Accepted Morphological &amp; Grammatical Forms
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {selectedWordDetail.acceptedForms.map((form) => (
                         <span
                           key={form}
-                          className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px]"
+                          className="px-2.5 py-1 rounded-[var(--r-sm)] bg-[var(--bg-inset)] text-[var(--text-primary)] font-mono text-xs"
                         >
                           {form}
                         </span>
@@ -904,21 +899,21 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
               {/* Use-Case Lookup Output inside Modal */}
               {lookupUsage && (
-                <div className="p-3.5 rounded-xl border border-sky-500/30 bg-sky-500/10 space-y-1.5 text-xs">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-sky-500">
-                    Meaning & Everyday Use Case
+                <div className="p-3.5 rounded-[var(--r-md)] border border-[var(--info-border)] bg-[var(--info-tint)] space-y-1.5 text-xs">
+                  <div className="text-xs font-semibold text-[var(--info-text)]">
+                    Meaning &amp; Everyday Use Case
                   </div>
-                  <p className="text-slate-700 dark:text-slate-200">{lookupUsage.meaning}</p>
+                  <p className="text-[var(--text-primary)]">{lookupUsage.meaning}</p>
                   {lookupUsage.useCase && (
-                    <p className="text-slate-600 dark:text-slate-300">
+                    <p className="text-[var(--text-secondary)]">
                       <strong>Use case:</strong> {lookupUsage.useCase}
                     </p>
                   )}
                   {lookupUsage.exampleSentence && (
-                    <p className="italic text-slate-500">"{lookupUsage.exampleSentence}"</p>
+                    <p className="italic text-[var(--text-secondary)]">"{lookupUsage.exampleSentence}"</p>
                   )}
                   {lookupUsage.spellingBreakdown && (
-                    <p className="font-mono text-amber-500">
+                    <p className="font-mono text-[var(--warning-text)]">
                       Breakdown: {lookupUsage.spellingBreakdown}
                     </p>
                   )}
@@ -926,11 +921,11 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
               )}
 
               {/* Actions Footer */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setSelectedWordDetail(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"
+                  className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-sm font-medium text-[var(--text-primary)]"
                 >
                   Close
                 </button>
@@ -944,7 +939,7 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                         isFrench ? selectedWordDetail.french : selectedWordDetail.word
                       )
                     }
-                    className="px-4 py-2 rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400 font-bold text-xs flex items-center gap-1.5 hover:bg-sky-500/20"
+                    className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] border border-[var(--info-border)] bg-[var(--info-tint)] text-[var(--info-text)] font-semibold text-xs inline-flex items-center gap-1.5 hover:opacity-90"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{isLookingUpUsage ? 'Loading...' : 'Meaning / Use Case'}</span>
@@ -953,9 +948,9 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                   <button
                     type="button"
                     onClick={() => startWordTrial(selectedWordDetail)}
-                    className="px-5 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center gap-2 hover:opacity-90 active:scale-95 shadow-sm"
+                    className="min-h-[44px] px-5 py-2.5 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] font-semibold text-sm inline-flex items-center gap-2 transition-colors"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Sparkles className="w-4 h-4" />
                     <span>Practice this Word Now</span>
                   </button>
                 </div>
@@ -968,15 +963,15 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
       {/* Add Word Modal */}
       {showAddModal &&
         createPortal(
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4 overflow-y-auto">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220] p-6 shadow-xl space-y-4 my-8 max-h-[90vh] overflow-y-auto">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+          <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-[var(--bg-scrim)] p-4 overflow-y-auto">
+            <div className="w-full max-w-md rounded-[var(--r-xl)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-lg)] space-y-4 my-8 max-h-[90vh] overflow-y-auto">
+              <h3 className="text-lg font-bold font-display text-[var(--text-primary)]">
                 Add New {isFrench ? 'French' : 'English'} Word to Dictionary
               </h3>
 
               <form onSubmit={handleAddSubmit} className="space-y-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                     {isFrench ? 'French Word (with accents)' : 'English Word'}
                   </label>
                   <input
@@ -985,12 +980,12 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                     value={addForm.word}
                     onChange={(e) => setAddForm({ ...addForm, word: e.target.value })}
                     placeholder={isFrench ? 'e.g. bibliothèque' : 'e.g. accommodate'}
-                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-mono"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base font-mono focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 mb-1">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
                     {isFrench ? 'English Translation / Meaning' : 'Definition'}
                   </label>
                   <input
@@ -999,17 +994,17 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                     value={addForm.translation}
                     onChange={(e) => setAddForm({ ...addForm, translation: e.target.value })}
                     placeholder="e.g. library, to accommodate"
-                    className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-400 mb-1">Level (1-6)</label>
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Level (1-6)</label>
                     <select
                       value={addForm.level}
                       onChange={(e) => setAddForm({ ...addForm, level: Number(e.target.value) })}
-                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
                     >
                       {[1, 2, 3, 4, 5, 6].map((l) => (
                         <option key={l} value={l}>Level {l}</option>
@@ -1018,11 +1013,11 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                   </div>
 
                   <div>
-                    <label className="block text-slate-400 mb-1">Part of Speech</label>
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Part of Speech</label>
                     <select
                       value={addForm.partOfSpeech}
                       onChange={(e) => setAddForm({ ...addForm, partOfSpeech: e.target.value })}
-                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
                     >
                       {PARTS_OF_SPEECH.filter((p) => p.id).map((pos) => (
                         <option key={pos.id} value={pos.id}>{pos.label}</option>
@@ -1033,11 +1028,11 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-400 mb-1">Theme</label>
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Theme</label>
                     <select
                       value={addForm.theme}
                       onChange={(e) => setAddForm({ ...addForm, theme: e.target.value })}
-                      className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
                     >
                       {THEMES.filter((t) => t.id).map((t) => (
                         <option key={t.id} value={t.id}>{t.label}</option>
@@ -1047,15 +1042,15 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
 
                   {isFrench && (
                     <div>
-                      <label className="block text-slate-400 mb-1">Gender</label>
+                      <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Gender</label>
                       <select
                         value={addForm.gender}
                         onChange={(e) => setAddForm({ ...addForm, gender: e.target.value })}
-                        className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                        className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
                       >
                         <option value="n/a">N/A</option>
-                        <option value="masculine">Masculine (♂)</option>
-                        <option value="feminine">Feminine (♀)</option>
+                        <option value="masculine">Masculine</option>
+                        <option value="feminine">Feminine</option>
                         <option value="both">Both</option>
                       </select>
                     </div>
@@ -1063,61 +1058,61 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 mb-1">Phonetic IPA (optional)</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Phonetic IPA (optional)</label>
                   <input
                     type="text"
                     value={addForm.phonetic}
                     onChange={(e) => setAddForm({ ...addForm, phonetic: e.target.value })}
                     placeholder="/fʁɑ̃.sɛ/ or /əˈkɒm.ə.deɪt/"
-                    className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-mono"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base font-mono focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 mb-1">Irregular Plural (optional)</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Irregular Plural (optional)</label>
                   <input
                     type="text"
                     value={addForm.irregularPlural}
                     onChange={(e) => setAddForm({ ...addForm, irregularPlural: e.target.value })}
                     placeholder="e.g. travaux, yeux, phenomena"
-                    className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-mono"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base font-mono focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 mb-1">Etymology (optional)</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Etymology (optional)</label>
                   <input
                     type="text"
                     value={addForm.etymology}
                     onChange={(e) => setAddForm({ ...addForm, etymology: e.target.value })}
                     placeholder="Latin/Greek origin"
-                    className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-400 mb-1">Memory Hook / Mnemonic (optional)</label>
+                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Memory Hook / Mnemonic (optional)</label>
                   <input
                     type="text"
                     value={addForm.memoryHook}
                     onChange={(e) => setAddForm({ ...addForm, memoryHook: e.target.value })}
                     placeholder="Mnemonic or association tip"
-                    className="w-full p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-inset)] text-[var(--text-primary)] text-base focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
                   <button
                     type="button"
                     onClick={() => setShowAddModal(false)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs"
+                    className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-inset)] text-sm font-medium text-[var(--text-primary)]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmittingAdd}
-                    className="px-5 py-2 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 font-bold text-xs"
+                    className="min-h-[44px] px-5 py-2 rounded-[var(--r-md)] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] font-semibold text-sm"
                   >
                     {isSubmittingAdd ? 'Saving…' : 'Add to Catalogue'}
                   </button>
