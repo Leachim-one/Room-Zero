@@ -72,7 +72,7 @@ export const ErrorState = ({
           <button
             type="button"
             onClick={onRetry}
-            className="min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[var(--danger)] hover:opacity-90 text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[var(--danger)] hover:opacity-90 text-[var(--accent-fg)] text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" strokeWidth={1.75} />
             <span>Try again</span>

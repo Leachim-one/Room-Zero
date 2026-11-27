@@ -189,7 +189,7 @@ export default function CsMemoryPanelModal({ isOpen, onClose }) {
                           type="button"
                           onClick={() => handleSaveEdit(mem._id)}
                           aria-label="Save edit"
-                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] bg-[var(--success)] text-white shrink-0"
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] bg-[var(--success)] text-[var(--accent-fg)] shrink-0"
                         >
                           <Check className="w-4 h-4" />
                         </button>

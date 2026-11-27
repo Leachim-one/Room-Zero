@@ -923,8 +923,8 @@ ${gpxPoints}
       return {
         key: 'insecure',
         label: 'INSECURE CONTEXT (HTTP)',
-        dotClass: 'bg-amber-500 animate-pulse',
-        textClass: 'text-amber-600 dark:text-amber-400',
+        dotClass: 'bg-[var(--warning)] animate-pulse',
+        textClass: 'text-[var(--warning-text)]',
         clickable: true,
         action: 'open_platform_limits',
         title: 'Click to view mobile HTTPS platform constraints',
@@ -935,8 +935,8 @@ ${gpxPoints}
       return {
         key: 'denied',
         label: 'GPS DENIED (ENABLE IN BROWSER)',
-        dotClass: 'bg-rose-500',
-        textClass: 'text-rose-600 dark:text-rose-400',
+        dotClass: 'bg-[var(--danger)]',
+        textClass: 'text-[var(--danger-text)]',
         clickable: true,
         action: 'open_denied_modal',
         title: 'Click to view 3-step browser permission fix instructions',
@@ -947,8 +947,8 @@ ${gpxPoints}
       return {
         key: 'simulated',
         label: 'SIMULATED GPS',
-        dotClass: 'bg-sky-500',
-        textClass: 'text-sky-600 dark:text-sky-400',
+        dotClass: 'bg-[var(--info)]',
+        textClass: 'text-[var(--info-text)]',
         clickable: false,
         lockState: gpsLockState,
       };
@@ -957,8 +957,8 @@ ${gpxPoints}
       return {
         key: 'manual_pin',
         label: 'START PINNED ON MAP',
-        dotClass: 'bg-emerald-500',
-        textClass: 'text-emerald-600 dark:text-emerald-400',
+        dotClass: 'bg-[var(--success)]',
+        textClass: 'text-[var(--success-text)]',
         clickable: false,
         lockState: gpsLockState,
       };
@@ -967,8 +967,8 @@ ${gpxPoints}
       return {
         key: 'jump_flagged',
         label: `LOCATION JUMP (${gpsJumpCheck.distanceMeters}m)`,
-        dotClass: 'bg-amber-500 animate-pulse',
-        textClass: 'text-amber-600 dark:text-amber-400',
+        dotClass: 'bg-[var(--warning)] animate-pulse',
+        textClass: 'text-[var(--warning-text)]',
         clickable: false,
         isCoarse: true,
         lockState: gpsLockState,
@@ -980,8 +980,8 @@ ${gpxPoints}
         return {
           key: 'approximate',
           label: `LOCKING GPS, ACCURACY ${gpsLockState.accuracyMeters ?? Math.round(accuracy || 0)}m`,
-          dotClass: 'bg-amber-500 animate-pulse',
-          textClass: 'text-amber-600 dark:text-amber-400',
+          dotClass: 'bg-[var(--warning)] animate-pulse',
+          textClass: 'text-[var(--warning-text)]',
           clickable: false,
           isCoarse: true,
           formattedAcc,
@@ -993,10 +993,10 @@ ${gpxPoints}
       return {
         key: 'locked',
         label: `LOCKED (${formattedAcc})`,
-        dotClass: isAmber ? 'bg-amber-500' : 'bg-emerald-500',
+        dotClass: isAmber ? 'bg-[var(--warning)]' : 'bg-[var(--success)]',
         textClass: isAmber
-          ? 'text-amber-600 dark:text-amber-400'
-          : 'text-emerald-600 dark:text-emerald-400',
+          ? 'text-[var(--warning-text)]'
+          : 'text-[var(--success-text)]',
         clickable: false,
         formattedAcc,
         lockState: gpsLockState,
@@ -1006,8 +1006,8 @@ ${gpxPoints}
       return {
         key: 'requesting',
         label: 'REQUESTING GPS...',
-        dotClass: 'bg-sky-400 animate-ping',
-        textClass: 'text-sky-600 dark:text-sky-400',
+        dotClass: 'bg-[var(--info)] animate-ping',
+        textClass: 'text-[var(--info-text)]',
         clickable: false,
         lockState: gpsLockState,
       };
@@ -1015,8 +1015,8 @@ ${gpxPoints}
     return {
       key: 'offline',
       label: 'GPS OFFLINE',
-      dotClass: 'bg-slate-400',
-      textClass: 'text-slate-600 dark:text-slate-400',
+      dotClass: 'bg-[var(--text-muted)]',
+      textClass: 'text-[var(--text-secondary)]',
       clickable: false,
       lockState: gpsLockState,
     };
@@ -1202,7 +1202,7 @@ ${gpxPoints}
                 setActiveCheckpoint(restoredCheckpoint);
                 setIsLiveTracking(true);
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--warning)] hover:opacity-90 text-white text-xs font-semibold transition-opacity"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--warning)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold transition-opacity"
             >
               Resume Session
             </button>
@@ -1399,7 +1399,7 @@ ${gpxPoints}
               <button
                 type="button"
                 onClick={handleRequestLocation}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--danger)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--danger)] text-[var(--accent-fg)] text-xs font-semibold hover:opacity-90 transition-opacity"
               >
                 Retry GPS
               </button>
@@ -1442,7 +1442,7 @@ ${gpxPoints}
               <button
                 type="button"
                 onClick={() => setRouteMode('free')}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--success)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--success)] text-[var(--accent-fg)] text-xs font-semibold hover:opacity-90 transition-opacity"
               >
                 Switch to Free Run Mode
               </button>
@@ -2084,7 +2084,7 @@ ${gpxPoints}
                 type="button"
                 data-testid="cardio-retry-route-btn"
                 onClick={() => handleGenerateRoute()}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--danger)] hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5 transition-opacity"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--danger)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 transition-opacity"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Retry route generation</span>
@@ -2134,7 +2134,7 @@ ${gpxPoints}
                       handleRequestLocation();
                     }
                   }}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] text-sm font-semibold flex items-center justify-center gap-2 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Play className="w-4 h-4" />
                   <span>Start Free Run ({targetDistanceKm.toFixed(1)} km)</span>
@@ -2395,7 +2395,7 @@ ${gpxPoints}
               </span>
               <p className="leading-relaxed text-xs">
                 Modern mobile browsers strictly enforce secure contexts for Geolocation APIs. While{' '}
-                <code className="text-[var(--accent)] font-mono">http://localhost</code>{' '}
+                <code className="text-[var(--accent-text)] font-mono">http://localhost</code>{' '}
                 operates freely on your PC, testing on your smartphone over local Wi-Fi requires an
                 HTTPS tunnel (such as{' '}
                 <code className="font-mono text-[var(--info)]">ngrok http 5174</code> or

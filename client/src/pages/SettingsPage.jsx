@@ -661,7 +661,7 @@ export const SettingsPage = () => {
                 }}
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold border transition-colors shrink-0 ${
                   voiceDefaultEnabled
-                    ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                    ? 'bg-[var(--success)] text-[var(--accent-fg)] border-[var(--success)]'
                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                 }`}
               >
@@ -729,7 +729,7 @@ export const SettingsPage = () => {
               data-testid="settings-export-json-btn"
               onClick={handleExportJson}
               disabled={isExporting}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--success)] hover:opacity-90 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 transition-opacity"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--success)] hover:opacity-90 disabled:opacity-50 text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 transition-opacity"
             >
               <Download className="w-4 h-4" />
               <span>{isExporting ? 'Exporting...' : 'Export JSON'}</span>
@@ -919,7 +919,7 @@ export const SettingsPage = () => {
           <button
             type="submit"
             disabled={confirmationInput !== 'RESET' || isResetting}
-            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[var(--danger)] hover:opacity-90 disabled:opacity-40 text-white text-sm font-semibold transition-opacity flex items-center justify-center gap-2"
+            className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[var(--danger)] hover:opacity-90 disabled:opacity-40 text-[var(--accent-fg)] text-sm font-semibold transition-opacity flex items-center justify-center gap-2"
           >
             <RotateCcw className={`w-4 h-4 ${isResetting ? 'animate-spin' : ''}`} />
             <span>{isResetting ? 'Executing Reset...' : `Execute ${scope.toUpperCase()} Reset`}</span>

@@ -185,7 +185,7 @@ export const FeelDownModal = ({ isOpen, onClose, onSupportReceived }) => {
                 type="button"
                 data-testid="crisis-close-btn"
                 onClick={onClose}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--danger)] text-white font-semibold hover:opacity-90 transition-opacity"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--danger)] text-[var(--accent-fg)] font-semibold hover:opacity-90 transition-opacity"
               >
                 I Understand / Close
               </button>

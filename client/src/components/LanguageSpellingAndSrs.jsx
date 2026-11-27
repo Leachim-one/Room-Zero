@@ -310,7 +310,7 @@ export default function LanguageSpellingAndSrs({ language = 'french' }) {
               <button
                 type="button"
                 onClick={initSession}
-                className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--danger)] text-white font-semibold text-xs"
+                className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--danger)] text-[var(--accent-fg)] font-semibold text-xs"
               >
                 Retry
               </button>

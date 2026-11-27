@@ -162,9 +162,9 @@ export const PostWorkoutFeedbackModal = ({
                           className={`min-h-[44px] py-2 px-3 rounded-xl text-center font-semibold text-xs border transition-colors ${
                             fb.difficulty === d.key
                               ? d.key === 'too_easy'
-                                ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                                ? 'bg-[var(--success)] text-[var(--accent-fg)] border-[var(--success)]'
                                 : d.key === 'too_hard'
-                                ? 'bg-[var(--warning)] text-white border-[var(--warning)]'
+                                ? 'bg-[var(--warning)] text-[var(--accent-fg)] border-[var(--warning)]'
                                 : 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
                               : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                           }`}
@@ -194,10 +194,10 @@ export const PostWorkoutFeedbackModal = ({
                           className={`min-h-[44px] py-2 px-3 rounded-xl text-center font-semibold text-xs border transition-colors ${
                             fb.discomfort === dc.key
                               ? dc.key === 'sharp'
-                                ? 'bg-[var(--danger)] text-white border-[var(--danger)]'
+                                ? 'bg-[var(--danger)] text-[var(--accent-fg)] border-[var(--danger)]'
                                 : dc.key === 'mild'
-                                ? 'bg-[var(--warning)] text-white border-[var(--warning)]'
-                                : 'bg-[var(--success)] text-white border-[var(--success)]'
+                                ? 'bg-[var(--warning)] text-[var(--accent-fg)] border-[var(--warning)]'
+                                : 'bg-[var(--success)] text-[var(--accent-fg)] border-[var(--success)]'
                               : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
                           }`}
                         >

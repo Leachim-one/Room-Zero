@@ -280,7 +280,7 @@ export default function CsTodayStrip({
                   disabled={timerBusy}
                   onClick={onStopTimer}
                   aria-label="Stop timer"
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[10px] bg-[var(--danger)] text-white hover:opacity-90 cursor-pointer"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[10px] bg-[var(--danger)] text-[var(--accent-fg)] hover:opacity-90 cursor-pointer"
                 >
                   <Square className="w-4 h-4" strokeWidth={1.75} />
                 </button>

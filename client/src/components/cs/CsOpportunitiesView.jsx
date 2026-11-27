@@ -1212,7 +1212,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                         type="button"
                         data-testid="opps-retry-discover-btn"
                         onClick={(e) => handleDiscoverLeads(e, { forceRefresh: true })}
-                        className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--danger)] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                        className="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--danger)] text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Retry
                       </button>

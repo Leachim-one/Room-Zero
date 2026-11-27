@@ -217,7 +217,7 @@ export default function ExerciseDetailModal({
                         onClick={() => setIsolatedMuscle((prev) => (prev === m ? null : m))}
                         className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                           isIso
-                            ? 'bg-[var(--danger)] text-white border-[var(--danger)] font-semibold shadow-[var(--shadow-sm)]'
+                            ? 'bg-[var(--danger)] text-[var(--accent-fg)] border-[var(--danger)] font-semibold shadow-[var(--shadow-sm)]'
                             : 'bg-[var(--danger-tint)] text-[var(--danger-text)] border-[var(--danger-border)] hover:opacity-90'
                         }`}
                         title="Click to isolate muscle highlight on rig"

@@ -1059,7 +1059,7 @@ export const CalendarPage = () => {
                   <button
                     type="button"
                     onClick={() => handleOpenNewEventModal(selectedDate)}
-                    className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1"
+                    className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent-text)] hover:underline inline-flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add
                   </button>

@@ -1161,7 +1161,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
         <button
           type="button"
           onClick={() => fetchCurriculum()}
-          className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--danger)] text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+          className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--danger)] text-[var(--accent-fg)] text-xs font-semibold hover:opacity-90 transition-opacity"
         >
           Retry
         </button>
@@ -1694,7 +1694,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           type="button"
                           data-testid="do-open-review"
                           onClick={() => goToStep('review')}
-                          className="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[var(--success)] hover:opacity-90 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-opacity"
+                          className="min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] font-semibold text-sm flex items-center justify-center gap-2 transition-opacity"
                         >
                           Continue to Review & Analysis <Award size={16} />
                         </button>

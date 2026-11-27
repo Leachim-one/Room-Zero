@@ -279,7 +279,7 @@ export const PhotoGallerySlider = ({
                             ? 'bg-black/80 text-white border border-white/20'
                             : photo.photoType === 'goal'
                             ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
-                            : 'bg-[var(--success)] text-white'
+                            : 'bg-[var(--success)] text-[var(--accent-fg)]'
                         }`}
                       >
                         {photo.photoType === 'goal' ? 'Goal (Inspiration Only)' : photo.photoType}

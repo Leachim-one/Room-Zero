@@ -584,7 +584,7 @@ export default function CsMentorChatHome({
               type="button"
               onClick={stopStream}
               aria-label="Stop response"
-              className="min-h-[44px] min-w-[44px] px-4 rounded-[10px] bg-[var(--danger)] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+              className="min-h-[44px] min-w-[44px] px-4 rounded-[10px] bg-[var(--danger)] text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
             >
               <Square className="w-4 h-4 shrink-0" /> Stop
             </button>

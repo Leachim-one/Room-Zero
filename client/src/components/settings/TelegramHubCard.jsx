@@ -367,7 +367,7 @@ export default function TelegramHubCard() {
             }}
             className={`min-h-[44px] px-4 py-1.5 rounded-xl text-xs font-semibold border transition-colors self-start sm:self-auto ${
               enabled
-                ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                ? 'bg-[var(--success)] text-[var(--accent-fg)] border-[var(--success)]'
                 : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
             }`}
           >
@@ -480,7 +480,7 @@ export default function TelegramHubCard() {
               }}
               className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold border ${
                 ringMode.enabled
-                  ? 'bg-[var(--warning)] text-white border-[var(--warning)]'
+                  ? 'bg-[var(--warning)] text-[var(--accent-fg)] border-[var(--warning)]'
                   : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
               }`}
             >
@@ -534,7 +534,7 @@ export default function TelegramHubCard() {
               type="button"
               onClick={handleTestRing}
               disabled={testingRing}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--warning)] hover:opacity-90 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--warning)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
             >
               <Volume2 className="w-4 h-4" />
               <span>{testingRing ? 'Triggering...' : 'Test Ring Mode'}</span>
@@ -561,14 +561,14 @@ export default function TelegramHubCard() {
                     <button
                       type="button"
                       onClick={() => handleRingAction(alert._id, 'done')}
-                      className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--success)] text-white text-xs font-semibold"
+                      className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--success)] text-[var(--accent-fg)] text-xs font-semibold"
                     >
                       Done
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRingAction(alert._id, 'stop')}
-                      className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--danger)] text-white text-xs font-semibold"
+                      className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--danger)] text-[var(--accent-fg)] text-xs font-semibold"
                     >
                       Stop
                     </button>
@@ -584,7 +584,7 @@ export default function TelegramHubCard() {
               type="button"
               data-testid="telegram-alarm-guide-toggle"
               onClick={() => setShowAlarmGuide((v) => !v)}
-              className="w-full min-h-[44px] flex items-center justify-between text-xs font-semibold text-[var(--warning)] hover:underline"
+              className="w-full min-h-[44px] flex items-center justify-between text-xs font-semibold text-[var(--warning-text)] hover:underline"
             >
               <span className="flex items-center gap-1.5 text-left">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -827,7 +827,7 @@ export default function TelegramHubCard() {
                   setSavingRoutine(false);
                 }
               }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--success)] hover:opacity-90 text-white text-xs font-semibold tabular-nums"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold tabular-nums"
             >
               Accept Recommended ({routineRec.recommendedWakeHHMM} / {routineRec.recommendedBedtimeHHMM})
             </button>

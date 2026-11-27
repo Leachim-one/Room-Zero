@@ -339,7 +339,7 @@ export const CardioSummaryModal = ({
                   className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
                     isRouteSaved
                       ? 'bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)]'
-                      : 'bg-[var(--success)] hover:opacity-90 text-white'
+                      : 'bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)]'
                   }`}
                 >
                   <BookmarkPlus className="w-4 h-4 shrink-0" />

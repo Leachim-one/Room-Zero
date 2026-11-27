@@ -755,8 +755,8 @@ export const CardioLiveScreen = ({
                 onClick={() => setIsAutoReplaying((prev) => !prev)}
                 className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                   isAutoReplaying
-                    ? 'bg-[var(--success)] text-white'
-                    : 'bg-[var(--info)] text-white hover:opacity-90'
+                    ? 'bg-[var(--success)] text-[var(--accent-fg)]'
+                    : 'bg-[var(--info)] text-[var(--accent-fg)] hover:opacity-90'
                 }`}
                 title="Toggle Auto-Replay Sim"
               >
@@ -836,7 +836,7 @@ export const CardioLiveScreen = ({
                 syncTimers(Date.now());
                 announce('Road work paused.');
               }}
-              className="min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-xl bg-[var(--warning)] hover:opacity-90 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-opacity"
+              className="min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-xl bg-[var(--warning)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-opacity"
             >
               <Pause className="w-4 h-4" />
               <span>Pause</span>
@@ -858,7 +858,7 @@ export const CardioLiveScreen = ({
                 syncTimers(Date.now());
                 announce('Resuming road work.');
               }}
-              className="min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-opacity"
+              className="min-h-[48px] min-w-[48px] px-4 py-2.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-opacity"
             >
               <Play className="w-4 h-4" />
               <span>Resume</span>
@@ -913,7 +913,7 @@ export const CardioLiveScreen = ({
           className="p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] border-2 border-[var(--success-border)] shadow-[var(--shadow-sm)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[var(--success)] text-white flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--success)] text-[var(--accent-fg)] flex items-center justify-center shrink-0">
               <Award className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -933,7 +933,7 @@ export const CardioLiveScreen = ({
             type="button"
             data-testid="review-summary-btn"
             onClick={handleFinishRun}
-            className="w-full sm:w-auto min-h-[48px] min-w-[48px] px-5 py-2.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-opacity shrink-0"
+            className="w-full sm:w-auto min-h-[48px] min-w-[48px] px-5 py-2.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold flex items-center justify-center gap-2 transition-opacity shrink-0"
           >
             <Sparkles className="w-4 h-4" />
             <span>Review Performance Debrief</span>
@@ -1034,7 +1034,7 @@ export const CardioLiveScreen = ({
           <button
             type="button"
             onClick={() => setAutoFollowMap(true)}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--warning)] text-white text-xs font-semibold hover:opacity-90 shrink-0 transition-opacity"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--warning)] text-[var(--accent-fg)] text-xs font-semibold hover:opacity-90 shrink-0 transition-opacity"
           >
             Route me back
           </button>
@@ -1053,7 +1053,7 @@ export const CardioLiveScreen = ({
               onClick={() => setAutoFollowMap((prev) => !prev)}
               className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                 autoFollowMap
-                  ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                  ? 'bg-[var(--success)] text-[var(--accent-fg)] border-[var(--success)]'
                   : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]'
               }`}
               title={autoFollowMap ? 'Auto-Following Active Runner' : 'Click to Auto-Follow'}
@@ -1136,7 +1136,7 @@ export const CardioLiveScreen = ({
                       onClick={() => setAutoFollowMap((prev) => !prev)}
                       className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-colors ${
                         autoFollowMap
-                          ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                          ? 'bg-[var(--success)] text-[var(--accent-fg)] border-[var(--success)]'
                           : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                       }`}
                     >
@@ -1157,7 +1157,7 @@ export const CardioLiveScreen = ({
                           syncTimers(Date.now());
                           announce('Road work paused.');
                         }}
-                        className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--warning)] hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5"
+                        className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--warning)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5"
                       >
                         <Pause className="w-3.5 h-3.5" />
                         <span>Pause</span>
@@ -1179,7 +1179,7 @@ export const CardioLiveScreen = ({
                           syncTimers(Date.now());
                           announce('Resuming road work.');
                         }}
-                        className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5"
+                        className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5"
                       >
                         <Play className="w-3.5 h-3.5" />
                         <span>Resume</span>

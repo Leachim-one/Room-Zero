@@ -225,7 +225,7 @@ export const WellbeingHistoryCard = ({
             type="button"
             data-testid="wellbeing-retry-btn"
             onClick={fetchHistory}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--danger)] text-white font-semibold flex items-center gap-1.5 transition-opacity hover:opacity-90"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--danger)] text-[var(--accent-fg)] font-semibold flex items-center gap-1.5 transition-opacity hover:opacity-90"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Retry</span>

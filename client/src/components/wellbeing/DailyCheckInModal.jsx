@@ -517,7 +517,7 @@ export const DailyCheckInModal = ({ isOpen, onClose, onCheckInComplete, existing
                       }}
                       className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center ${
                         painSeverity === 'sharp'
-                          ? 'bg-[var(--danger)] border-[var(--danger)] text-white'
+                          ? 'bg-[var(--danger)] border-[var(--danger)] text-[var(--accent-fg)]'
                           : 'border-transparent text-[var(--text-muted)]'
                       }`}
                     >

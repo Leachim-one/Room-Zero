@@ -87,7 +87,7 @@ export const BodyAreaPicker = ({
                 className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition-colors ${
                   isSelected
                     ? mode === 'limitations'
-                      ? 'bg-[var(--warning)] border-[var(--warning)] text-white'
+                      ? 'bg-[var(--warning)] border-[var(--warning)] text-[var(--accent-fg)]'
                       : 'bg-[var(--accent)] border-[var(--accent)] text-[var(--text-on-accent)]'
                     : 'border-[var(--border-default)] bg-[var(--bg-elevated)]'
                 }`}

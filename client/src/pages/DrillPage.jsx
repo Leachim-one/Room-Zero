@@ -331,7 +331,7 @@ export const DrillPage = () => {
           <button
             type="button"
             onClick={() => initDrill(activeTrack)}
-            className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--danger)] text-white font-semibold text-sm hover:opacity-90 transition-opacity"
+            className="min-h-[44px] px-4 py-2 rounded-[var(--r-md)] bg-[var(--danger)] text-[var(--accent-fg)] font-semibold text-sm hover:opacity-90 transition-opacity"
           >
             Try again
           </button>

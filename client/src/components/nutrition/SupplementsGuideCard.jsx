@@ -70,7 +70,7 @@ export const SupplementsGuideCard = ({
             <div
               className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
                 supplementsChecked.creatine
-                  ? 'bg-[var(--success)] border-[var(--success)] text-white'
+                  ? 'bg-[var(--success)] border-[var(--success)] text-[var(--accent-fg)]'
                   : 'border-[var(--border-default)] bg-[var(--bg-surface)]'
               }`}
             >
@@ -102,7 +102,7 @@ export const SupplementsGuideCard = ({
             <div
               className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
                 supplementsChecked.protein
-                  ? 'bg-[var(--info)] border-[var(--info)] text-white'
+                  ? 'bg-[var(--info)] border-[var(--info)] text-[var(--accent-fg)]'
                   : 'border-[var(--border-default)] bg-[var(--bg-surface)]'
               }`}
             >

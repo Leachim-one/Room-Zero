@@ -1980,7 +1980,7 @@ export default function ChessPage() {
               </button>
               <button
                 onClick={handleResign}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--danger)] hover:opacity-90 text-white font-semibold"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--danger)] hover:opacity-90 text-[var(--accent-fg)] font-semibold"
               >
                 Yes, Resign
               </button>

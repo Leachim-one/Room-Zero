@@ -2289,7 +2289,7 @@ export const BodyweightPage = () => {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span
                       data-testid="guided-phase-badge"
-                      className="px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--info)] text-white text-xs font-semibold"
+                      className="px-2.5 py-0.5 rounded-[var(--r-sm)] bg-[var(--info)] text-[var(--accent-fg)] text-xs font-semibold"
                     >
                       Phase: {guidedPhase}
                     </span>
@@ -2426,7 +2426,7 @@ export const BodyweightPage = () => {
                       onClick={() => toggleHoldTimer(currentSet?.targetHoldSec || 30)}
                       className={`min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] font-semibold text-xs flex items-center gap-1.5 transition-colors ${
                         holdTimerActive
-                          ? 'bg-[var(--danger)] text-white'
+                          ? 'bg-[var(--danger)] text-[var(--accent-fg)]'
                           : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)]'
                       }`}
                     >
@@ -2647,7 +2647,7 @@ export const BodyweightPage = () => {
                         onClick={() => handleToggleFormBrokeDown(currentExIdx)}
                         className={`min-h-[44px] px-3 py-1.5 rounded-[var(--r-md)] border text-xs font-semibold transition-colors ${
                           currentEx.formBrokeDown
-                            ? 'bg-[var(--danger)] text-white border-[var(--danger)]'
+                            ? 'bg-[var(--danger)] text-[var(--accent-fg)] border-[var(--danger)]'
                             : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-strong)]'
                         }`}
                       >
@@ -2722,7 +2722,7 @@ export const BodyweightPage = () => {
                     type="button"
                     data-testid="manual-skip-rest-btn"
                     onClick={handleSkipManualRest}
-                    className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] bg-[var(--info)] hover:opacity-90 text-white text-xs font-semibold"
+                    className="min-h-[44px] px-3.5 py-2 rounded-[var(--r-md)] bg-[var(--info)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold"
                   >
                     Skip Rest
                   </button>

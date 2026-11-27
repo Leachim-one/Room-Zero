@@ -1185,7 +1185,7 @@ export const LanguagesPage = () => {
                       <button
                         type="button"
                         onClick={stopRecording}
-                        className="min-h-[44px] py-2 px-4 rounded-[10px] bg-[var(--danger)] text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 animate-pulse"
+                        className="min-h-[44px] py-2 px-4 rounded-[10px] bg-[var(--danger)] text-[var(--accent-fg)] font-semibold text-xs sm:text-sm flex items-center gap-1.5 animate-pulse"
                       >
                         <Square className="w-4 h-4 fill-current shrink-0" />
                         <span>Stop</span>
@@ -1991,7 +1991,7 @@ export const LanguagesPage = () => {
                                     <span className="underline decoration-wavy decoration-[var(--warning)] decoration-2 underline-offset-4 text-[var(--warning)] font-semibold">
                                       {tok.expected}
                                     </span>
-                                    <span className="text-xs font-sans font-semibold px-1.5 py-0.5 rounded-[6px] bg-[var(--warning)] text-white">
+                                    <span className="text-xs font-sans font-semibold px-1.5 py-0.5 rounded-[6px] bg-[var(--warning)] text-[var(--accent-fg)]">
                                       Accent error
                                     </span>
                                   </span>

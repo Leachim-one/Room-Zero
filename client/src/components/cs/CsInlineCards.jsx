@@ -264,7 +264,7 @@ function TimerCard({ card, activeTimer, onTimerAction }) {
               <button
                 type="button"
                 onClick={() => onTimerAction('stop')}
-                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--danger)] text-white text-xs font-semibold transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] bg-[var(--danger)] text-[var(--accent-fg)] text-xs font-semibold transition-opacity hover:opacity-90"
               >
                 <Square className="w-3.5 h-3.5 shrink-0" /> Stop
               </button>
@@ -428,7 +428,7 @@ export default function CsInlineCards({
                   type="button"
                   data-testid="cs-card-open-revisions"
                   onClick={() => onOpenRevisions(card.stageId)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--warning)] text-white text-xs font-semibold transition-opacity hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--warning)] text-[var(--accent-fg)] text-xs font-semibold transition-opacity hover:opacity-90"
                 >
                   <RefreshCw className="w-4 h-4 shrink-0" /> Open Revision Tasks
                 </button>

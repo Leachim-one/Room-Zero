@@ -151,10 +151,10 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
   const currentEvalText = activeAnalyzed ? formatEvaluation(activeAnalyzed.eval) : '0.0';
   const evalColorClass =
     !activeAnalyzed || activeAnalyzed.eval === 0
-      ? 'text-slate-400'
+      ? 'text-[var(--text-muted)]'
       : activeAnalyzed.eval > 0
-      ? 'text-emerald-500'
-      : 'text-rose-500';
+      ? 'text-[var(--success-text)]'
+      : 'text-[var(--danger-text)]';
 
   return (
     <div className="chess-review-modal space-y-4">

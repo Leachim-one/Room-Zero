@@ -750,7 +750,7 @@ export default function CalendarRemindersPanel({
                           aria-label={ev.completed ? 'Reopen event' : 'Mark completed'}
                           className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-colors ${
                             ev.completed
-                              ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                              ? 'bg-[var(--success)] text-[var(--accent-fg)] border-[var(--success)]'
                               : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--success)]'
                           }`}
                         >

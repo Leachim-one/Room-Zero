@@ -687,13 +687,13 @@ export default function AutomaticWorkoutPlayer({
       case WORKOUT_PLAYER_STATES.SETUP_COUNTDOWN:
         return { label: 'GET READY', cls: 'bg-amber-500 text-slate-950' };
       case WORKOUT_PLAYER_STATES.SET_ACTIVE:
-        return { label: 'WORK', cls: 'bg-[var(--success)] text-white' };
+        return { label: 'WORK', cls: 'bg-[var(--success)] text-[var(--accent-fg)]' };
       case WORKOUT_PLAYER_STATES.REST:
-        return { label: 'REST', cls: 'bg-[var(--info)] text-white' };
+        return { label: 'REST', cls: 'bg-[var(--info)] text-[var(--accent-fg)]' };
       case WORKOUT_PLAYER_STATES.DONE:
-        return { label: 'COMPLETE', cls: 'bg-[var(--success)] text-white' };
+        return { label: 'COMPLETE', cls: 'bg-[var(--success)] text-[var(--accent-fg)]' };
       case WORKOUT_PLAYER_STATES.STOPPED_EARLY:
-        return { label: 'STOPPED', cls: 'bg-[var(--danger)] text-white' };
+        return { label: 'STOPPED', cls: 'bg-[var(--danger)] text-[var(--accent-fg)]' };
       default:
         return { label: playerState, cls: 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' };
     }
@@ -935,7 +935,7 @@ export default function AutomaticWorkoutPlayer({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--success)] text-white">
+                <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--success)] text-[var(--accent-fg)]">
                   Exercise {currentExIdx + 1} of {exercises.length}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)]">
@@ -1009,7 +1009,7 @@ export default function AutomaticWorkoutPlayer({
       {playerState === WORKOUT_PLAYER_STATES.REST && (
         <div className="p-6 sm:p-8 rounded-2xl border border-[var(--info-border)] bg-[var(--info-soft)] flex flex-col items-center justify-center text-center space-y-5 min-h-[380px]">
           <div className="space-y-1.5">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--info)] text-white inline-block">
+            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--info)] text-[var(--accent-fg)] inline-block">
               Rest Interval
             </span>
             <h3 className="text-lg font-bold text-[var(--text-primary)] pt-1">
@@ -1071,7 +1071,7 @@ export default function AutomaticWorkoutPlayer({
                 disabled={!canExtendRest}
                 className={`min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors ${
                   canExtendRest
-                    ? 'bg-[var(--info)] hover:opacity-90 text-white active:scale-95'
+                    ? 'bg-[var(--info)] hover:opacity-90 text-[var(--accent-fg)] active:scale-95'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed'
                 }`}
               >
@@ -1086,7 +1086,7 @@ export default function AutomaticWorkoutPlayer({
                 disabled={!canSkipRest}
                 className={`min-h-[44px] flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors border ${
                   canSkipRest
-                    ? 'bg-[var(--success)] hover:opacity-90 text-white border-[var(--success)] active:scale-95'
+                    ? 'bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] border-[var(--success)] active:scale-95'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed border-[var(--border-subtle)]'
                 }`}
               >
@@ -1350,9 +1350,9 @@ export default function AutomaticWorkoutPlayer({
                             className={`min-h-[44px] px-3 py-1 rounded-xl font-semibold capitalize transition-colors border ${
                               logEntry.completionLevel === val
                                 ? val === 'yes'
-                                  ? 'bg-[var(--success)] text-white border-[var(--success)]'
+                                  ? 'bg-[var(--success)] text-[var(--accent-fg)] border-[var(--success)]'
                                   : val === 'mostly'
-                                  ? 'bg-[var(--warning)] text-white border-[var(--warning)]'
+                                  ? 'bg-[var(--warning)] text-[var(--accent-fg)] border-[var(--warning)]'
                                   : 'bg-[var(--text-secondary)] text-white border-transparent'
                                 : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                             }`}
@@ -1395,7 +1395,7 @@ export default function AutomaticWorkoutPlayer({
                         }
                         className={`min-h-[44px] px-3 py-1 rounded-xl font-semibold border text-xs self-start sm:self-auto ${
                           logEntry.formBrokeDown
-                            ? 'bg-[var(--danger)] text-white border-[var(--danger)]'
+                            ? 'bg-[var(--danger)] text-[var(--accent-fg)] border-[var(--danger)]'
                             : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                         }`}
                       >
@@ -1528,7 +1528,7 @@ export default function AutomaticWorkoutPlayer({
                   onClick={() => setPainLocation(loc)}
                   className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
                     painLocation === loc
-                      ? 'bg-[var(--danger)] text-white border-[var(--danger)]'
+                      ? 'bg-[var(--danger)] text-[var(--accent-fg)] border-[var(--danger)]'
                       : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]'
                   }`}
                 >

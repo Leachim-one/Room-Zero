@@ -343,7 +343,7 @@ export default function VoiceLabCard({ voiceSpeed = 1.0, onChangeVoiceSpeed }) {
                   type="button"
                   data-testid="voice-lab-ab-pick-a"
                   onClick={() => handlePickAbWinner('A')}
-                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-white text-xs font-semibold"
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] text-xs font-semibold"
                 >
                   Pick A
                 </button>

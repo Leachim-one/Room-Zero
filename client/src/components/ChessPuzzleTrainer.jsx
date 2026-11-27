@@ -1167,7 +1167,7 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
               type="button"
               onClick={fetchNextPuzzle}
               disabled={isNextLoading}
-              className={`min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[var(--success)] hover:opacity-90 text-white font-semibold flex items-center justify-center gap-2 transition-opacity ${
+              className={`min-h-[44px] w-full py-2.5 px-4 rounded-xl bg-[var(--success)] hover:opacity-90 text-[var(--accent-fg)] font-semibold flex items-center justify-center gap-2 transition-opacity ${
                 isNextLoading ? 'opacity-70 cursor-wait' : ''
               }`}
             >
