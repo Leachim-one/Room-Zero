@@ -70,6 +70,9 @@ const envSchema = z.object({
   TELEGRAM_MODE: z.enum(['polling', 'webhook', 'off']).optional().default('polling'),
   TELEGRAM_WEBHOOK_SECRET: z.string().trim().optional().default(''),
   TELEGRAM_POLL_INTERVAL_MS: z.coerce.number().int().min(1000).max(60000).optional().default(4000),
+  VAPID_PUBLIC_KEY: z.string().trim().optional().default(''),
+  VAPID_PRIVATE_KEY: z.string().trim().optional().default(''),
+  VAPID_SUBJECT: z.string().trim().optional().default('mailto:mentor@roomzero.local'),
   APP_BASE_URL: z
     .string()
     .trim()

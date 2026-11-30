@@ -5,10 +5,14 @@ import { connectDB } from '../../config/db.js';
 import { ModuleMigration } from './ModuleMigration.model.js';
 import { createPreMigrationBackup } from './backupDb.js';
 import { migration001ModulePreferences } from './001_module_preferences.migration.js';
+import { migration002MotivationEngine } from './002_motivation_engine.migration.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
-export const MIGRATIONS = Object.freeze([migration001ModulePreferences]);
+export const MIGRATIONS = Object.freeze([
+  migration001ModulePreferences,
+  migration002MotivationEngine,
+]);
 
 export async function getMigrationStatus() {
   const applied = await ModuleMigration.find({}).sort({ migrationId: 1 }).lean();

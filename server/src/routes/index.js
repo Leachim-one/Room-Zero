@@ -20,6 +20,7 @@ import settingsRoutes from './settings.routes.js';
 import calendarRoutes from './calendar.routes.js';
 import ttsRoutes from './tts.routes.js';
 import moduleNavigationRoutes from '../modules/navigation/navigation.routes.js';
+import motivationRoutes from '../modules/motivation/motivation.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -141,6 +142,7 @@ router.use('/settings', settingsRoutes);
 router.use('/calendar', calendarRoutes);
 router.use('/tts', ttsRoutes);
 router.use('/modules', moduleNavigationRoutes);
+router.use('/motivation', motivationRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

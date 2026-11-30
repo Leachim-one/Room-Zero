@@ -28,6 +28,7 @@ import { DashboardSkeleton } from '../components/Skeleton';
 import CrucibleIndexCard from '../components/CrucibleIndexCard';
 import { InstructorCard } from '../components/InstructorCard';
 import TimePressureChip from '../components/TimePressureChip';
+import TodaysWhyWidget from '../modules/motivation/TodaysWhyWidget';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
@@ -196,6 +197,9 @@ export const DashboardPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Motivation Engine: Today's Why (hidden when engine is off) */}
+      <TodaysWhyWidget />
 
       {/* Primary Command Grid: Crucible Pressure Index + Pace, Plan & Calendar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

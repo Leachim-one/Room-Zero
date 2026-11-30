@@ -69,6 +69,14 @@ export const TELEGRAM_SOURCES = Object.freeze({
     featureId: null,
     defaultPath: '/',
   }),
+  motivation: Object.freeze({
+    key: 'motivation',
+    label: 'Motivation Engine',
+    bracket: '[Room Zero Why]',
+    toggleKey: 'encouragement',
+    featureId: null,
+    defaultPath: '/',
+  }),
 });
 
 export function getTelegramSourceMeta(source = 'cs_track') {

@@ -6,6 +6,7 @@ import { useFeatureToggles, FEATURE_TOGGLES_CACHE_PREFIX } from '../context/Feat
 import { MODULE_FLAGS_CACHE_PREFIX } from '../modules/navigation/ModuleRegistryContext';
 import ModulesFeaturesCard from '../components/ModulesFeaturesCard';
 import ModulesSettingsSection from '../modules/navigation/ModulesSettingsSection';
+import MotivationSettingsCard from '../modules/motivation/MotivationSettingsCard';
 import TelegramHubCard from '../components/settings/TelegramHubCard';
 import VoiceLabCard from '../components/settings/VoiceLabCard';
 import voiceAudioService from '../services/voiceAudioService';
@@ -305,6 +306,9 @@ export const SettingsPage = () => {
 
       {/* Phase 1 Expansion Modules & Navigation Switches */}
       <ModulesSettingsSection />
+
+      {/* Phase 2 Motivation Engine Settings */}
+      <MotivationSettingsCard />
 
       {/* AI Health Diagnostics Card (Dev Mode) */}
       <div className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">

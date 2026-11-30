@@ -33,6 +33,7 @@ const ConquestPage = lazy(() => import('./modules/conquest/ConquestPage'));
 const TreasuryPage = lazy(() => import('./modules/treasury/TreasuryPage'));
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage'));
 const ScentLabPage = lazy(() => import('./modules/scent-lab/ScentLabPage'));
+const MotivationAdminPage = lazy(() => import('./modules/motivation/MotivationAdminPage'));
 
 const ModuleRouteFallback = () => (
   <div className="min-h-[40vh] flex items-center justify-center">
@@ -236,6 +237,16 @@ export default function App() {
                           <TreasuryPage />
                         </Suspense>
                       </ModuleRouteGuard>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="motivation"
+                  element={
+                    <ErrorBoundary name="Motivation Engine">
+                      <Suspense fallback={<ModuleRouteFallback />}>
+                        <MotivationAdminPage />
+                      </Suspense>
                     </ErrorBoundary>
                   }
                 />

@@ -231,6 +231,7 @@ export async function dispatchThroughProviders({
   explicitNow = null,
   nudgeId = null,
   idempotencyKey = null,
+  skipCsLog = false,
   transports = {},
 } = {}) {
   const safeTransports = transports && typeof transports === 'object' ? transports : {};
@@ -271,7 +272,7 @@ export async function dispatchThroughProviders({
 
     if (ch === 'webPush') {
       const subs = chConfig?.subscriptions || [];
-      if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+      if ((!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) && !safeTransports.sendWebPush) {
         results.push({ channel: 'webPush', status: 'unconfigured', detail: 'Missing VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY in server/.env' });
         continue;
       }
@@ -295,10 +296,10 @@ export async function dispatchThroughProviders({
             pushSender(
               s,
               JSON.stringify({
-                title: messagePayload.title,
-                body: messagePayload.body,
-                url: '/cs',
-                tag: `r0-${triggerType}`,
+                title: messagePayload.pushTitle || messagePayload.title,
+                body: messagePayload.pushBody || messagePayload.body,
+                url: messagePayload.url || '/cs',
+                tag: messagePayload.tag || `r0-${triggerType}`,
               })
             )
           )
@@ -513,6 +514,10 @@ export async function dispatchThroughProviders({
         results.push({ channel: 'whatsapp', status: 'failed', detail: err.message });
       }
     }
+  }
+
+  if (skipCsLog) {
+    return { log: null, results };
   }
 
   const logDoc = await CsNotificationLog.create({
