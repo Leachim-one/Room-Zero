@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
-import { getVisibleNavItems } from '../config/featureRegistry';
+import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { ThemeToggle } from './ThemeToggle';
 import { LogOut, Settings } from 'lucide-react';
 import {
@@ -16,14 +16,10 @@ import {
  */
 export function AppHeader({ isGameActive = false }) {
   const { user, logout } = useAuth();
-  const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
+  const { isFeatureEnabled } = useFeatureToggles();
+  const { visibleNavItems } = useModuleRegistry();
   const navigate = useNavigate();
   const [csUnreadCount, setCsUnreadCount] = useState(() => getStoredCsUnreadNudges());
-
-  const visibleNavItems = useMemo(
-    () => getVisibleNavItems(effectiveDisabledFeatureIds),
-    [effectiveDisabledFeatureIds]
-  );
 
   useEffect(() => {
     const onBadgeUpdate = (e) => {
@@ -76,7 +72,7 @@ export function AppHeader({ isGameActive = false }) {
           <nav
             data-testid="header-nav"
             aria-label="Primary sections"
-            className="hidden md:flex items-center gap-0.5 lg:gap-1 pl-2.5 lg:pl-4 border-l border-[var(--border-subtle)] shrink-0"
+            className="hidden md:flex items-center gap-0.5 lg:gap-1 pl-2.5 lg:pl-4 border-l border-[var(--border-subtle)] min-w-0 overflow-x-auto rz-tabs-scroller"
           >
             {visibleNavItems.map((item) => {
               const showCsBadge =

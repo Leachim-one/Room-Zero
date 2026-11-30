@@ -1,10 +1,8 @@
 import React, { useMemo } from 'react';
 import { SlidersHorizontal, RotateCcw, Info } from 'lucide-react';
-import {
-  getParentFeatureGroups,
-  getVisibleNavItems,
-} from '../config/featureRegistry';
+import { getParentFeatureGroups } from '../config/featureRegistry';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
+import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { useToast } from '../context/ToastContext';
 
 function FeatureSwitch({ checked, disabled, onClick, testId, label }) {
@@ -42,19 +40,15 @@ function FeatureSwitch({ checked, disabled, onClick, testId, label }) {
 export default function ModulesFeaturesCard() {
   const {
     disabledFeatureIds,
-    effectiveDisabledFeatureIds,
     isFeatureEnabled,
     setFeatureEnabled,
     enableAllFeatures,
     saving,
   } = useFeatureToggles();
+  const { visibleNavItems: previewNavItems } = useModuleRegistry();
   const toast = useToast();
 
   const parentGroups = useMemo(() => getParentFeatureGroups(), []);
-  const previewNavItems = useMemo(
-    () => getVisibleNavItems(effectiveDisabledFeatureIds),
-    [effectiveDisabledFeatureIds]
-  );
 
   const handleToggle = async (feat, nextEnabled) => {
     const ok = await setFeatureEnabled(feat.id, nextEnabled);

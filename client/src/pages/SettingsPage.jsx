@@ -3,7 +3,9 @@ import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
 import { usePreferences, PREFERENCES_STORAGE_KEY } from '../context/PreferencesContext';
 import { useFeatureToggles, FEATURE_TOGGLES_CACHE_PREFIX } from '../context/FeatureTogglesContext';
+import { MODULE_FLAGS_CACHE_PREFIX } from '../modules/navigation/ModuleRegistryContext';
 import ModulesFeaturesCard from '../components/ModulesFeaturesCard';
+import ModulesSettingsSection from '../modules/navigation/ModulesSettingsSection';
 import TelegramHubCard from '../components/settings/TelegramHubCard';
 import VoiceLabCard from '../components/settings/VoiceLabCard';
 import voiceAudioService from '../services/voiceAudioService';
@@ -163,7 +165,11 @@ export const SettingsPage = () => {
         if (!resetSettingsFlag) {
           for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            if (k && k.startsWith(FEATURE_TOGGLES_CACHE_PREFIX)) {
+            if (
+              k &&
+              (k.startsWith(FEATURE_TOGGLES_CACHE_PREFIX) ||
+                k.startsWith(MODULE_FLAGS_CACHE_PREFIX))
+            ) {
               preservedFeatureEntries.push([k, localStorage.getItem(k)]);
             }
           }
@@ -296,6 +302,9 @@ export const SettingsPage = () => {
 
       {/* Modules & Features Toggles (N2) */}
       <ModulesFeaturesCard />
+
+      {/* Phase 1 Expansion Modules & Navigation Switches */}
+      <ModulesSettingsSection />
 
       {/* AI Health Diagnostics Card (Dev Mode) */}
       <div className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">

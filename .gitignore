@@ -36,4 +36,5 @@ Thumbs.db
 # User media & audio uploads
 server/uploads/
 server/private_storage/
+server/backups/pre-migration-*/
 test-results/

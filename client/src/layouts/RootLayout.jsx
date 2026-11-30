@@ -3,7 +3,7 @@ import { Outlet, NavLink, useLocation } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
-import { getVisibleNavItems } from '../config/featureRegistry';
+import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { AppHeader } from '../components/AppHeader';
 import { BottomSheet, ListRow } from '../components/ui';
 import {
@@ -22,6 +22,9 @@ import {
   Crown,
   Settings,
   MoreHorizontal,
+  Target,
+  Wallet,
+  FlaskConical,
 } from 'lucide-react';
 
 const MOBILE_ICON_MAP = {
@@ -33,24 +36,23 @@ const MOBILE_ICON_MAP = {
   Crown,
   BookOpen,
   Calendar,
+  Target,
+  Wallet,
+  FlaskConical,
 };
 
 const MOBILE_PRIMARY_PRIORITY = ['dashboard', 'cs', 'languages', 'bodyweight', 'calendar', 'drills', 'chess'];
 
 export const RootLayout = () => {
   const { user } = useAuth();
-  const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
+  const { isFeatureEnabled } = useFeatureToggles();
+  const { visibleNavItems } = useModuleRegistry();
   const location = useLocation();
   const isChess = location.pathname.startsWith('/chess');
   const [isGameActive, setIsGameActive] = useState(false);
   const [csUnreadCount, setCsUnreadCount] = useState(() => getStoredCsUnreadNudges());
   const [moreOpen, setMoreOpen] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-
-  const visibleNavItems = useMemo(
-    () => getVisibleNavItems(effectiveDisabledFeatureIds),
-    [effectiveDisabledFeatureIds]
-  );
 
   // Adaptive 5-slot mobile navigation: shows direct tabs when <= 5 modules are enabled,
   // or top 4 primary modules + "More" bottom sheet when > 5 modules are enabled (guarantees >= 44px targets & 12px labels at 320px).
@@ -274,6 +276,14 @@ export const RootLayout = () => {
                         ? 'Play, puzzles, and lessons'
                         : item.key === 'calendar'
                         ? 'Schedule and training history'
+                        : item.key === 'conquest'
+                        ? 'Goal tracks & Meta AI Ads pipeline'
+                        : item.key === 'library'
+                        ? 'Bookshelf, offline reader & quizzes'
+                        : item.key === 'scent_lab'
+                        ? 'Fragrance catalog & recommender'
+                        : item.key === 'treasury'
+                        ? 'Private finance & Telegram /finance'
                         : 'Training module'
                     }
                     trailing={

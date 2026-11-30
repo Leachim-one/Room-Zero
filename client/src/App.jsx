@@ -6,6 +6,8 @@ import { ToastProvider } from './context/ToastContext';
 import { PreferencesProvider } from './context/PreferencesContext';
 import { FeatureTogglesProvider } from './context/FeatureTogglesContext';
 import { FeatureRouteGuard } from './components/FeatureRouteGuard';
+import { ModuleRegistryProvider } from './modules/navigation/ModuleRegistryContext';
+import { ModuleRouteGuard } from './modules/navigation/ModuleRouteGuard';
 import { resolveFeatureForBodyweightTab } from './config/featureRegistry';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PublicRoute } from './components/PublicRoute';
@@ -27,6 +29,21 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 
 const DesignSystemShowcase = lazy(() => import('./design/DesignSystemShowcase'));
 const DesignPreviewRouter = lazy(() => import('./design/DesignPreviewRouter'));
+const ConquestPage = lazy(() => import('./modules/conquest/ConquestPage'));
+const TreasuryPage = lazy(() => import('./modules/treasury/TreasuryPage'));
+const LibraryPage = lazy(() => import('./modules/library/LibraryPage'));
+const ScentLabPage = lazy(() => import('./modules/scent-lab/ScentLabPage'));
+
+const ModuleRouteFallback = () => (
+  <div className="min-h-[40vh] flex items-center justify-center">
+    <div className="flex flex-col items-center gap-3">
+      <div className="w-7 h-7 border-2 border-[var(--border-subtle)] border-t-[var(--accent)] rounded-full animate-spin" />
+      <span className="text-xs uppercase tracking-widest text-[var(--text-muted)] font-mono">
+        Loading Module…
+      </span>
+    </div>
+  </div>
+);
 
 export default function App() {
   return (
@@ -37,6 +54,7 @@ export default function App() {
             <NowProvider>
               <ToastProvider>
               <FeatureTogglesProvider>
+              <ModuleRegistryProvider>
               <Routes>
               {/* Isolated Phase D2–D3 Redesign Showcase & Previews */}
               <Route
@@ -174,6 +192,54 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="conquest"
+                  element={
+                    <ErrorBoundary name="Conquest">
+                      <ModuleRouteGuard moduleId="conquest">
+                        <Suspense fallback={<ModuleRouteFallback />}>
+                          <ConquestPage />
+                        </Suspense>
+                      </ModuleRouteGuard>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="library"
+                  element={
+                    <ErrorBoundary name="Library">
+                      <ModuleRouteGuard moduleId="library">
+                        <Suspense fallback={<ModuleRouteFallback />}>
+                          <LibraryPage />
+                        </Suspense>
+                      </ModuleRouteGuard>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="scent-lab"
+                  element={
+                    <ErrorBoundary name="Scent Lab">
+                      <ModuleRouteGuard moduleId="scent_lab">
+                        <Suspense fallback={<ModuleRouteFallback />}>
+                          <ScentLabPage />
+                        </Suspense>
+                      </ModuleRouteGuard>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="treasury"
+                  element={
+                    <ErrorBoundary name="Treasury">
+                      <ModuleRouteGuard moduleId="treasury">
+                        <Suspense fallback={<ModuleRouteFallback />}>
+                          <TreasuryPage />
+                        </Suspense>
+                      </ModuleRouteGuard>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
                   path="calendar"
                   element={
                     <ErrorBoundary name="Unified Activity Calendar">
@@ -216,6 +282,7 @@ export default function App() {
                 />
               </Route>
               </Routes>
+              </ModuleRegistryProvider>
               </FeatureTogglesProvider>
               </ToastProvider>
             </NowProvider>
