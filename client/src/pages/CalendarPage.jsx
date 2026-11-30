@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Calendar as CalendarIcon,
   Flame,
@@ -16,10 +17,12 @@ import {
   Bell,
   Edit3,
   Trash2,
+  Flag,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useNow } from '../context/NowContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
+import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { useToast } from '../context/ToastContext';
 import { getFeatureIdForCalendarModule } from '../config/featureRegistry';
 import { DEFAULT_TIMEZONE, formatLocalDateKey } from '../utils/liveClock';
@@ -151,6 +154,8 @@ function getHeatClass(count, isSelected) {
 export const CalendarPage = () => {
   const toast = useToast();
   const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
+  const { isModuleEnabled } = useModuleRegistry();
+  const conquestEnabled = isModuleEnabled('conquest');
   const togglesSig = (effectiveDisabledFeatureIds || []).join(',');
   const visibleModuleKeys = useMemo(
     () =>
@@ -210,6 +215,9 @@ export const CalendarPage = () => {
   const [showObsModal, setShowObsModal] = useState(false);
   const [savingObs, setSavingObs] = useState(false);
 
+  // Phase 3 Additive: Conquest Track steps, checkpoints & follow-ups under 'Tracks' category
+  const [trackEvents, setTrackEvents] = useState([]);
+
   const cursorParsed = useMemo(() => parseDateKey(cursorDate), [cursorDate]);
 
   const loadCalendarBundle = useCallback(async () => {
@@ -232,11 +240,32 @@ export const CalendarPage = () => {
     } catch {
       // Activity calendar stays operational even if events bundle fails
     }
-  }, [cursorParsed.year, cursorParsed.month, todayKey]);
+
+    if (conquestEnabled) {
+      try {
+        const trRes = await api.get(`/conquest/calendar?from=${fromKey}&to=${toKey}`);
+        setTrackEvents(trRes.data?.data?.events || []);
+      } catch {
+        setTrackEvents([]);
+      }
+    } else {
+      setTrackEvents([]);
+    }
+  }, [cursorParsed.year, cursorParsed.month, todayKey, conquestEnabled]);
 
   useEffect(() => {
     loadCalendarBundle();
   }, [loadCalendarBundle]);
+
+  const trackEventsByDate = useMemo(() => {
+    const map = {};
+    for (const te of trackEvents || []) {
+      if (!te?.date) continue;
+      if (!map[te.date]) map[te.date] = [];
+      map[te.date].push(te);
+    }
+    return map;
+  }, [trackEvents]);
 
   const occurrencesByDate = useMemo(() => {
     const map = {};
@@ -761,6 +790,7 @@ export const CalendarPage = () => {
                   }
                   const entry = daysMap[dateKey];
                   const dayScheduled = occurrencesByDate[dateKey] || [];
+                  const dayTracks = trackEventsByDate[dateKey] || [];
                   const dayObs =
                     calendarBundle.subscription?.showInCalendarGrid !== false
                       ? observancesByDate[dateKey] || []
@@ -819,6 +849,13 @@ export const CalendarPage = () => {
                           >
                             B
                           </span>
+                        )}
+                        {dayTracks.length > 0 && (
+                          <span
+                            data-testid={`calendar-day-tracks-indicator-${dateKey}`}
+                            title={dayTracks.map((t) => t.title).join(' • ')}
+                            className="w-2 h-2 rounded-full bg-indigo-500"
+                          />
                         )}
                         {(dayScheduled.length > 0 || dayObs.length > 0) && (
                           <span
@@ -1119,6 +1156,49 @@ export const CalendarPage = () => {
               </div>
             );
           })()}
+
+          {/* Conquest Track Steps, Checkpoints & Follow-ups (Category: Tracks) */}
+          {conquestEnabled && (trackEventsByDate[selectedDate] || []).length > 0 && (
+            <div
+              data-testid="calendar-day-tracks"
+              className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2 text-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                  <Flag className="w-3.5 h-3.5 text-indigo-500" />
+                  Tracks ({(trackEventsByDate[selectedDate] || []).length})
+                </span>
+                <Link
+                  to="/conquest"
+                  className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
+                >
+                  Open Conquest →
+                </Link>
+              </div>
+              {(trackEventsByDate[selectedDate] || []).map((te) => (
+                <div
+                  key={te._id || te.sourceKey}
+                  className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-0.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`font-semibold text-[var(--text-primary)] ${
+                        te.completed ? 'line-through opacity-60' : ''
+                      }`}
+                    >
+                      {te.title}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] text-[10px] font-medium text-[var(--text-muted)]">
+                      {te.category || 'Tracks'}
+                    </span>
+                  </div>
+                  {te.details && (
+                    <div className="text-xs text-[var(--text-muted)] line-clamp-2">{te.details}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
 
           {!selectedDayData.items || selectedDayData.items.length === 0 ? (
             <div
