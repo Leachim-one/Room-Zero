@@ -45,7 +45,7 @@ const treasuryChatStateSchema = new mongoose.Schema(
     },
     maskedTelegramAmounts: {
       type: Boolean,
-      default: false,
+      default: true,
     },
     neverSendToAi: {
       type: Boolean,

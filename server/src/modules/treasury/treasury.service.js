@@ -3,6 +3,7 @@ import { TreasuryAccount } from './TreasuryAccount.model.js';
 import {
   TreasuryTransaction,
   TRANSACTION_DIRECTIONS,
+  TRANSACTION_KINDS,
   TRANSACTION_RECIPIENTS,
   TRANSACTION_SOURCES,
 } from './TreasuryTransaction.model.js';
@@ -11,6 +12,7 @@ import { TreasuryBudget } from './TreasuryBudget.model.js';
 import { TreasuryGoal } from './TreasuryGoal.model.js';
 import { TreasuryAdviceLog } from './TreasuryAdviceLog.model.js';
 import { TreasuryChatState } from './TreasuryChatState.model.js';
+import { TreasuryParserRule } from './TreasuryParserRule.model.js';
 import { TreasuryIncomeQueue } from '../conquest/TreasuryIncomeQueue.model.js';
 import {
   DEFAULT_TREASURY_ACCOUNTS,
@@ -27,13 +29,24 @@ import {
 } from './treasuryCrypto.js';
 import {
   computeTreasuryMetrics,
+  computeGoalNeededPerMonth,
+  buildTrendSeries,
   buildGroundedAdviceCards,
   decryptAdviceLogDoc,
   buildNightlySummaryText,
   buildWeeklyReviewText,
   recordAdviceLogEntry,
+  resolveTxKind,
 } from './treasuryAdvice.service.js';
-import { parseBankAlertText, parseFinanceEntryText } from './treasuryParser.js';
+import {
+  parseEntry,
+  parseBankAlertText,
+  normalizeText,
+  normalizeNoteKey,
+  kindToDirection,
+  shiftDateKey,
+} from './treasuryParser.js';
+import { majorToMinor, minorToMajor, formatCurrencyAmount } from './treasuryMoneyFormatter.js';
 import { parseCsvRecords } from '../conquest/csv.util.js';
 import { triggerMotivationEvent } from '../motivation/motivationEngine.service.js';
 import { User } from '../../models/User.js';
@@ -43,14 +56,36 @@ import { env } from '../../config/env.js';
 
 const DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-function shiftDateKey(dateKey, deltaDays) {
-  const [y, m, d] = String(dateKey).split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d) + deltaDays * 86400000).toISOString().slice(0, 10);
+export function getTreasuryRuntimeFlags() {
+  const parseBool = (raw, fallback) => {
+    if (raw === undefined || raw === null || raw === '') return fallback;
+    if (typeof raw === 'boolean') return raw;
+    return ['true', '1', 'yes', 'on'].includes(String(raw).trim().toLowerCase());
+  };
+
+  return {
+    savingsCountsAsSpending: parseBool(
+      process.env.SAVINGS_COUNTS_AS_SPENDING ?? env.SAVINGS_COUNTS_AS_SPENDING,
+      false
+    ),
+    totalsFollowFilter: parseBool(
+      process.env.TOTALS_FOLLOW_FILTER ?? env.TOTALS_FOLLOW_FILTER,
+      false
+    ),
+    telegramMaskDefault: parseBool(
+      process.env.TELEGRAM_MASK_DEFAULT ?? env.TELEGRAM_MASK_DEFAULT,
+      true
+    ),
+    revealSeconds: Math.max(
+      5,
+      Math.min(600, Number(process.env.REVEAL_SECONDS ?? env.REVEAL_SECONDS ?? 60))
+    ),
+  };
 }
 
 export async function getUserTodayKey(userId, now = new Date()) {
   const user = await User.findById(userId).select('timezone').lean();
-  const tz = sanitizeTimezone(user?.timezone || env.DEFAULT_TZ || 'Africa/Lagos');
+  const tz = sanitizeTimezone(user?.timezone || env.DEFAULT_TZ || 'Africa/Porto-Novo');
   return getAuthoritativeNow(tz, now).localDate;
 }
 
@@ -70,14 +105,17 @@ export function decryptAccountDoc(doc) {
 export function decryptTransactionDoc(doc) {
   if (!doc) return null;
   const amount = decryptTreasuryNumber(doc.amountEnc);
+  const amountMinor = majorToMinor(amount);
+  const kind = resolveTxKind(doc);
   return {
     id: String(doc._id),
     accountId: doc.accountId ? String(doc.accountId) : null,
     date: doc.date,
     amount,
-    amountMinor: Math.round(amount * 100),
+    amountMinor,
     currency: doc.currency || 'NGN',
     direction: doc.direction,
+    kind,
     category: doc.category,
     subcategory: doc.subcategory || '',
     recipient: doc.recipient || 'me',
@@ -87,7 +125,9 @@ export function decryptTransactionDoc(doc) {
     source: doc.source || 'manual',
     confidence: Number(doc.confidence ?? 1),
     needsClarification: Boolean(doc.needsClarification),
+    idempotencyKey: doc.idempotencyKey || null,
     createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
   };
 }
 
@@ -104,19 +144,45 @@ export function decryptBudgetDoc(doc) {
   };
 }
 
-export function decryptGoalDoc(doc) {
+export function decryptGoalDoc(doc, todayKey = null) {
   if (!doc) return null;
   const target = decryptTreasuryNumber(doc.targetEnc);
   const current = decryptTreasuryNumber(doc.currentEnc);
+  const targetMinor = majorToMinor(target);
+  const currentMinor = majorToMinor(current);
+  const contributions = Array.isArray(doc.contributions)
+    ? doc.contributions
+        .map((c) => {
+          const amt = decryptTreasuryNumber(c.amountEnc);
+          return {
+            id: String(c._id || ''),
+            amount: amt,
+            amountMinor: majorToMinor(amt),
+            date: c.date,
+            note: c.noteEnc ? decryptTreasuryText(c.noteEnc) : '',
+            createdAt: c.createdAt,
+          };
+        })
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+    : [];
+
+  const pace = computeGoalNeededPerMonth({ target, current, targetDate: doc.targetDate }, todayKey);
+
   return {
     id: String(doc._id),
     name: doc.name,
     kind: doc.kind,
     target,
+    targetMinor,
     current,
-    progressPct: target > 0 ? Math.min(100, Math.round((current / target) * 100)) : 0,
+    currentMinor,
+    progressPct: targetMinor > 0 ? Math.min(100, Math.round((currentMinor / targetMinor) * 100)) : 0,
+    reached: targetMinor > 0 && currentMinor >= targetMinor,
     savingsPctOfIncome: Number(doc.savingsPctOfIncome || 0),
     targetDate: doc.targetDate || null,
+    neededPerMonth: pace.neededPerMonth,
+    monthsLeft: pace.monthsLeft,
+    contributions,
     note: decryptTreasuryText(doc.noteEnc),
     status: doc.status || 'active',
   };
@@ -126,7 +192,7 @@ async function fireMotivationSafe(params) {
   try {
     return await triggerMotivationEvent({
       ...params,
-      requestedChannels: ['inApp'],
+      requestedChannels: ['telegram'],
     });
   } catch {
     return null;
@@ -134,13 +200,13 @@ async function fireMotivationSafe(params) {
 }
 
 /**
- * Idempotently seeds default accounts, categories, and chat/savings-policy state,
- * and absorbs any queued Phase 3 Conquest 'Meta Ads' income rows into encrypted transactions.
+ * Idempotently seeds accounts, merged 10-category set, default chat/mask state, and family goals.
  */
 export async function ensureUserTreasurySeeded(userId) {
-  const [acctCount, catCount, chatState] = await Promise.all([
+  const flags = getTreasuryRuntimeFlags();
+  const [acctCount, existingCats, chatState] = await Promise.all([
     TreasuryAccount.countDocuments({ userId }),
-    TreasuryCategory.countDocuments({ userId }),
+    TreasuryCategory.find({ userId }).lean(),
     TreasuryChatState.findOne({ userId }),
   ]);
 
@@ -158,28 +224,54 @@ export async function ensureUserTreasurySeeded(userId) {
     );
   }
 
-  if (catCount === 0) {
-    await TreasuryCategory.bulkWrite(
-      DEFAULT_TREASURY_CATEGORIES.map((c) => ({
+  // Merge required seed categories without ever duplicating or deleting existing categories
+  const existingBySlug = new Map(existingCats.map((c) => [c.slug, c]));
+  const existingByName = new Map(existingCats.map((c) => [normalizeText(c.name), c]));
+  const bulkCatOps = [];
+
+  for (const def of DEFAULT_TREASURY_CATEGORIES) {
+    const match = existingBySlug.get(def.slug) || existingByName.get(normalizeText(def.name));
+    if (!match) {
+      bulkCatOps.push({
         updateOne: {
-          filter: { userId, slug: c.slug },
+          filter: { userId, slug: def.slug },
           update: {
             $setOnInsert: {
               userId,
-              slug: c.slug,
-              name: c.name,
-              direction: c.direction,
-              defaultRecipient: c.defaultRecipient,
-              subcategories: c.subcategories,
+              slug: def.slug,
+              name: def.name,
+              direction: def.direction,
+              defaultKind: def.defaultKind,
+              icon: def.icon,
+              color: def.color,
+              archived: Boolean(def.archived),
+              defaultRecipient: def.defaultRecipient,
+              subcategories: def.subcategories,
               isDefault: true,
-              sortOrder: c.sortOrder,
+              sortOrder: def.sortOrder,
             },
           },
           upsert: true,
         },
-      })),
-      { ordered: false }
-    );
+      });
+    } else if (!match.defaultKind || !match.icon || !match.color) {
+      bulkCatOps.push({
+        updateOne: {
+          filter: { _id: match._id },
+          update: {
+            $set: {
+              defaultKind: match.defaultKind || def.defaultKind,
+              icon: match.icon || def.icon,
+              color: match.color || def.color,
+              archived: typeof match.archived === 'boolean' ? match.archived : Boolean(def.archived),
+            },
+          },
+        },
+      });
+    }
+  }
+  if (bulkCatOps.length > 0) {
+    await TreasuryCategory.bulkWrite(bulkCatOps, { ordered: false }).catch(() => {});
   }
 
   if (!chatState) {
@@ -193,7 +285,7 @@ export async function ensureUserTreasurySeeded(userId) {
           goodDeedsShareOfSavingsPct: 20,
           nightlySummaryTime: '21:00',
           missingEntriesPromptTime: '20:30',
-          maskedTelegramAmounts: false,
+          maskedTelegramAmounts: flags.telegramMaskDefault,
           neverSendToAi: false,
           defaultCurrency: 'NGN',
         },
@@ -202,7 +294,6 @@ export async function ensureUserTreasurySeeded(userId) {
     );
   }
 
-  // Seed Family Goals connected to P2 Motivation Engine if user has zero goals yet
   const goalCount = await TreasuryGoal.countDocuments({ userId });
   if (goalCount === 0) {
     await TreasuryGoal.insertMany([
@@ -243,7 +334,7 @@ export async function ensureUserTreasurySeeded(userId) {
 }
 
 /**
- * Absorbs queued Phase 3 Conquest 'Meta Ads' payments into encrypted Treasury transactions.
+ * Absorbs queued Conquest 'Meta Ads' payments using user's local timezone date.
  */
 export async function syncQueuedConquestIncome(userId) {
   const queued = await TreasuryIncomeQueue.find({ userId, status: 'queued' }).lean();
@@ -254,9 +345,8 @@ export async function syncQueuedConquestIncome(userId) {
 
   for (const item of queued) {
     const sourceRef = `conquest_queue:${item._id}`;
-    const dateKey = item.paidAt
-      ? new Date(item.paidAt).toISOString().slice(0, 10)
-      : new Date().toISOString().slice(0, 10);
+    const refDate = item.paidAt ? new Date(item.paidAt) : new Date();
+    const dateKey = await getUserTodayKey(userId, refDate);
 
     try {
       await TreasuryTransaction.findOneAndUpdate(
@@ -268,6 +358,7 @@ export async function syncQueuedConquestIncome(userId) {
             date: dateKey,
             amountEnc: encryptTreasuryNumber(item.nairaAmount),
             direction: 'income',
+            kind: 'income',
             category: 'Income',
             subcategory: 'Meta Ads',
             recipient: 'me',
@@ -291,21 +382,123 @@ export async function syncQueuedConquestIncome(userId) {
   return { syncedCount };
 }
 
+/**
+ * Builds user's learned rules and history map for shared quick-log & Telegram parsing.
+ */
+export async function getUserParserContext(userId, { now = new Date() } = {}) {
+  const [todayKey, categories, learnedRules, recentTxs] = await Promise.all([
+    getUserTodayKey(userId, now),
+    TreasuryCategory.find({ userId }).sort({ sortOrder: 1, name: 1 }).lean(),
+    TreasuryParserRule.find({ userId }).sort({ hitCount: -1, updatedAt: -1 }).lean(),
+    TreasuryTransaction.find({ userId }).sort({ date: -1, createdAt: -1 }).limit(300).lean(),
+  ]);
+
+  const freqMap = new Map();
+  for (const doc of recentTxs) {
+    const noteText = decryptTreasuryText(doc.noteEnc) || decryptTreasuryText(doc.merchantEnc);
+    const key = normalizeNoteKey(noteText);
+    if (!key) continue;
+    const kind = resolveTxKind(doc);
+    const sig = `${kind}|${doc.category}|${doc.recipient || 'me'}`;
+    if (!freqMap.has(key)) freqMap.set(key, new Map());
+    const bucket = freqMap.get(key);
+    bucket.set(sig, (bucket.get(sig) || 0) + 1);
+  }
+
+  const historyMap = {};
+  for (const [noteKey, counts] of freqMap.entries()) {
+    let bestSig = null;
+    let bestCount = 0;
+    for (const [sig, count] of counts.entries()) {
+      if (count > bestCount) {
+        bestCount = count;
+        bestSig = sig;
+      }
+    }
+    if (bestSig) {
+      const [kind, category, recipient] = bestSig.split('|');
+      historyMap[noteKey] = { kind, category, recipient, count: bestCount };
+    }
+  }
+
+  return { todayKey, categories, learnedRules, historyMap };
+}
+
+export async function parseUserTreasuryText(userId, text, { source = 'manual', now = new Date() } = {}) {
+  await ensureUserTreasurySeeded(userId);
+  const ctx = await getUserParserContext(userId, { now });
+  return parseEntry(text, { ...ctx, source });
+}
+
+export async function upsertParserRuleForUser(userId, { keyword, kind = 'expense', category }) {
+  const normalizedKeyword = normalizeNoteKey(keyword);
+  if (!normalizedKeyword || normalizedKeyword.length < 2 || !category) return null;
+
+  const doc = await TreasuryParserRule.findOneAndUpdate(
+    { userId, normalizedKeyword },
+    {
+      $set: {
+        keyword: String(keyword).trim().slice(0, 80),
+        normalizedKeyword,
+        kind: TRANSACTION_KINDS.includes(kind) ? kind : 'expense',
+        category: String(category).trim().slice(0, 80),
+      },
+      $inc: { hitCount: 1 },
+      $setOnInsert: { userId },
+    },
+    { upsert: true, new: true }
+  );
+  return {
+    id: String(doc._id),
+    keyword: doc.keyword,
+    normalizedKeyword: doc.normalizedKeyword,
+    kind: doc.kind,
+    category: doc.category,
+    hitCount: doc.hitCount,
+    updatedAt: doc.updatedAt,
+  };
+}
+
 export async function createTreasuryTransaction(userId, payload = {}, { now = new Date() } = {}) {
   await ensureUserTreasurySeeded(userId);
   const todayKey = await getUserTodayKey(userId, now);
+
+  if (payload.idempotencyKey) {
+    const cleanIdem = String(payload.idempotencyKey).trim().slice(0, 128);
+    if (cleanIdem) {
+      const existing = await TreasuryTransaction.findOne({ userId, idempotencyKey: cleanIdem }).lean();
+      if (existing) {
+        return decryptTransactionDoc(existing);
+      }
+    }
+  }
 
   const amount = Number(payload.amount);
   if (!Number.isFinite(amount) || amount <= 0) {
     throw ApiError.badRequest('A positive transaction amount is required.');
   }
 
-  const dateKey =
-    payload.date && DATE_KEY_REGEX.test(payload.date) ? payload.date : todayKey;
+  const dateKey = payload.date && DATE_KEY_REGEX.test(payload.date) ? payload.date : todayKey;
+  const preliminaryCategory = String(payload.category || '').trim();
+  const kind = TRANSACTION_KINDS.includes(payload.kind)
+    ? payload.kind
+    : resolveTxKind({ direction: payload.direction, category: preliminaryCategory });
+
   const direction = TRANSACTION_DIRECTIONS.includes(payload.direction)
-    ? payload.direction
-    : 'expense';
-  const category = String(payload.category || (direction === 'income' ? 'Income' : 'Myself')).trim();
+    ? payload.direction === 'income' || kind === 'income'
+      ? 'income'
+      : payload.direction
+    : kindToDirection(kind);
+
+  const defaultCatForKind =
+    kind === 'income'
+      ? 'Income'
+      : kind === 'investment'
+      ? 'Investments'
+      : kind === 'savings'
+      ? 'Savings'
+      : 'Myself';
+  const category = preliminaryCategory || defaultCatForKind;
   const subcategory = String(payload.subcategory || '').trim();
   const recipient = TRANSACTION_RECIPIENTS.includes(payload.recipient)
     ? payload.recipient
@@ -324,37 +517,53 @@ export async function createTreasuryTransaction(userId, payload = {}, { now = ne
     accountId = def?._id || null;
   }
 
-  const doc = await TreasuryTransaction.create({
-    userId,
-    accountId,
-    date: dateKey,
-    amountEnc: encryptTreasuryNumber(amount),
-    currency: payload.currency === 'XOF' ? 'XOF' : 'NGN',
-    direction,
-    category,
-    subcategory,
-    recipient,
-    reasonTag: payload.reasonTag || 'planned',
-    noteEnc: encryptTreasuryText(payload.note || ''),
-    merchantEnc: encryptTreasuryText(payload.merchant || ''),
-    source,
-    confidence: Math.max(0, Math.min(1, Number(payload.confidence ?? 1))),
-    needsClarification: Boolean(payload.needsClarification),
-  });
+  let doc;
+  try {
+    doc = await TreasuryTransaction.create({
+      userId,
+      accountId,
+      date: dateKey,
+      amountEnc: encryptTreasuryNumber(amount),
+      currency: payload.currency === 'XOF' ? 'XOF' : 'NGN',
+      direction,
+      kind,
+      category,
+      subcategory,
+      recipient,
+      reasonTag: payload.reasonTag || 'planned',
+      noteEnc: encryptTreasuryText(payload.note || ''),
+      merchantEnc: encryptTreasuryText(payload.merchant || ''),
+      source,
+      confidence: Math.max(0, Math.min(1, Number(payload.confidence ?? 1))),
+      needsClarification: Boolean(payload.needsClarification),
+      idempotencyKey: payload.idempotencyKey
+        ? String(payload.idempotencyKey).trim().slice(0, 128)
+        : undefined,
+    });
+  } catch (err) {
+    // Handle concurrent duplicate-key race idempotently
+    if (err?.code === 11000 && payload.idempotencyKey) {
+      const existing = await TreasuryTransaction.findOne({
+        userId,
+        idempotencyKey: String(payload.idempotencyKey).trim().slice(0, 128),
+      }).lean();
+      if (existing) return decryptTransactionDoc(existing);
+    }
+    throw err;
+  }
 
-  // Wire Motivation Engine triggers (non-blocking; NEVER passes amounts to logs)
-  if (category === 'Savings' || category === 'Investment') {
-    await fireMotivationSafe({
-      userId,
-      trigger: 'saving_win',
-      module: 'treasury',
-    });
-  } else if (direction === 'expense') {
-    await fireMotivationSafe({
-      userId,
-      trigger: 'spend_log',
-      module: 'treasury',
-    });
+  if (payload.learnMapping && (payload.learnKeyword || payload.note)) {
+    await upsertParserRuleForUser(userId, {
+      keyword: payload.learnKeyword || payload.note,
+      kind,
+      category,
+    }).catch(() => {});
+  }
+
+  if (kind === 'savings' || kind === 'investment') {
+    await fireMotivationSafe({ userId, trigger: 'saving_win', module: 'treasury' });
+  } else if (kind === 'expense') {
+    await fireMotivationSafe({ userId, trigger: 'spend_log', module: 'treasury' });
   }
 
   return decryptTransactionDoc(doc.toJSON());
@@ -375,8 +584,12 @@ export async function updateTreasuryTransaction(userId, txId, updates = {}) {
     doc.amountEnc = encryptTreasuryNumber(amt);
   }
   if (updates.date && DATE_KEY_REGEX.test(updates.date)) doc.date = updates.date;
-  if (updates.direction && TRANSACTION_DIRECTIONS.includes(updates.direction)) {
+  if (updates.kind && TRANSACTION_KINDS.includes(updates.kind)) {
+    doc.kind = updates.kind;
+    doc.direction = kindToDirection(updates.kind);
+  } else if (updates.direction && TRANSACTION_DIRECTIONS.includes(updates.direction)) {
     doc.direction = updates.direction;
+    if (updates.direction === 'income') doc.kind = 'income';
   }
   if (typeof updates.category === 'string' && updates.category.trim()) {
     doc.category = updates.category.trim();
@@ -398,7 +611,55 @@ export async function updateTreasuryTransaction(userId, txId, updates = {}) {
   }
 
   await doc.save();
+
+  if (updates.learnMapping) {
+    const currentNote = decryptTreasuryText(doc.noteEnc);
+    const kw = updates.learnKeyword || currentNote;
+    if (kw) {
+      await upsertParserRuleForUser(userId, {
+        keyword: kw,
+        kind: resolveTxKind(doc),
+        category: doc.category,
+      }).catch(() => {});
+    }
+  }
+
   return decryptTransactionDoc(doc.toJSON());
+}
+
+export async function bulkUpdateTreasuryTransactions(userId, { ids = [], updates = {} } = {}) {
+  const validIds = ids.filter((id) => mongoose.isValidObjectId(String(id)));
+  if (validIds.length === 0) {
+    throw ApiError.badRequest('Select at least one valid transaction to update.');
+  }
+
+  const setObj = {};
+  if (updates.kind && TRANSACTION_KINDS.includes(updates.kind)) {
+    setObj.kind = updates.kind;
+    setObj.direction = kindToDirection(updates.kind);
+  }
+  if (typeof updates.category === 'string' && updates.category.trim()) {
+    setObj.category = updates.category.trim();
+    if (!updates.recipient) {
+      if (setObj.category === 'Girlfriend') setObj.recipient = 'girlfriend';
+      else if (setObj.category === 'Responsibilities') setObj.recipient = 'responsibilities';
+      else if (setObj.category === 'Others and gifts' || setObj.category === 'Good deeds')
+        setObj.recipient = 'others';
+      else setObj.recipient = 'me';
+    }
+  }
+  if (updates.recipient && TRANSACTION_RECIPIENTS.includes(updates.recipient)) {
+    setObj.recipient = updates.recipient;
+  }
+  if (Object.keys(setObj).length === 0) {
+    throw ApiError.badRequest('No valid updates provided for bulk edit.');
+  }
+
+  const res = await TreasuryTransaction.updateMany(
+    { _id: { $in: validIds }, userId },
+    { $set: setObj }
+  );
+  return { modifiedCount: res.modifiedCount || 0 };
 }
 
 export async function deleteTreasuryTransaction(userId, txId) {
@@ -407,41 +668,124 @@ export async function deleteTreasuryTransaction(userId, txId) {
   }
   const deleted = await TreasuryTransaction.findOneAndDelete({ _id: txId, userId });
   if (!deleted) throw ApiError.notFound('Transaction not found.');
-  return { deletedId: String(deleted._id) };
+  return { deletedId: String(deleted._id), deleted: decryptTransactionDoc(deleted.toJSON()) };
 }
 
-export async function listTreasuryTransactions(
-  userId,
-  { from = null, to = null, category = null, recipient = null, direction = null, limit = 250 } = {}
-) {
+function parseListParam(val) {
+  if (!val || val === 'all') return [];
+  if (Array.isArray(val)) return val.map((v) => String(v).trim()).filter(Boolean);
+  return String(val)
+    .split(',')
+    .map((v) => v.trim())
+    .filter((v) => v && v !== 'all');
+}
+
+export async function listTreasuryTransactionsFiltered(userId, filters = {}) {
   await ensureUserTreasurySeeded(userId);
   const query = { userId };
-  if (from && to && DATE_KEY_REGEX.test(from) && DATE_KEY_REGEX.test(to)) {
-    query.date = { $gte: from, $lte: to };
-  } else if (from && DATE_KEY_REGEX.test(from)) {
-    query.date = { $gte: from };
-  } else if (to && DATE_KEY_REGEX.test(to)) {
-    query.date = { $lte: to };
+
+  if (filters.from && filters.to && DATE_KEY_REGEX.test(filters.from) && DATE_KEY_REGEX.test(filters.to)) {
+    query.date = { $gte: filters.from, $lte: filters.to };
+  } else if (filters.from && DATE_KEY_REGEX.test(filters.from)) {
+    query.date = { $gte: filters.from };
+  } else if (filters.to && DATE_KEY_REGEX.test(filters.to)) {
+    query.date = { $lte: filters.to };
   }
-  if (category && category !== 'all') query.category = category;
-  if (recipient && recipient !== 'all') query.recipient = recipient;
-  if (direction && direction !== 'all') query.direction = direction;
 
-  const docs = await TreasuryTransaction.find(query)
-    .sort({ date: -1, createdAt: -1 })
-    .limit(Math.min(1000, Math.max(1, Number(limit) || 250)))
-    .lean();
+  const catList = parseListParam(filters.categories || filters.category);
+  if (catList.length === 1) query.category = catList[0];
+  else if (catList.length > 1) query.category = { $in: catList };
 
-  return docs.map(decryptTransactionDoc);
+  if (filters.recipient && filters.recipient !== 'all') query.recipient = filters.recipient;
+  if (filters.direction && filters.direction !== 'all') query.direction = filters.direction;
+
+  const kindList = parseListParam(filters.kinds || filters.kind);
+  const sortMode = ['newest', 'oldest', 'largest'].includes(filters.sort) ? filters.sort : 'newest';
+  const dbSort = sortMode === 'oldest' ? { date: 1, createdAt: 1 } : { date: -1, createdAt: -1 };
+
+  const [totalCount, docs] = await Promise.all([
+    TreasuryTransaction.countDocuments({ userId }),
+    TreasuryTransaction.find(query).sort(dbSort).lean(),
+  ]);
+
+  const searchNorm = normalizeText(filters.q || '');
+  const minMinor =
+    filters.minAmount !== undefined && filters.minAmount !== '' && Number.isFinite(Number(filters.minAmount))
+      ? majorToMinor(Number(filters.minAmount))
+      : null;
+  const maxMinor =
+    filters.maxAmount !== undefined && filters.maxAmount !== '' && Number.isFinite(Number(filters.maxAmount))
+      ? majorToMinor(Number(filters.maxAmount))
+      : null;
+
+  let decrypted = docs.map(decryptTransactionDoc);
+
+  if (kindList.length > 0) {
+    const kindSet = new Set(kindList);
+    decrypted = decrypted.filter((t) => kindSet.has(t.kind));
+  }
+  if (minMinor !== null) {
+    decrypted = decrypted.filter((t) => t.amountMinor >= minMinor);
+  }
+  if (maxMinor !== null) {
+    decrypted = decrypted.filter((t) => t.amountMinor <= maxMinor);
+  }
+  if (searchNorm) {
+    decrypted = decrypted.filter((t) => {
+      const hay = normalizeText(
+        `${t.note} ${t.merchant} ${t.category} ${t.subcategory} ${t.amount} ${formatCurrencyAmount(t.amountMinor, { fromMinor: true, currency: t.currency })}`
+      );
+      return hay.includes(searchNorm);
+    });
+  }
+
+  if (sortMode === 'largest') {
+    decrypted.sort((a, b) => b.amountMinor - a.amountMinor || b.date.localeCompare(a.date));
+  }
+
+  const filteredCount = decrypted.length;
+  const filteredTotalMinor = decrypted.reduce((acc, t) => acc + t.amountMinor, 0);
+
+  const page = Math.max(1, Number(filters.page || 1));
+  const limit = Math.min(10000, Math.max(1, Number(filters.limit || 250)));
+  const startIdx = (page - 1) * limit;
+  const paged = decrypted.slice(startIdx, startIdx + limit);
+
+  return {
+    transactions: paged,
+    totalCount,
+    filteredCount,
+    filteredTotalMinor,
+    filteredTotal: minorToMajor(filteredTotalMinor),
+    page,
+    limit,
+    totalPages: Math.max(1, Math.ceil(filteredCount / limit)),
+  };
+}
+
+export async function listTreasuryTransactions(userId, filters = {}) {
+  const res = await listTreasuryTransactionsFiltered(userId, filters);
+  return res.transactions;
 }
 
 export async function getTreasuryOverview(
   userId,
-  { period = 'month', category = 'all', recipient = 'all', direction = 'all', now = new Date() } = {}
+  {
+    period = 'month',
+    category = 'all',
+    recipient = 'all',
+    direction = 'all',
+    kind = 'all',
+    now = new Date(),
+  } = {}
 ) {
   await ensureUserTreasurySeeded(userId);
+  const flags = getTreasuryRuntimeFlags();
   const todayKey = await getUserTodayKey(userId, now);
   const monthStart = `${todayKey.slice(0, 7)}-01`;
+  const [curYear, curMon] = todayKey.slice(0, 7).split('-').map(Number);
+  const prevMonthDate = new Date(Date.UTC(curYear, curMon - 2, 1));
+  const prevMonthPrefix = prevMonthDate.toISOString().slice(0, 7);
   const weekStart = shiftDateKey(todayKey, -6);
 
   const [
@@ -451,7 +795,8 @@ export async function getTreasuryOverview(
     goalDocs,
     adviceDocs,
     chatState,
-    allRecentDocs,
+    parserRules,
+    allDocs,
   ] = await Promise.all([
     TreasuryAccount.find({ userId, archived: { $ne: true } }).sort({ isDefault: -1, name: 1 }).lean(),
     TreasuryCategory.find({ userId }).sort({ sortOrder: 1, name: 1 }).lean(),
@@ -459,34 +804,50 @@ export async function getTreasuryOverview(
     TreasuryGoal.find({ userId }).sort({ status: 1, createdAt: -1 }).lean(),
     TreasuryAdviceLog.find({ userId }).sort({ createdAt: -1 }).limit(30).lean(),
     TreasuryChatState.findOne({ userId }).lean(),
-    TreasuryTransaction.find({ userId }).sort({ date: -1, createdAt: -1 }).limit(600).lean(),
+    TreasuryParserRule.find({ userId }).sort({ hitCount: -1, updatedAt: -1 }).lean(),
+    TreasuryTransaction.find({ userId }).sort({ date: -1, createdAt: -1 }).limit(2000).lean(),
   ]);
 
   const accounts = accountDocs.map(decryptAccountDoc);
   const budgets = budgetDocs.map(decryptBudgetDoc);
-  const goals = goalDocs.map(decryptGoalDoc);
+  const goals = goalDocs.map((g) => decryptGoalDoc(g, todayKey));
   const adviceLogs = adviceDocs.map(decryptAdviceLogDoc);
-  const allTx = allRecentDocs.map(decryptTransactionDoc);
+  const allTx = allDocs.map(decryptTransactionDoc);
 
-  // Period slices
   const todayTx = allTx.filter((t) => t.date === todayKey);
   const weekTx = allTx.filter((t) => t.date >= weekStart && t.date <= todayKey);
   const monthTx = allTx.filter((t) => t.date >= monthStart && t.date <= todayKey);
+  const prevMonthTx = allTx.filter((t) => t.date.startsWith(prevMonthPrefix));
 
   const periodBaseTx =
-    period === 'week' ? weekTx : period === 'all' ? allTx : monthTx;
+    period === 'today'
+      ? todayTx
+      : period === 'week'
+      ? weekTx
+      : period === 'all'
+      ? allTx
+      : monthTx;
 
   const filteredTx = periodBaseTx.filter((t) => {
     if (category && category !== 'all' && t.category !== category) return false;
     if (recipient && recipient !== 'all' && t.recipient !== recipient) return false;
     if (direction && direction !== 'all' && t.direction !== direction) return false;
+    if (kind && kind !== 'all' && t.kind !== kind) return false;
     return true;
   });
 
-  const todayMetrics = computeTreasuryMetrics(todayTx, budgets);
-  const weekMetrics = computeTreasuryMetrics(weekTx, budgets);
-  const monthMetrics = computeTreasuryMetrics(monthTx, budgets);
-  const filteredMetrics = computeTreasuryMetrics(filteredTx, budgets);
+  const metricOpts = { savingsCountsAsSpending: flags.savingsCountsAsSpending, todayKey };
+  const todayMetrics = computeTreasuryMetrics(todayTx, budgets, metricOpts);
+  const weekMetrics = computeTreasuryMetrics(weekTx, budgets, metricOpts);
+  const monthMetrics = computeTreasuryMetrics(monthTx, budgets, metricOpts);
+  const prevMonthMetrics = computeTreasuryMetrics(prevMonthTx, budgets, metricOpts);
+  const periodMetrics = computeTreasuryMetrics(periodBaseTx, budgets, metricOpts);
+  const filteredMetrics = computeTreasuryMetrics(filteredTx, budgets, metricOpts);
+
+  // T8 invariant: totalsByCategory stays fixed to period baseline unless TOTALS_FOLLOW_FILTER=true
+  const totalsByCategory = flags.totalsFollowFilter
+    ? filteredMetrics.byCategory
+    : periodMetrics.byCategory;
 
   const savingsPolicy = {
     savingsRatePct: chatState?.savingsRatePct ?? 25,
@@ -494,15 +855,76 @@ export async function getTreasuryOverview(
     goodDeedsShareOfSavingsPct: chatState?.goodDeedsShareOfSavingsPct ?? 20,
     nightlySummaryTime: chatState?.nightlySummaryTime || '21:00',
     missingEntriesPromptTime: chatState?.missingEntriesPromptTime || '20:30',
+    maskedTelegramAmounts:
+      typeof chatState?.maskedTelegramAmounts === 'boolean'
+        ? chatState.maskedTelegramAmounts
+        : flags.telegramMaskDefault,
+    neverSendToAi: Boolean(chatState?.neverSendToAi),
+    defaultCurrency: chatState?.defaultCurrency || 'NGN',
+    savingsCountsAsSpending: flags.savingsCountsAsSpending,
+    totalsFollowFilter: flags.totalsFollowFilter,
+    revealSeconds: flags.revealSeconds,
   };
 
   const liveAdvice = buildGroundedAdviceCards({
     monthMetrics,
     weekMetrics,
+    prevMonthMetrics,
     savingsPolicy,
     priorAdviceLogs: adviceLogs,
     nowMs: now.getTime(),
   });
+
+  // Real investment portfolio summary (strictly from real logged entries, zero fabricated market prices)
+  const investmentEntries = allTx.filter((t) => t.kind === 'investment');
+  const investmentSubcatMinor = {};
+  let totalInvestedAllTimeMinor = 0;
+  for (const inv of investmentEntries) {
+    totalInvestedAllTimeMinor += inv.amountMinor;
+    const label = inv.subcategory || inv.category || 'Investments';
+    investmentSubcatMinor[label] = (investmentSubcatMinor[label] || 0) + inv.amountMinor;
+  }
+  const investments = {
+    totalMinor: totalInvestedAllTimeMinor,
+    total: minorToMajor(totalInvestedAllTimeMinor),
+    monthTotal: monthMetrics.totalInvested,
+    allocation: Object.entries(investmentSubcatMinor).map(([label, minor]) => ({
+      label,
+      amountMinor: minor,
+      amount: minorToMajor(minor),
+      pct:
+        totalInvestedAllTimeMinor > 0
+          ? Math.round((minor / totalInvestedAllTimeMinor) * 100)
+          : 0,
+    })),
+    entries: investmentEntries.slice(0, 100),
+  };
+
+  // History map for client-side live quick-log suggestions
+  const freqMap = new Map();
+  for (const t of allTx.slice(0, 300)) {
+    const key = normalizeNoteKey(t.note || t.merchant);
+    if (!key) continue;
+    const sig = `${t.kind}|${t.category}|${t.recipient || 'me'}`;
+    if (!freqMap.has(key)) freqMap.set(key, new Map());
+    const b = freqMap.get(key);
+    b.set(sig, (b.get(sig) || 0) + 1);
+  }
+  const historyMap = {};
+  for (const [k, counts] of freqMap.entries()) {
+    let bestSig = null;
+    let bestCnt = 0;
+    for (const [sig, cnt] of counts.entries()) {
+      if (cnt > bestCnt) {
+        bestCnt = cnt;
+        bestSig = sig;
+      }
+    }
+    if (bestSig) {
+      const [hk, hcat, hrec] = bestSig.split('|');
+      historyMap[k] = { kind: hk, category: hcat, recipient: hrec, count: bestCnt };
+    }
+  }
 
   return {
     todayKey,
@@ -510,17 +932,48 @@ export async function getTreasuryOverview(
     weekStart,
     monthStart,
     accounts,
-    categories,
+    categories: categories.map((c) => ({
+      id: String(c._id),
+      slug: c.slug,
+      name: c.name,
+      direction: c.direction,
+      defaultKind: c.defaultKind || 'expense',
+      icon: c.icon || 'tag',
+      color: c.color || '#C2410C',
+      archived: Boolean(c.archived),
+      defaultRecipient: c.defaultRecipient || 'me',
+      subcategories: c.subcategories || [],
+      isDefault: c.isDefault !== false,
+      sortOrder: c.sortOrder || 0,
+    })),
     budgets,
     goals,
     transactions: filteredTx,
+    totalCountAllTime: allTx.length,
+    totalsByCategory,
     metrics: {
       today: todayMetrics,
       week: weekMetrics,
       month: monthMetrics,
+      prevMonth: prevMonthMetrics,
+      period: periodMetrics,
       filtered: filteredMetrics,
     },
+    series: buildTrendSeries(allTx, {
+      todayKey,
+      savingsCountsAsSpending: flags.savingsCountsAsSpending,
+    }),
+    investments,
     savingsPolicy,
+    parserRules: parserRules.map((r) => ({
+      id: String(r._id),
+      keyword: r.keyword,
+      normalizedKeyword: r.normalizedKeyword,
+      kind: r.kind,
+      category: r.category,
+      hitCount: r.hitCount,
+    })),
+    historyMap,
     liveAdvice,
     adviceLogs,
     nightlyPreview: buildNightlySummaryText(todayKey, todayMetrics, monthMetrics),
@@ -533,10 +986,11 @@ export async function getTreasuryOverview(
 
 export async function parseAndOptionallySaveAlert(userId, { text, save = false, date = null } = {}) {
   await ensureUserTreasurySeeded(userId);
-  const parsed = parseBankAlertText(text) || parseFinanceEntryText(text);
+  const ctx = await getUserParserContext(userId);
+  const parsed = parseBankAlertText(text, ctx) || parseEntry(text, { ...ctx, source: 'parsed' });
   if (!parsed) {
     throw ApiError.badRequest(
-      'Could not find a valid Naira amount in that text. Include an amount (e.g. "NGN 5,000" or "bought data 2000").'
+      'Could not find a valid Naira amount in that text. Include an amount (e.g. "NGN 5,000" or "2500 lunch").'
     );
   }
 
@@ -546,6 +1000,7 @@ export async function parseAndOptionallySaveAlert(userId, { text, save = false, 
 
   const transaction = await createTreasuryTransaction(userId, {
     amount: parsed.amount,
+    kind: parsed.kind,
     direction: parsed.direction,
     category: parsed.category,
     subcategory: parsed.subcategory,
@@ -559,6 +1014,58 @@ export async function parseAndOptionallySaveAlert(userId, { text, save = false, 
   });
 
   return { parsed, transaction };
+}
+
+export async function upsertTreasuryCategory(userId, payload = {}, catId = null) {
+  await ensureUserTreasurySeeded(userId);
+  const name = String(payload.name || '').trim();
+  if (!name && !catId) throw ApiError.badRequest('Category name is required.');
+
+  if (catId) {
+    if (!mongoose.isValidObjectId(String(catId))) throw ApiError.badRequest('Invalid category ID.');
+    const doc = await TreasuryCategory.findOne({ _id: catId, userId });
+    if (!doc) throw ApiError.notFound('Category not found.');
+    const oldName = doc.name;
+    if (name) {
+      doc.name = name;
+      // Cascade category rename safely to existing owned transactions & budgets so history stays intact
+      if (oldName !== name) {
+        await Promise.all([
+          TreasuryTransaction.updateMany({ userId, category: oldName }, { $set: { category: name } }),
+          TreasuryBudget.updateMany({ userId, category: oldName }, { $set: { category: name } }),
+        ]);
+      }
+    }
+    if (TRANSACTION_KINDS.includes(payload.defaultKind)) {
+      doc.defaultKind = payload.defaultKind;
+      doc.direction = payload.defaultKind === 'income' ? 'income' : payload.defaultKind === 'expense' ? 'expense' : 'both';
+    }
+    if (typeof payload.icon === 'string') doc.icon = payload.icon.trim() || 'tag';
+    if (typeof payload.color === 'string') doc.color = payload.color.trim() || '#C2410C';
+    if (typeof payload.archived === 'boolean') doc.archived = payload.archived;
+    await doc.save();
+    return doc.toJSON();
+  }
+
+  const slug = normalizeText(name).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `cat_${Date.now()}`;
+  const defaultKind = TRANSACTION_KINDS.includes(payload.defaultKind) ? payload.defaultKind : 'expense';
+  const doc = await TreasuryCategory.findOneAndUpdate(
+    { userId, slug },
+    {
+      $set: {
+        name,
+        defaultKind,
+        direction: defaultKind === 'income' ? 'income' : defaultKind === 'expense' ? 'expense' : 'both',
+        icon: payload.icon || 'tag',
+        color: payload.color || '#C2410C',
+        archived: Boolean(payload.archived),
+        defaultRecipient: payload.defaultRecipient || 'me',
+      },
+      $setOnInsert: { userId, slug, isDefault: false, sortOrder: 99 },
+    },
+    { upsert: true, new: true }
+  );
+  return doc.toJSON();
 }
 
 export async function upsertTreasuryBudget(userId, payload = {}) {
@@ -594,6 +1101,7 @@ export async function createTreasuryGoal(userId, payload = {}) {
   if (!Number.isFinite(target) || target <= 0) {
     throw ApiError.badRequest('Goal target must be positive.');
   }
+  const todayKey = await getUserTodayKey(userId);
   const doc = await TreasuryGoal.create({
     userId,
     name: String(payload.name || '').trim(),
@@ -602,10 +1110,14 @@ export async function createTreasuryGoal(userId, payload = {}) {
     currentEnc: encryptTreasuryNumber(current),
     savingsPctOfIncome: Math.max(0, Math.min(90, Number(payload.savingsPctOfIncome || 0))),
     targetDate: payload.targetDate && DATE_KEY_REGEX.test(payload.targetDate) ? payload.targetDate : null,
+    contributions:
+      current > 0
+        ? [{ amountEnc: encryptTreasuryNumber(current), date: todayKey, noteEnc: encryptTreasuryText('Initial balance') }]
+        : [],
     noteEnc: encryptTreasuryText(payload.note || ''),
     status: current >= target ? 'done' : 'active',
   });
-  return decryptGoalDoc(doc.toJSON());
+  return decryptGoalDoc(doc.toJSON(), todayKey);
 }
 
 export async function updateTreasuryGoal(userId, goalId, updates = {}) {
@@ -630,7 +1142,42 @@ export async function updateTreasuryGoal(userId, goalId, updates = {}) {
   if (updates.status && ['active', 'done'].includes(updates.status)) doc.status = updates.status;
 
   await doc.save();
-  return decryptGoalDoc(doc.toJSON());
+  const todayKey = await getUserTodayKey(userId);
+  return decryptGoalDoc(doc.toJSON(), todayKey);
+}
+
+export async function addGoalContribution(userId, goalId, { amount, date = null, note = '' } = {}, { now = new Date() } = {}) {
+  if (!mongoose.isValidObjectId(String(goalId))) {
+    throw ApiError.badRequest('Invalid goal ID.');
+  }
+  const contribNum = Number(amount);
+  if (!Number.isFinite(contribNum) || contribNum <= 0) {
+    throw ApiError.badRequest('Contribution amount must be positive.');
+  }
+  const doc = await TreasuryGoal.findOne({ _id: goalId, userId });
+  if (!doc) throw ApiError.notFound('Goal not found.');
+
+  const todayKey = await getUserTodayKey(userId, now);
+  const dateKey = date && DATE_KEY_REGEX.test(date) ? date : todayKey;
+
+  const existingMinor = majorToMinor(decryptTreasuryNumber(doc.currentEnc));
+  const addMinor = majorToMinor(contribNum);
+  const newMinor = existingMinor + addMinor;
+  const targetMinor = majorToMinor(decryptTreasuryNumber(doc.targetEnc));
+
+  doc.currentEnc = encryptTreasuryNumber(minorToMajor(newMinor));
+  doc.contributions.push({
+    amountEnc: encryptTreasuryNumber(contribNum),
+    date: dateKey,
+    noteEnc: encryptTreasuryText(String(note || '').trim()),
+    createdAt: now,
+  });
+  if (targetMinor > 0 && newMinor >= targetMinor) {
+    doc.status = 'done';
+  }
+
+  await doc.save();
+  return decryptGoalDoc(doc.toJSON(), todayKey);
 }
 
 export async function updateTreasuryPolicy(userId, updates = {}) {
@@ -673,6 +1220,7 @@ export async function updateTreasuryPolicy(userId, updates = {}) {
     { upsert: true, new: true }
   ).lean();
 
+  const flags = getTreasuryRuntimeFlags();
   return {
     savingsRatePct: saved.savingsRatePct,
     investmentShareOfSavingsPct: saved.investmentShareOfSavingsPct,
@@ -682,6 +1230,9 @@ export async function updateTreasuryPolicy(userId, updates = {}) {
     maskedTelegramAmounts: Boolean(saved.maskedTelegramAmounts),
     neverSendToAi: Boolean(saved.neverSendToAi),
     defaultCurrency: saved.defaultCurrency || 'NGN',
+    savingsCountsAsSpending: flags.savingsCountsAsSpending,
+    totalsFollowFilter: flags.totalsFollowFilter,
+    revealSeconds: flags.revealSeconds,
   };
 }
 
@@ -701,7 +1252,7 @@ export async function generateAndStoreReview(userId, kind = 'nightly_summary', {
 
 export async function exportAllTreasuryData(userId) {
   await ensureUserTreasurySeeded(userId);
-  const [accounts, categories, budgets, goals, transactions, adviceLogs, policy] = await Promise.all([
+  const [accounts, categories, budgets, goals, transactions, adviceLogs, policy, parserRules] = await Promise.all([
     TreasuryAccount.find({ userId }).lean(),
     TreasuryCategory.find({ userId }).sort({ sortOrder: 1 }).lean(),
     TreasuryBudget.find({ userId }).lean(),
@@ -709,6 +1260,7 @@ export async function exportAllTreasuryData(userId) {
     TreasuryTransaction.find({ userId }).sort({ date: -1, createdAt: -1 }).lean(),
     TreasuryAdviceLog.find({ userId }).sort({ createdAt: -1 }).lean(),
     TreasuryChatState.findOne({ userId }).lean(),
+    TreasuryParserRule.find({ userId }).lean(),
   ]);
 
   return {
@@ -718,13 +1270,18 @@ export async function exportAllTreasuryData(userId) {
       slug: c.slug,
       name: c.name,
       direction: c.direction,
+      defaultKind: c.defaultKind || 'expense',
+      icon: c.icon || 'tag',
+      color: c.color || '#C2410C',
+      archived: Boolean(c.archived),
       defaultRecipient: c.defaultRecipient,
       subcategories: c.subcategories,
     })),
     budgets: budgets.map(decryptBudgetDoc),
-    goals: goals.map(decryptGoalDoc),
+    goals: goals.map((g) => decryptGoalDoc(g)),
     transactions: transactions.map(decryptTransactionDoc),
     adviceLogs: adviceLogs.map(decryptAdviceLogDoc),
+    parserRules: parserRules.map((r) => ({ keyword: r.keyword, kind: r.kind, category: r.category })),
     savingsPolicy: policy
       ? {
           savingsRatePct: policy.savingsRatePct,
@@ -744,6 +1301,7 @@ export function serializeTransactionsToCsv(transactions = []) {
   };
   const headers = [
     'date',
+    'kind',
     'direction',
     'amount_ngn',
     'category',
@@ -758,6 +1316,7 @@ export function serializeTransactionsToCsv(transactions = []) {
     lines.push(
       [
         t.date,
+        t.kind || resolveTxKind(t),
         t.direction,
         t.amount,
         t.category,
@@ -775,7 +1334,7 @@ export function serializeTransactionsToCsv(transactions = []) {
 }
 
 export async function deleteAllTreasuryDataForUser(userId) {
-  const [txRes, acctRes, catRes, budRes, goalRes, advRes, chatRes] = await Promise.all([
+  const [txRes, acctRes, catRes, budRes, goalRes, advRes, chatRes, ruleRes] = await Promise.all([
     TreasuryTransaction.deleteMany({ userId }),
     TreasuryAccount.deleteMany({ userId }),
     TreasuryCategory.deleteMany({ userId }),
@@ -783,6 +1342,7 @@ export async function deleteAllTreasuryDataForUser(userId) {
     TreasuryGoal.deleteMany({ userId }),
     TreasuryAdviceLog.deleteMany({ userId }),
     TreasuryChatState.deleteMany({ userId }),
+    TreasuryParserRule.deleteMany({ userId }),
   ]);
 
   return {
@@ -794,14 +1354,16 @@ export async function deleteAllTreasuryDataForUser(userId) {
       goals: goalRes.deletedCount || 0,
       adviceLogs: advRes.deletedCount || 0,
       chatState: chatRes.deletedCount || 0,
+      parserRules: ruleRes.deletedCount || 0,
     },
   };
 }
 
 /**
- * Daily spending reports grouped by YYYY-MM-DD for Calendar day badges and Day Detail drawer.
+ * Daily spending reports grouped by YYYY-MM-DD using exact integer minor units.
  */
 export async function getCalendarDailySpending(userId, { from = null, to = null } = {}) {
+  const flags = getTreasuryRuntimeFlags();
   const txs = await listTreasuryTransactions(userId, { from, to, limit: 1000 });
   const days = {};
   for (const tx of txs) {
@@ -809,20 +1371,27 @@ export async function getCalendarDailySpending(userId, { from = null, to = null 
     if (!days[tx.date]) {
       days[tx.date] = {
         date: tx.date,
+        totalSpentMinor: 0,
+        totalIncomeMinor: 0,
         totalSpent: 0,
         totalIncome: 0,
         items: [],
       };
     }
-    if (tx.direction === 'expense') {
-      days[tx.date].totalSpent = Math.round((days[tx.date].totalSpent + tx.amount) * 100) / 100;
-    } else if (tx.direction === 'income') {
-      days[tx.date].totalIncome = Math.round((days[tx.date].totalIncome + tx.amount) * 100) / 100;
+    const kind = resolveTxKind(tx);
+    if (kind === 'expense' || (kind === 'savings' && flags.savingsCountsAsSpending)) {
+      days[tx.date].totalSpentMinor += tx.amountMinor;
+    } else if (kind === 'income') {
+      days[tx.date].totalIncomeMinor += tx.amountMinor;
     }
+    days[tx.date].totalSpent = minorToMajor(days[tx.date].totalSpentMinor);
+    days[tx.date].totalIncome = minorToMajor(days[tx.date].totalIncomeMinor);
     days[tx.date].items.push({
       id: tx.id,
       amount: tx.amount,
+      amountMinor: tx.amountMinor,
       currency: tx.currency || 'NGN',
+      kind,
       direction: tx.direction,
       category: tx.category,
       subcategory: tx.subcategory || '',
@@ -851,14 +1420,15 @@ export async function importTreasuryTransactionsCsv(userId, csvText, { now = new
       skippedCount += 1;
       continue;
     }
+    const rawKind = (rec.kind || '').toLowerCase();
+    const rawDir = (rec.direction || '').toLowerCase();
     await createTreasuryTransaction(
       userId,
       {
         amount: rawAmt,
         date: DATE_KEY_REGEX.test(rec.date || '') ? rec.date : undefined,
-        direction: ['expense', 'income', 'transfer'].includes((rec.direction || '').toLowerCase())
-          ? rec.direction.toLowerCase()
-          : 'expense',
+        kind: TRANSACTION_KINDS.includes(rawKind) ? rawKind : undefined,
+        direction: ['expense', 'income', 'transfer'].includes(rawDir) ? rawDir : 'expense',
         category: rec.category || 'Myself',
         subcategory: rec.subcategory || '',
         recipient: TRANSACTION_RECIPIENTS.includes((rec.recipient || '').toLowerCase())

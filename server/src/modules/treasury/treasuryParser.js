@@ -1,201 +1,543 @@
 /**
- * Pure, framework-free Treasury Expense & Nigerian Bank Alert Parser.
- * Designed with zero Node/Express dependencies so the exact same module can be reused
- * inside a future Android Capacitor app (with explicit user SMS permission) later.
+ * Pure, framework-free Treasury Entry & Nigerian Bank Alert Parser.
+ * Identical logic mirrored on client & server with zero Node/Express dependencies.
  */
 
-const CATEGORY_RULES = [
+export const PARSER_KINDS = Object.freeze(['expense', 'income', 'investment', 'savings']);
+
+export const DEFAULT_SEED_CATEGORY_MAP = Object.freeze({
+  Myself: { kind: 'expense', recipient: 'me' },
+  Girlfriend: { kind: 'expense', recipient: 'girlfriend' },
+  'Food and drink': { kind: 'expense', recipient: 'me' },
+  Transport: { kind: 'expense', recipient: 'me' },
+  Income: { kind: 'income', recipient: 'me' },
+  Investments: { kind: 'investment', recipient: 'me' },
+  'Good deeds': { kind: 'expense', recipient: 'others' },
+  'Data and airtime': { kind: 'expense', recipient: 'me' },
+  Responsibilities: { kind: 'expense', recipient: 'responsibilities' },
+  Savings: { kind: 'savings', recipient: 'me' },
+});
+
+export const DEFAULT_KEYWORD_DICTIONARY = [
   {
-    category: 'Data and airtime',
+    kind: 'income',
+    category: 'Income',
     recipient: 'me',
-    direction: 'expense',
-    keywords: [
-      /\b(data|airtime|mtn|airtel|glo|9mobile|etisalat|mifi|wifi|wi-fi|internet|recharge|sub|subscription|spectranet|starlink)\b/i,
+    explicitMarker: true,
+    patterns: [
+      /\b(income|salary|salaries|earned|earning|wage|wages|allowance|stipend|upkeep|freelance|commission|payout|payroll|retainer|client\s+paid|deposit\s+from|got\s+paid|received|credit(?:ed)?|inflow|dividend|profit|refund|bonus|salaire|revenu)\b/i,
     ],
-    subcategoryFor: (t) => (/\b(airtime|recharge)\b/i.test(t) ? 'Airtime' : 'Data bundle'),
+    subcategoryFor: (n) =>
+      /\b(meta\s+ads?|ad\s+client|video\s+ad|client\s+paid|retainer)\b/i.test(n)
+        ? 'Meta Ads'
+        : /\b(salary|wage|payroll)\b/i.test(n)
+        ? 'Salary'
+        : /\b(freelance|gig|fiverr|upwork|commission)\b/i.test(n)
+        ? 'Freelance'
+        : /\b(allowance|stipend)\b/i.test(n)
+        ? 'Allowance'
+        : 'Other',
   },
   {
-    category: 'Girlfriend',
-    recipient: 'girlfriend',
-    direction: 'expense',
-    keywords: [
-      /\b(gf|girlfriend|babe|baby|bae|my\s+girl|date\s+night|her\s+hair|her\s+gift|for\s+her)\b/i,
-    ],
-    subcategoryFor: (t) =>
-      /\b(dinner|lunch|food|eat|date|cinema|movie)\b/i.test(t)
-        ? 'Dinner & dates'
-        : /\b(gift|perfume|bag|flower|hair|cake)\b/i.test(t)
-        ? 'Gifts'
-        : 'Support',
-  },
-  {
-    category: 'Responsibilities',
-    recipient: 'responsibilities',
-    direction: 'expense',
-    keywords: [
-      /\b(dad|father|mom|mum|mother|family|parents|sibling|brother|sister|nepa|phcn|ekedc|ikedc|light\s+bill|electricity|house\s+rent|rent|gas\s+refill|fridge|stove|plates|medicine|hospital|clinic|drugs|school\s+fees)\b/i,
-    ],
-    subcategoryFor: (t) =>
-      /\b(dad|father)\b/i.test(t)
-        ? 'Dad'
-        : /\b(mom|mum|mother)\b/i.test(t)
-        ? 'Mom'
-        : /\b(rent|nepa|light|electricity|gas|house|fridge|stove|plates)\b/i.test(t)
-        ? 'House & bills'
-        : 'Family',
-  },
-  {
-    category: 'Good deeds',
-    recipient: 'others',
-    direction: 'expense',
-    keywords: [
-      /\b(charity|tithe|offering|church|mosque|zakat|alms|beggar|orphan|good\s+deed|help(?:ed)?\s+(?:someone|a\s+stranger|neighbour)|donation|donated)\b/i,
-    ],
-    subcategoryFor: (t) =>
-      /\b(church|tithe|offering|mosque|zakat)\b/i.test(t) ? 'Church / giving' : 'Charity',
-  },
-  {
-    category: 'Investment',
+    kind: 'investment',
+    category: 'Investments',
     recipient: 'me',
-    direction: 'expense',
-    keywords: [
-      /\b(invest|invested|investment|mmf|money\s+market|treasury\s+bill|t-?bill|fgn\s+bond|cowrywise|piggyvest\s+invest|risevest|bamboo|trove|stocks?|etf|shares)\b/i,
+    explicitMarker: true,
+    patterns: [
+      /\b(inv|invest|invested|investing|investment|investments|bought\s+shares|shares|stocks?|etf|etfs|mmf|money\s+market|treasury\s+bills?|t-?bills?|fgn\s+bonds?|bonds?|cowrywise\s+invest|risevest|bamboo|trove|portfolio|equity|equities|crypto|bitcoin|investissement)\b/i,
     ],
-    subcategoryFor: (t) =>
-      /\b(mmf|money\s+market|cowrywise)\b/i.test(t)
+    subcategoryFor: (n) =>
+      /\b(mmf|money\s+market|cowrywise)\b/i.test(n)
         ? 'Money market fund'
-        : /\b(t-?bill|treasury\s+bill)\b/i.test(t)
+        : /\b(t-?bills?|treasury\s+bills?)\b/i.test(n)
         ? 'Treasury bills'
-        : /\b(bond)\b/i.test(t)
+        : /\b(bonds?)\b/i.test(n)
         ? 'FGN bonds'
         : 'Equities / ETF',
   },
   {
+    kind: 'savings',
     category: 'Savings',
     recipient: 'me',
-    direction: 'expense',
-    keywords: [
-      /\b(save|saved|saving|savings|vault|safelock|piggybank|emergency\s+fund|stash|put\s+aside)\b/i,
+    explicitMarker: true,
+    patterns: [
+      /\b(save|saved|saving|savings|vault|safelock|piggybank|emergency\s+fund|stash|put\s+aside|reserve|epargne)\b/i,
     ],
     subcategoryFor: () => 'Emergency fund',
   },
   {
-    category: 'Learning',
-    recipient: 'me',
-    direction: 'expense',
-    keywords: [
-      /\b(book|books|course|udemy|coursera|tutorial|domain|hosting|vercel|openai|capcut|chatgpt|claude|gemini|software|tool|notebook|textbook)\b/i,
+    kind: 'expense',
+    category: 'Girlfriend',
+    recipient: 'girlfriend',
+    patterns: [
+      /\b(gf|girlfriend|babe|baby|bae|my\s+girl|date\s+night|her\s+hair|her\s+gift|for\s+her|partner|copine)\b/i,
     ],
-    subcategoryFor: (t) =>
-      /\b(book|textbook)\b/i.test(t)
-        ? 'Books'
-        : /\b(course|udemy|coursera)\b/i.test(t)
-        ? 'Courses'
-        : 'Tools & software',
+    subcategoryFor: (n) =>
+      /\b(dinner|lunch|food|eat|date|cinema|movie)\b/i.test(n)
+        ? 'Dinner & dates'
+        : /\b(gift|perfume|bag|flower|hair|cake)\b/i.test(n)
+        ? 'Gifts'
+        : 'Support',
   },
   {
-    category: 'Food and transport',
-    recipient: 'me',
-    direction: 'expense',
-    keywords: [
-      /\b(food|lunch|breakfast|dinner|meal|rice|shawarma|suya|amala|ewa|bread|grocer(?:y|ies)|supermarket|market|chowdeck|glovo|chicken\s+republic|kfc|bolt|uber|indrive|keke|danfo|bus|bike|okada|fuel|petrol|transport|tfare|t-fare|fare|commute|brt)\b/i,
-    ],
-    subcategoryFor: (t) =>
-      /\b(bolt|uber|indrive|keke|danfo|bus|bike|okada|transport|tfare|t-fare|fare|commute|brt)\b/i.test(t)
-        ? 'Transport'
-        : /\b(fuel|petrol)\b/i.test(t)
-        ? 'Fuel'
-        : /\b(grocer|supermarket|market)\b/i.test(t)
-        ? 'Groceries'
-        : 'Food',
-  },
-  {
-    category: 'Others and gifts',
+    kind: 'expense',
+    category: 'Good deeds',
     recipient: 'others',
-    direction: 'expense',
-    keywords: [
-      /\b(gift|gifts|birthday|friend|friends|guy|guys|bro|boys|treat\s+for|lent|loaned|favour|favor|split\s+bill)\b/i,
+    patterns: [
+      /\b(good\s+deed|good\s+deeds|charity|tithe|offering|church|mosque|zakat|alms|beggar|orphan|donation|donated|helpful|giveaway|helped\s+(?:someone|a\s+stranger|neighbour|neighbor)|offrande|charite|gave\s+\d+\s+(?:offering|charity|alms)|offering)\b/i,
     ],
-    subcategoryFor: (t) => (/\b(gift|birthday)\b/i.test(t) ? 'Gifts' : 'Friends'),
+    subcategoryFor: (n) =>
+      /\b(church|tithe|offering|mosque|zakat|offrande)\b/i.test(n) ? 'Church / giving' : 'Charity',
   },
   {
+    kind: 'expense',
+    category: 'Data and airtime',
+    recipient: 'me',
+    patterns: [
+      /\b(data|airtime|mtn|airtel|glo|9mobile|etisalat|mifi|wifi|wi-fi|internet|recharge|sub|subscription|spectranet|starlink|megabyte|gigabyte|gb|mb|credit\s+card\s+topup|top\s*up)\b/i,
+    ],
+    subcategoryFor: (n) => (/\b(airtime|recharge|top\s*up)\b/i.test(n) ? 'Airtime' : 'Data bundle'),
+  },
+  {
+    kind: 'expense',
+    category: 'Responsibilities',
+    recipient: 'responsibilities',
+    patterns: [
+      /\b(dad|father|mom|mum|mother|family|parents|sibling|brother|sister|nepa|phcn|ekedc|ikedc|light\s+bill|electricity|water\s+bill|bills?|utilities|house\s+rent|rent|gas\s+refill|fridge|stove|plates|medicine|hospital|clinic|drugs|school\s+fees|tuition|famille|loyer)\b/i,
+    ],
+    subcategoryFor: (n) =>
+      /\b(dad|father)\b/i.test(n)
+        ? 'Dad'
+        : /\b(mom|mum|mother)\b/i.test(n)
+        ? 'Mom'
+        : /\b(rent|nepa|light|electricity|gas|bills?|utilities|loyer)\b/i.test(n)
+        ? 'House & bills'
+        : 'Family',
+  },
+  {
+    kind: 'expense',
+    category: 'Transport',
+    recipient: 'me',
+    patterns: [
+      /\b(taxi|cab|bolt|uber|indrive|keke|napep|danfo|brt|bus|bike|okada|zem|zemidjan|fuel|petrol|diesel|transport|tfare|t-fare|fare|commute|trip|flight|train|toll|moto|voiture|essence)\b/i,
+    ],
+    subcategoryFor: (n) =>
+      /\b(fuel|petrol|diesel|essence)\b/i.test(n)
+        ? 'Fuel'
+        : /\b(bolt|uber|indrive|taxi|cab)\b/i.test(n)
+        ? 'Ride-hailing'
+        : 'Public transit',
+  },
+  {
+    kind: 'expense',
+    category: 'Food and drink',
+    recipient: 'me',
+    patterns: [
+      /\b(food|lunch|breakfast|dinner|supper|brunch|meal|meals|eat|ate|rice|shawarma|suya|amala|ewa|bread|pie|pastry|drink|drinks|water|soda|coke|fanta|malt|juice|coffee|tea|grocer(?:y|ies)|supermarket|market|chowdeck|glovo|chicken\s+republic|kfc|eatery|restaurant|cafe|snack|snacks|dejeuner|repas|boisson|eau)\b/i,
+    ],
+    subcategoryFor: (n) =>
+      /\b(grocer|supermarket|market)\b/i.test(n)
+        ? 'Groceries'
+        : /\b(drink|drinks|water|soda|coke|fanta|malt|juice|coffee|tea|boisson|eau)\b/i.test(n)
+        ? 'Drinks & water'
+        : /\b(snack|snacks)\b/i.test(n)
+        ? 'Snacks'
+        : 'Meals',
+  },
+  {
+    kind: 'expense',
     category: 'Myself',
     recipient: 'me',
-    direction: 'expense',
-    keywords: [
-      /\b(perfume|cologne|attar|oil|barber|haircut|salon|clothes|shirt|shoes|sneakers|gym|creatine|whey|snack|ice\s+cream|craving|cravings|treat|myself|self|game|ps5|spotify|netflix|soap|cream|lotion)\b/i,
+    patterns: [
+      /\b(perfume|cologne|attar|oil|barber|haircut|salon|clothes|shirt|trousers|shoes|sneakers|gym|creatine|whey|ice\s+cream|craving|cravings|treat|myself|self\s*care|ps5|spotify|netflix|game|soap|cream|lotion|grooming|book|books|course|parfum|coiffeur)\b/i,
     ],
-    subcategoryFor: (t) =>
-      /\b(perfume|cologne|attar|barber|haircut|salon|soap|cream|lotion)\b/i.test(t)
+    subcategoryFor: (n) =>
+      /\b(perfume|cologne|attar|barber|haircut|salon|soap|cream|lotion|parfum|coiffeur)\b/i.test(n)
         ? 'Grooming & perfume'
-        : /\b(clothes|shirt|shoes|sneakers)\b/i.test(t)
+        : /\b(clothes|shirt|trousers|shoes|sneakers)\b/i.test(n)
         ? 'Clothing'
         : 'Cravings & treats',
   },
+  {
+    kind: 'expense',
+    category: 'Others and gifts',
+    recipient: 'others',
+    patterns: [
+      /\b(gift|gifts|birthday|friend|friends|guy|guys|bro|boys|treat\s+for|lent|loaned|favour|favor|split\s+bill|cadeau)\b/i,
+    ],
+    subcategoryFor: (n) => (/\b(gift|gifts|birthday|cadeau)\b/i.test(n) ? 'Gifts' : 'Friends'),
+  },
 ];
 
-const INCOME_PATTERNS = [
-  { regex: /\b(allowance|pocket\s+money|stipend|upkeep)\b/i, subcategory: 'Allowance' },
-  { regex: /\b(meta\s+ads?|ad\s+client|video\s+ad|deposit\s+from|client\s+paid)\b/i, subcategory: 'Meta Ads' },
-  { regex: /\b(freelance|gig|fiverr|upwork|project\s+pay|salary|wages|bonus|commission)\b/i, subcategory: 'Freelance' },
-  { regex: /\b(received|got\s+paid|income|earned|credit(?:ed)?|inflow|salary|refund)\b/i, subcategory: 'Other' },
-];
+export function normalizeText(str = '') {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function normalizeNoteKey(str = '') {
+  return normalizeText(str)
+    .replace(/(?:ngn|xof|cfa|₦|\+|\$)/gi, ' ')
+    .replace(/\b\d+(?:[.,\s]\d{3})*(?:\.\d{1,2})?\s*[km]?\b/gi, ' ')
+    .replace(/\b(yesterday|today|hier|aujourd\s*hui|\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]20\d{2})\b/gi, ' ')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function shiftDateKey(dateKey, deltaDays) {
+  const m = String(dateKey || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) + deltaDays * 86400000);
+  return dt.toISOString().slice(0, 10);
+}
 
 export function parseNumericAmount(rawStr = '') {
   const clean = String(rawStr || '')
-    .replace(/,/g, '')
+    .replace(/[,\s]/g, '')
     .trim();
-  const m = clean.match(/^(\d+(?:\.\d{1,2})?)\s*([km])?$/i);
+  const m = clean.match(/^(\d+(?:\.\d{1,2})?)([km])?$/i);
   if (!m) return null;
   let val = Number(m[1]);
   if (!Number.isFinite(val) || val <= 0) return null;
   const suffix = (m[2] || '').toLowerCase();
   if (suffix === 'k') val *= 1000;
   if (suffix === 'm') val *= 1000000;
-  return Math.round(val * 100) / 100;
+  const minor = Math.round(val * 100);
+  if (minor <= 0) return null;
+  return minor / 100;
 }
 
-export function inferCategoryAndRecipient(text = '', direction = 'expense') {
-  const raw = String(text || '').trim();
-  if (direction === 'income') {
-    for (const p of INCOME_PATTERNS) {
-      if (p.regex.test(raw)) {
-        return {
-          category: 'Income',
-          subcategory: p.subcategory,
-          recipient: 'me',
-          confidence: 0.92,
-          needsClarification: false,
-        };
-      }
+export function extractDateFromText(rawText = '', todayKey = null) {
+  const raw = String(rawText || '').trim();
+  const norm = normalizeText(raw);
+
+  const iso = raw.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if (iso) {
+    return { date: iso[1], matchedDateSpan: iso[0] };
+  }
+  const dmy = raw.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/);
+  if (dmy) {
+    const dd = String(Number(dmy[1])).padStart(2, '0');
+    const mm = String(Number(dmy[2])).padStart(2, '0');
+    if (Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31) {
+      return { date: `${dmy[3]}-${mm}-${dd}`, matchedDateSpan: dmy[0] };
     }
+  }
+  if (/\b(yesterday|hier)\b/i.test(norm) && todayKey) {
     return {
-      category: 'Income',
-      subcategory: 'Other',
-      recipient: 'me',
-      confidence: 0.85,
-      needsClarification: false,
+      date: shiftDateKey(todayKey, -1) || todayKey,
+      matchedDateSpan: raw.match(/\b(yesterday|hier)\b/i)?.[0] || '',
     };
   }
+  if (/\b(today|aujourd'?hui)\b/i.test(norm) && todayKey) {
+    return {
+      date: todayKey,
+      matchedDateSpan: raw.match(/\b(today|aujourd'?hui)\b/i)?.[0] || '',
+    };
+  }
+  return { date: todayKey || null, matchedDateSpan: '' };
+}
 
-  for (const rule of CATEGORY_RULES) {
-    if (rule.keywords.some((rx) => rx.test(raw))) {
-      return {
-        category: rule.category,
-        subcategory: rule.subcategoryFor ? rule.subcategoryFor(raw) : '',
-        recipient: rule.recipient,
-        confidence: 0.92,
-        needsClarification: false,
-      };
+export function extractAmountFromText(rawText = '') {
+  // Remove ISO / DMY date tokens before scanning numbers so '2026' or '12' isn't picked as amount
+  const sanitizedForAmt = String(rawText || '')
+    .replace(/\b20\d{2}-\d{2}-\d{2}\b/g, ' ')
+    .replace(/\b\d{1,2}[/-]\d{1,2}[/-]20\d{2}\b/g, ' ')
+    .replace(/\b\d+(?:\.\d+)?%/g, ' ');
+
+  const amtRx =
+    /(?:^|[\s:,(])([+])?\s*(?:ngn|xof|cfa|₦|\bn(?=\d))?\s*(\d{1,3}(?:,\d{3})+|\d{1,3}(?:\s\d{3})+|\d+)(?:(\.\d{1,2}))?\s*([km])?(?=\s|$|[.,!?;)\n])/gi;
+
+  const matches = [];
+  for (const m of sanitizedForAmt.matchAll(amtRx)) {
+    const plusSign = Boolean(m[1]);
+    const numericBody = `${m[2]}${m[3] || ''}${m[4] || ''}`;
+    const parsed = parseNumericAmount(numericBody);
+    if (parsed !== null) {
+      matches.push({
+        amount: parsed,
+        amountMinor: Math.round(parsed * 100),
+        hasPlusPrefix: plusSign,
+        span: m[0],
+      });
     }
   }
 
+  if (matches.length === 0) return null;
+  // Prefer amounts >= 10 when standalone small integers like "2" appear alongside a real money value
+  const preferred = matches.find((c) => c.amount >= 10) || matches[0];
+  return preferred;
+}
+
+export function kindToDirection(kind = 'expense') {
+  if (kind === 'income') return 'income';
+  return 'expense';
+}
+
+function buildAlternatives({
+  primaryKind,
+  primaryCategory,
+  candidates = [],
+  categories = [],
+} = {}) {
+  const seen = new Set();
+  const out = [];
+  const pushOpt = (kind, category, reason) => {
+    const key = `${kind}:${category.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ kind, category, reason });
+  };
+
+  for (const c of candidates) {
+    if (out.length < 3) pushOpt(c.kind, c.category, c.reason || 'Suggested match');
+  }
+  if (primaryCategory) pushOpt(primaryKind || 'expense', primaryCategory, 'Best match');
+
+  const fallbackDefaults = [
+    { kind: 'expense', category: 'Myself', reason: 'Personal spend' },
+    { kind: 'expense', category: 'Food and drink', reason: 'Food & drinks' },
+    { kind: 'expense', category: 'Responsibilities', reason: 'Family or bills' },
+    { kind: 'income', category: 'Income', reason: 'Money received' },
+    { kind: 'investment', category: 'Investments', reason: 'Investment contribution' },
+    { kind: 'savings', category: 'Savings', reason: 'Savings reserve' },
+  ];
+  for (const fb of fallbackDefaults) {
+    if (out.length >= 3) break;
+    const validCat = categories.find(
+      (c) => !c.archived && normalizeText(c.name) === normalizeText(fb.category)
+    );
+    pushOpt(validCat?.defaultKind || fb.kind, validCat?.name || fb.category, fb.reason);
+  }
+  return out.slice(0, 3);
+}
+
+/**
+ * Shared parser used by Web Quick Log AND Telegram /finance bot.
+ * Priority:
+ *  1) Explicit markers (+, income/salary/earned, inv/invest/shares, save/saving)
+ *  2) User-learned parser rules (explicit corrections)
+ *  3) Keyword dictionary (English + Nigerian/Pidgin + French + custom keywords)
+ *  4) User history (most frequent kind+category for same normalized note)
+ *  5) Low-confidence fallback returning top 3 alternatives (never guesses blindly)
+ */
+export function parseEntry(text = '', context = {}) {
+  const raw = String(text || '').trim();
+  if (!raw) return null;
+
+  // Reject pure questions (so "how much did I spend on data this month?" is handled as a query)
+  if (
+    /^(how\s+much|what\s+did|total|summary|report|advice|help|show|list|compare|where\s+did)\b/i.test(
+      raw
+    ) ||
+    raw.endsWith('?')
+  ) {
+    return null;
+  }
+
+  // Delegate Nigerian bank alerts automatically when detected cleanly
+  if (looksLikeBankAlert(raw)) {
+    const alert = parseBankAlertText(raw, context);
+    if (alert) return alert;
+  }
+
+  const todayKey = context.todayKey || null;
+  const { date, matchedDateSpan } = extractDateFromText(raw, todayKey);
+  const amtInfo = extractAmountFromText(raw);
+  if (!amtInfo) return null;
+
+  const categories = Array.isArray(context.categories) ? context.categories : [];
+  const learnedRules = Array.isArray(context.learnedRules) ? context.learnedRules : [];
+  const historyMap = context.historyMap || {};
+  const customDict = Array.isArray(context.keywordDict) ? context.keywordDict : [];
+
+  let cleanedNote = raw;
+  if (amtInfo.span) cleanedNote = cleanedNote.replace(amtInfo.span, ' ');
+  if (matchedDateSpan) cleanedNote = cleanedNote.replace(matchedDateSpan, ' ');
+  cleanedNote = cleanedNote.replace(/\s+/g, ' ').trim();
+
+  const normNote = normalizeNoteKey(cleanedNote || raw);
+  const normRaw = normalizeText(raw);
+
+  const candidates = [];
+
+  // 1) Explicit + marker for income
+  let explicitKind = null;
+  if (amtInfo.hasPlusPrefix) {
+    explicitKind = 'income';
+  }
+
+  // 2) Check user learned rules first for exact/keyword overrides (except explicit inv/save override conflicts cleanly)
+  let learnedMatch = null;
+  let bestRuleLen = 0;
+  for (const rule of learnedRules) {
+    const rk = normalizeNoteKey(rule.normalizedKeyword || rule.keyword || '');
+    if (!rk) continue;
+    if (normNote === rk || normNote.includes(rk) || normRaw.includes(rk)) {
+      if (rk.length > bestRuleLen) {
+        bestRuleLen = rk.length;
+        learnedMatch = rule;
+      }
+    }
+  }
+
+  // Check explicit markers & keyword dictionary
+  const activeDict = [...customDict, ...DEFAULT_KEYWORD_DICTIONARY];
+  const explicitMatches = [];
+  const dictMatches = [];
+
+  for (const rule of activeDict) {
+    const matched = rule.patterns.some((rx) => rx.test(normRaw) || rx.test(normNote));
+    if (!matched) continue;
+    const item = {
+      kind: explicitKind || rule.kind,
+      category: explicitKind === 'income' ? 'Income' : rule.category,
+      recipient: rule.recipient || 'me',
+      subcategory: rule.subcategoryFor ? rule.subcategoryFor(normRaw) : '',
+      reason: rule.explicitMarker ? 'Explicit keyword' : 'Keyword match',
+      explicitMarker: Boolean(rule.explicitMarker),
+    };
+    if (rule.explicitMarker) explicitMatches.push(item);
+    else dictMatches.push(item);
+  }
+
+  let chosen = null;
+  let confidence = 0.35;
+  let needsClarification = true;
+
+  if (explicitKind === 'income' && !learnedMatch) {
+    const inc = explicitMatches.find((m) => m.kind === 'income');
+    chosen = inc || {
+      kind: 'income',
+      category: 'Income',
+      recipient: 'me',
+      subcategory: 'Other',
+      reason: 'Plus income prefix',
+    };
+    confidence = 0.95;
+    needsClarification = false;
+  } else if (learnedMatch && (!explicitKind || learnedMatch.kind === explicitKind)) {
+    const catMeta = DEFAULT_SEED_CATEGORY_MAP[learnedMatch.category];
+    chosen = {
+      kind: learnedMatch.kind,
+      category: learnedMatch.category,
+      recipient: catMeta?.recipient || 'me',
+      subcategory: '',
+      reason: 'Learned preference',
+    };
+    confidence = 0.94;
+    needsClarification = false;
+  } else if (explicitMatches.length > 0) {
+    chosen = explicitMatches[0];
+    confidence = 0.93;
+    needsClarification = false;
+    candidates.push(...explicitMatches.slice(1), ...dictMatches);
+  } else if (dictMatches.length > 0) {
+    chosen = dictMatches[0];
+    confidence = 0.91;
+    needsClarification = false;
+    candidates.push(...dictMatches.slice(1));
+  } else if (normNote && historyMap[normNote]) {
+    const hist = historyMap[normNote];
+    const catMeta = DEFAULT_SEED_CATEGORY_MAP[hist.category];
+    chosen = {
+      kind: hist.kind || 'expense',
+      category: hist.category,
+      recipient: hist.recipient || catMeta?.recipient || 'me',
+      subcategory: '',
+      reason: 'Past history match',
+    };
+    confidence = 0.86;
+    needsClarification = false;
+  } else {
+    // Check direct category name match in user's live categories
+    const liveCat = categories.find(
+      (c) =>
+        !c.archived &&
+        normNote &&
+        (normalizeText(c.name) === normNote ||
+          normalizeText(c.slug).replace(/_/g, ' ') === normNote ||
+          normNote.includes(normalizeText(c.name)))
+    );
+    if (liveCat) {
+      chosen = {
+        kind: liveCat.defaultKind || (liveCat.direction === 'income' ? 'income' : 'expense'),
+        category: liveCat.name,
+        recipient: liveCat.defaultRecipient || 'me',
+        subcategory: '',
+        reason: 'Matched category name',
+      };
+      confidence = 0.88;
+      needsClarification = false;
+    } else {
+      chosen = {
+        kind: explicitKind || 'expense',
+        category: explicitKind === 'income' ? 'Income' : 'Myself',
+        recipient: 'me',
+        subcategory: '',
+        reason: 'Low confidence',
+      };
+      confidence = 0.35;
+      needsClarification = true;
+    }
+  }
+
+  // Reconcile category name against user's configured active categories if exact match exists
+  const activeMatch = categories.find(
+    (c) => !c.archived && normalizeText(c.name) === normalizeText(chosen.category)
+  );
+  const resolvedCategory = activeMatch ? activeMatch.name : chosen.category;
+
+  const alternatives = buildAlternatives({
+    primaryKind: chosen.kind,
+    primaryCategory: resolvedCategory,
+    candidates,
+    categories,
+  });
+
   return {
-    category: 'Myself',
-    subcategory: '',
-    recipient: 'me',
-    confidence: 0.4,
-    needsClarification: true,
+    amount: amtInfo.amount,
+    amountMinor: amtInfo.amountMinor,
+    kind: chosen.kind,
+    direction: kindToDirection(chosen.kind),
+    category: resolvedCategory,
+    subcategory: chosen.subcategory || '',
+    recipient: chosen.recipient || 'me',
+    merchant: cleanedNote || resolvedCategory,
+    note: cleanedNote || raw,
+    rawText: raw,
+    date,
+    source: context.source || 'telegram',
+    confidence,
+    needsClarification,
+    alternatives,
+  };
+}
+
+export function inferCategoryAndRecipient(text = '', direction = 'expense', context = {}) {
+  const synth = direction === 'income' ? `+100 ${text}` : `100 ${text}`;
+  const res = parseEntry(synth, context);
+  if (!res) {
+    return {
+      kind: direction === 'income' ? 'income' : 'expense',
+      category: direction === 'income' ? 'Income' : 'Myself',
+      subcategory: '',
+      recipient: 'me',
+      confidence: 0.4,
+      needsClarification: true,
+    };
+  }
+  return {
+    kind: res.kind,
+    category: res.category,
+    subcategory: res.subcategory,
+    recipient: res.recipient,
+    confidence: res.confidence,
+    needsClarification: res.needsClarification,
   };
 }
 
@@ -217,28 +559,23 @@ export function looksLikeBankAlert(text = '') {
 
 /**
  * Parses Nigerian bank SMS or forwarded email alerts cleanly into structured fields.
- * Reusable in future Android mobile app SMS reader with explicit user permission.
  */
-export function parseBankAlertText(text = '') {
+export function parseBankAlertText(text = '', context = {}) {
   const raw = String(text || '')
     .replace(/\r\n/g, '\n')
     .trim();
-  if (!raw) return null;
+  if (!raw || !looksLikeBankAlert(raw)) return null;
 
-  // Direction detection
-  let direction = 'expense';
+  let kind = 'expense';
   if (
     /\b(credit\s+alert|credited|cr\b|inflow|transfer\s+from|you\s+received|received\s+(?:ngn|₦|n)?\s*\d)/i.test(
       raw
     ) &&
     !/\b(debit\s+alert|debited|\bdr\b)\b/i.test(raw)
   ) {
-    direction = 'income';
-  } else if (/\b(debit|debited|\bdr\b|outflow|pos|purchase|withdrawal|transfer\s+to|sent)\b/i.test(raw)) {
-    direction = 'expense';
+    kind = 'income';
   }
 
-  // Extract transaction amount (prefer labelled Amt/Amount or currency-prefixed number NOT preceded by Bal)
   let amount = null;
   const labelledAmt = raw.match(
     /(?:amt|amount|debit|credit|dr|cr|transfer(?:red)?|sent|received)\s*[:\-]?\s*(?:ngn|₦|n)?\s*(\d[\d,]*(?:\.\d{1,2})?\s*[km]?)/i
@@ -248,8 +585,10 @@ export function parseBankAlertText(text = '') {
   }
 
   if (!amount) {
-    // Find currency amounts excluding balance lines
-    const strippedBal = raw.replace(/(?:avail(?:able)?\s*)?bal(?:ance)?\s*[:\-]?\s*(?:ngn|₦|n)?\s*[\d,]+(?:\.\d{1,2})?/gi, '');
+    const strippedBal = raw.replace(
+      /(?:avail(?:able)?\s*)?bal(?:ance)?\s*[:\-]?\s*(?:ngn|₦|n)?\s*[\d,]+(?:\.\d{1,2})?/gi,
+      ''
+    );
     const currMatch = strippedBal.match(/(?:ngn|₦|\bN)\s*(\d[\d,]*(?:\.\d{1,2})?\s*[km]?)/i);
     if (currMatch) {
       amount = parseNumericAmount(currMatch[1]);
@@ -258,7 +597,6 @@ export function parseBankAlertText(text = '') {
 
   if (!amount) return null;
 
-  // Extract merchant / narration / description
   let merchant = '';
   const descMatch = raw.match(
     /(?:desc(?:ription)?|narration|remarks?|merchant|to|from|at|pos\s*@?)\s*[:\-]\s*([^\n|;]{2,90})/i
@@ -272,145 +610,61 @@ export function parseBankAlertText(text = '') {
     }
   }
 
-  // Extract optional date (YYYY-MM-DD or DD/MM/YYYY or DD-MM-YYYY)
-  let date = null;
-  const isoDate = raw.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
-  if (isoDate) {
-    date = isoDate[1];
-  } else {
-    const dmy = raw.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d{2})\b/);
-    if (dmy) {
-      const dd = String(Number(dmy[1])).padStart(2, '0');
-      const mm = String(Number(dmy[2])).padStart(2, '0');
-      if (Number(mm) >= 1 && Number(mm) <= 12 && Number(dd) >= 1 && Number(dd) <= 31) {
-        date = `${dmy[3]}-${mm}-${dd}`;
-      }
-    }
-  }
+  const { date } = extractDateFromText(raw, context.todayKey || null);
+  const hintParsed = parseEntry(`${kind === 'income' ? '+' : ''}100 ${merchant} ${raw}`, {
+    ...context,
+    todayKey: date,
+  });
 
-  const hintText = `${merchant} ${raw}`;
-  const inferred = inferCategoryAndRecipient(hintText, direction);
+  const resolvedKind = kind === 'income' ? 'income' : hintParsed?.kind || 'expense';
+  const resolvedCat =
+    resolvedKind === 'income' ? 'Income' : hintParsed?.category || 'Myself';
+  const confidence = merchant ? hintParsed?.confidence || 0.85 : 0.45;
+  const needsClarification = !merchant || Boolean(hintParsed?.needsClarification);
 
   return {
     amount,
-    direction,
-    category: inferred.category,
-    subcategory: inferred.subcategory,
-    recipient: inferred.recipient,
-    merchant: merchant || (direction === 'income' ? 'Bank credit alert' : 'Bank debit alert'),
+    amountMinor: Math.round(amount * 100),
+    kind: resolvedKind,
+    direction: kindToDirection(resolvedKind),
+    category: resolvedCat,
+    subcategory: hintParsed?.subcategory || '',
+    recipient: hintParsed?.recipient || 'me',
+    merchant: merchant || (resolvedKind === 'income' ? 'Bank credit alert' : 'Bank debit alert'),
     note: merchant ? `Bank alert: ${merchant}` : 'Parsed from bank alert',
+    rawText: raw,
     date,
     source: 'parsed',
-    confidence: merchant ? inferred.confidence : Math.min(inferred.confidence, 0.55),
-    needsClarification: inferred.needsClarification,
+    confidence,
+    needsClarification,
+    alternatives: buildAlternatives({
+      primaryKind: resolvedKind,
+      primaryCategory: resolvedCat,
+      categories: context.categories || [],
+    }),
   };
 }
 
-/**
- * Parses short natural-language Telegram or quick-add entries like:
- * - "bought data 2000"
- * - "gf dinner 8500"
- * - "sent mom 15k"
- * - "allowance 50000"
- * - "spent 4500" (flags needsClarification = true)
- */
-export function parseFinanceEntryText(text = '') {
-  const raw = String(text || '').trim();
-  if (!raw) return null;
-
-  // If it looks like a bank alert, delegate to the alert parser first
-  if (looksLikeBankAlert(raw)) {
-    const parsedAlert = parseBankAlertText(raw);
-    if (parsedAlert) return parsedAlert;
-  }
-
-  // Reject pure questions (so "how much did I spend on data this month?" isn't logged as an expense)
-  if (
-    /^(how\s+much|what\s+did|total|summary|report|advice|help|show|list|compare|where\s+did)\b/i.test(
-      raw
-    ) ||
-    raw.endsWith('?')
-  ) {
-    return null;
-  }
-
-  // Extract amount token (supports 2000, 8,500, 15k, 2.5k, ₦5000, NGN 8500)
-  const amountRegex = /(?:^|[\s:₦])(?:ngn|₦|n)?\s*(\d[\d,]*(?:\.\d{1,2})?\s*[km]?)(?=\s|$|[.,!])/gi;
-  const matches = [...raw.matchAll(amountRegex)];
-  let amount = null;
-  let matchedSpan = '';
-
-  for (const m of matches) {
-    const candidate = parseNumericAmount(m[1]);
-    // Avoid picking tiny standalone day/ordinal numbers like "2" if a larger money amount exists
-    if (candidate && candidate >= 10) {
-      amount = candidate;
-      matchedSpan = m[0];
-      break;
-    }
-  }
-  if (!amount && matches.length > 0) {
-    amount = parseNumericAmount(matches[0][1]);
-    matchedSpan = matches[0][0];
-  }
-  if (!amount) return null;
-
-  // Determine direction
-  const isIncome = INCOME_PATTERNS.some((p) => p.regex.test(raw));
-  const direction = isIncome ? 'income' : 'expense';
-
-  const inferred = inferCategoryAndRecipient(raw, direction);
-
-  // Clean description note (remove leading filler verbs if helpful, keep readable)
-  const cleanNote = raw
-    .replace(matchedSpan, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  return {
-    amount,
-    direction,
-    category: inferred.category,
-    subcategory: inferred.subcategory,
-    recipient: inferred.recipient,
-    merchant: cleanNote || inferred.category,
-    note: raw,
-    date: null,
-    source: 'telegram',
-    confidence: inferred.confidence,
-    needsClarification: inferred.needsClarification,
-  };
+export function parseFinanceEntryText(text = '', context = {}) {
+  return parseEntry(text, { ...context, source: 'telegram' });
 }
 
-/**
- * Matches a short user reply to a valid Treasury category (for follow-up clarification).
- */
 export function matchCategoryFromReply(replyText = '', categories = []) {
-  const lower = String(replyText || '').trim().toLowerCase();
+  const lower = normalizeText(replyText);
   if (!lower) return null;
 
-  // Exact or substring match against user's configured categories
   for (const cat of categories) {
-    const name = String(cat.name || '').toLowerCase();
-    const slug = String(cat.slug || '').toLowerCase();
-    if (lower === name || lower === slug || name.includes(lower) || lower.includes(name)) {
+    const name = normalizeText(cat.name || '');
+    const slug = normalizeText(cat.slug || '');
+    if (lower === name || lower === slug || (name && (name.includes(lower) || lower.includes(name)))) {
+      const kind = cat.defaultKind || (cat.direction === 'income' ? 'income' : 'expense');
       return {
+        kind,
         category: cat.name,
         recipient: cat.defaultRecipient || 'me',
-        direction: cat.direction === 'income' ? 'income' : 'expense',
+        direction: kindToDirection(kind),
       };
     }
-  }
-
-  // Fallback keyword inference
-  const isIncome = INCOME_PATTERNS.some((p) => p.regex.test(lower));
-  const inferred = inferCategoryAndRecipient(lower, isIncome ? 'income' : 'expense');
-  if (!inferred.needsClarification || isIncome) {
-    return {
-      category: inferred.category,
-      recipient: inferred.recipient,
-      direction: isIncome ? 'income' : 'expense',
-    };
   }
   return null;
 }

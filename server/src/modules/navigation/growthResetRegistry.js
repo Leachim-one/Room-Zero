@@ -24,6 +24,8 @@ import { TreasuryBudget } from '../treasury/TreasuryBudget.model.js';
 import { TreasuryGoal } from '../treasury/TreasuryGoal.model.js';
 import { TreasuryAdviceLog } from '../treasury/TreasuryAdviceLog.model.js';
 import { TreasuryChatState } from '../treasury/TreasuryChatState.model.js';
+import { TreasuryParserRule } from '../treasury/TreasuryParserRule.model.js';
+import { TreasuryTelegramReveal } from '../treasury/TreasuryTelegramReveal.model.js';
 import { CardioLivePath } from '../cardio-live/CardioLivePath.model.js';
 import { IgboStudioVocab } from '../igbo-studio/IgboStudioVocab.model.js';
 import { IgboShadowSentence } from '../igbo-studio/IgboShadowSentence.model.js';
@@ -84,6 +86,8 @@ registerGrowthResetScope('treasury', {
     { key: 'TreasuryGoal', model: TreasuryGoal },
     { key: 'TreasuryAdviceLog', model: TreasuryAdviceLog },
     { key: 'TreasuryChatState', model: TreasuryChatState },
+    { key: 'TreasuryParserRule', model: TreasuryParserRule },
+    { key: 'TreasuryTelegramReveal', model: TreasuryTelegramReveal },
   ],
 });
 

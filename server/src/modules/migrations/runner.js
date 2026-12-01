@@ -13,6 +13,7 @@ import { migration006IgboStudio } from './006_igbo_studio.migration.js';
 import { migration007ReadingLibrary } from './007_reading_library.migration.js';
 import { migration008ScentGuide } from './008_scent_guide.migration.js';
 import { migration009TelegramMotivationLog } from './009_telegram_motivation_log.migration.js';
+import { migration010TreasuryOverhaul } from './010_treasury_overhaul.migration.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
@@ -26,6 +27,7 @@ export const MIGRATIONS = Object.freeze([
   migration007ReadingLibrary,
   migration008ScentGuide,
   migration009TelegramMotivationLog,
+  migration010TreasuryOverhaul,
 ]);
 
 export async function getMigrationStatus() {

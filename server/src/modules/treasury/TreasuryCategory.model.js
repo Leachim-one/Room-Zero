@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { TRANSACTION_RECIPIENTS } from './TreasuryTransaction.model.js';
+import { TRANSACTION_KINDS, TRANSACTION_RECIPIENTS } from './TreasuryTransaction.model.js';
 
 const treasuryCategorySchema = new mongoose.Schema(
   {
@@ -25,6 +25,27 @@ const treasuryCategorySchema = new mongoose.Schema(
       type: String,
       enum: ['expense', 'income', 'both'],
       default: 'expense',
+    },
+    defaultKind: {
+      type: String,
+      enum: TRANSACTION_KINDS,
+      default: 'expense',
+    },
+    icon: {
+      type: String,
+      default: 'tag',
+      trim: true,
+      maxlength: 40,
+    },
+    color: {
+      type: String,
+      default: '#C2410C',
+      trim: true,
+      maxlength: 32,
+    },
+    archived: {
+      type: Boolean,
+      default: false,
     },
     defaultRecipient: {
       type: String,

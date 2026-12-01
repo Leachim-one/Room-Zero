@@ -47,6 +47,20 @@ const treasuryGoalSchema = new mongoose.Schema(
       default: null,
       trim: true,
     },
+    contributions: {
+      type: [
+        new mongoose.Schema(
+          {
+            amountEnc: { type: String, required: true },
+            date: { type: String, required: true, trim: true },
+            noteEnc: { type: String, default: '' },
+            createdAt: { type: Date, default: Date.now },
+          },
+          { _id: true }
+        ),
+      ],
+      default: [],
+    },
     noteEnc: {
       type: String,
       default: '',

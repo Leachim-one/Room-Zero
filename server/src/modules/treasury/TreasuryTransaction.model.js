@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 export const TRANSACTION_DIRECTIONS = Object.freeze(['expense', 'income', 'transfer']);
+export const TRANSACTION_KINDS = Object.freeze(['expense', 'income', 'investment', 'savings']);
 export const TRANSACTION_SOURCES = Object.freeze([
   'manual',
   'telegram',
@@ -51,6 +52,12 @@ const treasuryTransactionSchema = new mongoose.Schema(
     direction: {
       type: String,
       enum: TRANSACTION_DIRECTIONS,
+      required: true,
+      default: 'expense',
+    },
+    kind: {
+      type: String,
+      enum: TRANSACTION_KINDS,
       required: true,
       default: 'expense',
     },
@@ -111,6 +118,12 @@ const treasuryTransactionSchema = new mongoose.Schema(
       trim: true,
       maxlength: 120,
     },
+    idempotencyKey: {
+      type: String,
+      default: undefined,
+      trim: true,
+      maxlength: 128,
+    },
   },
   {
     collection: 'transactions',
@@ -125,6 +138,7 @@ const treasuryTransactionSchema = new mongoose.Schema(
 );
 
 treasuryTransactionSchema.index({ userId: 1, date: -1 }, { name: 'userId_1_date_-1' });
+treasuryTransactionSchema.index({ userId: 1, kind: 1, date: -1 }, { name: 'userId_1_kind_1_date_-1' });
 treasuryTransactionSchema.index(
   { userId: 1, category: 1, date: -1 },
   { name: 'userId_1_category_1_date_-1' }
@@ -139,6 +153,14 @@ treasuryTransactionSchema.index(
     unique: true,
     partialFilterExpression: { sourceRef: { $type: 'string' } },
     name: 'userId_1_sourceRef_1',
+  }
+);
+treasuryTransactionSchema.index(
+  { userId: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { idempotencyKey: { $type: 'string' } },
+    name: 'userId_1_idempotencyKey_1',
   }
 );
 

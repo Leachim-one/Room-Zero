@@ -102,6 +102,39 @@ const envSchema = z.object({
     .optional()
     .default(false),
   MOTIVATION_SLOTS: z.string().trim().optional().default('09:30,14:30,18:30'),
+  SAVINGS_COUNTS_AS_SPENDING: z
+    .preprocess(
+      (v) =>
+        typeof v === 'string'
+          ? ['true', '1', 'yes', 'on'].includes(v.trim().toLowerCase())
+          : Boolean(v ?? false),
+      z.boolean()
+    )
+    .optional()
+    .default(false),
+  TOTALS_FOLLOW_FILTER: z
+    .preprocess(
+      (v) =>
+        typeof v === 'string'
+          ? ['true', '1', 'yes', 'on'].includes(v.trim().toLowerCase())
+          : Boolean(v ?? false),
+      z.boolean()
+    )
+    .optional()
+    .default(false),
+  TELEGRAM_MASK_DEFAULT: z
+    .preprocess(
+      (v) =>
+        typeof v === 'string'
+          ? !['false', '0', 'no', 'off'].includes(v.trim().toLowerCase())
+          : v === undefined
+          ? true
+          : Boolean(v),
+      z.boolean()
+    )
+    .optional()
+    .default(true),
+  REVEAL_SECONDS: z.coerce.number().int().min(5).max(600).optional().default(60),
   APP_BASE_URL: z
     .string()
     .trim()
