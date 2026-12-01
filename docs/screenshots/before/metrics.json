@@ -1,0 +1,114 @@
+{
+  "phase": "before",
+  "baseUrl": "http://localhost:5174",
+  "viewports": {
+    "360": {
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "horizontalOverflow": false,
+      "hasLockBadge": false,
+      "whyCardTextPreview": "Today's why\nSteady\nMotivate me\nManage\n\nA name is a promise you keep. Keep it today.\n\nHelped\nLess\nMore like this",
+      "btnBoxes": [
+        {
+          "sel": "[data-testid=\"todays-why-motivate-me-btn\"]",
+          "width": 116,
+          "height": 44,
+          "top": 474
+        },
+        {
+          "sel": "[data-testid=\"todays-why-refresh-btn\"], [data-testid=\"todays-why-next-btn\"]",
+          "width": 44,
+          "height": 44,
+          "top": 474
+        },
+        {
+          "sel": "[data-testid=\"todays-why-manage-link\"], [data-testid=\"todays-why-telegram-link\"]",
+          "width": 93,
+          "height": 44,
+          "top": 474
+        }
+      ]
+    },
+    "768": {
+      "innerWidth": 768,
+      "scrollWidth": 762,
+      "horizontalOverflow": false,
+      "hasLockBadge": true,
+      "whyCardTextPreview": "Today's why\nSteady\nLock-screen safe\nMotivate me\nManage\n\nA name is a promise you keep. Keep it today.\n\nHelped\nLess\nMore like this",
+      "btnBoxes": [
+        {
+          "sel": "[data-testid=\"todays-why-motivate-me-btn\"]",
+          "width": 116,
+          "height": 44,
+          "top": 374
+        },
+        {
+          "sel": "[data-testid=\"todays-why-refresh-btn\"], [data-testid=\"todays-why-next-btn\"]",
+          "width": 44,
+          "height": 44,
+          "top": 374
+        },
+        {
+          "sel": "[data-testid=\"todays-why-manage-link\"], [data-testid=\"todays-why-telegram-link\"]",
+          "width": 93,
+          "height": 44,
+          "top": 374
+        }
+      ]
+    },
+    "1280": {
+      "innerWidth": 1280,
+      "scrollWidth": 1274,
+      "horizontalOverflow": false,
+      "hasLockBadge": true,
+      "whyCardTextPreview": "Today's why\nSteady\nLock-screen safe\nMotivate me\nManage\n\nA name is a promise you keep. Keep it today.\n\nHelped\nLess\nMore like this",
+      "btnBoxes": [
+        {
+          "sel": "[data-testid=\"todays-why-motivate-me-btn\"]",
+          "width": 116,
+          "height": 44,
+          "top": 291
+        },
+        {
+          "sel": "[data-testid=\"todays-why-refresh-btn\"], [data-testid=\"todays-why-next-btn\"]",
+          "width": 44,
+          "height": 44,
+          "top": 291
+        },
+        {
+          "sel": "[data-testid=\"todays-why-manage-link\"], [data-testid=\"todays-why-telegram-link\"]",
+          "width": 93,
+          "height": 44,
+          "top": 291
+        }
+      ]
+    },
+    "1920": {
+      "innerWidth": 1920,
+      "scrollWidth": 1914,
+      "horizontalOverflow": false,
+      "hasLockBadge": true,
+      "whyCardTextPreview": "Today's why\nSteady\nLock-screen safe\nMotivate me\nManage\n\nA name is a promise you keep. Keep it today.\n\nHelped\nLess\nMore like this",
+      "btnBoxes": [
+        {
+          "sel": "[data-testid=\"todays-why-motivate-me-btn\"]",
+          "width": 116,
+          "height": 44,
+          "top": 291
+        },
+        {
+          "sel": "[data-testid=\"todays-why-refresh-btn\"], [data-testid=\"todays-why-next-btn\"]",
+          "width": 44,
+          "height": 44,
+          "top": 291
+        },
+        {
+          "sel": "[data-testid=\"todays-why-manage-link\"], [data-testid=\"todays-why-telegram-link\"]",
+          "width": 93,
+          "height": 44,
+          "top": 291
+        }
+      ]
+    }
+  }
+}
