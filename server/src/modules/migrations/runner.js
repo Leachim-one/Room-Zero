@@ -8,6 +8,7 @@ import { migration001ModulePreferences } from './001_module_preferences.migratio
 import { migration002MotivationEngine } from './002_motivation_engine.migration.js';
 import { migration003ConquestMetaAds } from './003_conquest_meta_ads.migration.js';
 import { migration004TreasuryFinance } from './004_treasury_finance.migration.js';
+import { migration005CardioLivePaths } from './005_cardio_live_paths.migration.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
@@ -16,6 +17,7 @@ export const MIGRATIONS = Object.freeze([
   migration002MotivationEngine,
   migration003ConquestMetaAds,
   migration004TreasuryFinance,
+  migration005CardioLivePaths,
 ]);
 
 export async function getMigrationStatus() {

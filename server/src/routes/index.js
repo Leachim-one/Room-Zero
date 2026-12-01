@@ -24,6 +24,7 @@ import motivationRoutes from '../modules/motivation/motivation.routes.js';
 import conquestRoutes from '../modules/conquest/conquest.routes.js';
 import treasuryRoutes from '../modules/treasury/treasury.routes.js';
 import calendarSearchRoutes from '../modules/calendar-search/calendarSearch.routes.js';
+import cardioLiveRoutes from '../modules/cardio-live/cardioLive.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -149,6 +150,7 @@ router.use('/motivation', motivationRoutes);
 router.use('/conquest', conquestRoutes);
 router.use('/treasury', treasuryRoutes);
 router.use('/calendar-search', calendarSearchRoutes);
+router.use('/cardio-live', cardioLiveRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

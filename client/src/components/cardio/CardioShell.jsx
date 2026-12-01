@@ -7,6 +7,7 @@ import CardioHistoryAndBests from './CardioHistoryAndBests.jsx';
 import CardioMapSkeleton from './CardioMapSkeleton.jsx';
 import voiceAudioService from '../../services/voiceAudioService.js';
 const CardioVectorMap = lazy(() => import('./CardioVectorMap.jsx'));
+const LiveRouteModePanel = lazy(() => import('../../modules/cardio-live/LiveRouteModePanel.jsx'));
 import {
   CARDIO_LIVE_CHECKPOINT_KEY,
   formatDuration,
@@ -1092,6 +1093,20 @@ ${gpxPoints}
     );
   }
 
+  // Render opt-in Live Route Mode (P6 Cardio Extension)
+  if (cardioTab === 'live-route') {
+    return (
+      <div className="space-y-4 max-w-full min-w-0" data-testid="cardio-shell-container">
+        <Suspense fallback={<CardioMapSkeleton />}>
+          <LiveRouteModePanel
+            initialCoords={coords || DEFAULT_LAGOS_COORDS}
+            onClose={() => setCardioTab('roadwork')}
+          />
+        </Suspense>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3.5 max-w-full min-w-0" data-testid="cardio-shell-container">
       {/* ========================================================= */}
@@ -1135,6 +1150,17 @@ ${gpxPoints}
           </div>
 
           <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <button
+              type="button"
+              data-testid="toggle-live-route-btn"
+              onClick={() => setCardioTab('live-route')}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              title="Open opt-in Live Route Mode with auto-reroute & goal alarm"
+            >
+              <Navigation className="w-4 h-4 shrink-0 text-[var(--accent)]" />
+              <span>Live Route Mode</span>
+            </button>
+
             <button
               type="button"
               data-testid="toggle-history-view-btn"

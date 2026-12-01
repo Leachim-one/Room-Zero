@@ -23,6 +23,7 @@ import { TreasuryBudget } from '../treasury/TreasuryBudget.model.js';
 import { TreasuryGoal } from '../treasury/TreasuryGoal.model.js';
 import { TreasuryAdviceLog } from '../treasury/TreasuryAdviceLog.model.js';
 import { TreasuryChatState } from '../treasury/TreasuryChatState.model.js';
+import { CardioLivePath } from '../cardio-live/CardioLivePath.model.js';
 
 /**
  * Central Growth Suite Reset Registry.
@@ -75,6 +76,11 @@ registerGrowthResetScope('treasury', {
     { key: 'TreasuryAdviceLog', model: TreasuryAdviceLog },
     { key: 'TreasuryChatState', model: TreasuryChatState },
   ],
+});
+
+registerGrowthResetScope('cardio_live', {
+  name: 'Cardio Live Route Paths',
+  models: [{ key: 'CardioLivePath', model: CardioLivePath }],
 });
 
 export function listGrowthResetScopes() {
