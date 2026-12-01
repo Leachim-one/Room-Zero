@@ -17,6 +17,7 @@ import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import { PageHeader, Card, Chip } from '../../components/ui';
 import { MOTIVATION_CHANGED_EVENT } from './TodaysWhyWidget';
+import MotivationVaultWisdomPanel from './MotivationVaultWisdomPanel';
 
 const TOKENS = ['{name}', '{dad}', '{mom}', '{goal}', '{streak}', '{next_step}'];
 
@@ -626,6 +627,9 @@ export default function MotivationAdminPage() {
           )}
         </Card>
       )}
+
+      {/* P2 Encrypted Reasons Vault & Wisdom Library (@thepawnwise note importer) */}
+      <MotivationVaultWisdomPanel />
     </div>
   );
 }

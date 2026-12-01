@@ -1,13 +1,13 @@
 # Autonomous Growth Suite Progress (`PROGRESS.md`)
 
 - **Branch**: `auto/growth-suite`
-- **Current Phase**: P1 complete → Starting P2 (Motivation Engine Upgrade)
-- **Last Green Commit**: P1 foundations committed
+- **Current Phase**: P2 complete → Starting P3 (Ventures Upgrade)
+- **Last Green Commit**: P2 Motivation Engine committed
 
 ## Phase Checklist
 - [x] **P0**: Quick Audit & Integration Plan (`AUDIT.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`, `reports/P0.md`)
 - [x] **P1**: Foundations (nav `first/middle/last` desktop+mobile invariant, P1 security utilities, notification catalog sources, reset registry)
-- [ ] **P2**: Motivation Engine upgrade (encrypted Reasons Vault, Groq+fallback composer, tone guard, exhaustion tactical retreat, Wisdom Library, `/motivate`)
+- [x] **P2**: Motivation Engine upgrade (encrypted Reasons Vault, Groq+fallback composer, tone guard, exhaustion tactical retreat, Wisdom Library, `/motivate`)
 - [ ] **P3**: Ventures upgrade (Ventures rename, 14-chapter PDF structure, Rebase Plan, capacity check, pause-switch confirmation, Nigeria/Benin Perfume research)
 - [ ] **P4**: Treasury (encrypted integer minor units, NGN/XOF, reason tags, Family Goals, Telegram `/finance` + masked mode + inline buttons, Calendar daily spending report)
 - [ ] **P5**: Calendar Search (internal resolver, Gregorian computus movable feasts, Nigeria + Benin public holidays, external fallback)

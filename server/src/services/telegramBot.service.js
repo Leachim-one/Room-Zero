@@ -65,6 +65,7 @@ import {
   skipCoachingSlot,
   snoozeCoachingItem,
 } from './telegramCoachingScheduler.service.js';
+import { composeMotivationMessage } from '../modules/motivation/motivationComposer.service.js';
 
 const botReplySchema = z.object({
   reply: z.string().min(4).max(3200),
@@ -880,6 +881,27 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
     );
   }
 
+  if (cmd === '/motivate') {
+    const argLower = argStr.trim().toLowerCase();
+    const intensity = ['gentle', 'steady', 'fire'].includes(argLower) ? argLower : null;
+    const composed = await composeMotivationMessage(auth.userId, {
+      trigger: argLower === 'setback' ? 'setback' : 'morning',
+      intensity,
+      userText: argStr,
+      isExternalPush: true,
+    });
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'motivation',
+        title: composed.exhaustion?.exhausted ? 'Tactical Retreat' : 'Motivate Me',
+        text: composed.text,
+        deepLinkPath: '/',
+      },
+      extraOpts
+    );
+  }
+
   if (cmd === '/test') {
     const reqType = argStr.trim().toUpperCase();
     if (!reqType || !MESSAGE_VARIANT_BANK[reqType]) {
@@ -1544,6 +1566,7 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
     '/birthday',
     '/pause',
     '/resume',
+    '/motivate',
     '/test',
   ]);
 

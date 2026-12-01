@@ -15,6 +15,15 @@ import {
 } from './MotivationMessage.model.js';
 import { MotivationSetting } from './MotivationSetting.model.js';
 import { MotivationDelivery } from './MotivationDelivery.model.js';
+import { MotivationVault } from './MotivationVault.model.js';
+import { MotivationWisdom, WISDOM_SOURCES } from './MotivationWisdom.model.js';
+import { encryptFieldText } from '../security/fieldCrypto.js';
+import {
+  ensureMotivationVaultAndWisdomSeeded,
+  decryptVaultDoc,
+  composeMotivationMessage,
+  validateMotivationTone,
+} from './motivationComposer.service.js';
 import {
   ensureUserMotivationSeeded,
   getTodaysWhyPayload,
@@ -532,6 +541,155 @@ router.post(
       privateAnchorKeys: tokenCtx.privateAnchorKeys,
     });
     res.status(200).json({ success: true, data: preview });
+  })
+);
+
+// Encrypted "My Reasons" Vault
+router.get(
+  '/vault',
+  asyncHandler(async (req, res) => {
+    const vault = await ensureMotivationVaultAndWisdomSeeded(req.user._id);
+    res.status(200).json({ success: true, data: decryptVaultDoc(vault) });
+  })
+);
+
+router.patch(
+  '/vault',
+  motivationWriteLimiter,
+  validate(
+    z.object({
+      body: z.object({
+        excludedThemes: z.array(z.string().trim().max(40)).max(10).optional(),
+        chessMetaphorsEnabled: z.boolean().optional(),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    const vault = await ensureMotivationVaultAndWisdomSeeded(req.user._id);
+    if (Array.isArray(req.body.excludedThemes)) vault.excludedThemes = req.body.excludedThemes;
+    if (typeof req.body.chessMetaphorsEnabled === 'boolean') {
+      vault.chessMetaphorsEnabled = req.body.chessMetaphorsEnabled;
+    }
+    await vault.save();
+    res.status(200).json({ success: true, data: decryptVaultDoc(vault) });
+  })
+);
+
+router.post(
+  '/vault/entries',
+  motivationWriteLimiter,
+  validate(
+    z.object({
+      body: z.object({
+        text: z.string().trim().min(3).max(500),
+        theme: z
+          .enum(['family', 'family_hardship', 'identity', 'ambition', 'resilience', 'custom'])
+          .optional()
+          .default('custom'),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    const vault = await ensureMotivationVaultAndWisdomSeeded(req.user._id);
+    vault.entries.push({
+      key: `reason_${Date.now()}`,
+      theme: req.body.theme,
+      textEnc: encryptFieldText(req.body.text),
+      enabled: true,
+    });
+    await vault.save();
+    res.status(201).json({ success: true, data: decryptVaultDoc(vault) });
+  })
+);
+
+router.delete(
+  '/vault/entries/:entryId',
+  motivationWriteLimiter,
+  asyncHandler(async (req, res) => {
+    const vault = await ensureMotivationVaultAndWisdomSeeded(req.user._id);
+    vault.entries = vault.entries.filter((e) => String(e._id) !== String(req.params.entryId));
+    await vault.save();
+    res.status(200).json({ success: true, data: decryptVaultDoc(vault) });
+  })
+);
+
+// Wisdom Library (+ @thepawnwise note importer)
+router.get(
+  '/wisdom',
+  asyncHandler(async (req, res) => {
+    await ensureMotivationVaultAndWisdomSeeded(req.user._id);
+    const entries = await MotivationWisdom.find({ userId: req.user._id })
+      .sort({ createdAt: -1 })
+      .lean();
+    res.status(200).json({ success: true, data: { entries } });
+  })
+);
+
+router.post(
+  '/wisdom',
+  motivationWriteLimiter,
+  validate(
+    z.object({
+      body: z.object({
+        text: z.string().trim().min(5).max(600),
+        source: z.enum(WISDOM_SOURCES).optional().default('channel_note'),
+        attribution: z.string().trim().max(140).optional().default(''),
+        sourceUrl: z.string().trim().max(400).optional().default(''),
+        tags: z.array(z.string().trim().max(32)).max(10).optional().default([]),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    const tone = validateMotivationTone(req.body.text);
+    if (!tone.ok) {
+      throw ApiError.badRequest(
+        `Entry violates motivation safety rules (${tone.violations.join(', ')}).`
+      );
+    }
+    const created = await MotivationWisdom.create({
+      userId: req.user._id,
+      text: req.body.text,
+      source: req.body.source,
+      attribution: req.body.attribution,
+      sourceUrl: req.body.sourceUrl,
+      tags: req.body.tags,
+      useCount: 0,
+      enabled: true,
+    });
+    res.status(201).json({ success: true, data: { entry: created.toJSON() } });
+  })
+);
+
+router.delete(
+  '/wisdom/:id',
+  motivationWriteLimiter,
+  asyncHandler(async (req, res) => {
+    assertObjectId(req.params.id, 'wisdom');
+    await MotivationWisdom.deleteOne({ _id: req.params.id, userId: req.user._id });
+    res.status(200).json({ success: true, data: { deletedId: req.params.id } });
+  })
+);
+
+// On-demand "Motivate me" structured composer
+router.post(
+  '/compose',
+  motivationWriteLimiter,
+  validate(
+    z.object({
+      body: z.object({
+        trigger: z
+          .enum(['morning', 'pre_task', 'midday', 'evening', 'setback', 'milestone'])
+          .optional()
+          .default('morning'),
+        intensity: z.enum(['gentle', 'steady', 'fire']).optional(),
+        userText: z.string().trim().max(400).optional().default(''),
+        useAi: z.boolean().optional().default(true),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    const composed = await composeMotivationMessage(req.user._id, req.body);
+    res.status(200).json({ success: true, data: composed });
   })
 );
 

@@ -26,7 +26,40 @@ export default function TodaysWhyWidget() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [composing, setComposing] = useState(false);
   const [sendingFeedback, setSendingFeedback] = useState(false);
+
+  const handleMotivateMe = async () => {
+    if (composing) return;
+    setComposing(true);
+    try {
+      const res = await api.post('/motivation/compose', { trigger: 'morning' });
+      const composed = res.data?.data;
+      if (composed?.text) {
+        setData((prev) => ({
+          ...(prev || { enabled: true }),
+          recoveryMode: Boolean(composed.exhaustion?.exhausted),
+          todayWhy: {
+            deliveryId: composed.deliveryId,
+            messageId: null,
+            title: composed.exhaustion?.exhausted ? 'Tactical Retreat' : 'Motivate Me',
+            text: composed.text,
+            trigger: 'compose',
+            module: 'all',
+            intensity: composed.intensityUsed === 'gentle' ? 1 : composed.intensityUsed === 'fire' ? 3 : 2,
+            isPrivate: true,
+            isRecoveryMode: Boolean(composed.exhaustion?.exhausted),
+            feedback: 'none',
+          },
+        }));
+        toast.success('Fresh motivation composed from your real progress.');
+      }
+    } catch {
+      toast.error('Could not compose motivation right now.');
+    } finally {
+      setComposing(false);
+    }
+  };
 
   const loadTodayWhy = useCallback(async ({ refresh = false } = {}) => {
     try {
@@ -117,6 +150,16 @@ export default function TodaysWhyWidget() {
               Lock-screen safe
             </span>
           )}
+          <button
+            type="button"
+            data-testid="todays-why-motivate-me-btn"
+            disabled={composing}
+            onClick={handleMotivateMe}
+            className="min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-[10px] bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold disabled:opacity-50 transition-colors"
+          >
+            <Flame className="w-3.5 h-3.5" />
+            <span>{composing ? 'Composing…' : 'Motivate me'}</span>
+          </button>
           <button
             type="button"
             data-testid="todays-why-refresh-btn"
