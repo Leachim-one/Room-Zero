@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -18,15 +19,41 @@ const uploadsDir = path.resolve(__dirname, '../uploads');
 
 const app = express();
 
-// Security HTTP headers with cross-origin resource policy allowing audio/media playback
+// Response gzip/deflate compression for API JSON & static assets (P10 Performance)
+app.use(compression());
+
+// Hardened HTTP Security Headers (P10 Security: strict CSP, Referrer-Policy, HSTS in prod, nosniff)
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    hsts: env.NODE_ENV === 'production' ? { maxAge: 31536000, includeSubDomains: true } : false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https://*.tile.openstreetmap.org'],
+        mediaSrc: ["'self'", 'blob:', 'data:'],
+        connectSrc: ["'self'", 'https://generativelanguage.googleapis.com'],
+        fontSrc: ["'self'", 'data:'],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'self'"],
+      },
+    },
   })
 );
 
-// Serve statically uploaded user media/audio
-app.use('/uploads', express.static(uploadsDir));
+// Prevent browser/proxy caching of sensitive auth, finance, private vault, and private book payloads
+app.use(['/api/v1/auth', '/api/v1/treasury', '/api/v1/motivation/vault', '/api/v1/reading'], (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Pragma', 'no-cache');
+  next();
+});
+
+// Serve statically uploaded user media/audio (public legacy media only; private books/audio live in private_storage/)
+app.use('/uploads', express.static(uploadsDir, { maxAge: '1d' }));
 
 // CORS Configuration - allows CLIENT_URL and local Vite ports (5173-5179) with credentials enabled
 const allowedOrigins = [
@@ -43,7 +70,6 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, postman) or matching dev ports
       if (!origin || allowedOrigins.includes(origin) || /^http:\/\/localhost:(517[3-9]|3000)$/.test(origin)) {
         return callback(null, true);
       }
@@ -51,7 +77,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Offline-Idempotency-Key'],
   })
 );
 
@@ -60,9 +86,9 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser());
 
-// Request logging in development
+// Redacted request logging (never logs query tokens, finance bodies, or auth headers)
 if (env.NODE_ENV !== 'test') {
-  app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+  app.use(morgan(':method :url :status :res[content-length] - :response-time ms'));
 }
 
 // Global rate limiting

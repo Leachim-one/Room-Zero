@@ -1,14 +1,28 @@
 /**
- * sw.js - Installable Static-Shell Service Worker for White Room
- * Caches static UI shell/icons only and NEVER caches /api/*, /uploads/*, or authenticated responses.
+ * sw.js - Installable Static-Shell & Safe SWR Service Worker for Room Zero (P10)
+ * - Precaches static shell & icons.
+ * - Uses stale-while-revalidate for hashed Vite /assets/* for near-instant repeat loads.
+ * - STRICTLY NEVER caches /api/v1/auth, /api/v1/treasury, /api/v1/motivation/vault,
+ *   /api/v1/reading/books, /uploads/*, or any authenticated sensitive endpoint.
  */
-const SW_VERSION = 'white-room-shell-v3';
+const SW_VERSION = 'white-room-shell-v4';
 const SHELL_ASSETS = [
   '/',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/icon-mark.svg',
+];
+
+const NEVER_CACHE_PREFIXES = [
+  '/api/v1/auth',
+  '/api/v1/treasury',
+  '/api/v1/motivation/vault',
+  '/api/v1/reading/books',
+  '/api/v1/igbo-studio/voice/audio',
+  '/uploads',
+  '/@',
+  '/src/',
 ];
 
 self.addEventListener('install', (event) => {
@@ -40,40 +54,40 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept or cache API calls, uploads, or HMR dev streams
+  // Hard exclusion for all sensitive endpoints & API mutations/auth
   if (
-    url.pathname.startsWith('/api') ||
-    url.pathname.startsWith('/uploads') ||
-    url.pathname.startsWith('/@') ||
-    url.pathname.startsWith('/src/')
+    NEVER_CACHE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix)) ||
+    url.pathname.startsWith('/api')
   ) {
     return;
   }
 
   // Navigation requests: network-first, fallback to cached shell '/'
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(() => caches.match('/'))
-    );
+    event.respondWith(fetch(request).catch(() => caches.match('/')));
     return;
   }
 
-  // Static shell icons/manifest/assets: network-first with static cache fallback
+  // Hashed static assets & icons: stale-while-revalidate for fast repeat loads
   if (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname === '/manifest.webmanifest'
   ) {
     event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(SW_VERSION).then((cache) => cache.put(request, copy));
-          }
-          return res;
+      caches.open(SW_VERSION).then((cache) =>
+        cache.match(request).then((cached) => {
+          const networkPromise = fetch(request)
+            .then((res) => {
+              if (res && res.status === 200) {
+                cache.put(request, res.clone());
+              }
+              return res;
+            })
+            .catch(() => cached);
+          return cached || networkPromise;
         })
-        .catch(() => caches.match(request))
+      )
     );
   }
 });
@@ -122,7 +136,6 @@ self.addEventListener('push', (event) => {
   );
 });
 
-// Phase 3: Background alarm & notification handler for CS Track session timer
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CS_TIMER_ALARM') {
     const { title, body, tag } = event.data;

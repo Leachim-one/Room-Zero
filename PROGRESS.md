@@ -1,8 +1,8 @@
 # Autonomous Growth Suite Progress (`PROGRESS.md`)
 
 - **Branch**: `auto/growth-suite`
-- **Current Phase**: P9 complete → Starting P10 (Whole-App Performance & Security Pass)
-- **Last Green Commit**: P9 Scent Guide committed
+- **Current Phase**: P10 complete → Starting P11 (Final Full Regression & Morning Report)
+- **Last Green Commit**: P10 Performance & Security committed
 
 ## Phase Checklist
 - [x] **P0**: Quick Audit & Integration Plan (`AUDIT.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`, `reports/P0.md`)
@@ -15,7 +15,7 @@
 - [x] **P7**: Languages, Igbo (Gemini voice provider + cache, 300+ tone-marked vocab, scalable deduplicated shadowing bank, pronunciation check/fallback, Unverified badges)
 - [x] **P8**: Reading (EPUB/PDF/TXT private upload + File System Access API, `epub.js`/`pdf.js` reader, chapter quiz/teaching/exercises/moral pipeline + AI privacy toggle)
 - [x] **P9**: Scent Guide (verified 3,500–35,000 NGN tiered catalogue with sources & dates, filters, wishlist/owned/compliments, Treasury Myself budget link)
-- [ ] **P10**: Performance & Security pass (code-splitting, SW shell/SWR, compression, offline queue, Helmet CSP/HSTS, IDOR/SSRF/upload/prompt-injection checks, `SECURITY.md`, `PERFORMANCE.md`)
+- [x] **P10**: Performance & Security pass (code-splitting, SW shell/SWR, compression, offline queue, Helmet CSP/HSTS, IDOR/SSRF/upload/prompt-injection checks, `SECURITY.md`, `PERFORMANCE.md`)
 - [ ] **P11**: Final Regression & `MORNING_REPORT.md`
 
 ## How to Resume

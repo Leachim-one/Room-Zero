@@ -202,10 +202,10 @@ export async function logScentPurchaseToTreasury(userId, { scentSlug, amountNgn,
       currency: 'NGN',
       direction: 'expense',
       categoryName: 'Myself',
-      recipient: 'self',
-      reasonTag: 'planned_want',
+      recipient: 'me',
+      reasonTag: 'planned',
       note: note || `Scent Guide purchase: ${item.house} ${item.name}`,
-      source: 'web',
+      source: 'manual',
     });
   } catch {
     // Allow shelf update even if Treasury is temporarily disabled
