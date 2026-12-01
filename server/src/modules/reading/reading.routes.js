@@ -9,6 +9,7 @@ import { validateUploadBuffer } from '../security/uploadValidator.js';
 import { ReadingBook } from './ReadingBook.model.js';
 import { ReadingChapterStudy } from './ReadingChapterStudy.model.js';
 import { extractBookChapters } from './bookTextExtractor.js';
+import { extractBookMetadataAndCover, detectImageMime } from './bookMetadataExtractor.js';
 import {
   PRIVATE_BOOKS_ROOT,
   getPrivateBookPath,
@@ -27,15 +28,39 @@ const upload = multer({
 });
 
 const COVER_ACCENTS = ['#6366f1', '#0ea5e9', '#10b981', '#d97706', '#e11d48', '#8b5cf6'];
+const MAX_COVER_BYTES = 5 * 1024 * 1024;
+
+function serializeBook(doc) {
+  if (!doc) return null;
+  const obj = typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+  return {
+    ...obj,
+    hasCover: Boolean(obj.coverKey),
+  };
+}
+
+async function saveCoverBufferForUser(userId, coverBuffer, extHint = '.jpg') {
+  const imgMeta = detectImageMime(coverBuffer);
+  if (!imgMeta || coverBuffer.length > MAX_COVER_BYTES) return null;
+  const coverKey = `cover_${Date.now()}_${crypto.randomBytes(6).toString('hex')}${imgMeta.ext || extHint}`;
+  const coverPath = await getPrivateBookPath(userId, coverKey);
+  await fs.mkdir(path.dirname(coverPath), { recursive: true });
+  await fs.writeFile(coverPath, coverBuffer);
+  return { coverKey, coverMime: imgMeta.mime };
+}
 
 router.use(requireAuth, requireModule('library'));
 
 router.get('/overview', async (req, res, next) => {
   try {
-    const [books, settings] = await Promise.all([
-      ReadingBook.find({ userId: req.user._id }).sort({ lastOpenedAt: -1, updatedAt: -1 }).lean(),
+    const [rawBooks, settings] = await Promise.all([
+      ReadingBook.find({ userId: req.user._id })
+        .select('-chapters.textPreview')
+        .sort({ lastOpenedAt: -1, updatedAt: -1 })
+        .lean(),
       getOrCreateReadingSettings(req.user._id),
     ]);
+    const books = rawBooks.map(serializeBook);
     const currentBook = books.find((b) => b.status === 'reading') || books[0] || null;
     res.json({
       success: true,
@@ -57,7 +82,7 @@ router.patch('/settings', async (req, res, next) => {
     const { allowAiReadBookText, sendTelegramMoral, fontSizePx, lineHeight, readerTheme } = req.body || {};
     if (typeof allowAiReadBookText === 'boolean') settings.allowAiReadBookText = allowAiReadBookText;
     if (typeof sendTelegramMoral === 'boolean') settings.sendTelegramMoral = sendTelegramMoral;
-    if (fontSizePx !== undefined) settings.fontSizePx = Math.max(13, Math.min(26, Number(fontSizePx) || 17));
+    if (fontSizePx !== undefined) settings.fontSizePx = Math.max(13, Math.min(28, Number(fontSizePx) || 17));
     if (lineHeight !== undefined) settings.lineHeight = Math.max(1.3, Math.min(2.2, Number(lineHeight) || 1.7));
     if (['paper', 'sepia', 'night'].includes(readerTheme)) settings.readerTheme = readerTheme;
     await settings.save();
@@ -67,59 +92,87 @@ router.patch('/settings', async (req, res, next) => {
   }
 });
 
-router.post('/books/upload', upload.single('book'), async (req, res, next) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({ success: false, message: 'Book file (.epub, .pdf, or .txt) is required.' });
+router.post(
+  '/books/upload',
+  upload.fields([
+    { name: 'book', maxCount: 1 },
+    { name: 'cover', maxCount: 1 },
+  ]),
+  async (req, res, next) => {
+    try {
+      const bookFile = req.files?.book?.[0] || req.file || null;
+      const coverFile = req.files?.cover?.[0] || null;
+
+      if (!bookFile) {
+        return res.status(400).json({ success: false, message: 'Book file (.epub, .pdf, or .txt) is required.' });
+      }
+      const check = validateUploadBuffer({
+        buffer: bookFile.buffer,
+        filename: bookFile.originalname,
+        mimeType: bookFile.mimetype,
+        profile: 'book',
+      });
+      if (!check.valid) {
+        return res.status(400).json({ success: false, message: check.reason });
+      }
+
+      const format = check.ext.replace('.', '');
+      const meta = await extractBookMetadataAndCover({
+        buffer: bookFile.buffer,
+        format,
+        filename: check.safeName,
+        suppliedTitle: req.body?.title,
+        suppliedAuthor: req.body?.author,
+      });
+
+      const storageKey = `${Date.now()}_${crypto.randomBytes(6).toString('hex')}${check.ext}`;
+      const fullPath = await getPrivateBookPath(req.user._id, storageKey);
+      await fs.mkdir(path.dirname(fullPath), { recursive: true });
+      await fs.writeFile(fullPath, bookFile.buffer);
+
+      let coverKey = '';
+      let coverMime = '';
+      const rawCoverBuf = meta.coverBuffer || coverFile?.buffer || null;
+      if (rawCoverBuf) {
+        const savedCover = await saveCoverBufferForUser(req.user._id, rawCoverBuf, meta.coverExt || '.jpg');
+        if (savedCover) {
+          coverKey = savedCover.coverKey;
+          coverMime = savedCover.coverMime;
+        }
+      }
+
+      const chapters = extractBookChapters({ buffer: bookFile.buffer, format, title: meta.title }).map((c) => ({
+        index: c.index,
+        title: c.title,
+        wordCount: c.wordCount,
+        textPreview: c.textPreview,
+        completedAt: null,
+      }));
+
+      const accent = COVER_ACCENTS[Math.floor(Math.random() * COVER_ACCENTS.length)];
+      const doc = await ReadingBook.create({
+        userId: req.user._id,
+        title: meta.title || 'Untitled Book',
+        author: meta.author || 'Unknown Author',
+        format,
+        originalFilename: check.safeName,
+        storageKey,
+        sizeBytes: check.sizeBytes,
+        coverKey,
+        coverMime,
+        coverAccent: accent,
+        status: 'to_read',
+        totalPages: Math.max(1, chapters.length),
+        chapters,
+        lastOpenedAt: new Date(),
+      });
+
+      res.status(201).json({ success: true, data: serializeBook(doc) });
+    } catch (err) {
+      next(err);
     }
-    const check = validateUploadBuffer({
-      buffer: req.file.buffer,
-      filename: req.file.originalname,
-      mimeType: req.file.mimetype,
-      profile: 'book',
-    });
-    if (!check.valid) {
-      return res.status(400).json({ success: false, message: check.reason });
-    }
-
-    const format = check.ext.replace('.', '');
-    const title = String(req.body?.title || path.basename(check.safeName, check.ext).replace(/[_-]+/g, ' ')).trim().slice(0, 240);
-    const author = String(req.body?.author || 'Unknown Author').trim().slice(0, 160);
-
-    const storageKey = `${Date.now()}_${crypto.randomBytes(6).toString('hex')}${check.ext}`;
-    const fullPath = await getPrivateBookPath(req.user._id, storageKey);
-    await fs.mkdir(path.dirname(fullPath), { recursive: true });
-    await fs.writeFile(fullPath, req.file.buffer);
-
-    const chapters = extractBookChapters({ buffer: req.file.buffer, format, title }).map((c) => ({
-      index: c.index,
-      title: c.title,
-      wordCount: c.wordCount,
-      textPreview: c.textPreview,
-      completedAt: null,
-    }));
-
-    const accent = COVER_ACCENTS[Math.floor(Math.random() * COVER_ACCENTS.length)];
-    const doc = await ReadingBook.create({
-      userId: req.user._id,
-      title: title || 'Untitled Book',
-      author,
-      format,
-      originalFilename: check.safeName,
-      storageKey,
-      sizeBytes: check.sizeBytes,
-      coverAccent: accent,
-      status: 'reading',
-      totalPages: Math.max(1, chapters.length),
-      chapters,
-      lastOpenedAt: new Date(),
-    });
-
-    res.status(201).json({ success: true, data: doc.toObject() });
-  } catch (err) {
-    next(err);
   }
-});
+);
 
 /**
  * Optional dev local BOOKS_DIR watch-folder scan (only when BOOKS_DIR env var is explicitly set).
@@ -130,7 +183,7 @@ router.post('/books/scan-folder', async (req, res, next) => {
     if (!dir) {
       return res.status(400).json({
         success: false,
-        message: 'BOOKS_DIR is not configured on the server. Upload files directly or use Open Local File.',
+        message: 'BOOKS_DIR is not configured on the server. Upload files directly or use Add Book.',
       });
     }
     const resolved = path.resolve(dir);
@@ -148,13 +201,23 @@ router.post('/books/scan-folder', async (req, res, next) => {
       if (!check.valid) continue;
 
       const format = ext.replace('.', '');
-      const title = path.basename(ent.name, ext).replace(/[_-]+/g, ' ');
+      const meta = await extractBookMetadataAndCover({ buffer: buf, format, filename: ent.name });
       const storageKey = `${Date.now()}_${crypto.randomBytes(6).toString('hex')}${ext}`;
       const dest = await getPrivateBookPath(req.user._id, storageKey);
       await fs.mkdir(path.dirname(dest), { recursive: true });
       await fs.writeFile(dest, buf);
 
-      const chapters = extractBookChapters({ buffer: buf, format, title }).map((c) => ({
+      let coverKey = '';
+      let coverMime = '';
+      if (meta.coverBuffer) {
+        const savedCover = await saveCoverBufferForUser(req.user._id, meta.coverBuffer, meta.coverExt);
+        if (savedCover) {
+          coverKey = savedCover.coverKey;
+          coverMime = savedCover.coverMime;
+        }
+      }
+
+      const chapters = extractBookChapters({ buffer: buf, format, title: meta.title }).map((c) => ({
         index: c.index,
         title: c.title,
         wordCount: c.wordCount,
@@ -162,17 +225,19 @@ router.post('/books/scan-folder', async (req, res, next) => {
       }));
       const created = await ReadingBook.create({
         userId: req.user._id,
-        title,
-        author: 'Local Folder',
+        title: meta.title,
+        author: meta.author || 'Unknown Author',
         format,
         originalFilename: ent.name,
         storageKey,
         sizeBytes: check.sizeBytes,
+        coverKey,
+        coverMime,
         coverAccent: COVER_ACCENTS[imported.length % COVER_ACCENTS.length],
         chapters,
         totalPages: Math.max(1, chapters.length),
       });
-      imported.push(created.toObject());
+      imported.push(serializeBook(created));
     }
     res.json({ success: true, data: { importedCount: imported.length, imported } });
   } catch (err) {
@@ -187,7 +252,69 @@ router.get('/books/:id', async (req, res, next) => {
     const studies = await ReadingChapterStudy.find({ userId: req.user._id, bookId: book._id })
       .sort({ chapterIndex: 1 })
       .lean();
-    res.json({ success: true, data: { book, studies } });
+    res.json({ success: true, data: { book: serializeBook(book), studies } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/books/:id/cover', async (req, res) => {
+  try {
+    const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id }).lean();
+    if (!book || !book.coverKey) {
+      return res.status(404).json({ success: false, message: 'Cover not available.' });
+    }
+    const coverPath = await getPrivateBookPath(req.user._id, book.coverKey);
+    await fs.access(coverPath);
+    res.setHeader('Content-Type', book.coverMime || 'image/jpeg');
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.sendFile(coverPath);
+  } catch {
+    res.status(404).json({ success: false, message: 'Cover file missing on disk.' });
+  }
+});
+
+router.post('/books/:id/cover', upload.single('cover'), async (req, res, next) => {
+  try {
+    const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!book) return res.status(404).json({ success: false, message: 'Book not found.' });
+    if (!req.file?.buffer) {
+      return res.status(400).json({ success: false, message: 'Cover image file is required.' });
+    }
+    const savedCover = await saveCoverBufferForUser(req.user._id, req.file.buffer);
+    if (!savedCover) {
+      return res.status(400).json({ success: false, message: 'Cover must be a valid JPEG, PNG, or WebP image (<= 5 MB).' });
+    }
+    if (book.coverKey && book.coverKey !== savedCover.coverKey) {
+      const oldPath = await getPrivateBookPath(req.user._id, book.coverKey);
+      await fs.unlink(oldPath).catch(() => {});
+    }
+    book.coverKey = savedCover.coverKey;
+    book.coverMime = savedCover.coverMime;
+    await book.save();
+    res.json({ success: true, data: serializeBook(book) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/books/:id/metadata', async (req, res, next) => {
+  try {
+    const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!book) return res.status(404).json({ success: false, message: 'Book not found.' });
+    const { title, author } = req.body || {};
+    if (typeof title === 'string') {
+      const cleanTitle = title.trim().slice(0, 240);
+      if (!cleanTitle) {
+        return res.status(400).json({ success: false, message: 'Title cannot be empty.' });
+      }
+      book.title = cleanTitle;
+    }
+    if (typeof author === 'string') {
+      book.author = (author.trim() || 'Unknown Author').slice(0, 160);
+    }
+    await book.save();
+    res.json({ success: true, data: serializeBook(book) });
   } catch (err) {
     next(err);
   }
@@ -230,12 +357,28 @@ router.patch('/books/:id/position', async (req, res, next) => {
     const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id });
     if (!book) return res.status(404).json({ success: false, message: 'Book not found.' });
 
-    const { positionLocation, currentChapterIndex, currentPage, totalPages, progressPct, addedSeconds, status } = req.body || {};
+    const {
+      positionLocation,
+      currentChapterIndex,
+      currentPage,
+      totalPages,
+      progressPct,
+      addedSeconds,
+      status,
+      zoomLevel,
+      fontSizePx,
+    } = req.body || {};
     if (positionLocation !== undefined) book.positionLocation = String(positionLocation).slice(0, 500);
     if (currentChapterIndex !== undefined) book.currentChapterIndex = Math.max(0, Number(currentChapterIndex) || 0);
     if (currentPage !== undefined) book.currentPage = Math.max(1, Number(currentPage) || 1);
     if (totalPages !== undefined) book.totalPages = Math.max(1, Number(totalPages) || 1);
     if (progressPct !== undefined) book.progressPct = Math.max(0, Math.min(100, Number(progressPct) || 0));
+    if (zoomLevel !== undefined && Number.isFinite(Number(zoomLevel))) {
+      book.zoomLevel = Math.max(0.6, Math.min(2.5, Number(zoomLevel)));
+    }
+    if (fontSizePx !== undefined && Number.isFinite(Number(fontSizePx))) {
+      book.fontSizePx = Math.max(13, Math.min(28, Number(fontSizePx)));
+    }
     if (['to_read', 'reading', 'done'].includes(status)) book.status = status;
     else if (book.status === 'to_read') book.status = 'reading';
 
@@ -246,7 +389,7 @@ router.patch('/books/:id/position', async (req, res, next) => {
     }
     book.lastOpenedAt = new Date();
     await book.save();
-    res.json({ success: true, data: book.toObject() });
+    res.json({ success: true, data: serializeBook(book) });
   } catch (err) {
     next(err);
   }
@@ -361,6 +504,10 @@ router.delete('/books/:id', async (req, res, next) => {
     await ReadingChapterStudy.deleteMany({ userId: req.user._id, bookId: book._id });
     const fullPath = await getPrivateBookPath(req.user._id, book.storageKey);
     await fs.unlink(fullPath).catch(() => {});
+    if (book.coverKey) {
+      const coverPath = await getPrivateBookPath(req.user._id, book.coverKey);
+      await fs.unlink(coverPath).catch(() => {});
+    }
     res.json({ success: true, data: { deleted: true } });
   } catch (err) {
     next(err);

@@ -52,6 +52,8 @@ const readingBookSchema = new mongoose.Schema(
     originalFilename: { type: String, required: true },
     storageKey: { type: String, required: true }, // relative inside private_storage/books/<userId>/
     sizeBytes: { type: Number, default: 0 },
+    coverKey: { type: String, default: '' },
+    coverMime: { type: String, default: '' },
     coverAccent: { type: String, default: '#6366f1' },
     status: {
       type: String,
@@ -64,6 +66,8 @@ const readingBookSchema = new mongoose.Schema(
     currentPage: { type: Number, default: 1 },
     totalPages: { type: Number, default: 1 },
     progressPct: { type: Number, min: 0, max: 100, default: 0 },
+    zoomLevel: { type: Number, min: 0.6, max: 2.5, default: 1.0 },
+    fontSizePx: { type: Number, min: 13, max: 28, default: null },
     totalReadSec: { type: Number, default: 0 },
     lastOpenedAt: { type: Date, default: null },
     chapters: { type: [chapterMetaSchema], default: [] },

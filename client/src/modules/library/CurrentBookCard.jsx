@@ -55,6 +55,11 @@ export default function CurrentBookCard() {
           <div className="text-sm font-semibold text-[var(--text-primary)] truncate">
             {currentBook.title}
           </div>
+          {currentBook.author && currentBook.author !== 'Unknown Author' && (
+            <div className="text-xs text-[var(--text-muted)] truncate">
+              {currentBook.author}
+            </div>
+          )}
           <div className="w-full h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
             <div
               className="h-full bg-[var(--accent)] rounded-full transition-all"
@@ -75,7 +80,7 @@ export default function CurrentBookCard() {
       )}
 
       <Link
-        to="/reading"
+        to={currentBook ? `/reading/${currentBook._id}` : '/reading'}
         className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
       >
         <span>{currentBook ? 'Continue Reading' : 'Open Reading'}</span>

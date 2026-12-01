@@ -1,5 +1,5 @@
-import zlib from 'node:zlib';
 import * as cheerio from 'cheerio';
+import { parseZipCentralDirectory, readZipEntry } from './bookMetadataExtractor.js';
 
 /**
  * Splits plain text into chapters using "Chapter N" headings or ~2,200-word sections.
@@ -51,50 +51,26 @@ export function extractChaptersFromTxt(rawText, fallbackTitle = 'Book') {
 }
 
 /**
- * Lightweight zero-dependency ZIP local-file-header reader for EPUB XHTML chapter text extraction.
+ * ZIP Central Directory reader for EPUB XHTML chapter text extraction.
  */
 export function extractChaptersFromEpubBuffer(buffer, fallbackTitle = 'EPUB Book') {
   const entries = [];
-  let offset = 0;
-  while (offset + 30 < buffer.length) {
-    const sig = buffer.readUInt32LE(offset);
-    if (sig !== 0x04034b50) {
-      offset += 1;
+  const zipEntries = parseZipCentralDirectory(buffer);
+  for (const zipEntry of zipEntries) {
+    if (!/\.(xhtml|html|htm)$/i.test(zipEntry.name) || /nav|toc|cover/i.test(zipEntry.name)) {
       continue;
     }
-    const compression = buffer.readUInt16LE(offset + 8);
-    const compSize = buffer.readUInt32LE(offset + 18);
-    const nameLen = buffer.readUInt16LE(offset + 26);
-    const extraLen = buffer.readUInt16LE(offset + 28);
-    const nameStart = offset + 30;
-    const name = buffer.subarray(nameStart, nameStart + nameLen).toString('utf8');
-    const dataStart = nameStart + nameLen + extraLen;
-
-    if (compSize > 0 && dataStart + compSize <= buffer.length) {
-      if (/\.(xhtml|html|htm)$/i.test(name) && !/nav|toc|cover/i.test(name)) {
-        try {
-          const compressed = buffer.subarray(dataStart, dataStart + compSize);
-          const raw =
-            compression === 0
-              ? compressed
-              : compression === 8
-              ? zlib.inflateRawSync(compressed)
-              : null;
-          if (raw) {
-            const $ = cheerio.load(raw.toString('utf8'));
-            const title = ($('h1,h2,title').first().text() || '').trim().slice(0, 120);
-            const text = $('body').text().replace(/\s+/g, ' ').trim();
-            if (text.length >= 60) {
-              entries.push({ name, title, text });
-            }
-          }
-        } catch {
-          // Skip malformed/encrypted zip entries safely
-        }
+    try {
+      const raw = readZipEntry(buffer, zipEntry);
+      if (!raw) continue;
+      const $ = cheerio.load(raw.toString('utf8'));
+      const title = ($('h1,h2,title').first().text() || '').trim().slice(0, 120);
+      const text = $('body').text().replace(/\s+/g, ' ').trim();
+      if (text.length >= 60) {
+        entries.push({ name: zipEntry.name, title, text });
       }
-      offset = dataStart + compSize;
-    } else {
-      offset += 4;
+    } catch {
+      // Skip malformed/encrypted zip entries safely
     }
   }
 

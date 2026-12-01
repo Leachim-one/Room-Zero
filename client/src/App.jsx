@@ -232,6 +232,30 @@ export default function App() {
                             </ErrorBoundary>
                           }
                         />
+                        <Route
+                          path="reading/:bookId"
+                          element={
+                            <ErrorBoundary name="Reading">
+                              <ModuleRouteGuard moduleId="library">
+                                <Suspense fallback={<ModuleRouteFallback />}>
+                                  <LibraryPage />
+                                </Suspense>
+                              </ModuleRouteGuard>
+                            </ErrorBoundary>
+                          }
+                        />
+                        <Route
+                          path="reading/:bookId/study/:chapterIndex"
+                          element={
+                            <ErrorBoundary name="Reading">
+                              <ModuleRouteGuard moduleId="library">
+                                <Suspense fallback={<ModuleRouteFallback />}>
+                                  <LibraryPage />
+                                </Suspense>
+                              </ModuleRouteGuard>
+                            </ErrorBoundary>
+                          }
+                        />
                         <Route path="library" element={<Navigate to="/reading" replace />} />
                         <Route
                           path="scent-guide"
