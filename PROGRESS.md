@@ -1,21 +1,25 @@
-# Autonomous Overnight Execution Progress
+# Autonomous Growth Suite Progress (`PROGRESS.md`)
 
-- **Branch:** `auto/overnight-run`
-- **Baseline:** `aab5d0e`
-- **Current Phase:** **A10 COMPLETE (100%)**
-- **Last Completed Phase:** **A10** (Final Verification, Screenshot Audit & `MORNING_REPORT.md`)
+- **Branch**: `auto/growth-suite`
+- **Current Phase**: P0 complete → Starting P1 (Foundations)
+- **Last Green Commit**: `e72b725` (pre-P0 baseline from Phase 3)
 
-## Phase Tracker
-| Phase | Scope | Status | Commit | Notes |
-|---|---|---|---|---|
-| A0 | Codebase Audit & Plan | DONE | `fa1c0e7` | `AUDIT.md`, `OPEN_QUESTIONS.md`, `reports/A0.md` |
-| A1 | `M3` Unified AI Gateway & `TELEGRAM_DRY_RUN` | DONE | `e2cb7ab` | Failover, circuit breaker, `/api/v1/ai/health` |
-| A2 | `M1, M2, M4, M5, M6, M7` CS Mentor Intelligence | DONE | `962ae80` | Answer-first classifier, timers, cadence, memory, certs |
-| A3 | `M8, M12` Career Navigator & LinkedIn Review | DONE | `58a6f89` | 6-dimension rubric, M8 11-hustle list, PDF review |
-| A4 | `M9` CS Build Page World-Standards | DONE | `b34d958` | `BUILD_STANDARDS.md`, GitHub inspector, readiness meter |
-| A5 | `M10` Online Opportunities (4th CS Page) | DONE | `c803824` | NDPA 2023 / APDP, OSM leads, site audit, NGN/XOF guide |
-| A6 | `M11, M13, M7` Telegram Routines & Two-Way Bot | DONE | `2e4a99c` | >=7h sleep scheduler, wake/night greetings, timers |
-| A7 | `M14` Crucible Index & Dashboard Redesign | DONE | `8be6cc9` | Multi-module Crucible Index, recovery guardrail |
-| A8 | `M15` Global UI Refresh (Design Tokens) | DONE | `be76d96` | Typography, palette, focus/motion safety |
-| A9 | `M16` Cardio GPS Accuracy & Retry/Recalibrate | DONE | `ea3bf8c` | 50m lock gate, 1500m/12m/s jump guard, Retry/Recalibrate |
-| A10 | Final Verification, Screenshots & Morning Report | DONE | *(final commit)* | 51/51 server, 10/10 E2E, 44/44 screenshots, `MORNING_REPORT.md` |
+## Phase Checklist
+- [x] **P0**: Quick Audit & Integration Plan (`AUDIT.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`, `reports/P0.md`)
+- [ ] **P1**: Foundations (nav `first/middle/last` desktop+mobile invariant, P1 security utilities, notification catalog sources, reset registry)
+- [ ] **P2**: Motivation Engine upgrade (encrypted Reasons Vault, Groq+fallback composer, tone guard, exhaustion tactical retreat, Wisdom Library, `/motivate`)
+- [ ] **P3**: Ventures upgrade (Ventures rename, 14-chapter PDF structure, Rebase Plan, capacity check, pause-switch confirmation, Nigeria/Benin Perfume research)
+- [ ] **P4**: Treasury (encrypted integer minor units, NGN/XOF, reason tags, Family Goals, Telegram `/finance` + masked mode + inline buttons, Calendar daily spending report)
+- [ ] **P5**: Calendar Search (internal resolver, Gregorian computus movable feasts, Nigeria + Benin public holidays, external fallback)
+- [ ] **P6**: Cardio Extension (opt-in Live Tracking, turn-by-turn voice nav, off-route auto-reroute, distance alarm, platform-independent core + GPX simulator tests)
+- [ ] **P7**: Languages, Igbo (Gemini voice provider + cache, 300+ tone-marked vocab, scalable deduplicated shadowing bank, pronunciation check/fallback, Unverified badges)
+- [ ] **P8**: Reading (EPUB/PDF/TXT private upload + File System Access API, `epub.js`/`pdf.js` reader, chapter quiz/teaching/exercises/moral pipeline + AI privacy toggle)
+- [ ] **P9**: Scent Guide (verified 3,500–35,000 NGN tiered catalogue with sources & dates, filters, wishlist/owned/compliments, Treasury Myself budget link)
+- [ ] **P10**: Performance & Security pass (code-splitting, SW shell/SWR, compression, offline queue, Helmet CSP/HSTS, IDOR/SSRF/upload/prompt-injection checks, `SECURITY.md`, `PERFORMANCE.md`)
+- [ ] **P11**: Final Regression & `MORNING_REPORT.md`
+
+## How to Resume
+1. `git checkout auto/growth-suite`
+2. Check this file and the latest `reports/P*.md`
+3. Run `npm run test:client` and `cd server; $env:TELEGRAM_DRY_RUN='true'; node --test --test-force-exit test/*.test.js`
+4. Continue from the next unchecked phase above.

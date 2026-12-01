@@ -1,12 +1,11 @@
-# Open Questions Collected During Overnight Run
+# Open Questions for Michael (`OPEN_QUESTIONS.md`)
 
-These non-blocking questions came up while choosing safe sensible defaults across Phases A1–A10 (every default chosen is documented in `DECISIONS.md`):
-
-1. **Optional Extra AI & PageSpeed API Keys (`server/.env`)**:
-   - The unified AI gateway (`server/src/services/aiGateway.service.js`) is wired for Groq primary models (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `allam-2-7b`) and supports optional free-tier fallback keys (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY`, `COHERE_API_KEY`) plus optional `PAGESPEED_API_KEY` for Online Opportunities site audits. The app boots and passes all tests cleanly with Groq-only. Do you want to add any of those optional keys in `server/.env`?
-2. **`cs.opportunities` Default Feature Toggle State**:
-   - The 4th CS Track view (`Online Opportunities`) is registered orthogonally in the Settings feature-toggle registry (`cs.opportunities`) and currently defaults to **enabled** so it is visible right away. Would you prefer it enabled by default or turned off until needed?
-3. **Telegram Routine Windows & Internship Schedule**:
-   - Default wake/morning plan, night wind-down, and internship busy-block presets are editable in Settings -> Telegram Hub, while enforcing a deterministic `>= 7 hours` (420 min) minimum sleep gap. Do you want to tweak your exact weekday internship commute/work hours or check-in times in Settings once you review the branch?
-4. **Testing Outdoor Cardio GPS on Smartphone vs Desktop**:
-   - Desktop browsers without hardware GPS fall back to coarse IP location (often `> 50m` or offset by several km). Phase A9 blocks outdoor starts on coarse fixes (`> 50m`) and lets you click `"Retry location"` or `"Set my start point on the map"`. For live outdoor testing on your phone over Wi-Fi, modern mobile browsers still require HTTPS (`ngrok` / Cloudflare Tunnel) rather than plain LAN `http://`.
+1. **`docs/AI_META_ADS.pdf` file**: The file was not found in the workspace. When you drop `AI_META_ADS.pdf` into `docs/AI_META_ADS.pdf` (or paste Chapters 4–14 inside Ventures → Chapters → Import), the Venture chapter slots will attach it directly.
+2. **Dedicated Production Keys (`server/.env`)**: Before production deployment, please generate and add:
+   - `TREASURY_ENCRYPTION_KEY` (64-char hex for dedicated AES-256-GCM field encryption)
+   - `GEMINI_API_KEY` (for Gemini Igbo speech & audio pronunciation checks)
+   - `TELEGRAM_WEBHOOK_SECRET` and `TELEGRAM_ALLOWED_USER_IDS` (if switching Telegram from polling to webhook)
+   - `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (for browser Web Push)
+3. **Treasury Rename Preference**: Treasury is currently labelled **Treasury** with `/finance` on Telegram. Let me know if you want the navbar label renamed (e.g., `Finances` or `Vault`).
+4. **`@thepawnwise` Takeaways**: Because scraping YouTube without your curated selection can miss what resonates with you (and we never fabricate quotes), the Wisdom Library ships with a clean `@thepawnwise` note importer so you can paste your favourite video links and takeaways directly.
+5. **Nigerian Bank Linking**: No third-party bank aggregator (Mono/Okra) is wired due to business KYB fees and credential-sharing risks. Confirm if you ever want to evaluate one later; meanwhile bank-alert paste, Telegram `/finance` forward, and CSV import work across all Nigerian banks and wallets.
