@@ -5,6 +5,7 @@ import { MotivationSetting } from '../motivation/MotivationSetting.model.js';
 import { MotivationDelivery } from '../motivation/MotivationDelivery.model.js';
 import { MotivationVault } from '../motivation/MotivationVault.model.js';
 import { MotivationWisdom } from '../motivation/MotivationWisdom.model.js';
+import { MotivationLog } from '../motivation/MotivationLog.model.js';
 import { ConquestTrack } from '../conquest/ConquestTrack.model.js';
 import { TrackStep } from '../conquest/TrackStep.model.js';
 import { TrackCheckpoint } from '../conquest/TrackCheckpoint.model.js';
@@ -52,6 +53,7 @@ registerGrowthResetScope('motivation', {
     { key: 'MotivationDelivery', model: MotivationDelivery },
     { key: 'MotivationVault', model: MotivationVault },
     { key: 'MotivationWisdom', model: MotivationWisdom },
+    { key: 'MotivationLog', model: MotivationLog },
   ],
 });
 

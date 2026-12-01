@@ -624,11 +624,9 @@ export async function triggerMotivationEvent({
     );
   }
 
-  // Channel delivery: In-App + Web Push (VAPID via existing provider) + Optional Telegram
+  // Channel delivery: In-app Motivation notification center removed (Telegram-only mode)
   const channelsAttempted = [];
-  const wantsInApp = requestedChannels
-    ? requestedChannels.includes('inApp')
-    : setting.channels?.inApp !== false;
+  const wantsInApp = false;
   const wantsWebPush = requestedChannels
     ? requestedChannels.includes('webPush')
     : Boolean(setting.channels?.webPush);
@@ -636,18 +634,13 @@ export async function triggerMotivationEvent({
     ? requestedChannels.includes('telegram')
     : Boolean(setting.channels?.telegram);
 
+  channelsAttempted.push({
+    channel: 'inApp',
+    status: 'skipped_removed',
+    detail: 'In-app Motivation Center removed; motivation delivers via Telegram only.',
+  });
   if (wantsInApp) {
-    channelsAttempted.push({
-      channel: 'inApp',
-      status: 'delivered',
-      detail: 'Stored in In-App Notification Center',
-    });
-  } else {
-    channelsAttempted.push({
-      channel: 'inApp',
-      status: 'skipped_disabled',
-      detail: 'In-app motivation channel disabled',
-    });
+    // unreachable guard preserved cleanly
   }
 
   if (wantsWebPush) {

@@ -3,7 +3,6 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
-import MotivationNotificationBell from '../modules/motivation/MotivationNotificationBell';
 import { ThemeToggle } from './ThemeToggle';
 import { LogOut, Settings } from 'lucide-react';
 import {
@@ -127,8 +126,6 @@ export function AppHeader({ isGameActive = false }) {
               </span>
             </div>
           )}
-
-          {user && <MotivationNotificationBell />}
 
           <div data-testid="theme-toggle" className="shrink-0">
             <ThemeToggle />

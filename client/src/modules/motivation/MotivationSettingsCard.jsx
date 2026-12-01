@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { Flame, ShieldCheck, SlidersHorizontal, ArrowUpRight } from 'lucide-react';
+import { Flame, ShieldCheck } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import { MOTIVATION_CHANGED_EVENT } from './TodaysWhyWidget';
@@ -263,54 +262,33 @@ export default function MotivationSettingsCard() {
             </div>
 
             <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2">
-              <div className="text-xs font-bold text-[var(--text-primary)]">Delivery Channels</div>
-              {[
-                ['inApp', 'In-App Notification Center', true],
-                [
-                  'webPush',
-                  `Web Push (VAPID ${capabilities?.webPush?.ready ? 'Ready' : 'Needs server keys'})`,
-                  true,
-                ],
-                [
-                  'telegram',
-                  `Telegram (Optional · ${capabilities?.telegram?.ready ? 'Bot configured' : 'Set bot token'})`,
-                  true,
-                ],
-              ].map(([chKey, chLabel]) => (
-                <div key={chKey} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[var(--text-secondary)]">{chLabel}</span>
-                  <TogglePill
-                    checked={Boolean(settings.channels?.[chKey])}
-                    disabled={saving}
-                    onClick={() =>
-                      patchSettings({
-                        channels: {
-                          ...settings.channels,
-                          [chKey]: !settings.channels?.[chKey],
-                        },
-                      })
-                    }
-                    testId={`motivation-channel-${chKey}`}
-                    label={`Toggle ${chLabel}`}
-                  />
-                </div>
-              ))}
+              <div className="text-xs font-bold text-[var(--text-primary)]">Telegram Delivery</div>
+              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                Motivation messages deliver exclusively to your linked Telegram bot ({capabilities?.telegram?.ready ? 'Bot configured' : 'Set bot token'}) during non-quiet hours. Messages are never displayed inside the web app.
+              </p>
+              <div className="flex items-center justify-between gap-2 text-xs pt-1">
+                <span className="text-[var(--text-secondary)]">Telegram scheduled nudges</span>
+                <TogglePill
+                  checked={Boolean(settings.channels?.telegram)}
+                  disabled={saving}
+                  onClick={() =>
+                    patchSettings({
+                      channels: {
+                        telegram: !settings.channels?.telegram,
+                      },
+                    })
+                  }
+                  testId="motivation-channel-telegram"
+                  label="Toggle Telegram delivery"
+                />
+              </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <span className="text-xs text-[var(--text-muted)]">
-              14-day no-repeat protection active across all 40+ messages.
+              90-day uniqueness guarantee active. Scheduled &amp; "Motivate me" pushes route directly to Telegram.
             </span>
-            <Link
-              to="/motivation"
-              data-testid="settings-open-motivation-admin"
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors no-underline"
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-              <span>Manage Anchors &amp; Messages</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
       )}
