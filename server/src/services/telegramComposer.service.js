@@ -71,11 +71,35 @@ export const TELEGRAM_SOURCES = Object.freeze({
   }),
   motivation: Object.freeze({
     key: 'motivation',
-    label: 'Motivation Engine',
-    bracket: '[Room Zero Why]',
+    label: 'Motivation',
+    bracket: '[Motivation]',
     toggleKey: 'encouragement',
     featureId: null,
     defaultPath: '/',
+  }),
+  ventures: Object.freeze({
+    key: 'ventures',
+    label: 'Ventures',
+    bracket: '[Ventures]',
+    toggleKey: 'encouragement',
+    featureId: null,
+    defaultPath: '/ventures',
+  }),
+  treasury: Object.freeze({
+    key: 'treasury',
+    label: 'Treasury',
+    bracket: '[Treasury]',
+    toggleKey: 'encouragement',
+    featureId: null,
+    defaultPath: '/treasury',
+  }),
+  reading: Object.freeze({
+    key: 'reading',
+    label: 'Reading',
+    bracket: '[Reading]',
+    toggleKey: 'encouragement',
+    featureId: null,
+    defaultPath: '/reading',
   }),
 });
 
@@ -87,7 +111,7 @@ export function formatSourceTitle(source = 'cs_track', title = '') {
   const meta = getTelegramSourceMeta(source);
   const cleanTitle = String(title || '').trim();
   if (!cleanTitle) return meta.bracket;
-  if (/^\[(Body Forge|Calendar|Chess Lab|CS Track|Languages|Prayer|North Star|Room Zero[^\]]*)\]/i.test(cleanTitle)) {
+  if (/^\[(Body Forge|Calendar|Chess Lab|CS Track|Languages|Prayer|North Star|Motivation|Ventures|Treasury|Reading|Room Zero[^\]]*)\]/i.test(cleanTitle)) {
     return cleanTitle;
   }
   return `${meta.bracket} ${cleanTitle}`;

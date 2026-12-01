@@ -4,6 +4,7 @@ import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
+import { resolveMobileNavItems } from '../modules/navigation/moduleRegistry';
 import { AppHeader } from '../components/AppHeader';
 import { BottomSheet, ListRow } from '../components/ui';
 import {
@@ -54,23 +55,12 @@ export const RootLayout = () => {
   const [moreOpen, setMoreOpen] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
-  // Adaptive 5-slot mobile navigation: shows direct tabs when <= 5 modules are enabled,
-  // or top 4 primary modules + "More" bottom sheet when > 5 modules are enabled (guarantees >= 44px targets & 12px labels at 320px).
-  const { primaryMobileItems, overflowMobileItems } = useMemo(() => {
-    if (visibleNavItems.length <= 5) {
-      return { primaryMobileItems: visibleNavItems, overflowMobileItems: [] };
-    }
-    const chosen = [];
-    for (const id of MOBILE_PRIMARY_PRIORITY) {
-      if (chosen.length >= 4) break;
-      const found = visibleNavItems.find((item) => item.id === id);
-      if (found) chosen.push(found);
-    }
-    const chosenIds = new Set(chosen.map((c) => c.id));
-    const orderedPrimary = visibleNavItems.filter((item) => chosenIds.has(item.id));
-    const overflow = visibleNavItems.filter((item) => !chosenIds.has(item.id));
-    return { primaryMobileItems: orderedPrimary, overflowMobileItems: overflow };
-  }, [visibleNavItems]);
+  // Mobile bottom nav strictly enforces NAVIGATION INVARIANT:
+  // Dashboard first, up to 3 middle items, "More" immediately before Calendar (when > 3 middle items), Calendar last.
+  const { barSlots, overflowMobileItems } = useMemo(
+    () => resolveMobileNavItems(visibleNavItems),
+    [visibleNavItems]
+  );
 
   const isOverflowRouteActive = useMemo(() => {
     if (location.pathname.startsWith('/settings')) return true;
@@ -194,7 +184,27 @@ export const RootLayout = () => {
           aria-label="Mobile workspace navigation"
           className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-surface)] border-t border-[var(--border-subtle)] px-1 pt-1 pb-[calc(4px+var(--safe-bottom))] min-h-[var(--bottom-nav-h)] flex items-stretch justify-around shrink-0"
         >
-          {primaryMobileItems.map((item) => {
+          {barSlots.map((slot) => {
+            if (slot.kind === 'more') {
+              return (
+                <button
+                  key="more"
+                  type="button"
+                  data-testid="mobile-nav-more"
+                  aria-expanded={moreOpen}
+                  onClick={() => setMoreOpen(true)}
+                  className={`flex-1 min-w-[44px] min-h-[52px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-[10px] text-xs leading-tight whitespace-nowrap select-none cursor-pointer transition-colors ${
+                    isOverflowRouteActive || moreOpen
+                      ? 'text-[var(--accent-text)] font-semibold'
+                      : 'text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <MoreHorizontal className="w-5 h-5" strokeWidth={isOverflowRouteActive ? 2.1 : 1.75} />
+                  <span>More</span>
+                </button>
+              );
+            }
+            const item = slot.item;
             const IconComp = MOBILE_ICON_MAP[item.iconName] || Activity;
             const showCsBadge =
               item.badgeKey === 'csUnread' &&
@@ -227,23 +237,6 @@ export const RootLayout = () => {
               </NavLink>
             );
           })}
-
-          {overflowMobileItems.length > 0 && (
-            <button
-              type="button"
-              data-testid="mobile-nav-more"
-              aria-expanded={moreOpen}
-              onClick={() => setMoreOpen(true)}
-              className={`flex-1 min-w-[44px] min-h-[52px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-[10px] text-xs leading-tight whitespace-nowrap select-none cursor-pointer transition-colors ${
-                isOverflowRouteActive || moreOpen
-                  ? 'text-[var(--accent-text)] font-semibold'
-                  : 'text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <MoreHorizontal className="w-5 h-5" strokeWidth={isOverflowRouteActive ? 2.1 : 1.75} />
-              <span>More</span>
-            </button>
-          )}
         </nav>
       )}
 

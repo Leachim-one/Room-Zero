@@ -11,6 +11,7 @@ import {
   getDefaultExpansionFlags,
   resolveModules,
   resolveNavItems,
+  resolveMobileNavItems,
 } from '../src/modules/navigation/moduleRegistry.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -358,6 +359,61 @@ describe('Phase 1 Client Navigation Registry & Module Switches', () => {
         source.includes(`moduleId="${moduleId}"`),
         `Route for ${moduleId} must be guarded by ModuleRouteGuard`
       );
+    }
+  });
+
+  test('MOBILE NAVIGATION INVARIANT: Dashboard first, <=3 middle items, More immediately before Calendar, Calendar ALWAYS last across all 512 combos', () => {
+    const existingToggles = ['drills', 'languages', 'bodyweight', 'chess'];
+    const expansionToggles = [
+      'module.conquest',
+      'module.library',
+      'module.scent_lab',
+      'module.treasury',
+      'languages.igbo',
+    ];
+    const total = 1 << (existingToggles.length + expansionToggles.length);
+    for (let mask = 0; mask < total; mask += 1) {
+      const existingDisabledIds = [];
+      for (let i = 0; i < existingToggles.length; i += 1) {
+        if (!(mask & (1 << i))) existingDisabledIds.push(existingToggles[i]);
+      }
+      const expansionFlags = {};
+      for (let j = 0; j < expansionToggles.length; j += 1) {
+        const key = expansionToggles[j];
+        const on = Boolean(mask & (1 << (existingToggles.length + j)));
+        if (key === 'languages.igbo') {
+          if (!on) existingDisabledIds.push('languages.igbo');
+        } else {
+          expansionFlags[key] = on;
+        }
+      }
+
+      const navItems = resolveNavItems(MODULE_REGISTRY, { existingDisabledIds, expansionFlags });
+      for (const item of navItems) {
+        assert.ok(['first', 'middle', 'last'].includes(item.position), `Missing position on ${item.id}`);
+      }
+
+      const mobile = resolveMobileNavItems(navItems);
+      assert.equal(mobile.barSlots[0].kind, 'route');
+      assert.equal(mobile.barSlots[0].item.id, 'dashboard', `Mask ${mask}: mobile slot 0 must be dashboard`);
+      assert.equal(mobile.barSlots[mobile.barSlots.length - 1].kind, 'route');
+      assert.equal(
+        mobile.barSlots[mobile.barSlots.length - 1].item.id,
+        'calendar',
+        `Mask ${mask}: mobile final slot must be calendar`
+      );
+      assert.ok(mobile.middleDirectItems.length <= 3);
+      if (mobile.hasMore) {
+        assert.equal(
+          mobile.barSlots[mobile.barSlots.length - 2].kind,
+          'more',
+          `Mask ${mask}: More slot must sit immediately before Calendar`
+        );
+        assert.ok(
+          mobile.overflowMobileItems.every((m) => m.position === 'middle'),
+          `Mask ${mask}: More sheet must contain only middle items`
+        );
+      }
     }
   });
 });

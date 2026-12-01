@@ -1,0 +1,93 @@
+import { ModulePreference } from './ModulePreference.model.js';
+import { WhyAnchor } from '../motivation/WhyAnchor.model.js';
+import { MotivationMessage } from '../motivation/MotivationMessage.model.js';
+import { MotivationSetting } from '../motivation/MotivationSetting.model.js';
+import { MotivationDelivery } from '../motivation/MotivationDelivery.model.js';
+import { ConquestTrack } from '../conquest/ConquestTrack.model.js';
+import { TrackStep } from '../conquest/TrackStep.model.js';
+import { TrackCheckpoint } from '../conquest/TrackCheckpoint.model.js';
+import { ConquestDailyLog } from '../conquest/ConquestDailyLog.model.js';
+import { MetaAdsLead } from '../conquest/MetaAdsLead.model.js';
+import { MetaAdsTemplate } from '../conquest/MetaAdsTemplate.model.js';
+import { MetaAdsJob } from '../conquest/MetaAdsJob.model.js';
+import { MetaAdsPriceMenu } from '../conquest/MetaAdsPriceMenu.model.js';
+import { TrackCalendarEvent } from '../conquest/TrackCalendarEvent.model.js';
+import { TreasuryIncomeQueue } from '../conquest/TreasuryIncomeQueue.model.js';
+
+/**
+ * Central Growth Suite Reset Registry.
+ * Each new module (P2-P9) registers its user-scoped models here so scoped resets
+ * and "Reset Everything" cleanly wipe user data without ever touching global seeds.
+ */
+const GROWTH_RESET_SCOPES = new Map();
+
+export function registerGrowthResetScope(scopeKey, { name, models = [], extraReset = null }) {
+  GROWTH_RESET_SCOPES.set(scopeKey, { key: scopeKey, name, models, extraReset });
+}
+
+registerGrowthResetScope('motivation', {
+  name: 'Motivation Engine',
+  models: [
+    { key: 'WhyAnchor', model: WhyAnchor },
+    { key: 'MotivationMessage', model: MotivationMessage },
+    { key: 'MotivationSetting', model: MotivationSetting },
+    { key: 'MotivationDelivery', model: MotivationDelivery },
+  ],
+});
+
+registerGrowthResetScope('ventures', {
+  name: 'Ventures (AI Meta Ads & Perfume E-commerce)',
+  models: [
+    { key: 'ConquestTrack', model: ConquestTrack },
+    { key: 'TrackStep', model: TrackStep },
+    { key: 'TrackCheckpoint', model: TrackCheckpoint },
+    { key: 'ConquestDailyLog', model: ConquestDailyLog },
+    { key: 'MetaAdsLead', model: MetaAdsLead },
+    { key: 'MetaAdsTemplate', model: MetaAdsTemplate },
+    { key: 'MetaAdsJob', model: MetaAdsJob },
+    { key: 'MetaAdsPriceMenu', model: MetaAdsPriceMenu },
+    { key: 'TrackCalendarEvent', model: TrackCalendarEvent },
+    { key: 'TreasuryIncomeQueue', model: TreasuryIncomeQueue },
+  ],
+});
+
+export function listGrowthResetScopes() {
+  return [...GROWTH_RESET_SCOPES.keys()];
+}
+
+export async function resetGrowthScope(scopeKey, userId) {
+  const normalized = scopeKey === 'conquest' ? 'ventures' : scopeKey === 'library' ? 'reading' : scopeKey === 'scent_lab' ? 'scent_guide' : scopeKey;
+  const entry = GROWTH_RESET_SCOPES.get(normalized);
+  if (!entry) return null;
+
+  const summary = {};
+  const results = await Promise.all(
+    entry.models.map(({ model, userField = 'userId' }) =>
+      model.deleteMany({ [userField]: userId })
+    )
+  );
+  entry.models.forEach(({ key }, idx) => {
+    summary[key] = results[idx]?.deletedCount || 0;
+  });
+
+  if (typeof entry.extraReset === 'function') {
+    const extra = await entry.extraReset(userId);
+    if (extra && typeof extra === 'object') Object.assign(summary, extra);
+  }
+  return summary;
+}
+
+export async function resetAllGrowthScopes(userId, { resetSettings = false } = {}) {
+  const summary = {};
+  for (const key of GROWTH_RESET_SCOPES.keys()) {
+    const res = await resetGrowthScope(key, userId);
+    Object.assign(summary, res || {});
+  }
+  if (resetSettings) {
+    const mpRes = await ModulePreference.deleteMany({ userId });
+    summary.ModulePreference = mpRes.deletedCount || 0;
+  } else {
+    summary.ModulePreference = 'Preserved';
+  }
+  return summary;
+}

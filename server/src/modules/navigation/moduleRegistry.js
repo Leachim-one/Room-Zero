@@ -4,37 +4,38 @@ import {
   normalizeFeatureId,
 } from '../../config/featureRegistry.js';
 
-/**
- * Wraps existing navbar entries from featureRegistry.js without changing their
- * labels, icons, routes, order, or behavior. Dashboard is pinned first; Calendar is pinned last.
- */
 function wrapExistingNavModules() {
-  const coreWrapped = CORE_NAV_ENTRIES.map((entry) => ({
-    id: entry.id,
-    key: entry.key,
-    label: entry.label,
-    shortLabel: entry.shortLabel,
-    mobileLabel: entry.mobileLabel,
-    icon: entry.iconName,
-    iconName: entry.iconName,
-    route: entry.route,
-    end: Boolean(entry.end),
-    order: entry.order,
-    pinned: entry.id === 'dashboard' ? 'first' : entry.id === 'calendar' ? 'last' : null,
-    placeAfter: null,
-    placeBefore: null,
-    flagKey: null,
-    defaultEnabled: true,
-    enabled: true,
-    inNavbar: true,
-    parent: null,
-    source: 'existing',
-    toggleable: false,
-    badgeKey: entry.badgeKey || null,
-    description: null,
-    category: 'Core',
-    phase: 'Core',
-  }));
+  const coreWrapped = CORE_NAV_ENTRIES.map((entry) => {
+    const position =
+      entry.id === 'dashboard' ? 'first' : entry.id === 'calendar' ? 'last' : 'middle';
+    return {
+      id: entry.id,
+      key: entry.key,
+      label: entry.label,
+      shortLabel: entry.shortLabel,
+      mobileLabel: entry.mobileLabel,
+      icon: entry.iconName,
+      iconName: entry.iconName,
+      route: entry.route,
+      end: Boolean(entry.end),
+      order: entry.order,
+      position,
+      pinned: position === 'middle' ? null : position,
+      placeAfter: null,
+      placeBefore: null,
+      flagKey: null,
+      defaultEnabled: true,
+      enabled: true,
+      inNavbar: true,
+      parent: null,
+      source: 'existing',
+      toggleable: false,
+      badgeKey: entry.badgeKey || null,
+      description: null,
+      category: 'Core',
+      phase: 'Core',
+    };
+  });
 
   const featureWrapped = FEATURE_REGISTRY.filter((f) => Boolean(f.navEntry)).map((f) => ({
     id: f.id,
@@ -47,6 +48,7 @@ function wrapExistingNavModules() {
     route: f.navEntry.route,
     end: Boolean(f.navEntry.end),
     order: f.navEntry.order,
+    position: 'middle',
     pinned: null,
     placeAfter: null,
     placeBefore: null,
@@ -68,25 +70,20 @@ function wrapExistingNavModules() {
 
 export const EXISTING_NAV_MODULES = Object.freeze(wrapExistingNavModules());
 
-/**
- * Phase 1 registered expansion modules.
- * - Conquest, Treasury, Scent Lab start OFF as disabled placeholders.
- * - Library starts ON by default and is switchable ON/OFF in Settings.
- * - Igbo Studio lives inside Languages (inNavbar: false) and bridges to languages.igbo.
- * - Treasury sits immediately beside Calendar (placeBefore: 'calendar'), while Calendar stays pinned last.
- */
 export const EXPANSION_MODULES = Object.freeze([
   {
     id: 'conquest',
     key: 'conquest',
-    label: 'Conquest',
-    shortLabel: 'Conquest',
-    mobileLabel: 'Conquest',
+    label: 'Ventures',
+    shortLabel: 'Ventures',
+    mobileLabel: 'Ventures',
     icon: 'Target',
     iconName: 'Target',
-    route: '/conquest',
+    route: '/ventures',
+    aliases: ['/conquest'],
     end: false,
     order: 10,
+    position: 'middle',
     pinned: null,
     placeAfter: null,
     placeBefore: null,
@@ -99,21 +96,23 @@ export const EXPANSION_MODULES = Object.freeze([
     toggleable: true,
     badgeKey: null,
     description:
-      'Exclusive goal tracks (Meta AI Ads & Perfume E-commerce), pipeline board, Friday checkpoints, and daily log.',
+      'Exclusive venture slots (AI Meta Ads & Perfume E-commerce), 14-chapter playbook, rebase, checkpoints, and pipeline.',
     category: 'Goals & Execution',
-    phase: 'Phase 3',
+    phase: 'P3',
   },
   {
     id: 'library',
     key: 'library',
-    label: 'Library',
-    shortLabel: 'Library',
-    mobileLabel: 'Library',
+    label: 'Reading',
+    shortLabel: 'Reading',
+    mobileLabel: 'Reading',
     icon: 'BookOpen',
     iconName: 'BookOpen',
-    route: '/library',
+    route: '/reading',
+    aliases: ['/library'],
     end: false,
     order: 20,
+    position: 'middle',
     pinned: null,
     placeAfter: null,
     placeBefore: null,
@@ -126,21 +125,23 @@ export const EXPANSION_MODULES = Object.freeze([
     toggleable: true,
     badgeKey: null,
     description:
-      'Private EPUB/PDF/TXT bookshelf, offline reader, reading streaks, and server-side AI chapter quizzes, lessons, and exercises.',
+      'Private EPUB/PDF/TXT bookshelf, reader, reading streaks, and post-chapter quizzes, teachings, exercises, and morals.',
     category: 'Reading & Mastery',
-    phase: 'Phase 8',
+    phase: 'P8',
   },
   {
     id: 'scent_lab',
     key: 'scent_lab',
-    label: 'Scent Lab',
+    label: 'Scent Guide',
     shortLabel: 'Scent',
     mobileLabel: 'Scent',
     icon: 'FlaskConical',
     iconName: 'FlaskConical',
-    route: '/scent-lab',
+    route: '/scent-guide',
+    aliases: ['/scent-lab'],
     end: false,
     order: 30,
+    position: 'middle',
     pinned: null,
     placeAfter: null,
     placeBefore: null,
@@ -153,9 +154,9 @@ export const EXPANSION_MODULES = Object.freeze([
     toggleable: true,
     badgeKey: null,
     description:
-      'Curated perfume catalog (NGN 3,500–35,000), occasion & weather recommender, owned shelf, wishlist, and authenticity checklist.',
+      'Verified fragrance catalogue (NGN 3,500–35,000), climate & occasion filters, wishlist, owned shelf, and compliments log.',
     category: 'Style & Commerce',
-    phase: 'Phase 9',
+    phase: 'P9',
   },
   {
     id: 'treasury',
@@ -166,8 +167,10 @@ export const EXPANSION_MODULES = Object.freeze([
     icon: 'Wallet',
     iconName: 'Wallet',
     route: '/treasury',
+    aliases: [],
     end: false,
     order: 90,
+    position: 'middle',
     pinned: null,
     placeAfter: null,
     placeBefore: 'calendar',
@@ -180,9 +183,9 @@ export const EXPANSION_MODULES = Object.freeze([
     toggleable: true,
     badgeKey: null,
     description:
-      'Private encrypted finance tracker, non-judgmental Naira advice, savings goals, and Telegram /finance command.',
+      'Encrypted Naira/XOF finance tracker, non-judgmental insights, family goals, Calendar spending layer, and Telegram /finance.',
     category: 'Finance',
-    phase: 'Phase 4',
+    phase: 'P4',
   },
   {
     id: 'igbo_studio',
@@ -193,8 +196,10 @@ export const EXPANSION_MODULES = Object.freeze([
     icon: 'Languages',
     iconName: 'Languages',
     route: '/languages?lang=ig',
+    aliases: [],
     end: false,
     order: 4.1,
+    position: 'middle',
     pinned: null,
     placeAfter: null,
     placeBefore: null,
@@ -207,9 +212,9 @@ export const EXPANSION_MODULES = Object.freeze([
     toggleable: true,
     badgeKey: null,
     description:
-      'Inside Languages: tonal Igbo vocabulary packs, Gemini/native speech playback, non-repeating shadowing bank, pitch contour, and SRS.',
+      'Inside Languages: tonal Igbo vocabulary packs, Gemini/native audio, deduplicated shadowing bank, and pronunciation checks.',
     category: 'Communication',
-    phase: 'Phase 6',
+    phase: 'P7',
   },
 ]);
 
@@ -222,6 +227,18 @@ const MODULE_BY_ID = new Map(MODULE_REGISTRY.map((m) => [m.id, m]));
 const MODULE_BY_FLAG = new Map(
   MODULE_REGISTRY.filter((m) => m.flagKey).map((m) => [m.flagKey, m])
 );
+
+const MOBILE_MIDDLE_PRIORITY = Object.freeze([
+  'cs',
+  'bodyweight',
+  'languages',
+  'treasury',
+  'conquest',
+  'library',
+  'drills',
+  'chess',
+  'scent_lab',
+]);
 
 export const EXPANSION_FLAG_KEYS = Object.freeze(
   EXPANSION_MODULES.map((m) => m.flagKey)
@@ -256,11 +273,6 @@ function insertByOrder(list, item) {
   }
 }
 
-/**
- * Evaluates effective enabled state for every module in a registry given:
- * - existingDisabledIds: array/Set of disabled feature IDs from UserFeaturePreference
- * - expansionFlags: plain object/Map of { [flagKey]: boolean } overrides from ModulePreference
- */
 export function resolveModules(
   registry = MODULE_REGISTRY,
   { existingDisabledIds = [], expansionFlags = {} } = {}
@@ -294,7 +306,6 @@ export function resolveModules(
 
   return registry.map((mod) => {
     let enabled = rawById.get(mod.id);
-    // Parent disabled cascades to child (e.g. Languages off disables Igbo Studio)
     if (enabled && mod.parent) {
       if (disabledExisting.has(normalizeFeatureId(mod.parent))) {
         enabled = false;
@@ -302,35 +313,35 @@ export function resolveModules(
         enabled = false;
       }
     }
+    const position =
+      mod.position || (mod.pinned === 'first' ? 'first' : mod.pinned === 'last' ? 'last' : 'middle');
     return {
       ...mod,
+      position,
+      pinned: position === 'middle' ? null : position,
       enabled: Boolean(enabled),
     };
   });
 }
 
-/**
- * Resolves ordered visible navbar items strictly enforcing the NAVIGATION LAW:
- * 1. pinned === 'first' (Dashboard) is ALWAYS index 0.
- * 2. pinned === 'last' (Calendar) is ALWAYS the final index.
- * 3. Existing items never change relative order.
- * 4. placeAfter / placeBefore operate strictly inside the middle slot (e.g., Treasury before Calendar).
- */
-export function resolveNavItems(
-  registry = MODULE_REGISTRY,
-  state = {}
-) {
+export function resolveNavItems(registry = MODULE_REGISTRY, state = {}) {
   const resolved = resolveModules(registry, state).filter(
     (m) => m.inNavbar && m.enabled
   );
 
   const pinnedFirst = resolved
-    .filter((m) => m.pinned === 'first')
+    .filter((m) => m.position === 'first' || m.pinned === 'first')
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
   const pinnedLast = resolved
-    .filter((m) => m.pinned === 'last')
+    .filter((m) => m.position === 'last' || m.pinned === 'last')
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
-  const middle = resolved.filter((m) => m.pinned !== 'first' && m.pinned !== 'last');
+  const middle = resolved.filter(
+    (m) =>
+      m.position !== 'first' &&
+      m.position !== 'last' &&
+      m.pinned !== 'first' &&
+      m.pinned !== 'last'
+  );
 
   const firstIds = new Set(pinnedFirst.map((m) => m.id));
   const lastIds = new Set(pinnedLast.map((m) => m.id));
@@ -341,7 +352,6 @@ export function resolveNavItems(
 
   const orderedMiddle = [...baseMiddle];
 
-  // Resolve placeAfter strictly inside middle (never before pinnedFirst, never after pinnedLast)
   const afterItems = middle
     .filter((m) => Boolean(m.placeAfter))
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
@@ -356,7 +366,6 @@ export function resolveNavItems(
       continue;
     }
     if (lastIds.has(anchor)) {
-      // Never place anything after pinned 'last' (Calendar); fall back to middle order
       insertByOrder(orderedMiddle, item);
       continue;
     }
@@ -370,7 +379,6 @@ export function resolveNavItems(
     }
   }
 
-  // Resolve placeBefore strictly inside middle (placeBefore: 'calendar' sits at end of middle, immediately beside Calendar)
   const beforeItems = middle
     .filter((m) => !m.placeAfter && Boolean(m.placeBefore))
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
@@ -382,7 +390,6 @@ export function resolveNavItems(
       continue;
     }
     if (firstIds.has(anchor)) {
-      // Never place anything before pinned 'first' (Dashboard); fall back to middle order
       insertByOrder(orderedMiddle, item);
       continue;
     }
@@ -395,4 +402,56 @@ export function resolveNavItems(
   }
 
   return [...pinnedFirst, ...orderedMiddle, ...pinnedLast];
+}
+
+export function resolveMobileNavItems(visibleNavItems = []) {
+  const firstItems = visibleNavItems.filter(
+    (m) => m.position === 'first' || m.pinned === 'first'
+  );
+  const lastItems = visibleNavItems.filter(
+    (m) => m.position === 'last' || m.pinned === 'last'
+  );
+  const middleItems = visibleNavItems.filter(
+    (m) =>
+      m.position !== 'first' &&
+      m.position !== 'last' &&
+      m.pinned !== 'first' &&
+      m.pinned !== 'last'
+  );
+
+  const MAX_DIRECT_MIDDLE = 3;
+  let chosenMiddle = middleItems;
+  let overflowMiddle = [];
+
+  if (middleItems.length > MAX_DIRECT_MIDDLE) {
+    const chosenIds = new Set();
+    for (const id of MOBILE_MIDDLE_PRIORITY) {
+      if (chosenIds.size >= MAX_DIRECT_MIDDLE) break;
+      if (middleItems.some((m) => m.id === id)) {
+        chosenIds.add(id);
+      }
+    }
+    for (const m of middleItems) {
+      if (chosenIds.size >= MAX_DIRECT_MIDDLE) break;
+      chosenIds.add(m.id);
+    }
+    chosenMiddle = middleItems.filter((m) => chosenIds.has(m.id));
+    overflowMiddle = middleItems.filter((m) => !chosenIds.has(m.id));
+  }
+
+  const barSlots = [
+    ...firstItems.map((item) => ({ kind: 'route', item })),
+    ...chosenMiddle.map((item) => ({ kind: 'route', item })),
+    ...(overflowMiddle.length > 0 ? [{ kind: 'more', id: 'more', label: 'More' }] : []),
+    ...lastItems.map((item) => ({ kind: 'route', item })),
+  ];
+
+  return {
+    firstItems,
+    middleDirectItems: chosenMiddle,
+    overflowMobileItems: overflowMiddle,
+    lastItems,
+    hasMore: overflowMiddle.length > 0,
+    barSlots,
+  };
 }

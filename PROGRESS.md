@@ -1,12 +1,12 @@
 # Autonomous Growth Suite Progress (`PROGRESS.md`)
 
 - **Branch**: `auto/growth-suite`
-- **Current Phase**: P0 complete → Starting P1 (Foundations)
-- **Last Green Commit**: `e72b725` (pre-P0 baseline from Phase 3)
+- **Current Phase**: P1 complete → Starting P2 (Motivation Engine Upgrade)
+- **Last Green Commit**: P1 foundations committed
 
 ## Phase Checklist
 - [x] **P0**: Quick Audit & Integration Plan (`AUDIT.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`, `reports/P0.md`)
-- [ ] **P1**: Foundations (nav `first/middle/last` desktop+mobile invariant, P1 security utilities, notification catalog sources, reset registry)
+- [x] **P1**: Foundations (nav `first/middle/last` desktop+mobile invariant, P1 security utilities, notification catalog sources, reset registry)
 - [ ] **P2**: Motivation Engine upgrade (encrypted Reasons Vault, Groq+fallback composer, tone guard, exhaustion tactical retreat, Wisdom Library, `/motivate`)
 - [ ] **P3**: Ventures upgrade (Ventures rename, 14-chapter PDF structure, Rebase Plan, capacity check, pause-switch confirmation, Nigeria/Benin Perfume research)
 - [ ] **P4**: Treasury (encrypted integer minor units, NGN/XOF, reason tags, Family Goals, Telegram `/finance` + masked mode + inline buttons, Calendar daily spending report)

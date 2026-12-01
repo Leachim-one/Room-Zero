@@ -75,6 +75,10 @@ import { CalendarEvent } from '../models/CalendarEvent.js';
 import { CalendarReminder } from '../models/CalendarReminder.js';
 import { CalendarSubscription } from '../models/CalendarSubscription.js';
 import { UserFeaturePreference } from '../models/UserFeaturePreference.js';
+import {
+  resetGrowthScope,
+  resetAllGrowthScopes,
+} from '../modules/navigation/growthResetRegistry.js';
 import { ENGINE_CONFIG } from './engine.config.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -635,6 +639,10 @@ export const resetUserAccountScope = async ({
       }
     }
 
+    // Reset Growth Suite user-scoped models cleanly
+    const growthReset = await resetAllGrowthScopes(userId, { resetSettings });
+    Object.assign(deletedCounts, growthReset);
+
     // Feature toggles & settings stay intact on Reset Everything unless explicitly opted in
     if (resetSettings) {
       const fpRes = await UserFeaturePreference.deleteMany({ userId });
@@ -647,7 +655,12 @@ export const resetUserAccountScope = async ({
     const res = await mod.reset(userId);
     Object.assign(deletedCounts, res);
   } else {
-    throw new Error(`Unsupported reset scope: ${scope}`);
+    const growthRes = await resetGrowthScope(scope, userId);
+    if (growthRes) {
+      Object.assign(deletedCounts, growthRes);
+    } else {
+      throw new Error(`Unsupported reset scope: ${scope}`);
+    }
   }
 
   return {

@@ -193,9 +193,9 @@ export default function App() {
                   }
                 />
                 <Route
-                  path="conquest"
+                  path="ventures"
                   element={
-                    <ErrorBoundary name="Conquest">
+                    <ErrorBoundary name="Ventures">
                       <ModuleRouteGuard moduleId="conquest">
                         <Suspense fallback={<ModuleRouteFallback />}>
                           <ConquestPage />
@@ -204,10 +204,11 @@ export default function App() {
                     </ErrorBoundary>
                   }
                 />
+                <Route path="conquest" element={<Navigate to="/ventures" replace />} />
                 <Route
-                  path="library"
+                  path="reading"
                   element={
-                    <ErrorBoundary name="Library">
+                    <ErrorBoundary name="Reading">
                       <ModuleRouteGuard moduleId="library">
                         <Suspense fallback={<ModuleRouteFallback />}>
                           <LibraryPage />
@@ -216,10 +217,11 @@ export default function App() {
                     </ErrorBoundary>
                   }
                 />
+                <Route path="library" element={<Navigate to="/reading" replace />} />
                 <Route
-                  path="scent-lab"
+                  path="scent-guide"
                   element={
-                    <ErrorBoundary name="Scent Lab">
+                    <ErrorBoundary name="Scent Guide">
                       <ModuleRouteGuard moduleId="scent_lab">
                         <Suspense fallback={<ModuleRouteFallback />}>
                           <ScentLabPage />
@@ -228,6 +230,7 @@ export default function App() {
                     </ErrorBoundary>
                   }
                 />
+                <Route path="scent-lab" element={<Navigate to="/scent-guide" replace />} />
                 <Route
                   path="treasury"
                   element={
