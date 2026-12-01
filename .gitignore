@@ -37,4 +37,5 @@ Thumbs.db
 server/uploads/
 server/private_storage/
 server/backups/pre-migration-*/
+server/backups/*.json
 test-results/
