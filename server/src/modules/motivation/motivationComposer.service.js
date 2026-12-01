@@ -37,7 +37,7 @@ export const SEED_VAULT_REASONS = Object.freeze([
   {
     key: 'michael_the_great',
     theme: 'identity',
-    text: 'Michael the Great — the discipline of Jordan, Tyson, and Phelps.',
+    text: 'Michael the Great, the discipline of Jordan, Tyson, and Phelps.',
   },
   {
     key: 'rise_and_try_again',
@@ -81,35 +81,35 @@ export const SEED_WISDOM_ENTRIES = Object.freeze([
   {
     seedKey: 'paraphrase_jordan_reps',
     source: 'athlete_paraphrase',
-    attribution: 'Paraphrased principle — Michael Jordan',
+    attribution: 'Paraphrased principle, Michael Jordan',
     text: 'Mastery is built by repeating fundamentals after thousands of misses, turning every missed shot into sharper footwork.',
     tags: ['identity', 'michael', 'setback'],
   },
   {
     seedKey: 'paraphrase_tyson_discipline',
     source: 'athlete_paraphrase',
-    attribution: 'Paraphrased principle — Mike Tyson',
+    attribution: 'Paraphrased principle, Mike Tyson',
     text: 'Discipline means doing the quiet, unglamorous work even on mornings when you do not feel like doing it.',
     tags: ['morning', 'discipline', 'michael'],
   },
   {
     seedKey: 'paraphrase_phelps_consistency',
     source: 'athlete_paraphrase',
-    attribution: 'Paraphrased principle — Michael Phelps',
+    attribution: 'Paraphrased principle, Michael Phelps',
     text: 'Stacking ordinary training days without skipping builds a margin that shows up when the race gets hard.',
     tags: ['consistency', 'bodyforge', 'michael'],
   },
   {
     seedKey: 'chess_pawn_promotion',
     source: 'chess_metaphor',
-    attribution: 'Chess Craft — Original',
+    attribution: 'Chess Craft, Original',
     text: 'A single pawn moving one square at a time under protection eventually promotes into a queen. Protect your structure and advance one square today.',
     tags: ['chess', 'steady', 'morning'],
   },
   {
     seedKey: 'chess_tactical_retreat',
     source: 'chess_metaphor',
-    attribution: 'Chess Craft — Original',
+    attribution: 'Chess Craft, Original',
     text: 'Grandmasters retreat a piece to a stronger square on purpose. Recovery is a tactical retreat that wins the endgame.',
     tags: ['chess', 'exhausted', 'recovery'],
   },
@@ -136,7 +136,7 @@ export const DISTRESS_KEYWORDS_REGEX =
   /\b(hopeless|worthless|can'?t\s+go\s+on|give\s+up\s+on\s+life|want\s+to\s+disappear|no\s+point\s+living|suicid|self-?harm)\b/i;
 
 export const DETERMINISTIC_SUPPORTIVE_MESSAGE =
-  'You have been carrying a heavy stretch, and you do not have to push through it alone. Please step back from intense targets today, protect your sleep, and reach out to someone you trust — a close friend, family member, or professional — to talk honestly about how you are feeling. (I am an automated software tool, not a human or clinician, and I have paused intense motivation prompts so you can breathe.)';
+  'You have been carrying a heavy stretch, and you do not have to push through it alone. Please step back from intense targets today, protect your sleep, and reach out to someone you trust, a close friend, family member, or professional, to talk honestly about how you are feeling. (I am an automated software tool, not a human or clinician, and I have paused intense motivation prompts so you can breathe.)';
 
 export function validateMotivationTone(text = '', { excludedThemes = [] } = {}) {
   const clean = String(text || '').trim();
@@ -236,7 +236,7 @@ export function evaluateExhaustionGuard({ wellbeingLogs = [], pressureIndex = 50
 
   const nonNegotiables = [
     '10 minutes of CS Track (one small concept or commit)',
-    'Body Forge: respect rest days & pain limits — light mobility or 10-minute walk only',
+    'Body Forge: respect rest days & pain limits, light mobility or 10-minute walk only',
     'Active Venture: one tiny 5-minute step (1 observation or 1 log entry)',
   ];
 
@@ -306,16 +306,16 @@ export function buildDeterministicComposedMessage({
 
   const futureImage =
     trigger === 'setback'
-      ? 'That miss is tuition — write down the one lesson and turn it into tomorrow’s sharper first rep.'
+      ? 'That miss is tuition, write down the one lesson and turn it into tomorrow’s sharper first rep.'
       : 'Picture the quiet satisfaction of a home built on real skill and steady daily execution.';
 
   const closingByIntensity = {
     gentle: 'Five quiet minutes counts. Open the file and begin gently.',
     steady: chessStyle
       ? 'One protected pawn move at a time. Make the next 5-minute move now.'
-      : 'You do not need to feel ready — only start the first five minutes.',
+      : 'You do not need to feel ready, only start the first five minutes.',
     fire: chessStyle
-      ? 'The board is yours, Michael. Every square is earned by discipline — play your best 5-minute move right now.'
+      ? 'The board is yours, Michael. Every square is earned by discipline, play your best 5-minute move right now.'
       : 'Discipline beats mood every time, Michael. Claim the next five minutes and build the craft.',
   };
 
@@ -422,7 +422,7 @@ export async function composeMotivationMessage(
     intensity: effectiveIntensity,
     realStats,
     reasonText: pickedReason?.text || '',
-    wisdomText: pickedWisdom ? `${pickedWisdom.text} — ${pickedWisdom.attribution}` : '',
+    wisdomText: pickedWisdom ? `${pickedWisdom.text}, ${pickedWisdom.attribution}` : '',
     exhaustion,
     chessStyle: vault.chessMetaphorsEnabled,
   });

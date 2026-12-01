@@ -29,7 +29,7 @@ export const SEED_WHY_ANCHORS = Object.freeze([
   {
     key: 'mom',
     title: "My mom's recovery and strength",
-    text: "My mom's recovery and strength — steady work gives her something to be proud of while she heals.",
+    text: "My mom's recovery and strength, steady work gives her something to be proud of while she heals.",
     privacy: 'private',
     enabled: true,
   },

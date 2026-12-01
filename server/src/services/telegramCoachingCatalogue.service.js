@@ -102,7 +102,7 @@ export function selectNonRepeatingVariant({
 // Each message type has >= 8 distinct variants to avoid repetition within 14 days
 export const MESSAGE_VARIANT_BANK = Object.freeze({
   MORNING_GREETING: [
-    ({ name }) => `Good morning, ${name}. New day, clear plan — let's build brick by brick.`,
+    ({ name }) => `Good morning, ${name}. New day, clear plan, let's build brick by brick.`,
     ({ name }) => `Rise and shine, ${name}. Steady consistency beats intensity every week.`,
     ({ name }) => `Morning, ${name}. Protect your focus blocks early and move with purpose.`,
     ({ name }) => `Good morning, ${name}. One honest session at a time moves you closer to mastery.`,
@@ -123,22 +123,22 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
   ],
   TRAINING_TODAY: [
     ({ dayName, focusLabel, exercisesBlock }) => `Today is ${dayName} (${focusLabel}). Here is today's Body Forge session:\n\n${exercisesBlock}`,
-    ({ dayName, focusLabel, exercisesBlock }) => `This is today's training (${dayName} — ${focusLabel}):\n\n${exercisesBlock}`,
+    ({ dayName, focusLabel, exercisesBlock }) => `This is today's training (${dayName}, ${focusLabel}):\n\n${exercisesBlock}`,
     ({ dayName, focusLabel, exercisesBlock }) => `${dayName} session ready (${focusLabel}). Crisp form, clean lockouts:\n\n${exercisesBlock}`,
     ({ dayName, focusLabel, exercisesBlock }) => `Training block for ${dayName} (${focusLabel}):\n\n${exercisesBlock}`,
     ({ dayName, focusLabel, exercisesBlock }) => `Your ${dayName} Body Forge prescription (${focusLabel}):\n\n${exercisesBlock}`,
     ({ dayName, focusLabel, exercisesBlock }) => `Move well today, Champion (${dayName} · ${focusLabel}):\n\n${exercisesBlock}`,
     ({ dayName, focusLabel, exercisesBlock }) => `${dayName} work is queued up (${focusLabel}):\n\n${exercisesBlock}`,
-    ({ dayName, focusLabel, exercisesBlock }) => `Time to build today's strength base (${dayName} — ${focusLabel}):\n\n${exercisesBlock}`,
+    ({ dayName, focusLabel, exercisesBlock }) => `Time to build today's strength base (${dayName}, ${focusLabel}):\n\n${exercisesBlock}`,
   ],
   TRAINING_NUDGE_1: [
     ({ focusLabel }) => `Quick check-in: you were meant to train this morning (${focusLabel}). Have you knocked it out yet?`,
-    ({ focusLabel }) => `Morning window check: your ${focusLabel} session is still waiting whenever you get 20–30 minutes.`,
-    ({ focusLabel }) => `Friendly reminder — today's Body Forge plan (${focusLabel}) hasn't been logged yet.`,
+    ({ focusLabel }) => `Morning window check: your ${focusLabel} session is still waiting whenever you get 2 to 0 minutes.`,
+    ({ focusLabel }) => `Friendly reminder, today's Body Forge plan (${focusLabel}) hasn't been logged yet.`,
     ({ focusLabel }) => `You planned to train this morning (${focusLabel}). A crisp focused session now clears your afternoon.`,
     ({ focusLabel }) => `Still unlogged today: ${focusLabel}. Even starting set #1 breaks inertia cleanly.`,
     ({ focusLabel }) => `Warm nudge: today's ${focusLabel} workout is queued in Body Forge.`,
-    ({ focusLabel }) => `Morning training check (${focusLabel}) — remember full form and controlled rest timers.`,
+    ({ focusLabel }) => `Morning training check (${focusLabel}), remember full form and controlled rest timers.`,
     ({ focusLabel }) => `Have you hit your ${focusLabel} reps yet? Tap Done below once finished.`,
   ],
   TRAINING_NUDGE_2: [
@@ -147,51 +147,51 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ focusLabel }) => `Clock check: ${focusLabel} is still open today. Warm up slowly and get your quality sets in.`,
     ({ focusLabel }) => `Still time before nightfall to complete ${focusLabel} cleanly.`,
     ({ focusLabel }) => `Afternoon accountability: your ${focusLabel} session builds tomorrow's base. Step onto the floor.`,
-    ({ focusLabel }) => `Checking back on Body Forge (${focusLabel}) — finish cleanly while daylight energy holds.`,
+    ({ focusLabel }) => `Checking back on Body Forge (${focusLabel}), finish cleanly while daylight energy holds.`,
     ({ focusLabel }) => `Hold the line today: ${focusLabel} isn't logged yet. Start the first warm-up set.`,
     ({ focusLabel }) => `Firm push: get ${focusLabel} done before evening routines take over.`,
   ],
   TRAINING_NUDGE_3: [
     ({ name, focusLabel, northStarText }) =>
       `${name}, last call tonight for ${focusLabel}.\n\n` +
-      `Anyone can train when they feel fresh — the standard your dad lived by (10×100 push-ups) was built on nights when it would have been easy to quit.\n\n` +
-      `You don't need motivation first; start Set #1 right now and momentum will follow. Give yourself 15–20 honest minutes of strict, full-ROM reps (${northStarText}).\n` +
-      `If you're genuinely unwell or injured, tap Skip to protect recovery — otherwise step on the floor and keep your word tonight.`,
+      `Anyone can train when they feel fresh, the standard your dad lived by (10×100 push-ups) was built on nights when it would have been easy to quit.\n\n` +
+      `You don't need motivation first; start Set #1 right now and momentum will follow. Give yourself 1 to 0 honest minutes of strict, full-ROM reps (${northStarText}).\n` +
+      `If you're genuinely unwell or injured, tap Skip to protect recovery, otherwise step on the floor and keep your word tonight.`,
     ({ name, focusLabel, northStarText }) =>
-      `Final evening push, ${name} — ${focusLabel} is still waiting.\n\n` +
+      `Final evening push, ${name}, ${focusLabel} is still waiting.\n\n` +
       `Every set you complete tonight when part of you wants to postpone is a brick laid toward your dad's 1,000-rep standard (${northStarText}). Discipline shows up strongest at night.\n\n` +
       `Drop down, hit one clean warm-up set, and own the next 20 minutes. Tap Done as soon as you finish (or Skip only if recovering from pain/illness).`,
     ({ name, focusLabel, northStarText }) =>
       `Night window check, ${name}: don't close today leaving ${focusLabel} untouched.\n\n` +
-      `Remember why you started — nobody gets to ${northStarText} or true mastery by only training on convenient days. Even a sharp, scaled 15-minute block tonight keeps your streak and self-respect unbroken.\n\n` +
+      `Remember why you started, nobody gets to ${northStarText} or true mastery by only training on convenient days. Even a sharp, scaled 15-minute block tonight keeps your streak and self-respect unbroken.\n\n` +
       `Clean form, locked arms at the top, controlled breathing. Knock out Set #1 now (or tap Skip if recovering).`,
     ({ name, focusLabel, northStarText }) =>
       `${name}, this is where separation happens. ${focusLabel} is your final physical commitment before wind-down.\n\n` +
-      `Your dad's 10-round standard wasn't built on comfort — it was forged by showing up tired and finishing anyway. Build one clean deposit toward ${northStarText} right now.\n\n` +
-      `One warm-up, one working set at a time. You've got 20 strong minutes in you — go earn tonight's sleep.`,
+      `Your dad's 10-round standard wasn't built on comfort, it was forged by showing up tired and finishing anyway. Build one clean deposit toward ${northStarText} right now.\n\n` +
+      `One warm-up, one working set at a time. You've got 20 strong minutes in you, go earn tonight's sleep.`,
     ({ name, focusLabel, northStarText }) =>
-      `Final training call, ${name} — ${focusLabel} before bedtime.\n\n` +
+      `Final training call, ${name}, ${focusLabel} before bedtime.\n\n` +
       `Future-you will either thank you tomorrow morning or wish you hadn't skipped tonight. Every honest rep builds capacity toward ${northStarText}.\n\n` +
       `Get off the chair, start Set #1 immediately, keep strict form, and log Done as soon as your final set lands.`,
     ({ name, focusLabel, northStarText }) =>
       `Before the day locks in, ${name}: ${focusLabel} is still open.\n\n` +
-      `Strength isn't waiting for a burst of energy — it's deciding that your standards (${northStarText}) outrank tiredness. Even 15 focused, disciplined minutes tonight compounds over months.\n\n` +
+      `Strength isn't waiting for a burst of energy, it's deciding that your standards (${northStarText}) outrank tiredness. Even 15 focused, disciplined minutes tonight compounds over months.\n\n` +
       `Strict range of motion, never train through sharp pain, finish strong and tap Done.`,
     ({ name, focusLabel, northStarText }) =>
       `Final call before evening wind-down, ${name}: ${focusLabel} awaits!\n\n` +
       `Champions don't break promises to themselves when the clock gets late. The road to 1,000 push-ups in 19 minutes (${northStarText}) runs straight through nights exactly like tonight.\n\n` +
       `Clear 20 minutes right now, attack Set #1 with full focus, and close the day proud.`,
     ({ name, focusLabel, northStarText }) =>
-      `${name}, closing call for ${focusLabel} — finish what you set out to do today.\n\n` +
+      `${name}, closing call for ${focusLabel}, finish what you set out to do today.\n\n` +
       `Show up for the version of yourself you're building: steady mind, strong faith, conditioned body aiming for ${northStarText}.\n\n` +
-      `Start Set #1 right now — quality reps only — and hit Done when you rack it (or Skip deliberately if recovering).`,
+      `Start Set #1 right now, quality reps only, and hit Done when you rack it (or Skip deliberately if recovering).`,
   ],
   DAILY_CHALLENGE: [
     ({ challengeTitle, targetText, milestoneNote }) => `${challengeTitle}\n\n${targetText}\n\n${milestoneNote}`,
-    ({ challengeTitle, targetText, milestoneNote }) => `Daily North Star Push — ${challengeTitle}\n\n${targetText}\n\n${milestoneNote}`,
+    ({ challengeTitle, targetText, milestoneNote }) => `Daily North Star Push, ${challengeTitle}\n\n${targetText}\n\n${milestoneNote}`,
     ({ challengeTitle, targetText, milestoneNote }) => `3:00 PM Challenge: ${challengeTitle}\n\n${targetText}\n\n${milestoneNote}`,
     ({ challengeTitle, targetText, milestoneNote }) => `Gradual step toward Dad's standard:\n${challengeTitle}\n${targetText}\n\n${milestoneNote}`,
-    ({ challengeTitle, targetText, milestoneNote }) => `Form first, patience always — ${challengeTitle}\n\n${targetText}\n\n${milestoneNote}`,
+    ({ challengeTitle, targetText, milestoneNote }) => `Form first, patience always, ${challengeTitle}\n\n${targetText}\n\n${milestoneNote}`,
     ({ challengeTitle, targetText, milestoneNote }) => `Today's controlled challenge (${challengeTitle}):\n${targetText}\n\n${milestoneNote}`,
     ({ challengeTitle, targetText, milestoneNote }) => `Building speed & lockout brick by brick:\n${challengeTitle}\n${targetText}\n\n${milestoneNote}`,
     ({ challengeTitle, targetText, milestoneNote }) => `Keep the long game steady:\n${challengeTitle}\n${targetText}\n\n${milestoneNote}`,
@@ -201,47 +201,47 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ northStarText }) => `Benchmark Day (60s Pace Test)! Warm up gently first, film or count strict reps only, and update your Pace score.\n\nCurrent: ${northStarText}`,
     ({ northStarText }) => `14-day North Star Check: Upper Body session + 1 honest 60-second push-up pace test after warm-up.\n\n${northStarText}`,
     ({ northStarText }) => `Time to measure Pace! Warm up thoroughly, give 60 clean seconds, and log /pb pushups <reps> 60.\n\n${northStarText}`,
-    ({ northStarText }) => `Scheduled 14-day benchmark invite — test where your 60s push-up pace stands today.\n\n${northStarText}`,
+    ({ northStarText }) => `Scheduled 14-day benchmark invite, test where your 60s push-up pace stands today.\n\n${northStarText}`,
     ({ northStarText }) => `Upper-body benchmark window open: warm up first, stop if form breaks, log honest reps.\n\n${northStarText}`,
     ({ northStarText }) => `Check your milestone progression today with a warm-up + 60s strict push-up test.\n\n${northStarText}`,
-    ({ northStarText }) => `Steady measurement makes strength visible — ready for today's 60s Pace check?\n\n${northStarText}`,
+    ({ northStarText }) => `Steady measurement makes strength visible, ready for today's 60s Pace check?\n\n${northStarText}`,
   ],
   MILESTONE_CELEBRATION: [
     ({ milestoneLabel, northStarText }) => `MILESTONE UNLOCKED!\n${milestoneLabel}\n\n${northStarText}\nOne calm step closer to your dad's standard.`,
     ({ milestoneLabel, northStarText }) => `Outstanding milestone reached: ${milestoneLabel}!\n\n${northStarText}`,
     ({ milestoneLabel, northStarText }) => `Earned through steady patience: ${milestoneLabel}!\n\n${northStarText}`,
-    ({ milestoneLabel, northStarText }) => `Checkpoint cleared — ${milestoneLabel}!\n\n${northStarText}`,
+    ({ milestoneLabel, northStarText }) => `Checkpoint cleared, ${milestoneLabel}!\n\n${northStarText}`,
     ({ milestoneLabel, northStarText }) => `Progress logged in ink: ${milestoneLabel}!\n\n${northStarText}`,
-    ({ milestoneLabel, northStarText }) => `Respect the craft — ${milestoneLabel}!\n\n${northStarText}`,
+    ({ milestoneLabel, northStarText }) => `Respect the craft, ${milestoneLabel}!\n\n${northStarText}`,
     ({ milestoneLabel, northStarText }) => `New marker hit: ${milestoneLabel}!\n\n${northStarText}`,
-    ({ milestoneLabel, northStarText }) => `Building real capacity — ${milestoneLabel}!\n\n${northStarText}`,
+    ({ milestoneLabel, northStarText }) => `Building real capacity, ${milestoneLabel}!\n\n${northStarText}`,
   ],
   REST_DAY: [
-    ({ dayName }) => `${dayName} is your Rest & Recovery day. Light mobility walk, good protein, extra water, and early sleep — never rush rest.`,
-    ({ dayName }) => `Active Rest (${dayName}): muscles & tendons grow during recovery. Optional 10–15 min gentle stretching only.`,
+    ({ dayName }) => `${dayName} is your Rest & Recovery day. Light mobility walk, good protein, extra water, and early sleep, never rush rest.`,
+    ({ dayName }) => `Active Rest (${dayName}): muscles & tendons grow during recovery. Optional 1 to 5 min gentle stretching only.`,
     ({ dayName }) => `${dayName} Recovery Day: step back from heavy pushing today. Hydrate, eat well, protect tonight's sleep.`,
-    ({ dayName }) => `Scheduled Rest Day (${dayName}). Zero workout catch-up pressure — recharge cleanly for tomorrow's work.`,
+    ({ dayName }) => `Scheduled Rest Day (${dayName}). Zero workout catch-up pressure, recharge cleanly for tomorrow's work.`,
     ({ dayName }) => `Honor rest on ${dayName}: gentle neck/shoulder circles, sunlight walk, hydration & protein.`,
     ({ dayName }) => `Rest & Rebuild (${dayName}): consistency over months requires clean recovery days too.`,
     ({ dayName }) => `${dayName} is off training by design. Stretch lightly, fuel well, sleep deep.`,
     ({ dayName }) => `Easy ${dayName} recovery reminder: let your nervous system reset cleanly.`,
   ],
   CS_TRACK: [
-    ({ stageTitle, slotNote }) => `CS Track check (${slotNote}): today's study block on "${stageTitle}" isn't logged yet. Run one honest 25–45m focus timer.`,
+    ({ stageTitle, slotNote }) => `CS Track check (${slotNote}): today's study block on "${stageTitle}" isn't logged yet. Run one honest 2 to 5m focus timer.`,
     ({ stageTitle, slotNote }) => `Daily Engineering deposit (${slotNote}): open "${stageTitle}", study slowly without rushing, and test your code.`,
     ({ stageTitle, slotNote }) => `CS Track reminder (${slotNote}): progress on "${stageTitle}" compounds quietly every day you show up.`,
     ({ stageTitle, slotNote }) => `Your daily CS commitment awaits (${slotNote}): open "${stageTitle}" and finish one concrete concept or script.`,
-    ({ stageTitle, slotNote }) => `Keep the CS chain unbroken (${slotNote}) — "${stageTitle}" is ready when you sit down.`,
+    ({ stageTitle, slotNote }) => `Keep the CS chain unbroken (${slotNote}), "${stageTitle}" is ready when you sit down.`,
     ({ stageTitle, slotNote }) => `Gentle CS nudge (${slotNote}): 30 minutes of deep work on "${stageTitle}" > 3 hours of scrolling.`,
     ({ stageTitle, slotNote }) => `CS Focus Check (${slotNote}): step into "${stageTitle}" and log today's block.`,
     ({ stageTitle, slotNote }) => `Daily Craftsmanship (${slotNote}): advance "${stageTitle}" cleanly and tap Done once logged.`,
   ],
   LANGUAGES: [
-    ({ slotNote }) => `Languages reminder (${slotNote}): open your Languages page for 10–15 minutes of Igbo tones, French dictation, or English SRS.`,
-    ({ slotNote }) => `Daily Languages habit (${slotNote}): train your ear & memory on Languages right now — small daily reps beat cramming.`,
+    ({ slotNote }) => `Languages reminder (${slotNote}): open your Languages page for 1 to 5 minutes of Igbo tones, French dictation, or English SRS.`,
+    ({ slotNote }) => `Daily Languages habit (${slotNote}): train your ear & memory on Languages right now, small daily reps beat cramming.`,
     ({ slotNote }) => `Quick Language block (${slotNote}): shadow 5 phrases or clear your due flashcards on the Languages page.`,
     ({ slotNote }) => `Languages check-in (${slotNote}): keep bilingual fluency alive with one crisp French/Igbo practice round.`,
-    ({ slotNote }) => `Don't skip today's Languages session (${slotNote}) — 10 focused minutes moves pronunciation noticeably.`,
+    ({ slotNote }) => `Don't skip today's Languages session (${slotNote}), 10 focused minutes moves pronunciation noticeably.`,
     ({ slotNote }) => `Languages cue (${slotNote}): speak aloud, drill your missed words, and log Done.`,
     ({ slotNote }) => `Polyglot pulse (${slotNote}): clear today's Languages goal cleanly on Room Zero.`,
     ({ slotNote }) => `Languages nudge (${slotNote}): one short shadowing + SRS block today keeps fluency sharp.`,
@@ -256,7 +256,7 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Light Chess check-in:\n` +
       `• Current rolling count: ${P} of ${requiredDays} required active days played across the past 6 days.\n` +
-      `• Today isn't logged yet — hop on 1 relaxed Rapid or Blitz game today to hit ${requiredDays} active days out of the last ${windowDays}!` +
+      `• Today isn't logged yet, hop on 1 relaxed Rapid or Blitz game today to hit ${requiredDays} active days out of the last ${windowDays}!` +
       (windowLine ? `\n• Rolling 7-day board log: ${windowLine}` : ''),
     ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Chess board beckons!\n` +
@@ -266,7 +266,7 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Have fun with 1 Chess game today:\n` +
       `• Habit rule: at least ${requiredDays} distinct active Chess days in any rolling ${windowDays}-day window.\n` +
-      `• You're at ${P} active days in the prior 6 days — 1 enjoyable game today completes day #${requiredDays} (${P + 1}/${requiredDays} required active days).` +
+      `• You're at ${P} active days in the prior 6 days, 1 enjoyable game today completes day #${requiredDays} (${P + 1}/${requiredDays} required active days).` +
       (windowLine ? `\n• 7-day strip: ${windowLine}` : ''),
     ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Afternoon Chess break?\n` +
@@ -338,7 +338,7 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
       `• Play 1 quick fun game (or tap Done if already played elsewhere) before bedtime to reach ${requiredDays}/${requiredDays} active days!` +
       (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
     ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
-      `Final Chess window call (AT RISK — 1 day left today):\n` +
+      `Final Chess window call (AT RISK, 1 day left today):\n` +
       `• You're at ${P} active days out of ${requiredDays} needed in your rolling ${windowDays}-day period.\n` +
       `• One enjoyable game before 23:00 completes all ${requiredDays} required days!` +
       (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
@@ -349,7 +349,7 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
       (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
     ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Chess last call:\n` +
-      `• ${P} active days logged in the prior 6 days — you are 1 fun game away from ${requiredDays}/${requiredDays} active days across this rolling ${windowDays}-day window.\n` +
+      `• ${P} active days logged in the prior 6 days, you are 1 fun game away from ${requiredDays}/${requiredDays} active days across this rolling ${windowDays}-day window.\n` +
       `• 10 relaxed minutes on the board right now finishes it cleanly!` +
       (windowLine ? `\n• 7-day tracker: ${windowLine}` : ''),
     ({ P, requiredDays, windowDays = 7, windowLine = '' }) =>
@@ -377,17 +377,17 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Chess recovery note:\n` +
       `• Rolling ${windowDays}-day standing: ${totalCount} of ${requiredDays} required active days completed in the last ${windowDays} days (1 game counts a whole day).\n` +
-      `• No stress — play 1 enjoyable game today to lift your count to ${totalCount + 1}/${requiredDays} active days!` +
+      `• No stress, play 1 enjoyable game today to lift your count to ${totalCount + 1}/${requiredDays} active days!` +
       (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
     ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
-      `Hey — quick Chess window check:\n` +
+      `Hey, quick Chess window check:\n` +
       `• You've played on ${totalCount} distinct days in the last ${windowDays} days (target: ${requiredDays} active days per rolling ${windowDays}-day window).\n` +
       `• Play 1 fun game today to step forward to ${totalCount + 1}/${requiredDays} active days!` +
       (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
     ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Fresh roll on Chess:\n` +
       `• Current standing: ${totalCount} of ${requiredDays} active days logged across the trailing ${windowDays} days.\n` +
-      `• Zero pressure — enjoy 1 match today to add an active day and move to ${totalCount + 1}/${requiredDays}!` +
+      `• Zero pressure, enjoy 1 match today to add an active day and move to ${totalCount + 1}/${requiredDays}!` +
       (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
     ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
       `One fun game starts lifting your Chess window!\n` +
@@ -424,7 +424,7 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Second gentle nudge for Chess:\n` +
       `• Rolling ${windowDays}-day tally: ${totalCount} distinct active days so far (target: ${requiredDays} active days).\n` +
-      `• Zero pressure — enjoy 1 quick match tonight to mark today active!` +
+      `• Zero pressure, enjoy 1 quick match tonight to mark today active!` +
       (windowLine ? `\n• Rolling 7 days: ${windowLine}` : ''),
     ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Recovery Chess reminder (2/2):\n` +
@@ -454,13 +454,13 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ totalCount, requiredDays, windowDays = 7, windowLine = '' }) =>
       `Evening Chess wrap-up:\n` +
       `• Rolling count is ${totalCount}/${requiredDays} distinct active days over the trailing ${windowDays} days.\n` +
-      `• One match tonight lifts it to ${totalCount + 1}/${requiredDays} — enjoy the board!` +
+      `• One match tonight lifts it to ${totalCount + 1}/${requiredDays}, enjoy the board!` +
       (windowLine ? `\n• Last 7 days: ${windowLine}` : ''),
   ],
   CALENDAR_SOON: [
     ({ eventTitle, eventDate, eventTime, leadText }) => `Upcoming Event (${leadText}): "${eventTitle}" on ${eventDate} at ${eventTime}.`,
     ({ eventTitle, eventDate, eventTime, leadText }) => `Heads up (${leadText}): "${eventTitle}" starts at ${eventTime} (${eventDate}).`,
-    ({ eventTitle, eventDate, eventTime, leadText }) => `Calendar Alert (${leadText}): "${eventTitle}" — ${eventDate} ${eventTime}.`,
+    ({ eventTitle, eventDate, eventTime, leadText }) => `Calendar Alert (${leadText}): "${eventTitle}", ${eventDate} ${eventTime}.`,
     ({ eventTitle, eventDate, eventTime, leadText }) => `Schedule Reminder (${leadText}): get ready for "${eventTitle}" (${eventTime}, ${eventDate}).`,
     ({ eventTitle, eventDate, eventTime, leadText }) => `Approaching on your Calendar (${leadText}): "${eventTitle}" at ${eventTime}.`,
     ({ eventTitle, eventDate, eventTime, leadText }) => `Time check (${leadText}): "${eventTitle}" is coming up at ${eventTime} on ${eventDate}.`,
@@ -469,7 +469,7 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
   ],
   CATHOLIC_EVENT: [
     ({ feastTitle, feastDate, feastNote }) => `Catholic Feast Tomorrow (${feastDate}): ${feastTitle}.\n${feastNote}`,
-    ({ feastTitle, feastDate, feastNote }) => `Liturgical Notice (1 day ahead — ${feastDate}): ${feastTitle}.\n${feastNote}`,
+    ({ feastTitle, feastDate, feastNote }) => `Liturgical Notice (1 day ahead, ${feastDate}): ${feastTitle}.\n${feastNote}`,
     ({ feastTitle, feastDate, feastNote }) => `Tomorrow on the Catholic Calendar (${feastDate}): ${feastTitle}.\n${feastNote}`,
     ({ feastTitle, feastDate, feastNote }) => `Prepare for tomorrow's observance (${feastDate}): ${feastTitle}.\n${feastNote}`,
     ({ feastTitle, feastDate, feastNote }) => `Church Calendar Tomorrow (${feastDate}): ${feastTitle}.\n${feastNote}`,
@@ -481,7 +481,7 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ personTitle, targetDate, whenLabel }) => `Birthday ${whenLabel} (${targetDate}): ${personTitle}! Prepare a warm message or call.`,
     ({ personTitle, targetDate, whenLabel }) => `Celebrate ${whenLabel} (${targetDate}): ${personTitle}. Reach out personally!`,
     ({ personTitle, targetDate, whenLabel }) => `Birthday Reminder (${whenLabel} · ${targetDate}): ${personTitle}. Do not miss wishing them well.`,
-    ({ personTitle, targetDate, whenLabel }) => `Personal Calendar (${whenLabel} — ${targetDate}): ${personTitle}!`,
+    ({ personTitle, targetDate, whenLabel }) => `Personal Calendar (${whenLabel}, ${targetDate}): ${personTitle}!`,
     ({ personTitle, targetDate, whenLabel }) => `Save a thought & call ${whenLabel} (${targetDate}): ${personTitle}.`,
     ({ personTitle, targetDate, whenLabel }) => `Birthday ahead (${whenLabel} on ${targetDate}): ${personTitle}.`,
     ({ personTitle, targetDate, whenLabel }) => `Special date ${whenLabel} (${targetDate}): ${personTitle}!`,
@@ -493,21 +493,21 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
       `• Wrap up heavy study/work tabs and ease out of the grind.\n` +
       `• Call Layo before you turn in and let her know you'll be sleeping soon.\n` +
       `• Enjoy a relaxing chapter or two of a manhwa while you settle in.\n\n` +
-      `Strength and clarity both rebuild while you sleep — ease calmly toward bed.`,
+      `Strength and clarity both rebuild while you sleep, ease calmly toward bed.`,
     ({ name }) =>
-      `Evening wind-down cue, ${name} — bedtime isn't far off.\n\n` +
+      `Evening wind-down cue, ${name}, bedtime isn't far off.\n\n` +
       `Put the desk to rest, give Layo a quick call to say goodnight and let her know you're heading to sleep soon, then unwind with a relaxed manhwa read before lights out.\n\n` +
-      `Goodnight check and Rosary are up soon — protect your sleep tonight.`,
+      `Goodnight check and Rosary are up soon, protect your sleep tonight.`,
     ({ name }) =>
-      `Slow things down nicely, ${name} — it's wind-down hour.\n\n` +
+      `Slow things down nicely, ${name}, it's wind-down hour.\n\n` +
       `• Close out today's heavy tasks and dim down.\n` +
       `• Ring Layo before sleeping so she knows you're calling it a night.\n` +
       `• Take time for a chill manhwa chapter or two before drifting off.\n\n` +
       `Deep rest tonight powers tomorrow's sharp focus and training.`,
     ({ name }) =>
-      `Nearly bedtime, ${name} — time to shift gears calmly.\n\n` +
+      `Nearly bedtime, ${name}, time to shift gears calmly.\n\n` +
       `Step back from coding and drills, call Layo to check in and let her know you'll be asleep soon, and relax with a good manhwa while keeping one eye on the clock.\n\n` +
-      `Rest well — recovery is part of the discipline.`,
+      `Rest well, recovery is part of the discipline.`,
     ({ name }) =>
       `21:45 wind-down check, ${name}:\n\n` +
       `• Step away from active work mode and prep your space for bed.\n` +
@@ -517,9 +517,9 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ name }) =>
       `Sleep window is approaching soon, ${name}.\n\n` +
       `Give yourself permission to close the laptop cleanly, call Layo to let her know you'll be sleeping soon, and enjoy a calm manhwa read as your mind cools down for sleep.\n\n` +
-      `Both your strength and focus recover overnight — wind down peacefully.`,
+      `Both your strength and focus recover overnight, wind down peacefully.`,
     ({ name }) =>
-      `Gentle wind-down reminder, ${name} — start easing into your night routine.\n\n` +
+      `Gentle wind-down reminder, ${name}, start easing into your night routine.\n\n` +
       `• Lock up today's work and take a breather.\n` +
       `• Call Layo and let her know you're getting ready to sleep soon.\n` +
       `• Kick back with a manhwa chapter or two without staying up past lights out.\n\n` +
@@ -531,28 +531,28 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
   ],
   GOODNIGHT: [
     ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
-      `Closing the day together — here is where today stood:\n\n${recapBlock}\n\n${followupLine}\n\n` +
-      `A little progress every day is a step closer toward success — keep up this consistency and you will become great.\n\n` +
+      `Closing the day together, here is where today stood:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `A little progress every day is a step closer toward success, keep up this consistency and you will become great.\n\n` +
       `Alright, have a peaceful night, ${fullName}. Evening Rosary cue follows in a moment.`,
     ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
       `End-of-day check-in before rest:\n\n${recapBlock}\n\n${followupLine}\n\n` +
       `Small honest deposits each day stack into mastery over time. Stay consistent and watch how far you go.\n\n` +
-      `Have a restful night, ${fullName} — prayer time comes next.`,
+      `Have a restful night, ${fullName}, prayer time comes next.`,
     ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
       `Here's your full daily summary before turning in:\n\n${recapBlock}\n\n${followupLine}\n\n` +
       `Every bit of progress every single day moves you one step closer to greatness. Consistency builds what talent alone cannot.\n\n` +
       `Sleep peacefully tonight, ${fullName}.`,
     ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
       `Before screens go dark tonight, let's review the whole board:\n\n${recapBlock}\n\n${followupLine}\n\n` +
-      `Remember: a little progress daily adds up to huge results. Keep showing up consistently — you will be great.\n\n` +
+      `Remember: a little progress daily adds up to huge results. Keep showing up consistently, you will be great.\n\n` +
       `Alright, have a good night, ${fullName}.`,
     ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
-      `Goodnight review — honest accounting of today:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `Goodnight review, honest accounting of today:\n\n${recapBlock}\n\n${followupLine}\n\n` +
       `Little progress every day is a step further toward success. Protect that daily consistency and greatness takes care of itself.\n\n` +
       `Rest easy tonight, ${fullName}.`,
     ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
-      `Shutting down the desk cleanly — today's ledger:\n\n${recapBlock}\n\n${followupLine}\n\n` +
-      `Steady, unglamorous progress each day is how champions are forged. Keep your consistency tight — you're built for greatness.\n\n` +
+      `Shutting down the desk cleanly, today's ledger:\n\n${recapBlock}\n\n${followupLine}\n\n` +
+      `Steady, unglamorous progress each day is how champions are forged. Keep your consistency tight, you're built for greatness.\n\n` +
       `Alright, have a nice night, ${fullName}.`,
     ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
       `Day wrap-up before sleep:\n\n${recapBlock}\n\n${followupLine}\n\n` +
@@ -560,12 +560,12 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
       `Peaceful night ahead, ${fullName}.`,
     ({ fullName = 'Oji Michael', recapBlock = '', followupLine = '' }) =>
       `Closing the book on today:\n\n${recapBlock}\n\n${followupLine}\n\n` +
-      `A little progress every day is another brick on the road to success — keep the consistency alive and nothing can stop your growth.\n\n` +
+      `A little progress every day is another brick on the road to success, keep the consistency alive and nothing can stop your growth.\n\n` +
       `Have a restful goodnight, ${fullName}. Evening Prayer & Rosary follow shortly.`,
   ],
   PRAYER_ROSARY: [
-    ({ setName, mysteriesBlock }) => `Evening Prayer Time. Offer tonight cleanly in gratitude & peace.\n\nToday's Rosary — The ${setName} Mysteries:\n${mysteriesBlock}`,
-    ({ setName, mysteriesBlock }) => `Quiet time for night prayer before sleep.\n\nIf praying the Rosary tonight — ${setName} Mysteries:\n${mysteriesBlock}`,
+    ({ setName, mysteriesBlock }) => `Evening Prayer Time. Offer tonight cleanly in gratitude & peace.\n\nToday's Rosary, The ${setName} Mysteries:\n${mysteriesBlock}`,
+    ({ setName, mysteriesBlock }) => `Quiet time for night prayer before sleep.\n\nIf praying the Rosary tonight, ${setName} Mysteries:\n${mysteriesBlock}`,
     ({ setName, mysteriesBlock }) => `Be still and pray tonight.\n\nRosary Guide (${setName} Mysteries):\n${mysteriesBlock}`,
     ({ setName, mysteriesBlock }) => `Night prayer & thanksgiving before rest.\n\nToday's Rosary (${setName} Mysteries):\n${mysteriesBlock}`,
     ({ setName, mysteriesBlock }) => `Close the night with prayer.\n\nThe Five ${setName} Mysteries of the Rosary:\n${mysteriesBlock}`,
@@ -574,13 +574,13 @@ export const MESSAGE_VARIANT_BANK = Object.freeze({
     ({ setName, mysteriesBlock }) => `Prayer reminder after goodnight:\n\nToday's ${setName} Mysteries:\n${mysteriesBlock}`,
   ],
   MOTIVATION: [
-    ({ northStarText }) => `Remember why you train patiently: becoming as strong and disciplined as your dad takes years of honest, unglamorous days. Stay steady — ${northStarText}.`,
+    ({ northStarText }) => `Remember why you train patiently: becoming as strong and disciplined as your dad takes years of honest, unglamorous days. Stay steady, ${northStarText}.`,
     ({ northStarText }) => `Your dad's standard (10 rounds x 100 push-ups) was forged through steady repetition, never rushing. Keep earning each clean rep (${northStarText}).`,
-    ({ northStarText }) => `Strength like your dad's isn't built in one hero workout — it's built every quiet morning you honor the plan (${northStarText}).`,
+    ({ northStarText }) => `Strength like your dad's isn't built in one hero workout, it's built every quiet morning you honor the plan (${northStarText}).`,
     ({ northStarText }) => `Brick by brick in code, languages, and calisthenics: patience builds power nobody can take from you (${northStarText}).`,
     ({ northStarText }) => `Stay gentle with your joints and fierce with your consistency. Every disciplined week compounds toward dad's standard (${northStarText}).`,
     ({ northStarText }) => `When motivation dips, let schedule carry you cleanly. Small honest work today honors the man you are becoming (${northStarText}).`,
-    ({ northStarText }) => `Strong mind, calm faith, conditioned body — steady steps toward your dad's standard (${northStarText}).`,
+    ({ northStarText }) => `Strong mind, calm faith, conditioned body, steady steps toward your dad's standard (${northStarText}).`,
     ({ northStarText }) => `No hype needed: just show up for the next clean set and the next focused block (${northStarText}).`,
   ],
   WEEKLY_SUMMARY: [
@@ -903,11 +903,11 @@ export function renderCoachingMessage({
       recapBlock = blocks.join('\n\n');
 
       if (completed.length > 0 && missed.length > 0) {
-        followupLine = `You completed ${completed.join(' and ')}, but you couldn't complete ${missed.join(' and ')} today — push harder next time to get everything done cleanly.`;
+        followupLine = `You completed ${completed.join(' and ')}, but you couldn't complete ${missed.join(' and ')} today, push harder next time to get everything done cleanly.`;
       } else if (missed.length === 0) {
         followupLine = `Full clean sweep today! You completed every single commitment you set for yourself.`;
       } else {
-        followupLine = `You missed ${missed.join(', ')} today — reset tonight and push harder tomorrow to knock them out early.`;
+        followupLine = `You missed ${missed.join(', ')} today, reset tonight and push harder tomorrow to knock them out early.`;
       }
     } else {
       recapBlock = context.winsSummary || 'Today is in the books.';

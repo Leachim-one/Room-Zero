@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { CsNotificationSetting } from '../models/CsNotificationSetting.js';
 import { TelegramDelivery } from '../models/TelegramDelivery.js';
 import { TelegramRingAlert } from '../models/TelegramRingAlert.js';
+import { sanitizeMotivationTypography } from '../modules/motivation/typographySanitizer.js';
 
 export const TELEGRAM_MAX_MESSAGE_LENGTH = 4096;
 // Official Telegram Bots FAQ thresholds:
@@ -199,8 +200,8 @@ export function buildTelegramChunks({
   parseMode = 'HTML',
   maxLength = TELEGRAM_MAX_MESSAGE_LENGTH,
 } = {}) {
-  const cleanTitle = String(title || '').trim();
-  const cleanBody = String(text || '').trim();
+  const cleanTitle = sanitizeMotivationTypography(String(title || '').trim());
+  const cleanBody = sanitizeMotivationTypography(String(text || '').trim());
   const cleanPath = String(deepLinkPath || '').trim();
   const fullUrl = cleanPath
     ? /^https?:\/\//i.test(cleanPath)

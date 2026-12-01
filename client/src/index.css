@@ -247,6 +247,24 @@
     max-width: var(--measure-prose);
   }
 
+  /* Today's Why justified, orderly editorial copy (D4 & D6) */
+  .todays-why-copy {
+    text-align: justify;
+    text-justify: inter-word;
+    text-align-last: left;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    text-wrap: pretty;
+    max-width: 65ch;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 479px) {
+    .todays-why-copy {
+      text-align: left;
+    }
+  }
+
   .rz-tabs-scroller {
     scrollbar-width: none;
     -ms-overflow-style: none;
