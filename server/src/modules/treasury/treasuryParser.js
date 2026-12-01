@@ -25,7 +25,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
     recipient: 'me',
     explicitMarker: true,
     patterns: [
-      /\b(income|salary|salaries|earned|earning|wage|wages|allowance|stipend|upkeep|freelance|commission|payout|payroll|retainer|client\s+paid|deposit\s+from|got\s+paid|received|credit(?:ed)?|inflow|dividend|profit|refund|bonus|salaire|revenu)\b/i,
+      /\b(income|salary|salaries|paycheck|earned|earning|wage|wages|allowance|stipend|upkeep|freelance|commission|payout|payroll|retainer|client\s+(?:paid|payment)|deposit\s+from|got\s+paid|received|credit(?:ed)?|inflow|dividend|profit|refund|cashback|bonus|salaire|revenu)\b/i,
     ],
     subcategoryFor: (n) =>
       /\b(meta\s+ads?|ad\s+client|video\s+ad|client\s+paid|retainer)\b/i.test(n)
@@ -44,7 +44,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
     recipient: 'me',
     explicitMarker: true,
     patterns: [
-      /\b(inv|invest|invested|investing|investment|investments|bought\s+shares|shares|stocks?|etf|etfs|mmf|money\s+market|treasury\s+bills?|t-?bills?|fgn\s+bonds?|bonds?|cowrywise\s+invest|risevest|bamboo|trove|portfolio|equity|equities|crypto|bitcoin|investissement)\b/i,
+      /\b(inv|invest|invested|investing|investment|investments|bought\s+shares|shares|stocks?|etf|etfs|mmf|money\s+market|treasury\s+bills?|t-?bills?|fgn\s+bonds?|bonds?|cowrywise\s+(?:invest|mutual)|risevest|bamboo|trove|portfolio|equity|equities|crypto|bitcoin|btc|investissement)\b/i,
     ],
     subcategoryFor: (n) =>
       /\b(mmf|money\s+market|cowrywise)\b/i.test(n)
@@ -61,7 +61,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
     recipient: 'me',
     explicitMarker: true,
     patterns: [
-      /\b(save|saved|saving|savings|vault|safelock|piggybank|emergency\s+fund|stash|put\s+aside|reserve|epargne)\b/i,
+      /\b(save|saved|saving|savings|vault|safelock|piggybank|piggyvest|emergency\s+fund|rainy\s+day|stash|put\s+aside|put\s+away|reserve|set\s+aside|epargne)\b/i,
     ],
     subcategoryFor: () => 'Emergency fund',
   },
@@ -70,7 +70,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
     category: 'Girlfriend',
     recipient: 'girlfriend',
     patterns: [
-      /\b(gf|girlfriend|babe|baby|bae|my\s+girl|date\s+night|her\s+hair|her\s+gift|for\s+her|partner|copine)\b/i,
+      /\b(gf|girlfriend|babe|baby|bae|my\s+girl|date\s+night|her\s+hair|her\s+gift|for\s+her|partner|copine|anniversary|her\s+wig|wigs?)\b/i,
     ],
     subcategoryFor: (n) =>
       /\b(dinner|lunch|food|eat|date|cinema|movie)\b/i.test(n)
@@ -84,7 +84,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
     category: 'Good deeds',
     recipient: 'others',
     patterns: [
-      /\b(good\s+deed|good\s+deeds|charity|tithe|offering|church|mosque|zakat|alms|beggar|orphan|donation|donated|helpful|giveaway|helped\s+(?:someone|a\s+stranger|neighbour|neighbor)|offrande|charite|gave\s+\d+\s+(?:offering|charity|alms)|offering)\b/i,
+      /\b(good\s+deed|good\s+deeds|charity|tithe|offering|church|mosque|zakat|alms|sadaka|sadaqah|beggar|orphan|donation|donated|helpful|giveaway|helped\s+(?:someone|a\s+stranger|neighbour|neighbor)|offrande|charite|gave\s+\d+\s+(?:offering|charity|alms)|offering)\b/i,
     ],
     subcategoryFor: (n) =>
       /\b(church|tithe|offering|mosque|zakat|offrande)\b/i.test(n) ? 'Church / giving' : 'Charity',
@@ -103,7 +103,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
     category: 'Responsibilities',
     recipient: 'responsibilities',
     patterns: [
-      /\b(dad|father|mom|mum|mother|family|parents|sibling|brother|sister|nepa|phcn|ekedc|ikedc|light\s+bill|electricity|water\s+bill|bills?|utilities|house\s+rent|rent|gas\s+refill|fridge|stove|plates|medicine|hospital|clinic|drugs|school\s+fees|tuition|famille|loyer)\b/i,
+      /\b(dad|father|mom|mum|mother|family|parents|sibling|brother|sister|nepa|phcn|ekedc|ikedc|light\s+bill|electricity|generator|water\s+bill|bills?|utilities|house\s+rent|rent|gas\s+refill|fridge|stove|plates|medicine|hospital|clinic|drugs|school\s+fees|tuition|famille|loyer)\b/i,
     ],
     subcategoryFor: (n) =>
       /\b(dad|father)\b/i.test(n)
@@ -133,7 +133,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
     category: 'Food and drink',
     recipient: 'me',
     patterns: [
-      /\b(food|lunch|breakfast|dinner|supper|brunch|meal|meals|eat|ate|rice|shawarma|suya|amala|ewa|bread|pie|pastry|drink|drinks|water|soda|coke|fanta|malt|juice|coffee|tea|grocer(?:y|ies)|supermarket|market|chowdeck|glovo|chicken\s+republic|kfc|eatery|restaurant|cafe|snack|snacks|dejeuner|repas|boisson|eau)\b/i,
+      /\b(food|lunch|breakfast|dinner|supper|brunch|meal|meals|eat|ate|rice|shawarma|sharwama|suya|amala|ewa|bread|pie|pastry|drink|drinks|water|soda|coke|fanta|malt|juice|coffee|tea|grocer(?:y|ies)|supermarket|market|chowdeck|glovo|chicken\s+republic|kfc|eatery|restaurant|cafe|snack|snacks|dejeuner|repas|boisson|eau)\b/i,
     ],
     subcategoryFor: (n) =>
       /\b(grocer|supermarket|market)\b/i.test(n)

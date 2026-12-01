@@ -351,13 +351,14 @@ describe('Phase Q4 (R11): Unified Telegram Platform V2', () => {
 
     const mock = makeMockFetchRecorder();
 
-    // Unauthorized chat rejected safely
+    // Unauthorized chat rejected silently (zero outbound messages)
     const unauth = await processTelegramUpdate(
       { update_id: 9001, message: { chat: { id: 999888777 }, text: '/status' } },
       { fetchImpl: mock.fetchImpl, tokenOverride: '999:MockToken12345', skipRatePace: true }
     );
     assert.equal(unauth.authorized, false);
-    assert.match(mock.calls[0].body.text, /not linked/i);
+    assert.equal(unauth.ignored, true);
+    assert.equal(mock.calls.length, 0);
 
     // Authorized /workout command returns Body Forge source header & exercises
     const workoutRes = await processTelegramUpdate(
@@ -366,8 +367,8 @@ describe('Phase Q4 (R11): Unified Telegram Platform V2', () => {
     );
     assert.equal(workoutRes.authorized, true);
     assert.equal(workoutRes.command, '/workout');
-    assert.match(mock.calls[1].body.text, /\[Body Forge\]/);
-    assert.match(mock.calls[1].body.text, /Incline Push-Up/);
+    assert.match(mock.calls[0].body.text, /\[Body Forge\]/);
+    assert.match(mock.calls[0].body.text, /Incline Push-Up/);
 
     // Destructive text triggers safe confirmation, does NOT delete data
     const destructiveRes = await processTelegramUpdate(
@@ -375,7 +376,7 @@ describe('Phase Q4 (R11): Unified Telegram Platform V2', () => {
       { fetchImpl: mock.fetchImpl, tokenOverride: '999:MockToken12345', skipRatePace: true }
     );
     assert.equal(destructiveRes.authorized, true);
-    assert.match(mock.calls[2].body.text, /Settings (?:-&gt;|->) Danger Zone/i);
+    assert.match(mock.calls[1].body.text, /Settings (?:-&gt;|->) Danger Zone/i);
 
     // Callback query on active ring stops it cleanly
     const ringStart = await startRingAlert({

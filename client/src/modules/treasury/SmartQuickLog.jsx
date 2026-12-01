@@ -265,36 +265,58 @@ export default function SmartQuickLog({
           })}
         </div>
 
-        {/* Editable Category Chips */}
-        <div
-          data-testid="quick-log-category-chips"
-          role="group"
-          aria-label="Category"
-          className={`flex flex-wrap gap-1.5 ${compact ? 'max-h-[104px] overflow-y-auto pr-0.5' : ''}`}
-        >
-          {activeCategoryNames.map((catName) => {
-            const catObj = (categories || []).find((c) => c.name === catName);
-            const Icon = getCategoryIcon(catObj?.icon, catName);
-            const active = selectedCategory === catName;
-            return (
-              <button
-                key={catName}
-                type="button"
-                data-testid={`quick-cat-${catName}`}
-                aria-pressed={active}
-                onClick={() => handleCategoryPick(catName)}
-                className={`min-h-[44px] px-2.5 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  active
-                    ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent-text)] font-semibold'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{catName}</span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Editable Category Control (Select on compact Dashboard card to avoid clipping; full chips on Treasury page) */}
+        {compact ? (
+          <div className="flex items-center gap-2">
+            <label htmlFor="quick-log-category-select" className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] shrink-0">
+              Category
+            </label>
+            <select
+              id="quick-log-category-select"
+              data-testid="quick-cat-select"
+              aria-label="Category"
+              value={selectedCategory}
+              onChange={(e) => handleCategoryPick(e.target.value)}
+              className="flex-1 min-w-0 min-h-[44px] px-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] cursor-pointer"
+            >
+              {activeCategoryNames.map((catName) => (
+                <option key={catName} value={catName}>
+                  {catName}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div
+            data-testid="quick-log-category-chips"
+            role="group"
+            aria-label="Category"
+            className="flex flex-wrap gap-1.5"
+          >
+            {activeCategoryNames.map((catName) => {
+              const catObj = (categories || []).find((c) => c.name === catName);
+              const Icon = getCategoryIcon(catObj?.icon, catName);
+              const active = selectedCategory === catName;
+              return (
+                <button
+                  key={catName}
+                  type="button"
+                  data-testid={`quick-cat-${catName}`}
+                  aria-pressed={active}
+                  onClick={() => handleCategoryPick(catName)}
+                  className={`min-h-[44px] px-2.5 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent-text)] font-semibold'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{catName}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </form>
 
       {/* Low-Confidence 3-Option Disambiguation (Never silently guesses) */}

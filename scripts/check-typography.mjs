@@ -8,6 +8,18 @@ const FILES_TO_SCAN = [
   'server/src/modules/motivation/telegramMotivationGenerator.service.js',
   'server/src/services/telegramCoachingCatalogue.service.js',
   'client/src/modules/motivation/TodaysWhyWidget.jsx',
+  'server/src/modules/treasury/treasurySeed.data.js',
+  'server/src/modules/treasury/treasuryAdvice.service.js',
+  'server/src/modules/treasury/treasuryTelegram.service.js',
+  'server/src/modules/treasury/treasuryScheduler.service.js',
+  'client/src/modules/treasury/treasuryUi.js',
+  'client/src/modules/treasury/SmartQuickLog.jsx',
+  'client/src/modules/treasury/TreasuryQuickAddCard.jsx',
+  'client/src/modules/treasury/LedgerCaptureTab.jsx',
+  'client/src/modules/treasury/BudgetsGoalsTab.jsx',
+  'client/src/modules/treasury/InsightsInvestmentsTab.jsx',
+  'client/src/modules/treasury/TelegramPrivacyTab.jsx',
+  'client/src/modules/treasury/TreasuryPage.jsx',
 ];
 
 let failed = false;

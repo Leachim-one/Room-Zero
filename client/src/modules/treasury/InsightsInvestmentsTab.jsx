@@ -26,6 +26,7 @@ function CategoryDonut({ items = [] }) {
         {items.slice(0, 7).map((item, idx) => {
           const share = item.amount / total;
           const len = share * c;
+          const gap = Math.max(0, c - len);
           const strokeDashoffset = -offset;
           offset += len;
           return (
@@ -37,7 +38,7 @@ function CategoryDonut({ items = [] }) {
               fill="none"
               stroke={CHART_COLORS[idx % CHART_COLORS.length]}
               strokeWidth="16"
-              strokeDasharray={`${len} ${Math.max(0, c - len)}`}
+              strokeDasharray={`${len} ${gap}`}
               strokeDashoffset={strokeDashoffset}
             />
           );

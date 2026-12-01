@@ -116,7 +116,7 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
     );
     assert.equal(alert.amount, 12500);
     assert.equal(alert.direction, 'expense');
-    assert.equal(alert.category, 'Food and transport');
+    assert.equal(alert.category, 'Food and drink');
     assert.equal(alert.date, '2026-12-01');
   });
 
@@ -202,7 +202,7 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
       };
     };
 
-    // 1. Log via /finance bought data 3000
+    // 1. Mask mode is ON by default: /finance bought data 3000 logs into DB but replies with ••••
     await processTelegramUpdate(
       {
         update_id: Date.now(),
@@ -212,12 +212,23 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
     );
     assert.equal(sent.length, 1);
     assert.match(sent[0].text, /\[Treasury\]/);
-    assert.match(sent[0].text, /3,000/);
+    assert.match(sent[0].text, /••••/);
+    assert.ok(!sent[0].text.includes('3,000'));
 
-    // 2. Ask grounded question: "how much did I spend on data this month?" -> exact DB sum 2000.5 + 3000 = 5,001
+    // 2. Turn /mask off -> exact DB figures show cleanly without masking
     await processTelegramUpdate(
       {
         update_id: Date.now() + 1,
+        message: { chat: { id: chatId }, from: { id: chatId }, text: '/mask off' },
+      },
+      { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
+    );
+    assert.equal(sent.length, 2);
+
+    // 3. Ask grounded question: "how much did I spend on data this month?" -> exact DB sum 2000.50 + 3000 = 5,000.50
+    await processTelegramUpdate(
+      {
+        update_id: Date.now() + 2,
         message: {
           chat: { id: chatId },
           from: { id: chatId },
@@ -226,25 +237,26 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
       },
       { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
     );
-    assert.equal(sent.length, 2);
-    assert.match(sent[1].text, /5,001/);
+    assert.equal(sent.length, 3);
+    assert.match(sent[2].text, /5,000\.50/);
 
-    // 3. Mask mode hides exact amounts
+    // 4. Mask mode back ON hides exact amounts again with Reveal button
     await processTelegramUpdate(
       {
-        update_id: Date.now() + 2,
+        update_id: Date.now() + 3,
         message: { chat: { id: chatId }, from: { id: chatId }, text: '/finance mask on' },
       },
       { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
     );
     await processTelegramUpdate(
       {
-        update_id: Date.now() + 3,
+        update_id: Date.now() + 4,
         message: { chat: { id: chatId }, from: { id: chatId }, text: '/finance summary' },
       },
       { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
     );
-    assert.match(sent[3].text, /₦•••/);
+    assert.match(sent[4].text, /••••/);
+    assert.equal(sent[4].reply_markup?.inline_keyboard?.[0]?.[0]?.text, 'Reveal');
   });
 
   test('P4-05: Two-week ignored advice escalates to firmer strategy & missed-expense prompt fires on empty day', async () => {

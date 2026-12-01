@@ -718,38 +718,70 @@ export async function listTreasuryTransactionsFiltered(userId, filters = {}) {
       ? majorToMinor(Number(filters.maxAmount))
       : null;
 
-  let decrypted = docs.map(decryptTransactionDoc);
+  const page = Math.max(1, Number(filters.page || 1));
+  const limit = Math.min(10000, Math.max(1, Number(filters.limit || 250)));
 
-  if (kindList.length > 0) {
-    const kindSet = new Set(kindList);
-    decrypted = decrypted.filter((t) => kindSet.has(t.kind));
-  }
-  if (minMinor !== null) {
-    decrypted = decrypted.filter((t) => t.amountMinor >= minMinor);
-  }
-  if (maxMinor !== null) {
-    decrypted = decrypted.filter((t) => t.amountMinor <= maxMinor);
-  }
+  let matched;
   if (searchNorm) {
+    let decrypted = docs.map(decryptTransactionDoc);
+    if (kindList.length > 0) {
+      const kindSet = new Set(kindList);
+      decrypted = decrypted.filter((t) => kindSet.has(t.kind));
+    }
+    if (minMinor !== null) decrypted = decrypted.filter((t) => t.amountMinor >= minMinor);
+    if (maxMinor !== null) decrypted = decrypted.filter((t) => t.amountMinor <= maxMinor);
     decrypted = decrypted.filter((t) => {
       const hay = normalizeText(
         `${t.note} ${t.merchant} ${t.category} ${t.subcategory} ${t.amount} ${formatCurrencyAmount(t.amountMinor, { fromMinor: true, currency: t.currency })}`
       );
       return hay.includes(searchNorm);
     });
+    if (sortMode === 'largest') {
+      decrypted.sort((a, b) => b.amountMinor - a.amountMinor || b.date.localeCompare(a.date));
+    }
+    matched = decrypted;
+  } else {
+    // Fast path: decrypt only amountEnc across matches for exact filtering/totals,
+    // and decrypt noteEnc/merchantEnc only for the visible page slice.
+    let lite = docs.map((d) => {
+      const amount = decryptTreasuryNumber(d.amountEnc);
+      return {
+        raw: d,
+        kind: resolveTxKind(d),
+        amount,
+        amountMinor: majorToMinor(amount),
+      };
+    });
+    if (kindList.length > 0) {
+      const kindSet = new Set(kindList);
+      lite = lite.filter((x) => kindSet.has(x.kind));
+    }
+    if (minMinor !== null) lite = lite.filter((x) => x.amountMinor >= minMinor);
+    if (maxMinor !== null) lite = lite.filter((x) => x.amountMinor <= maxMinor);
+    if (sortMode === 'largest') {
+      lite.sort((a, b) => b.amountMinor - a.amountMinor || String(b.raw.date).localeCompare(String(a.raw.date)));
+    }
+
+    const filteredCount = lite.length;
+    const filteredTotalMinor = lite.reduce((acc, x) => acc + x.amountMinor, 0);
+    const startIdx = (page - 1) * limit;
+    const paged = lite.slice(startIdx, startIdx + limit).map((x) => decryptTransactionDoc(x.raw));
+    return {
+      transactions: paged,
+      totalCount,
+      filteredCount,
+      filteredTotalMinor,
+      filteredTotal: minorToMajor(filteredTotalMinor),
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(filteredCount / limit)),
+    };
   }
 
-  if (sortMode === 'largest') {
-    decrypted.sort((a, b) => b.amountMinor - a.amountMinor || b.date.localeCompare(a.date));
-  }
-
-  const filteredCount = decrypted.length;
-  const filteredTotalMinor = decrypted.reduce((acc, t) => acc + t.amountMinor, 0);
-
-  const page = Math.max(1, Number(filters.page || 1));
-  const limit = Math.min(10000, Math.max(1, Number(filters.limit || 250)));
+  const filteredCount = matched.length;
+  const filteredTotalMinor = matched.reduce((acc, t) => acc + t.amountMinor, 0);
   const startIdx = (page - 1) * limit;
-  const paged = decrypted.slice(startIdx, startIdx + limit);
+  const paged = matched.slice(startIdx, startIdx + limit);
 
   return {
     transactions: paged,

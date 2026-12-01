@@ -406,8 +406,8 @@ export default function LedgerCaptureTab({
         data-testid={`tx-row-${tx.id}`}
         className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 sm:p-3.5 text-xs space-y-2.5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0 w-full sm:flex-1">
             <label className="min-w-[44px] min-h-[44px] -ml-1.5 inline-flex items-center justify-center cursor-pointer shrink-0">
               <input
                 type="checkbox"
@@ -451,7 +451,7 @@ export default function LedgerCaptureTab({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+          <div className="flex items-center justify-between sm:justify-end gap-1.5 shrink-0 pl-11 sm:pl-0 sm:ml-auto">
             <span
               className={`font-mono font-bold tabular-nums text-sm text-right min-w-[84px] ${meta.amountClass}`}
             >

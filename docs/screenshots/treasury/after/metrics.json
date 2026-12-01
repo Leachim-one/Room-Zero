@@ -1,0 +1,286 @@
+{
+  "phase": "after",
+  "baseUrl": "http://localhost:5176",
+  "viewports": {
+    "360": {
+      "dashboard": {
+        "innerWidth": 360,
+        "scrollWidth": 354,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      },
+      "ledger": {
+        "innerWidth": 360,
+        "scrollWidth": 354,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": [
+          {
+            "tag": "INPUT",
+            "text": "Select Savings entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Data and airtime entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Food and transport entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Income entry",
+            "height": 16,
+            "width": 16
+          }
+        ]
+      },
+      "budgets": {
+        "innerWidth": 360,
+        "scrollWidth": 354,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": [
+          {
+            "tag": "INPUT",
+            "text": "",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "",
+            "height": 16,
+            "width": 16
+          }
+        ]
+      },
+      "advice": {
+        "innerWidth": 360,
+        "scrollWidth": 354,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      },
+      "telegram": {
+        "innerWidth": 360,
+        "scrollWidth": 354,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      }
+    },
+    "768": {
+      "dashboard": {
+        "innerWidth": 768,
+        "scrollWidth": 762,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      },
+      "ledger": {
+        "innerWidth": 768,
+        "scrollWidth": 762,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": [
+          {
+            "tag": "INPUT",
+            "text": "Select Savings entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Data and airtime entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Food and transport entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Income entry",
+            "height": 16,
+            "width": 16
+          }
+        ]
+      },
+      "budgets": {
+        "innerWidth": 768,
+        "scrollWidth": 762,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": [
+          {
+            "tag": "INPUT",
+            "text": "",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "",
+            "height": 16,
+            "width": 16
+          }
+        ]
+      },
+      "advice": {
+        "innerWidth": 768,
+        "scrollWidth": 762,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      },
+      "telegram": {
+        "innerWidth": 768,
+        "scrollWidth": 762,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      }
+    },
+    "1280": {
+      "dashboard": {
+        "innerWidth": 1280,
+        "scrollWidth": 1274,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      },
+      "ledger": {
+        "innerWidth": 1280,
+        "scrollWidth": 1274,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": [
+          {
+            "tag": "INPUT",
+            "text": "Select Savings entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Data and airtime entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Food and transport entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Income entry",
+            "height": 16,
+            "width": 16
+          }
+        ]
+      },
+      "budgets": {
+        "innerWidth": 1280,
+        "scrollWidth": 1274,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": [
+          {
+            "tag": "INPUT",
+            "text": "",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "",
+            "height": 16,
+            "width": 16
+          }
+        ]
+      },
+      "advice": {
+        "innerWidth": 1280,
+        "scrollWidth": 1274,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      },
+      "telegram": {
+        "innerWidth": 1280,
+        "scrollWidth": 1274,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      }
+    },
+    "1920": {
+      "dashboard": {
+        "innerWidth": 1920,
+        "scrollWidth": 1914,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      },
+      "ledger": {
+        "innerWidth": 1920,
+        "scrollWidth": 1914,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": [
+          {
+            "tag": "INPUT",
+            "text": "Select Savings entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Data and airtime entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Food and transport entry",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "Select Income entry",
+            "height": 16,
+            "width": 16
+          }
+        ]
+      },
+      "budgets": {
+        "innerWidth": 1920,
+        "scrollWidth": 1914,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": [
+          {
+            "tag": "INPUT",
+            "text": "",
+            "height": 16,
+            "width": 16
+          },
+          {
+            "tag": "INPUT",
+            "text": "",
+            "height": 16,
+            "width": 16
+          }
+        ]
+      },
+      "advice": {
+        "innerWidth": 1920,
+        "scrollWidth": 1914,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      },
+      "telegram": {
+        "innerWidth": 1920,
+        "scrollWidth": 1914,
+        "horizontalOverflow": false,
+        "sub40HeightTargets": []
+      }
+    }
+  }
+}
