@@ -24,6 +24,9 @@ import { TreasuryGoal } from '../treasury/TreasuryGoal.model.js';
 import { TreasuryAdviceLog } from '../treasury/TreasuryAdviceLog.model.js';
 import { TreasuryChatState } from '../treasury/TreasuryChatState.model.js';
 import { CardioLivePath } from '../cardio-live/CardioLivePath.model.js';
+import { IgboStudioVocab } from '../igbo-studio/IgboStudioVocab.model.js';
+import { IgboShadowSentence } from '../igbo-studio/IgboShadowSentence.model.js';
+import { IgboShadowHistory } from '../igbo-studio/IgboShadowHistory.model.js';
 
 /**
  * Central Growth Suite Reset Registry.
@@ -81,6 +84,15 @@ registerGrowthResetScope('treasury', {
 registerGrowthResetScope('cardio_live', {
   name: 'Cardio Live Route Paths',
   models: [{ key: 'CardioLivePath', model: CardioLivePath }],
+});
+
+registerGrowthResetScope('igbo_studio', {
+  name: 'Igbo Studio (User Sentences & History)',
+  models: [
+    { key: 'IgboStudioVocab', model: IgboStudioVocab },
+    { key: 'IgboShadowSentence', model: IgboShadowSentence },
+    { key: 'IgboShadowHistory', model: IgboShadowHistory },
+  ],
 });
 
 export function listGrowthResetScopes() {

@@ -9,6 +9,7 @@ import { migration002MotivationEngine } from './002_motivation_engine.migration.
 import { migration003ConquestMetaAds } from './003_conquest_meta_ads.migration.js';
 import { migration004TreasuryFinance } from './004_treasury_finance.migration.js';
 import { migration005CardioLivePaths } from './005_cardio_live_paths.migration.js';
+import { migration006IgboStudio } from './006_igbo_studio.migration.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
@@ -18,6 +19,7 @@ export const MIGRATIONS = Object.freeze([
   migration003ConquestMetaAds,
   migration004TreasuryFinance,
   migration005CardioLivePaths,
+  migration006IgboStudio,
 ]);
 
 export async function getMigrationStatus() {

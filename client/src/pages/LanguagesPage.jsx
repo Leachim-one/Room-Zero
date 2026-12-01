@@ -1,12 +1,15 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
+import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import LanguageDictionaryCatalogue from '../components/LanguageDictionaryCatalogue';
 import LanguageSpellingAndSrs from '../components/LanguageSpellingAndSrs';
 import FrenchWritingStudio from '../components/FrenchWritingStudio';
+
+const IgboStudioPanel = lazy(() => import('../modules/igbo-studio/IgboStudioPanel'));
 import {
   Mic,
   Square,
@@ -46,7 +49,7 @@ const FRENCH_ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'û', 'ù', '�
 const VALID_LANGS = new Set(['ig', 'fr', 'en']);
 const VALID_FR_MODES = new Set(['write', 'spelling', 'dictation', 'catalogue']);
 const VALID_EN_MODES = new Set(['spelling', 'catalogue']);
-const VALID_IG_MODES = new Set(['shadowing', 'drills', 'bank', 'srs']);
+const VALID_IG_MODES = new Set(['shadowing', 'drills', 'bank', 'srs', 'studio']);
 
 function getLanguagePrefStorageKey(userId) {
   return `rz_languages_last_state_${userId || 'anon'}`;
@@ -76,6 +79,8 @@ export const LanguagesPage = () => {
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isFeatureEnabled, saving: togglesSaving } = useFeatureToggles();
+  const { isModuleEnabled } = useModuleRegistry();
+  const igboStudioEnabled = isModuleEnabled('igbo_studio');
 
   const igboEnabled = isFeatureEnabled('languages.igbo');
   const frenchEnabled = isFeatureEnabled('languages.french');
@@ -969,6 +974,25 @@ export const LanguagesPage = () => {
                   <span className="sr-only">Personal Igbo </span>SRS ({igboSrsQueue.dueCount} due)
                 </span>
               </button>
+              {igboStudioEnabled && (
+                <button
+                  type="button"
+                  data-testid="ig-mode-studio"
+                  aria-pressed={igboMode === 'studio'}
+                  onClick={() => {
+                    clearQueryParamsIfPresent();
+                    setIgboMode('studio');
+                  }}
+                  className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
+                    igboMode === 'studio'
+                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Layers className="w-4 h-4 shrink-0" />
+                  <span>Igbo Studio</span>
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-7 gap-1.5 text-xs font-mono">
@@ -1689,6 +1713,18 @@ export const LanguagesPage = () => {
                 </div>
               )}
             </div>
+          )}
+
+          {igboMode === 'studio' && igboStudioEnabled && (
+            <Suspense
+              fallback={
+                <div className="p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm text-[var(--text-secondary)]">
+                  Loading Igbo Studio...
+                </div>
+              }
+            >
+              <IgboStudioPanel />
+            </Suspense>
           )}
         </div>
       )}
