@@ -1,39 +1,155 @@
 import { Router } from 'express';
+import multer from 'multer';
 import { requireAuth } from '../../middleware/auth.middleware.js';
 import { requireModule } from '../navigation/requireModule.middleware.js';
 import { ScentItem } from './ScentItem.model.js';
 import { UserScentShelf } from './UserScentShelf.model.js';
 import {
   ensureSeededScentCatalog,
+  searchAndFilterCatalog,
   recommendScents,
   getMyselfBudgetCheck,
   logScentPurchaseToTreasury,
+  removeFromScentShelf,
+  getRecentSearches,
+  recordRecentSearch,
+  clearRecentSearches,
+  createCustomScentItem,
+  updateScentItem,
+  deleteCustomScentItem,
+  addScentImage,
+  deleteScentImage,
+  resolveAuthorizedScentImage,
+  getItemDetailWithPairings,
+  suggestScentCombo,
+  listCombos,
+  saveCombo,
+  deleteCombo,
   SCENT_TIERS,
   SCENT_HONESTY_NOTES,
 } from './scentGuide.service.js';
 
 const router = Router();
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
+
 router.use(requireAuth, requireModule('scent_lab'));
 
 router.get('/catalog', async (req, res, next) => {
   try {
-    await ensureSeededScentCatalog();
-    const [items, shelfDocs, budgetCheck] = await Promise.all([
-      ScentItem.find({}).sort({ minNgn: 1 }).lean(),
-      UserScentShelf.find({ userId: req.user._id }).lean(),
+    const [catalogData, budgetCheck, recentSearches] = await Promise.all([
+      searchAndFilterCatalog(req.user._id, {
+        q: req.query.q || '',
+        brand: req.query.brand || 'all',
+        family: req.query.family || 'all',
+        sizeBucket: req.query.sizeBucket || 'all',
+        minBudget: req.query.minBudget ?? null,
+        maxBudget: req.query.maxBudget ?? null,
+        sort: req.query.sort || 'relevance',
+        page: req.query.page ? Number(req.query.page) : 1,
+        limit: req.query.limit ? Number(req.query.limit) : 60,
+      }),
       getMyselfBudgetCheck(req.user._id),
+      getRecentSearches(req.user._id),
     ]);
-    const shelfMap = new Map(shelfDocs.map((s) => [s.scentSlug, s]));
-    const merged = items.map((it) => ({ ...it, shelf: shelfMap.get(it.slug) || null }));
+
     res.json({
       success: true,
       data: {
-        items: merged,
+        items: catalogData.items,
+        totalCount: catalogData.totalCount,
+        page: catalogData.page,
+        limit: catalogData.limit,
+        totalPages: catalogData.totalPages,
+        brands: catalogData.brands,
+        recentSearches,
         tiers: SCENT_TIERS,
         honesty: SCENT_HONESTY_NOTES,
         budgetCheck,
       },
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/items/:slug', async (req, res, next) => {
+  try {
+    const data = await getItemDetailWithPairings(req.user._id, req.params.slug);
+    if (!data) return res.status(404).json({ success: false, message: 'Perfume not found.' });
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/items', async (req, res, next) => {
+  try {
+    const item = await createCustomScentItem(req.user._id, req.body || {});
+    res.status(201).json({ success: true, data: item });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.patch('/items/:slug', async (req, res, next) => {
+  try {
+    const item = await updateScentItem(req.user._id, req.params.slug, req.body || {});
+    if (!item) return res.status(404).json({ success: false, message: 'Perfume not found.' });
+    res.json({ success: true, data: item });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.delete('/items/:slug', async (req, res, next) => {
+  try {
+    const result = await deleteCustomScentItem(req.user._id, req.params.slug);
+    if (!result) return res.status(404).json({ success: false, message: 'Perfume not found.' });
+    res.json({ success: true, data: result });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.post('/items/:slug/images', upload.single('image'), async (req, res, next) => {
+  try {
+    const updated = await addScentImage(req.user._id, req.params.slug, {
+      fileBuffer: req.file?.buffer || null,
+      imageUrl: req.body?.imageUrl || '',
+      label: req.body?.label || 'other',
+      caption: req.body?.caption || '',
+    });
+    if (!updated) return res.status(404).json({ success: false, message: 'Perfume not found.' });
+    res.status(201).json({ success: true, data: updated });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.delete('/items/:slug/images/:imageId', async (req, res, next) => {
+  try {
+    const updated = await deleteScentImage(req.user._id, req.params.slug, req.params.imageId);
+    if (!updated) return res.status(404).json({ success: false, message: 'Perfume not found.' });
+    res.json({ success: true, data: updated });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.get('/images/:filename', async (req, res, next) => {
+  try {
+    const filePath = await resolveAuthorizedScentImage(req.user._id, req.params.filename);
+    if (!filePath) return res.status(404).json({ success: false, message: 'Image not found.' });
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.sendFile(filePath);
   } catch (err) {
     next(err);
   }
@@ -67,7 +183,10 @@ router.get('/budget-check', async (req, res, next) => {
 router.put('/shelf/:slug', async (req, res, next) => {
   try {
     await ensureSeededScentCatalog();
-    const exists = await ScentItem.findOne({ slug: req.params.slug }).lean();
+    const exists = await ScentItem.findOne({
+      slug: req.params.slug,
+      $or: [{ isCustom: { $ne: true } }, { createdByUserId: req.user._id }],
+    }).lean();
     if (!exists) return res.status(404).json({ success: false, message: 'Scent not found.' });
 
     const { status, rating, couldSellInVenture, addComplimentNote } = req.body || {};
@@ -94,6 +213,85 @@ router.put('/shelf/:slug', async (req, res, next) => {
     ).lean();
 
     res.json({ success: true, data: doc });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/shelf/:slug', async (req, res, next) => {
+  try {
+    const result = await removeFromScentShelf(req.user._id, req.params.slug);
+    res.json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/recent-searches', async (req, res, next) => {
+  try {
+    const searches = await getRecentSearches(req.user._id);
+    res.json({ success: true, data: { searches } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/recent-searches', async (req, res, next) => {
+  try {
+    const searches = await recordRecentSearch(req.user._id, req.body?.query || '');
+    res.json({ success: true, data: { searches } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/recent-searches', async (req, res, next) => {
+  try {
+    const searches = await clearRecentSearches(req.user._id);
+    res.json({ success: true, data: { searches } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/combos', async (req, res, next) => {
+  try {
+    const data = await listCombos(req.user._id);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/combos/suggest', async (req, res, next) => {
+  try {
+    const suggestion = await suggestScentCombo(req.user._id, {
+      firstSlug: req.body?.firstSlug,
+      secondSlug: req.body?.secondSlug,
+      occasion: req.body?.occasion || 'versatile',
+    });
+    res.json({ success: true, data: suggestion });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.post('/combos', async (req, res, next) => {
+  try {
+    const combo = await saveCombo(req.user._id, req.body || {});
+    res.status(201).json({ success: true, data: combo });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.delete('/combos/:id', async (req, res, next) => {
+  try {
+    const removed = await deleteCombo(req.user._id, req.params.id);
+    if (!removed) return res.status(404).json({ success: false, message: 'Combo not found.' });
+    res.json({ success: true, data: { deleted: true } });
   } catch (err) {
     next(err);
   }

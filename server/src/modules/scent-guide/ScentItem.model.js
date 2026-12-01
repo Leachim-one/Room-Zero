@@ -1,5 +1,39 @@
 import mongoose from 'mongoose';
 
+const variantSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true },
+    label: { type: String, required: true, trim: true },
+    sizeBucket: {
+      type: String,
+      enum: ['small', 'big'],
+      required: true,
+    },
+    sizeMl: { type: Number, required: true, min: 1, max: 500 },
+    priceNgn: { type: Number, required: true, min: 500, max: 500000 },
+    minNgn: { type: Number, min: 500, max: 500000 },
+    maxNgn: { type: Number, min: 500, max: 500000 },
+    isEstimate: { type: Boolean, default: true },
+  },
+  { _id: false }
+);
+
+const imageSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true },
+    url: { type: String, required: true },
+    label: {
+      type: String,
+      enum: ['in_carton', 'out_of_carton', 'other'],
+      default: 'other',
+    },
+    caption: { type: String, default: '', trim: true },
+    isUploaded: { type: Boolean, default: false },
+    filename: { type: String, default: '' },
+  },
+  { _id: false }
+);
+
 const scentItemSchema = new mongoose.Schema(
   {
     slug: { type: String, required: true, unique: true, index: true },
@@ -26,20 +60,25 @@ const scentItemSchema = new mongoose.Schema(
     climateFit: { type: [String], default: ['heat'] }, // 'heat' | 'harmattan' | 'humid' | 'evening'
     genderStyle: {
       type: String,
-      enum: ['masculine', 'unisex'],
+      enum: ['masculine', 'unisex', 'feminine'],
       default: 'masculine',
       index: true,
     },
     projectionScore: { type: Number, min: 1, max: 5, default: 3 },
-    longevityHours: { type: Number, min: 1, max: 18, default: 6 },
-    minNgn: { type: Number, required: true, min: 3500, max: 35000 },
-    maxNgn: { type: Number, required: true, min: 3500, max: 35000 },
+    longevityHours: { type: Number, min: 1, max: 24, default: 6 },
+    minNgn: { type: Number, required: true, min: 500, max: 500000 },
+    maxNgn: { type: Number, required: true, min: 500, max: 500000 },
     tier: {
       type: String,
-      enum: ['3500-8000', '8000-15000', '15000-25000', '25000-35000'],
+      enum: ['3500-8000', '8000-15000', '15000-25000', '25000-35000', 'custom'],
       required: true,
       index: true,
     },
+    variants: { type: [variantSchema], default: [] },
+    images: { type: [imageSchema], default: [] },
+    priceIsEstimate: { type: Boolean, default: true },
+    isCustom: { type: Boolean, default: false, index: true },
+    createdByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     similarInSpiritTo: { type: String, default: '' },
     sourceName: { type: String, required: true },
     sourceUrl: { type: String, required: true },
@@ -52,6 +91,10 @@ const scentItemSchema = new mongoose.Schema(
     collection: 'scent_catalog',
   }
 );
+
+scentItemSchema.index({ house: 1 });
+scentItemSchema.index({ minNgn: 1, maxNgn: 1 });
+scentItemSchema.index({ createdByUserId: 1 });
 
 export const ScentItem =
   mongoose.models.ScentItem || mongoose.model('ScentItem', scentItemSchema);
