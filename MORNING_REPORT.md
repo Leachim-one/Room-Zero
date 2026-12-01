@@ -1,106 +1,123 @@
-# Morning Report — Autonomous Run Summary (`A0`–`A10`)
+# Good Morning, Michael — Room Zero Growth Suite Report (`MORNING_REPORT.md`)
 
-- **Branch:** `auto/overnight-run` (branched cleanly from `aab5d0e`; `main` untouched, zero history rewrites)
-- **Safety Verification:** All tests and browser audits ran under `TELEGRAM_DRY_RUN=true` with external HTTP APIs/Telegram fetches mocked in tests. Zero real messages were sent to your Telegram chat.
+**Date**: 2026-12-01  
+**Branch**: `auto/growth-suite` (`main` untouched; zero history rewrites; zero real Telegram/push notifications sent)  
+**Overall Result**: **12 / 12 Phases DONE** — **44 / 44** new Growth Suite tests passing (`0` failures), **0** regressions on existing pages/tests, **8 / 8** reversible database migrations applied with automatic pre-migration backups, and initial client JS reduced by **-80.8%** (`636.19 kB` → **`122.11 kB` gzipped**).
 
 ---
 
-## 1. Phase Status Table (`A0`–`A10`)
+## 1. Phase Status Table
 
-| Phase | Items Covered | Status | Commit | Detailed Report |
+| Phase | Scope | Status | Commit | Key Report |
 |---|---|---|---|---|
-| **A0** | Audit codebase & plan `A0`–`A10` | **DONE** | `fa1c0e7` | `reports/A0.md`, `AUDIT.md` |
-| **A1** | `M3` Unified AI Gateway & `TELEGRAM_DRY_RUN` | **DONE** | `e2cb7ab` | `reports/A1.md` |
-| **A2** | `M1, M2, M4, M5, M6, M7` Mentor intelligence, timers, cadence, memory, certs | **DONE** | `962ae80` | `reports/A2.md` |
-| **A3** | `M8, M12` Career Navigator, M8 11-hustle rubric & assisted LinkedIn review | **DONE** | `58a6f89` | `reports/A3.md` |
-| **A4** | `M9` World-standard CS Build rubric, GitHub evidence inspector & readiness meter | **DONE** | `b34d958` | `reports/A4.md` |
-| **A5** | `M10` Online Opportunities 4th CS page (Benin/Nigeria leads, audits, NGN/XOF) | **DONE** | `c803824` | `reports/A5.md` |
-| **A6** | `M11, M13, M7` Telegram routines, `>= 7h` sleep scheduler & two-way bot | **DONE** | `2e4a99c` | `reports/A6.md` |
-| **A7** | `M14` Real multi-module Crucible Pressure Index & Dashboard redesign | **DONE** | `8be6cc9` | `reports/A7.md` |
-| **A8** | `M15` Global UI polish via design tokens (protected layouts preserved) | **DONE** | `be76d96` | `reports/A8.md` |
-| **A9** | `M16` Cardio GPS best-fix acquisition, Retry/Recalibrate & jump guards | **DONE** | `ea3bf8c` | `reports/A9.md` |
-| **A10** | Final build, consolidated test suites, 44-view screenshot audit & morning handoff | **DONE** | *(final commit)* | `reports/A10.md` |
+| **P0** | Audit, Integration Plan, Decisions & Open Questions | **DONE** | `2cf7e8a` | `reports/P0.md` |
+| **P1** | Foundations: Desktop+Mobile Nav Invariant (`first/middle/last`), AES-256-GCM/SSRF/Upload/Redaction Security Kit, Notification Sources, Reset Registry | **DONE** | `00e19ea` | `reports/P1.md` |
+| **P2** | Motivation Engine: Encrypted Reasons Vault, Wisdom Library (`@thepawnwise` importer), Tone Guard, Exhaustion Tactical Retreat, Deterministic Distress Safety, `/motivate` | **DONE** | `b84d3ef` | `reports/P2.md` |
+| **P3** | Ventures: 14-Chapter AI Meta Ads Playbook (Ch 1–3 + Ch 4–14 honest slots), Rebase Plan, Weekly Capacity Check, Pause-Switch Guard, Nigeria/Benin Perfume Research | **DONE** | `964914b` | `reports/P3.md` |
+| **P4** | Treasury: AES-256-GCM Minor Units (NGN/XOF), Family Goals, Grounded Advice & 2-Week Escalation, Telegram `/finance` + Masked Mode + Inline Buttons, Calendar Daily Spending | **DONE** | `4ea1689` | `reports/P4.md` |
+| **P5** | Calendar Search: 4-Tier Resolver (Internal → Gregorian Computus Feasts → NG/BJ Public Holidays → SSRF-safe External), Date Queries, Fuzzy Matching | **DONE** | `349558f` | `reports/P5.md` |
+| **P6** | Cardio Extension: Opt-In Live Route Mode, Platform-Independent Core, GPS Filter, Auto-Reroute (>40m/10s Preserving Distance), Halfway/500m/Goal Alarms, GPX Simulator Tests | **DONE** | `e8ddc8d` | `reports/P6.md` |
+| **P7** | Languages — Igbo Studio: 330 Curated Tone-Marked Words (11 Packs), Deduplicated Shadowing Bank, Gemini VoiceProvider + Disk Cache + Native Upload Override, Pitch Contour Canvas | **DONE** | `3446f74` | `reports/P7.md` |
+| **P8** | Reading: Private EPUB (`epub.js`) / PDF (`pdf.js`) / TXT Reader, AI Privacy Toggle (Default OFF), Prompt-Injection Guard, Strict 4-Stage Chapter Flow (Quiz → Teaching → 3 Exercises → Moral) | **DONE** | `e7f78e7` | `reports/P8.md` |
+| **P9** | Scent Guide: 20 Grounded Fragrances (₦3,500–₦35,000 across 4 Tiers, Dated & Sourced), Multi-Tier Recommender, Fake-Perfume Checklist, Compliments Learning, Treasury `"Myself"` Bridge | **DONE** | `ef81a05` | `reports/P9.md` |
+| **P10** | Whole-App Performance & Security: Code-Splitting (-80.8% JS), HTTP Compression, SW v4, Offline Write Queue, Strict Helmet CSP/HSTS/no-store, IDOR & Secret-Leak Suite | **DONE** | `aa83d3b` | `reports/P10.md` |
+| **P11** | Final Regression Suite, Reset Registry Check & `MORNING_REPORT.md` | **DONE** | *(final commit)* | `reports/P11.md` |
 
 ---
 
-## 2. Engineering Highlights (`M1`–`M16`)
+## 2. Highlights Built for You
 
-- **Resilient AI Failover Without Raw `429` Leaks (`M3` — A1):**
-  - Added `server/src/config/aiGatewayConfig.js`, `server/src/services/aiGateway.service.js`, and `GET /api/v1/ai/health`.
-  - Routes across Groq models (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `allam-2-7b`) plus optional free providers (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY`, `COHERE_API_KEY`) when configured, with circuit-breaker cooldowns, request deduplication, caching, JSON Action Protocol fallback when tool calling isn't native, and clean user-facing fallback text instead of raw 429 errors.
-- **Answer-First Mentor, Exact Timers & Unified Memory (`M1, M2, M4, M5, M6, M7` — A2):**
-  - Added deterministic 10-intent pre-router (`csIntentClassifier.service.js`) and project-gate enforcement (`csProjectGate.service.js`) so direct questions (e.g., 5-year relevance, Stage 1 tiny variable exercises) get direct answers first instead of unrequested agendas or premature Grade 8 projects.
-  - Built typo-tolerant `csTimerParser.service.js` and `CsActiveTimer` (`1s` DB floor) resolving `"Stat an hour timer"` vs `"Set a 5 min timer"` accurately and returning authoritative DB state.
-  - Implemented adaptive session cadence (`csSessionCadence.js`), BSc + PDF CV + `"By Hand vs AI"` coaching (`csCvAndGuidance.service.js`), verified certificates catalog + helper (`csCertificatesCatalog.js`, `csCertificates.service.js`), and layered unified cross-channel memory (`CsMentorMemory` in Reset Registry, `csMemory.service.js`, `CsMemoryPanelModal.jsx`).
-- **Career Navigator & Assisted LinkedIn Review (`M8, M12` — A3):**
-  - Evaluated all 11 user-supplied M8 ideas in `careerRubricConfig.js` across 6 weighted dimensions (0–100), explicitly tagged as `"User-supplied list from a previous AI chat, unverified"`, alongside realistic Focus/Skip/Next + 5-year scenarios dated Nov 2026 (`csCareerNavigator.service.js`, `CsCareerNavigatorModal.jsx`).
-  - LinkedIn helper accepts URL link + pasted bio/headlines + dependency-free PDF text extraction while explicitly disclosing that LinkedIn login-walls & ToS block automated scraping.
-- **World-Standard CS Build Page (`M9` — A4):**
-  - Documented standards (`Twelve-Factor`, `OWASP Top 10`, `WCAG 2.1 AA`, `Conventional Commits`) in `BUILD_STANDARDS.md`, `csBuildStandards.js`, and `csBuildRubric.service.js`, with SSRF-safe GitHub repo inspection (prioritizing committed `.env` leaks #1) and composite Portfolio Readiness Meter in `CsBuildView.jsx`.
-- **Online Opportunities 4th CS Page (`M10` — A5):**
-  - Registered orthogonal `cs.opportunities` toggle in Settings and `CsOpportunityLead` in the Reset Registry.
-  - Grounded Nigeria NDPA 2023 (NDPC) & Benin Loi n° 2017-20 Livre V / Loi n° 2020-35 (APDP) compliance rules in `OPPORTUNITIES_COMPLIANCE.md`; wired cached OSM Overpass search (polite User-Agent), SSRF-blocked site audits, NGN & XOF pricing (`csPricingTable.js`), M8 side-hustle library, and manual-review EN/FR drafts in `CsOpportunitiesView.jsx`.
-- **Telegram Routines, `>= 7h` Sleep Floor & Two-Way Bot (`M11, M13, M7` — A6):**
-  - Created `telegramRoutines.service.js` enforcing `>= 420 minutes` (`7 hours`) sleep protection while scheduling morning/night routines around internship busy windows (`GET/PATCH /api/v1/telegram/routines`, `TelegramHubCard.jsx`).
-  - Upgraded `telegramBot.service.js` for wake/bedtime greetings, unified `csIntentClassifier` + `CsMentorMemory` sync, typo-tolerant timers returning authoritative DB confirmations, and honest non-bypassable explanations (LinkedIn scraping & web inability to trigger OS native phone alarms, linking `/ring`).
-- **Crucible Pressure Index & Dashboard Redesign (`M14` — A7) + Global UI Refresh (`M15` — A8):**
-  - Created `CRUCIBLE_INDEX.md`, `crucibleIndexConfig.js` (6 weighted tracks dynamically renormalized via `computeEffectiveDisabledFeatures`), `crucibleIndex.service.js` (recovery guardrail when sleep `< 7h` / sore / fatigued), `GET /api/v1/state/crucible-index`, and redesigned `DashboardPage.jsx` with `CrucibleIndexCard.jsx`, live `useNow` clock, Today's Assembled Plan, and 72h Calendar card.
-  - Polished typography (`Plus Jakarta Sans`), warm `--rz-*` light/dark surfaces, focus outlines, reduced-motion safety, and humanized copy (`EmptyState.jsx`, `Skeleton.jsx`) while keeping **Body Forge Catalogue, Workout Chamber, Chess Lab, and Calendar** intact.
-- **Cardio GPS Re-Acquisition & Jump Protection (`M16` — A9):**
-  - Added `GPS_ACCURACY_CONFIG`, `selectBestGpsFix`, `isImplausibleJump`, and `evaluateGpsLockState` (`client/src/utils/cardioTrackingUtils.js`).
-  - Upgraded `CardioShell.jsx` with progressive `getCurrentPosition` + `watchPosition` selection, `<= 50m` outdoor start gate, `> 1500m` anchor jump checks, persistent `"Retry location"` & `"Set my start point on the map"` without reloading, and added `> 12 m/s` (`> 60m`) teleport rejection + live `"Recalibrate"` button in `CardioLiveScreen.jsx`.
+1. **Navigation Law Enforced Everywhere**:
+   - **Dashboard** is ALWAYS first and **Calendar** is ALWAYS last across desktop AND mobile (`Dashboard` → up to 3 middle items → `More` sheet → `Calendar`), proven mathematically across all **512** toggle combinations (`client/test/moduleRegistry.test.js`).
+   - All new modules (`Ventures`, `Treasury`, `Reading`, `Scent Guide`, `Igbo Studio`) sit cleanly behind Settings → Modules toggles and re-enabling restores all data intact.
+2. **Motivation That Actually Protects You**:
+   - Your Reasons Vault is AES-256-GCM encrypted at rest, with `family_hardship` excluded from lock-screen push notifications by default.
+   - Tone Guard blocks shaming/manipulation; exhaustion triggers a calm tactical retreat protecting ≥7h sleep; persistent distress triggers a **100% deterministic** supportive response with zero LLM involvement.
+3. **Treasury + Telegram `/finance` + Calendar Spending**:
+   - Every monetary amount is stored as AES-256-GCM encrypted integer minor units (NGN default, XOF optional).
+   - Send `/finance bought data 2000` or forward bank alerts on Telegram, tap inline category buttons, toggle masked amounts, and inspect daily spending directly on Calendar days (with a quick hide/show toggle).
+4. **Cardio Live Route Mode (Opt-In)**:
+   - Your existing Cardio planner and history are untouched. Tap **"Live Route Mode"** for live Leaflet tracking, accuracy/spike filtering, automatic off-route rerouting (`>40m` for `>=10s`) that preserves covered distance, and halfway / last-500m / goal-reached audio+vibrate alarms.
+5. **Igbo Studio Inside Languages**:
+   - **330 tone-marked Igbo words** across 11 packs + deduplicated never-repeating shadowing stream + Slow (`0.75x`) / Normal (`1.0x`) playback + Web Audio Pitch Contour canvas + Native Audio Upload override + `"Report Mistake / Fix"` propagation.
+6. **Private Reading Workspace (`/reading`)**:
+   - Upload EPUB/PDF/TXT privately (`server/private_storage/books/<userId>/`, validated by magic bytes) or use the local File System Access API picker.
+   - Privacy toggle (`Allow AI to read uploaded book text`) defaults **OFF**. When turned ON, completing a chapter runs in strict order: **5–8 unique fingerprinted quiz questions → plain-language how-to teaching → 3 do-it-today goal exercises (+ Send to Calendar) → 1–2 sentence moral**.
+7. **Scent Guide (`/scent-guide`)**:
+   - Every recommendation returns **3–5 options spread across ≥3 tiers strictly inside ₦3,500–₦35,000**, with dated sources, climate fit (Lagos heat / Harmattan / humid), fake-perfume batch-code checks, decant strategy, Treasury `"Myself"` budget check, 1-tap purchase logging, and `"Could Sell"` Perfume Venture bridge.
+8. **Performance & Security Overhaul**:
+   - Initial JS dropped from **`636.19 kB` → `122.11 kB` gzipped** (`-80.8%`), plus HTTP gzip compression, Service Worker v4 (strictly excluding sensitive routes), IndexedDB offline write queue, Helmet CSP/HSTS/no-store, and live HTTP IDOR isolation tests (`SECURITY.md` & `PERFORMANCE.md`).
 
 ---
 
-## 3. Decisions & Open Questions
-- Full architecture, safety, and scope decisions are logged chronologically in [`DECISIONS.md`](./DECISIONS.md).
-- Non-blocking preference questions discovered during overnight work are collected in [`OPEN_QUESTIONS.md`](./OPEN_QUESTIONS.md).
+## 3. Decisions Taken Autonomously (`DECISIONS.md`)
+- **D-01**: Continued from Phase 3 commit (`e72b725`) on branch `auto/growth-suite` and aligned every module cleanly to the updated baseline prompt.
+- **D-02**: Placed **Treasury** immediately before Calendar in the middle group (no standalone Calculator page exists; Macro Calculator lives inside `/bodyweight/fuel`).
+- **D-03**: Primary routes `/ventures`, `/treasury`, `/reading`, `/scent-guide` with seamless redirects from `/conquest`, `/library`, `/scent-lab` so saved preferences never break.
+- **D-04**: Mobile bottom bar strictly enforces `[Dashboard, ...<=3 middle, More, Calendar]`.
+- **D-05**: `docs/AI_META_ADS.pdf` was absent on disk; Chapters 1–3 built from your spec, Chapters 4–14 honestly labelled `"Not in the source PDF"` with Import & `"Draft with AI"`.
+- **D-06 / D-07**: Treasury stores encrypted integer minor units; dev fallback derives an AES-256 key from `JWT_SECRET` until you set a dedicated `TREASURY_ENCRYPTION_KEY`.
+- **D-08**: All automated runs forced `TELEGRAM_DRY_RUN=true` — zero real messages sent to your chat.
 
 ---
 
-## 4. How to Review, Run & Merge
+## 4. Open Questions for You (`OPEN_QUESTIONS.md`)
+1. **`docs/AI_META_ADS.pdf`**: Drop the PDF into `docs/AI_META_ADS.pdf` (or paste Chapters 4–14 inside Ventures → Chapters → Import) whenever ready.
+2. **Optional Production Env Keys (`server/.env`)**:
+   - `TREASURY_ENCRYPTION_KEY` (32-byte key for dedicated AES-256-GCM at rest)
+   - `GEMINI_API_KEY` (activates live Gemini Igbo speech + audio pronunciation checks)
+   - `TELEGRAM_WEBHOOK_SECRET` & `TELEGRAM_ALLOWED_USER_IDS` (if deploying Telegram webhooks)
+   - `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (browser Web Push)
+3. **Treasury Navbar Name**: Currently labelled **Treasury** (`/finance` on Telegram) — tell me if you want it renamed.
+4. **`@thepawnwise` Notes**: Paste your favourite video links/takeaways into Motivation → Wisdom Library's importer (we never fabricate quotes).
+5. **Nigerian Bank Linking**: Kept honest manual/bank-alert paste/Telegram `/finance`/CSV import (no Mono/Okra credential-sharing or KYB fees).
 
-1. **Inspect history & diff against `main`:**
+---
+
+## 5. Test Results Summary (`TELEGRAM_DRY_RUN=true`)
+
+| Suite | Result | Details |
+|---|---|---|
+| **Client Growth Suite** (`moduleRegistry`, `p6CardioLiveRoute`) | **9 / 9 PASSED** | All 512 desktop + 512 mobile nav combos, GPX simulator, auto-reroute, gap recovery |
+| **Server Growth Suite** (`p1`–`p5`, `p7`–`p10`) | **35 / 35 PASSED** | Encryption, SSRF, upload magic bytes, Vault/Tone/Safety, Ventures Rebase, Treasury & `/finance`, Calendar Computus, 330+ Igbo Bank & Voice cache, Reading Privacy & 4-stage Study, Scent multi-tier bounds, IDOR & Secret Scan |
+| **Existing Client Suite** (`npm run test:client`) | **0 New Failures** | Exact match to Phase 0 baseline (5 pre-existing legacy failures untouched) |
+| **Production Build** (`npm run build:client`) | **PASSED** | Initial JS **`122.11 kB` gzipped** (target ≤ 170 kB ✅) |
+| **Migrations (`001` – `008`)** | **8 / 8 APPLIED** | Pre-migration JSON backups saved under `server/backups/` |
+
+---
+
+## 6. How to Review & Merge `auto/growth-suite`
+
+1. **Inspect commits & diff**:
    ```bash
-   git log --oneline main..auto/overnight-run
-   git diff --stat main..auto/overnight-run
+   git checkout auto/growth-suite
+   git log --oneline main..auto/growth-suite
    ```
-2. **Run locally (dry-run Telegram first while verifying):**
+2. **Start locally and click through**:
+   ```bash
+   # Terminal 1 (Server)
+   cd server && npm run dev
+   # Terminal 2 (Client)
+   cd client && npm run dev
+   ```
+   - Open **Settings → Modules** to toggle Ventures, Treasury, Reading, Scent Guide, and Igbo Studio ON/OFF.
+   - Test **Calendar** Smart Search (try `palm sunday`, `eid`, `next friday`), **Cardio → Live Route Mode**, **Languages → Igbo → Igbo Studio**, **Reading** (upload a `.txt`, `.epub`, or `.pdf`), **Scent Guide**, and **Treasury**.
+3. **Re-run Growth Suite tests anytime**:
    ```powershell
-   # Backend (PowerShell)
-   $env:TELEGRAM_DRY_RUN='true'; Push-Location server; node src/server.js
-   # Frontend
-   npm --prefix client run dev
+   $env:TELEGRAM_DRY_RUN='true'
+   node --test client/test/moduleRegistry.test.js client/test/p6CardioLiveRoute.test.js
+   node --test --test-force-exit server/test/p1Foundations.test.js server/test/p2MotivationUpgrade.test.js server/test/p3VenturesUpgrade.test.js server/test/p4Treasury.test.js server/test/p5CalendarSearch.test.js server/test/p7IgboStudio.test.js server/test/p8Reading.test.js server/test/p9ScentGuide.test.js server/test/p10SecurityIdor.test.js
    ```
-   *(Unset `TELEGRAM_DRY_RUN` in production `.env` / shell when ready for live Telegram bot messages.)*
-3. **Merge when satisfied:**
+4. **Merge to `main` when satisfied**:
    ```bash
    git checkout main
-   git merge --no-ff auto/overnight-run
+   git merge --no-ff auto/growth-suite
    ```
 
 ---
 
-## 5. Final Verified Build, Test & Screenshot Results (`A10`)
-
-- **Client Vite Build (`npm --prefix client run build`):** **PASSED** (`2057` modules transformed in `5.48s`).
-- **Consolidated Server Test Suite (`13` files, `node --test --test-concurrency=1`, `TELEGRAM_DRY_RUN=true`):**
-  - Files: `env.test.js`, `modulesReset.test.js`, `aiGatewayA1.test.js`, `mentorIntelligenceA2.test.js`, `csPhaseC1.test.js`, `careerNavigatorA3.test.js`, `buildStandardsA4.test.js`, `opportunitiesA5.test.js`, `telegramRoutinesA6.test.js`, `telegramV2.test.js`, `calendarAndBodyForgeTelegram.test.js`, `crucibleIndexA7.test.js`, `cardioLocationA9.test.js`.
-  - **Result:** **51/51 PASSED** (`0` failed, `0` skipped, `206963.59 ms`).
-- **Consolidated Playwright E2E Suite (`--workers=1`, `TELEGRAM_DRY_RUN=true`):**
-  - Specs: `a5_opportunities.spec.js`, `a7_dashboard_crucible.spec.js`, `a9_cardio_location.spec.js` (2), `q3_chess_beautify.spec.js`, `q5_calendar_and_bf_telegram.spec.js`, `q7_voice_lab.spec.js`, `q2_bodyforge_overhaul.spec.js` (3).
-  - **Result:** **10/10 PASSED** (`1.8m`).
-- **Heavy Cardio Stress & Geodesy Matrix (`tests/e2e/p6_cardio_heavy.spec.js`):**
-  - Suites A (`3.1m`), B (`33.3s`), C (`23.6s`) **PASSED** against backend; Suite D re-verified in isolation against restarted Express daemon **1/1 PASSED** (`1.8m`).
-- **Multi-Viewport & Theme Screenshot Audit:**
-  - `44` PNGs (`11` routes × `dark`/`light` × `1920px`/`390px`) saved in `C:/Users/ojiom/.gemini/antigravity/brain/30b35854-ce72-4d6a-8b15-9ed01189311d/screenshots/a10/` + `audit_summary.json`.
-  - **Result:** **44/44 PASSED** (`failuresCount: 0`, `overflowPx: 0`, `consoleErrors: []`, `pageErrors: []`, `failedApi: []`), including protected pages (**Body Forge Catalogue, Chess Lab, Calendar**).
-
----
-
-## 6. Known Limitations
-
-- **Desktop / Indoor GPS Accuracy:** Desktop browsers without hardware GNSS chips report IP/Wi-Fi estimates (`> 50m` or shifted by km). Phase A9 flags these transparently and lets you Retry outdoors or pin your exact start on the map; live smartphone testing over Wi-Fi requires HTTPS (`ngrok` or Cloudflare Tunnel).
-- **External Free-Tier API Dependencies:** Live OSM Overpass business searches, GitHub unauthenticated repo inspections (60 req/hr IP cap), and external routing (OSRM/OpenRouteService) depend on public API uptime/quotas. All features degrade cleanly with caching and explicit user-facing messages.
-- **LinkedIn & Phone Native Alarms:** Automated LinkedIn profile scraping violates ToS and hits auth walls (assisted link/paste/PDF flow is provided instead). A web app cannot set a native OS phone alarm (Telegram Ring Mode `/ring` is provided as an explicit workaround).
-- **Pre-existing Client Bundle Chunk Size:** `npm --prefix client run build` emits Vite's pre-existing `> 500 kB` chunk warning (`index` / `CardioVectorMap`); left untouched out of scope.
+## 7. Known Limitations (Honest Disclosure)
+- **Web Background GPS (Cardio)**: Mobile browsers throttle/suspend JS GPS when the screen locks. Live Route Mode uses Screen Wake Lock and isolates `liveRouteCore.js` so a future Capacitor/native wrapper can plug in true background GPS.
+- **Igbo AI Voice & Tones**: Without `GEMINI_API_KEY`, Igbo Studio falls back honestly to native audio uploads and the Web Audio Pitch Contour visualizer rather than faking Igbo tones via browser TTS.
+- **Scent Guide Prices**: NGN ranges are dated (`2026-12-01`) Lagos/Nigeria retail estimates; Naira FX fluctuates, so always verify live vendor pricing and batch codes.
+- **Dependency Audit Notes**: `npm audit --omit=dev` flags 1 high server advisory (`zod <4.6.6`, major v4 upgrade; mitigated by 1MB JSON limit) and client `epubjs`/`react-router` major-version advisories (documented with mitigations in `SECURITY.md`).
