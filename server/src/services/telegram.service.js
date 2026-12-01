@@ -250,7 +250,14 @@ async function fetchTelegramApi(method, { token, body = null, fetchImpl = fetch,
   if (
     isDryRun &&
     fetchImpl === fetch &&
-    ['sendMessage', 'sendVoice', 'sendPhoto', 'answerCallbackQuery', 'editMessageReplyMarkup'].includes(method)
+    [
+      'sendMessage',
+      'sendVoice',
+      'sendPhoto',
+      'answerCallbackQuery',
+      'editMessageReplyMarkup',
+      'editMessageText',
+    ].includes(method)
   ) {
     return {
       httpStatus: 200,
@@ -808,6 +815,153 @@ export async function editMessageReplyMarkup(
   } catch {
     return { ok: false };
   }
+}
+
+export async function editMessageText(
+  chatId,
+  messageId,
+  text,
+  {
+    title = '',
+    deepLinkPath = '',
+    replyMarkup = null,
+    parseMode = 'HTML',
+    disableWebPagePreview = true,
+    fetchImpl = fetch,
+    tokenOverride = null,
+    timeoutMs = 15000,
+    maxRetries = 2,
+    baseBackoffMs = 300,
+    sleepFn = defaultSleep,
+  } = {}
+) {
+  const token = getConfiguredBotToken(tokenOverride);
+  if (!token) {
+    return {
+      ok: false,
+      code: 'unconfigured',
+      message: 'Set TELEGRAM_BOT_TOKEN in server/.env and restart the server.',
+      messageId: String(messageId || ''),
+      attempts: 0,
+    };
+  }
+  const cleanChatId = String(chatId ?? '').trim();
+  const cleanMsgId = Number(messageId) || messageId;
+  if (!cleanChatId || !cleanMsgId) {
+    return {
+      ok: false,
+      code: 'invalid_target',
+      message: 'Missing chatId or messageId for editMessageText.',
+      messageId: String(messageId || ''),
+      attempts: 0,
+    };
+  }
+
+  const rendered =
+    buildTelegramChunks({
+      title,
+      text,
+      deepLinkPath,
+      parseMode,
+      maxLength: TELEGRAM_MAX_MESSAGE_LENGTH,
+    })[0] || String(text || '').slice(0, TELEGRAM_MAX_MESSAGE_LENGTH);
+
+  const isDryRun =
+    String(process.env.TELEGRAM_DRY_RUN || env.TELEGRAM_DRY_RUN || '').toLowerCase() === 'true' &&
+    fetchImpl === fetch;
+  if (isDryRun) {
+    return {
+      ok: true,
+      dryRun: true,
+      code: 'dry_run',
+      message: 'DRY RUN (editMessageText): suppressed live Telegram HTTP call.',
+      messageId: String(messageId),
+      attempts: 0,
+    };
+  }
+
+  let attempts = 0;
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    attempts += 1;
+    try {
+      const payload = {
+        chat_id: cleanChatId,
+        message_id: cleanMsgId,
+        text: rendered,
+        disable_web_page_preview: Boolean(disableWebPagePreview),
+      };
+      if (parseMode) payload.parse_mode = parseMode;
+      if (replyMarkup) payload.reply_markup = replyMarkup;
+
+      const { httpStatus, okHttp, json } = await fetchTelegramApi('editMessageText', {
+        token,
+        body: payload,
+        fetchImpl,
+        timeoutMs,
+      });
+
+      if (okHttp && json?.ok) {
+        return {
+          ok: true,
+          code: 'edited',
+          message: 'Message updated in Telegram.',
+          messageId: String(json.result?.message_id ?? messageId),
+          attempts,
+        };
+      }
+
+      const rawDesc = String(json?.description || '');
+      if (httpStatus === 400 && rawDesc.toLowerCase().includes('message is not modified')) {
+        return {
+          ok: true,
+          code: 'not_modified',
+          message: 'Message already matches target content.',
+          messageId: String(messageId),
+          attempts,
+        };
+      }
+
+      const retryAfter = json?.parameters?.retry_after ?? null;
+      const classified = classifyTelegramError(httpStatus, rawDesc, '', retryAfter);
+      if (classified.retryable && attempt < maxRetries) {
+        const waitMs =
+          classified.code === 'rate_limited' && retryAfter
+            ? Math.max(200, Number(retryAfter) * 1000)
+            : baseBackoffMs * 2 ** attempt;
+        await sleepFn(waitMs);
+        continue;
+      }
+
+      return {
+        ok: false,
+        code: classified.code,
+        message: sanitizeTelegramError(classified.message, token),
+        messageId: String(messageId),
+        attempts,
+      };
+    } catch (err) {
+      const classified = classifyTelegramError(0, '', err?.message || err?.name);
+      if (classified.retryable && attempt < maxRetries) {
+        await sleepFn(baseBackoffMs * 2 ** attempt);
+        continue;
+      }
+      return {
+        ok: false,
+        code: classified.code,
+        message: sanitizeTelegramError(classified.message, token),
+        messageId: String(messageId),
+        attempts,
+      };
+    }
+  }
+
+  return {
+    ok: false,
+    code: 'unknown_error',
+    message: 'Could not update Telegram message.',
+    messageId: String(messageId),
+    attempts,
+  };
 }
 
 export async function getUpdates({

@@ -1,6 +1,11 @@
 import { TreasuryChatState } from './TreasuryChatState.model.js';
 import { TreasuryTransaction } from './TreasuryTransaction.model.js';
 import { generateAndStoreReview, getTreasuryOverview } from './treasury.service.js';
+import {
+  resolveMaskPreference,
+  sweepExpiredTreasuryReveals,
+} from './treasuryTelegram.service.js';
+import { formatTelegramMoney } from './treasuryMoneyFormatter.js';
 import { isModuleEnabledForUser } from '../navigation/moduleFlags.service.js';
 import { sendModuleTelegramNotification } from '../../services/telegramComposer.service.js';
 import { getAuthoritativeNow, sanitizeTimezone } from '../../services/csClock.service.js';
@@ -9,11 +14,34 @@ import { env } from '../../config/env.js';
 
 let treasuryTimer = null;
 
+function buildMaskedReviewNotice(label, overview, extraLine = '') {
+  const met = overview?.metrics?.month || {};
+  const cats = Object.entries(met.byCategory || {})
+    .filter(([k, v]) => k !== 'Income' && Number(v || 0) > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([k, v]) => `• ${k}: ${formatTelegramMoney(v, { masked: true })}`)
+    .join('\n');
+
+  return (
+    `${label} (Mask Mode ON)\n` +
+    `Month spent: ${formatTelegramMoney(met.totalExpense || 0, { masked: true })} · ` +
+    `Earned: ${formatTelegramMoney(met.totalIncome || 0, { masked: true })} · ` +
+    `Saved/Invested: ${formatTelegramMoney(met.savingsAndInvestmentTotal || 0, { masked: true })}` +
+    (extraLine ? `\n${extraLine}` : '') +
+    (cats ? `\n\nTop categories:\n${cats}` : '') +
+    `\n\nSend /finance show anytime for a 60s revealed snapshot.`
+  );
+}
+
 /**
  * Checks whether a user has 0 Treasury entries for today by evening and sends
  * the gentle check-in ("Anything I missed today? Log it or say none").
  */
-export async function runTreasuryDailyCheckForUser(userId, { now = new Date(), sendImpl = sendModuleTelegramNotification } = {}) {
+export async function runTreasuryDailyCheckForUser(
+  userId,
+  { now = new Date(), sendImpl = sendModuleTelegramNotification } = {}
+) {
   const enabled = await isModuleEnabledForUser(userId, 'treasury');
   if (!enabled) return { skipped: true, reason: 'module_disabled' };
 
@@ -23,6 +51,7 @@ export async function runTreasuryDailyCheckForUser(userId, { now = new Date(), s
   ]);
   if (!user || !state) return { skipped: true, reason: 'uninitialized' };
 
+  const masked = resolveMaskPreference(state);
   const tz = sanitizeTimezone(user.timezone || env.DEFAULT_TZ || 'Africa/Lagos');
   const nowObj = getAuthoritativeNow(tz, now);
   const todayKey = nowObj.localDate;
@@ -53,16 +82,19 @@ export async function runTreasuryDailyCheckForUser(userId, { now = new Date(), s
   // 2. Nightly summary (default 21:00)
   const nightlyTime = state.nightlySummaryTime || '21:00';
   if (hhmm >= nightlyTime && state.lastNightlySummaryDate !== todayKey) {
-    const review = await generateAndStoreReview(userId, 'nightly_summary', { now });
-    const maskedText = state.maskedTelegramAmounts
-      ? `Nightly Treasury summary for ${todayKey} is ready inside Room Zero (masked-amount mode is ON).`
+    const [review, overview] = await Promise.all([
+      generateAndStoreReview(userId, 'nightly_summary', { now }),
+      getTreasuryOverview(userId, { period: 'month', now }),
+    ]);
+    const text = masked
+      ? buildMaskedReviewNotice(`Nightly Treasury Summary (${todayKey})`, overview)
       : review.body;
     await sendImpl({
       userId,
       source: 'treasury',
       type: 'TREASURY_NIGHTLY_SUMMARY',
       title: 'Nightly Summary',
-      text: maskedText,
+      text,
       deepLinkPath: '/treasury',
       idempotencyKey: `treasury:nightly:${todayKey}`,
     });
@@ -74,10 +106,15 @@ export async function runTreasuryDailyCheckForUser(userId, { now = new Date(), s
   // 3. Weekly review on Sundays after nightlyTime
   const weekKey = `${todayKey.slice(0, 4)}-W${Math.ceil(Number(todayKey.slice(8, 10)) / 7)}-${todayKey.slice(5, 7)}`;
   if (nowObj.weekday === 'Sunday' && hhmm >= nightlyTime && state.lastWeeklyReviewKey !== weekKey) {
-    const weekly = await generateAndStoreReview(userId, 'weekly_review', { now });
-    const overview = await getTreasuryOverview(userId, { period: 'week', now });
-    const text = state.maskedTelegramAmounts
-      ? `Weekly Treasury review (${overview.weekStart} to ${todayKey}) is saved inside Room Zero.`
+    const [weekly, overview] = await Promise.all([
+      generateAndStoreReview(userId, 'weekly_review', { now }),
+      getTreasuryOverview(userId, { period: 'week', now }),
+    ]);
+    const text = masked
+      ? buildMaskedReviewNotice(
+          `Weekly Treasury Review (${overview.weekStart} to ${todayKey})`,
+          overview
+        )
       : weekly.body;
     await sendImpl({
       userId,
@@ -96,8 +133,16 @@ export async function runTreasuryDailyCheckForUser(userId, { now = new Date(), s
   return { skipped: false, actions, date: todayKey };
 }
 
+export async function runStartupTreasuryRevealSweep(now = new Date()) {
+  if (env.NODE_ENV === 'test' || env.TELEGRAM_DRY_RUN) {
+    return { skipped: true, sweptCount: 0, rearmedCount: 0, failedCount: 0 };
+  }
+  return sweepExpiredTreasuryReveals({ now });
+}
+
 export async function runTreasurySchedulerTick(now = new Date()) {
   if (env.NODE_ENV === 'test' || env.TELEGRAM_DRY_RUN) return { skipped: true };
+  await sweepExpiredTreasuryReveals({ now }).catch(() => {});
   const states = await TreasuryChatState.find({}).select('userId').lean();
   let processed = 0;
   for (const st of states) {

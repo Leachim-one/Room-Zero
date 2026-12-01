@@ -340,7 +340,7 @@ export function parseEntry(text = '', context = {}) {
   }
 
   // Delegate Nigerian bank alerts automatically when detected cleanly
-  if (looksLikeBankAlert(raw)) {
+  if (!context.skipBankAlertCheck && looksLikeBankAlert(raw)) {
     const alert = parseBankAlertText(raw, context);
     if (alert) return alert;
   }
@@ -614,6 +614,7 @@ export function parseBankAlertText(text = '', context = {}) {
   const hintParsed = parseEntry(`${kind === 'income' ? '+' : ''}100 ${merchant} ${raw}`, {
     ...context,
     todayKey: date,
+    skipBankAlertCheck: true,
   });
 
   const resolvedKind = kind === 'income' ? 'income' : hintParsed?.kind || 'expense';
@@ -666,5 +667,39 @@ export function matchCategoryFromReply(replyText = '', categories = []) {
       };
     }
   }
+
+  // Match meaningful category name tokens (e.g. "data" -> "Data and airtime", "food" -> "Food and drink")
+  for (const cat of categories) {
+    const tokens = normalizeText(cat.name || '')
+      .split(/\s+/)
+      .filter((t) => t.length >= 3 && !['and', 'the', 'for'].includes(t));
+    if (tokens.some((tok) => new RegExp(`\\b${tok}\\b`, 'i').test(lower))) {
+      const kind = cat.defaultKind || (cat.direction === 'income' ? 'income' : 'expense');
+      return {
+        kind,
+        category: cat.name,
+        recipient: cat.defaultRecipient || 'me',
+        direction: kindToDirection(kind),
+      };
+    }
+  }
+
+  // Fall back to shared keyword matching on a stripped subject phrase
+  const stripped = lower
+    .replace(/^(how\s+much|what\s+did|where\s+did)(\s+i)?(\s+spend)?(\s+on)?/i, '')
+    .replace(/\?+$/, '')
+    .trim();
+  if (stripped) {
+    const probed = parseEntry(`100 ${stripped}`, { categories, skipBankAlertCheck: true });
+    if (probed && !probed.needsClarification) {
+      return {
+        kind: probed.kind || 'expense',
+        category: probed.category,
+        recipient: probed.recipient || 'me',
+        direction: probed.direction || 'expense',
+      };
+    }
+  }
+
   return null;
 }

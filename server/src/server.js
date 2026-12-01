@@ -52,6 +52,7 @@ import {
 import {
   startTreasuryScheduler,
   stopTreasuryScheduler,
+  runStartupTreasuryRevealSweep,
 } from './modules/treasury/treasuryScheduler.service.js';
 
 const boot = async () => {
@@ -151,6 +152,7 @@ const boot = async () => {
       startCalendarReminderScheduler();
       startMotivationScheduler();
       startTreasuryScheduler();
+      runStartupTreasuryRevealSweep().catch(() => {});
       if (env.TELEGRAM_SCHEDULER_ENABLED) {
         startTelegramCoachingScheduler();
       } else {

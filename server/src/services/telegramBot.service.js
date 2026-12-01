@@ -69,6 +69,10 @@ import { sendTelegramMotivationForUser } from '../modules/motivation/telegramMot
 import {
   handleTreasuryTelegramCommand,
   handleTreasuryCategoryCallback,
+  handleTreasuryRevealCallback,
+  handleTreasuryHideCallback,
+  handleTreasuryPickCallback,
+  attachMessageIdToReveal,
   hasPendingTreasuryClarification,
 } from '../modules/treasury/treasuryTelegram.service.js';
 
@@ -904,12 +908,17 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
     );
   }
 
-  if (cmd === '/finance') {
-    const finRes = await handleTreasuryTelegramCommand(auth.userId, argStr, {
+  if (cmd === '/finance' || cmd === '/mask') {
+    const effectiveQuery =
+      cmd === '/mask' ? `mask ${argStr || 'status'}`.trim() : argStr;
+    const finRes = await handleTreasuryTelegramCommand(auth.userId, effectiveQuery, {
       fromUserId: extraOpts.fromUserId ?? auth.chatId,
+      chatId: auth.chatId,
+      fetchImpl: extraOpts.fetchImpl || fetch,
+      tokenOverride: extraOpts.tokenOverride || null,
     });
     if (finRes?.ignored) return { ignored: true, reason: finRes.reason };
-    return sendDirectBotReply(
+    const sent = await sendDirectBotReply(
       auth,
       {
         source: 'treasury',
@@ -920,6 +929,16 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
       },
       extraOpts
     );
+    if (finRes.revealMeta?.revealId && sent?.messageIds?.[0]) {
+      await attachMessageIdToReveal(finRes.revealMeta.revealId, {
+        chatId: auth.chatId,
+        messageId: sent.messageIds[0],
+        autoRemask: Boolean(finRes.revealMeta.autoRemask),
+        fetchImpl: extraOpts.fetchImpl || fetch,
+        tokenOverride: extraOpts.tokenOverride || null,
+      });
+    }
+    return sent;
   }
 
   if (cmd === '/motivate') {
@@ -1207,19 +1226,17 @@ async function handleNaturalConversation(auth, rawText, extraOpts = {}) {
 export async function handleTelegramCallbackQuery(callbackQuery, extraOpts = {}) {
   const cbId = callbackQuery?.id;
   const chatId = callbackQuery?.message?.chat?.id;
+  const cbMessageId =
+    callbackQuery?.message?.message_id !== undefined
+      ? String(callbackQuery.message.message_id)
+      : null;
   const data = String(callbackQuery?.data || '');
   const fetchImpl = extraOpts.fetchImpl || fetch;
   const tokenOverride = extraOpts.tokenOverride || null;
 
   const auth = await resolveAuthorizedUserByChatId(chatId);
   if (!auth) {
-    await telegramService.answerCallbackQuery(cbId, {
-      text: 'This chat is not authorized for Room Zero.',
-      showAlert: false,
-      fetchImpl,
-      tokenOverride,
-    });
-    return { handled: true, authorized: false };
+    return { handled: false, authorized: false, ignored: true, code: 'unauthorized_chat' };
   }
 
   if (data === 'confirm:cancel') {
@@ -1264,6 +1281,52 @@ export async function handleTelegramCallbackQuery(callbackQuery, extraOpts = {})
       );
     }
     return { handled: true, authorized: true, action: `ring:${action}`, result: actRes };
+  }
+
+  if (data.startsWith('fin:reveal:')) {
+    const [, , revealId] = data.split(':');
+    const revRes = await handleTreasuryRevealCallback(auth.userId, revealId, {
+      chatId: auth.chatId,
+      messageId: cbMessageId,
+      revealSecondsOverride: extraOpts.revealSecondsOverride ?? null,
+      fetchImpl,
+      tokenOverride,
+    });
+    await telegramService.answerCallbackQuery(cbId, {
+      text: revRes.ok ? `Revealed temporarily (auto-hides in ${revRes.ttlSeconds}s).` : revRes.message || 'Could not reveal.',
+      fetchImpl,
+      tokenOverride,
+    });
+    return { handled: true, authorized: true, action: data, result: revRes };
+  }
+
+  if (data.startsWith('fin:hide:')) {
+    const [, , revealId] = data.split(':');
+    const hideRes = await handleTreasuryHideCallback(auth.userId, revealId, {
+      chatId: auth.chatId,
+      messageId: cbMessageId,
+      fetchImpl,
+      tokenOverride,
+    });
+    await telegramService.answerCallbackQuery(cbId, {
+      text: hideRes.ok ? 'Amounts hidden again.' : hideRes.message || 'Could not hide.',
+      fetchImpl,
+      tokenOverride,
+    });
+    return { handled: true, authorized: true, action: data, result: hideRes };
+  }
+
+  if (data.startsWith('fin:pick:')) {
+    const [, , txId, kindOrCode, catSlug] = data.split(':');
+    const pickRes = await handleTreasuryPickCallback(auth.userId, txId, kindOrCode, catSlug);
+    await telegramService.answerCallbackQuery(cbId, {
+      text: pickRes.ok
+        ? `Saved as ${pickRes.kindLabel}: ${pickRes.categoryName} (remembered)`
+        : pickRes.message || 'Could not update.',
+      fetchImpl,
+      tokenOverride,
+    });
+    return { handled: true, authorized: true, action: data, result: pickRes };
   }
 
   if (data.startsWith('fin:cat:')) {
@@ -1559,35 +1622,29 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
       const targetUser = await User.findOne().sort({ createdAt: 1 }).lean();
       if (targetUser) {
         const existingSetting = await CsNotificationSetting.findOne({ userId: targetUser._id });
-        await CsNotificationSetting.findOneAndUpdate(
-          { userId: targetUser._id },
-          {
-            $set: {
-              'channels.telegram.enabled': true,
-              'channels.telegram.chatId': cleanChat,
-              timezone: existingSetting?.timezone || env.DEFAULT_TZ || 'Africa/Porto-Novo',
-              'coaching.enabledAt': existingSetting?.coaching?.enabledAt || new Date(),
+        const existingLinkedChat = String(existingSetting?.channels?.telegram?.chatId || '').trim();
+        if (!existingLinkedChat || existingLinkedChat === cleanChat || (envChat && cleanChat === envChat)) {
+          await CsNotificationSetting.findOneAndUpdate(
+            { userId: targetUser._id },
+            {
+              $set: {
+                'channels.telegram.enabled': true,
+                'channels.telegram.chatId': cleanChat,
+                timezone: existingSetting?.timezone || env.DEFAULT_TZ || 'Africa/Porto-Novo',
+                'coaching.enabledAt': existingSetting?.coaching?.enabledAt || new Date(),
+              },
             },
-          },
-          { upsert: true, new: true }
-        );
-        auth = await resolveAuthorizedUserByChatId(cleanChat);
+            { upsert: true, new: true }
+          );
+          auth = await resolveAuthorizedUserByChatId(cleanChat);
+        }
       }
     }
   }
 
   if (!auth) {
-    await telegramService.sendMessage(
-      String(chatId),
-      'This Telegram chat is not linked to an active Room Zero account. Open Room Zero -> Settings -> Telegram Hub to link your numeric Chat ID.',
-      {
-        title: '[Room Zero] Authorization Required',
-        fetchImpl: extraOpts.fetchImpl || fetch,
-        skipRatePace: Boolean(extraOpts.skipRatePace),
-        tokenOverride: extraOpts.tokenOverride || null,
-      }
-    );
-    return { handled: true, authorized: false, code: 'unauthorized_chat' };
+    // Silent ignore for unauthorized chats: never leak presence or send outbound messages.
+    return { handled: false, authorized: false, ignored: true, code: 'unauthorized_chat' };
   }
 
   if (!checkInboundRateLimit(chatId)) {
@@ -1624,6 +1681,7 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
     '/resume',
     '/motivate',
     '/finance',
+    '/mask',
     '/test',
   ]);
 

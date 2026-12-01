@@ -36,6 +36,14 @@ const treasuryTelegramRevealSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: null,
     },
+    revealedTitle: {
+      type: String,
+      default: '',
+    },
+    revealedTextEnc: {
+      type: String,
+      default: '',
+    },
     status: {
       type: String,
       enum: ['active', 'remasked', 'failed'],

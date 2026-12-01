@@ -211,3 +211,24 @@ On Windows, register PM2 startup (via `pm2-windows-startup` or Windows Task Sche
 - **`400 chat not found` / `403 bot blocked`:** Open Telegram, search `@Onwubiko_bot`, press **Start** (unblock if paused), and send `/start`.
 - **`409 Conflict` on `getUpdates`:** Ensure only **one** server process is running `polling` at a time (`instances: 1` in `ecosystem.config.cjs`).
 - **Missing scheduled alerts:** Run `/status` to check `pausedUntil`, `mutedUntil`, `quietHours` (`23:00–06:00`), or whether the habit is already marked done for today.
+
+---
+
+## Telegram Finance Privacy (Treasury)
+
+Treasury includes **Mask Mode** (`TELEGRAM_MASK_DEFAULT=true`) so financial figures stay hidden when messages sit in Telegram notifications or cloud history.
+
+### What Mask Mode Hides vs. Shows
+- **Hides:** Every Naira/XOF figure is replaced with a fixed-width `••••` placeholder (same width regardless of digit count).
+- **Still shows:** Category names, entry counts, dates, and whether a line is Expense, Income, Investment, or Savings.
+
+### Commands & Controls
+- `/finance`: Shows today and this month's summary (`••••` when Mask Mode is ON) with a **Reveal** inline button.
+- **Reveal button** / `/finance show`: Edits the message in place to show exact numbers with a **Hide now** button, then automatically re-masks back to `••••` after `REVEAL_SECONDS` (default `60` seconds). Active reveals are stored in MongoDB and swept on server startup so a restart never leaves numbers exposed.
+- `/finance hide`: Immediately re-masks every active revealed Treasury message.
+- `/mask on` | `/mask off` | `/mask status`: Turns Mask Mode ON or OFF permanently until changed, or checks the current setting. (`/finance mask on|off|status` also works.)
+- **Logging via Telegram:** `/finance bought data 2000`, `/finance freelance 150k`, or `/finance tbill 50000` uses the exact same smart parser as Room Zero Quick Log. Ambiguous entries present top 3 buttons and remember your choice for next time.
+
+### Important Security Note
+- **Standard Telegram bot chats are cloud chats, not end-to-end encrypted.** Never treat Telegram itself as a private vault.
+- **Phone lock screen tips:** Turn off lock-screen notification previews for Telegram (`Settings -> Notifications -> Lock Screen -> Show Previews: When Unlocked or Never`) and inside Telegram (`Settings -> Notifications and Sounds -> Message Preview OFF`) so strangers cannot read unmasked figures or revealed flashes.
