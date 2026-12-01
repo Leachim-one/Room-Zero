@@ -30,6 +30,7 @@ import { IgboShadowHistory } from '../igbo-studio/IgboShadowHistory.model.js';
 import { ReadingBook } from '../reading/ReadingBook.model.js';
 import { ReadingChapterStudy } from '../reading/ReadingChapterStudy.model.js';
 import { ReadingSetting } from '../reading/ReadingSetting.model.js';
+import { UserScentShelf } from '../scent-guide/UserScentShelf.model.js';
 
 /**
  * Central Growth Suite Reset Registry.
@@ -105,6 +106,11 @@ registerGrowthResetScope('reading', {
     { key: 'ReadingChapterStudy', model: ReadingChapterStudy },
     { key: 'ReadingSetting', model: ReadingSetting },
   ],
+});
+
+registerGrowthResetScope('scent_guide', {
+  name: 'Scent Guide (Personal Shelf & Compliments)',
+  models: [{ key: 'UserScentShelf', model: UserScentShelf }],
 });
 
 export function listGrowthResetScopes() {

@@ -27,6 +27,7 @@ import calendarSearchRoutes from '../modules/calendar-search/calendarSearch.rout
 import cardioLiveRoutes from '../modules/cardio-live/cardioLive.routes.js';
 import igboStudioRoutes from '../modules/igbo-studio/igboStudio.routes.js';
 import readingRoutes from '../modules/reading/reading.routes.js';
+import scentGuideRoutes from '../modules/scent-guide/scentGuide.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -155,6 +156,7 @@ router.use('/calendar-search', calendarSearchRoutes);
 router.use('/cardio-live', cardioLiveRoutes);
 router.use('/igbo-studio', igboStudioRoutes);
 router.use('/reading', readingRoutes);
+router.use('/scent-guide', scentGuideRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

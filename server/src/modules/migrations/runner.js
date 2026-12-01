@@ -11,6 +11,7 @@ import { migration004TreasuryFinance } from './004_treasury_finance.migration.js
 import { migration005CardioLivePaths } from './005_cardio_live_paths.migration.js';
 import { migration006IgboStudio } from './006_igbo_studio.migration.js';
 import { migration007ReadingLibrary } from './007_reading_library.migration.js';
+import { migration008ScentGuide } from './008_scent_guide.migration.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
@@ -22,6 +23,7 @@ export const MIGRATIONS = Object.freeze([
   migration005CardioLivePaths,
   migration006IgboStudio,
   migration007ReadingLibrary,
+  migration008ScentGuide,
 ]);
 
 export async function getMigrationStatus() {
