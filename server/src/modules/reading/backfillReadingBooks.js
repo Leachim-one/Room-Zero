@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { connectDB } from '../../config/db.js';
 import { ReadingBook } from './ReadingBook.model.js';
-import { getPrivateBookPath } from './readingStudy.service.js';
+import { getPrivateBookPath, writeParsedChaptersCache } from './readingStudy.service.js';
+import { extractBookChapters } from './bookTextExtractor.js';
 import {
   extractBookMetadataAndCover,
   detectImageMime,
@@ -95,6 +96,36 @@ async function renderPdfCoverAndMetaViaBrowser(pdfBuffer) {
   }
 }
 
+/**
+ * Compresses an oversized cover image buffer (>120 KB) to <=360px JPEG q=0.80 via headless Chromium canvas.
+ */
+async function compressCoverViaBrowser(coverBuf, mime = 'image/jpeg') {
+  const { chromium } = await import('playwright');
+  const b64In = coverBuf.toString('base64');
+  const dataUrlIn = `data:${mime};base64,${b64In}`;
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    const outUrl = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const targetW = Math.min(360, img.naturalWidth || 360);
+      const scale = targetW / Math.max(1, img.naturalWidth || targetW);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round((img.naturalWidth || 360) * scale));
+      canvas.height = Math.max(1, Math.round((img.naturalHeight || 540) * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.8);
+    }, dataUrlIn);
+    const b64Out = String(outUrl || '').split(',')[1] || '';
+    return b64Out ? Buffer.from(b64Out, 'base64') : null;
+  } finally {
+    await browser.close();
+  }
+}
+
 export async function runReadingBackfill({ dryRun = false } = {}) {
   const books = await ReadingBook.find({});
   const report = [];
@@ -109,10 +140,10 @@ export async function runReadingBackfill({ dryRun = false } = {}) {
       fileBuf = null;
     }
 
-    const needsAuthor = !book.author || book.author === 'Unknown Author' || book.author === 'Local Folder';
+    const hasDirtyAuthor = !book.author || /\[[^\]]*\]|unknown author|local folder/i.test(book.author) || /,/.test(book.author);
     let pdfRendered = null;
 
-    if (book.format === 'pdf' && fileBuf && (!book.coverKey || needsAuthor)) {
+    if (book.format === 'pdf' && fileBuf && (!book.coverKey || hasDirtyAuthor)) {
       try {
         pdfRendered = await renderPdfCoverAndMetaViaBrowser(fileBuf);
       } catch (err) {
@@ -121,35 +152,92 @@ export async function runReadingBackfill({ dryRun = false } = {}) {
     }
 
     if (fileBuf) {
+      const normalizedExistingAuthor = normalizeAuthorName(book.author);
       const meta = await extractBookMetadataAndCover({
         buffer: fileBuf,
         format: book.format,
         filename: book.originalFilename || book.title,
         suppliedTitle: book.title,
-        suppliedAuthor: needsAuthor ? pdfRendered?.author || '' : book.author,
+        suppliedAuthor: hasDirtyAuthor
+          ? pdfRendered?.author || normalizedExistingAuthor || ''
+          : book.author,
         allowOnlineLookup: true,
       });
 
-      if (needsAuthor && meta.author && meta.author !== 'Unknown Author') {
-        changes.author = meta.author;
-        book.author = meta.author;
+      const resolvedAuthor = normalizedExistingAuthor || meta.author;
+      if (hasDirtyAuthor && resolvedAuthor && resolvedAuthor !== 'Unknown Author' && resolvedAuthor !== book.author) {
+        changes.author = resolvedAuthor;
+        book.author = resolvedAuthor;
+      }
+
+      // Populate pre-parsed chapters & OPF spine hrefs once for fast on-demand chapter loading & EPUB TOC parity
+      const extracted = extractBookChapters({ buffer: fileBuf, format: book.format, title: book.title });
+      if (!dryRun) {
+        await writeParsedChaptersCache(book.userId, book._id, extracted);
+      }
+      if (book.format === 'epub' && extracted.some((c) => c.href)) {
+        const prevCompleted = new Map((book.chapters || []).map((c) => [c.index, c.completedAt || null]));
+        const missingHrefs = !(book.chapters || []).some((c) => c.href);
+        if (missingHrefs) {
+          book.chapters = extracted.map((c) => ({
+            index: c.index,
+            title: c.title,
+            href: c.href || '',
+            wordCount: c.wordCount,
+            textPreview: c.textPreview,
+            completedAt: prevCompleted.get(c.index) || null,
+          }));
+          changes.chaptersUpdated = book.chapters.length;
+        }
       }
 
       const candidateCover = meta.coverBuffer || pdfRendered?.coverBuffer || null;
       if (!book.coverKey && candidateCover) {
         const imgMeta = detectImageMime(candidateCover);
         if (imgMeta) {
-          const coverKey = `cover_${Date.now()}_${crypto.randomBytes(6).toString('hex')}${imgMeta.ext}`;
+          let finalBuf = candidateCover;
+          let finalExt = imgMeta.ext;
+          let finalMime = imgMeta.mime;
+          if (finalBuf.length > 120 * 1024) {
+            try {
+              const shrunk = await compressCoverViaBrowser(finalBuf, imgMeta.mime);
+              if (shrunk && shrunk.length < finalBuf.length) {
+                finalBuf = shrunk;
+                finalExt = '.jpg';
+                finalMime = 'image/jpeg';
+              }
+            } catch {}
+          }
+          const coverKey = `cover_${Date.now()}_${crypto.randomBytes(6).toString('hex')}${finalExt}`;
           if (!dryRun) {
             const coverPath = await getPrivateBookPath(book.userId, coverKey);
             await fs.mkdir(path.dirname(coverPath), { recursive: true });
-            await fs.writeFile(coverPath, candidateCover);
+            await fs.writeFile(coverPath, finalBuf);
           }
           book.coverKey = coverKey;
-          book.coverMime = imgMeta.mime;
+          book.coverMime = finalMime;
           changes.coverKey = coverKey;
-          changes.coverMime = imgMeta.mime;
+          changes.coverMime = finalMime;
         }
+      } else if (book.coverKey) {
+        try {
+          const oldCoverPath = await getPrivateBookPath(book.userId, book.coverKey);
+          const curCovBuf = await fs.readFile(oldCoverPath);
+          if (curCovBuf.length > 120 * 1024) {
+            const shrunk = await compressCoverViaBrowser(curCovBuf, book.coverMime || 'image/jpeg');
+            if (shrunk && shrunk.length < curCovBuf.length) {
+              const newKey = `cover_${Date.now()}_${crypto.randomBytes(6).toString('hex')}.jpg`;
+              if (!dryRun) {
+                const newPath = await getPrivateBookPath(book.userId, newKey);
+                await fs.writeFile(newPath, shrunk);
+                await fs.unlink(oldCoverPath).catch(() => {});
+              }
+              book.coverKey = newKey;
+              book.coverMime = 'image/jpeg';
+              changes.coverCompressed = `${curCovBuf.length} -> ${shrunk.length}`;
+            }
+          }
+        } catch {}
       }
 
       if (pdfRendered?.numPages > 0 && book.totalPages !== pdfRendered.numPages) {

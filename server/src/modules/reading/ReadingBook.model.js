@@ -27,6 +27,7 @@ const chapterMetaSchema = new mongoose.Schema(
   {
     index: { type: Number, required: true },
     title: { type: String, required: true },
+    href: { type: String, default: '' },
     wordCount: { type: Number, default: 0 },
     textPreview: { type: String, default: '' },
     completedAt: { type: Date, default: null },
@@ -82,6 +83,7 @@ const readingBookSchema = new mongoose.Schema(
 );
 
 readingBookSchema.index({ userId: 1, status: 1, updatedAt: -1 });
+readingBookSchema.index({ userId: 1, lastOpenedAt: -1, updatedAt: -1 });
 
 export const ReadingBook =
   mongoose.models.ReadingBook || mongoose.model('ReadingBook', readingBookSchema);

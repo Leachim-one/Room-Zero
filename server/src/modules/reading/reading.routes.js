@@ -18,6 +18,8 @@ import {
   completeChapterAndGenerateStudy,
   gradeChapterQuiz,
   loadChapterTextForBook,
+  writeParsedChaptersCache,
+  deleteParsedChaptersCache,
 } from './readingStudy.service.js';
 import { TrackCalendarEvent } from '../conquest/TrackCalendarEvent.model.js';
 
@@ -54,10 +56,33 @@ router.use(requireAuth, requireModule('library'));
 router.get('/overview', async (req, res, next) => {
   try {
     const [rawBooks, settings] = await Promise.all([
-      ReadingBook.find({ userId: req.user._id })
-        .select('-chapters.textPreview')
-        .sort({ lastOpenedAt: -1, updatedAt: -1 })
-        .lean(),
+      ReadingBook.aggregate([
+        { $match: { userId: req.user._id } },
+        { $sort: { lastOpenedAt: -1, updatedAt: -1 } },
+        {
+          $project: {
+            userId: 1,
+            title: 1,
+            author: 1,
+            format: 1,
+            originalFilename: 1,
+            sizeBytes: 1,
+            coverKey: 1,
+            coverMime: 1,
+            coverAccent: 1,
+            status: 1,
+            currentChapterIndex: 1,
+            currentPage: 1,
+            totalPages: 1,
+            progressPct: 1,
+            zoomLevel: 1,
+            totalReadSec: 1,
+            lastOpenedAt: 1,
+            updatedAt: 1,
+            chapterCount: { $size: { $ifNull: ['$chapters', []] } },
+          },
+        },
+      ]),
       getOrCreateReadingSettings(req.user._id),
     ]);
     const books = rawBooks.map(serializeBook);
@@ -141,9 +166,11 @@ router.post(
         }
       }
 
-      const chapters = extractBookChapters({ buffer: bookFile.buffer, format, title: meta.title }).map((c) => ({
+      const extracted = extractBookChapters({ buffer: bookFile.buffer, format, title: meta.title });
+      const chapters = extracted.map((c) => ({
         index: c.index,
         title: c.title,
+        href: c.href || '',
         wordCount: c.wordCount,
         textPreview: c.textPreview,
         completedAt: null,
@@ -167,6 +194,7 @@ router.post(
         lastOpenedAt: new Date(),
       });
 
+      await writeParsedChaptersCache(req.user._id, doc._id, extracted);
       res.status(201).json({ success: true, data: serializeBook(doc) });
     } catch (err) {
       next(err);
@@ -217,9 +245,11 @@ router.post('/books/scan-folder', async (req, res, next) => {
         }
       }
 
-      const chapters = extractBookChapters({ buffer: buf, format, title: meta.title }).map((c) => ({
+      const extracted = extractBookChapters({ buffer: buf, format, title: meta.title });
+      const chapters = extracted.map((c) => ({
         index: c.index,
         title: c.title,
+        href: c.href || '',
         wordCount: c.wordCount,
         textPreview: c.textPreview,
       }));
@@ -237,6 +267,7 @@ router.post('/books/scan-folder', async (req, res, next) => {
         chapters,
         totalPages: Math.max(1, chapters.length),
       });
+      await writeParsedChaptersCache(req.user._id, created._id, extracted);
       imported.push(serializeBook(created));
     }
     res.json({ success: true, data: { importedCount: imported.length, imported } });
@@ -247,11 +278,22 @@ router.post('/books/scan-folder', async (req, res, next) => {
 
 router.get('/books/:id', async (req, res, next) => {
   try {
-    const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id }).lean();
-    if (!book) return res.status(404).json({ success: false, message: 'Book not found.' });
-    const studies = await ReadingChapterStudy.find({ userId: req.user._id, bookId: book._id })
-      .sort({ chapterIndex: 1 })
+    const skipStudies = req.query?.includeStudies === '0';
+    const bookQuery = ReadingBook.findOne({ _id: req.params.id, userId: req.user._id })
+      .select('-chapters.textPreview -usedQuestionFingerprints')
       .lean();
+    if (skipStudies) {
+      const book = await bookQuery;
+      if (!book) return res.status(404).json({ success: false, message: 'Book not found.' });
+      return res.json({ success: true, data: { book: serializeBook(book), studies: [] } });
+    }
+    const [book, studies] = await Promise.all([
+      bookQuery,
+      ReadingChapterStudy.find({ userId: req.user._id, bookId: req.params.id })
+        .sort({ chapterIndex: 1 })
+        .lean(),
+    ]);
+    if (!book) return res.status(404).json({ success: false, message: 'Book not found.' });
     res.json({ success: true, data: { book: serializeBook(book), studies } });
   } catch (err) {
     next(err);
@@ -260,12 +302,21 @@ router.get('/books/:id', async (req, res, next) => {
 
 router.get('/books/:id/cover', async (req, res) => {
   try {
-    const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id }).lean();
+    const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id })
+      .select('coverKey coverMime')
+      .lean();
     if (!book || !book.coverKey) {
       return res.status(404).json({ success: false, message: 'Cover not available.' });
     }
+    const etag = `"${book.coverKey}"`;
+    if (req.headers['if-none-match'] === etag) {
+      res.setHeader('ETag', etag);
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+      return res.status(304).end();
+    }
     const coverPath = await getPrivateBookPath(req.user._id, book.coverKey);
     await fs.access(coverPath);
+    res.setHeader('ETag', etag);
     res.setHeader('Content-Type', book.coverMime || 'image/jpeg');
     res.setHeader('Cache-Control', 'private, max-age=86400');
     res.sendFile(coverPath);
@@ -383,13 +434,19 @@ router.patch('/books/:id/position', async (req, res, next) => {
     else if (book.status === 'to_read') book.status = 'reading';
 
     const sec = Math.max(0, Math.min(7200, Number(addedSeconds) || 0));
+    let readingSettings = null;
     if (sec > 0) {
       book.totalReadSec = (book.totalReadSec || 0) + sec;
-      await updateReadingStreak(req.user._id, sec);
+      const updatedSettings = await updateReadingStreak(req.user._id, sec);
+      readingSettings = {
+        streakDays: updatedSettings.streakDays,
+        lastReadDateKey: updatedSettings.lastReadDateKey,
+        totalMinutesRead: updatedSettings.totalMinutesRead,
+      };
     }
     book.lastOpenedAt = new Date();
     await book.save();
-    res.json({ success: true, data: serializeBook(book) });
+    res.json({ success: true, data: serializeBook(book), readingSettings });
   } catch (err) {
     next(err);
   }
@@ -508,6 +565,7 @@ router.delete('/books/:id', async (req, res, next) => {
       const coverPath = await getPrivateBookPath(req.user._id, book.coverKey);
       await fs.unlink(coverPath).catch(() => {});
     }
+    await deleteParsedChaptersCache(req.user._id, book._id);
     res.json({ success: true, data: { deleted: true } });
   } catch (err) {
     next(err);

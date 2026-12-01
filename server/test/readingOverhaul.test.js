@@ -19,6 +19,7 @@ import {
   detectImageMime,
 } from '../src/modules/reading/bookMetadataExtractor.js';
 import { extractChaptersFromEpubBuffer } from '../src/modules/reading/bookTextExtractor.js';
+import { readParsedChapterFromCache } from '../src/modules/reading/readingStudy.service.js';
 
 /**
  * Builds a minimal valid EPUB ZIP buffer with proper Central Directory (optionally using bit-3
@@ -168,6 +169,7 @@ describe('Reading Module Overhaul (Metadata, Covers, Per-Book Zoom/Font, Securit
 
   it('extracts OPF dc:creator (including bit-3 ZIP & Last, First), embedded EPUB cover, PDF metadata & online fallback', async () => {
     assert.equal(normalizeAuthorName('Hay, Louise L.'), 'Louise L. Hay');
+    assert.equal(normalizeAuthorName('Tolle, Eckhart [Eckhart, Tolle,]'), 'Eckhart Tolle');
     assert.equal(normalizeAuthorName('Unknown Author'), '');
 
     const epubBuf = buildSyntheticEpub({
@@ -191,6 +193,7 @@ describe('Reading Module Overhaul (Metadata, Covers, Per-Book Zoom/Font, Securit
 
     const chapters = extractChaptersFromEpubBuffer(epubBuf, 'Deep Mastery');
     assert.equal(chapters.length, 1);
+    assert.equal(chapters[0].href, 'text/ch1.xhtml');
     assert.match(chapters[0].text, /chapter text content/i);
 
     const pdfMeta = await extractBookMetadataAndCover({
@@ -237,12 +240,41 @@ describe('Reading Module Overhaul (Metadata, Covers, Per-Book Zoom/Font, Securit
     assert.equal(book.hasCover, true);
     assert.equal(book.status, 'to_read');
 
-    // Fetch cover image
+    // Fetch cover image + verify ETag 304
     const covRes = await fetch(`${baseUrl}/api/v1/reading/books/${book._id}/cover`, {
       headers: { Authorization: `Bearer ${tokenA}` },
     });
     assert.equal(covRes.status, 200);
     assert.equal(covRes.headers.get('content-type'), 'image/jpeg');
+    const etag = covRes.headers.get('etag');
+    assert.ok(etag);
+    const cov304 = await fetch(`${baseUrl}/api/v1/reading/books/${book._id}/cover`, {
+      headers: { Authorization: `Bearer ${tokenA}`, 'If-None-Match': etag },
+    });
+    assert.equal(cov304.status, 304);
+
+    // Lightweight /overview omits chapters[] and exposes chapterCount
+    const ovRes = await fetch(`${baseUrl}/api/v1/reading/overview`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    });
+    assert.equal(ovRes.status, 200);
+    const ovBook = (await ovRes.json()).data.books[0];
+    assert.equal(ovBook.chapters, undefined);
+    assert.equal(ovBook.chapterCount, 1);
+
+    // ?includeStudies=0 omits chapters.textPreview & returns empty studies array
+    const bookRes = await fetch(`${baseUrl}/api/v1/reading/books/${book._id}?includeStudies=0`, {
+      headers: { Authorization: `Bearer ${tokenA}` },
+    });
+    assert.equal(bookRes.status, 200);
+    const bookJson = await bookRes.json();
+    assert.equal(bookJson.data.studies.length, 0);
+    assert.equal(bookJson.data.book.chapters[0].textPreview, undefined);
+    assert.equal(bookJson.data.book.chapters[0].href, 'text/ch1.xhtml');
+
+    // Pre-parsed chapter cache is populated at upload
+    const cachedChText = await readParsedChapterFromCache(userA._id, book._id, 0);
+    assert.match(cachedChText, /Action builds discipline/i);
 
     // User B IDOR blocked on cover & metadata edit
     const idorCov = await fetch(`${baseUrl}/api/v1/reading/books/${book._id}/cover`, {
@@ -280,18 +312,22 @@ describe('Reading Module Overhaul (Metadata, Covers, Per-Book Zoom/Font, Securit
         Authorization: `Bearer ${tokenA}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ zoomLevel: 1.45, fontSizePx: 21 }),
+      body: JSON.stringify({ zoomLevel: 1.45, fontSizePx: 21, addedSeconds: 30 }),
     });
     assert.equal(posPatch.status, 200);
     const posBody = await posPatch.json();
     assert.equal(posBody.data.zoomLevel, 1.45);
     assert.equal(posBody.data.fontSizePx, 21);
+    assert.ok(posBody.readingSettings?.streakDays >= 1);
+    assert.ok(posBody.readingSettings?.totalMinutesRead > 0);
 
-    // Delete cleans up cleanly
+    // Delete cleans up disk book, cover, and parsed chapter cache cleanly
     const delRes = await fetch(`${baseUrl}/api/v1/reading/books/${book._id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${tokenA}` },
     });
     assert.equal(delRes.status, 200);
+    const afterDelCache = await readParsedChapterFromCache(userA._id, book._id, 0);
+    assert.equal(afterDelCache, null);
   });
 });

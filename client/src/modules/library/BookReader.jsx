@@ -10,6 +10,8 @@ import {
   Flame,
   Highlighter,
   List,
+  Maximize2,
+  Minimize2,
   Minus,
   Pencil,
   Plus,
@@ -20,6 +22,14 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import {
+  getCachedBookMeta,
+  setCachedBookMeta,
+  updateCachedOverviewSettings,
+} from './readingCache';
+import EpubRenderer from './reader/EpubRenderer';
+import PdfRenderer from './reader/PdfRenderer';
+import TxtRenderer from './reader/TxtRenderer';
 
 export const READER_THEMES = {
   paper: {
@@ -63,136 +73,91 @@ export const READER_THEMES = {
   },
 };
 
-function buildEpubThemeCss(themeObj, fontSizePx, lineHeight) {
-  return `
-    html, body {
-      background-color: ${themeObj.surfaceBg} !important;
-      color: ${themeObj.textColor} !important;
-      font-size: ${fontSizePx}px !important;
-      line-height: ${lineHeight} !important;
-      padding-top: 10px !important;
-      padding-bottom: 18px !important;
-    }
-    p, div, span, li, blockquote, dd, dt, section, article {
-      color: ${themeObj.textColor} !important;
-      background-color: transparent !important;
-      line-height: ${lineHeight} !important;
-    }
-    h1, h2, h3, h4, h5, h6 {
-      color: ${themeObj.textColor} !important;
-    }
-    a, a * {
-      color: ${themeObj.linkColor} !important;
-    }
-    img, svg, figure {
-      opacity: ${themeObj.id === 'night' ? '0.92' : '1'};
-      filter: none !important;
-    }
-  `;
-}
+const FULL_PAGE_STORAGE_KEY = 'room_zero_reader_full_page';
 
-function applyEpubThemeToDocument(doc, prefs) {
-  if (!doc || !prefs?.themeObj) return;
-  const { themeObj, fontSizePx, lineHeight } = prefs;
-  try {
-    let styleEl = doc.getElementById('room-zero-epub-theme');
-    if (!styleEl && doc.head) {
-      styleEl = doc.createElement('style');
-      styleEl.id = 'room-zero-epub-theme';
-      doc.head.appendChild(styleEl);
-    }
-    if (styleEl) {
-      styleEl.textContent = buildEpubThemeCss(themeObj, fontSizePx, lineHeight);
-    }
-    if (doc.documentElement) {
-      doc.documentElement.style.setProperty('background-color', themeObj.surfaceBg, 'important');
-      doc.documentElement.style.setProperty('color', themeObj.textColor, 'important');
-    }
-    if (doc.body) {
-      doc.body.style.setProperty('background-color', themeObj.surfaceBg, 'important');
-      doc.body.style.setProperty('color', themeObj.textColor, 'important');
-      doc.body.style.setProperty('font-size', `${fontSizePx}px`, 'important');
-      doc.body.style.setProperty('line-height', String(lineHeight), 'important');
-    }
-  } catch {}
-}
-
-function applyEpubThemeStyles(rendition, themeObj, fontSizePx, lineHeight) {
-  if (!rendition) return;
-  try {
-    const prefs = { themeObj, fontSizePx, lineHeight };
-    const contents = rendition.getContents?.();
-    if (Array.isArray(contents)) {
-      contents.forEach((c) => applyEpubThemeToDocument(c?.document, prefs));
-    }
-    rendition.themes?.fontSize?.(`${fontSizePx}px`);
-  } catch {}
+function clampZoom(z) {
+  return Math.round(Math.max(0.7, Math.min(2.5, Number(z) || 1.0)) * 100) / 100;
 }
 
 export default function BookReader({ bookId, settings, onUpdateSettings }) {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const [book, setBook] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const initialCachedBook = getCachedBookMeta(bookId);
+  const [book, setBook] = useState(initialCachedBook);
+  const [loading, setLoading] = useState(!initialCachedBook);
   const [loadError, setLoadError] = useState('');
 
-  const [chapterIndex, setChapterIndex] = useState(0);
-  const [chapterText, setChapterText] = useState('');
-  const [chapterTextLoading, setChapterTextLoading] = useState(false);
-  const [pdfPage, setPdfPage] = useState(1);
-  const [pdfTotalPages, setPdfTotalPages] = useState(1);
-  const [pdfExtractedText, setPdfExtractedText] = useState('');
-  const [pdfFallbackText, setPdfFallbackText] = useState('');
+  const [chapterIndex, setChapterIndex] = useState(initialCachedBook?.currentChapterIndex || 0);
+  const [progressPct, setProgressPct] = useState(initialCachedBook?.progressPct || 0);
+  const [pdfPageState, setPdfPageState] = useState({
+    page: Math.max(1, initialCachedBook?.currentPage || 1),
+    totalPages: Math.max(1, initialCachedBook?.totalPages || 1),
+  });
 
-  const [zoomLevel, setZoomLevel] = useState(1.0);
-  const [bookFontSize, setBookFontSize] = useState(settings?.fontSizePx || 17);
+  const [zoomLevel, setZoomLevel] = useState(() =>
+    clampZoom(
+      initialCachedBook?.zoomLevel ||
+        (initialCachedBook?.fontSizePx ? initialCachedBook.fontSizePx / 17 : 1.0)
+    )
+  );
 
   const [showSettings, setShowSettings] = useState(false);
   const [showDrawer, setShowDrawer] = useState(false);
   const [drawerTab, setDrawerTab] = useState('chapters'); // 'chapters' | 'bookmarks' | 'highlights'
   const [highlightInput, setHighlightInput] = useState('');
 
+  const [isFullPage, setIsFullPage] = useState(() => {
+    try {
+      return localStorage.getItem(FULL_PAGE_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [controlsAwake, setControlsAwake] = useState(true);
+
   const [editingMeta, setEditingMeta] = useState(false);
-  const [metaTitle, setMetaTitle] = useState('');
-  const [metaAuthor, setMetaAuthor] = useState('');
+  const [metaTitle, setMetaTitle] = useState(initialCachedBook?.title || '');
+  const [metaAuthor, setMetaAuthor] = useState(initialCachedBook?.author || '');
 
   const mountedRef = useRef(true);
-  const epubMountRef = useRef(null);
-  const epubRenditionRef = useRef(null);
-  const pdfCanvasRef = useRef(null);
-  const pdfViewportWrapRef = useRef(null);
-  const pdfDocRef = useRef(null);
-  const pdfRenderTaskRef = useRef(null);
+  const rendererRef = useRef(null);
+  const scrollWrapRef = useRef(null);
   const openStartedAtRef = useRef(Date.now());
-  const pinchStartDistRef = useRef(null);
-  const pinchStartZoomRef = useRef(1.0);
-  const positionSaveTimerRef = useRef(null);
+  const progressTimerRef = useRef(null);
+  const zoomTimerRef = useRef(null);
+  const idleTimerRef = useRef(null);
+  const bookRef = useRef(book);
+  bookRef.current = book;
+  const zoomRef = useRef(zoomLevel);
+  zoomRef.current = zoomLevel;
+  const isFullPageRef = useRef(isFullPage);
+  isFullPageRef.current = isFullPage;
+  const enteredBrowserFullscreenRef = useRef(false);
 
   const activeTheme = READER_THEMES[settings?.readerTheme] || READER_THEMES.paper;
-  const effectiveFontSize = bookFontSize || settings?.fontSizePx || 17;
   const lineHeight = settings?.lineHeight || 1.7;
-  const themePrefsRef = useRef({ themeObj: activeTheme, fontSizePx: effectiveFontSize, lineHeight });
-  themePrefsRef.current = { themeObj: activeTheme, fontSizePx: effectiveFontSize, lineHeight };
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      if (positionSaveTimerRef.current) clearTimeout(positionSaveTimerRef.current);
+      if (progressTimerRef.current) clearTimeout(progressTimerRef.current);
+      if (zoomTimerRef.current) clearTimeout(zoomTimerRef.current);
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      document.body.style.overflow = '';
     };
   }, []);
 
-  // Load book by route param cleanly
+  // Fetch latest book structure (?includeStudies=0 skips unused Study query)
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    const cached = getCachedBookMeta(bookId);
+    if (!cached) setLoading(true);
     setLoadError('');
-    setBook(null);
-    pdfDocRef.current = null;
 
     api
-      .get(`/reading/books/${bookId}`)
+      .get(`/reading/books/${bookId}?includeStudies=0`)
       .then((res) => {
         if (!active) return;
         const loaded = res.data?.data?.book;
@@ -201,18 +166,29 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
           setLoading(false);
           return;
         }
+        setCachedBookMeta(loaded);
         setBook(loaded);
         setChapterIndex(loaded.currentChapterIndex || 0);
-        setPdfPage(loaded.currentPage || 1);
-        setPdfTotalPages(Math.max(1, loaded.totalPages || 1));
-        setZoomLevel(Number(loaded.zoomLevel) || 1.0);
-        setBookFontSize(Number(loaded.fontSizePx) || settings?.fontSizePx || 17);
+        setProgressPct(loaded.progressPct || 0);
+        setPdfPageState({
+          page: Math.max(1, loaded.currentPage || 1),
+          totalPages: Math.max(1, loaded.totalPages || 1),
+        });
+        const initialZoom =
+          typeof loaded.zoomLevel === 'number' && Number.isFinite(loaded.zoomLevel)
+            ? loaded.zoomLevel
+            : loaded.fontSizePx
+            ? loaded.fontSizePx / 17
+            : 1.0;
+        setZoomLevel(clampZoom(initialZoom));
         setMetaTitle(loaded.title || '');
         setMetaAuthor(loaded.author || '');
         openStartedAtRef.current = Date.now();
       })
       .catch((err) => {
-        if (active) setLoadError(err.response?.data?.message || 'Could not open book.');
+        if (active && !cached) {
+          setLoadError(err.response?.data?.message || 'Could not open book.');
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -223,284 +199,235 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
     };
   }, [bookId]);
 
-  const queuePersistPosition = useCallback(
-    (patch = {}, { includeElapsed = false } = {}) => {
-      if (!book?._id) return;
+  const sendPositionPatch = useCallback(
+    async (patch = {}, { includeElapsed = false } = {}) => {
+      const cur = bookRef.current;
+      if (!cur?._id) return;
       const body = { ...patch };
       if (includeElapsed) {
         const sec = Math.max(5, Math.round((Date.now() - openStartedAtRef.current) / 1000));
         openStartedAtRef.current = Date.now();
         body.addedSeconds = sec;
       }
-      // Fire-and-forget: NEVER mutate active route or call setActiveBook!
-      api
-        .patch(`/reading/books/${book._id}/position`, body)
-        .then((res) => {
-          if (mountedRef.current && res.data?.data) {
-            setBook((prev) => (prev && prev._id === res.data.data._id ? { ...prev, ...res.data.data } : prev));
-          }
-        })
-        .catch(() => {});
+      try {
+        const res = await api.patch(`/reading/books/${cur._id}/position`, body);
+        if (mountedRef.current && res.data?.data) {
+          const updated = { ...bookRef.current, ...res.data.data };
+          setCachedBookMeta(updated);
+          setBook(updated);
+        }
+        if (mountedRef.current && res.data?.readingSettings) {
+          updateCachedOverviewSettings(res.data.readingSettings);
+          onUpdateSettings?.(res.data.readingSettings, { localOnly: true });
+        }
+      } catch {}
     },
-    [book?._id]
+    [onUpdateSettings]
   );
 
-  // Load TXT chapter text whenever chapterIndex changes
+  const handleProgressUpdate = useCallback(
+    (payload) => {
+      if (!payload) return;
+      if (typeof payload.progressPct === 'number') setProgressPct(payload.progressPct);
+      if (typeof payload.currentChapterIndex === 'number') setChapterIndex(payload.currentChapterIndex);
+      if (progressTimerRef.current) clearTimeout(progressTimerRef.current);
+      progressTimerRef.current = setTimeout(() => {
+        sendPositionPatch(payload);
+      }, 350);
+    },
+    [sendPositionPatch]
+  );
+
+  // Reading-time & streak heartbeat (45s interval + visibilitychange)
   useEffect(() => {
-    if (!book || book.format !== 'txt') return undefined;
-    let active = true;
-    setChapterTextLoading(true);
-    api
-      .get(`/reading/books/${book._id}/chapters/${chapterIndex}/text`)
-      .then((res) => {
-        if (active) setChapterText(res.data?.data?.text || '');
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setChapterTextLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [book?._id, book?.format, chapterIndex]);
-
-  // Mount epub.js once per EPUB book
-  useEffect(() => {
-    if (!book || book.format !== 'epub' || !epubMountRef.current) return undefined;
-    let destroyed = false;
-    let bookInstance = null;
-
-    (async () => {
-      try {
-        const [{ default: ePub }, fileResp] = await Promise.all([
-          import('epubjs'),
-          api.get(`/reading/books/${book._id}/file`, { responseType: 'arraybuffer' }),
-        ]);
-        if (destroyed || !epubMountRef.current) return;
-        epubMountRef.current.innerHTML = '';
-        bookInstance = ePub(fileResp.data);
-        const rendition = bookInstance.renderTo(epubMountRef.current, {
-          width: '100%',
-          height: '560px',
-          spread: 'none',
-        });
-        epubRenditionRef.current = rendition;
-
-        // Ensure every rendered section inherits latest theme/font/lineHeight from ref
-        rendition.hooks.content.register((contents) => {
-          const prefs = themePrefsRef.current;
-          applyEpubThemeToDocument(contents?.document, prefs);
-          rendition.themes?.fontSize?.(`${prefs.fontSizePx}px`);
-        });
-
-        applyEpubThemeStyles(
-          rendition,
-          themePrefsRef.current.themeObj,
-          themePrefsRef.current.fontSizePx,
-          themePrefsRef.current.lineHeight
-        );
-
-        if (book.positionLocation) {
-          await rendition.display(book.positionLocation);
-        } else {
-          await rendition.display();
-        }
-
-        rendition.on('relocated', (loc) => {
-          if (destroyed || !mountedRef.current) return;
-          const cfi = loc?.start?.cfi || '';
-          const pct = Math.round((loc?.start?.percentage || 0) * 100);
-          queuePersistPosition({ positionLocation: cfi, progressPct: pct });
-        });
-      } catch {
-        const txtRes = await api
-          .get(`/reading/books/${book._id}/chapters/${chapterIndex}/text`)
-          .catch(() => null);
-        if (!destroyed && txtRes?.data?.data?.text) {
-          setChapterText(txtRes.data.data.text);
-        }
+    if (!book?._id) return undefined;
+    const flushElapsed = () => {
+      const elapsedSec = Math.round((Date.now() - openStartedAtRef.current) / 1000);
+      if (elapsedSec >= 10) {
+        sendPositionPatch({}, { includeElapsed: true });
       }
-    })();
-
-    return () => {
-      destroyed = true;
-      epubRenditionRef.current = null;
-      try {
-        bookInstance?.destroy?.();
-      } catch {}
     };
-  }, [book?._id, book?.format]);
+    const intervalId = setInterval(() => {
+      if (document.visibilityState === 'visible') flushElapsed();
+    }, 45000);
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') flushElapsed();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [book?._id, sendPositionPatch]);
 
-  // Live-sync EPUB theme, fontSize, lineHeight without reloading book
-  useEffect(() => {
-    if (book?.format !== 'epub' || !epubRenditionRef.current) return;
-    applyEpubThemeStyles(epubRenditionRef.current, activeTheme, effectiveFontSize, lineHeight);
-  }, [book?.format, activeTheme.id, effectiveFontSize, lineHeight]);
+  // Unified zoom controls across EPUB, PDF, and TXT (persisted per book, debounced to avoid rapid-click PATCH races)
+  const applyZoom = useCallback(
+    (nextRaw, { debounceSave = true } = {}) => {
+      const clamped = clampZoom(nextRaw);
+      setZoomLevel(clamped);
+      const persist = () => {
+        const fontSizePx = Math.max(13, Math.min(28, Math.round(17 * clamped)));
+        sendPositionPatch({ zoomLevel: clamped, fontSizePx });
+      };
+      if (zoomTimerRef.current) clearTimeout(zoomTimerRef.current);
+      if (debounceSave) {
+        zoomTimerRef.current = setTimeout(persist, 220);
+      } else {
+        persist();
+      }
+    },
+    [sendPositionPatch]
+  );
 
-  const renderPdfPage = useCallback(async (pdfDoc, pageNum, targetZoom) => {
-    if (!pdfDoc || !pdfCanvasRef.current || !mountedRef.current) return;
-    try {
-      await pdfRenderTaskRef.current?.cancel?.();
-    } catch {}
+  const handleZoomDelta = useCallback(
+    (delta) => applyZoom(zoomRef.current + delta, { debounceSave: true }),
+    [applyZoom]
+  );
 
-    const page = await pdfDoc.getPage(pageNum);
-    if (!mountedRef.current || !pdfCanvasRef.current) return;
-
-    const wrapWidth = pdfViewportWrapRef.current?.clientWidth || 720;
-    const baseVp = page.getViewport({ scale: 1 });
-    const fitScale = Math.min(1.6, Math.max(0.55, (wrapWidth - 24) / Math.max(1, baseVp.width)));
-    const scale = fitScale * targetZoom;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const viewport = page.getViewport({ scale: scale * dpr });
-
-    const canvas = pdfCanvasRef.current;
-    const ctx = canvas.getContext('2d');
-    canvas.width = Math.round(viewport.width);
-    canvas.height = Math.round(viewport.height);
-    canvas.style.width = `${Math.round(viewport.width / dpr)}px`;
-    canvas.style.height = `${Math.round(viewport.height / dpr)}px`;
-
-    const task = page.render({ canvasContext: ctx, viewport });
-    pdfRenderTaskRef.current = task;
-    try {
-      await task.promise;
-    } catch (err) {
-      if (err?.name === 'RenderingCancelledException') return;
-    }
-
-    try {
-      const content = await page.getTextContent();
-      const text = content.items.map((it) => it.str).join(' ');
-      if (mountedRef.current) setPdfExtractedText(text);
-    } catch {}
+  const handlePinchZoom = useCallback((ratio) => {
+    setZoomLevel((prev) => clampZoom(prev * ratio));
   }, []);
 
-  // Load PDF document when opening a PDF book
-  useEffect(() => {
-    if (!book || book.format !== 'pdf') return undefined;
-    let cancelled = false;
-    let loadedDoc = null;
+  const handlePinchEnd = useCallback(() => {
+    applyZoom(zoomRef.current, { debounceSave: false });
+  }, [applyZoom]);
 
-    (async () => {
+  // Full-Page Reading Mode (Part 2) + Idle Floating Button Fade + Esc / F Shortcuts
+  const wakeFullPageControls = useCallback(() => {
+    if (!isFullPageRef.current) return;
+    setControlsAwake(true);
+    if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = setTimeout(() => {
+      if (mountedRef.current && isFullPageRef.current) setControlsAwake(false);
+    }, 3000);
+  }, []);
+
+  const setFullPageState = useCallback(
+    async (nextFull, { syncBrowserFs = true } = {}) => {
+      setIsFullPage(nextFull);
       try {
-        const [pdfjsLib, fileResp] = await Promise.all([
-          import('pdfjs-dist'),
-          api.get(`/reading/books/${book._id}/file`, { responseType: 'arraybuffer' }),
-        ]);
-        if (cancelled) return;
-        if (pdfjsLib.GlobalWorkerOptions) {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-            'pdfjs-dist/build/pdf.worker.min.mjs',
-            import.meta.url
-          ).toString();
+        localStorage.setItem(FULL_PAGE_STORAGE_KEY, nextFull ? '1' : '0');
+      } catch {}
+      document.body.style.overflow = nextFull ? 'hidden' : '';
+
+      if (nextFull) {
+        setShowSettings(false);
+        setShowDrawer(false);
+        setControlsAwake(true);
+        if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+        idleTimerRef.current = setTimeout(() => {
+          if (mountedRef.current && isFullPageRef.current) setControlsAwake(false);
+        }, 3000);
+        if (
+          syncBrowserFs &&
+          document.documentElement?.requestFullscreen &&
+          !document.fullscreenElement
+        ) {
+          document.documentElement
+            .requestFullscreen()
+            .then(() => {
+              enteredBrowserFullscreenRef.current = true;
+            })
+            .catch(() => {});
         }
-        const loadingTask = pdfjsLib.getDocument({ data: fileResp.data });
-        const pdfDoc = await loadingTask.promise;
-        if (cancelled) {
-          pdfDoc?.destroy?.();
-          return;
-        }
-        loadedDoc = pdfDoc;
-        pdfDocRef.current = pdfDoc;
-        setPdfTotalPages(pdfDoc.numPages);
-        const initialPage = Math.max(1, Math.min(pdfPage, pdfDoc.numPages));
-        if (initialPage !== pdfPage) setPdfPage(initialPage);
-        await renderPdfPage(pdfDoc, initialPage, zoomLevel);
-      } catch {
-        if (!cancelled) {
-          setPdfFallbackText('Could not render PDF pages in this browser. Try re-opening or zoom reset.');
+      } else {
+        if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+        setControlsAwake(true);
+        if (
+          syncBrowserFs &&
+          enteredBrowserFullscreenRef.current &&
+          document.fullscreenElement &&
+          document.exitFullscreen
+        ) {
+          enteredBrowserFullscreenRef.current = false;
+          document.exitFullscreen().catch(() => {});
         }
       }
-    })();
+    },
+    []
+  );
 
-    return () => {
-      cancelled = true;
-      pdfDocRef.current = null;
-      try {
-        pdfRenderTaskRef.current?.cancel?.();
-        loadedDoc?.destroy?.();
-      } catch {}
-    };
-  }, [book?._id, book?.format]);
-
-  // Re-render PDF page when page or zoomLevel changes
   useEffect(() => {
-    if (book?.format !== 'pdf' || !pdfDocRef.current) return;
-    renderPdfPage(pdfDocRef.current, pdfPage, zoomLevel);
+    document.body.style.overflow = isFullPage ? 'hidden' : '';
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && enteredBrowserFullscreenRef.current) {
+        enteredBrowserFullscreenRef.current = false;
+        setFullPageState(false, { syncBrowserFs: false });
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.body.style.overflow = '';
+    };
+  }, [setFullPageState]);
 
-    if (positionSaveTimerRef.current) clearTimeout(positionSaveTimerRef.current);
-    positionSaveTimerRef.current = setTimeout(() => {
-      const pct = Math.min(100, Math.round((pdfPage / Math.max(1, pdfTotalPages)) * 100));
-      queuePersistPosition({
-        currentPage: pdfPage,
-        totalPages: pdfTotalPages,
-        progressPct: pct,
-        positionLocation: `page:${pdfPage}`,
-        zoomLevel,
-      });
-    }, 220);
-  }, [book?.format, pdfPage, pdfTotalPages, zoomLevel, renderPdfPage]);
+  const handleShortcutKey = useCallback(
+    (e) => {
+      if (!e) return;
+      const tag = String(e.target?.tagName || '').toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+      if (inInput) return;
 
-  const changeZoom = (nextRaw) => {
-    const clamped = Math.round(Math.max(0.6, Math.min(2.5, nextRaw)) * 100) / 100;
-    setZoomLevel(clamped);
-    queuePersistPosition({ zoomLevel: clamped });
-  };
+      if (e.key === 'Escape') {
+        if (isFullPageRef.current) {
+          e.preventDefault?.();
+          setFullPageState(false);
+        } else if (showSettings || showDrawer) {
+          setShowSettings(false);
+          setShowDrawer(false);
+        }
+        return;
+      }
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault?.();
+        setFullPageState(!isFullPageRef.current);
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        rendererRef.current?.prev?.();
+      } else if (e.key === 'ArrowRight') {
+        rendererRef.current?.next?.();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) {
+        e.preventDefault?.();
+        applyZoom(zoomRef.current + 0.15);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === '-') {
+        e.preventDefault?.();
+        applyZoom(zoomRef.current - 0.15);
+      } else if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+        e.preventDefault?.();
+        applyZoom(1.0);
+      }
+    },
+    [applyZoom, setFullPageState, showDrawer, showSettings]
+  );
 
-  const changeFontSize = (nextPx) => {
-    const clamped = Math.max(13, Math.min(28, Math.round(nextPx)));
-    setBookFontSize(clamped);
-    queuePersistPosition({ fontSizePx: clamped });
-    onUpdateSettings?.({ fontSizePx: clamped });
-  };
-
-  // Desktop Ctrl+Wheel zoom on PDF surface
-  const handlePdfWheel = (e) => {
-    if (book?.format !== 'pdf') return;
-    if (e.ctrlKey || e.metaKey) {
-      e.preventDefault();
-      const delta = e.deltaY < 0 ? 0.12 : -0.12;
-      changeZoom(zoomLevel + delta);
-    }
-  };
-
-  // Mobile 2-finger pinch zoom on PDF surface
-  const handlePdfTouchStart = (e) => {
-    if (book?.format === 'pdf' && e.touches?.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      pinchStartDistRef.current = Math.hypot(dx, dy);
-      pinchStartZoomRef.current = zoomLevel;
-    }
-  };
-
-  const handlePdfTouchMove = (e) => {
-    if (book?.format === 'pdf' && e.touches?.length === 2 && pinchStartDistRef.current) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const dist = Math.hypot(dx, dy);
-      const ratio = dist / Math.max(20, pinchStartDistRef.current);
-      const next = Math.round(Math.max(0.6, Math.min(2.5, pinchStartZoomRef.current * ratio)) * 100) / 100;
-      setZoomLevel(next);
-    }
-  };
+  useEffect(() => {
+    window.addEventListener('keydown', handleShortcutKey);
+    return () => window.removeEventListener('keydown', handleShortcutKey);
+  }, [handleShortcutKey]);
 
   const handleBackToShelf = () => {
+    if (progressTimerRef.current) clearTimeout(progressTimerRef.current);
+    if (enteredBrowserFullscreenRef.current && document.fullscreenElement) {
+      enteredBrowserFullscreenRef.current = false;
+      document.exitFullscreen?.().catch(() => {});
+    }
+    document.body.style.overflow = '';
     const sec = Math.max(5, Math.round((Date.now() - openStartedAtRef.current) / 1000));
-    const patch =
-      book?.format === 'pdf'
-        ? {
-            currentPage: pdfPage,
-            totalPages: pdfTotalPages,
-            progressPct: Math.min(100, Math.round((pdfPage / Math.max(1, pdfTotalPages)) * 100)),
-            zoomLevel,
-            addedSeconds: sec,
-          }
-        : {
-            currentChapterIndex: chapterIndex,
-            fontSizePx: effectiveFontSize,
-            addedSeconds: sec,
-          };
+    const snap = rendererRef.current?.getBookmarkSnapshot?.();
+    const patch = {
+      currentChapterIndex: chapterIndex,
+      progressPct,
+      zoomLevel,
+      fontSizePx: Math.max(13, Math.min(28, Math.round(17 * zoomLevel))),
+      addedSeconds: sec,
+    };
+    if (snap?.location) patch.positionLocation = snap.location;
+    if (book?.format === 'pdf') {
+      patch.currentPage = pdfPageState.page;
+      patch.totalPages = pdfPageState.totalPages;
+    }
     if (book?._id) {
       api.patch(`/reading/books/${book._id}/position`, patch).catch(() => {});
     }
@@ -509,18 +436,19 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
 
   const handleAddBookmark = async () => {
     if (!book) return;
+    const snap = rendererRef.current?.getBookmarkSnapshot?.() || {
+      label: book.chapters?.[chapterIndex]?.title || `Chapter ${chapterIndex + 1}`,
+      location: book.positionLocation || `chapter:${chapterIndex}`,
+      chapterIndex,
+    };
     try {
-      const res = await api.post(`/reading/books/${book._id}/bookmarks`, {
-        label:
-          book.format === 'pdf'
-            ? `Page ${pdfPage}`
-            : book.chapters?.[chapterIndex]?.title || `Chapter ${chapterIndex + 1}`,
-        location: book.format === 'pdf' ? `page:${pdfPage}` : `chapter:${chapterIndex}`,
-        chapterIndex,
+      const res = await api.post(`/reading/books/${book._id}/bookmarks`, snap);
+      setBook((prev) => {
+        if (!prev) return prev;
+        const next = { ...prev, bookmarks: [...(prev.bookmarks || []), res.data.data] };
+        setCachedBookMeta(next);
+        return next;
       });
-      setBook((prev) =>
-        prev ? { ...prev, bookmarks: [...(prev.bookmarks || []), res.data.data] } : prev
-      );
       toast.success('Bookmark saved.');
     } catch {
       toast.error('Could not save bookmark.');
@@ -535,9 +463,12 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
         text: highlightInput.trim(),
         chapterIndex,
       });
-      setBook((prev) =>
-        prev ? { ...prev, highlights: [...(prev.highlights || []), res.data.data] } : prev
-      );
+      setBook((prev) => {
+        if (!prev) return prev;
+        const next = { ...prev, highlights: [...(prev.highlights || []), res.data.data] };
+        setCachedBookMeta(next);
+        return next;
+      });
       setHighlightInput('');
       toast.success('Highlight saved.');
     } catch {
@@ -553,7 +484,13 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
         title: metaTitle.trim(),
         author: metaAuthor.trim() || 'Unknown Author',
       });
-      if (res.data?.data) setBook((prev) => ({ ...prev, ...res.data.data }));
+      if (res.data?.data) {
+        setBook((prev) => {
+          const next = { ...prev, ...res.data.data };
+          setCachedBookMeta(next);
+          return next;
+        });
+      }
       setEditingMeta(false);
       toast.success('Book details saved.');
     } catch {
@@ -561,10 +498,25 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
     }
   };
 
+  const handleFinishChapter = async () => {
+    if (!book) return;
+    if (isFullPage) await setFullPageState(false);
+    const suppliedChapterText = (await rendererRef.current?.getCurrentChapterText?.()) || '';
+    navigate(`/reading/${book._id}/study/${chapterIndex}`, {
+      state: { suppliedChapterText },
+    });
+  };
+
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto p-6 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm text-[var(--text-secondary)]">
-        Opening book...
+      <div className="max-w-5xl mx-auto space-y-3" data-testid="reader-loading-skeleton">
+        <div className="h-14 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] animate-pulse" />
+        <div className="h-[540px] rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-3 animate-pulse">
+          <div className="h-5 w-1/3 rounded bg-[var(--bg-inset)]" />
+          <div className="h-3.5 w-full rounded bg-[var(--bg-inset)]" />
+          <div className="h-3.5 w-11/12 rounded bg-[var(--bg-inset)]" />
+          <div className="h-3.5 w-4/5 rounded bg-[var(--bg-inset)]" />
+        </div>
       </div>
     );
   }
@@ -585,198 +537,253 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
   }
 
   const totalChapters = Math.max(1, book.chapters?.length || 1);
+  const zoomPct = Math.round(zoomLevel * 100);
 
   return (
     <div
       data-testid="reading-active-view"
       data-reader-theme={activeTheme.id}
-      className="max-w-5xl mx-auto min-w-0 flex flex-col gap-3 pb-24 md:pb-6"
+      data-fullpage={isFullPage ? 'true' : 'false'}
+      onMouseMove={isFullPage ? wakeFullPageControls : undefined}
+      onTouchStart={isFullPage ? wakeFullPageControls : undefined}
+      onPointerDown={isFullPage ? wakeFullPageControls : undefined}
+      className={
+        isFullPage
+          ? 'fixed inset-0 z-[80] w-screen h-[100dvh] flex flex-col overflow-hidden'
+          : 'max-w-5xl mx-auto min-w-0 flex flex-col gap-3 pb-24 md:pb-6'
+      }
+      style={isFullPage ? { backgroundColor: activeTheme.surfaceBg } : undefined}
     >
-      {/* Minimal Distraction-Free Top Bar */}
-      <header
-        className="sticky top-2 z-30 rounded-[14px] border px-3 sm:px-4 py-2 shadow-sm flex items-center justify-between gap-2 transition-colors relative"
-        style={{
-          backgroundColor: activeTheme.chromeBg,
-          borderColor: activeTheme.borderColor,
-          color: activeTheme.textColor,
-        }}
-      >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-          <button
-            type="button"
-            data-testid="reader-back-shelf"
-            onClick={handleBackToShelf}
-            className="min-h-[38px] px-2.5 sm:px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-opacity hover:opacity-80"
-            style={{
-              backgroundColor: activeTheme.surfaceBg,
-              borderColor: activeTheme.borderColor,
-              color: activeTheme.textColor,
-            }}
-          >
-            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-            <span>Shelf</span>
-          </button>
+      {/* Floating Full-Page Exit Button (only UI chrome in Full-Page mode; fades after inactivity) */}
+      {isFullPage && (
+        <button
+          type="button"
+          data-testid="reader-fullpage-exit"
+          onClick={() => setFullPageState(false)}
+          aria-label="Exit full-page reading"
+          title="Exit full-page reading (Esc)"
+          className={`fixed top-3 right-3 sm:top-4 sm:right-4 z-[90] min-w-[40px] min-h-[40px] px-3 rounded-full border shadow-md inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-opacity duration-300 ${
+            controlsAwake ? 'opacity-95' : 'opacity-0 pointer-events-none'
+          }`}
+          style={{
+            backgroundColor: activeTheme.chromeBg,
+            borderColor: activeTheme.borderColor,
+            color: activeTheme.textColor,
+          }}
+        >
+          <Minimize2 className="w-4 h-4 shrink-0" />
+          <span className="hidden sm:inline">Exit</span>
+        </button>
+      )}
 
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-xs sm:text-sm font-bold truncate leading-tight">
-              {book.title}
-            </h1>
+      {/* Minimal Distraction-Free Top Bar (hidden in Full-Page mode without unmounting reader) */}
+      {!isFullPage && (
+        <header
+          data-testid="reader-topbar"
+          className="sticky top-2 z-30 rounded-[14px] border px-3 sm:px-4 py-2 shadow-sm flex items-center justify-between gap-2 transition-colors relative"
+          style={{
+            backgroundColor: activeTheme.chromeBg,
+            borderColor: activeTheme.borderColor,
+            color: activeTheme.textColor,
+          }}
+        >
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
-              onClick={() => setEditingMeta(true)}
-              className="inline-flex items-center gap-1 text-[11px] truncate max-w-full hover:underline cursor-pointer"
-              style={{ color: activeTheme.mutedColor }}
-              title="Edit title or author"
+              data-testid="reader-back-shelf"
+              onClick={handleBackToShelf}
+              className="min-h-[38px] px-2.5 sm:px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer transition-opacity hover:opacity-80"
+              style={{
+                backgroundColor: activeTheme.surfaceBg,
+                borderColor: activeTheme.borderColor,
+                color: activeTheme.textColor,
+              }}
             >
-              <span className="truncate">{book.author || 'Unknown Author'}</span>
-              <span>· {book.progressPct || 0}%</span>
-              <Pencil className="w-2.5 h-2.5 shrink-0 opacity-75" />
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+              <span>Shelf</span>
             </button>
-          </div>
-        </div>
 
-        {/* Right Chrome Cluster: Compact Streak + Contents + Bookmark + Settings Gear */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span
-            data-testid="reader-streak-indicator"
-            title={`${settings?.streakDays || 0} day reading streak`}
-            className="hidden sm:inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-[9px] border text-[11px] font-mono font-semibold tabular-nums"
-            style={{
-              backgroundColor: activeTheme.surfaceBg,
-              borderColor: activeTheme.borderColor,
-              color: activeTheme.linkColor,
-            }}
-          >
-            <Flame className="w-3.5 h-3.5 shrink-0" />
-            <span>{settings?.streakDays || 0}d</span>
-          </span>
-
-          <button
-            type="button"
-            data-testid="reader-toc-btn"
-            aria-label="Contents and notes"
-            onClick={() => {
-              setShowDrawer((v) => !v);
-              setShowSettings(false);
-            }}
-            className="min-h-[38px] px-2.5 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            style={{
-              backgroundColor: showDrawer ? activeTheme.textColor : activeTheme.surfaceBg,
-              borderColor: activeTheme.borderColor,
-              color: showDrawer ? activeTheme.surfaceBg : activeTheme.textColor,
-            }}
-          >
-            <List className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">Contents</span>
-          </button>
-
-          <button
-            type="button"
-            data-testid="reader-bookmark-btn"
-            aria-label="Save bookmark"
-            onClick={handleAddBookmark}
-            className="min-h-[38px] min-w-[38px] px-2.5 rounded-[10px] border text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
-            style={{
-              backgroundColor: activeTheme.surfaceBg,
-              borderColor: activeTheme.borderColor,
-              color: activeTheme.textColor,
-            }}
-            title="Save bookmark"
-          >
-            <Bookmark className="w-4 h-4 shrink-0" />
-          </button>
-
-          <button
-            type="button"
-            data-testid="reader-settings-btn"
-            aria-label="Reader settings"
-            aria-expanded={showSettings}
-            onClick={() => {
-              setShowSettings((v) => !v);
-              setShowDrawer(false);
-            }}
-            className="min-h-[38px] min-w-[38px] px-2.5 rounded-[10px] border text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
-            style={{
-              backgroundColor: showSettings ? activeTheme.textColor : activeTheme.surfaceBg,
-              borderColor: activeTheme.borderColor,
-              color: showSettings ? activeTheme.surfaceBg : activeTheme.textColor,
-            }}
-            title="Display settings (Theme & Zoom)"
-          >
-            <Settings className="w-4 h-4 shrink-0" />
-          </button>
-        </div>
-
-        {/* Settings Popover Panel */}
-        {showSettings && (
-          <div
-            data-testid="reader-settings-panel"
-            role="dialog"
-            aria-label="Reader display settings"
-            className="absolute right-0 top-[calc(100%+8px)] w-[min(92vw,320px)] rounded-[14px] border p-4 shadow-xl z-40 space-y-4"
-            style={{
-              backgroundColor: activeTheme.surfaceBg,
-              borderColor: activeTheme.borderColor,
-              color: activeTheme.textColor,
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider" style={{ color: activeTheme.mutedColor }}>
-                Display Settings
-              </span>
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-xs sm:text-sm font-bold truncate leading-tight">
+                {book.title}
+              </h1>
               <button
                 type="button"
-                onClick={() => setShowSettings(false)}
-                aria-label="Close settings"
-                className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg cursor-pointer"
+                onClick={() => setEditingMeta(true)}
+                className="inline-flex items-center gap-1 text-[11px] truncate max-w-full hover:underline cursor-pointer"
                 style={{ color: activeTheme.mutedColor }}
+                title="Edit title or author"
               >
-                <X className="w-4 h-4" />
+                <span className="truncate">{book.author || 'Unknown Author'}</span>
+                <span data-testid="reader-progress-pct">· {progressPct}%</span>
+                <Pencil className="w-2.5 h-2.5 shrink-0 opacity-75" />
               </button>
             </div>
+          </div>
 
-            {/* Theme Selection: Paper, Sepia, Night */}
-            <div className="space-y-1.5">
-              <span className="text-xs font-semibold block">Theme</span>
-              <div className="grid grid-cols-3 gap-2">
-                {Object.values(READER_THEMES).map((t) => {
-                  const active = activeTheme.id === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      data-testid={`reader-theme-${t.id}`}
-                      aria-pressed={active}
-                      onClick={() => onUpdateSettings?.({ readerTheme: t.id })}
-                      className="min-h-[42px] px-2 py-1.5 rounded-[10px] border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all"
-                      style={{
-                        backgroundColor: t.swatchBg,
-                        color: t.textColor,
-                        borderColor: active ? activeTheme.linkColor : t.swatchBorder,
-                        boxShadow: active ? `0 0 0 2px ${activeTheme.linkColor}` : 'none',
-                      }}
-                    >
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
+          {/* Right Chrome Cluster: Compact Streak + Contents + Bookmark + Settings Gear + Expand */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span
+              data-testid="reader-streak-indicator"
+              title={`${settings?.streakDays || 0} day reading streak · ${Math.round(settings?.totalMinutesRead || 0)}m read`}
+              className="hidden sm:inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-[9px] border text-[11px] font-mono font-semibold tabular-nums"
+              style={{
+                backgroundColor: activeTheme.surfaceBg,
+                borderColor: activeTheme.borderColor,
+                color: activeTheme.linkColor,
+              }}
+            >
+              <Flame className="w-3.5 h-3.5 shrink-0" />
+              <span>{settings?.streakDays || 0}d</span>
+            </span>
+
+            <button
+              type="button"
+              data-testid="reader-toc-btn"
+              aria-label="Contents and notes"
+              onClick={() => {
+                setShowDrawer((v) => !v);
+                setShowSettings(false);
+              }}
+              className="min-h-[38px] px-2.5 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              style={{
+                backgroundColor: showDrawer ? activeTheme.textColor : activeTheme.surfaceBg,
+                borderColor: activeTheme.borderColor,
+                color: showDrawer ? activeTheme.surfaceBg : activeTheme.textColor,
+              }}
+            >
+              <List className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline">Contents</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="reader-bookmark-btn"
+              aria-label="Save bookmark"
+              onClick={handleAddBookmark}
+              className="min-h-[38px] min-w-[38px] px-2.5 rounded-[10px] border text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+              style={{
+                backgroundColor: activeTheme.surfaceBg,
+                borderColor: activeTheme.borderColor,
+                color: activeTheme.textColor,
+              }}
+              title="Save bookmark"
+            >
+              <Bookmark className="w-4 h-4 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="reader-settings-btn"
+              aria-label="Reader settings"
+              aria-expanded={showSettings}
+              onClick={() => {
+                setShowSettings((v) => !v);
+                setShowDrawer(false);
+              }}
+              className="min-h-[38px] min-w-[38px] px-2.5 rounded-[10px] border text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+              style={{
+                backgroundColor: showSettings ? activeTheme.textColor : activeTheme.surfaceBg,
+                borderColor: activeTheme.borderColor,
+                color: showSettings ? activeTheme.surfaceBg : activeTheme.textColor,
+              }}
+              title="Display settings (Theme & Zoom)"
+            >
+              <Settings className="w-4 h-4 shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              data-testid="reader-fullpage-toggle"
+              aria-label="Enter full-page reading"
+              title="Enter full-page reading (F)"
+              onClick={() => setFullPageState(true)}
+              className="min-h-[38px] min-w-[38px] px-2.5 rounded-[10px] border text-xs font-semibold inline-flex items-center justify-center cursor-pointer"
+              style={{
+                backgroundColor: activeTheme.surfaceBg,
+                borderColor: activeTheme.borderColor,
+                color: activeTheme.textColor,
+              }}
+            >
+              <Maximize2 className="w-4 h-4 shrink-0" />
+            </button>
+          </div>
+
+          {/* Unified Settings Popover Panel (identical controls across EPUB, PDF & TXT) */}
+          {showSettings && (
+            <div
+              data-testid="reader-settings-panel"
+              role="dialog"
+              aria-label="Reader display settings"
+              className="absolute right-0 top-[calc(100%+8px)] w-[min(92vw,320px)] rounded-[14px] border p-4 shadow-xl z-40 space-y-4"
+              style={{
+                backgroundColor: activeTheme.surfaceBg,
+                borderColor: activeTheme.borderColor,
+                color: activeTheme.textColor,
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider" style={{ color: activeTheme.mutedColor }}>
+                  Display Settings
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowSettings(false)}
+                  aria-label="Close settings"
+                  className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded-lg cursor-pointer"
+                  style={{ color: activeTheme.mutedColor }}
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-            </div>
 
-            {/* Zoom for PDF / Text Size for EPUB & TXT (Persisted Per Book) */}
-            {book.format === 'pdf' ? (
+              {/* Theme Selection: Paper, Sepia, Night */}
+              <div className="space-y-1.5">
+                <span className="text-xs font-semibold block">Theme</span>
+                <div className="grid grid-cols-3 gap-2">
+                  {Object.values(READER_THEMES).map((t) => {
+                    const active = activeTheme.id === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        data-testid={`reader-theme-${t.id}`}
+                        aria-pressed={active}
+                        onClick={() => onUpdateSettings?.({ readerTheme: t.id })}
+                        className="min-h-[42px] px-2 py-1.5 rounded-[10px] border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                        style={{
+                          backgroundColor: t.swatchBg,
+                          color: t.textColor,
+                          borderColor: active ? activeTheme.linkColor : t.swatchBorder,
+                          boxShadow: active ? `0 0 0 2px ${activeTheme.linkColor}` : 'none',
+                        }}
+                      >
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Shared Zoom Control (70% - 250%, persisted per book across ALL formats) */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold">Page Zoom</span>
-                  <span className="font-mono tabular-nums" style={{ color: activeTheme.mutedColor }}>
-                    {Math.round(zoomLevel * 100)}%
+                  <span className="font-semibold">
+                    {book.format === 'pdf' ? 'Page Zoom' : 'Zoom / Text Size'}
+                  </span>
+                  <span
+                    data-testid="reader-zoom-pct"
+                    className="font-mono tabular-nums"
+                    style={{ color: activeTheme.mutedColor }}
+                  >
+                    {zoomPct}%
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    data-testid="pdf-zoom-out"
-                    onClick={() => changeZoom(zoomLevel - 0.15)}
+                    data-testid="reader-zoom-out"
+                    onClick={() => applyZoom(zoomLevel - 0.15)}
                     className="flex-1 min-h-[40px] rounded-[10px] border text-xs font-semibold inline-flex items-center justify-center cursor-pointer"
                     style={{ borderColor: activeTheme.borderColor, backgroundColor: activeTheme.chromeBg }}
                     aria-label="Zoom out"
@@ -785,19 +792,19 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                   </button>
                   <button
                     type="button"
-                    data-testid="pdf-zoom-reset"
-                    onClick={() => changeZoom(1.0)}
+                    data-testid="reader-zoom-reset"
+                    onClick={() => applyZoom(1.0)}
                     className="min-h-[40px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                     style={{ borderColor: activeTheme.borderColor, backgroundColor: activeTheme.chromeBg }}
                     aria-label="Reset zoom"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Fit</span>
+                    <span>100%</span>
                   </button>
                   <button
                     type="button"
-                    data-testid="pdf-zoom-in"
-                    onClick={() => changeZoom(zoomLevel + 0.15)}
+                    data-testid="reader-zoom-in"
+                    onClick={() => applyZoom(zoomLevel + 0.15)}
                     className="flex-1 min-h-[40px] rounded-[10px] border text-xs font-semibold inline-flex items-center justify-center cursor-pointer"
                     style={{ borderColor: activeTheme.borderColor, backgroundColor: activeTheme.chromeBg }}
                     aria-label="Zoom in"
@@ -806,37 +813,8 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                   </button>
                 </div>
               </div>
-            ) : (
-              <>
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold">Text Size</span>
-                    <span className="font-mono tabular-nums" style={{ color: activeTheme.mutedColor }}>
-                      {effectiveFontSize}px
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      data-testid="font-size-down"
-                      onClick={() => changeFontSize(effectiveFontSize - 1)}
-                      className="flex-1 min-h-[40px] rounded-[10px] border text-xs font-bold cursor-pointer"
-                      style={{ borderColor: activeTheme.borderColor, backgroundColor: activeTheme.chromeBg }}
-                    >
-                      A-
-                    </button>
-                    <button
-                      type="button"
-                      data-testid="font-size-up"
-                      onClick={() => changeFontSize(effectiveFontSize + 1)}
-                      className="flex-1 min-h-[40px] rounded-[10px] border text-xs font-bold cursor-pointer"
-                      style={{ borderColor: activeTheme.borderColor, backgroundColor: activeTheme.chromeBg }}
-                    >
-                      A+
-                    </button>
-                  </div>
-                </div>
 
+              {book.format !== 'pdf' && (
                 <div className="space-y-1.5">
                   <span className="text-xs font-semibold block">Line Spacing</span>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -866,14 +844,14 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                     ))}
                   </div>
                 </div>
-              </>
-            )}
-          </div>
-        )}
-      </header>
+              )}
+            </div>
+          )}
+        </header>
+      )}
 
-      {/* Slide-down Contents, Bookmarks & Highlights Drawer */}
-      {showDrawer && (
+      {/* Slide-down Contents, Bookmarks & Highlights Drawer (hidden in Full-Page mode) */}
+      {!isFullPage && showDrawer && (
         <div
           data-testid="reader-contents-drawer"
           className="rounded-[14px] border p-4 space-y-3 shadow-sm"
@@ -893,6 +871,7 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                 <button
                   key={t.key}
                   type="button"
+                  data-testid={`drawer-tab-${t.key}`}
                   onClick={() => setDrawerTab(t.key)}
                   className="min-h-[34px] px-3 rounded-[8px] border text-xs font-semibold cursor-pointer"
                   style={{
@@ -921,22 +900,17 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                 <button
                   key={ch.index}
                   type="button"
+                  data-testid={`drawer-chapter-${ch.index}`}
+                  data-active-chapter={chapterIndex === ch.index ? 'true' : 'false'}
                   onClick={() => {
                     setChapterIndex(ch.index);
-                    if (book.format === 'pdf') {
-                      const approxPage = Math.max(
-                        1,
-                        Math.min(pdfTotalPages, ch.index * 12 + 1)
-                      );
-                      setPdfPage(approxPage);
-                    }
-                    queuePersistPosition({ currentChapterIndex: ch.index });
+                    rendererRef.current?.goToChapter?.(ch);
+                    sendPositionPatch({ currentChapterIndex: ch.index });
                     setShowDrawer(false);
                   }}
                   className="w-full text-left px-3 py-2 rounded-[8px] text-xs flex items-center justify-between cursor-pointer"
                   style={{
-                    backgroundColor:
-                      chapterIndex === ch.index ? activeTheme.surfaceBg : 'transparent',
+                    backgroundColor: chapterIndex === ch.index ? activeTheme.surfaceBg : 'transparent',
                     fontWeight: chapterIndex === ch.index ? 700 : 500,
                   }}
                 >
@@ -958,12 +932,9 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                   <button
                     key={b.id}
                     type="button"
+                    data-testid={`drawer-bookmark-${b.id}`}
                     onClick={() => {
-                      if (book.format === 'pdf' && /^page:(\d+)/.test(b.location || '')) {
-                        setPdfPage(Number(RegExp.$1));
-                      } else if (Number.isInteger(b.chapterIndex)) {
-                        setChapterIndex(b.chapterIndex);
-                      }
+                      rendererRef.current?.goToLocation?.(b);
                       setShowDrawer(false);
                     }}
                     className="w-full text-left text-xs px-3 py-2 rounded-[8px] border cursor-pointer"
@@ -1025,179 +996,194 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
         </div>
       )}
 
-      {/* Distraction-Free Reading Surface */}
+      {/* Distraction-Free Reading Surface (never unmounts when switching Full-Page) */}
       <main
-        ref={pdfViewportWrapRef}
-        onWheel={handlePdfWheel}
-        onTouchStart={handlePdfTouchStart}
-        onTouchMove={handlePdfTouchMove}
+        ref={scrollWrapRef}
         data-testid="reader-surface"
-        className="rounded-[16px] border min-h-[540px] p-4 sm:p-8 transition-colors overflow-x-auto"
+        className={
+          isFullPage
+            ? 'flex-1 w-full h-full overflow-y-auto overflow-x-auto px-4 sm:px-10 py-6 transition-colors'
+            : `rounded-[16px] border min-h-[520px] p-4 sm:p-8 transition-colors overflow-x-auto ${
+                book.format === 'txt' ? 'max-h-[72dvh] overflow-y-auto' : ''
+              }`
+        }
         style={{
           backgroundColor: activeTheme.surfaceBg,
-          borderColor: activeTheme.borderColor,
+          borderColor: isFullPage ? 'transparent' : activeTheme.borderColor,
           color: activeTheme.textColor,
-          fontSize: `${effectiveFontSize}px`,
-          lineHeight,
         }}
       >
         {book.format === 'epub' && (
-          <div
-            ref={epubMountRef}
-            data-testid="epub-render-container"
-            className="w-full min-h-[520px] rounded-[10px] overflow-hidden"
-            style={{ backgroundColor: activeTheme.surfaceBg }}
+          <EpubRenderer
+            ref={rendererRef}
+            book={book}
+            activeTheme={activeTheme}
+            zoomLevel={zoomLevel}
+            lineHeight={lineHeight}
+            isFullPage={isFullPage}
+            onProgressUpdate={handleProgressUpdate}
+            onChapterChange={setChapterIndex}
+            onChaptersResolved={(resolved) =>
+              setBook((prev) => (prev ? { ...prev, chapters: resolved } : prev))
+            }
+            onZoomDelta={handleZoomDelta}
+            onPinchZoom={handlePinchZoom}
+            onPinchEnd={handlePinchEnd}
+            onShortcutKey={handleShortcutKey}
+            onUserActivity={wakeFullPageControls}
           />
         )}
 
         {book.format === 'pdf' && (
-          <div className="flex flex-col items-center justify-center min-h-[500px]">
-            {pdfFallbackText ? (
-              <p className="text-sm">{pdfFallbackText}</p>
-            ) : (
-              <canvas
-                ref={pdfCanvasRef}
-                data-testid="pdf-render-canvas"
-                className="mx-auto rounded-[6px] shadow-sm transition-[filter] duration-200"
-                style={{ filter: activeTheme.canvasFilter }}
-              />
-            )}
-          </div>
+          <PdfRenderer
+            ref={rendererRef}
+            book={book}
+            activeTheme={activeTheme}
+            zoomLevel={zoomLevel}
+            isFullPage={isFullPage}
+            onProgressUpdate={handleProgressUpdate}
+            onChapterChange={setChapterIndex}
+            onZoomDelta={handleZoomDelta}
+            onPinchZoom={handlePinchZoom}
+            onPinchEnd={handlePinchEnd}
+            onPageStateChange={setPdfPageState}
+          />
         )}
 
         {book.format === 'txt' && (
-          <article
-            data-testid="txt-render-article"
-            className="max-w-[68ch] mx-auto whitespace-pre-wrap font-serif"
-            style={{ color: activeTheme.textColor }}
-          >
-            <h2 className="font-display text-xl sm:text-2xl font-bold mb-5">
-              {book.chapters?.[chapterIndex]?.title || `Chapter ${chapterIndex + 1}`}
-            </h2>
-            {chapterTextLoading ? 'Loading chapter...' : chapterText || 'Empty chapter text.'}
-          </article>
+          <TxtRenderer
+            ref={rendererRef}
+            book={book}
+            chapterIndex={chapterIndex}
+            activeTheme={activeTheme}
+            zoomLevel={zoomLevel}
+            lineHeight={lineHeight}
+            isFullPage={isFullPage}
+            scrollContainerRef={scrollWrapRef}
+            onProgressUpdate={handleProgressUpdate}
+            onChapterChange={setChapterIndex}
+            onZoomDelta={handleZoomDelta}
+            onPinchZoom={handlePinchZoom}
+            onPinchEnd={handlePinchEnd}
+          />
         )}
       </main>
 
-      {/* Clean Minimal Bottom Navigation + Finish Chapter Bar */}
-      <footer
-        className="rounded-[14px] border px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 transition-colors"
-        style={{
-          backgroundColor: activeTheme.chromeBg,
-          borderColor: activeTheme.borderColor,
-          color: activeTheme.textColor,
-        }}
-      >
-        <div className="flex items-center gap-2">
-          {book.format === 'epub' && (
-            <>
-              <button
-                type="button"
-                onClick={() => epubRenditionRef.current?.prev?.()}
-                className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
-                style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
-              >
-                <ChevronLeft className="w-4 h-4" /> Prev
-              </button>
-              <button
-                type="button"
-                onClick={() => epubRenditionRef.current?.next?.()}
-                className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
-                style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
-              >
-                Next <ChevronRight className="w-4 h-4" />
-              </button>
-            </>
-          )}
-
-          {book.format === 'pdf' && (
-            <>
-              <button
-                type="button"
-                data-testid="pdf-prev-page"
-                disabled={pdfPage <= 1}
-                onClick={() => setPdfPage((p) => Math.max(1, p - 1))}
-                className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
-                style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
-              >
-                <ChevronLeft className="w-4 h-4" /> Prev
-              </button>
-              <span
-                data-testid="pdf-page-indicator"
-                className="text-xs font-mono tabular-nums px-2"
-                style={{ color: activeTheme.mutedColor }}
-              >
-                Page {pdfPage} / {pdfTotalPages}
-              </span>
-              <button
-                type="button"
-                data-testid="pdf-next-page"
-                disabled={pdfPage >= pdfTotalPages}
-                onClick={() => setPdfPage((p) => Math.min(pdfTotalPages, p + 1))}
-                className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
-                style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
-              >
-                Next <ChevronRight className="w-4 h-4" />
-              </button>
-            </>
-          )}
-
-          {book.format === 'txt' && (
-            <>
-              <button
-                type="button"
-                disabled={chapterIndex <= 0}
-                onClick={() => {
-                  const prev = Math.max(0, chapterIndex - 1);
-                  setChapterIndex(prev);
-                  queuePersistPosition({ currentChapterIndex: prev });
-                }}
-                className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
-                style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
-              >
-                <ChevronLeft className="w-4 h-4" /> Prev Ch.
-              </button>
-              <span className="text-xs font-mono tabular-nums px-2" style={{ color: activeTheme.mutedColor }}>
-                Ch. {chapterIndex + 1} / {totalChapters}
-              </span>
-              <button
-                type="button"
-                disabled={chapterIndex >= totalChapters - 1}
-                onClick={() => {
-                  const next = Math.min(totalChapters - 1, chapterIndex + 1);
-                  setChapterIndex(next);
-                  queuePersistPosition({ currentChapterIndex: next });
-                }}
-                className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
-                style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
-              >
-                Next Ch. <ChevronRight className="w-4 h-4" />
-              </button>
-            </>
-          )}
-        </div>
-
-        <button
-          type="button"
-          data-testid="finish-chapter-btn"
-          onClick={() =>
-            navigate(`/reading/${book._id}/study/${chapterIndex}`, {
-              state: {
-                suppliedChapterText: book.format === 'pdf' ? pdfExtractedText : chapterText,
-              },
-            })
-          }
-          className="min-h-[40px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+      {/* Clean Minimal Bottom Navigation + Finish Chapter Bar (hidden in Full-Page mode) */}
+      {!isFullPage && (
+        <footer
+          data-testid="reader-footer"
+          className="rounded-[14px] border px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 transition-colors"
+          style={{
+            backgroundColor: activeTheme.chromeBg,
+            borderColor: activeTheme.borderColor,
+            color: activeTheme.textColor,
+          }}
         >
-          <Sparkles className="w-4 h-4 shrink-0" />
-          <span>Finish Chapter</span>
-        </button>
-      </footer>
+          <div className="flex items-center gap-2">
+            {book.format === 'epub' && (
+              <>
+                <button
+                  type="button"
+                  data-testid="epub-prev-btn"
+                  onClick={() => rendererRef.current?.prev?.()}
+                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
+                >
+                  <ChevronLeft className="w-4 h-4" /> Prev
+                </button>
+                <span className="text-xs font-mono tabular-nums px-2" style={{ color: activeTheme.mutedColor }}>
+                  Ch. {chapterIndex + 1} / {totalChapters}
+                </span>
+                <button
+                  type="button"
+                  data-testid="epub-next-btn"
+                  onClick={() => rendererRef.current?.next?.()}
+                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
+                >
+                  Next <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
+
+            {book.format === 'pdf' && (
+              <>
+                <button
+                  type="button"
+                  data-testid="pdf-prev-page"
+                  disabled={pdfPageState.page <= 1}
+                  onClick={() => rendererRef.current?.prev?.()}
+                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
+                  style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
+                >
+                  <ChevronLeft className="w-4 h-4" /> Prev
+                </button>
+                <span
+                  data-testid="pdf-page-indicator"
+                  className="text-xs font-mono tabular-nums px-2"
+                  style={{ color: activeTheme.mutedColor }}
+                >
+                  Page {pdfPageState.page} / {pdfPageState.totalPages}
+                </span>
+                <button
+                  type="button"
+                  data-testid="pdf-next-page"
+                  disabled={pdfPageState.page >= pdfPageState.totalPages}
+                  onClick={() => rendererRef.current?.next?.()}
+                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
+                  style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
+                >
+                  Next <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
+
+            {book.format === 'txt' && (
+              <>
+                <button
+                  type="button"
+                  data-testid="txt-prev-ch"
+                  disabled={chapterIndex <= 0}
+                  onClick={() => rendererRef.current?.prev?.()}
+                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
+                  style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
+                >
+                  <ChevronLeft className="w-4 h-4" /> Prev Ch.
+                </button>
+                <span className="text-xs font-mono tabular-nums px-2" style={{ color: activeTheme.mutedColor }}>
+                  Ch. {chapterIndex + 1} / {totalChapters}
+                </span>
+                <button
+                  type="button"
+                  data-testid="txt-next-ch"
+                  disabled={chapterIndex >= totalChapters - 1}
+                  onClick={() => rendererRef.current?.next?.()}
+                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
+                  style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
+                >
+                  Next Ch. <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
+          </div>
+
+          <button
+            type="button"
+            data-testid="finish-chapter-btn"
+            onClick={handleFinishChapter}
+            className="min-h-[40px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>Finish Chapter</span>
+          </button>
+        </footer>
+      )}
 
       {/* Quick Metadata Edit Modal inside Reader */}
       {editingMeta && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[95] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Edit book details"

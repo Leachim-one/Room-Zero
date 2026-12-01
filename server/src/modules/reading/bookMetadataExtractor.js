@@ -55,7 +55,9 @@ export function detectImageMime(buffer) {
 export function normalizeAuthorName(raw = '') {
   let clean = String(raw || '')
     .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s*\[[^\]]*\]\s*/g, ' ')
     .replace(/^by\s+/i, '')
+    .replace(/[,;\s]+$/, '')
     .replace(/\s+/g, ' ')
     .trim();
 

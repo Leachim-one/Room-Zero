@@ -67,14 +67,66 @@ export async function getPrivateBookPath(userId, storageKey) {
   return path.join(PRIVATE_BOOKS_ROOT, safeUser, safeFile);
 }
 
+export async function getParsedChaptersDir(userId, bookId) {
+  const safeUser = String(userId).replace(/[^a-f0-9]/gi, '');
+  const safeBook = String(bookId).replace(/[^a-f0-9]/gi, '');
+  return path.join(PRIVATE_BOOKS_ROOT, safeUser, `parsed_${safeBook}`);
+}
+
+export async function writeParsedChaptersCache(userId, bookId, chapters = []) {
+  try {
+    const dir = await getParsedChaptersDir(userId, bookId);
+    await fs.mkdir(dir, { recursive: true });
+    await Promise.all(
+      chapters.map((ch) =>
+        fs.writeFile(
+          path.join(dir, `ch_${ch.index}.json`),
+          JSON.stringify({
+            index: ch.index,
+            title: ch.title || '',
+            href: ch.href || '',
+            text: ch.text || '',
+          })
+        )
+      )
+    );
+  } catch {
+    // Non-fatal performance cache
+  }
+}
+
+export async function readParsedChapterFromCache(userId, bookId, chapterIndex) {
+  try {
+    const dir = await getParsedChaptersDir(userId, bookId);
+    const raw = await fs.readFile(path.join(dir, `ch_${Number(chapterIndex) || 0}.json`), 'utf8');
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.text === 'string' ? parsed.text : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteParsedChaptersCache(userId, bookId) {
+  try {
+    const dir = await getParsedChaptersDir(userId, bookId);
+    await fs.rm(dir, { recursive: true, force: true });
+  } catch {}
+}
+
 export async function loadChapterTextForBook(book, chapterIndex, suppliedChapterText = '') {
   if (suppliedChapterText && suppliedChapterText.trim().length >= 80) {
     return suppliedChapterText.trim().slice(0, 14000);
+  }
+  const cached = await readParsedChapterFromCache(book.userId, book._id, chapterIndex);
+  if (cached !== null) {
+    return cached.slice(0, 14000);
   }
   try {
     const filePath = await getPrivateBookPath(book.userId, book.storageKey);
     const buffer = await fs.readFile(filePath);
     const extracted = extractBookChapters({ buffer, format: book.format, title: book.title });
+    // Populate chapter disk cache once so future requests never re-parse the archive
+    writeParsedChaptersCache(book.userId, book._id, extracted).catch(() => {});
     const match = extracted[chapterIndex] || extracted[0];
     if (match?.text) return match.text.slice(0, 14000);
   } catch {

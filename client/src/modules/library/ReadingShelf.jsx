@@ -15,43 +15,42 @@ import {
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import { extractPdfUploadExtras, renderPdfCoverFromBuffer } from './pdfCoverUtil';
+import {
+  getCachedCoverUrl,
+  getSyncCachedCoverUrl,
+  invalidateBookCache,
+  invalidateShelfCache,
+} from './readingCache';
 
-// Module-level object-URL cache so covers are fetched once and never recomputed on re-render
-const coverUrlCache = new Map();
-const coverFailSet = new Set();
 const pdfBackfillAttempted = new Set();
 
 function BookCoverThumbnail({ book, onBackfillCover }) {
-  const cacheKey = `${book._id}:${book.coverKey || 'none'}`;
-  const [src, setSrc] = useState(() => (book.hasCover ? coverUrlCache.get(cacheKey) || '' : ''));
+  const [src, setSrc] = useState(() =>
+    book.hasCover && book.coverKey ? getSyncCachedCoverUrl(book._id, book.coverKey) : ''
+  );
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     let active = true;
 
     if (book.hasCover && book.coverKey) {
-      const existing = coverUrlCache.get(cacheKey);
+      const existing = getSyncCachedCoverUrl(book._id, book.coverKey);
       if (existing) {
         setSrc(existing);
         setImgError(false);
         return undefined;
       }
-      if (coverFailSet.has(cacheKey)) {
-        setImgError(true);
-        return undefined;
-      }
 
-      api
-        .get(`/reading/books/${book._id}/cover`, { responseType: 'blob' })
-        .then((res) => {
+      getCachedCoverUrl(book._id, book.coverKey, async () => {
+        const res = await api.get(`/reading/books/${book._id}/cover`, { responseType: 'blob' });
+        return res.data;
+      })
+        .then((url) => {
           if (!active) return;
-          const url = URL.createObjectURL(res.data);
-          coverUrlCache.set(cacheKey, url);
           setSrc(url);
           setImgError(false);
         })
         .catch(() => {
-          coverFailSet.add(cacheKey);
           if (active) setImgError(true);
         });
       return () => {
@@ -89,7 +88,7 @@ function BookCoverThumbnail({ book, onBackfillCover }) {
     return () => {
       active = false;
     };
-  }, [book._id, book.hasCover, book.coverKey, book.format, cacheKey]);
+  }, [book._id, book.hasCover, book.coverKey, book.format]);
 
   const accent = book.coverAccent || '#C2410C';
 
@@ -98,7 +97,10 @@ function BookCoverThumbnail({ book, onBackfillCover }) {
       <img
         src={src}
         alt={`Cover of ${book.title}`}
+        width={240}
+        height={360}
         loading="lazy"
+        decoding="async"
         onError={() => setImgError(true)}
         className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
       />
@@ -165,6 +167,7 @@ export default function ReadingShelf({
       const res = await api.post('/reading/books/upload', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
+      invalidateShelfCache();
       toast.success(`Added "${res.data?.data?.title || file.name}" to your shelf.`);
       await onReloadOverview?.();
     } catch (err) {
@@ -205,6 +208,8 @@ export default function ReadingShelf({
   const handleDeleteBook = async (bookId) => {
     try {
       await api.delete(`/reading/books/${bookId}`);
+      await invalidateBookCache(bookId);
+      invalidateShelfCache();
       setBooks((prev) => prev.filter((b) => b._id !== bookId));
       toast.success('Book removed.');
     } catch {
@@ -231,6 +236,7 @@ export default function ReadingShelf({
       if (updated) {
         setBooks((prev) => prev.map((b) => (b._id === updated._id ? { ...b, ...updated } : b)));
       }
+      invalidateShelfCache();
       setEditingBook(null);
       toast.success('Book details updated.');
     } catch (err) {
@@ -242,8 +248,21 @@ export default function ReadingShelf({
 
   if (loading) {
     return (
-      <div className="max-w-6xl mx-auto p-6 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm text-[var(--text-secondary)]">
-        Loading Reading shelf...
+      <div className="space-y-4 max-w-6xl mx-auto min-w-0 pb-24 md:pb-6" data-testid="reading-shelf-skeleton">
+        <div className="h-28 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] animate-pulse" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 space-y-2.5 animate-pulse"
+            >
+              <div className="aspect-[2/3] w-full rounded-[8px] bg-[var(--bg-inset)]" />
+              <div className="h-3.5 w-3/4 rounded bg-[var(--bg-inset)]" />
+              <div className="h-3 w-1/2 rounded bg-[var(--bg-inset)]" />
+              <div className="h-9 w-full rounded-[10px] bg-[var(--bg-inset)]" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -410,7 +429,7 @@ export default function ReadingShelf({
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono tabular-nums">
                     <span>{book.progressPct || 0}%</span>
-                    <span>{book.chapters?.length || 1} ch.</span>
+                    <span>{book.chapterCount ?? book.chapters?.length ?? 1} ch.</span>
                   </div>
 
                   <div className="flex items-center gap-1.5 pt-0.5">

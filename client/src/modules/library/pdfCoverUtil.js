@@ -33,7 +33,7 @@ export async function renderPdfCoverFromBuffer(arrayBuffer) {
 
     const page = await pdfDoc.getPage(1);
     const baseVp = page.getViewport({ scale: 1 });
-    const targetWidth = 420;
+    const targetWidth = 340;
     const scale = Math.min(2.0, targetWidth / Math.max(1, baseVp.width));
     const viewport = page.getViewport({ scale });
 
@@ -45,7 +45,7 @@ export async function renderPdfCoverFromBuffer(arrayBuffer) {
     await page.render({ canvasContext: ctx, viewport }).promise;
 
     const coverBlob = await new Promise((resolve) =>
-      canvas.toBlob((blob) => resolve(blob || null), 'image/jpeg', 0.85)
+      canvas.toBlob((blob) => resolve(blob || null), 'image/jpeg', 0.78)
     );
 
     return {

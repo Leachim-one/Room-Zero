@@ -1,3 +1,4 @@
+import path from 'node:path';
 import * as cheerio from 'cheerio';
 import { parseZipCentralDirectory, readZipEntry } from './bookMetadataExtractor.js';
 
@@ -52,25 +53,133 @@ export function extractChaptersFromTxt(rawText, fallbackTitle = 'Book') {
 
 /**
  * ZIP Central Directory reader for EPUB XHTML chapter text extraction.
+ * Parses OPF manifest + spine in true reading order, preserving hrefs and TOC labels.
  */
 export function extractChaptersFromEpubBuffer(buffer, fallbackTitle = 'EPUB Book') {
   const entries = [];
   const zipEntries = parseZipCentralDirectory(buffer);
-  for (const zipEntry of zipEntries) {
-    if (!/\.(xhtml|html|htm)$/i.test(zipEntry.name) || /nav|toc|cover/i.test(zipEntry.name)) {
-      continue;
-    }
+  const findEntryCI = (target) => {
+    const clean = String(target || '').replace(/^\/+/, '');
+    const lower = clean.toLowerCase();
+    return zipEntries.find((e) => e.name.toLowerCase() === lower) || null;
+  };
+
+  let opfPath = '';
+  const containerEntry = findEntryCI('META-INF/container.xml');
+  if (containerEntry) {
     try {
-      const raw = readZipEntry(buffer, zipEntry);
-      if (!raw) continue;
-      const $ = cheerio.load(raw.toString('utf8'));
-      const title = ($('h1,h2,title').first().text() || '').trim().slice(0, 120);
-      const text = $('body').text().replace(/\s+/g, ' ').trim();
-      if (text.length >= 60) {
-        entries.push({ name: zipEntry.name, title, text });
+      const xml = readZipEntry(buffer, containerEntry)?.toString('utf8') || '';
+      const $c = cheerio.load(xml, { xmlMode: true });
+      opfPath = $c('rootfile').first().attr('full-path') || '';
+    } catch {}
+  }
+
+  const opfEntry =
+    (opfPath ? findEntryCI(opfPath) : null) || zipEntries.find((e) => /\.opf$/i.test(e.name)) || null;
+  const opfDir = opfEntry ? path.posix.dirname(opfEntry.name) : '';
+  const resolveOpfRel = (href) => {
+    if (!href) return '';
+    const decoded = decodeURIComponent(String(href).split('#')[0]);
+    if (!opfDir || opfDir === '.') return path.posix.normalize(decoded);
+    return path.posix.normalize(path.posix.join(opfDir, decoded));
+  };
+
+  if (opfEntry) {
+    try {
+      const opfXml = readZipEntry(buffer, opfEntry)?.toString('utf8') || '';
+      const $ = cheerio.load(opfXml, { xmlMode: true });
+      const manifestById = new Map();
+      let ncxHref = '';
+      let navHref = '';
+
+      $('manifest item').each((_, el) => {
+        const id = $(el).attr('id');
+        const href = $(el).attr('href') || '';
+        const mediaType = $(el).attr('media-type') || '';
+        const props = $(el).attr('properties') || '';
+        if (id && href) {
+          manifestById.set(id, { id, href, resolved: resolveOpfRel(href), mediaType, props });
+        }
+        if (/ncx/i.test(mediaType) && href) ncxHref = resolveOpfRel(href);
+        if (/\bnav\b/i.test(props) && href) navHref = resolveOpfRel(href);
+      });
+
+      const tocLabelByPath = new Map();
+      if (navHref) {
+        const navEntry = findEntryCI(navHref);
+        const navRaw = navEntry ? readZipEntry(buffer, navEntry)?.toString('utf8') : '';
+        if (navRaw) {
+          const $nav = cheerio.load(navRaw);
+          const navDir = path.posix.dirname(navHref);
+          $nav('nav a[href]').each((_, a) => {
+            const href = $nav(a).attr('href') || '';
+            const label = $nav(a).text().replace(/\s+/g, ' ').trim();
+            if (!href || !label) return;
+            const rel = path.posix.normalize(path.posix.join(navDir === '.' ? '' : navDir, decodeURIComponent(href.split('#')[0])));
+            if (!tocLabelByPath.has(rel.toLowerCase())) tocLabelByPath.set(rel.toLowerCase(), label.slice(0, 120));
+          });
+        }
       }
-    } catch {
-      // Skip malformed/encrypted zip entries safely
+      if (ncxHref) {
+        const ncxEntry = findEntryCI(ncxHref);
+        const ncxRaw = ncxEntry ? readZipEntry(buffer, ncxEntry)?.toString('utf8') : '';
+        if (ncxRaw) {
+          const $ncx = cheerio.load(ncxRaw, { xmlMode: true });
+          const ncxDir = path.posix.dirname(ncxHref);
+          $ncx('navPoint').each((_, np) => {
+            const label = $ncx(np).find('> navLabel > text').first().text().replace(/\s+/g, ' ').trim();
+            const src = $ncx(np).find('> content').first().attr('src') || '';
+            if (!src || !label) return;
+            const rel = path.posix.normalize(path.posix.join(ncxDir === '.' ? '' : ncxDir, decodeURIComponent(src.split('#')[0])));
+            if (!tocLabelByPath.has(rel.toLowerCase())) tocLabelByPath.set(rel.toLowerCase(), label.slice(0, 120));
+          });
+        }
+      }
+
+      const spineRefs = $('spine itemref').toArray().map((el) => $(el).attr('idref')).filter(Boolean);
+      for (const idref of spineRefs) {
+        const item = manifestById.get(idref);
+        if (!item) continue;
+        if (!/html|xml/i.test(item.mediaType) && !/\.(xhtml|html|htm)$/i.test(item.href)) continue;
+        if (/\bnav\b/i.test(item.props)) continue;
+        const zipEntry = findEntryCI(item.resolved);
+        if (!zipEntry) continue;
+        try {
+          const raw = readZipEntry(buffer, zipEntry);
+          if (!raw) continue;
+          const $doc = cheerio.load(raw.toString('utf8'));
+          const tocTitle = tocLabelByPath.get(item.resolved.toLowerCase()) || '';
+          const headingTitle = ($doc('h1,h2,h3,title').first().text() || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+          const text = $doc('body').text().replace(/\s+/g, ' ').trim();
+          const title = tocTitle || (/cover|untitled/i.test(headingTitle) ? '' : headingTitle);
+          if (text.length >= 25 || tocTitle) {
+            entries.push({
+              name: item.resolved,
+              href: item.href,
+              title,
+              text,
+            });
+          }
+        } catch {}
+      }
+    } catch {}
+  }
+
+  if (entries.length === 0) {
+    for (const zipEntry of zipEntries) {
+      if (!/\.(xhtml|html|htm)$/i.test(zipEntry.name) || /nav|toc|cover/i.test(zipEntry.name)) {
+        continue;
+      }
+      try {
+        const raw = readZipEntry(buffer, zipEntry);
+        if (!raw) continue;
+        const $ = cheerio.load(raw.toString('utf8'));
+        const title = ($('h1,h2,title').first().text() || '').trim().slice(0, 120);
+        const text = $('body').text().replace(/\s+/g, ' ').trim();
+        if (text.length >= 60) {
+          entries.push({ name: zipEntry.name, href: zipEntry.name, title, text });
+        }
+      } catch {}
     }
   }
 
@@ -79,6 +188,7 @@ export function extractChaptersFromEpubBuffer(buffer, fallbackTitle = 'EPUB Book
       {
         index: 0,
         title: `${fallbackTitle} — Chapter 1`,
+        href: '',
         text: '',
         wordCount: 0,
         textPreview: 'Rendered interactively in browser EPUB reader.',
@@ -86,9 +196,10 @@ export function extractChaptersFromEpubBuffer(buffer, fallbackTitle = 'EPUB Book
     ];
   }
 
-  return entries.slice(0, 120).map((e, idx) => ({
+  return entries.slice(0, 200).map((e, idx) => ({
     index: idx,
     title: e.title || `Chapter ${idx + 1}`,
+    href: e.href || e.name || '',
     text: e.text,
     wordCount: e.text.split(/\s+/).filter(Boolean).length,
     textPreview: e.text.slice(0, 260),
