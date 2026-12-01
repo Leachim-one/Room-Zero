@@ -134,6 +134,7 @@ const csNotificationSettingSchema = new mongoose.Schema(
             date: { type: String, required: true },
             workout: { type: Boolean, default: false },
             cs: { type: Boolean, default: false },
+            ai_meta: { type: Boolean, default: false },
             lang: { type: Boolean, default: false },
             chess: { type: Boolean, default: false },
             skippedTypes: { type: [String], default: [] },

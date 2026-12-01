@@ -77,6 +77,31 @@ const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().trim().optional().default(''),
   VAPID_PRIVATE_KEY: z.string().trim().optional().default(''),
   VAPID_SUBJECT: z.string().trim().optional().default('mailto:mentor@roomzero.local'),
+  TODAYS_WHY_SHOW_TEXT_IN_APP: z
+    .preprocess(
+      (v) =>
+        typeof v === 'string'
+          ? !['false', '0', 'no', 'off'].includes(v.trim().toLowerCase())
+          : v === undefined
+          ? true
+          : Boolean(v),
+      z.boolean()
+    )
+    .optional()
+    .default(true),
+  MOTIVATION_HOURLY_CAP: z.coerce.number().int().min(1).max(30).optional().default(6),
+  MOTIVATION_BUTTON_DEBOUNCE_SEC: z.coerce.number().int().min(1).max(120).optional().default(8),
+  MOTIVATION_SCHEDULE_ENABLED: z
+    .preprocess(
+      (v) =>
+        typeof v === 'string'
+          ? ['true', '1', 'yes', 'on'].includes(v.trim().toLowerCase())
+          : Boolean(v ?? false),
+      z.boolean()
+    )
+    .optional()
+    .default(false),
+  MOTIVATION_SLOTS: z.string().trim().optional().default('09:30,14:30,18:30'),
   APP_BASE_URL: z
     .string()
     .trim()

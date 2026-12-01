@@ -11,6 +11,9 @@ import { CalendarEvent } from '../models/CalendarEvent.js';
 import { CalendarSubscription } from '../models/CalendarSubscription.js';
 import { TelegramDelivery } from '../models/TelegramDelivery.js';
 import { TelegramBotState } from '../models/TelegramBotState.js';
+import { ConquestDailyLog } from '../modules/conquest/ConquestDailyLog.model.js';
+import { TrackStep } from '../modules/conquest/TrackStep.model.js';
+import { IgboShadowHistory } from '../modules/igbo-studio/IgboShadowHistory.model.js';
 import {
   addDaysToLocalDate,
   formatLocalDateKey,
@@ -338,29 +341,56 @@ export async function getDoneStateForDate(
   const flagsList = Array.isArray(setting?.coaching?.doneFlags) ? setting.coaching.doneFlags : [];
   const flag = flagsList.find((f) => f.date === localDate) || {};
 
-  const [hasWorkoutSession, hasWorkoutEvent, hasCsEvent, hasCsLog, hasLangEvent, chessHabit] =
-    await Promise.all([
-      flag.workout ? Promise.resolve(true) : WorkoutSession.exists({ userId, date: localDate, status: 'completed' }),
-      flag.workout
-        ? Promise.resolve(true)
-        : ProgressEvent.exists({ userId, module: { $in: ['bodyweight', 'cardio'] }, localDate }),
-      flag.cs ? Promise.resolve(true) : ProgressEvent.exists({ userId, module: 'cs', localDate }),
-      flag.cs
-        ? Promise.resolve(true)
-        : DayLog.exists({
-            userId,
-            dateKey: localDate,
-            $or: [{ csMinutes: { $gt: 0 } }, { csSessionsCompleted: { $gt: 0 } }],
-          }),
-      flag.lang
-        ? Promise.resolve(true)
-        : ProgressEvent.exists({
-            userId,
-            module: { $in: ['languages', 'igbo', 'writing', 'drills'] },
-            localDate,
-          }),
-      loadUserChessHabitState(userId, { now, timezone: tz, setting }),
-    ]);
+  const [
+    hasWorkoutSession,
+    hasWorkoutEvent,
+    hasCsEvent,
+    hasCsLog,
+    hasLangEvent,
+    hasIgboPractice,
+    hasAiMetaLog,
+    hasAiMetaEvent,
+    hasAiMetaStep,
+    chessHabit,
+  ] = await Promise.all([
+    flag.workout ? Promise.resolve(true) : WorkoutSession.exists({ userId, date: localDate, status: 'completed' }),
+    flag.workout
+      ? Promise.resolve(true)
+      : ProgressEvent.exists({ userId, module: { $in: ['bodyweight', 'cardio'] }, localDate }),
+    flag.cs ? Promise.resolve(true) : ProgressEvent.exists({ userId, module: 'cs', localDate }),
+    flag.cs
+      ? Promise.resolve(true)
+      : DayLog.exists({
+          userId,
+          dateKey: localDate,
+          $or: [{ csMinutes: { $gt: 0 } }, { csSessionsCompleted: { $gt: 0 } }],
+        }),
+    flag.lang
+      ? Promise.resolve(true)
+      : ProgressEvent.exists({
+          userId,
+          module: { $in: ['languages', 'igbo', 'writing', 'drills'] },
+          localDate,
+        }),
+    flag.lang
+      ? Promise.resolve(true)
+      : IgboShadowHistory.exists({ userId, streakDateKey: localDate }).catch(() => false),
+    flag.ai_meta
+      ? Promise.resolve(true)
+      : ConquestDailyLog.exists({ userId, date: localDate }).catch(() => false),
+    flag.ai_meta
+      ? Promise.resolve(true)
+      : ProgressEvent.exists({ userId, module: { $in: ['meta_ads', 'ventures'] }, localDate }),
+    flag.ai_meta
+      ? Promise.resolve(true)
+      : TrackStep.findOne({ userId, done_at: { $ne: null } })
+          .sort({ done_at: -1 })
+          .select('done_at')
+          .lean()
+          .then((s) => Boolean(s?.done_at && formatLocalDateKey(s.done_at, tz) === localDate))
+          .catch(() => false),
+    loadUserChessHabitState(userId, { now, timezone: tz, setting }),
+  ]);
 
   const nowMs = (now instanceof Date ? now : new Date(now)).getTime();
   const activeSnoozes = new Map();
@@ -378,7 +408,8 @@ export async function getDoneStateForDate(
   return {
     workoutDone: Boolean(flag.workout || hasWorkoutSession || hasWorkoutEvent),
     csDone: Boolean(flag.cs || hasCsEvent || hasCsLog),
-    langDone: Boolean(flag.lang || hasLangEvent),
+    aiMetaDone: Boolean(flag.ai_meta || hasAiMetaLog || hasAiMetaEvent || hasAiMetaStep),
+    langDone: Boolean(flag.lang || hasLangEvent || hasIgboPractice),
     chessDoneToday: chessHabit.T === 1,
     chessHabit,
     skippedTypes: new Set(Array.isArray(flag.skippedTypes) ? flag.skippedTypes : []),
@@ -389,7 +420,7 @@ export async function getDoneStateForDate(
 }
 
 /**
- * Marks 'workout', 'cs', 'lang'/'languages', or 'chess' done for today's local date.
+ * Marks 'workout', 'cs', 'ai_meta', 'lang'/'languages', or 'chess' done for today's local date.
  */
 export async function markItemDoneForDate(
   userId,
@@ -397,9 +428,19 @@ export async function markItemDoneForDate(
   { now = getNowDate(), timezone = TELEGRAM_COACHING_CONFIG.TIMEZONE } = {}
 ) {
   const cleanItem = String(item || '').trim().toLowerCase();
-  const normalized = cleanItem === 'languages' ? 'lang' : cleanItem === 'training' || cleanItem === 'bodyforge' ? 'workout' : cleanItem;
-  if (!['workout', 'cs', 'lang', 'chess'].includes(normalized)) {
-    return { ok: false, error: 'Use `/done workout`, `/done cs`, `/done lang`, or `/done chess`.' };
+  const normalized =
+    cleanItem === 'languages'
+      ? 'lang'
+      : cleanItem === 'training' || cleanItem === 'bodyforge'
+      ? 'workout'
+      : cleanItem === 'meta' || cleanItem === 'aimeta' || cleanItem === 'ai-meta'
+      ? 'ai_meta'
+      : cleanItem;
+  if (!['workout', 'cs', 'ai_meta', 'lang', 'chess'].includes(normalized)) {
+    return {
+      ok: false,
+      error: 'Use `/done workout`, `/done cs`, `/done ai_meta`, `/done lang`, or `/done chess`.',
+    };
   }
 
   const tz = sanitizeTimezone(timezone);
@@ -418,7 +459,15 @@ export async function markItemDoneForDate(
   const flags = Array.isArray(setting.coaching.doneFlags) ? [...setting.coaching.doneFlags] : [];
   let idx = flags.findIndex((f) => f.date === localDate);
   if (idx < 0) {
-    flags.push({ date: localDate, workout: false, cs: false, lang: false, chess: false, skippedTypes: [] });
+    flags.push({
+      date: localDate,
+      workout: false,
+      cs: false,
+      ai_meta: false,
+      lang: false,
+      chess: false,
+      skippedTypes: [],
+    });
     idx = flags.length - 1;
   }
   flags[idx][normalized] = true;

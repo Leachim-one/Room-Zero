@@ -65,7 +65,7 @@ import {
   skipCoachingSlot,
   snoozeCoachingItem,
 } from './telegramCoachingScheduler.service.js';
-import { composeMotivationMessage } from '../modules/motivation/motivationComposer.service.js';
+import { sendTelegramMotivationForUser } from '../modules/motivation/telegramMotivation.service.js';
 import {
   handleTreasuryTelegramCommand,
   handleTreasuryCategoryCallback,
@@ -685,12 +685,30 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
     return sendDirectBotReply(
       auth,
       {
-        source: doneRes.item === 'chess' ? 'chess_lab' : doneRes.item === 'lang' ? 'languages' : doneRes.item === 'workout' ? 'body_forge' : 'cs_track',
+        source:
+          doneRes.item === 'chess'
+            ? 'chess_lab'
+            : doneRes.item === 'lang'
+            ? 'languages'
+            : doneRes.item === 'workout'
+            ? 'body_forge'
+            : doneRes.item === 'ai_meta'
+            ? 'ventures'
+            : 'cs_track',
         title: doneRes.ok ? 'Habit Logged Done' : 'Done Usage',
         text: doneRes.ok
           ? `Marked ${doneRes.item} done for ${doneRes.localDate}. Remaining reminders for it today are cancelled.`
           : doneRes.error,
-        deepLinkPath: doneRes.item === 'workout' ? '/bodyweight/workout' : doneRes.item === 'chess' ? '/chess' : doneRes.item === 'lang' ? '/languages' : '/cs',
+        deepLinkPath:
+          doneRes.item === 'workout'
+            ? '/bodyweight/workout'
+            : doneRes.item === 'chess'
+            ? '/chess'
+            : doneRes.item === 'lang'
+            ? '/languages'
+            : doneRes.item === 'ai_meta'
+            ? '/ventures'
+            : '/cs',
       },
       extraOpts
     );
@@ -905,24 +923,28 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
   }
 
   if (cmd === '/motivate') {
-    const argLower = argStr.trim().toLowerCase();
-    const intensity = ['gentle', 'steady', 'fire'].includes(argLower) ? argLower : null;
-    const composed = await composeMotivationMessage(auth.userId, {
-      trigger: argLower === 'setback' ? 'setback' : 'morning',
-      intensity,
-      userText: argStr,
-      isExternalPush: true,
-    });
-    return sendDirectBotReply(
-      auth,
-      {
-        source: 'motivation',
-        title: composed.exhaustion?.exhausted ? 'Tactical Retreat' : 'Motivate Me',
-        text: composed.text,
-        deepLinkPath: '/',
-      },
-      extraOpts
-    );
+    try {
+      await sendTelegramMotivationForUser({
+        userId: auth.userId,
+        trigger: 'command',
+        fetchImpl: extraOpts.fetchImpl,
+        skipRatePace: extraOpts.skipRatePace,
+        tokenOverride: extraOpts.tokenOverride,
+        bypassCaps: true,
+      });
+      return { ok: true, handled: true, command: '/motivate', sentViaMotivationEngine: true };
+    } catch (err) {
+      return sendDirectBotReply(
+        auth,
+        {
+          source: 'motivation',
+          title: 'Motivation Error',
+          text: err?.message || 'Could not send motivation.',
+          deepLinkPath: '/',
+        },
+        extraOpts
+      );
+    }
   }
 
   if (cmd === '/test') {
