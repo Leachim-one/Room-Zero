@@ -1,59 +1,80 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Wallet, Plus, ArrowRight } from 'lucide-react';
+import { Wallet, ArrowRight, ArrowDownLeft, ArrowUpRight, TrendingUp } from 'lucide-react';
 import api from '../../api/axios';
-import { useToast } from '../../context/ToastContext';
 import { useModuleRegistry } from '../navigation/ModuleRegistryContext';
-
-const QUICK_CATS = [
-  'Data and airtime',
-  'Food and transport',
-  'Girlfriend',
-  'Myself',
-  'Responsibilities',
-  'Savings',
-];
+import SmartQuickLog from './SmartQuickLog';
+import { TREASURY_UPDATED_EVENT, fmtMoney } from './treasuryUi';
 
 export default function TreasuryQuickAddCard() {
   const { isModuleEnabled } = useModuleRegistry();
-  const toast = useToast();
   const enabled = isModuleEnabled('treasury');
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('Food and transport');
-  const [note, setNote] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [meta, setMeta] = useState({
+    month: { totalIncome: 0, totalExpense: 0, totalInvested: 0 },
+    categories: [],
+    learnedRules: [],
+    historyMap: {},
+    todayKey: null,
+    currency: 'NGN',
+  });
+
+  const loadSnapshot = useCallback(async () => {
+    if (!enabled) return;
+    try {
+      const res = await api.get('/treasury/overview?period=month');
+      const d = res.data?.data;
+      if (d) {
+        setMeta({
+          month: d.metrics?.month || { totalIncome: 0, totalExpense: 0, totalInvested: 0 },
+          categories: d.categories || [],
+          learnedRules: d.parserRules || [],
+          historyMap: d.historyMap || {},
+          todayKey: d.todayKey || null,
+          currency: d.savingsPolicy?.defaultCurrency || 'NGN',
+        });
+      }
+    } catch {
+      // Graceful non-blocking load on Dashboard
+    }
+  }, [enabled]);
+
+  useEffect(() => {
+    loadSnapshot();
+    const handler = () => loadSnapshot();
+    window.addEventListener(TREASURY_UPDATED_EVENT, handler);
+    return () => window.removeEventListener(TREASURY_UPDATED_EVENT, handler);
+  }, [loadSnapshot]);
 
   if (!enabled) return null;
 
-  const handleQuickLog = async (e) => {
-    e.preventDefault();
-    const num = Number(amount);
-    if (!Number.isFinite(num) || num <= 0) {
-      toast.error('Enter a valid amount.');
-      return;
-    }
-    setSaving(true);
-    try {
-      await api.post('/treasury/transactions', {
-        amount: num,
-        direction: category === 'Income' ? 'income' : 'expense',
-        category,
-        note: note.trim(),
-      });
-      setAmount('');
-      setNote('');
-      toast.success(`Logged ₦${Math.round(num).toLocaleString('en-US')} under ${category}.`);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not log entry.');
-    } finally {
-      setSaving(false);
-    }
-  };
+  const summaryItems = [
+    {
+      key: 'earned',
+      label: 'Earned',
+      val: fmtMoney(meta.month.totalIncome || 0, meta.currency),
+      icon: ArrowDownLeft,
+      tone: 'text-[var(--success)]',
+    },
+    {
+      key: 'spent',
+      label: 'Spent',
+      val: fmtMoney(meta.month.totalExpense || 0, meta.currency),
+      icon: ArrowUpRight,
+      tone: 'text-[var(--text-primary)]',
+    },
+    {
+      key: 'invested',
+      label: 'Invested',
+      val: fmtMoney(meta.month.totalInvested || 0, meta.currency),
+      icon: TrendingUp,
+      tone: 'text-blue-600 dark:text-blue-400',
+    },
+  ];
 
   return (
     <section
       data-testid="dashboard-treasury-quick-add"
-      aria-label="Treasury quick add"
+      aria-label="Treasury quick add and monthly snapshot"
       className="h-full rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] flex flex-col justify-between gap-3.5 min-w-0"
     >
       <div className="flex items-center justify-between gap-2">
@@ -72,51 +93,39 @@ export default function TreasuryQuickAddCard() {
         </Link>
       </div>
 
-      <form onSubmit={handleQuickLog} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <input
-          type="number"
-          min="1"
-          step="any"
-          required
-          aria-label="Amount in Naira"
-          placeholder="Amount (₦)"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className="min-h-[44px] px-3 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] font-mono text-sm text-[var(--text-primary)] min-w-0"
-        />
-        <select
-          aria-label="Transaction category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="min-h-[44px] px-3 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-xs font-medium text-[var(--text-primary)] min-w-0"
-        >
-          {QUICK_CATS.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-          <option value="Others and gifts">Others and gifts</option>
-          <option value="Investment">Investment</option>
-          <option value="Good deeds">Good deeds</option>
-          <option value="Income">Income</option>
-        </select>
-        <input
-          type="text"
-          aria-label="Short note"
-          placeholder="Short note (optional)"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className="min-h-[44px] px-3 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-xs text-[var(--text-primary)] min-w-0"
-        />
-        <button
-          type="submit"
-          disabled={saving}
-          className="min-h-[44px] px-3 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50 transition-colors cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>{saving ? 'Logging…' : 'Log Entry'}</span>
-        </button>
-      </form>
+      {/* Dashboard Treasury Tile: Earned, Spent & Invested (T5) */}
+      <div
+        data-testid="dashboard-treasury-tile-stats"
+        className="grid grid-cols-3 gap-2"
+      >
+        {summaryItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.key}
+              className="p-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] min-w-0"
+            >
+              <div className="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                <Icon className={`w-3 h-3 shrink-0 ${item.tone}`} />
+                <span className="truncate">{item.label}</span>
+              </div>
+              <div className={`text-xs sm:text-sm font-mono font-bold tabular-nums truncate mt-0.5 ${item.tone}`}>
+                {item.val}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <SmartQuickLog
+        compact
+        categories={meta.categories}
+        learnedRules={meta.learnedRules}
+        historyMap={meta.historyMap}
+        todayKey={meta.todayKey}
+        currency={meta.currency}
+        onSaved={loadSnapshot}
+      />
     </section>
   );
 }
