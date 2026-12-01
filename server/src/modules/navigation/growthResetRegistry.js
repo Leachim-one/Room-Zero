@@ -16,6 +16,13 @@ import { MetaAdsPriceMenu } from '../conquest/MetaAdsPriceMenu.model.js';
 import { TrackCalendarEvent } from '../conquest/TrackCalendarEvent.model.js';
 import { TreasuryIncomeQueue } from '../conquest/TreasuryIncomeQueue.model.js';
 import { VentureChapter } from '../conquest/VentureChapter.model.js';
+import { TreasuryAccount } from '../treasury/TreasuryAccount.model.js';
+import { TreasuryTransaction } from '../treasury/TreasuryTransaction.model.js';
+import { TreasuryCategory } from '../treasury/TreasuryCategory.model.js';
+import { TreasuryBudget } from '../treasury/TreasuryBudget.model.js';
+import { TreasuryGoal } from '../treasury/TreasuryGoal.model.js';
+import { TreasuryAdviceLog } from '../treasury/TreasuryAdviceLog.model.js';
+import { TreasuryChatState } from '../treasury/TreasuryChatState.model.js';
 
 /**
  * Central Growth Suite Reset Registry.
@@ -54,6 +61,19 @@ registerGrowthResetScope('ventures', {
     { key: 'TrackCalendarEvent', model: TrackCalendarEvent },
     { key: 'TreasuryIncomeQueue', model: TreasuryIncomeQueue },
     { key: 'VentureChapter', model: VentureChapter },
+  ],
+});
+
+registerGrowthResetScope('treasury', {
+  name: 'Treasury (Personal Finance)',
+  models: [
+    { key: 'TreasuryAccount', model: TreasuryAccount },
+    { key: 'TreasuryTransaction', model: TreasuryTransaction },
+    { key: 'TreasuryCategory', model: TreasuryCategory },
+    { key: 'TreasuryBudget', model: TreasuryBudget },
+    { key: 'TreasuryGoal', model: TreasuryGoal },
+    { key: 'TreasuryAdviceLog', model: TreasuryAdviceLog },
+    { key: 'TreasuryChatState', model: TreasuryChatState },
   ],
 });
 

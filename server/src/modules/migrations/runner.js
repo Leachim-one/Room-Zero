@@ -7,6 +7,7 @@ import { createPreMigrationBackup } from './backupDb.js';
 import { migration001ModulePreferences } from './001_module_preferences.migration.js';
 import { migration002MotivationEngine } from './002_motivation_engine.migration.js';
 import { migration003ConquestMetaAds } from './003_conquest_meta_ads.migration.js';
+import { migration004TreasuryFinance } from './004_treasury_finance.migration.js';
 
 const __filename = fileURLToPath(import.meta.url);
 
@@ -14,6 +15,7 @@ export const MIGRATIONS = Object.freeze([
   migration001ModulePreferences,
   migration002MotivationEngine,
   migration003ConquestMetaAds,
+  migration004TreasuryFinance,
 ]);
 
 export async function getMigrationStatus() {

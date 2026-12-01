@@ -22,6 +22,7 @@ import ttsRoutes from './tts.routes.js';
 import moduleNavigationRoutes from '../modules/navigation/navigation.routes.js';
 import motivationRoutes from '../modules/motivation/motivation.routes.js';
 import conquestRoutes from '../modules/conquest/conquest.routes.js';
+import treasuryRoutes from '../modules/treasury/treasury.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -145,6 +146,7 @@ router.use('/tts', ttsRoutes);
 router.use('/modules', moduleNavigationRoutes);
 router.use('/motivation', motivationRoutes);
 router.use('/conquest', conquestRoutes);
+router.use('/treasury', treasuryRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

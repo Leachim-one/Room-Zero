@@ -156,6 +156,9 @@ export const CalendarPage = () => {
   const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
   const { isModuleEnabled } = useModuleRegistry();
   const conquestEnabled = isModuleEnabled('conquest');
+  const treasuryEnabled = isModuleEnabled('treasury');
+  const [showSpendingLayer, setShowSpendingLayer] = useState(true);
+  const [spendingByDate, setSpendingByDate] = useState({});
   const togglesSig = (effectiveDisabledFeatureIds || []).join(',');
   const visibleModuleKeys = useMemo(
     () =>
@@ -251,7 +254,18 @@ export const CalendarPage = () => {
     } else {
       setTrackEvents([]);
     }
-  }, [cursorParsed.year, cursorParsed.month, todayKey, conquestEnabled]);
+
+    if (treasuryEnabled) {
+      try {
+        const spRes = await api.get(`/treasury/calendar-spending?from=${fromKey}&to=${toKey}`);
+        setSpendingByDate(spRes.data?.data?.days || {});
+      } catch {
+        setSpendingByDate({});
+      }
+    } else {
+      setSpendingByDate({});
+    }
+  }, [cursorParsed.year, cursorParsed.month, todayKey, conquestEnabled, treasuryEnabled]);
 
   useEffect(() => {
     loadCalendarBundle();
@@ -850,6 +864,17 @@ export const CalendarPage = () => {
                             B
                           </span>
                         )}
+                        {treasuryEnabled && showSpendingLayer && spendingByDate[dateKey]?.totalSpent > 0 && (
+                          <span
+                            data-testid={`calendar-day-spend-badge-${dateKey}`}
+                            title={`Spent ₦${Math.round(spendingByDate[dateKey].totalSpent).toLocaleString('en-US')}`}
+                            className="px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-semibold leading-tight"
+                          >
+                            ₦{spendingByDate[dateKey].totalSpent >= 1000
+                              ? `${Math.round(spendingByDate[dateKey].totalSpent / 1000)}k`
+                              : Math.round(spendingByDate[dateKey].totalSpent)}
+                          </span>
+                        )}
                         {dayTracks.length > 0 && (
                           <span
                             data-testid={`calendar-day-tracks-indicator-${dateKey}`}
@@ -1197,6 +1222,75 @@ export const CalendarPage = () => {
                   )}
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* Treasury Daily Spending Layer (P4: shows what was spent, on what & grand total) */}
+          {treasuryEnabled && (
+            <div
+              data-testid="calendar-day-spending"
+              className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2 text-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Daily Spending (Treasury)
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowSpendingLayer((v) => !v)}
+                    className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  >
+                    {showSpendingLayer ? 'Hide badges' : 'Show badges'}
+                  </button>
+                  <Link
+                    to="/treasury"
+                    className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
+                  >
+                    Treasury →
+                  </Link>
+                </div>
+              </div>
+              {spendingByDate[selectedDate]?.items?.length > 0 ? (
+                <div className="space-y-1.5">
+                  {spendingByDate[selectedDate].items.map((sp) => (
+                    <div
+                      key={sp.id}
+                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[var(--text-primary)] truncate">
+                          {sp.category}
+                          {sp.note ? ` · ${sp.note}` : ''}
+                        </div>
+                        <div className="text-[11px] text-[var(--text-muted)] capitalize">
+                          {sp.recipient} · {sp.reasonTag}
+                        </div>
+                      </div>
+                      <span
+                        className={`font-mono font-bold tabular-nums shrink-0 ${
+                          sp.direction === 'income'
+                            ? 'text-[var(--success)]'
+                            : 'text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {sp.direction === 'income' ? '+' : '-'}₦
+                        {Math.round(sp.amount || 0).toLocaleString('en-US')}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border-subtle)] font-mono font-bold text-[var(--text-primary)]">
+                    <span>Grand Total Spent</span>
+                    <span>
+                      ₦{Math.round(spendingByDate[selectedDate].totalSpent || 0).toLocaleString('en-US')}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-xs text-[var(--text-muted)]">
+                  No spending recorded on {selectedDate}.
+                </div>
+              )}
             </div>
           )}
 

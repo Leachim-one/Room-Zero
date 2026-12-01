@@ -30,6 +30,7 @@ import { InstructorCard } from '../components/InstructorCard';
 import TimePressureChip from '../components/TimePressureChip';
 import TodaysWhyWidget from '../modules/motivation/TodaysWhyWidget';
 import ConquestNextStepCard from '../modules/conquest/ConquestNextStepCard';
+import TreasuryQuickAddCard from '../modules/treasury/TreasuryQuickAddCard';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
@@ -204,6 +205,9 @@ export const DashboardPage = () => {
 
       {/* Conquest: Next Step Card (hidden when Conquest module is off) */}
       <ConquestNextStepCard />
+
+      {/* Treasury: 1-Tap Quick Log Shortcut (hidden when Treasury module is off) */}
+      <TreasuryQuickAddCard />
 
       {/* Primary Command Grid: Crucible Pressure Index + Pace, Plan & Calendar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

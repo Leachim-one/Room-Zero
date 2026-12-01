@@ -66,6 +66,11 @@ import {
   snoozeCoachingItem,
 } from './telegramCoachingScheduler.service.js';
 import { composeMotivationMessage } from '../modules/motivation/motivationComposer.service.js';
+import {
+  handleTreasuryTelegramCommand,
+  handleTreasuryCategoryCallback,
+  hasPendingTreasuryClarification,
+} from '../modules/treasury/treasuryTelegram.service.js';
 
 const botReplySchema = z.object({
   reply: z.string().min(4).max(3200),
@@ -881,6 +886,24 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
     );
   }
 
+  if (cmd === '/finance') {
+    const finRes = await handleTreasuryTelegramCommand(auth.userId, argStr, {
+      fromUserId: extraOpts.fromUserId ?? auth.chatId,
+    });
+    if (finRes?.ignored) return { ignored: true, reason: finRes.reason };
+    return sendDirectBotReply(
+      auth,
+      {
+        source: 'treasury',
+        title: finRes.title || 'Treasury',
+        text: finRes.text,
+        deepLinkPath: finRes.deepLinkPath || '/treasury',
+        replyMarkup: finRes.replyMarkup || null,
+      },
+      extraOpts
+    );
+  }
+
   if (cmd === '/motivate') {
     const argLower = argStr.trim().toLowerCase();
     const intensity = ['gentle', 'steady', 'fire'].includes(argLower) ? argLower : null;
@@ -1219,6 +1242,17 @@ export async function handleTelegramCallbackQuery(callbackQuery, extraOpts = {})
       );
     }
     return { handled: true, authorized: true, action: `ring:${action}`, result: actRes };
+  }
+
+  if (data.startsWith('fin:cat:')) {
+    const [, , txId, catSlug] = data.split(':');
+    const finCb = await handleTreasuryCategoryCallback(auth.userId, txId, catSlug);
+    await telegramService.answerCallbackQuery(cbId, {
+      text: finCb.ok ? `Moved to ${finCb.categoryName}` : finCb.message || 'Could not update.',
+      fetchImpl,
+      tokenOverride,
+    });
+    return { handled: true, authorized: true, action: data, result: finCb };
   }
 
   if (data.startsWith('enc:')) {
@@ -1567,12 +1601,37 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
     '/pause',
     '/resume',
     '/motivate',
+    '/finance',
     '/test',
   ]);
 
   if (handledCommands.has(normalizedCmd)) {
-    const res = await handleSlashCommand(auth, text, extraOpts);
+    const res = await handleSlashCommand(auth, text, {
+      ...extraOpts,
+      fromUserId: msg?.from?.id ?? chatId,
+    });
     return { handled: true, authorized: true, command: normalizedCmd, result: res };
+  }
+
+  // If Treasury asked a short category clarification question within the last 30m, handle direct reply
+  if (!text.startsWith('/') && (await hasPendingTreasuryClarification(auth.userId))) {
+    const finRes = await handleTreasuryTelegramCommand(auth.userId, text, {
+      fromUserId: msg?.from?.id ?? chatId,
+    });
+    if (finRes && !finRes.ignored) {
+      const sent = await sendDirectBotReply(
+        auth,
+        {
+          source: 'treasury',
+          title: finRes.title || 'Treasury',
+          text: finRes.text,
+          deepLinkPath: finRes.deepLinkPath || '/treasury',
+          replyMarkup: finRes.replyMarkup || null,
+        },
+        extraOpts
+      );
+      return { handled: true, authorized: true, command: '/finance', result: sent };
+    }
   }
 
   if (normalizedCmd === '/chess') {

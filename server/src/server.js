@@ -49,6 +49,10 @@ import {
   startMotivationScheduler,
   stopMotivationScheduler,
 } from './modules/motivation/motivationScheduler.service.js';
+import {
+  startTreasuryScheduler,
+  stopTreasuryScheduler,
+} from './modules/treasury/treasuryScheduler.service.js';
 
 const boot = async () => {
   try {
@@ -146,6 +150,7 @@ const boot = async () => {
       startTelegramBotPoller();
       startCalendarReminderScheduler();
       startMotivationScheduler();
+      startTreasuryScheduler();
       if (env.TELEGRAM_SCHEDULER_ENABLED) {
         startTelegramCoachingScheduler();
       } else {
@@ -156,6 +161,7 @@ const boot = async () => {
     // Graceful shutdown handling
     const shutdown = async (signal) => {
       console.log(`\nReceived ${signal}. Shutting down Room Zero server gracefully...`);
+      stopTreasuryScheduler();
       stopMotivationScheduler();
       stopTelegramCoachingScheduler();
       stopProactiveNudgeScheduler();

@@ -1,15 +1,15 @@
 # Autonomous Growth Suite Progress (`PROGRESS.md`)
 
 - **Branch**: `auto/growth-suite`
-- **Current Phase**: P3 complete → Starting P4 (Treasury Finances)
-- **Last Green Commit**: P3 Ventures committed
+- **Current Phase**: P4 complete → Starting P5 (Calendar Search)
+- **Last Green Commit**: P4 Treasury committed
 
 ## Phase Checklist
 - [x] **P0**: Quick Audit & Integration Plan (`AUDIT.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`, `reports/P0.md`)
 - [x] **P1**: Foundations (nav `first/middle/last` desktop+mobile invariant, P1 security utilities, notification catalog sources, reset registry)
 - [x] **P2**: Motivation Engine upgrade (encrypted Reasons Vault, Groq+fallback composer, tone guard, exhaustion tactical retreat, Wisdom Library, `/motivate`)
 - [x] **P3**: Ventures upgrade (Ventures rename, 14-chapter PDF structure, Rebase Plan, capacity check, pause-switch confirmation, Nigeria/Benin Perfume research)
-- [ ] **P4**: Treasury (encrypted integer minor units, NGN/XOF, reason tags, Family Goals, Telegram `/finance` + masked mode + inline buttons, Calendar daily spending report)
+- [x] **P4**: Treasury (encrypted integer minor units, NGN/XOF, reason tags, Family Goals, Telegram `/finance` + masked mode + inline buttons, Calendar daily spending report)
 - [ ] **P5**: Calendar Search (internal resolver, Gregorian computus movable feasts, Nigeria + Benin public holidays, external fallback)
 - [ ] **P6**: Cardio Extension (opt-in Live Tracking, turn-by-turn voice nav, off-route auto-reroute, distance alarm, platform-independent core + GPX simulator tests)
 - [ ] **P7**: Languages, Igbo (Gemini voice provider + cache, 300+ tone-marked vocab, scalable deduplicated shadowing bank, pronunciation check/fallback, Unverified badges)
