@@ -44,7 +44,7 @@ export default function ConquestNextStepCard() {
         <div className="flex items-center gap-2">
           <Flag className="w-4 h-4 text-[var(--accent)] shrink-0" />
           <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-            Conquest · Next Step
+            Venture Today · Next Step
           </h2>
           {activeTrack && (
             <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--accent-tint)] border border-[var(--accent-border)] text-[var(--accent-text)]">
@@ -54,10 +54,10 @@ export default function ConquestNextStepCard() {
         </div>
 
         <Link
-          to="/conquest"
+          to="/ventures"
           className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-[10px] text-xs font-semibold text-[var(--accent-text)] hover:underline"
         >
-          <span>Open Conquest</span>
+          <span>Open Ventures</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>

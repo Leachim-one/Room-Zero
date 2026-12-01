@@ -19,12 +19,14 @@ import ConquestTracksTab from './ConquestTracksTab';
 import MetaAdsPipelineTab from './MetaAdsPipelineTab';
 import MetaAdsJobsPricingTab from './MetaAdsJobsPricingTab';
 import MetaAdsTemplatesTab from './MetaAdsTemplatesTab';
+import VenturePlaybookCapacityTab from './VenturePlaybookCapacityTab';
 
 const TABS = [
   { id: 'tracks', label: 'Tracks & Phases', icon: Layers },
   { id: 'pipeline', label: 'Meta AI Ads Pipeline', icon: Target },
   { id: 'jobs', label: 'Jobs, Pricing & Rules', icon: Briefcase },
   { id: 'templates', label: 'Templates', icon: FileText },
+  { id: 'playbook', label: 'Playbook, Rebase & Capacity', icon: Flag },
 ];
 
 const STATUS_BADGE = {
@@ -413,6 +415,14 @@ export default function ConquestPage() {
 
       {activeTab === 'templates' && (
         <MetaAdsTemplatesTab templates={data.templates} onRefresh={loadOverview} />
+      )}
+
+      {activeTab === 'playbook' && (
+        <VenturePlaybookCapacityTab
+          activeTrack={selectedTrack}
+          todayKey={data.todayKey}
+          onRefresh={loadOverview}
+        />
       )}
 
       {/* Confirm Manual Track Completion Modal */}

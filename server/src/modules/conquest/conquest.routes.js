@@ -33,6 +33,14 @@ import {
   getConquestCalendarEvents,
   getTreasuryIncomeFeed,
 } from './conquest.service.js';
+import { VentureChapter } from './VentureChapter.model.js';
+import {
+  rebaseTrackPlan,
+  pauseAndSwitchExclusiveTrack,
+  computeVentureCapacity,
+  draftChapterWithAi,
+  getVentureExtensionsPayload,
+} from './ventureExtensions.service.js';
 
 const router = Router();
 
@@ -498,6 +506,100 @@ router.put(
       { upsert: true, new: true }
     );
     res.status(200).json({ success: true, data: { priceMenu: menu.toJSON() } });
+  })
+);
+
+// P3 Ventures Extensions: 14-Chapter Playbook, Rebase, Capacity Check, Pause-and-Switch
+router.get(
+  '/extensions',
+  asyncHandler(async (req, res) => {
+    const data = await getVentureExtensionsPayload(req.user._id);
+    res.status(200).json({ success: true, data });
+  })
+);
+
+router.post(
+  '/tracks/:trackId/rebase',
+  conquestWriteLimiter,
+  validate(z.object({ body: z.object({ newStartDate: dateKeySchema }) })),
+  asyncHandler(async (req, res) => {
+    const data = await rebaseTrackPlan(req.user._id, req.params.trackId, {
+      newStartDate: req.body.newStartDate,
+    });
+    res.status(200).json({ success: true, data });
+  })
+);
+
+router.post(
+  '/tracks/:trackId/pause-switch',
+  conquestWriteLimiter,
+  validate(z.object({ body: z.object({ confirmedMomentumLoss: z.boolean() }) })),
+  asyncHandler(async (req, res) => {
+    const data = await pauseAndSwitchExclusiveTrack(req.user._id, req.params.trackId, {
+      confirmedMomentumLoss: req.body.confirmedMomentumLoss,
+    });
+    res.status(200).json({ success: true, data });
+  })
+);
+
+router.post(
+  '/capacity',
+  validate(
+    z.object({
+      body: z.object({
+        internshipHoursPerWeek: z.number().min(0).max(80).optional(),
+        csHoursPerWeek: z.number().min(0).max(60).optional(),
+        languagesHoursPerWeek: z.number().min(0).max(40).optional(),
+        workoutsHoursPerWeek: z.number().min(0).max(40).optional(),
+        ventureHoursPerWeek: z.number().min(0).max(60).optional(),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    const data = computeVentureCapacity(req.body);
+    res.status(200).json({ success: true, data });
+  })
+);
+
+router.patch(
+  '/chapters/:chapterId',
+  conquestWriteLimiter,
+  validate(
+    z.object({
+      body: z.object({
+        content: z.string().max(15000),
+        sourceStatus: z.enum(['user_imported', 'imported_from_source', 'ai_drafted_needs_review']).optional(),
+        reviewedByUser: z.boolean().optional(),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    if (!mongoose.isValidObjectId(String(req.params.chapterId))) {
+      throw ApiError.badRequest('Invalid chapter ID.');
+    }
+    const ch = await VentureChapter.findOneAndUpdate(
+      { _id: req.params.chapterId, userId: req.user._id },
+      {
+        $set: {
+          content: req.body.content,
+          sourceStatus: req.body.sourceStatus || 'user_imported',
+          reviewedByUser: req.body.reviewedByUser !== false,
+          aiDisclaimer: '',
+        },
+      },
+      { new: true }
+    );
+    if (!ch) throw ApiError.notFound('Chapter not found.');
+    res.status(200).json({ success: true, data: { chapter: ch.toJSON() } });
+  })
+);
+
+router.post(
+  '/chapters/:chapterId/draft-ai',
+  conquestWriteLimiter,
+  asyncHandler(async (req, res) => {
+    const chapter = await draftChapterWithAi(req.user._id, req.params.chapterId);
+    res.status(200).json({ success: true, data: { chapter } });
   })
 );
 

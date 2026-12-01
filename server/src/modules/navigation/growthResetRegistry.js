@@ -15,6 +15,7 @@ import { MetaAdsJob } from '../conquest/MetaAdsJob.model.js';
 import { MetaAdsPriceMenu } from '../conquest/MetaAdsPriceMenu.model.js';
 import { TrackCalendarEvent } from '../conquest/TrackCalendarEvent.model.js';
 import { TreasuryIncomeQueue } from '../conquest/TreasuryIncomeQueue.model.js';
+import { VentureChapter } from '../conquest/VentureChapter.model.js';
 
 /**
  * Central Growth Suite Reset Registry.
@@ -52,6 +53,7 @@ registerGrowthResetScope('ventures', {
     { key: 'MetaAdsPriceMenu', model: MetaAdsPriceMenu },
     { key: 'TrackCalendarEvent', model: TrackCalendarEvent },
     { key: 'TreasuryIncomeQueue', model: TreasuryIncomeQueue },
+    { key: 'VentureChapter', model: VentureChapter },
   ],
 });
 
