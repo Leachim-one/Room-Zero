@@ -30,6 +30,7 @@ import CalendarRemindersPanel, {
   CalendarEventModal,
   CalendarObservancesModal,
 } from '../components/calendar/CalendarRemindersPanel';
+import CalendarSmartSearchBar from '../modules/calendar-search/CalendarSmartSearchBar';
 
 const MODULE_META = {
   cs: {
@@ -679,6 +680,30 @@ export const CalendarPage = () => {
           );
         })}
       </div>
+
+      {/* Unified Calendar Search (P5: Internal items, Movable Feasts, NG/BJ Holidays, Dates, External) */}
+      <CalendarSmartSearchBar
+        todayKey={todayKey}
+        onJumpToDate={(dateKey) => {
+          setCursorDate(dateKey);
+          setSelectedDate(dateKey);
+          setViewMode('month');
+        }}
+        onQuickAddEvent={(item, withReminder) => {
+          setEditingEvent({
+            title: item.title,
+            date: item.date,
+            allDay: true,
+            category: 'custom',
+            notes: item.note || '',
+            reminders: withReminder
+              ? [{ unit: 'days', value: 1, channel: 'both', ringMode: false }]
+              : [],
+          });
+          setEventDefaultDate(item.date);
+          setShowEventModal(true);
+        }}
+      />
 
       {/* CS Track Topic/Project Filter & "When did I learn X?" Search (Section 3.11) */}
       <form
