@@ -26,6 +26,7 @@ import treasuryRoutes from '../modules/treasury/treasury.routes.js';
 import calendarSearchRoutes from '../modules/calendar-search/calendarSearch.routes.js';
 import cardioLiveRoutes from '../modules/cardio-live/cardioLive.routes.js';
 import igboStudioRoutes from '../modules/igbo-studio/igboStudio.routes.js';
+import readingRoutes from '../modules/reading/reading.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -153,6 +154,7 @@ router.use('/treasury', treasuryRoutes);
 router.use('/calendar-search', calendarSearchRoutes);
 router.use('/cardio-live', cardioLiveRoutes);
 router.use('/igbo-studio', igboStudioRoutes);
+router.use('/reading', readingRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);

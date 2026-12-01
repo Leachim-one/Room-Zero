@@ -27,6 +27,9 @@ import { CardioLivePath } from '../cardio-live/CardioLivePath.model.js';
 import { IgboStudioVocab } from '../igbo-studio/IgboStudioVocab.model.js';
 import { IgboShadowSentence } from '../igbo-studio/IgboShadowSentence.model.js';
 import { IgboShadowHistory } from '../igbo-studio/IgboShadowHistory.model.js';
+import { ReadingBook } from '../reading/ReadingBook.model.js';
+import { ReadingChapterStudy } from '../reading/ReadingChapterStudy.model.js';
+import { ReadingSetting } from '../reading/ReadingSetting.model.js';
 
 /**
  * Central Growth Suite Reset Registry.
@@ -92,6 +95,15 @@ registerGrowthResetScope('igbo_studio', {
     { key: 'IgboStudioVocab', model: IgboStudioVocab },
     { key: 'IgboShadowSentence', model: IgboShadowSentence },
     { key: 'IgboShadowHistory', model: IgboShadowHistory },
+  ],
+});
+
+registerGrowthResetScope('reading', {
+  name: 'Reading Library (Books, Studies & Settings)',
+  models: [
+    { key: 'ReadingBook', model: ReadingBook },
+    { key: 'ReadingChapterStudy', model: ReadingChapterStudy },
+    { key: 'ReadingSetting', model: ReadingSetting },
   ],
 });
 

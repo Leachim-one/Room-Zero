@@ -31,6 +31,7 @@ import TimePressureChip from '../components/TimePressureChip';
 import TodaysWhyWidget from '../modules/motivation/TodaysWhyWidget';
 import ConquestNextStepCard from '../modules/conquest/ConquestNextStepCard';
 import TreasuryQuickAddCard from '../modules/treasury/TreasuryQuickAddCard';
+import CurrentBookCard from '../modules/library/CurrentBookCard';
 
 export const DashboardPage = () => {
   const { user } = useAuth();
@@ -208,6 +209,9 @@ export const DashboardPage = () => {
 
       {/* Treasury: 1-Tap Quick Log Shortcut (hidden when Treasury module is off) */}
       <TreasuryQuickAddCard />
+
+      {/* Reading: Current Book Card (hidden when Reading module is off) */}
+      <CurrentBookCard />
 
       {/* Primary Command Grid: Crucible Pressure Index + Pace, Plan & Calendar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
