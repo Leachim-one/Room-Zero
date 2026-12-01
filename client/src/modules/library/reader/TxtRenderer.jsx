@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import api from '../../../api/axios';
 import { getCachedChapterText, prefetchChapterText } from '../readingCache';
+import { prefersReducedMotion } from './usePageTurnController';
 
 function parseTxtPositionRatio(posLoc = '', chapterIdx = 0) {
   const m = String(posLoc || '').match(/^txt:(\d+):([\d.]+)$/);
@@ -33,6 +34,7 @@ const TxtRenderer = forwardRef(function TxtRenderer(
     onZoomDelta,
     onPinchZoom,
     onPinchEnd,
+    onNavStateChange,
     onReady,
   },
   ref
@@ -55,6 +57,7 @@ const TxtRenderer = forwardRef(function TxtRenderer(
     onZoomDelta,
     onPinchZoom,
     onPinchEnd,
+    onNavStateChange,
     onReady,
   });
   handlersRef.current = {
@@ -63,10 +66,46 @@ const TxtRenderer = forwardRef(function TxtRenderer(
     onZoomDelta,
     onPinchZoom,
     onPinchEnd,
+    onNavStateChange,
     onReady,
   };
 
   const getScrollEl = () => scrollContainerRef?.current || null;
+
+  const computePageStep = useCallback(
+    (el) => {
+      const viewportH = el?.clientHeight || 480;
+      // Leave ~2 lines of context overlap so readers never lose their place across page turns
+      const lineOverlapPx = Math.round(fontSizePx * lineHeight * 2);
+      return Math.max(80, Math.round(viewportH - lineOverlapPx));
+    },
+    [fontSizePx, lineHeight]
+  );
+
+  const emitNavState = useCallback(
+    (el, chIdx, pctOverride = null) => {
+      const target = el || getScrollEl();
+      const scrollTop = target?.scrollTop || 0;
+      const scrollHeight = target?.scrollHeight || 0;
+      const clientHeight = target?.clientHeight || 1;
+      const maxScroll = Math.max(0, scrollHeight - clientHeight);
+      const step = computePageStep(target);
+      const ratio = maxScroll <= 0 ? 0 : Math.max(0, Math.min(1, scrollTop / maxScroll));
+      const pct =
+        pctOverride !== null
+          ? pctOverride
+          : Math.max(0, Math.min(100, Math.round(((chIdx + ratio) / totalChapters) * 100)));
+      const totalPagesInCh = maxScroll <= 4 ? 1 : Math.max(1, Math.ceil(scrollHeight / step));
+      const pageInCh =
+        maxScroll <= 4 ? 1 : Math.min(totalPagesInCh, Math.floor((scrollTop + 4) / step) + 1);
+      handlersRef.current.onNavStateChange?.({
+        canPrev: chIdx > 0 || scrollTop > 4,
+        canNext: chIdx < totalChapters - 1 || scrollTop < maxScroll - 4,
+        label: `Ch. ${chIdx + 1}/${totalChapters} · p. ${pageInCh}/${totalPagesInCh} · ${pct}%`,
+      });
+    },
+    [computePageStep, totalChapters]
+  );
 
   const captureScrollRatio = useCallback(() => {
     const el = getScrollEl();
@@ -78,14 +117,18 @@ const TxtRenderer = forwardRef(function TxtRenderer(
     return r;
   }, []);
 
-  const applyScrollRatio = useCallback((ratio) => {
-    const el = getScrollEl();
-    if (!el) return;
-    const clamped = Math.max(0, Math.min(1, Number(ratio) || 0));
-    pendingRatioRef.current = clamped;
-    const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
-    el.scrollTop = Math.round(clamped * maxScroll);
-  }, []);
+  const applyScrollRatio = useCallback(
+    (ratio) => {
+      const el = getScrollEl();
+      if (!el) return;
+      const clamped = Math.max(0, Math.min(1, Number(ratio) || 0));
+      pendingRatioRef.current = clamped;
+      const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+      el.scrollTop = Math.round(clamped * maxScroll);
+      emitNavState(el, chapterIndex);
+    },
+    [chapterIndex, emitNavState]
+  );
 
   // Load current chapter via cache + prefetch next chapter in background
   useEffect(() => {
@@ -141,6 +184,7 @@ const TxtRenderer = forwardRef(function TxtRenderer(
           0,
           Math.min(100, Math.round(((chapterIndex + ratio) / totalChapters) * 100))
         );
+        emitNavState(el, chapterIndex, pct);
         handlersRef.current.onProgressUpdate?.({
           positionLocation: `txt:${chapterIndex}:${ratio.toFixed(4)}`,
           currentChapterIndex: chapterIndex,
@@ -149,14 +193,20 @@ const TxtRenderer = forwardRef(function TxtRenderer(
       });
     };
     el.addEventListener('scroll', onScroll, { passive: true });
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => emitNavState(el, chapterIndex));
+      ro.observe(el);
+    }
     return () => {
       el.removeEventListener('scroll', onScroll);
+      ro?.disconnect?.();
       if (rafScrollRef.current) {
         cancelAnimationFrame(rafScrollRef.current);
         rafScrollRef.current = null;
       }
     };
-  }, [chapterIndex, totalChapters, captureScrollRatio]);
+  }, [chapterIndex, totalChapters, captureScrollRatio, emitNavState]);
 
   const jumpToChapter = (nextIdx, ratioOverride = 0) => {
     const clamped = Math.max(0, Math.min(totalChapters - 1, Number(nextIdx) || 0));
@@ -174,8 +224,37 @@ const TxtRenderer = forwardRef(function TxtRenderer(
   };
 
   useImperativeHandle(ref, () => ({
-    prev: () => jumpToChapter(chapterIndex - 1, 0),
-    next: () => jumpToChapter(chapterIndex + 1, 0),
+    prev: () => {
+      const el = getScrollEl();
+      if (el && el.scrollTop > 4) {
+        const step = computePageStep(el);
+        const nextTop = Math.max(0, el.scrollTop - step);
+        el.scrollTo({
+          top: nextTop,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+        return;
+      }
+      if (chapterIndex > 0) {
+        jumpToChapter(chapterIndex - 1, 1.0);
+      }
+    },
+    next: () => {
+      const el = getScrollEl();
+      const maxScroll = el ? Math.max(0, el.scrollHeight - el.clientHeight) : 0;
+      if (el && el.scrollTop < maxScroll - 4) {
+        const step = computePageStep(el);
+        const nextTop = Math.min(maxScroll, el.scrollTop + step);
+        el.scrollTo({
+          top: nextTop,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+        return;
+      }
+      if (chapterIndex < totalChapters - 1) {
+        jumpToChapter(chapterIndex + 1, 0);
+      }
+    },
     goToChapter: (chOrIndex) => {
       const idx = typeof chOrIndex === 'number' ? chOrIndex : chOrIndex?.index ?? 0;
       jumpToChapter(idx, 0);

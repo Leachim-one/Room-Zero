@@ -30,6 +30,7 @@ import {
 import EpubRenderer from './reader/EpubRenderer';
 import PdfRenderer from './reader/PdfRenderer';
 import TxtRenderer from './reader/TxtRenderer';
+import { usePageTurnController } from './reader/usePageTurnController';
 
 export const READER_THEMES = {
   paper: {
@@ -115,6 +116,7 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
     }
   });
   const [controlsAwake, setControlsAwake] = useState(true);
+  const [navState, setNavState] = useState({ canPrev: true, canNext: true, label: '' });
 
   const [editingMeta, setEditingMeta] = useState(false);
   const [metaTitle, setMetaTitle] = useState(initialCachedBook?.title || '');
@@ -362,50 +364,33 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
     };
   }, [setFullPageState]);
 
-  const handleShortcutKey = useCallback(
-    (e) => {
-      if (!e) return;
-      const tag = String(e.target?.tagName || '').toLowerCase();
-      const inInput = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
-      if (inInput) return;
-
-      if (e.key === 'Escape') {
-        if (isFullPageRef.current) {
-          e.preventDefault?.();
-          setFullPageState(false);
-        } else if (showSettings || showDrawer) {
-          setShowSettings(false);
-          setShowDrawer(false);
-        }
-        return;
-      }
-      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault?.();
-        setFullPageState(!isFullPageRef.current);
-        return;
-      }
-      if (e.key === 'ArrowLeft') {
-        rendererRef.current?.prev?.();
-      } else if (e.key === 'ArrowRight') {
-        rendererRef.current?.next?.();
-      } else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) {
-        e.preventDefault?.();
-        applyZoom(zoomRef.current + 0.15);
-      } else if ((e.ctrlKey || e.metaKey) && e.key === '-') {
-        e.preventDefault?.();
-        applyZoom(zoomRef.current - 0.15);
-      } else if ((e.ctrlKey || e.metaKey) && e.key === '0') {
-        e.preventDefault?.();
-        applyZoom(1.0);
-      }
+  const {
+    turnPrev,
+    turnNext,
+    pageTurnAnim,
+    handleKeyDown,
+    handleIframeSwipe,
+    swipeHandlers,
+  } = usePageTurnController({
+    rendererRef,
+    navState,
+    isFullPage,
+    hasOverlaysOpen: showSettings || showDrawer,
+    onWakeControls: wakeFullPageControls,
+    onToggleFullPage: () => setFullPageState(!isFullPageRef.current),
+    onExitFullPage: () => setFullPageState(false),
+    onCloseOverlays: () => {
+      setShowSettings(false);
+      setShowDrawer(false);
     },
-    [applyZoom, setFullPageState, showDrawer, showSettings]
-  );
+    onZoomDelta: handleZoomDelta,
+    onZoomReset: () => applyZoom(1.0),
+  });
 
   useEffect(() => {
-    window.addEventListener('keydown', handleShortcutKey);
-    return () => window.removeEventListener('keydown', handleShortcutKey);
-  }, [handleShortcutKey]);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleKeyDown]);
 
   const handleBackToShelf = () => {
     if (progressTimerRef.current) clearTimeout(progressTimerRef.current);
@@ -554,26 +539,86 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
       }
       style={isFullPage ? { backgroundColor: activeTheme.surfaceBg } : undefined}
     >
-      {/* Floating Full-Page Exit Button (only UI chrome in Full-Page mode; fades after inactivity) */}
+      {/* Floating Full-Page Controls: Collapse + Edge Prev/Next + Minimal Indicator (fade on inactivity) */}
       {isFullPage && (
-        <button
-          type="button"
-          data-testid="reader-fullpage-exit"
-          onClick={() => setFullPageState(false)}
-          aria-label="Exit full-page reading"
-          title="Exit full-page reading (Esc)"
-          className={`fixed top-3 right-3 sm:top-4 sm:right-4 z-[90] min-w-[40px] min-h-[40px] px-3 rounded-full border shadow-md inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-opacity duration-300 ${
-            controlsAwake ? 'opacity-95' : 'opacity-0 pointer-events-none'
-          }`}
-          style={{
-            backgroundColor: activeTheme.chromeBg,
-            borderColor: activeTheme.borderColor,
-            color: activeTheme.textColor,
-          }}
-        >
-          <Minimize2 className="w-4 h-4 shrink-0" />
-          <span className="hidden sm:inline">Exit</span>
-        </button>
+        <>
+          <button
+            type="button"
+            data-testid="reader-fullpage-exit"
+            onClick={() => setFullPageState(false)}
+            aria-label="Exit full-page reading"
+            title="Exit full-page reading (Esc)"
+            className={`fixed top-3 right-3 sm:top-4 sm:right-4 z-[90] min-w-[40px] min-h-[40px] px-3 rounded-full border shadow-md inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-opacity duration-300 focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
+              controlsAwake ? 'opacity-95' : 'opacity-0 pointer-events-none'
+            }`}
+            style={{
+              backgroundColor: activeTheme.chromeBg,
+              borderColor: activeTheme.borderColor,
+              color: activeTheme.textColor,
+            }}
+          >
+            <Minimize2 className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline">Exit</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="reader-page-prev"
+            disabled={!navState.canPrev}
+            onClick={turnPrev}
+            aria-label="Previous page"
+            title="Previous page (Left Arrow / PageUp / Shift+Space)"
+            className={`fixed left-1.5 sm:left-3 top-1/2 -translate-y-1/2 z-[90] w-11 sm:w-14 h-36 sm:h-48 rounded-[16px] border shadow-sm inline-flex items-center justify-center transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
+              controlsAwake && navState.canPrev
+                ? 'opacity-55 hover:opacity-100 focus-visible:opacity-100 cursor-pointer'
+                : 'opacity-0 pointer-events-none'
+            }`}
+            style={{
+              backgroundColor: activeTheme.chromeBg,
+              borderColor: activeTheme.borderColor,
+              color: activeTheme.textColor,
+            }}
+          >
+            <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
+          </button>
+
+          <button
+            type="button"
+            data-testid="reader-page-next"
+            disabled={!navState.canNext}
+            onClick={turnNext}
+            aria-label="Next page"
+            title="Next page (Right Arrow / PageDown / Space)"
+            className={`fixed right-1.5 sm:right-3 top-1/2 -translate-y-1/2 z-[90] w-11 sm:w-14 h-36 sm:h-48 rounded-[16px] border shadow-sm inline-flex items-center justify-center transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
+              controlsAwake && navState.canNext
+                ? 'opacity-55 hover:opacity-100 focus-visible:opacity-100 cursor-pointer'
+                : 'opacity-0 pointer-events-none'
+            }`}
+            style={{
+              backgroundColor: activeTheme.chromeBg,
+              borderColor: activeTheme.borderColor,
+              color: activeTheme.textColor,
+            }}
+          >
+            <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
+          </button>
+
+          {navState.label && (
+            <div
+              data-testid="reader-fullpage-indicator"
+              className={`pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-[90] px-3 py-1 rounded-full border text-[11px] font-mono tabular-nums shadow-xs transition-opacity duration-300 ${
+                controlsAwake ? 'opacity-80' : 'opacity-0'
+              }`}
+              style={{
+                backgroundColor: activeTheme.chromeBg,
+                borderColor: activeTheme.borderColor,
+                color: activeTheme.mutedColor,
+              }}
+            >
+              {navState.label}
+            </div>
+          )}
+        </>
       )}
 
       {/* Minimal Distraction-Free Top Bar (hidden in Full-Page mode without unmounting reader) */}
@@ -1000,13 +1045,20 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
       <main
         ref={scrollWrapRef}
         data-testid="reader-surface"
-        className={
+        {...swipeHandlers}
+        className={`${
           isFullPage
-            ? 'flex-1 w-full h-full overflow-y-auto overflow-x-auto px-4 sm:px-10 py-6 transition-colors'
-            : `rounded-[16px] border min-h-[520px] p-4 sm:p-8 transition-colors overflow-x-auto ${
+            ? 'flex-1 w-full h-full overflow-y-auto overflow-x-auto px-14 sm:px-20 py-6'
+            : `rounded-[16px] border min-h-[520px] p-4 sm:p-8 overflow-x-auto ${
                 book.format === 'txt' ? 'max-h-[72dvh] overflow-y-auto' : ''
               }`
-        }
+        } transition-[opacity,transform,background-color] duration-150 motion-reduce:transition-none motion-reduce:transform-none ${
+          pageTurnAnim === 'next'
+            ? 'opacity-90 -translate-x-0.5'
+            : pageTurnAnim === 'prev'
+            ? 'opacity-90 translate-x-0.5'
+            : 'opacity-100 translate-x-0'
+        }`}
         style={{
           backgroundColor: activeTheme.surfaceBg,
           borderColor: isFullPage ? 'transparent' : activeTheme.borderColor,
@@ -1029,7 +1081,9 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
             onZoomDelta={handleZoomDelta}
             onPinchZoom={handlePinchZoom}
             onPinchEnd={handlePinchEnd}
-            onShortcutKey={handleShortcutKey}
+            onShortcutKey={handleKeyDown}
+            onSwipeTurn={handleIframeSwipe}
+            onNavStateChange={setNavState}
             onUserActivity={wakeFullPageControls}
           />
         )}
@@ -1047,6 +1101,7 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
             onPinchZoom={handlePinchZoom}
             onPinchEnd={handlePinchEnd}
             onPageStateChange={setPdfPageState}
+            onNavStateChange={setNavState}
           />
         )}
 
@@ -1065,6 +1120,7 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
             onZoomDelta={handleZoomDelta}
             onPinchZoom={handlePinchZoom}
             onPinchEnd={handlePinchEnd}
+            onNavStateChange={setNavState}
           />
         )}
       </main>
@@ -1086,8 +1142,9 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                 <button
                   type="button"
                   data-testid="epub-prev-btn"
-                  onClick={() => rendererRef.current?.prev?.()}
-                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  disabled={!navState.canPrev}
+                  onClick={turnPrev}
+                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
                   style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
                 >
                   <ChevronLeft className="w-4 h-4" /> Prev
@@ -1098,8 +1155,9 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                 <button
                   type="button"
                   data-testid="epub-next-btn"
-                  onClick={() => rendererRef.current?.next?.()}
-                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  disabled={!navState.canNext}
+                  onClick={turnNext}
+                  className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
                   style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
                 >
                   Next <ChevronRight className="w-4 h-4" />
@@ -1112,8 +1170,8 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                 <button
                   type="button"
                   data-testid="pdf-prev-page"
-                  disabled={pdfPageState.page <= 1}
-                  onClick={() => rendererRef.current?.prev?.()}
+                  disabled={!navState.canPrev}
+                  onClick={turnPrev}
                   className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
                   style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
                 >
@@ -1129,8 +1187,8 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                 <button
                   type="button"
                   data-testid="pdf-next-page"
-                  disabled={pdfPageState.page >= pdfPageState.totalPages}
-                  onClick={() => rendererRef.current?.next?.()}
+                  disabled={!navState.canNext}
+                  onClick={turnNext}
                   className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
                   style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
                 >
@@ -1144,12 +1202,12 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                 <button
                   type="button"
                   data-testid="txt-prev-ch"
-                  disabled={chapterIndex <= 0}
-                  onClick={() => rendererRef.current?.prev?.()}
+                  disabled={!navState.canPrev}
+                  onClick={turnPrev}
                   className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
                   style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
                 >
-                  <ChevronLeft className="w-4 h-4" /> Prev Ch.
+                  <ChevronLeft className="w-4 h-4" /> Prev
                 </button>
                 <span className="text-xs font-mono tabular-nums px-2" style={{ color: activeTheme.mutedColor }}>
                   Ch. {chapterIndex + 1} / {totalChapters}
@@ -1157,12 +1215,12 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                 <button
                   type="button"
                   data-testid="txt-next-ch"
-                  disabled={chapterIndex >= totalChapters - 1}
-                  onClick={() => rendererRef.current?.next?.()}
+                  disabled={!navState.canNext}
+                  onClick={turnNext}
                   className="min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45"
                   style={{ backgroundColor: activeTheme.surfaceBg, borderColor: activeTheme.borderColor }}
                 >
-                  Next Ch. <ChevronRight className="w-4 h-4" />
+                  Next <ChevronRight className="w-4 h-4" />
                 </button>
               </>
             )}

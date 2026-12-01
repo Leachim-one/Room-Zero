@@ -120,6 +120,8 @@ const EpubRenderer = forwardRef(function EpubRenderer(
     onPinchZoom,
     onPinchEnd,
     onShortcutKey,
+    onSwipeTurn,
+    onNavStateChange,
     onUserActivity,
     onReady,
   },
@@ -134,6 +136,7 @@ const EpubRenderer = forwardRef(function EpubRenderer(
   const progressPctRef = useRef(book?.progressPct || 0);
   const chaptersRef = useRef(book?.chapters || []);
   const pinchDistRef = useRef(null);
+  const swipeStartRef = useRef(null);
 
   const [fallbackText, setFallbackText] = useState('');
   const [rendering, setRendering] = useState(true);
@@ -150,6 +153,8 @@ const EpubRenderer = forwardRef(function EpubRenderer(
     onPinchZoom,
     onPinchEnd,
     onShortcutKey,
+    onSwipeTurn,
+    onNavStateChange,
     onUserActivity,
     onReady,
   });
@@ -161,6 +166,8 @@ const EpubRenderer = forwardRef(function EpubRenderer(
     onPinchZoom,
     onPinchEnd,
     onShortcutKey,
+    onSwipeTurn,
+    onNavStateChange,
     onUserActivity,
     onReady,
   };
@@ -292,12 +299,19 @@ const EpubRenderer = forwardRef(function EpubRenderer(
           const onTouchStart = (e) => {
             handlersRef.current.onUserActivity?.();
             if (e.touches?.length === 2) {
+              swipeStartRef.current = null;
               const dx = e.touches[0].clientX - e.touches[1].clientX;
               const dy = e.touches[0].clientY - e.touches[1].clientY;
               pinchDistRef.current = Math.hypot(dx, dy);
+            } else if (e.touches?.length === 1) {
+              const t = e.touches[0];
+              swipeStartRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
             }
           };
           const onTouchMove = (e) => {
+            if (e.touches?.length !== 1) {
+              swipeStartRef.current = null;
+            }
             if (e.touches?.length === 2 && pinchDistRef.current) {
               const dx = e.touches[0].clientX - e.touches[1].clientX;
               const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -309,10 +323,25 @@ const EpubRenderer = forwardRef(function EpubRenderer(
               }
             }
           };
-          const onTouchEnd = () => {
+          const onTouchEnd = (e) => {
             if (pinchDistRef.current) {
               pinchDistRef.current = null;
+              swipeStartRef.current = null;
               handlersRef.current.onPinchEnd?.();
+              return;
+            }
+            const start = swipeStartRef.current;
+            swipeStartRef.current = null;
+            if (!start) return;
+            const sel = doc.getSelection?.()?.toString?.() || '';
+            if (sel.trim().length > 0) return;
+            const t = e.changedTouches?.[0];
+            if (!t) return;
+            const dx = t.clientX - start.x;
+            const dy = t.clientY - start.y;
+            const dt = Date.now() - start.time;
+            if (dt <= 600 && Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              handlersRef.current.onSwipeTurn?.(dx < 0 ? 'next' : 'prev');
             }
           };
           const onKeyDown = (e) => {
@@ -331,6 +360,18 @@ const EpubRenderer = forwardRef(function EpubRenderer(
 
         rendition.hooks.content.register(attachIframeInteractions);
 
+        const lastNavMetaRef = { dispPage: 1, dispTotal: 1, canPrev: false, canNext: true };
+
+        const emitEpubNavState = (chIdx, pctVal) => {
+          const chTotal = Math.max(1, chaptersRef.current.length);
+          const { dispPage, dispTotal, canPrev, canNext } = lastNavMetaRef;
+          handlersRef.current.onNavStateChange?.({
+            canPrev,
+            canNext,
+            label: `Ch. ${chIdx + 1}/${chTotal} · p. ${dispPage}/${dispTotal} · ${pctVal}%`,
+          });
+        };
+
         const handleRelocated = (loc) => {
           if (destroyed) return;
           const cfi = loc?.start?.cfi || '';
@@ -342,17 +383,27 @@ const EpubRenderer = forwardRef(function EpubRenderer(
           chapterIndexRef.current = resolvedChIdx;
           handlersRef.current.onChapterChange?.(resolvedChIdx);
 
+          const dispPage = Math.max(1, Number(loc?.start?.displayed?.page) || 1);
+          const dispTotal = Math.max(1, Number(loc?.start?.displayed?.total) || 1);
+          const canPrev = !Boolean(loc?.atStart || (spineIdx === 0 && dispPage <= 1));
+          const canNext = !Boolean(
+            loc?.atEnd || (spineItems.length > 0 && spineIdx >= spineItems.length - 1 && dispPage >= dispTotal)
+          );
+          lastNavMetaRef.dispPage = dispPage;
+          lastNavMetaRef.dispTotal = dispTotal;
+          lastNavMetaRef.canPrev = canPrev;
+          lastNavMetaRef.canNext = canNext;
+
           let pct = 0;
           if (locationsReadyRef.current && bookInstance.locations?.length?.() > 0 && cfi) {
             const raw = bookInstance.locations.percentageFromCfi(cfi);
             if (Number.isFinite(raw)) pct = Math.max(0, Math.min(100, Math.round(raw * 100)));
           } else if (spineItems.length > 0) {
-            const dispPage = Math.max(1, Number(loc?.start?.displayed?.page) || 1);
-            const dispTotal = Math.max(1, Number(loc?.start?.displayed?.total) || 1);
             const frac = (spineIdx + (dispPage - 1) / dispTotal) / spineItems.length;
             pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
           }
           progressPctRef.current = pct;
+          emitEpubNavState(resolvedChIdx, pct);
           handlersRef.current.onProgressUpdate?.({
             positionLocation: cfi,
             currentChapterIndex: resolvedChIdx,
@@ -408,6 +459,7 @@ const EpubRenderer = forwardRef(function EpubRenderer(
                 if (Number.isFinite(raw)) {
                   const exactPct = Math.max(0, Math.min(100, Math.round(raw * 100)));
                   progressPctRef.current = exactPct;
+                  emitEpubNavState(chapterIndexRef.current, exactPct);
                   handlersRef.current.onProgressUpdate?.({
                     positionLocation: currentCfiRef.current,
                     currentChapterIndex: chapterIndexRef.current,
@@ -429,6 +481,7 @@ const EpubRenderer = forwardRef(function EpubRenderer(
                     if (Number.isFinite(raw)) {
                       const exactPct = Math.max(0, Math.min(100, Math.round(raw * 100)));
                       progressPctRef.current = exactPct;
+                      emitEpubNavState(chapterIndexRef.current, exactPct);
                       handlersRef.current.onProgressUpdate?.({
                         positionLocation: currentCfiRef.current,
                         currentChapterIndex: chapterIndexRef.current,

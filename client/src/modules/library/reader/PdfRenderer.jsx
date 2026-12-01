@@ -22,6 +22,7 @@ const PdfRenderer = forwardRef(function PdfRenderer(
     onPinchEnd,
     onReady,
     onPageStateChange,
+    onNavStateChange,
   },
   ref
 ) {
@@ -50,6 +51,7 @@ const PdfRenderer = forwardRef(function PdfRenderer(
     onPinchEnd,
     onReady,
     onPageStateChange,
+    onNavStateChange,
   });
   handlersRef.current = {
     onProgressUpdate,
@@ -59,6 +61,7 @@ const PdfRenderer = forwardRef(function PdfRenderer(
     onPinchEnd,
     onReady,
     onPageStateChange,
+    onNavStateChange,
   };
 
   pageRef.current = pdfPage;
@@ -118,15 +121,21 @@ const PdfRenderer = forwardRef(function PdfRenderer(
 
   const goToPage = useCallback(
     (targetPage) => {
-      const clamped = Math.max(1, Math.min(totalPagesRef.current, Number(targetPage) || 1));
+      const total = totalPagesRef.current;
+      const clamped = Math.max(1, Math.min(total, Number(targetPage) || 1));
       setPdfPage(clamped);
-      const chIdx = computeChapterForPage(clamped, totalPagesRef.current);
-      const pct = Math.min(100, Math.round((clamped / Math.max(1, totalPagesRef.current)) * 100));
+      const chIdx = computeChapterForPage(clamped, total);
+      const pct = Math.min(100, Math.round((clamped / Math.max(1, total)) * 100));
       handlersRef.current.onChapterChange?.(chIdx);
-      handlersRef.current.onPageStateChange?.({ page: clamped, totalPages: totalPagesRef.current });
+      handlersRef.current.onPageStateChange?.({ page: clamped, totalPages: total });
+      handlersRef.current.onNavStateChange?.({
+        canPrev: clamped > 1,
+        canNext: clamped < total,
+        label: `Page ${clamped} / ${total}`,
+      });
       handlersRef.current.onProgressUpdate?.({
         currentPage: clamped,
-        totalPages: totalPagesRef.current,
+        totalPages: total,
         currentChapterIndex: chIdx,
         progressPct: pct,
         positionLocation: `page:${clamped}`,
@@ -196,6 +205,11 @@ const PdfRenderer = forwardRef(function PdfRenderer(
         const initialPage = Math.max(1, Math.min(pageRef.current, pdfDoc.numPages));
         setPdfPage(initialPage);
         handlersRef.current.onPageStateChange?.({ page: initialPage, totalPages: pdfDoc.numPages });
+        handlersRef.current.onNavStateChange?.({
+          canPrev: initialPage > 1,
+          canNext: initialPage < pdfDoc.numPages,
+          label: `Page ${initialPage} / ${pdfDoc.numPages}`,
+        });
         handlersRef.current.onChapterChange?.(computeChapterForPage(initialPage, pdfDoc.numPages));
         await renderPage(pdfDoc, initialPage, zoomRef.current);
         if (!cancelled) {
