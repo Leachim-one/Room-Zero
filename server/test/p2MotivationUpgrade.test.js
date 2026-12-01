@@ -161,17 +161,25 @@ describe('P2 Motivation Engine Upgrade', () => {
       };
     };
 
-    const outcome = await processTelegramUpdate(
-      {
-        update_id: Date.now(),
-        message: { chat: { id: chatId }, text: '/motivate steady' },
-      },
-      { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
-    );
+    const prevDry = process.env.TELEGRAM_DRY_RUN;
+    process.env.TELEGRAM_DRY_RUN = 'false';
+    try {
+      const outcome = await processTelegramUpdate(
+        {
+          update_id: Date.now(),
+          message: { chat: { id: chatId }, text: '/motivate steady' },
+        },
+        { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
+      );
 
-    assert.equal(outcome.handled, true);
-    assert.equal(outcome.command, '/motivate');
-    assert.equal(sentPayloads.length, 1);
-    assert.match(sentPayloads[0].text, /\[Motivation\]/);
+      assert.equal(outcome.handled, true);
+      assert.equal(outcome.command, '/motivate');
+      assert.equal(outcome.result?.sentViaMotivationEngine, true);
+      assert.equal(sentPayloads.length, 1);
+      assert.match(sentPayloads[0].text, /Room Zero Motivation/);
+      assert.equal(sentPayloads[0].text.includes('\u2014'), false);
+    } finally {
+      process.env.TELEGRAM_DRY_RUN = prevDry;
+    }
   });
 });

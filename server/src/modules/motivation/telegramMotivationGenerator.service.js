@@ -355,44 +355,66 @@ const TIME_FRAMING = {
 
 const CONCRETE_FIRST_STEPS = {
   EXERCISE: [
-    'Start with two minutes of shoulder rolls and ten clean warm-up squats right now.',
-    'Put on your training shorts, queue your timer, and complete Set One calmly.',
-    'Open Body Forge Workout Chamber and knock out the opening block cleanly.',
-    'Drop for one controlled set of incline push-ups and measure your form.',
-    'Begin with five easy minutes of mobility flow and slide straight into working sets.',
+    'Start with shoulder rolls and ten squats.',
+    'Queue your timer and complete Set One calmly.',
+    'Open Workout Chamber and clear your opening set.',
+    'Drop for controlled incline push-ups right now.',
+    'Begin five easy minutes of mobility flow.',
+    'Lace up and nail your warm-up circuit cleanly.',
+    'Step to the floor and finish round one.',
+    'Put twelve clean minutes into body control now.',
+    'Knock out half of your first exercise block.',
+    'Get breathing steady and complete two honest sets.',
   ],
   CS_TRACK: [
-    'Open CS Track now and finish one single concept note plus one exercise.',
-    'Launch your code workspace and implement the very next small function on CS Track.',
-    'Read one CS topic carefully and summarize it in three lines of working code.',
-    'Set a 20-minute timer on CS Track and clear your very next queued stage item.',
-    'Open the active CS lesson and get through page one before checking anything else.',
+    'Open CS Track and clear one concept note.',
+    'Launch your code editor and write one function.',
+    'Read one topic and write three test lines.',
+    'Set a 15-minute timer for your queued stage.',
+    'Finish page one of your active CS lesson.',
+    'Open the repo and solve one tiny bug.',
+    'Sketch one architecture diagram in plain notes.',
+    'Refactor one small helper inside CS Track today.',
+    'Draft twenty lines toward your active CS project.',
+    'Review one missed concept and type an example.',
+    'Run your test file once and trace output.',
+    'Complete a single focused CS drill without switching tabs.',
   ],
   AI_META: [
-    'Open Ventures, start the next AI Meta video, and jot two clear takeaways.',
-    'Review one AI Meta ad hook example and write one local variation for Nigeria businesses.',
-    'Watch twelve minutes of your active AI Meta lesson and mark it done via /done ai_meta.',
-    'Take one small note from the AI Meta module and pair it with one honest client idea.',
-    'Open the AI Meta ads checklist and execute only the single next small checkbox.',
+    'Open Ventures and watch ten minutes of Meta lessons.',
+    'Draft one local Nigeria Meta ad hook right now.',
+    'Watch one AI Meta clip and write two takeaways.',
+    'Pick one creative angle and outline one client pitch.',
+    'Check off the very next Meta ads checklist item.',
+    'Review one winning ad structure inside Ventures.',
+    'Write three short headline hooks for local businesses.',
+    'Study one short targeting tip in the Meta module.',
   ],
   LANGUAGES: [
-    'Open Igbo Studio and shadow five sentences at slow 0.75x playback.',
-    'Knock out eight due vocabulary SRS cards inside Languages right now.',
-    'Practice three dotted-vowel phrases aloud and compare your voice pitch curve.',
-    'Open Languages, switch to your active track, and finish one short ten-minute drill.',
-    'Pick the Greetings or Family pack and drill ten cards cleanly.',
+    'Open Igbo Studio and shadow five short phrases.',
+    'Clear eight due vocabulary cards inside Languages.',
+    'Speak three dotted-vowel lines slowly at 0.75x.',
+    'Finish one calm ten-minute drill inside Languages.',
+    'Review the Greetings pack for five focused minutes.',
+    'Listen once cleanly and repeat two Igbo sentences.',
+    'Write down four daily Igbo words from recall.',
+    'Do one tone-curve check inside Igbo Studio today.',
   ],
   CHESS: [
-    'Open Chess Lab, play one focused 10+0 match, and review your opening accuracy.',
-    'Complete one rapid game or guided opening lesson in Chess Lab right now.',
-    'Play one calm match without multitasking and hit Chess check-off right after.',
-    'Take ten minutes for one deliberate Chess game to keep your rolling ratio safe.',
+    'Open Chess Lab and play one focused 10+0 match.',
+    'Finish one guided opening lesson in Chess Lab.',
+    'Play one calm game and log today cleanly.',
+    'Take ten deliberate minutes for one rapid board game.',
+    'Solve five quick tactical motifs inside Chess Lab.',
+    'Review your opening moves carefully after one quick match.',
   ],
   ALL_DONE: [
-    'Close active work tabs cleanly and wind down with water and light stretching.',
-    'Review tomorrow’s first block in sixty seconds, then step completely away from work.',
-    'Protect seven plus hours of sleep tonight so tomorrow starts sharp.',
-    'Spend tonight peacefully with family or a good book before lights out.',
+    'Close active tabs cleanly and stretch with water.',
+    'Glance at tomorrow in one minute, then disconnect.',
+    'Protect seven hours of sleep tonight cleanly.',
+    'Enjoy quiet family time away from bright screens.',
+    'Put work away gently and reset for tomorrow.',
+    'Rest easy tonight knowing every core block landed.',
   ],
 };
 
@@ -554,19 +576,19 @@ function buildCompositionalCandidate({
   const steps = CONCRETE_FIRST_STEPS[activityType] || CONCRETE_FIRST_STEPS.CS_TRACK;
   const closers = CLOSERS_BY_TONE[tone] || CLOSERS_BY_TONE.calm;
 
-  // Deterministic rotation across combinatorial + lead-in indices so hundreds of unique openers exist
+  // Deterministic rotation across combinatorial + lead-in indices so thousands of unique openers exist
   const totalCombos = LEAD_IN_PHRASES.length * openers.length * frames.length * steps.length * closers.length;
-  for (let probe = 0; probe < Math.min(280, totalCombos); probe += 1) {
-    const idx = variantCursor + probe * 7;
+  for (let probe = 0; probe < Math.min(360, totalCombos); probe += 1) {
+    const idx = variantCursor + probe * 11;
     const rawOpener = openers[idx % openers.length];
     const leadCycle = Math.floor(idx / openers.length);
     const useLeadIn = probe > 0 || leadCycle > 0;
-    const leadPhrase = LEAD_IN_PHRASES[(leadCycle + probe) % LEAD_IN_PHRASES.length];
+    const leadPhrase = LEAD_IN_PHRASES[(idx + probe * 13) % LEAD_IN_PHRASES.length];
     const opener = useLeadIn ? `${leadPhrase} ${formatOpenerAfterLeadIn(rawOpener)}` : rawOpener;
 
-    const frame = frames[Math.floor(idx / openers.length) % frames.length];
-    const step = steps[Math.floor(idx / (openers.length * frames.length)) % steps.length];
-    const closer = closers[Math.floor(idx / (openers.length * frames.length * steps.length)) % closers.length];
+    const frame = frames[(Math.floor(idx / openers.length) + probe * 3) % frames.length];
+    const step = steps[(Math.floor(idx / (openers.length * frames.length)) + probe * 5) % steps.length];
+    const closer = closers[(Math.floor(idx / (openers.length * frames.length * steps.length)) + probe * 7) % closers.length];
 
     // ~30% of EXERCISE messages naturally include the dad 10x100 push-ups standard
     const useDadGoal = activityType === 'EXERCISE' && idx % 3 === 0;
@@ -584,6 +606,7 @@ function buildCompositionalCandidate({
       secondaryLine = `After that, keep ${ACTIVITY_LABELS[secondaryPending]} in mind too.`;
     }
 
+    const effectiveTarget = probe >= 30 && sentenceTarget === 2 ? 3 : sentenceTarget;
     let chosenParts = [];
     if (activityType === 'ALL_DONE' && isRestDay) {
       chosenParts = [
@@ -591,9 +614,9 @@ function buildCompositionalCandidate({
         step,
         closer,
       ];
-    } else if (sentenceTarget === 2) {
+    } else if (effectiveTarget === 2) {
       chosenParts = [opener, dadLine || step];
-    } else if (sentenceTarget === 4) {
+    } else if (effectiveTarget === 4) {
       chosenParts = [opener, dadLine || anchorLine || frame, step, secondaryLine || closer];
     } else {
       chosenParts = [opener, dadLine || (idx % 2 === 0 ? frame : closer), secondaryLine || step];
@@ -646,11 +669,12 @@ function buildCompositionalCandidate({
     }
   }
 
-  // Natural sentence fallback if probes exhausted
-  const fallbackLead = LEAD_IN_PHRASES[variantCursor % LEAD_IN_PHRASES.length];
-  const baseStep = (CONCRETE_FIRST_STEPS[activityType] || CONCRETE_FIRST_STEPS.CS_TRACK)[
-    variantCursor % 5
-  ];
+  // Natural sentence fallback picking an unused opening key from recent 30
+  const unusedLeads = LEAD_IN_PHRASES.filter((p) => !recentOpeningKeys.has(extractOpeningKey(p)));
+  const fallbackPool = unusedLeads.length > 0 ? unusedLeads : LEAD_IN_PHRASES;
+  const fallbackLead = fallbackPool[variantCursor % fallbackPool.length];
+  const stepPool = CONCRETE_FIRST_STEPS[activityType] || CONCRETE_FIRST_STEPS.CS_TRACK;
+  const baseStep = stepPool[variantCursor % stepPool.length];
   return sanitizeMotivationTypography(
     `${fallbackLead} ${ACTIVITY_LABELS[activityType] || 'today’s priority'} still waits for you. ${baseStep}`
   );
@@ -796,21 +820,34 @@ export async function generateUniqueTelegramMotivation({
     }
   }
 
-  // Natural multi-phrase fallback if 10 tries somehow collided on very tight window
-  const saltLead = LEAD_IN_PHRASES[(recent90DayLogs.length + seedOffset) % LEAD_IN_PHRASES.length];
-  const sA = ['Right now,', 'This minute,', 'Before anything else,', 'Today cleanly,', 'With steady focus,'][
-    (recent90DayLogs.length + seedOffset) % 5
-  ];
-  const finalStep =
-    (CONCRETE_FIRST_STEPS[activityType] || CONCRETE_FIRST_STEPS.CS_TRACK)[
-      (recent90DayLogs.length + seedOffset) % 5
-    ];
-  const finalCloser =
-    (CLOSERS_BY_TONE[tone] || CLOSERS_BY_TONE.calm)[(recent90DayLogs.length * 3 + seedOffset) % 5];
+  // Natural multi-phrase fallback picking strictly an unused opening key & unique hash
+  const unusedLeads = LEAD_IN_PHRASES.filter((p) => !recentOpeningKeys.has(extractOpeningKey(p)));
+  const leadPool = unusedLeads.length > 0 ? unusedLeads : LEAD_IN_PHRASES;
+  const stepPool = CONCRETE_FIRST_STEPS[activityType] || CONCRETE_FIRST_STEPS.CS_TRACK;
+  const closerPool = CLOSERS_BY_TONE[tone] || CLOSERS_BY_TONE.calm;
+  const sAOptions = ['Right now,', 'This minute,', 'Before anything else,', 'Today cleanly,', 'With steady focus,'];
 
-  const guaranteed = sanitizeMotivationTypography(
-    `${saltLead} ${sA.toLowerCase()} ${ACTIVITY_LABELS[activityType] || 'today’s plan'} still counts for you, Michael. ${finalStep} ${finalCloser}`
-  );
+  let guaranteed = '';
+  for (let fbIdx = 0; fbIdx < leadPool.length * sAOptions.length; fbIdx += 1) {
+    const pickIdx = recent90DayLogs.length + seedOffset + fbIdx;
+    const saltLead = leadPool[pickIdx % leadPool.length];
+    const sA = sAOptions[(pickIdx + fbIdx) % sAOptions.length];
+    const finalStep = stepPool[(pickIdx + fbIdx * 3) % stepPool.length];
+    const finalCloser = closerPool[(pickIdx * 3 + fbIdx * 5) % closerPool.length];
+    const candidate = sanitizeMotivationTypography(
+      `${saltLead} ${sA.toLowerCase()} ${ACTIVITY_LABELS[activityType] || 'today’s plan'} still counts for you, Michael. ${finalStep} ${finalCloser}`
+    );
+    if (!recent90DayHashes.has(computeTextHash(candidate))) {
+      guaranteed = candidate;
+      break;
+    }
+  }
+  if (!guaranteed) {
+    const saltLead = leadPool[(recent90DayLogs.length + seedOffset) % leadPool.length];
+    guaranteed = sanitizeMotivationTypography(
+      `${saltLead} ${ACTIVITY_LABELS[activityType] || 'today’s plan'} still counts for you, Michael. ${stepPool[0]} ${closerPool[0]}`
+    );
+  }
 
   return {
     text: guaranteed,

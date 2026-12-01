@@ -138,16 +138,21 @@ describe('P10 Security & Performance: IDOR Isolation, Hardened Headers, Secret L
     });
     assert.equal(getFile.status, 404, `Expected 404 for cross-user Reading file, got ${getFile.status}`);
 
-    // 3. User B's Motivation Vault listing never leaks User A's entries
+    // 3. Removed Motivation Vault route returns 404 & User B /why never leaks User A entries
     const getVault = await fetch(`${baseUrl}/api/v1/motivation/vault`, {
       headers: { Authorization: `Bearer ${tokenB}` },
     });
-    assert.equal(getVault.status, 200);
-    const vaultJson = await getVault.json();
+    assert.equal(getVault.status, 404);
+
+    const getWhy = await fetch(`${baseUrl}/api/v1/motivation/why`, {
+      headers: { Authorization: `Bearer ${tokenB}` },
+    });
+    assert.equal(getWhy.status, 200);
+    const whyJson = await getWhy.json();
     assert.equal(
-      JSON.stringify(vaultJson).includes(String(vaultA._id)),
+      JSON.stringify(whyJson).includes(String(vaultA._id)),
       false,
-      'User B must never see User A vault entries'
+      'User B must never see User A motivation entries'
     );
   });
 

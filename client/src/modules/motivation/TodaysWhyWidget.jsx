@@ -174,7 +174,7 @@ export default function TodaysWhyWidget() {
             data-testid="todays-why-motivate-me-btn"
             disabled={sending}
             onClick={handleMotivateMe}
-            className="w-full h-full min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full h-full min-h-[44px] px-1.5 sm:px-3 inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-[11px] sm:text-xs font-semibold disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
           >
             <Send className="w-3.5 h-3.5 shrink-0" />
             <span>
@@ -186,7 +186,7 @@ export default function TodaysWhyWidget() {
             type="button"
             data-testid="todays-why-next-btn"
             onClick={handleNextWhy}
-            className="w-full h-full min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full h-full min-h-[44px] px-1.5 sm:px-3 inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[11px] sm:text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer whitespace-nowrap"
             title="Show next personal why anchor"
           >
             <RefreshCw className="w-3.5 h-3.5 shrink-0" />
@@ -196,7 +196,7 @@ export default function TodaysWhyWidget() {
           <Link
             to="/settings#telegram"
             data-testid="todays-why-telegram-link"
-            className="w-full h-full min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors no-underline whitespace-nowrap"
+            className="w-full h-full min-h-[44px] px-1.5 sm:px-3 inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[11px] sm:text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors no-underline whitespace-nowrap"
           >
             <Flame className="w-3.5 h-3.5 shrink-0 text-[var(--accent)]" />
             <span>Telegram</span>

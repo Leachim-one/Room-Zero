@@ -1,0 +1,128 @@
+{
+  "phase": "after",
+  "baseUrl": "http://localhost:5175",
+  "viewports": {
+    "360": {
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "horizontalOverflow": false,
+      "hasLockBadge": false,
+      "hasBellButton": false,
+      "copyTextAlign": "left",
+      "whyCardTextPreview": "Today's Why\n\nBuild real skill every day so your family rests well and your name carries strength.\n\nMotivate me\nNext why\nTelegram",
+      "btnBoxes": [
+        {
+          "sel": "[data-testid=\"todays-why-motivate-me-btn\"]",
+          "width": 87,
+          "height": 44,
+          "top": 614
+        },
+        {
+          "sel": "[data-testid=\"todays-why-next-btn\"], [data-testid=\"todays-why-refresh-btn\"]",
+          "width": 87,
+          "height": 44,
+          "top": 614
+        },
+        {
+          "sel": "[data-testid=\"todays-why-telegram-link\"], [data-testid=\"todays-why-manage-link\"]",
+          "width": 87,
+          "height": 44,
+          "top": 614
+        }
+      ]
+    },
+    "768": {
+      "innerWidth": 768,
+      "scrollWidth": 762,
+      "horizontalOverflow": false,
+      "hasLockBadge": false,
+      "hasBellButton": false,
+      "copyTextAlign": "justify",
+      "whyCardTextPreview": "Today's Why\n\nBuild real skill every day so your family rests well and your name carries strength.\n\nMotivate me\nNext why\nTelegram",
+      "btnBoxes": [
+        {
+          "sel": "[data-testid=\"todays-why-motivate-me-btn\"]",
+          "width": 172,
+          "height": 44,
+          "top": 380
+        },
+        {
+          "sel": "[data-testid=\"todays-why-next-btn\"], [data-testid=\"todays-why-refresh-btn\"]",
+          "width": 172,
+          "height": 44,
+          "top": 434
+        },
+        {
+          "sel": "[data-testid=\"todays-why-telegram-link\"], [data-testid=\"todays-why-manage-link\"]",
+          "width": 172,
+          "height": 44,
+          "top": 488
+        }
+      ]
+    },
+    "1280": {
+      "innerWidth": 1280,
+      "scrollWidth": 1274,
+      "horizontalOverflow": false,
+      "hasLockBadge": false,
+      "hasBellButton": false,
+      "copyTextAlign": "justify",
+      "whyCardTextPreview": "Today's Why\n\nBuild real skill every day so your family rests well and your name carries strength.\n\nMotivate me\nNext why\nTelegram",
+      "btnBoxes": [
+        {
+          "sel": "[data-testid=\"todays-why-motivate-me-btn\"]",
+          "width": 172,
+          "height": 44,
+          "top": 320
+        },
+        {
+          "sel": "[data-testid=\"todays-why-next-btn\"], [data-testid=\"todays-why-refresh-btn\"]",
+          "width": 172,
+          "height": 44,
+          "top": 374
+        },
+        {
+          "sel": "[data-testid=\"todays-why-telegram-link\"], [data-testid=\"todays-why-manage-link\"]",
+          "width": 172,
+          "height": 44,
+          "top": 428
+        }
+      ]
+    },
+    "1920": {
+      "innerWidth": 1920,
+      "scrollWidth": 1914,
+      "horizontalOverflow": false,
+      "hasLockBadge": false,
+      "hasBellButton": false,
+      "copyTextAlign": "justify",
+      "whyCardTextPreview": "Today's Why\n\nBuild real skill every day so your family rests well and your name carries strength.\n\nMotivate me\nNext why\nTelegram",
+      "btnBoxes": [
+        {
+          "sel": "[data-testid=\"todays-why-motivate-me-btn\"]",
+          "width": 172,
+          "height": 44,
+          "top": 320
+        },
+        {
+          "sel": "[data-testid=\"todays-why-next-btn\"], [data-testid=\"todays-why-refresh-btn\"]",
+          "width": 172,
+          "height": 44,
+          "top": 374
+        },
+        {
+          "sel": "[data-testid=\"todays-why-telegram-link\"], [data-testid=\"todays-why-manage-link\"]",
+          "width": 172,
+          "height": 44,
+          "top": 428
+        }
+      ]
+    }
+  },
+  "afterAssertions": {
+    "motivationRouteRedirectedTo": "/",
+    "motivateClickStatus": 200,
+    "whyTextChangedInApp": true,
+    "whyCardAfterClickPreview": "Today's Why\n\nBuild real skill every day so your family rests well and your name carries strength.\n\nSent to Telegram ✓\nSent ✓\nNext why\nTelegram"
+  }
+}

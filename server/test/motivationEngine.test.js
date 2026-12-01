@@ -18,6 +18,8 @@ import {
   REPEAT_AVOIDANCE_MS,
   NEUTRAL_LOCKSCREEN_BODY,
   HEAVY_SUPPORT_MESSAGE,
+  ensureUserMotivationSeeded,
+  recordMotivationFeedback,
   isMotivationQuietHours,
   interpolateMotivationTokens,
   buildMotivationDeliveryPayloads,
@@ -319,10 +321,13 @@ describe('Phase 2: Motivation Engine (Selection, Privacy, Rest-Aware, Quiet Hour
     assert.equal(blocked.delivered, false);
     assert.equal(blocked.reason, 'engine_disabled');
 
-    const todayOff = await apiCall(token, '/motivation/today');
-    assert.equal(todayOff.status, 200);
-    assert.equal(todayOff.json.data.enabled, false);
-    assert.equal(todayOff.json.data.todayWhy, null);
+    const whyOff = await apiCall(token, '/motivation/why');
+    assert.equal(whyOff.status, 200);
+    assert.equal(whyOff.json.data.enabled, false);
+    assert.deepEqual(whyOff.json.data.whys, []);
+
+    const removedToday = await apiCall(token, '/motivation/today');
+    assert.equal(removedToday.status, 404);
 
     // Existing CS notification dispatch still uses '/cs' and exact title/body unchanged
     const csPush = [];
@@ -353,59 +358,34 @@ describe('Phase 2: Motivation Engine (Selection, Privacy, Rest-Aware, Quiet Hour
     assert.equal(csPush[0].url, '/cs');
   });
 
-  test('P2-06: Seed library (6 anchors + 40 messages), feedback weights, CRUD isolation & reversible migration 002', async () => {
+  test('P2-06: Seed library (6 anchors + 40 messages), feedback weights, removed routes 404 & reversible migration 002', async () => {
     assert.equal(SEED_WHY_ANCHORS.length, 6);
     assert.equal(SEED_MOTIVATION_MESSAGES.length, 40);
 
     const userA = await makeUser('crudA');
-    const userB = await makeUser('crudB');
     const tokenA = makeToken(userA._id);
-    const tokenB = makeToken(userB._id);
 
-    const anchorsRes = await apiCall(tokenA, '/motivation/anchors');
-    assert.equal(anchorsRes.status, 200);
-    assert.equal(anchorsRes.json.data.anchors.length, 6);
+    await ensureUserMotivationSeeded(userA._id);
+    const seededAnchors = await WhyAnchor.find({ userId: userA._id }).lean();
+    assert.equal(seededAnchors.length, 6);
+    const seededMsgs = await MotivationMessage.find({ userId: userA._id }).lean();
+    assert.equal(seededMsgs.length, 40);
 
-    const msgsRes = await apiCall(tokenA, '/motivation/messages');
-    assert.equal(msgsRes.status, 200);
-    assert.equal(msgsRes.json.data.messages.length, 40);
+    // Feedback weights still work via service helper
+    const msgId = seededMsgs[0]._id;
+    const baseWeight = computeMessageSelectionWeight(seededMsgs[0]);
+    const fbUp = await recordMotivationFeedback(userA._id, msgId, { action: 'up' });
+    assert.equal(fbUp.message.thumbs_up, 1);
+    assert.ok(computeMessageSelectionWeight(fbUp.message) > baseWeight);
 
-    // Create custom message & test thumbs up/down/more_like_this weight changes
-    const createdMsg = await apiCall(tokenA, '/motivation/messages', {
-      method: 'POST',
-      body: {
-        text: 'Ship clean code today, {name}.',
-        triggers: ['track_step'],
-        module: 'cs',
-        intensity: 2,
-        privacy: 'normal',
-      },
-    });
-    assert.equal(createdMsg.status, 201);
-    const msgId = createdMsg.json.data.message.id;
-    const baseWeight = computeMessageSelectionWeight(createdMsg.json.data.message);
+    const fbMore = await recordMotivationFeedback(userA._id, msgId, { action: 'more_like_this' });
+    assert.ok(fbMore.moduleWeights.some((w) => w.key === seededMsgs[0].module && w.weight > 1));
 
-    const fbUp = await apiCall(tokenA, `/motivation/messages/${msgId}/feedback`, {
-      method: 'POST',
-      body: { action: 'up' },
-    });
-    assert.equal(fbUp.status, 200);
-    assert.equal(fbUp.json.data.message.thumbs_up, 1);
-    assert.ok(computeMessageSelectionWeight(fbUp.json.data.message) > baseWeight);
-
-    const fbMore = await apiCall(tokenA, `/motivation/messages/${msgId}/feedback`, {
-      method: 'POST',
-      body: { action: 'more_like_this' },
-    });
-    assert.equal(fbMore.status, 200);
-    assert.ok(fbMore.json.data.moduleWeights.some((w) => w.key === 'cs' && w.weight > 1));
-
-    // User B cannot edit or delete User A's message (tenant isolation)
-    const crossEdit = await apiCall(tokenB, `/motivation/messages/${msgId}`, {
-      method: 'PUT',
-      body: { enabled: false },
-    });
-    assert.equal(crossEdit.status, 404);
+    // Legacy in-app endpoints all return 404
+    for (const removedPath of ['/motivation/anchors', '/motivation/messages', '/motivation/inbox', '/motivation/vault']) {
+      const res404 = await apiCall(tokenA, removedPath);
+      assert.equal(res404.status, 404, `Expected 404 for removed ${removedPath}, got ${res404.status}`);
+    }
 
     // Reversible migration 002 test on isolated prefixed test collections
     const prefix = `test_p2_${Date.now()}_`;
