@@ -119,18 +119,37 @@ export async function resolveIgboVoice({
     // Not cached yet
   }
 
-  // 3. Gemini Speech API (if GEMINI_API_KEY is configured)
+  // 3. Gemini Speech API (if GEMINI_API_KEY is configured), otherwise open Igbo TTS chain (Lingua Libre / soro-tts-ibo)
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey.length < 10) {
+    try {
+      const { synthesizeOrResolveIgboSpeech } = await import('../igbo-speech/igboSpeech.service.js');
+      const openRes = await synthesizeOrResolveIgboSpeech({ text });
+      if (openRes?.ok && openRes.audioUrl) {
+        return {
+          status: 'ready',
+          provider: openRes.source || 'soro-tts-ibo',
+          cached: Boolean(openRes.cached),
+          audioUrl: openRes.audioUrl,
+          playbackRate: speed <= 0.85 ? 0.75 : 1.0,
+          honestNote:
+            openRes.source === 'lingua_libre_native' || openRes.source === 'igbo_api_native'
+              ? 'Native Igbo speaker audio recording.'
+              : 'Open neural Igbo TTS (Shinzmann/soro-tts-ibo, cached locally). Verify nuanced tones with a native speaker.',
+        };
+      }
+    } catch {
+      // Fall through cleanly to honest client fallback
+    }
     return {
       status: 'fallback',
       provider: 'client_fallback',
       cached: false,
       audioUrl: null,
       playbackRate: speed <= 0.85 ? 0.75 : 1.0,
-      reason: 'GEMINI_API_KEY not configured on server',
+      reason: 'Open Igbo TTS temporarily unavailable',
       honestNote:
-        'No native audio or Gemini key configured. Use Upload Native Audio for real Igbo tones, or slow browser guidance with caution.',
+        'Upload Native Audio for real Igbo tones, or check browser speech support.',
     };
   }
 

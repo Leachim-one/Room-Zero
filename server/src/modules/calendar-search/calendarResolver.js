@@ -8,6 +8,7 @@ import { ProgressEvent } from '../../models/ProgressEvent.js';
 import { TrackCalendarEvent } from '../conquest/TrackCalendarEvent.model.js';
 import { TreasuryTransaction } from '../treasury/TreasuryTransaction.model.js';
 import { decryptTransactionDoc } from '../treasury/treasury.service.js';
+import { searchLedger, extractTopicSearchQuery } from '../../services/csMentorLedger.service.js';
 import { safeFetch } from '../security/safeFetch.js';
 
 const MONTHS = {
@@ -338,15 +339,73 @@ export async function searchCalendarUnified(
 
   const lower = q.toLowerCase();
 
-  // Tier 1: Internal items
-  const [calEvents, trackEvents, progressEvents, recentTx] = await Promise.all([
+  const cleanTopic = extractTopicSearchQuery(q);
+  const topicLower = cleanTopic.toLowerCase();
+
+  // Tier 1: Internal items + CS Track Ledger ("When did I learn X?")
+  const [calEvents, trackEvents, progressEvents, recentTx, csLedgerRes] = await Promise.all([
     CalendarEvent.find({ userId }).sort({ date: -1 }).limit(200).lean(),
     TrackCalendarEvent.find({ userId }).sort({ date: -1 }).limit(200).lean(),
     ProgressEvent.find({ userId }).sort({ date: -1 }).limit(250).lean(),
     TreasuryTransaction.find({ userId }).sort({ date: -1 }).limit(200).lean(),
+    searchLedger(userId, { query: cleanTopic }).catch(() => ({ matchingDates: [], sessions: [], ledgerHighlights: [] })),
   ]);
 
   const internal = [];
+  const csLedgerItems = [];
+  const csSeenKeys = new Set();
+
+  for (const sess of csLedgerRes?.sessions || []) {
+    const label = sess.topicName || sess.projectName || sess.milestone || 'CS Study Session';
+    const dKey = sess.localDate;
+    if (!dKey) continue;
+    const dedupeKey = `${dKey}:${label}`;
+    if (csSeenKeys.has(dedupeKey)) continue;
+    csSeenKeys.add(dedupeKey);
+    csLedgerItems.push({
+      id: `cs_sess:${sess._id}`,
+      source: 'cs_ledger',
+      sourceLabel: `CS (${sess.type || 'learning'})`,
+      title: label,
+      date: dKey,
+      note: sess.whatLearned || sess.mentorSummary || sess.milestone || '',
+    });
+  }
+
+  for (const hl of csLedgerRes?.ledgerHighlights || []) {
+    const matchedTopics = (hl.topicsStudied || []).filter((t) =>
+      fuzzyMatches(topicLower, `${t.topicName || ''} ${t.userNote || ''}`)
+    );
+    const matchedProjects = (hl.projectWork || []).filter((p) =>
+      fuzzyMatches(topicLower, `${p.projectName || ''} ${p.whatBuilt || ''}`)
+    );
+    for (const t of matchedTopics) {
+      const dedupeKey = `${hl.date}:${t.topicName}`;
+      if (csSeenKeys.has(dedupeKey)) continue;
+      csSeenKeys.add(dedupeKey);
+      csLedgerItems.push({
+        id: `cs_top:${hl.date}:${t._id || t.topicName}`,
+        source: 'cs_ledger',
+        sourceLabel: 'CS Topic Learned',
+        title: t.topicName || 'CS Topic',
+        date: hl.date,
+        note: t.userNote || t.mentorSummary || `${hl.hoursLearned || 0}h learned`,
+      });
+    }
+    for (const p of matchedProjects) {
+      const dedupeKey = `${hl.date}:${p.projectName}`;
+      if (csSeenKeys.has(dedupeKey)) continue;
+      csSeenKeys.add(dedupeKey);
+      csLedgerItems.push({
+        id: `cs_proj:${hl.date}:${p._id || p.projectName}`,
+        source: 'cs_ledger',
+        sourceLabel: 'CS Project Built',
+        title: p.projectName || 'CS Project',
+        date: hl.date,
+        note: p.whatBuilt || p.milestone || `${hl.hoursBuilt || 0}h built`,
+      });
+    }
+  }
 
   for (const ev of calEvents) {
     if (fuzzyMatches(lower, ev.title) || fuzzyMatches(lower, ev.category) || (ev.notes && ev.notes.toLowerCase().includes(lower))) {
@@ -375,15 +434,24 @@ export async function searchCalendarUnified(
   }
 
   for (const pe of progressEvents) {
-    const label = `${pe.module} ${pe.kind || ''}`;
-    if (fuzzyMatches(lower, label)) {
+    const extraTitle = pe.meta?.bookTitle || pe.meta?.title || '';
+    const label = `${pe.module} ${pe.kind || ''} ${extraTitle}`;
+    if (fuzzyMatches(topicLower, label) || fuzzyMatches(lower, label)) {
       internal.push({
         id: `act:${pe._id}`,
         source: 'internal',
-        sourceLabel: `Activity (${pe.module})`,
-        title: `${pe.module.toUpperCase()}: ${pe.kind || 'session'}`,
+        sourceLabel: pe.module === 'reading' ? 'Reading' : `Activity (${pe.module})`,
+        title:
+          pe.module === 'reading' && pe.meta?.bookTitle
+            ? `Read: ${pe.meta.bookTitle}`
+            : `${pe.module.toUpperCase()}: ${pe.kind || 'session'}`,
         date: pe.localDate || pe.date?.toISOString?.().slice(0, 10) || todayKey,
-        note: typeof pe.score === 'number' ? `Score ${pe.score}` : '',
+        note:
+          pe.module === 'reading'
+            ? `${pe.metrics?.minutesRead || Math.round((pe.durationSec || 0) / 60)}m · ${pe.metrics?.progressPct ?? 0}%`
+            : typeof pe.score === 'number'
+            ? `Score ${pe.score}`
+            : '',
       });
     }
   }
@@ -418,6 +486,7 @@ export async function searchCalendarUnified(
     allowExternal &&
     !dateJump &&
     internal.length === 0 &&
+    csLedgerItems.length === 0 &&
     feasts.length === 0 &&
     holidays.length === 0
   ) {
@@ -464,6 +533,13 @@ export async function searchCalendarUnified(
           note: 'Direct date jump',
         },
       ],
+    });
+  }
+  if (csLedgerItems.length > 0) {
+    groups.push({
+      id: 'cs_ledger',
+      label: 'CS Track Learning & Building',
+      items: csLedgerItems.slice(0, 12),
     });
   }
   if (internal.length > 0) {

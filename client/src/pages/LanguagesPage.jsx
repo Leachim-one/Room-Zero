@@ -3,11 +3,19 @@ import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../context/ToastContext';
+import { usePreferences } from '../context/PreferencesContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import LanguageDictionaryCatalogue from '../components/LanguageDictionaryCatalogue';
 import LanguageSpellingAndSrs from '../components/LanguageSpellingAndSrs';
 import FrenchWritingStudio from '../components/FrenchWritingStudio';
+import IgboSpeakButton from '../components/languages/IgboSpeakButton';
+import IgboLadderBanner from '../components/languages/IgboLadderBanner';
+import IgboListeningPanel from '../components/languages/IgboListeningPanel';
+import IgboVocabBankPanel from '../components/languages/IgboVocabBankPanel';
+import IgboShadowingPanel from '../components/languages/IgboShadowingPanel';
+import IgboStoriesDialoguesPanel from '../components/languages/IgboStoriesDialoguesPanel';
+import IgboConversationPanel from '../components/languages/IgboConversationPanel';
 
 const IgboStudioPanel = lazy(() => import('../modules/igbo-studio/IgboStudioPanel'));
 import {
@@ -31,16 +39,16 @@ import {
   BookOpen,
   Layers,
   RefreshCw,
+  MessageSquare,
+  Lock,
 } from 'lucide-react';
 
 const IGBO_LEVELS = [
-  { level: 1, name: 'Greetings & Respect' },
-  { level: 2, name: 'Introductions & Identity' },
-  { level: 3, name: 'Numbers & Market' },
-  { level: 4, name: 'Family & Kinship' },
-  { level: 5, name: 'Food & Kitchen' },
-  { level: 6, name: 'Verbs & Routine' },
-  { level: 7, name: 'Tones & Minimal Pairs' },
+  { level: 1, name: 'Core Words' },
+  { level: 2, name: 'Short Phrases' },
+  { level: 3, name: 'Everyday Sentences' },
+  { level: 4, name: 'Short Dialogues' },
+  { level: 5, name: 'Graded Stories' },
 ];
 
 const IGBO_DIACRITICS = ['ị', 'ọ', 'ụ', 'ṅ', 'á', 'à', 'é', 'è', 'í', 'ì', 'ó', 'ò', 'ú', 'ù'];
@@ -49,7 +57,7 @@ const FRENCH_ACCENTS = ['é', 'è', 'ê', 'à', 'â', 'ç', 'ô', 'û', 'ù', '�
 const VALID_LANGS = new Set(['ig', 'fr', 'en']);
 const VALID_FR_MODES = new Set(['write', 'spelling', 'dictation', 'catalogue']);
 const VALID_EN_MODES = new Set(['spelling', 'catalogue']);
-const VALID_IG_MODES = new Set(['shadowing', 'drills', 'bank', 'srs', 'studio']);
+const VALID_IG_MODES = new Set(['shadowing', 'listening', 'drills', 'bank', 'stories', 'conversation', 'srs', 'studio']);
 
 function getLanguagePrefStorageKey(userId) {
   return `rz_languages_last_state_${userId || 'anon'}`;
@@ -77,10 +85,12 @@ function writeSavedLanguageState(userId, nextState) {
 export const LanguagesPage = () => {
   const { user } = useAuth();
   const toast = useToast();
+  const { preferences, updatePreference } = usePreferences();
   const [searchParams, setSearchParams] = useSearchParams();
   const { isFeatureEnabled, saving: togglesSaving } = useFeatureToggles();
   const { isModuleEnabled } = useModuleRegistry();
   const igboStudioEnabled = isModuleEnabled('igbo_studio');
+  const showLegacyStudio = Boolean(preferences?.showLegacyIgboStudio);
 
   const igboEnabled = isFeatureEnabled('languages.igbo');
   const frenchEnabled = isFeatureEnabled('languages.french');
@@ -250,6 +260,7 @@ export const LanguagesPage = () => {
     streak: 0,
     itemsDueForReview: 0,
   });
+  const [igboLadder, setIgboLadder] = useState(null);
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -311,13 +322,27 @@ export const LanguagesPage = () => {
     }
   };
 
+  const fetchLadder = async () => {
+    try {
+      const res = await api.get('/languages/igbo/ladder');
+      setIgboLadder(res.data?.data || null);
+    } catch {
+      // non-fatal
+    }
+  };
+
   const fetchItems = async (level = activeIgboLevel) => {
     setIsLoadingItems(true);
     try {
       const res = await api.get(`/languages/igbo/items?level=${level}&limit=100`);
       const items = res.data.data.items || [];
       setIgboItems(items);
-      if (items.length > 0 && !selectedShadowItem) {
+      const speakable = items.filter((i) => i.type !== 'dialogue' && i.type !== 'story');
+      if (speakable.length > 0) {
+        setSelectedShadowItem((prev) =>
+          prev && speakable.some((i) => i._id === prev._id) ? prev : speakable[0]
+        );
+      } else if (items.length > 0) {
         setSelectedShadowItem(items[0]);
       }
     } catch {
@@ -399,6 +424,7 @@ export const LanguagesPage = () => {
     if (togglesSaving) return;
     if (igboEnabled) {
       fetchTelemetry();
+      fetchLadder();
       fetchItems(activeIgboLevel);
       fetchIgboSrs();
       if (igboMode === 'drills') {
@@ -664,6 +690,7 @@ export const LanguagesPage = () => {
         durationMs,
       });
       fetchTelemetry();
+      fetchLadder();
       fetchIgboSrs();
     } catch {
       // non-fatal
@@ -902,23 +929,6 @@ export const LanguagesPage = () => {
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-[12px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] max-w-full">
               <button
                 type="button"
-                data-testid="ig-mode-shadowing"
-                aria-pressed={igboMode === 'shadowing'}
-                onClick={() => {
-                  clearQueryParamsIfPresent();
-                  setIgboMode('shadowing');
-                }}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                  igboMode === 'shadowing'
-                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Mic className="w-4 h-4 shrink-0" />
-                <span>Shadowing</span>
-              </button>
-              <button
-                type="button"
                 data-testid="ig-mode-drills"
                 aria-pressed={igboMode === 'drills'}
                 onClick={() => {
@@ -937,6 +947,40 @@ export const LanguagesPage = () => {
               </button>
               <button
                 type="button"
+                data-testid="ig-mode-listening"
+                aria-pressed={igboMode === 'listening'}
+                onClick={() => {
+                  clearQueryParamsIfPresent();
+                  setIgboMode('listening');
+                }}
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
+                  igboMode === 'listening'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Headphones className="w-4 h-4 shrink-0" />
+                <span>Listening</span>
+              </button>
+              <button
+                type="button"
+                data-testid="ig-mode-shadowing"
+                aria-pressed={igboMode === 'shadowing'}
+                onClick={() => {
+                  clearQueryParamsIfPresent();
+                  setIgboMode('shadowing');
+                }}
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
+                  igboMode === 'shadowing'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <Mic className="w-4 h-4 shrink-0" />
+                <span>Shadowing</span>
+              </button>
+              <button
+                type="button"
                 data-testid="ig-mode-bank"
                 aria-pressed={igboMode === 'bank'}
                 onClick={() => {
@@ -950,9 +994,47 @@ export const LanguagesPage = () => {
                 }`}
               >
                 <BookOpen className="w-4 h-4 shrink-0" />
-                <span>
-                  <span className="sr-only">Vocabulary </span>Bank ({igboItems.length})
-                </span>
+                <span>Vocab Bank ({igboItems.length})</span>
+              </button>
+              <button
+                type="button"
+                data-testid="ig-mode-stories"
+                aria-pressed={igboMode === 'stories'}
+                onClick={() => {
+                  clearQueryParamsIfPresent();
+                  const targetStoryLevel = activeIgboLevel >= 4 ? activeIgboLevel : 4;
+                  const unlocked =
+                    igboLadder?.levels?.find((l) => l.level === targetStoryLevel)?.unlocked !== false;
+                  if (unlocked && activeIgboLevel < 4) {
+                    setActiveIgboLevel(targetStoryLevel);
+                  }
+                  setIgboMode('stories');
+                }}
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
+                  igboMode === 'stories'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>Stories &amp; Dialogues</span>
+              </button>
+              <button
+                type="button"
+                data-testid="ig-mode-conversation"
+                aria-pressed={igboMode === 'conversation'}
+                onClick={() => {
+                  clearQueryParamsIfPresent();
+                  setIgboMode('conversation');
+                }}
+                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
+                  igboMode === 'conversation'
+                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <MessageSquare className="w-4 h-4 shrink-0" />
+                <span>Conversation</span>
               </button>
               <button
                 type="button"
@@ -970,11 +1052,9 @@ export const LanguagesPage = () => {
                 }`}
               >
                 <Brain className="w-4 h-4 shrink-0" />
-                <span>
-                  <span className="sr-only">Personal Igbo </span>SRS ({igboSrsQueue.dueCount} due)
-                </span>
+                <span>SRS ({igboSrsQueue.dueCount} due)</span>
               </button>
-              {igboStudioEnabled && (
+              {igboStudioEnabled && showLegacyStudio && (
                 <button
                   type="button"
                   data-testid="ig-mode-studio"
@@ -990,27 +1070,41 @@ export const LanguagesPage = () => {
                   }`}
                 >
                   <Layers className="w-4 h-4 shrink-0" />
-                  <span>Igbo Studio</span>
+                  <span>Legacy Studio</span>
                 </button>
               )}
             </div>
 
-            <div className="grid grid-cols-7 gap-1.5 text-xs font-mono">
-              {IGBO_LEVELS.map((lvl) => (
-                <button
-                  key={lvl.level}
-                  type="button"
-                  title={lvl.name}
-                  onClick={() => setActiveIgboLevel(lvl.level)}
-                  className={`min-h-[44px] min-w-[44px] rounded-[10px] text-xs font-semibold tabular-nums transition-colors ${
-                    activeIgboLevel === lvl.level
-                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
-                      : 'bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                  }`}
-                >
-                  L{lvl.level}
-                </button>
-              ))}
+            <div className="grid grid-cols-5 gap-1.5 text-xs font-mono">
+              {IGBO_LEVELS.map((lvl) => {
+                const ladderLvl = igboLadder?.levels?.find((x) => x.level === lvl.level);
+                const locked = ladderLvl ? !ladderLvl.unlocked : false;
+                return (
+                  <button
+                    key={lvl.level}
+                    type="button"
+                    disabled={locked}
+                    title={locked ? `Locked: ${ladderLvl?.unlockRuleText || ''}` : lvl.name}
+                    onClick={() => {
+                      if (locked) return;
+                      setActiveIgboLevel(lvl.level);
+                      if (lvl.level >= 4 && igboMode === 'shadowing') {
+                        setIgboMode('stories');
+                      }
+                    }}
+                    className={`min-h-[44px] min-w-[44px] px-2 rounded-[10px] text-xs font-semibold tabular-nums transition-colors inline-flex items-center justify-center gap-1 ${
+                      activeIgboLevel === lvl.level
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)]'
+                        : locked
+                        ? 'bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-tertiary)] opacity-60 cursor-not-allowed'
+                        : 'bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <span>L{lvl.level}</span>
+                    {locked && <Lock className="w-3 h-3" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1081,6 +1175,18 @@ export const LanguagesPage = () => {
             </div>
           </div>
 
+          {/* 5-Stage Graded Difficulty Ladder Banner */}
+          <IgboLadderBanner
+            ladder={igboLadder}
+            activeLevel={activeIgboLevel}
+            onSelectLevel={(lvl) => {
+              setActiveIgboLevel(lvl);
+              if (lvl >= 4 && igboMode === 'shadowing') {
+                setIgboMode('stories');
+              }
+            }}
+          />
+
           <div className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--info-soft)] text-[var(--text-primary)] text-xs sm:text-sm">
             <button
               type="button"
@@ -1089,7 +1195,7 @@ export const LanguagesPage = () => {
             >
               <span className="flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 shrink-0" />
-                <span>Native Audio &amp; Pitch Constraint</span>
+                <span>Igbo Audio, Tones &amp; Open Speech Stack</span>
               </span>
               <ChevronDown
                 className={`w-4 h-4 transition-transform shrink-0 ${showPitchNote ? 'rotate-180' : ''}`}
@@ -1097,181 +1203,45 @@ export const LanguagesPage = () => {
             </button>
             {showPitchNote && (
               <p className="px-4 pb-3.5 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)] pt-2.5">
-                Igbo is a tone language (High, Low, Downstep). Browser speech synthesis cannot
-                correctly evaluate or synthesize Igbo tonal inflections. We use native reference
-                audio, browser recording comparisons, and self-evaluated pitch ratings (1-5) to feed
-                the SuperMemo-2 adaptive engine honestly.
+                Igbo is tonal (High, Low, Downstep) and sub-dotted vowels (ị, ọ, ụ, ṅ) alter meaning.
+                Room Zero plays native Igbo recordings first (Lingua Libre / Igbo API when configured) and falls back to open neural Igbo TTS (Shinzmann/soro-tts-ibo) with pitch-preserved 0.75x slow playback — never faking Igbo with an English voice.
               </p>
             )}
           </div>
 
-          {/* MODE 1: SHADOWING PRACTICE */}
-          {igboMode === 'shadowing' && selectedShadowItem && (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-mono text-[var(--text-secondary)]">
-                      Shadowing · Level {selectedShadowItem.level} ({selectedShadowItem.type})
-                    </span>
-                    {!selectedShadowItem.verified ? (
-                      <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--border-subtle)]">
-                        Unverified<span className="sr-only"> — Verify with Native Speaker</span>
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--success-soft)] text-[var(--success)] border border-[var(--border-subtle)]">
-                        Verified
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleAddIgboItemToSrs(selectedShadowItem)}
-                      className="min-h-[44px] px-3 py-1.5 rounded-[10px] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--accent)] hover:border-[var(--border-strong)] transition-colors"
-                    >
-                      + Personal SRS
-                    </button>
-                  </div>
-                  <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] mt-2">
-                    {selectedShadowItem.igbo}
-                  </h2>
-                  <p className="text-sm sm:text-base font-medium text-[var(--success)] mt-1">
-                    &ldquo;{selectedShadowItem.english}&rdquo;
-                  </p>
-                  {selectedShadowItem.notes && (
-                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                      Note: {selectedShadowItem.notes}
-                    </p>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!igboItems.length) return;
-                    const nextIdx =
-                      (igboItems.findIndex((i) => i._id === selectedShadowItem._id) + 1) %
-                      igboItems.length;
-                    setSelectedShadowItem(igboItems[nextIdx]);
-                    setRecordedAudioBlob(null);
-                    setRecordedAudioUrl(null);
-                  }}
-                  className="min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] flex items-center gap-1 shrink-0"
-                >
-                  <span>Next</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <div className="p-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2.5">
-                  <span className="text-xs font-semibold text-[var(--text-secondary)] block">
-                    1. Reference Native Audio
-                  </span>
-                  {selectedShadowItem.audioUrl ? (
-                    <audio
-                      ref={refAudioPlayerRef}
-                      src={selectedShadowItem.audioUrl}
-                      controls
-                      className="w-full h-11"
-                    />
-                  ) : (
-                    <div className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--warning-soft)] text-[var(--warning)] text-xs flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>No reference audio recorded yet for this item.</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[var(--text-secondary)] block">
-                      2. Your Shadowing Attempt
-                    </span>
-                    {isRecording && (
-                      <span className="text-xs font-semibold text-[var(--danger)] flex items-center gap-1.5 animate-pulse">
-                        <span className="w-2 h-2 rounded-full bg-[var(--danger)] inline-block" />
-                        Recording ({recordingSeconds}s)...
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    {!isRecording ? (
-                      <button
-                        type="button"
-                        onClick={startRecording}
-                        className="min-h-[44px] py-2 px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition-colors"
-                      >
-                        <Mic className="w-4 h-4 shrink-0" />
-                        <span>Record</span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={stopRecording}
-                        className="min-h-[44px] py-2 px-4 rounded-[10px] bg-[var(--danger)] text-[var(--accent-fg)] font-semibold text-xs sm:text-sm flex items-center gap-1.5 animate-pulse"
-                      >
-                        <Square className="w-4 h-4 fill-current shrink-0" />
-                        <span>Stop</span>
-                      </button>
-                    )}
-
-                    {recordedAudioUrl && (
-                      <audio
-                        ref={traineeAudioPlayerRef}
-                        src={recordedAudioUrl}
-                        controls
-                        className="flex-1 h-11 min-w-[160px]"
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-3">
-                <span className="text-xs font-semibold text-[var(--text-secondary)] block">
-                  3. Self-Rating on Tone &amp; Fluency (SM-2)
-                </span>
-                <div className="grid grid-cols-5 gap-2 text-xs">
-                  {[
-                    { val: 1, label: 'Struggling' },
-                    { val: 2, label: 'Approx.' },
-                    { val: 3, label: 'Good' },
-                    { val: 4, label: 'Confident' },
-                    { val: 5, label: 'Native' },
-                  ].map((rate) => (
-                    <button
-                      key={rate.val}
-                      type="button"
-                      onClick={() => setShadowRating(rate.val)}
-                      className={`min-h-[52px] p-2 rounded-[10px] border text-center transition-colors ${
-                        shadowRating === rate.val
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                      }`}
-                    >
-                      <span className="block font-mono font-bold text-sm tabular-nums">{rate.val}</span>
-                      <span className="text-xs block truncate">{rate.label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="button"
-                    disabled={isSubmittingRating}
-                    onClick={handleSaveShadowing}
-                    className="min-h-[44px] py-2 px-5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-sm flex items-center gap-2 transition-colors"
-                  >
-                    <span>Commit Evaluation</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
-                  </button>
-                </div>
-              </div>
-            </div>
+          {/* MODE 1: SHADOWING PRACTICE (5.4 ASR Evaluation + Model Audio) */}
+          {igboMode === 'shadowing' && (
+            <IgboShadowingPanel
+              item={selectedShadowItem}
+              onNextItem={() => {
+                const speakable = igboItems.filter((i) => i.type !== 'dialogue' && i.type !== 'story');
+                const pool = speakable.length ? speakable : igboItems;
+                if (!pool.length) return;
+                const nextIdx = (pool.findIndex((i) => i._id === selectedShadowItem?._id) + 1) % pool.length;
+                setSelectedShadowItem(pool[nextIdx]);
+              }}
+              onAddToSrs={handleAddIgboItemToSrs}
+              onSavedShadowing={() => {
+                fetchTelemetry();
+                fetchLadder();
+                fetchIgboSrs();
+              }}
+            />
           )}
 
-          {/* MODE 2: IGBO CRUCIBLE DRILLS */}
+          {/* MODE 1B: LISTENING DICTATION EXERCISE (5.2) */}
+          {igboMode === 'listening' && (
+            <IgboListeningPanel
+              level={activeIgboLevel}
+              onCompleted={() => {
+                fetchTelemetry();
+                fetchLadder();
+                fetchIgboSrs();
+              }}
+            />
+          )}
+
+          {/* MODE 2: IGBO CRUCIBLE DRILLS (5.7 Keep exact behavior, wire shared IgboSpeakButton) */}
           {igboMode === 'drills' && (
             <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-4">
               <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-3 text-xs sm:text-sm overflow-x-auto no-scrollbar">
@@ -1336,17 +1306,13 @@ export const LanguagesPage = () => {
                         <div className="font-display text-2xl font-semibold text-[var(--text-primary)]">
                           &ldquo;{activeDrillData.questions[currentDrillIdx].igboText}&rdquo;
                         </div>
-                        {activeDrillData.questions[currentDrillIdx].audioUrl ? (
-                          <audio
-                            src={activeDrillData.questions[currentDrillIdx].audioUrl}
-                            controls
-                            className="mx-auto"
+                        <div className="flex justify-center">
+                          <IgboSpeakButton
+                            text={activeDrillData.questions[currentDrillIdx].igboText}
+                            itemId={activeDrillData.questions[currentDrillIdx].itemId}
+                            label="Play Igbo"
                           />
-                        ) : (
-                          <span className="text-xs text-[var(--warning)] font-medium block">
-                            No recorded reference audio yet
-                          </span>
-                        )}
+                        </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                           {activeDrillData.questions[currentDrillIdx].choices.map((choice, i) => (
@@ -1377,6 +1343,14 @@ export const LanguagesPage = () => {
                       <div className="space-y-3.5">
                         <div className="font-display text-xl font-semibold text-[var(--text-primary)]">
                           &ldquo;{activeDrillData.questions[currentDrillIdx].promptEnglish}&rdquo;
+                        </div>
+                        <div className="flex justify-center">
+                          <IgboSpeakButton
+                            text={activeDrillData.questions[currentDrillIdx].expectedIgbo}
+                            itemId={activeDrillData.questions[currentDrillIdx].itemId}
+                            compact
+                            label="Hear Igbo Hint"
+                          />
                         </div>
 
                         <input
@@ -1419,6 +1393,14 @@ export const LanguagesPage = () => {
                       <div className="space-y-3.5">
                         <div className="font-display text-lg font-semibold text-[var(--text-primary)]">
                           &ldquo;{activeDrillData.questions[currentDrillIdx].english}&rdquo;
+                        </div>
+                        <div className="flex justify-center">
+                          <IgboSpeakButton
+                            text={activeDrillData.questions[currentDrillIdx].expectedSentence}
+                            itemId={activeDrillData.questions[currentDrillIdx].itemId}
+                            compact
+                            label="Hear Target"
+                          />
                         </div>
 
                         <div className="min-h-[56px] p-3 rounded-[10px] border border-dashed border-[var(--border-default)] bg-[var(--bg-inset)] flex items-center justify-center gap-2 flex-wrap">
@@ -1490,19 +1472,29 @@ export const LanguagesPage = () => {
                             : 'border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)]'
                         }`}
                       >
-                        <div className="flex items-center gap-2 font-semibold mb-1">
-                          {drillFeedback.isCorrect ? (
-                            <CheckCircle2 className="w-4 h-4 shrink-0" />
-                          ) : (
-                            <XCircle className="w-4 h-4 shrink-0" />
-                          )}
-                          <span>
-                            {drillFeedback.isCorrect
-                              ? drillFeedback.tonesMissing
-                                ? 'Accepted (Tones Missing)'
-                                : 'Correct!'
-                              : 'Discrepancy'}
+                        <div className="flex items-center justify-between gap-2 font-semibold mb-1">
+                          <span className="flex items-center gap-2">
+                            {drillFeedback.isCorrect ? (
+                              <CheckCircle2 className="w-4 h-4 shrink-0" />
+                            ) : (
+                              <XCircle className="w-4 h-4 shrink-0" />
+                            )}
+                            <span>
+                              {drillFeedback.isCorrect
+                                ? drillFeedback.tonesMissing
+                                  ? 'Accepted (Tones Missing)'
+                                  : 'Correct!'
+                                : 'Discrepancy'}
+                            </span>
                           </span>
+                          <IgboSpeakButton
+                            compact
+                            text={
+                              activeDrillData.questions[currentDrillIdx].expectedIgbo ||
+                              activeDrillData.questions[currentDrillIdx].expectedSentence ||
+                              activeDrillData.questions[currentDrillIdx].igboText
+                            }
+                          />
                         </div>
                         <p className="text-[var(--text-primary)]">{drillFeedback.feedback}</p>
                         <div className="mt-3 flex justify-end">
@@ -1542,84 +1534,43 @@ export const LanguagesPage = () => {
             </div>
           )}
 
-          {/* MODE 3: VOCABULARY BANK */}
+          {/* MODE 3: VOCABULARY BANK (5.3 English -> Igbo Auto-Lookup, Packs & SRS Sync) */}
           {igboMode === 'bank' && (
-            <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[var(--shadow-sm)] space-y-3.5">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div>
-                  <h3 className="font-display font-semibold text-base text-[var(--text-primary)]">
-                    Level {activeIgboLevel} Vocabulary Bank
-                  </h3>
-                  <span className="text-xs sm:text-sm text-[var(--text-secondary)]">
-                    Add entries or queue phrases to your Personal SRS deck.
-                  </span>
-                </div>
+            <IgboVocabBankPanel
+              level={activeIgboLevel}
+              items={igboItems}
+              isLoading={isLoadingItems}
+              onItemsChanged={() => {
+                fetchItems(activeIgboLevel);
+                fetchIgboSrs();
+                fetchTelemetry();
+              }}
+              onAddToSrs={handleAddIgboItemToSrs}
+            />
+          )}
 
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(true)}
-                  className="min-h-[44px] py-2 px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] font-semibold text-xs sm:text-sm flex items-center gap-1.5"
-                >
-                  <Plus className="w-4 h-4 shrink-0" />
-                  <span>Add Item</span>
-                </button>
-              </div>
+          {/* MODE 3B: STORIES & DIALOGUES (5.5 Level 4 & Level 5) */}
+          {igboMode === 'stories' && (
+            <IgboStoriesDialoguesPanel
+              level={activeIgboLevel >= 4 ? activeIgboLevel : 4}
+              maxUnlockedLevel={igboLadder?.maxUnlockedLevel || 1}
+              onCompleted={() => {
+                fetchTelemetry();
+                fetchLadder();
+              }}
+            />
+          )}
 
-              <div className="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
-                {isLoadingItems ? (
-                  <p className="py-8 text-center text-sm text-[var(--text-secondary)]">Loading items...</p>
-                ) : (
-                  igboItems.map((item) => (
-                    <div key={item._id} className="py-3 flex items-center justify-between gap-2 text-xs sm:text-sm flex-wrap">
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-[var(--text-primary)]">{item.igbo}</span>
-                          {!item.verified ? (
-                            <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--warning-soft)] text-[var(--warning)]">
-                              Unverified<span className="sr-only"> — Verify with Native Speaker</span>
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[var(--success-soft)] text-[var(--success)]">
-                              Verified
-                            </span>
-                          )}
-                          <span className="text-xs text-[var(--text-tertiary)] capitalize">[{item.type}]</span>
-                        </div>
-                        <p className="text-[var(--text-secondary)]">&ldquo;{item.english}&rdquo;</p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        {item.audioUrl && (
-                          <button
-                            type="button"
-                            onClick={() => new Audio(item.audioUrl).play()}
-                            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--accent)]"
-                            title="Play Reference Audio"
-                            aria-label="Play Reference Audio"
-                          >
-                            <Volume2 className="w-4 h-4" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleAddIgboItemToSrs(item)}
-                          className="min-h-[44px] px-3 py-1.5 rounded-[10px] text-xs font-semibold border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--accent)] hover:border-[var(--border-strong)]"
-                        >
-                          + Personal SRS
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => toggleVerified(item)}
-                          className="min-h-[44px] px-3 py-1.5 rounded-[10px] text-xs font-medium border border-[var(--border-default)] bg-[var(--bg-inset)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-                        >
-                          {item.verified ? 'Mark Unverified' : 'Mark Verified'}
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+          {/* MODE 3C: LIVE IGBO CONVERSATION (5.6) */}
+          {igboMode === 'conversation' && (
+            <IgboConversationPanel
+              level={activeIgboLevel}
+              onSavedVocab={() => {
+                fetchItems(activeIgboLevel);
+                fetchIgboSrs();
+                fetchTelemetry();
+              }}
+            />
           )}
 
           {/* MODE 4: PERSONAL IGBO SM-2 SRS DECK */}
@@ -1653,9 +1604,12 @@ export const LanguagesPage = () => {
                     </span>
                   </div>
 
-                  <div className="text-center py-2 space-y-1">
+                  <div className="text-center py-2 space-y-2">
                     <div className="font-display text-xl font-semibold text-[var(--text-primary)]">
                       &ldquo;{igboSrsQueue.due[igboSrsIdx].translation || igboSrsQueue.due[igboSrsIdx].meaning || igboSrsQueue.due[igboSrsIdx].word}&rdquo;
+                    </div>
+                    <div className="flex justify-center">
+                      <IgboSpeakButton text={igboSrsQueue.due[igboSrsIdx].word} compact label="Hear Igbo" />
                     </div>
                   </div>
 
@@ -1678,6 +1632,11 @@ export const LanguagesPage = () => {
                         {igboSrsQueue.due[igboSrsIdx].spellingBreakdown && (
                           <div className="text-xs sm:text-sm font-mono text-[var(--text-secondary)]">
                             {igboSrsQueue.due[igboSrsIdx].spellingBreakdown}
+                          </div>
+                        )}
+                        {igboSrsQueue.due[igboSrsIdx].exampleSentence && (
+                          <div className="text-xs text-[var(--text-muted)]">
+                            {igboSrsQueue.due[igboSrsIdx].exampleSentence}
                           </div>
                         )}
                       </div>
@@ -1708,14 +1667,14 @@ export const LanguagesPage = () => {
                   <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {igboSrsQueue.totalSaved > 0
                       ? 'All saved Igbo SRS cards reviewed for now!'
-                      : 'No personal Igbo SRS cards yet.'}
+                      : 'No personal Igbo SRS cards yet. Words you add in Vocab Bank or miss in Drills appear here.'}
                   </p>
                 </div>
               )}
             </div>
           )}
 
-          {igboMode === 'studio' && igboStudioEnabled && (
+          {igboMode === 'studio' && igboStudioEnabled && showLegacyStudio && (
             <Suspense
               fallback={
                 <div className="p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm text-[var(--text-secondary)]">
@@ -1725,6 +1684,24 @@ export const LanguagesPage = () => {
             >
               <IgboStudioPanel />
             </Suspense>
+          )}
+
+          {igboStudioEnabled && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !showLegacyStudio;
+                  updatePreference('showLegacyIgboStudio', next);
+                  if (!next && igboMode === 'studio') setIgboMode('drills');
+                }}
+                className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] underline"
+              >
+                {showLegacyStudio
+                  ? 'Hide Legacy Igbo Studio (merged into Vocab Bank & Shadowing)'
+                  : 'Show Legacy Igbo Studio tab'}
+              </button>
+            </div>
           )}
         </div>
       )}

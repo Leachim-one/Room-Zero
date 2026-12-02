@@ -19,6 +19,7 @@ import {
   resolveIgboVoice,
   evaluateIgboPronunciation,
 } from '../src/modules/igbo-studio/igboVoiceProvider.service.js';
+import { shutdownIgboSpeechWorker } from '../src/modules/igbo-speech/igboSpeech.service.js';
 import { IgboShadowSentence } from '../src/modules/igbo-studio/IgboShadowSentence.model.js';
 import { IgboShadowHistory } from '../src/modules/igbo-studio/IgboShadowHistory.model.js';
 
@@ -37,6 +38,7 @@ describe('P7 Igbo Studio: 330+ Tone-Marked Bank, Deduplicated Shadowing, Mistake
   });
 
   after(async () => {
+    await shutdownIgboSpeechWorker();
     if (testUser?._id) {
       await IgboShadowHistory.deleteMany({ userId: testUser._id });
       await IgboShadowSentence.deleteMany({ userId: testUser._id });
@@ -128,8 +130,12 @@ describe('P7 Igbo Studio: 330+ Tone-Marked Bank, Deduplicated Shadowing, Mistake
       fingerprint: computeIgboFingerprint(`fallback_test_${Date.now()}`),
       speed: 0.75,
     });
-    assert.equal(fallback.status, 'fallback');
-    assert.equal(fallback.provider, 'client_fallback');
+    assert.ok(['ready', 'fallback'].includes(fallback.status), `Unexpected status: ${fallback.status}`);
+    if (fallback.status === 'ready') {
+      assert.match(fallback.audioUrl || '', /^\/api\/v1\/languages\/igbo\/audio\//);
+    } else {
+      assert.equal(fallback.provider, 'client_fallback');
+    }
 
     const pronFallback = await evaluateIgboPronunciation({
       targetIgbo: 'Ńdééwó',

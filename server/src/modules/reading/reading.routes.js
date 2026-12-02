@@ -22,6 +22,84 @@ import {
   deleteParsedChaptersCache,
 } from './readingStudy.service.js';
 import { TrackCalendarEvent } from '../conquest/TrackCalendarEvent.model.js';
+import { ProgressEvent } from '../../models/ProgressEvent.js';
+import { toLocalDateString } from '../../services/progressEvents.service.js';
+
+/**
+ * Logs/updates one idempotent ProgressEvent per user + local date + book for Reading Calendar tracking.
+ */
+export async function recordDailyReadingCalendarActivity({
+  userId,
+  book,
+  addedSeconds = 0,
+  pagesReadDelta = 0,
+  chapterCompletedTitle = '',
+  timezone = 'Africa/Lagos',
+  eventDate = new Date(),
+}) {
+  if (!userId || !book?._id) return null;
+  const tz = timezone || 'Africa/Lagos';
+  const localDate = toLocalDateString(eventDate, tz);
+  const dedupeKey = `reading:${String(userId)}:${localDate}:${String(book._id)}`;
+  const incSec = Math.max(0, Math.round(Number(addedSeconds) || 0));
+  const incPages = Math.max(0, Math.round(Number(pagesReadDelta) || 0));
+
+  const existing = await ProgressEvent.findOne({ userId, dedupeKey });
+  if (existing) {
+    const nextDur = (existing.durationSec || 0) + incSec;
+    const prevPages = Number(existing.metrics?.pagesRead || 0);
+    const nextPages = Math.max(prevPages + incPages, Number(book.currentPage || 0));
+    const nextMinutes = Math.max(1, Math.round(nextDur / 60));
+    existing.durationSec = nextDur;
+    existing.date = eventDate;
+    existing.metrics = {
+      ...(existing.metrics || {}),
+      minutesRead: nextMinutes,
+      pagesRead: nextPages,
+      currentPage: book.currentPage || 1,
+      totalPages: book.totalPages || 1,
+      progressPct: Math.round(book.progressPct || 0),
+    };
+    existing.meta = {
+      ...(existing.meta || {}),
+      bookId: String(book._id),
+      bookTitle: book.title,
+      author: book.author || 'Unknown Author',
+      format: book.format,
+      ...(chapterCompletedTitle ? { lastChapter: chapterCompletedTitle } : {}),
+    };
+    await existing.save();
+    return existing;
+  }
+
+  const startSec = incSec > 0 ? incSec : 60;
+  return ProgressEvent.create({
+    userId,
+    module: 'reading',
+    page: '/reading',
+    kind: 'session_completed',
+    date: eventDate,
+    localDate,
+    timezone: tz,
+    durationSec: startSec,
+    passed: true,
+    metrics: {
+      minutesRead: Math.max(1, Math.round(startSec / 60)),
+      pagesRead: Math.max(incPages, Number(book.currentPage || 0)),
+      currentPage: book.currentPage || 1,
+      totalPages: book.totalPages || 1,
+      progressPct: Math.round(book.progressPct || 0),
+    },
+    meta: {
+      bookId: String(book._id),
+      bookTitle: book.title,
+      author: book.author || 'Unknown Author',
+      format: book.format,
+      ...(chapterCompletedTitle ? { lastChapter: chapterCompletedTitle } : {}),
+    },
+    dedupeKey,
+  });
+}
 
 const router = Router();
 const upload = multer({
@@ -419,6 +497,9 @@ router.patch('/books/:id/position', async (req, res, next) => {
       zoomLevel,
       fontSizePx,
     } = req.body || {};
+    const prevPage = book.currentPage || 1;
+    const prevPct = book.progressPct || 0;
+
     if (positionLocation !== undefined) book.positionLocation = String(positionLocation).slice(0, 500);
     if (currentChapterIndex !== undefined) book.currentChapterIndex = Math.max(0, Number(currentChapterIndex) || 0);
     if (currentPage !== undefined) book.currentPage = Math.max(1, Number(currentPage) || 1);
@@ -446,6 +527,17 @@ router.patch('/books/:id/position', async (req, res, next) => {
     }
     book.lastOpenedAt = new Date();
     await book.save();
+
+    if (sec > 0 || book.currentPage > prevPage || book.progressPct > prevPct) {
+      await recordDailyReadingCalendarActivity({
+        userId: req.user._id,
+        book,
+        addedSeconds: sec,
+        pagesReadDelta: Math.max(0, (book.currentPage || 1) - prevPage),
+        timezone: req.user?.timezone || 'Africa/Lagos',
+      }).catch(() => {});
+    }
+
     res.json({ success: true, data: serializeBook(book), readingSettings });
   } catch (err) {
     next(err);
@@ -495,14 +587,25 @@ router.post('/books/:id/highlights', async (req, res, next) => {
 
 router.post('/books/:id/chapters/:chapterIndex/complete', async (req, res, next) => {
   try {
+    const chIdx = Number(req.params.chapterIndex) || 0;
     const result = await completeChapterAndGenerateStudy({
       userId: req.user._id,
       bookId: req.params.id,
-      chapterIndex: Number(req.params.chapterIndex) || 0,
+      chapterIndex: chIdx,
       suppliedChapterText: req.body?.chapterText || '',
       forceRegenerate: Boolean(req.body?.forceRegenerate),
     });
     if (!result) return res.status(404).json({ success: false, message: 'Book not found.' });
+    const bookDoc = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id }).lean();
+    if (bookDoc) {
+      await recordDailyReadingCalendarActivity({
+        userId: req.user._id,
+        book: bookDoc,
+        addedSeconds: 0,
+        chapterCompletedTitle: bookDoc.chapters?.[chIdx]?.title || `Chapter ${chIdx + 1}`,
+        timezone: req.user?.timezone || 'Africa/Lagos',
+      }).catch(() => {});
+    }
     res.status(201).json({ success: true, data: result });
   } catch (err) {
     next(err);

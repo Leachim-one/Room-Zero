@@ -14,11 +14,30 @@ import {
 } from '../services/igbo.service.js';
 import { safeRecordProgressEvent } from '../services/progressEvents.service.js';
 import { IgboItem } from '../models/IgboItem.js';
+import { IgboConversation } from '../models/IgboConversation.js';
+import { MissedWord } from '../models/MissedWord.js';
 import { FrenchSentence } from '../models/FrenchSentence.js';
 import { Word } from '../models/Word.js';
 import { EnglishWord } from '../models/EnglishWord.js';
 import { DictionaryWord } from '../models/DictionaryWord.js';
 import { Attempt } from '../models/Attempt.js';
+import { env } from '../config/env.js';
+import {
+  synthesizeOrResolveIgboSpeech,
+  getCachedIgboAudioByKey,
+  transcribeIgboSpeech,
+} from '../modules/igbo-speech/igboSpeech.service.js';
+import { lookupEnglishToIgbo, buildLocalIgboLexicon } from '../modules/igbo-speech/igboDictionary.service.js';
+import {
+  getIgboLadderProgress,
+  generateListeningPrompt,
+  evaluateListeningSubmission,
+  gradeIgboStoryOrDialogue,
+  createOrStartConversation,
+  sendConversationTurn,
+  flagBadConversationReply,
+} from '../modules/igbo-speech/igboLearning.service.js';
+import { IGBO_CONVERSATION_SCENARIOS } from '../modules/igbo-speech/igboLadderSeed.data.js';
 import {
   getDynamicWords,
   lookupMeaningAndUseCase,
@@ -39,7 +58,7 @@ import {
  */
 export const listItems = asyncHandler(async (req, res) => {
   const { level, type, verified, search, page, limit } = req.query;
-  const result = await getIgboItems({ level, type, verified, search, page, limit });
+  const result = await getIgboItems({ level, type, verified, search, userId: req.user._id, page, limit });
 
   res.status(200).json({
     success: true,
@@ -51,23 +70,48 @@ export const listItems = asyncHandler(async (req, res) => {
  * POST /api/v1/languages/igbo/items
  */
 export const addItem = asyncHandler(async (req, res) => {
-  const { igbo, english, level, type, notes, audioUrl, verified, source } = req.body;
+  const {
+    igbo,
+    english,
+    level,
+    type,
+    partOfSpeech,
+    exampleIgbo,
+    exampleEnglish,
+    alternatives,
+    uncertaintyNote,
+    confidence,
+    pack,
+    notes,
+    audioUrl,
+    verified,
+    source,
+    addToSrs,
+  } = req.body;
 
   const item = await createIgboItem({
     igbo,
     english,
     level,
     type,
+    partOfSpeech,
+    exampleIgbo,
+    exampleEnglish,
+    alternatives,
+    uncertaintyNote,
+    confidence,
+    pack,
     notes,
     audioUrl,
-    verified: req.user.role === 'admin' ? Boolean(verified) : false, // Trainees default to unverified
+    verified: req.user.role === 'admin' ? Boolean(verified) : Boolean(verified && source === 'dictionary'),
     source: source || 'user',
     userId: req.user._id,
+    addToSrs: addToSrs !== false,
   });
 
   res.status(201).json({
     success: true,
-    message: 'Igbo item created successfully',
+    message: 'Igbo item added to Vocabulary Bank',
     data: item,
   });
 });
@@ -77,7 +121,7 @@ export const addItem = asyncHandler(async (req, res) => {
  */
 export const editItem = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const updated = await updateIgboItem(id, req.body);
+  const updated = await updateIgboItem(id, req.body, req.user._id, req.user.role);
 
   res.status(200).json({
     success: true,
@@ -103,11 +147,284 @@ export const removeItem = asyncHandler(async (req, res) => {
   }
 
   await IgboItem.findByIdAndDelete(id);
+  // Remove matching personal vocab_bank SRS card if the user deletes their own entry
+  if (item.userId) {
+    await MissedWord.deleteOne({
+      userId: req.user._id,
+      language: 'igbo',
+      normalizedWord: String(item.igbo || '').trim().toLowerCase(),
+      source: 'vocab_bank',
+    }).catch(() => {});
+  }
 
   res.status(200).json({
     success: true,
     message: 'Igbo item removed',
   });
+});
+
+/**
+ * GET /POST /api/v1/languages/igbo/speak
+ * Synthesizes or resolves cached Igbo pronunciation audio (preserving all tone marks & sub-dots).
+ */
+export const speakIgboPhrase = asyncHandler(async (req, res) => {
+  const rawText = req.body?.text ?? req.query?.text ?? '';
+  const itemId = req.body?.itemId ?? req.query?.itemId ?? null;
+  if (!String(rawText || '').trim()) {
+    throw ApiError.badRequest('text parameter is required');
+  }
+  const result = await synthesizeOrResolveIgboSpeech({ text: rawText, itemId });
+  res.status(result.ok ? 200 : 200).json({
+    success: Boolean(result.ok),
+    data: result,
+  });
+});
+
+/**
+ * GET /api/v1/languages/igbo/audio/:cacheKey
+ * Streams cached Igbo pronunciation audio cleanly from server disk cache.
+ */
+export const streamIgboCachedAudio = asyncHandler(async (req, res) => {
+  const hit = await getCachedIgboAudioByKey(req.params.cacheKey);
+  if (!hit) {
+    throw ApiError.notFound('Cached Igbo audio not found');
+  }
+  const mimeMap = {
+    '.wav': 'audio/wav',
+    '.mp3': 'audio/mpeg',
+    '.ogg': 'audio/ogg',
+  };
+  res.setHeader('Content-Type', mimeMap[hit.ext] || 'audio/wav');
+  res.setHeader('Cache-Control', 'private, max-age=86400');
+  res.sendFile(hit.filePath);
+});
+
+/**
+ * GET /api/v1/languages/igbo/vocab/lookup?english=...
+ */
+export const lookupIgboVocab = asyncHandler(async (req, res) => {
+  const q = String(req.query?.english || req.query?.q || '').trim();
+  if (!q) {
+    throw ApiError.badRequest('english query parameter is required');
+  }
+  const result = await lookupEnglishToIgbo(q);
+  res.status(200).json({ success: true, data: result });
+});
+
+/**
+ * GET /api/v1/languages/igbo/packs
+ * Exposes curated 330 tone-marked Igbo dictionary entries directly inside Vocabulary Bank.
+ */
+export const listIgboCuratedPacks = asyncHandler(async (req, res) => {
+  const { pack = 'all', search = '' } = req.query;
+  const { entries, packs } = buildLocalIgboLexicon();
+  let filtered = entries;
+  if (pack && pack !== 'all') {
+    filtered = filtered.filter((e) => e.pack === pack);
+  }
+  if (search && String(search).trim()) {
+    const q = String(search).trim().toLowerCase();
+    filtered = filtered.filter(
+      (e) =>
+        e.igbo.toLowerCase().includes(q) ||
+        e.english.toLowerCase().includes(q) ||
+        e.exampleIgbo.toLowerCase().includes(q)
+    );
+  }
+  res.status(200).json({
+    success: true,
+    data: {
+      packs,
+      items: filtered,
+      total: filtered.length,
+    },
+  });
+});
+
+/**
+ * GET /api/v1/languages/igbo/ladder
+ */
+export const getIgboLadder = asyncHandler(async (req, res) => {
+  const ladder = await getIgboLadderProgress(req.user._id, req.query?.unlockAll === '1');
+  res.status(200).json({ success: true, data: ladder });
+});
+
+/**
+ * GET /api/v1/languages/igbo/listening/prompt?level=1..5
+ */
+export const getIgboListeningPrompt = asyncHandler(async (req, res) => {
+  const { level = 1, exclude = '' } = req.query;
+  const excludeIds = String(exclude || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const prompt = await generateListeningPrompt({ userId: req.user._id, level, excludeIds });
+  res.status(200).json({ success: true, data: prompt });
+});
+
+/**
+ * POST /api/v1/languages/igbo/listening/check
+ */
+export const checkIgboListening = asyncHandler(async (req, res) => {
+  const result = await evaluateListeningSubmission({
+    userId: req.user._id,
+    itemId: req.body?.itemId,
+    expectedIgbo: req.body?.expectedIgbo,
+    english: req.body?.english || '',
+    submittedText: req.body?.submittedText || '',
+    usedHint: Boolean(req.body?.usedHint),
+    revealedAnswer: Boolean(req.body?.revealedAnswer),
+    level: req.body?.level || 1,
+    durationSec: req.body?.durationSec || 15,
+    userTz: req.user?.timezone || 'Africa/Lagos',
+  });
+  res.status(200).json({ success: true, data: result });
+});
+
+/**
+ * POST /api/v1/languages/igbo/shadowing/evaluate
+ * Transcribes trainee speech with fine-tuned Igbo ASR and evaluates pronunciation (approximate).
+ */
+export const evaluateIgboShadowingSpeech = asyncHandler(async (req, res) => {
+  if (!req.file?.buffer) {
+    throw ApiError.badRequest('Recorded audio file is required');
+  }
+  const { targetIgbo = '', targetEnglish = '', itemId = null, level = 1 } = req.body || {};
+  if (!String(targetIgbo).trim()) {
+    throw ApiError.badRequest('targetIgbo is required');
+  }
+
+  const evaluation = await transcribeIgboSpeech({
+    audioBuffer: req.file.buffer,
+    mimeType: req.file.mimetype || 'audio/webm',
+    targetIgbo,
+    targetEnglish,
+  });
+
+  if (!evaluation.ok) {
+    return res.status(200).json({
+      success: false,
+      data: evaluation,
+    });
+  }
+
+  // Record attempt telemetry for non-silent ASR checks
+  if (!evaluation.silent && req.user?._id) {
+    const score = Number(evaluation.approximateScore || 0);
+    await safeRecordProgressEvent(
+      req.user._id,
+      {
+        module: 'igbo',
+        page: '/languages',
+        kind: 'attempt',
+        durationSec: Math.max(2, Math.round(evaluation.durationSec || 4)),
+        passed: Boolean(evaluation.passed),
+        score,
+        metrics: { approximateScore: score, asrSource: evaluation.asrSource },
+        meta: { mode: 'shadowing_asr', itemId, level: Number(level) || 1, igbo: targetIgbo },
+      },
+      req.user?.timezone || 'Africa/Lagos'
+    );
+  }
+
+  res.status(200).json({
+    success: true,
+    data: evaluation,
+  });
+});
+
+/**
+ * POST /api/v1/languages/igbo/stories/:id/submit
+ */
+export const submitIgboStoryQuiz = asyncHandler(async (req, res) => {
+  const result = await gradeIgboStoryOrDialogue({
+    userId: req.user._id,
+    itemId: req.params.id,
+    answers: req.body?.answers || {},
+    durationSec: req.body?.durationSec || 45,
+    userTz: req.user?.timezone || 'Africa/Lagos',
+  });
+  res.status(200).json({ success: true, data: result });
+});
+
+/**
+ * GET /api/v1/languages/igbo/conversations
+ */
+export const listIgboConversations = asyncHandler(async (req, res) => {
+  const threads = await IgboConversation.find({ userId: req.user._id })
+    .sort({ updatedAt: -1 })
+    .limit(20)
+    .lean();
+  res.status(200).json({
+    success: true,
+    data: {
+      scenarios: IGBO_CONVERSATION_SCENARIOS,
+      conversations: threads,
+    },
+  });
+});
+
+/**
+ * POST /api/v1/languages/igbo/conversations
+ */
+export const startIgboConversation = asyncHandler(async (req, res) => {
+  const { scenario = 'greetings', level = 2 } = req.body || {};
+  const thread = await createOrStartConversation({ userId: req.user._id, scenario, level });
+  res.status(201).json({ success: true, data: thread });
+});
+
+/**
+ * POST /api/v1/languages/igbo/conversations/:id/message
+ * Supports both typed Igbo text and voice audio upload (transcribed via Igbo ASR).
+ */
+export const postIgboConversationMessage = asyncHandler(async (req, res) => {
+  let textToSend = String(req.body?.text || '').trim();
+  let inputMode = 'text';
+  let transcriptRaw = '';
+
+  if (req.file?.buffer) {
+    inputMode = 'voice';
+    const asr = await transcribeIgboSpeech({
+      audioBuffer: req.file.buffer,
+      mimeType: req.file.mimetype || 'audio/webm',
+    });
+    if (!asr.ok || asr.silent || !asr.transcript) {
+      return res.status(200).json({
+        success: false,
+        message: asr.error || 'Voice recording was too quiet or unclear to transcribe. Try speaking closer to the mic or typing.',
+        data: { asr },
+      });
+    }
+    textToSend = asr.transcript;
+    transcriptRaw = asr.transcript;
+  }
+
+  if (!textToSend) {
+    throw ApiError.badRequest('Either text or an audio recording is required.');
+  }
+
+  const turn = await sendConversationTurn({
+    userId: req.user._id,
+    conversationId: req.params.id,
+    userText: textToSend,
+    inputMode,
+    transcriptRaw,
+    level: req.body?.level,
+  });
+  res.status(200).json({ success: true, data: turn });
+});
+
+/**
+ * POST /api/v1/languages/igbo/conversations/:id/messages/:index/flag
+ */
+export const flagIgboConversationMessage = asyncHandler(async (req, res) => {
+  const updated = await flagBadConversationReply({
+    userId: req.user._id,
+    conversationId: req.params.id,
+    messageIndex: req.params.index,
+    reason: req.body?.reason || '',
+  });
+  res.status(200).json({ success: true, data: updated });
 });
 
 /**

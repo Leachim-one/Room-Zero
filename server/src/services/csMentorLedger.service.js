@@ -409,11 +409,28 @@ export async function getCalendarCsLedgerMap(userId, fromKey, toKey) {
 }
 
 /**
+ * Strips conversational question phrasing from "When did I learn X?" queries so topic/project matching works reliably.
+ */
+export function extractTopicSearchQuery(rawQuery = '') {
+  const cleaned = String(rawQuery || '')
+    .trim()
+    .replace(
+      /^(?:when\s+did\s+i\s+(?:learn|study|build|code|work\s+on|practice|read|complete|do)|what\s+day\s+did\s+i\s+(?:learn|study|build|read|do)|find\s+(?:days?\s+(?:for|on|about))?|show\s+me\s+(?:days?\s+(?:for|on|about))?|search\s+(?:for\s+)?)(?:\s+(?:the|a|an|about|on))?\s+/i,
+      ''
+    )
+    .replace(/[?"'“”]+$/g, '')
+    .replace(/^["'“”]+/g, '')
+    .trim();
+  return cleaned || String(rawQuery || '').trim();
+}
+
+/**
  * Search across ledgers & study sessions ("When did I learn X?" or filter by topic/project).
  */
 export async function searchLedger(userId, { query = '', topic = '', project = '', type = '', limit = 40 } = {}) {
   await migrateLegacyDayLogsForUser(userId);
-  const q = String(query || topic || project || '').trim();
+  const rawQ = String(query || topic || project || '').trim();
+  const q = extractTopicSearchQuery(rawQ);
   const sessionFilter = { userId };
   if (type && ['learning', 'building', 'reading', 'review'].includes(type)) {
     sessionFilter.type = type;

@@ -9,6 +9,7 @@ export const PROGRESS_MODULES = [
   'drills',
   'bodyweight',
   'cardio',
+  'reading',
 ];
 
 export const PROGRESS_KINDS = [

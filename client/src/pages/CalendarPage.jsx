@@ -10,7 +10,6 @@ import {
   ChevronRight,
   Layers,
   X,
-  Search,
   Sparkles,
   Plus,
   Globe,
@@ -18,6 +17,7 @@ import {
   Edit3,
   Trash2,
   Flag,
+  BookOpen,
 } from 'lucide-react';
 import api from '../api/axios';
 import { useNow } from '../context/NowContext';
@@ -31,6 +31,8 @@ import CalendarRemindersPanel, {
   CalendarObservancesModal,
 } from '../components/calendar/CalendarRemindersPanel';
 import CalendarSmartSearchBar from '../modules/calendar-search/CalendarSmartSearchBar';
+
+const HERO_POINTER_MODULES = new Set(['cs', 'bodyweight', 'languages']);
 
 const MODULE_META = {
   cs: {
@@ -73,7 +75,20 @@ const MODULE_META = {
     dot: 'bg-emerald-500',
     badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
   },
+  reading: {
+    label: 'Reading',
+    dot: 'bg-violet-500',
+    badge: 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)]',
+  },
 };
+
+function sortModulesHeroFirst(mods = []) {
+  return [...mods].sort((a, b) => {
+    const aHero = HERO_POINTER_MODULES.has(a) ? 0 : 1;
+    const bHero = HERO_POINTER_MODULES.has(b) ? 0 : 1;
+    return aHero - bHero;
+  });
+}
 
 const MODULE_KEYS = Object.keys(MODULE_META);
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -158,16 +173,18 @@ export const CalendarPage = () => {
   const { isModuleEnabled } = useModuleRegistry();
   const conquestEnabled = isModuleEnabled('conquest');
   const treasuryEnabled = isModuleEnabled('treasury');
+  const libraryEnabled = isModuleEnabled('library');
   const [showSpendingLayer, setShowSpendingLayer] = useState(true);
   const [spendingByDate, setSpendingByDate] = useState({});
-  const togglesSig = (effectiveDisabledFeatureIds || []).join(',');
+  const togglesSig = `${(effectiveDisabledFeatureIds || []).join(',')}|${libraryEnabled}`;
   const visibleModuleKeys = useMemo(
     () =>
       MODULE_KEYS.filter((mod) => {
+        if (mod === 'reading') return libraryEnabled;
         const fid = getFeatureIdForCalendarModule(mod);
         return !fid || isFeatureEnabled(fid);
       }),
-    [isFeatureEnabled]
+    [isFeatureEnabled, libraryEnabled]
   );
 
   const { epochMs: nowMs } = useNow(60000);
@@ -198,9 +215,7 @@ export const CalendarPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // CS Track Progress Ledger Search & Summaries (Section 3.11)
-  const [csSearchQuery, setCsSearchQuery] = useState('');
-  const [csSearchMatchDates, setCsSearchMatchDates] = useState(null);
+  // CS Track Progress Ledger Summaries (Section 3.11)
   const [csSummaries, setCsSummaries] = useState([]);
   const [selectedDayExtra, setSelectedDayExtra] = useState(null);
 
@@ -499,25 +514,6 @@ export const CalendarPage = () => {
     };
   }, [selectedDate]);
 
-  const handleCsLedgerSearch = async (e) => {
-    e.preventDefault();
-    if (!csSearchQuery.trim()) {
-      setCsSearchMatchDates(null);
-      return;
-    }
-    try {
-      const res = await api.get(`/cs-mentor/ledger/search?q=${encodeURIComponent(csSearchQuery)}`);
-      const dates = res.data?.data?.matchingDates || [];
-      setCsSearchMatchDates(dates);
-      if (dates.length > 0) {
-        setSelectedDate(dates[0]);
-        setCursorDate(dates[0]);
-      }
-    } catch {
-      setCsSearchMatchDates([]);
-    }
-  };
-
   const handleStepCursor = (direction) => {
     if (viewMode === 'week') {
       setCursorDate((prev) => addDaysKey(prev, direction * 7));
@@ -662,6 +658,7 @@ export const CalendarPage = () => {
         {visibleModuleKeys.map((mod) => {
           const meta = MODULE_META[mod];
           const isSelected = moduleFilter === mod;
+          const isHero = HERO_POINTER_MODULES.has(mod);
           return (
             <button
               key={mod}
@@ -674,14 +671,18 @@ export const CalendarPage = () => {
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
               }`}
             >
-              <span className={`w-2 h-2 rounded-full shrink-0 ${meta.dot}`} />
+              <span
+                className={`rounded-full shrink-0 ${meta.dot} ${
+                  isHero ? 'w-3 h-3 ring-1 ring-black/15 dark:ring-white/25' : 'w-2 h-2'
+                }`}
+              />
               <span>{meta.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Unified Calendar Search (P5: Internal items, Movable Feasts, NG/BJ Holidays, Dates, External) */}
+      {/* Unified Calendar Search (Internal items, CS "When did I learn X?", Reading, Feasts, Holidays, Dates, External) */}
       <CalendarSmartSearchBar
         todayKey={todayKey}
         onJumpToDate={(dateKey) => {
@@ -704,59 +705,6 @@ export const CalendarPage = () => {
           setShowEventModal(true);
         }}
       />
-
-      {/* CS Track Topic/Project Filter & "When did I learn X?" Search (Section 3.11) */}
-      <form
-        onSubmit={handleCsLedgerSearch}
-        className="flex flex-wrap items-center gap-2.5 p-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-      >
-        <div className="relative flex-1 w-full sm:w-auto min-w-[200px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-          <input
-            type="text"
-            data-testid="calendar-cs-search-input"
-            value={csSearchQuery}
-            onChange={(e) => setCsSearchQuery(e.target.value)}
-            placeholder='CS search: "When did I learn X?" or filter by topic/project...'
-            className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          />
-        </div>
-        <button
-          type="submit"
-          data-testid="calendar-cs-search-btn"
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold transition-colors"
-        >
-          Find Days
-        </button>
-        {csSearchMatchDates !== null && (
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
-            <span className="text-[var(--text-muted)]">Matched: {csSearchMatchDates.length}d</span>
-            {csSearchMatchDates.slice(0, 5).map((dKey) => (
-              <button
-                key={dKey}
-                type="button"
-                onClick={() => {
-                  setSelectedDate(dKey);
-                  setCursorDate(dKey);
-                }}
-                className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] font-semibold tabular-nums"
-              >
-                {dKey}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setCsSearchQuery('');
-                setCsSearchMatchDates(null);
-              }}
-              className="min-h-[44px] px-2.5 text-[var(--text-muted)] hover:text-[var(--danger)]"
-            >
-              Clear
-            </button>
-          </div>
-        )}
-      </form>
 
       {error && (
         <div className="p-4 rounded-xl border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)] text-xs">
@@ -866,13 +814,23 @@ export const CalendarPage = () => {
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-0.5">
-                        {(entry?.modules || []).slice(0, 4).map((m) => (
-                          <span
-                            key={m}
-                            className={`w-1.5 h-1.5 rounded-full ${MODULE_META[m]?.dot || 'bg-[var(--text-muted)]'}`}
-                          />
-                        ))}
+                      <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
+                        {sortModulesHeroFirst(entry?.modules || []).slice(0, 7).map((m) => {
+                          const isHero = HERO_POINTER_MODULES.has(m);
+                          return (
+                            <span
+                              key={m}
+                              title={MODULE_META[m]?.label || m}
+                              data-pointer-module={m}
+                              data-pointer-tier={isHero ? 'hero' : 'standard'}
+                              className={`rounded-full shrink-0 ${MODULE_META[m]?.dot || 'bg-[var(--text-muted)]'} ${
+                                isHero
+                                  ? 'w-3.5 h-2 sm:w-4 sm:h-2.5 ring-1 ring-black/15 dark:ring-white/25 shadow-xs'
+                                  : 'w-1.5 h-1.5'
+                              }`}
+                            />
+                          );
+                        })}
                         {entry?.csLedger?.hasLearning && (
                           <span
                             title="CS Learning Logged"
@@ -953,17 +911,26 @@ export const CalendarPage = () => {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      {(entry?.modules || []).map((m) => (
-                        <span
-                          key={m}
-                          className={`px-2 py-0.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${
-                            MODULE_META[m]?.badge || ''
-                          }`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${MODULE_META[m]?.dot || 'bg-current'}`} />
-                          {MODULE_META[m]?.label || m}
-                        </span>
-                      ))}
+                      {sortModulesHeroFirst(entry?.modules || []).map((m) => {
+                        const isHero = HERO_POINTER_MODULES.has(m);
+                        return (
+                          <span
+                            key={m}
+                            data-pointer-module={m}
+                            data-pointer-tier={isHero ? 'hero' : 'standard'}
+                            className={`px-2 py-0.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${
+                              MODULE_META[m]?.badge || ''
+                            }`}
+                          >
+                            <span
+                              className={`rounded-full shrink-0 ${MODULE_META[m]?.dot || 'bg-current'} ${
+                                isHero ? 'w-3 h-3 ring-1 ring-black/15 dark:ring-white/25' : 'w-1.5 h-1.5'
+                              }`}
+                            />
+                            {MODULE_META[m]?.label || m}
+                          </span>
+                        );
+                      })}
                       <span className="font-mono tabular-nums text-xs text-[var(--text-muted)]">
                         {count > 0
                           ? `${count} event${count === 1 ? '' : 's'} • ${formatDuration(entry?.totalDurationSec)}`
@@ -1020,13 +987,22 @@ export const CalendarPage = () => {
             data-testid="calendar-module-legend"
             className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap gap-3 text-xs text-[var(--text-secondary)]"
           >
-            {MODULE_KEYS.map((mod) => (
-              <div key={mod} className="flex items-center gap-1.5 tabular-nums">
-                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${MODULE_META[mod].dot}`} />
-                <span>{MODULE_META[mod].label}</span>
-                <span className="text-[var(--text-muted)] font-mono">({totalsByModule[mod] || 0})</span>
-              </div>
-            ))}
+            {visibleModuleKeys.map((mod) => {
+              const isHero = HERO_POINTER_MODULES.has(mod);
+              return (
+                <div key={mod} className="flex items-center gap-1.5 tabular-nums">
+                  <span
+                    className={`rounded-full shrink-0 ${MODULE_META[mod].dot} ${
+                      isHero ? 'w-3.5 h-3.5 ring-1 ring-black/15 dark:ring-white/25' : 'w-2 h-2'
+                    }`}
+                  />
+                  <span className={isHero ? 'font-semibold text-[var(--text-primary)]' : ''}>
+                    {MODULE_META[mod].label}
+                  </span>
+                  <span className="text-[var(--text-muted)] font-mono">({totalsByModule[mod] || 0})</span>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -1318,6 +1294,60 @@ export const CalendarPage = () => {
               )}
             </div>
           )}
+
+          {/* Reading Log for Selected Date */}
+          {libraryEnabled && (() => {
+            const readingItems = (selectedDayData.items || []).filter((it) => it.module === 'reading');
+            if (readingItems.length === 0) return null;
+            const totalMins = readingItems.reduce(
+              (acc, it) => acc + Number(it.metrics?.minutesRead || Math.round((it.durationSec || 0) / 60) || 0),
+              0
+            );
+            return (
+              <div
+                data-testid="calendar-day-reading"
+                className="p-3.5 rounded-xl border border-violet-500/30 bg-violet-500/10 space-y-2 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-violet-700 dark:text-violet-300">
+                  <span className="flex items-center gap-1.5">
+                    <BookOpen className="w-3.5 h-3.5" />
+                    Reading Session{readingItems.length === 1 ? '' : 's'} ({readingItems.length})
+                  </span>
+                  <span className="font-mono tabular-nums">{totalMins}m read</span>
+                </div>
+                <div className="space-y-1.5">
+                  {readingItems.map((it) => {
+                    const mins = Number(it.metrics?.minutesRead || Math.round((it.durationSec || 0) / 60) || 0);
+                    const pages = Number(it.metrics?.pagesRead || it.metrics?.currentPage || 0);
+                    const totalPages = Number(it.metrics?.totalPages || 0);
+                    const pct = Number(it.metrics?.progressPct || 0);
+                    return (
+                      <div
+                        key={it.id}
+                        className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-0.5"
+                      >
+                        <div className="font-semibold text-[var(--text-primary)] truncate">
+                          {it.meta?.bookTitle || 'Book'}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--text-secondary)]">
+                          <span>{mins}m</span>
+                          {pages > 0 && (
+                            <span>
+                              · {totalPages > 0 ? `Page ${pages}/${totalPages}` : `${pages} pages`}
+                            </span>
+                          )}
+                          <span>· {pct}%</span>
+                          {it.meta?.lastChapter && (
+                            <span className="truncate">· {it.meta.lastChapter}</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
           {!selectedDayData.items || selectedDayData.items.length === 0 ? (
             <div

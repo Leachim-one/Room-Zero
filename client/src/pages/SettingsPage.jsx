@@ -5,7 +5,6 @@ import { usePreferences, PREFERENCES_STORAGE_KEY } from '../context/PreferencesC
 import { useFeatureToggles, FEATURE_TOGGLES_CACHE_PREFIX } from '../context/FeatureTogglesContext';
 import { MODULE_FLAGS_CACHE_PREFIX } from '../modules/navigation/ModuleRegistryContext';
 import ModulesFeaturesCard from '../components/ModulesFeaturesCard';
-import ModulesSettingsSection from '../modules/navigation/ModulesSettingsSection';
 import MotivationSettingsCard from '../modules/motivation/MotivationSettingsCard';
 import TelegramHubCard from '../components/settings/TelegramHubCard';
 import VoiceLabCard from '../components/settings/VoiceLabCard';
@@ -301,17 +300,11 @@ export const SettingsPage = () => {
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] font-display">Settings & Diagnostics</h1>
       </div>
 
-      {/* Modules & Features Toggles (N2) */}
-      <ModulesFeaturesCard />
-
-      {/* Phase 1 Expansion Modules & Navigation Switches */}
-      <ModulesSettingsSection />
-
-      {/* Phase 2 Motivation Engine Settings */}
-      <MotivationSettingsCard />
-
-      {/* AI Health Diagnostics Card (Dev Mode) */}
-      <div className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4">
+      {/* AI Health Diagnostics Card (Moved to top above Modules) */}
+      <div
+        data-testid="ai-diagnostics-section"
+        className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Cpu className="w-5 h-5 text-[var(--accent)] shrink-0" />
@@ -412,6 +405,12 @@ export const SettingsPage = () => {
           <div className="text-xs text-[var(--text-muted)]">Probing AI status...</div>
         )}
       </div>
+
+      {/* Unified Modules Section */}
+      <ModulesFeaturesCard />
+
+      {/* Phase 2 Motivation Engine Settings */}
+      <MotivationSettingsCard />
 
       {/* Units, Audio & Accessibility Preferences */}
       <div

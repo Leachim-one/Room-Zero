@@ -88,7 +88,7 @@ export default function CalendarSmartSearchBar({
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             onFocus={() => flatResults.length > 0 && setOpen(true)}
-            placeholder='Jump anywhere: "Palm Sunday", "next Friday", "15 March", "Eid", "Democracy Day", or an activity...'
+            placeholder='Jump anywhere: "Palm Sunday", "next Friday", "When did I learn const?", topic/project, book, or date...'
             className="w-full min-h-[44px] pl-9 pr-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
         </div>

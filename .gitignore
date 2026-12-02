@@ -36,6 +36,7 @@ Thumbs.db
 # User media & audio uploads
 server/uploads/
 server/private_storage/
+server/.igbo-venv/
 server/backups/pre-migration-*/
 server/backups/*.json
 test-results/

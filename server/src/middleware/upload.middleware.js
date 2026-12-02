@@ -62,3 +62,11 @@ export const uploadAudio = multer({
     fileSize: 10 * 1024 * 1024, // 10MB limit
   },
 });
+
+export const memoryUploadAudio = multer({
+  storage: multer.memoryStorage(),
+  fileFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+});

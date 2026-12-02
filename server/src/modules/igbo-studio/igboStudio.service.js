@@ -190,35 +190,46 @@ export async function rateIgboVocabSrs(userId, vocabId, rating) {
   const item = await IgboStudioVocab.findOne({
     _id: vocabId,
     $or: [{ userId: null }, { userId }],
-  });
+  }).lean();
   if (!item) return null;
 
-  const prev = item.srs || {};
-  let reps = prev.repetitions || 0;
-  let ease = prev.easeFactor || 2.5;
-  let interval = prev.intervalDays || 1;
+  // Store SRS state per-user via MissedWord instead of mutating shared seed docs (userId: null)
+  const { recordMissedWord, reviewMissedWord } = await import('../../services/missedWordSrs.service.js');
+  const { buildIgboSpellingBreakdown } = await import('../../services/igbo.service.js');
+  const card = await recordMissedWord({
+    userId,
+    language: 'igbo',
+    word: item.igbo,
+    translation: item.english,
+    meaning: item.english,
+    exampleSentence: item.exampleIgbo ? `${item.exampleIgbo}${item.exampleEnglish ? ` — ${item.exampleEnglish}` : ''}` : '',
+    spellingBreakdown: buildIgboSpellingBreakdown(item.igbo),
+    errorType: 'studio_vocab',
+    source: 'igbo_studio_pack',
+    enrichOnline: false,
+  });
 
-  if (safeRating < 3) {
-    reps = 0;
-    interval = 1;
-  } else {
-    if (reps === 0) interval = 1;
-    else if (reps === 1) interval = 3;
-    else interval = Math.round(interval * ease);
-    reps += 1;
-  }
-  ease = Math.max(1.3, Number((ease + (0.1 - (5 - safeRating) * (0.08 + (5 - safeRating) * 0.02))).toFixed(2)));
-  const nextReviewAt = new Date(Date.now() + interval * 24 * 60 * 60 * 1000);
+  const reviewed = card
+    ? await reviewMissedWord({
+        userId,
+        missedWordId: card._id,
+        passed: safeRating >= 3,
+        quality: safeRating,
+      })
+    : null;
 
-  item.srs = {
-    intervalDays: interval,
-    easeFactor: ease,
-    repetitions: reps,
-    nextReviewAt,
-    lastRatedAt: new Date(),
+  return {
+    ...item,
+    srs: reviewed
+      ? {
+          intervalDays: reviewed.intervalDays,
+          easeFactor: reviewed.easeFactor,
+          repetitions: reviewed.repetitions,
+          nextReviewAt: reviewed.nextReviewAt,
+          lastRatedAt: reviewed.lastReviewedAt,
+        }
+      : item.srs,
   };
-  await item.save();
-  return item.toObject();
 }
 
 const batchSentenceSchema = z.object({

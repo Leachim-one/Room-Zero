@@ -3,6 +3,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { env } from '../config/env.js';
 import { getEffectiveDisabledFeatures } from './featureToggleGuard.service.js';
 import { getDisabledCalendarModules } from '../config/featureRegistry.js';
+import { getUserModuleFlags } from '../modules/navigation/moduleFlags.service.js';
 
 const DEFAULT_TZ = env.DEFAULT_TZ || 'Africa/Lagos';
 
@@ -222,8 +223,14 @@ export async function safeRecordProgressEvent(userId, payload, userTimezone = DE
  */
 export async function getProgressSummary(userId, { timezone = DEFAULT_TZ, now = new Date() } = {}) {
   const tz = timezone || DEFAULT_TZ;
-  const effectiveDisabled = await getEffectiveDisabledFeatures(userId);
+  const [effectiveDisabled, moduleFlagsRes] = await Promise.all([
+    getEffectiveDisabledFeatures(userId),
+    getUserModuleFlags(userId).catch(() => ({ flags: {} })),
+  ]);
   const disabledModules = new Set(getDisabledCalendarModules(effectiveDisabled));
+  if (moduleFlagsRes?.flags?.['module.library'] === false) {
+    disabledModules.add('reading');
+  }
   const rawEvents = await ProgressEvent.find({ userId }).sort({ date: -1 }).lean();
   const events = rawEvents.filter((evt) => !disabledModules.has(evt.module));
 
@@ -320,8 +327,14 @@ export async function getProgressCalendar(
       ? from
       : dayNumberToDateKey(dateKeyToDayNumber(toKey) - 364);
 
-  const effectiveDisabled = await getEffectiveDisabledFeatures(userId);
+  const [effectiveDisabled, moduleFlagsRes] = await Promise.all([
+    getEffectiveDisabledFeatures(userId),
+    getUserModuleFlags(userId).catch(() => ({ flags: {} })),
+  ]);
   const disabledModules = new Set(getDisabledCalendarModules(effectiveDisabled));
+  if (moduleFlagsRes?.flags?.['module.library'] === false) {
+    disabledModules.add('reading');
+  }
 
   const query = { userId };
   if (moduleFilter && PROGRESS_MODULES.includes(moduleFilter)) {
@@ -423,6 +436,13 @@ export async function getProgressCalendar(
             items: [],
           };
           if (!totalsByModule.cs) totalsByModule.cs = 0;
+        } else if (
+          ((ledgerInfo.topicsStudied || []).length > 0 ||
+            (ledgerInfo.projectWork || []).length > 0 ||
+            (ledgerInfo.sessions || []).length > 0) &&
+          !days[dateKey].modules.includes('cs')
+        ) {
+          days[dateKey].modules.push('cs');
         }
         days[dateKey].csLedger = ledgerInfo;
       }
