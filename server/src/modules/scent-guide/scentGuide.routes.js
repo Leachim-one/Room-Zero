@@ -18,8 +18,11 @@ import {
   updateScentItem,
   deleteCustomScentItem,
   addScentImage,
+  updateScentImageMeta,
+  reorderScentImages,
   deleteScentImage,
   resolveAuthorizedScentImage,
+  resolvePublicScentMedia,
   getItemDetailWithPairings,
   suggestScentCombo,
   listCombos,
@@ -124,9 +127,35 @@ router.post('/items/:slug/images', upload.single('image'), async (req, res, next
       imageUrl: req.body?.imageUrl || '',
       label: req.body?.label || 'other',
       caption: req.body?.caption || '',
+      replaceImageId: req.body?.replaceImageId || null,
     });
     if (!updated) return res.status(404).json({ success: false, message: 'Perfume not found.' });
     res.status(201).json({ success: true, data: updated });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.patch('/items/:slug/images/reorder', async (req, res, next) => {
+  try {
+    const updated = await reorderScentImages(req.user._id, req.params.slug, req.body?.imageIds);
+    if (!updated) return res.status(404).json({ success: false, message: 'Perfume not found.' });
+    res.json({ success: true, data: updated });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.patch('/items/:slug/images/:imageId', async (req, res, next) => {
+  try {
+    const updated = await updateScentImageMeta(req.user._id, req.params.slug, req.params.imageId, {
+      label: req.body?.label,
+      caption: req.body?.caption,
+    });
+    if (!updated) return res.status(404).json({ success: false, message: 'Perfume not found.' });
+    res.json({ success: true, data: updated });
   } catch (err) {
     if (err.status) return res.status(err.status).json({ success: false, message: err.message });
     next(err);
@@ -140,6 +169,17 @@ router.delete('/items/:slug/images/:imageId', async (req, res, next) => {
     res.json({ success: true, data: updated });
   } catch (err) {
     if (err.status) return res.status(err.status).json({ success: false, message: err.message });
+    next(err);
+  }
+});
+
+router.get('/media/:slug/:filename', async (req, res, next) => {
+  try {
+    const filePath = await resolvePublicScentMedia(req.params.slug, req.params.filename);
+    if (!filePath) return res.status(404).json({ success: false, message: 'Image not found.' });
+    res.setHeader('Cache-Control', 'private, max-age=604800');
+    res.sendFile(filePath);
+  } catch (err) {
     next(err);
   }
 });

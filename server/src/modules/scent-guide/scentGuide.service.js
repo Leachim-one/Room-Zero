@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { ScentItem } from './ScentItem.model.js';
 import { UserScentShelf } from './UserScentShelf.model.js';
 import { UserScentCombo } from './UserScentCombo.model.js';
@@ -17,10 +16,17 @@ import {
   createTreasuryTransaction,
 } from '../treasury/treasury.service.js';
 import { aiGateway } from '../../services/aiGateway.service.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const SCENT_STORAGE_ROOT = path.resolve(__dirname, '../../../private_storage/scents');
+import {
+  SCENT_PUBLIC_MEDIA_ROOT,
+  SCENT_PRIVATE_STORAGE_ROOT,
+  VALID_IMAGE_LABELS,
+  MAX_SCENT_IMAGE_BYTES,
+  SAFE_MEDIA_SLUG_RE,
+  SAFE_MEDIA_FILENAME_RE,
+  downloadRemoteImage,
+  processAndStoreScentImage,
+  removeStoredImageFiles,
+} from './scentImageProcessor.js';
 
 const VALID_FAMILIES = new Set([
   'fresh_citrus',
@@ -32,9 +38,6 @@ const VALID_FAMILIES = new Set([
 ]);
 const VALID_TYPES = new Set(['edp', 'edt', 'oil_attar', 'decant', 'body_mist']);
 const VALID_GENDERS = new Set(['masculine', 'unisex', 'feminine']);
-const VALID_IMAGE_LABELS = new Set(['in_carton', 'out_of_carton', 'other']);
-const SAFE_IMAGE_FILENAME_RE = /^[a-f0-9-]{8,64}\.(jpg|png|webp|gif)$/i;
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_IMAGES_PER_ITEM = 12;
 
 let catalogSeeded = false;
@@ -207,36 +210,6 @@ function buildVisibleFilter(userId) {
   return {
     $or: [{ isCustom: { $ne: true } }, { createdByUserId: userId }],
   };
-}
-
-function detectImageFormat(buffer) {
-  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
-  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-    return { ext: '.jpg', mime: 'image/jpeg' };
-  }
-  if (
-    buffer[0] === 0x89 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x4e &&
-    buffer[3] === 0x47 &&
-    buffer[4] === 0x0d &&
-    buffer[5] === 0x0a &&
-    buffer[6] === 0x1a &&
-    buffer[7] === 0x0a
-  ) {
-    return { ext: '.png', mime: 'image/png' };
-  }
-  if (
-    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
-    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
-  ) {
-    return { ext: '.webp', mime: 'image/webp' };
-  }
-  const head6 = buffer.subarray(0, 6).toString('ascii');
-  if (head6 === 'GIF87a' || head6 === 'GIF89a') {
-    return { ext: '.gif', mime: 'image/gif' };
-  }
-  return null;
 }
 
 function hydrateItemForResponse(item, shelf, { matchingVariants = null } = {}) {
@@ -731,17 +704,33 @@ export async function createCustomScentItem(userId, payload = {}) {
       .filter(Boolean)
       .slice(0, 10);
 
-  const safeImages = (Array.isArray(payload.images) ? payload.images : [])
-    .filter((img) => img && /^https?:\/\//i.test(String(img.url || '')))
-    .slice(0, MAX_IMAGES_PER_ITEM)
-    .map((img, i) => ({
-      id: `img-${crypto.randomBytes(4).toString('hex')}-${i}`,
-      url: String(img.url).trim(),
-      label: VALID_IMAGE_LABELS.has(img.label) ? img.label : 'other',
-      caption: String(img.caption || '').trim().slice(0, 100),
-      isUploaded: false,
-      filename: '',
-    }));
+  const rawImages = (Array.isArray(payload.images) ? payload.images : [])
+    .filter((img) => img && String(img.url || '').trim())
+    .slice(0, MAX_IMAGES_PER_ITEM);
+
+  const existingHashes = [];
+  const safeImages = [];
+  for (let i = 0; i < rawImages.length; i += 1) {
+    const rawImg = rawImages[i];
+    const downloaded = await downloadRemoteImage(String(rawImg.url).trim());
+    const stored = await processAndStoreScentImage({
+      buffer: downloaded.buffer,
+      slug,
+      label: VALID_IMAGE_LABELS.has(rawImg.label) ? rawImg.label : 'other',
+      index: i + 1,
+      isPrivate: true,
+      userId,
+      enforceMinSize: false,
+      sourceUrl: downloaded.finalUrl,
+      sourceSite: new URL(downloaded.finalUrl).hostname,
+      license: 'User Provided',
+      caption: String(rawImg.caption || '').trim().slice(0, 120),
+      order: i,
+      existingHashes,
+    });
+    existingHashes.push(stored.sha256);
+    safeImages.push(stored);
+  }
 
   const doc = await ScentItem.create({
     slug,
@@ -858,9 +847,7 @@ export async function deleteCustomScentItem(userId, slug) {
   }
 
   for (const img of item.images || []) {
-    if (img.isUploaded && img.filename && SAFE_IMAGE_FILENAME_RE.test(img.filename)) {
-      await fs.unlink(path.join(SCENT_STORAGE_ROOT, String(userId), img.filename)).catch(() => {});
-    }
+    await removeStoredImageFiles(img, { isPrivate: true, userId, slug });
   }
 
   await Promise.all([
@@ -872,73 +859,110 @@ export async function deleteCustomScentItem(userId, slug) {
   return { deleted: true, slug };
 }
 
-/**
- * Adds a validated uploaded image buffer or safe URL with an In Carton / Out of Carton / Other label.
- */
-export async function addScentImage(userId, slug, { fileBuffer, imageUrl, label = 'other', caption = '' }) {
-  await ensureSeededScentCatalog();
-  const item = await ScentItem.findOne({ slug });
-  if (!item) return null;
-
+function assertItemWriteAccess(userId, item) {
   if (item.isCustom && String(item.createdByUserId) !== String(userId)) {
     const err = new Error('Forbidden: cannot edit another user custom perfume.');
     err.status = 403;
     throw err;
   }
+}
 
-  if ((item.images || []).length >= MAX_IMAGES_PER_ITEM) {
+/**
+ * Adds or replaces a scent image from a file buffer or remote URL (SSRF-safe, converted to WebP/JPEG locally).
+ */
+export async function addScentImage(
+  userId,
+  slug,
+  { fileBuffer, imageUrl, label = 'other', caption = '', replaceImageId = null }
+) {
+  await ensureSeededScentCatalog();
+  const item = await ScentItem.findOne({ slug });
+  if (!item) return null;
+  assertItemWriteAccess(userId, item);
+
+  const currentImages = Array.isArray(item.images) ? item.images : [];
+  const replaceIdx = replaceImageId
+    ? currentImages.findIndex((img) => img.id === replaceImageId)
+    : -1;
+  if (replaceImageId && replaceIdx === -1) {
+    const err = new Error('Target image to replace was not found.');
+    err.status = 404;
+    throw err;
+  }
+  if (!replaceImageId && currentImages.length >= MAX_IMAGES_PER_ITEM) {
     const err = new Error(`Maximum of ${MAX_IMAGES_PER_ITEM} images per perfume reached.`);
     err.status = 400;
     throw err;
   }
 
   const safeLabel = VALID_IMAGE_LABELS.has(label) ? label : 'other';
-  const safeCaption = String(caption || '').trim().slice(0, 100);
-  const imageId = `img-${crypto.randomBytes(5).toString('hex')}`;
-  let imageEntry = null;
+  const isPrivate = Boolean(item.isCustom);
+  let buffer = fileBuffer || null;
+  let sourceUrl = '';
+  let sourceSite = 'User Upload';
+  let license = 'User Upload';
 
-  if (fileBuffer) {
-    if (fileBuffer.length > MAX_IMAGE_BYTES) {
-      const err = new Error('Image exceeds 5MB limit.');
+  if (buffer) {
+    if (buffer.length > MAX_SCENT_IMAGE_BYTES) {
+      const err = new Error('Image exceeds 8MB limit.');
       err.status = 400;
       throw err;
     }
-    const format = detectImageFormat(fileBuffer);
-    if (!format) {
-      const err = new Error('Unsupported or corrupt image file. Upload JPEG, PNG, WebP, or GIF.');
-      err.status = 400;
-      throw err;
-    }
-    const userDir = path.join(SCENT_STORAGE_ROOT, String(userId));
-    await fs.mkdir(userDir, { recursive: true });
-    const filename = `${crypto.randomUUID()}${format.ext}`;
-    await fs.writeFile(path.join(userDir, filename), fileBuffer);
-    imageEntry = {
-      id: imageId,
-      url: `/api/v1/scent-guide/images/${filename}`,
-      label: safeLabel,
-      caption: safeCaption,
-      isUploaded: true,
-      filename,
-    };
-  } else if (imageUrl && /^https?:\/\/.+/i.test(String(imageUrl).trim())) {
-    imageEntry = {
-      id: imageId,
-      url: String(imageUrl).trim().slice(0, 500),
-      label: safeLabel,
-      caption: safeCaption,
-      isUploaded: false,
-      filename: '',
-    };
+  } else if (imageUrl && String(imageUrl).trim()) {
+    const downloaded = await downloadRemoteImage(String(imageUrl).trim());
+    buffer = downloaded.buffer;
+    sourceUrl = downloaded.finalUrl;
+    sourceSite = new URL(downloaded.finalUrl).hostname;
+    license = 'User Provided URL';
   } else {
     const err = new Error('Provide either an uploaded image file or a valid http(s) imageUrl.');
     err.status = 400;
     throw err;
   }
 
+  const otherImages = currentImages.filter((_, idx) => idx !== replaceIdx);
+  const existingHashes = otherImages.map((img) => img.sha256).filter(Boolean);
+  const labelCount = otherImages.filter((img) => img.label === safeLabel).length;
+  const nextIndex = replaceIdx >= 0 ? replaceIdx + 1 : labelCount + 1;
+  const targetOrder = replaceIdx >= 0 ? currentImages[replaceIdx].order ?? replaceIdx : currentImages.length;
+
+  const processed = await processAndStoreScentImage({
+    buffer,
+    slug,
+    label: safeLabel,
+    index: nextIndex,
+    imageId: replaceIdx >= 0 ? currentImages[replaceIdx].id : '',
+    isPrivate,
+    userId,
+    enforceMinSize: false,
+    sourceUrl,
+    sourceSite,
+    license,
+    caption,
+    order: targetOrder,
+    existingHashes,
+  });
+
+  if (replaceIdx >= 0) {
+    const oldImg = currentImages[replaceIdx];
+    await removeStoredImageFiles(oldImg, {
+      isPrivate,
+      userId: isPrivate ? item.createdByUserId : userId,
+      slug,
+    });
+    const nextList = currentImages.map((img, idx) => (idx === replaceIdx ? processed : img));
+    const updated = await ScentItem.findOneAndUpdate(
+      { _id: item._id },
+      { $set: { images: nextList } },
+      { new: true }
+    ).lean();
+    const shelf = await UserScentShelf.findOne({ userId, scentSlug: slug }).lean();
+    return hydrateItemForResponse(updated, shelf);
+  }
+
   const updated = await ScentItem.findOneAndUpdate(
     { _id: item._id },
-    { $push: { images: imageEntry } },
+    { $push: { images: processed } },
     { new: true }
   ).lean();
   const shelf = await UserScentShelf.findOne({ userId, scentSlug: slug }).lean();
@@ -946,17 +970,91 @@ export async function addScentImage(userId, slug, { fileBuffer, imageUrl, label 
 }
 
 /**
- * Deletes an image from a perfume and unlinks its uploaded file if stored locally.
+ * Updates label (in_carton / out_of_carton / other) or caption for an existing perfume photo.
+ */
+export async function updateScentImageMeta(userId, slug, imageId, { label, caption }) {
+  const item = await ScentItem.findOne({ slug });
+  if (!item) return null;
+  assertItemWriteAccess(userId, item);
+
+  const currentImages = Array.isArray(item.images) ? item.images : [];
+  const idx = currentImages.findIndex((img) => img.id === imageId);
+  if (idx === -1) {
+    const err = new Error('Image not found on this perfume.');
+    err.status = 404;
+    throw err;
+  }
+
+  const target = { ...(currentImages[idx].toObject ? currentImages[idx].toObject() : currentImages[idx]) };
+  if (label !== undefined) {
+    if (!VALID_IMAGE_LABELS.has(label)) {
+      const err = new Error('Invalid image label. Use in_carton, out_of_carton, or other.');
+      err.status = 400;
+      throw err;
+    }
+    target.label = label;
+  }
+  if (caption !== undefined) {
+    target.caption = String(caption || '').trim().slice(0, 120);
+  }
+
+  const nextList = currentImages.map((img, i) => (i === idx ? target : img));
+  const updated = await ScentItem.findOneAndUpdate(
+    { _id: item._id },
+    { $set: { images: nextList } },
+    { new: true }
+  ).lean();
+  const shelf = await UserScentShelf.findOne({ userId, scentSlug: slug }).lean();
+  return hydrateItemForResponse(updated, shelf);
+}
+
+/**
+ * Reorders images on a perfume according to an explicit list of image IDs.
+ */
+export async function reorderScentImages(userId, slug, imageIds = []) {
+  if (!Array.isArray(imageIds) || imageIds.length === 0) {
+    const err = new Error('imageIds array is required.');
+    err.status = 400;
+    throw err;
+  }
+  const item = await ScentItem.findOne({ slug });
+  if (!item) return null;
+  assertItemWriteAccess(userId, item);
+
+  const currentImages = (item.images || []).map((img) => (img.toObject ? img.toObject() : img));
+  const byId = new Map(currentImages.map((img) => [img.id, img]));
+  const reordered = [];
+  const seen = new Set();
+
+  for (const id of imageIds) {
+    const match = byId.get(id);
+    if (match && !seen.has(id)) {
+      seen.add(id);
+      reordered.push({ ...match, order: reordered.length });
+    }
+  }
+  for (const img of currentImages) {
+    if (!seen.has(img.id)) {
+      reordered.push({ ...img, order: reordered.length });
+    }
+  }
+
+  const updated = await ScentItem.findOneAndUpdate(
+    { _id: item._id },
+    { $set: { images: reordered } },
+    { new: true }
+  ).lean();
+  const shelf = await UserScentShelf.findOne({ userId, scentSlug: slug }).lean();
+  return hydrateItemForResponse(updated, shelf);
+}
+
+/**
+ * Deletes an image from a perfume and unlinks all generated WebP/JPEG files.
  */
 export async function deleteScentImage(userId, slug, imageId) {
   const item = await ScentItem.findOne({ slug });
   if (!item) return null;
-
-  if (item.isCustom && String(item.createdByUserId) !== String(userId)) {
-    const err = new Error('Forbidden: cannot edit another user custom perfume.');
-    err.status = 403;
-    throw err;
-  }
+  assertItemWriteAccess(userId, item);
 
   const target = (item.images || []).find((img) => img.id === imageId);
   if (!target) {
@@ -965,14 +1063,20 @@ export async function deleteScentImage(userId, slug, imageId) {
     throw err;
   }
 
-  if (target.isUploaded && target.filename && SAFE_IMAGE_FILENAME_RE.test(target.filename)) {
-    const ownerDir = item.isCustom ? String(item.createdByUserId) : String(userId);
-    await fs.unlink(path.join(SCENT_STORAGE_ROOT, ownerDir, target.filename)).catch(() => {});
-  }
+  const isPrivate = Boolean(item.isCustom);
+  await removeStoredImageFiles(target, {
+    isPrivate,
+    userId: isPrivate ? item.createdByUserId : userId,
+    slug,
+  });
+
+  const remaining = (item.images || [])
+    .filter((img) => img.id !== imageId)
+    .map((img, i) => ({ ...(img.toObject ? img.toObject() : img), order: i }));
 
   const updated = await ScentItem.findOneAndUpdate(
     { _id: item._id },
-    { $pull: { images: { id: imageId } } },
+    { $set: { images: remaining } },
     { new: true }
   ).lean();
   const shelf = await UserScentShelf.findOne({ userId, scentSlug: slug }).lean();
@@ -980,35 +1084,73 @@ export async function deleteScentImage(userId, slug, imageId) {
 }
 
 /**
- * Resolves a stored uploaded image path only if authorized for the requesting user.
+ * Resolves a stored private uploaded image path only if authorized for the requesting user.
  */
 export async function resolveAuthorizedScentImage(userId, rawFilename) {
   const filename = path.basename(String(rawFilename || ''));
-  if (!SAFE_IMAGE_FILENAME_RE.test(filename)) return null;
+  if (!SAFE_MEDIA_FILENAME_RE.test(filename)) return null;
 
-  const item = await ScentItem.findOne({ 'images.filename': filename }).lean();
+  const suffixRe = new RegExp(`${filename.replace(/\./g, '\\.')}$`);
+  const item = await ScentItem.findOne({
+    $or: [
+      { 'images.filename': filename },
+      { 'images.thumbUrl': suffixRe },
+      { 'images.cardUrl': suffixRe },
+      { 'images.detailUrl': suffixRe },
+      { 'images.fallbackUrl': suffixRe },
+    ],
+  }).lean();
+
   if (!item) return null;
   if (item.isCustom && String(item.createdByUserId) !== String(userId)) {
     return null;
   }
 
-  const userCandidate = path.join(SCENT_STORAGE_ROOT, String(userId), filename);
+  const userCandidate = path.join(SCENT_PRIVATE_STORAGE_ROOT, String(userId), filename);
   try {
     await fs.access(userCandidate);
     return userCandidate;
   } catch {
     if (!item.isCustom) {
-      const entries = await fs.readdir(SCENT_STORAGE_ROOT).catch(() => []);
+      const publicCandidate = path.join(SCENT_PUBLIC_MEDIA_ROOT, item.slug, filename);
+      try {
+        await fs.access(publicCandidate);
+        return publicCandidate;
+      } catch {
+        // continue checking private dirs
+      }
+      const entries = await fs.readdir(SCENT_PRIVATE_STORAGE_ROOT).catch(() => []);
       for (const dirName of entries) {
-        const p = path.join(SCENT_STORAGE_ROOT, dirName, filename);
+        const p = path.join(SCENT_PRIVATE_STORAGE_ROOT, dirName, filename);
         try {
           await fs.access(p);
           return p;
         } catch {
-          // continue checking
+          // continue
         }
       }
     }
+    return null;
+  }
+}
+
+/**
+ * Resolves a curated catalog processed image inside uploads/scents/<slug>/<filename>.
+ */
+export async function resolvePublicScentMedia(rawSlug, rawFilename) {
+  const slug = path.basename(String(rawSlug || ''));
+  const filename = path.basename(String(rawFilename || ''));
+  if (!SAFE_MEDIA_SLUG_RE.test(slug) || !SAFE_MEDIA_FILENAME_RE.test(filename)) {
+    return null;
+  }
+  const fullPath = path.resolve(SCENT_PUBLIC_MEDIA_ROOT, slug, filename);
+  if (!fullPath.startsWith(SCENT_PUBLIC_MEDIA_ROOT)) {
+    return null;
+  }
+  try {
+    await fs.access(fullPath);
+    return fullPath;
+  } catch {
     return null;
   }
 }

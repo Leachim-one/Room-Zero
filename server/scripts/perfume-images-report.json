@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-02T00:16:22.806Z",
+  "dryRun": false,
+  "coverage": {
+    "totalCatalog": 52,
+    "bothBottleAndCarton": 6,
+    "bottleOnly": 30,
+    "cartonOnly": 1,
+    "otherOnly": 1,
+    "none": 14,
+    "missingAllImages": [
+      "Al-Rehab — Avenue (al-rehab-avenue-oil-6ml)",
+      "Riggs London — Magnet Eau de Parfum (riggs-london-magnet-edp)",
+      "Rasasi — Fattan Pour Homme EDP (rasasi-fattan-edp)",
+      "Avanti — Avanti Classic Pour Homme (avanti-classic-edp)",
+      "Avanti — Avanti Intense Noir (avanti-intense-noir-edp)",
+      "Avanti — Avanti Blue Aqua (avanti-blue-aqua-edp)",
+      "Imperio — Imperio Homme (imperio-homme-edp)",
+      "Imperio — Imperio Royale Amber & Oud (imperio-royale-oud)",
+      "Imperio — Imperio Aqua Citrus (imperio-aqua-fresh)",
+      "Riggs London — Desire Men EDP (riggs-london-desire-edp)",
+      "Smart Collection — No. 15 Cool Fresh (smart-collection-no15-pocket)",
+      "Rasasi — Hawas for Him (Decant & 50ml Split) (rasasi-hawas-decant)",
+      "Maison Alhambra — Porto Neroli EDP (maison-alhambra-porto-neroli)",
+      "Smart Collection — No. 316 Vanilla & Oud (smart-collection-no316-oud-vanilla)"
+    ],
+    "missingCartonOnly": [
+      "Al-Rehab — Choco Musk (al-rehab-choco-musk-oil-6ml)",
+      "Armaf — Club de Nuit Intense Man (Travel Decant) (cdnim-10ml-decant)",
+      "Lattafa — Qaed Al Fursan EDP (lattafa-qaed-al-fursan)",
+      "Armaf — Hunter for Men EDT (armaf-hunter-men-edt)",
+      "Lattafa — Najdia EDP (lattafa-raghba-wood-intense)",
+      "Maison Alhambra — Yeah! Eau de Parfum (maison-alhambra-yeah-edp)",
+      "Lattafa — Fakhar Black EDP (lattafa-fakhar-black)",
+      "Lattafa — Asad Eau de Parfum (lattafa-asad-edp)",
+      "Lattafa — Ramz Silver EDP (lattafa-ramz-silver)",
+      "Rue Broca (Afnan) — Théorème Homme EDP (rue-broca-theoreme)",
+      "Lattafa — Khamrah Eau de Parfum (lattafa-khamrah-edp)",
+      "Lattafa — Maahir Legacy EDP (lattafa-maahir-legacy)",
+      "Armaf — Club de Nuit Intense Man EDT (armaf-cdnim-edt)",
+      "Afnan — Turathi Blue EDP (afnan-turathi-blue)",
+      "Ard Al Zaafaran — Dirham Eau de Parfum (ard-al-zaafaran-dirham)",
+      "Lattafa — Hayaati Black EDP (lattafa-hayaati-edp)",
+      "Ard Al Zaafaran — Bint Hooran EDP (ard-al-zaafaran-bint-hooran)",
+      "Armaf — Ventana Pour Homme EDP (armaf-ventana-edp)",
+      "Armaf — Tres Nuit Pour Homme EDT (armaf-tres-nuit-edt)",
+      "Rasasi — Daarej Pour Homme EDP (rasasi-daarej-pour-homme)",
+      "Lattafa — Yara EDP (lattafa-yara-pink)",
+      "Fragrance World — Suits Eau de Parfum (fragrance-world-suits-edp)",
+      "Lattafa — Bade'e Al Oud (Oud for Glory) (lattafa-badee-oud-glory)",
+      "Zimaya (Afnan) — Sharaf Blend Extrait (zimaya-sharaf-blend)",
+      "Afnan — Modest Pour Homme Une EDP (afnan-modest-une)",
+      "Afnan — Supremacy Silver EDP (afnan-supremacy-silver)",
+      "Armaf — Odyssey Homme Black EDP (armaf-odyssey-homme)",
+      "Lattafa — Raghba Classic EDP (lattafa-raghba-classic)",
+      "Swiss Arabian — Layali Concentrated Oil (swiss-arabian-layali-oil)",
+      "Swiss Arabian — Shaghaf Oud EDP (Decant & 75ml) (swiss-arabian-shaghaf-oud-split)"
+    ],
+    "missingBottleOnly": [
+      "Afnan — 9PM Eau de Parfum (afnan-9pm-edp)"
+    ]
+  },
+  "sourceStats": {
+    "openBeautyFacts": {
+      "queried": 1,
+      "candidates": 0,
+      "saved": 0
+    },
+    "wikimediaCommons": {
+      "queried": 1,
+      "candidates": 0,
+      "saved": 0
+    },
+    "googleCse": {
+      "configured": false,
+      "queried": 0,
+      "candidates": 0,
+      "saved": 0
+    },
+    "bingImageSearch": {
+      "configured": false,
+      "queried": 0,
+      "candidates": 0,
+      "saved": 0
+    },
+    "serpApi": {
+      "configured": false,
+      "queried": 0,
+      "candidates": 0,
+      "saved": 0
+    },
+    "officialAndRetailerPages": {
+      "queried": 6,
+      "candidates": 2,
+      "saved": 2
+    },
+    "jumiaNigeria": {
+      "queried": 1,
+      "candidates": 0,
+      "saved": 0
+    }
+  },
+  "blockedSources": {},
+  "recommendedEnvVarsForHigherCoverage": [
+    "GOOGLE_CSE_API_KEY + GOOGLE_CSE_CX (Google Programmable Search JSON API)",
+    "BING_IMAGE_SEARCH_KEY (Azure Bing Image Search v7)",
+    "SERPAPI_API_KEY (SerpAPI Google Images)"
+  ],
+  "items": [
+    {
+      "slug": "afnan-turathi-blue",
+      "house": "Afnan",
+      "name": "Turathi Blue EDP",
+      "skipped": false,
+      "candidateCount": 2,
+      "savedCount": 2,
+      "labels": [
+        "out_of_carton",
+        "other"
+      ],
+      "sources": [
+        "Afnan Official"
+      ],
+      "missingCarton": true,
+      "missingBottle": false
+    }
+  ]
+}

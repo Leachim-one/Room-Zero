@@ -2,6 +2,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import mongoose from 'mongoose';
+import sharp from 'sharp';
 import { connectDB } from '../src/config/db.js';
 import { User } from '../src/models/User.js';
 import { ScentItem } from '../src/modules/scent-guide/ScentItem.model.js';
@@ -20,8 +21,11 @@ import {
   updateScentItem,
   deleteCustomScentItem,
   addScentImage,
+  updateScentImageMeta,
+  reorderScentImages,
   deleteScentImage,
   resolveAuthorizedScentImage,
+  resolvePublicScentMedia,
   getItemDetailWithPairings,
   suggestScentCombo,
   saveCombo,
@@ -211,10 +215,83 @@ describe('Scent Guide Overhaul: Search, Watch List Removal, Small Bottles, Image
     assert.ok(pathA);
     assert.equal(pathB, null);
 
+    // Processed WebP + JPEG fallback variants exist
+    assert.match(withImg.images[0].thumbUrl, /-thumb\.webp$/);
+    assert.match(withImg.images[0].cardUrl, /-card\.webp$/);
+    assert.match(withImg.images[0].detailUrl, /-detail\.webp$/);
+    assert.match(withImg.images[0].fallbackUrl, /-detail\.jpg$/);
+
     // Deleting image removes both doc entry & file on disk
     const afterDelImg = await deleteScentImage(userA._id, custom.slug, withImg.images[0].id);
     assert.equal(afterDelImg.images.length, 0);
     await assert.rejects(() => fs.access(pathA));
+  });
+
+  it('supports SSRF-safe URL validation, image label edits, replacement, and reordering', async () => {
+    const custom = await createCustomScentItem(userA._id, {
+      name: 'Image Ops Test',
+      house: 'Test Atelier',
+      family: 'amber_sweet',
+      variants: [{ label: '100ml', sizeBucket: 'big', sizeMl: 100, priceNgn: 15000 }],
+    });
+    createdCustomSlugs.push(custom.slug);
+
+    // SSRF protection blocks localhost, private IPs, and cloud metadata IPs
+    for (const badUrl of [
+      'http://127.0.0.1/bottle.jpg',
+      'http://localhost:5000/bottle.jpg',
+      'http://169.254.169.254/latest/meta-data/img.jpg',
+      'http://10.0.0.1/internal.png',
+      'ftp://example.com/bottle.png',
+    ]) {
+      await assert.rejects(
+        () => addScentImage(userA._id, custom.slug, { imageUrl: badUrl, label: 'out_of_carton' }),
+        (err) => err.status === 400,
+        `Expected SSRF rejection for ${badUrl}`
+      );
+    }
+
+    // Generate two valid distinct PNG buffers via sharp (so libpng & sha256 dedup pass cleanly)
+    const png1 = await sharp({
+      create: { width: 20, height: 20, channels: 3, background: { r: 220, g: 110, b: 30 } },
+    })
+      .png()
+      .toBuffer();
+    const png2 = await sharp({
+      create: { width: 20, height: 20, channels: 3, background: { r: 30, g: 120, b: 220 } },
+    })
+      .png()
+      .toBuffer();
+
+    const added1 = await addScentImage(userA._id, custom.slug, {
+      fileBuffer: png1,
+      label: 'in_carton',
+      caption: 'First',
+    });
+    const added2 = await addScentImage(userA._id, custom.slug, {
+      fileBuffer: png2,
+      label: 'other',
+      caption: 'Second',
+    });
+    assert.equal(added2.images.length, 2);
+
+    // Update label
+    const relabeled = await updateScentImageMeta(userA._id, custom.slug, added2.images[1].id, {
+      label: 'out_of_carton',
+    });
+    assert.equal(relabeled.images[1].label, 'out_of_carton');
+
+    // Reorder
+    const reordered = await reorderScentImages(userA._id, custom.slug, [
+      added2.images[1].id,
+      added1.images[0].id,
+    ]);
+    assert.equal(reordered.images[0].id, added2.images[1].id);
+    assert.equal(reordered.images[0].order, 0);
+    assert.equal(reordered.images[1].order, 1);
+
+    // Path traversal blocked by resolvePublicScentMedia
+    assert.equal(await resolvePublicScentMedia('../etc', 'passwd'), null);
   });
 
   it('generates layering combo suggestions, hydrates detail pairings, and saves/deletes user combos', async () => {

@@ -34,11 +34,12 @@ export default function ScentDetailModal({
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState(null);
 
-  // Image upload state
+  // Image upload / replace state
   const [uploadMode, setUploadMode] = useState('file'); // 'file' | 'url'
   const [imageLabel, setImageLabel] = useState('in_carton');
   const [imageUrl, setImageUrl] = useState('');
   const [imageCaption, setImageCaption] = useState('');
+  const [replaceTarget, setReplaceTarget] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [deletingImageId, setDeletingImageId] = useState(null);
 
@@ -97,14 +98,18 @@ export default function ScentDetailModal({
       formData.append('image', compressed);
       formData.append('label', imageLabel);
       formData.append('caption', imageCaption);
+      if (replaceTarget?.id) {
+        formData.append('replaceImageId', replaceTarget.id);
+      }
       const res = await api.post(`/scent-guide/items/${item.slug}/images`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       const updatedItem = res.data?.data;
       setDetail((prev) => ({ ...prev, item: updatedItem }));
       setImageCaption('');
+      setReplaceTarget(null);
       onItemUpdated?.(updatedItem);
-      toast.success('Photo uploaded!');
+      toast.success(replaceTarget ? 'Photo replaced!' : 'Photo uploaded!');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to upload image.');
     } finally {
@@ -122,17 +127,56 @@ export default function ScentDetailModal({
         imageUrl: imageUrl.trim(),
         label: imageLabel,
         caption: imageCaption,
+        ...(replaceTarget?.id ? { replaceImageId: replaceTarget.id } : {}),
       });
       const updatedItem = res.data?.data;
       setDetail((prev) => ({ ...prev, item: updatedItem }));
       setImageUrl('');
       setImageCaption('');
+      setReplaceTarget(null);
       onItemUpdated?.(updatedItem);
-      toast.success('Image URL added!');
+      toast.success(replaceTarget ? 'Image replaced & saved locally!' : 'Image downloaded & stored locally!');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Could not add image URL.');
+      toast.error(err.response?.data?.message || 'Could not fetch or store image URL.');
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleChangeImageLabel = async (imageId, nextLabel) => {
+    if (!item) return;
+    try {
+      const res = await api.patch(`/scent-guide/items/${item.slug}/images/${imageId}`, {
+        label: nextLabel,
+      });
+      const updatedItem = res.data?.data;
+      setDetail((prev) => ({ ...prev, item: updatedItem }));
+      onItemUpdated?.(updatedItem);
+      toast.success('Photo label updated.');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not update label.');
+    }
+  };
+
+  const handleMoveImage = async (index, delta) => {
+    if (!item?.images?.length) return;
+    const sorted = [...item.images].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const targetIdx = index + delta;
+    if (targetIdx < 0 || targetIdx >= sorted.length) return;
+    const swapped = [...sorted];
+    const [moved] = swapped.splice(index, 1);
+    swapped.splice(targetIdx, 0, moved);
+    const imageIds = swapped.map((img) => img.id);
+
+    try {
+      const res = await api.patch(`/scent-guide/items/${item.slug}/images/reorder`, {
+        imageIds,
+      });
+      const updatedItem = res.data?.data;
+      setDetail((prev) => ({ ...prev, item: updatedItem }));
+      onItemUpdated?.(updatedItem);
+    } catch {
+      toast.error('Could not reorder photos.');
     }
   };
 
@@ -295,14 +339,34 @@ export default function ScentDetailModal({
                   item={item}
                   variant="detail"
                   onDeleteImage={handleDeleteImage}
+                  onMoveImage={handleMoveImage}
+                  onChangeLabel={handleChangeImageLabel}
+                  onStartReplace={(img) => {
+                    setReplaceTarget(img);
+                    setImageLabel(img.label || 'out_of_carton');
+                    setImageCaption(img.caption || '');
+                  }}
                   deletingImageId={deletingImageId}
                 />
 
-                {/* Add Image Panel */}
+                {/* Add / Replace Image Panel */}
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold">Add Photo (In Carton / Out of Carton)</span>
-                    <div className="flex items-center gap-1 text-[11px]">
+                    <span className="text-xs font-semibold">
+                      {replaceTarget
+                        ? 'Replacing Selected Photo'
+                        : 'Add Photo (In Carton / Out of Carton)'}
+                    </span>
+                    <div className="flex items-center gap-1.5 text-[11px]">
+                      {replaceTarget && (
+                        <button
+                          type="button"
+                          onClick={() => setReplaceTarget(null)}
+                          className="px-2 py-0.5 rounded bg-[var(--danger-tint)] text-[var(--danger)]"
+                        >
+                          Cancel Replace
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setUploadMode('file')}
