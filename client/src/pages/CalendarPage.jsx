@@ -20,6 +20,8 @@ import {
   BookOpen,
 } from 'lucide-react';
 import api from '../api/axios';
+import { useAuth } from '../hooks/useAuth';
+import { readLocalFirst, writeLocalFirst } from '../modules/offline/localFirstCache';
 import { useNow } from '../context/NowContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
@@ -167,7 +169,112 @@ function getHeatClass(count, isSelected) {
  * Displays Month, Week, and 52-week Year heatmap views, module filters, streaks,
  * module analytics breakdown, and an interactive Day Detail Drawer.
  */
+const CalendarMonthDayCell = React.memo(function CalendarMonthDayCell({
+  dateKey,
+  entry,
+  dayScheduledCount,
+  dayTracksTitle,
+  hasTracks,
+  dayEventTitle,
+  hasEvents,
+  spentAmount,
+  showSpendingBadge,
+  isToday,
+  isSelected,
+  onSelectDay,
+}) {
+  const count = entry?.count || 0;
+  const dayNum = Number(dateKey.slice(-2));
+  return (
+    <button
+      type="button"
+      data-testid={`calendar-day-${dateKey}`}
+      onClick={() => onSelectDay(dateKey)}
+      className={`min-h-[48px] sm:min-h-[64px] p-1 sm:p-1.5 rounded-xl border text-left flex flex-col justify-between transition-colors ${
+        isSelected
+          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+          : count > 0
+          ? 'border-[var(--success-border)] bg-[var(--success-soft)] hover:border-[var(--success)]'
+          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)]'
+      }`}
+    >
+      <div className="flex items-center justify-between w-full">
+        <span
+          className={`text-xs font-mono tabular-nums font-bold ${
+            isToday ? 'text-[var(--accent)] underline' : 'text-[var(--text-primary)]'
+          }`}
+        >
+          {dayNum}
+        </span>
+        {count > 0 && (
+          <span className="px-1 rounded bg-[var(--success-soft)] text-[var(--success)] font-mono tabular-nums text-xs font-bold">
+            {count}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
+        {sortModulesHeroFirst(entry?.modules || []).slice(0, 7).map((m) => {
+          const isHero = HERO_POINTER_MODULES.has(m);
+          return (
+            <span
+              key={m}
+              title={MODULE_META[m]?.label || m}
+              data-pointer-module={m}
+              data-pointer-tier={isHero ? 'hero' : 'standard'}
+              className={`rounded-full shrink-0 ${MODULE_META[m]?.dot || 'bg-[var(--text-muted)]'} ${
+                isHero
+                  ? 'w-3.5 h-2 sm:w-4 sm:h-2.5 ring-1 ring-black/15 dark:ring-white/25 shadow-xs'
+                  : 'w-1.5 h-1.5'
+              }`}
+            />
+          );
+        })}
+        {entry?.csLedger?.hasLearning && (
+          <span
+            title="CS Learning Logged"
+            className="ml-0.5 px-1 rounded bg-[var(--info-soft)] text-[var(--info)] font-mono text-xs font-semibold leading-tight"
+          >
+            L
+          </span>
+        )}
+        {entry?.csLedger?.hasBuilding && (
+          <span
+            title="CS Building Logged"
+            className="px-1 rounded bg-[var(--success-soft)] text-[var(--success)] font-mono text-xs font-semibold leading-tight"
+          >
+            B
+          </span>
+        )}
+        {showSpendingBadge && spentAmount > 0 && (
+          <span
+            data-testid={`calendar-day-spend-badge-${dateKey}`}
+            title={`Spent ₦${Math.round(spentAmount).toLocaleString('en-US')}`}
+            className="px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-semibold leading-tight"
+          >
+            ₦{spentAmount >= 1000 ? `${Math.round(spentAmount / 1000)}k` : Math.round(spentAmount)}
+          </span>
+        )}
+        {hasTracks && (
+          <span
+            data-testid={`calendar-day-tracks-indicator-${dateKey}`}
+            title={dayTracksTitle}
+            className="w-2 h-2 rounded-full bg-indigo-500"
+          />
+        )}
+        {(hasEvents || dayScheduledCount > 0) && (
+          <span
+            data-testid={`calendar-day-event-indicator-${dateKey}`}
+            title={dayEventTitle}
+            className="ml-auto w-2 h-2 rounded-full bg-[var(--warning)]"
+          />
+        )}
+      </div>
+    </button>
+  );
+});
+
 export const CalendarPage = () => {
+  const { user } = useAuth();
   const toast = useToast();
   const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
   const { isModuleEnabled } = useModuleRegistry();
@@ -406,42 +513,56 @@ export const CalendarPage = () => {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
+    const moduleParam = moduleFilter === 'all' ? '' : `&module=${encodeURIComponent(moduleFilter)}`;
+    const calCacheKey = `calendar:main:${fetchWindow.from}:${fetchWindow.to}:${moduleFilter}`;
     setError(null);
 
-    const moduleParam = moduleFilter === 'all' ? '' : `&module=${encodeURIComponent(moduleFilter)}`;
-    Promise.all([
-      api.get(`/progress/calendar?from=${fetchWindow.from}&to=${fetchWindow.to}${moduleParam}`),
-      api.get('/progress/summary'),
-      api.get('/cs-mentor/ledger/summaries').catch(() => ({ data: { data: { summaries: [] } } })),
-    ])
-      .then(([calRes, sumRes, csSumRes]) => {
-        if (!active) return;
-        const cal = calRes.data?.data || null;
-        const sum = sumRes.data?.data || null;
-        setCalendarData(cal);
-        setSummaryData(sum);
-        setCsSummaries(csSumRes.data?.data?.summaries || []);
-        if (cal?.todayLocalDate && cal.todayLocalDate !== todayKey) {
-          const prevToday = prevTodayRef.current;
-          prevTodayRef.current = cal.todayLocalDate;
-          setTodayKey(cal.todayLocalDate);
-          setSelectedDate((prev) => (prev === prevToday ? cal.todayLocalDate : prev));
-          setCursorDate((prev) => (prev === prevToday ? cal.todayLocalDate : prev));
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(err.response?.data?.message || err.message || 'Failed to load activity calendar.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    (async () => {
+      const cached = await readLocalFirst(user?._id, calCacheKey);
+      if (cached && active) {
+        setCalendarData(cached.cal || null);
+        setSummaryData(cached.sum || null);
+        setCsSummaries(cached.summaries || []);
+        setLoading(false);
+      } else if (active) {
+        setLoading(true);
+      }
+
+      Promise.all([
+        api.get(`/progress/calendar?from=${fetchWindow.from}&to=${fetchWindow.to}${moduleParam}`),
+        api.get('/progress/summary'),
+        api.get('/cs-mentor/ledger/summaries').catch(() => ({ data: { data: { summaries: [] } } })),
+      ])
+        .then(([calRes, sumRes, csSumRes]) => {
+          if (!active) return;
+          const cal = calRes.data?.data || null;
+          const sum = sumRes.data?.data || null;
+          const summaries = csSumRes.data?.data?.summaries || [];
+          setCalendarData(cal);
+          setSummaryData(sum);
+          setCsSummaries(summaries);
+          writeLocalFirst(user?._id, calCacheKey, { cal, sum, summaries });
+          if (cal?.todayLocalDate && cal.todayLocalDate !== todayKey) {
+            const prevToday = prevTodayRef.current;
+            prevTodayRef.current = cal.todayLocalDate;
+            setTodayKey(cal.todayLocalDate);
+            setSelectedDate((prev) => (prev === prevToday ? cal.todayLocalDate : prev));
+            setCursorDate((prev) => (prev === prevToday ? cal.todayLocalDate : prev));
+          }
+        })
+        .catch((err) => {
+          if (!active || cached) return;
+          setError(err.response?.data?.message || err.message || 'Failed to load activity calendar.');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    })();
 
     return () => {
       active = false;
     };
-  }, [fetchWindow.from, fetchWindow.to, moduleFilter, togglesSig]);
+  }, [user?._id, fetchWindow.from, fetchWindow.to, moduleFilter, togglesSig]);
 
   const daysMap = calendarData?.days || {};
   const streaks = calendarData?.streaks || summaryData?.streaks || {
@@ -784,96 +905,22 @@ export const CalendarPage = () => {
                       : [];
                   const isToday = dateKey === todayKey;
                   const isSelected = dateKey === selectedDate;
-                  const count = entry?.count || 0;
-                  const dayNum = Number(dateKey.slice(-2));
                   return (
-                    <button
+                    <CalendarMonthDayCell
                       key={dateKey}
-                      type="button"
-                      data-testid={`calendar-day-${dateKey}`}
-                      onClick={() => handleSelectDay(dateKey)}
-                      className={`min-h-[48px] sm:min-h-[64px] p-1 sm:p-1.5 rounded-xl border text-left flex flex-col justify-between transition-colors ${
-                        isSelected
-                          ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                          : count > 0
-                          ? 'border-[var(--success-border)] bg-[var(--success-soft)] hover:border-[var(--success)]'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between w-full">
-                        <span
-                          className={`text-xs font-mono tabular-nums font-bold ${
-                            isToday ? 'text-[var(--accent)] underline' : 'text-[var(--text-primary)]'
-                          }`}
-                        >
-                          {dayNum}
-                        </span>
-                        {count > 0 && (
-                          <span className="px-1 rounded bg-[var(--success-soft)] text-[var(--success)] font-mono tabular-nums text-xs font-bold">
-                            {count}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-0.5 sm:gap-1">
-                        {sortModulesHeroFirst(entry?.modules || []).slice(0, 7).map((m) => {
-                          const isHero = HERO_POINTER_MODULES.has(m);
-                          return (
-                            <span
-                              key={m}
-                              title={MODULE_META[m]?.label || m}
-                              data-pointer-module={m}
-                              data-pointer-tier={isHero ? 'hero' : 'standard'}
-                              className={`rounded-full shrink-0 ${MODULE_META[m]?.dot || 'bg-[var(--text-muted)]'} ${
-                                isHero
-                                  ? 'w-3.5 h-2 sm:w-4 sm:h-2.5 ring-1 ring-black/15 dark:ring-white/25 shadow-xs'
-                                  : 'w-1.5 h-1.5'
-                              }`}
-                            />
-                          );
-                        })}
-                        {entry?.csLedger?.hasLearning && (
-                          <span
-                            title="CS Learning Logged"
-                            className="ml-0.5 px-1 rounded bg-[var(--info-soft)] text-[var(--info)] font-mono text-xs font-semibold leading-tight"
-                          >
-                            L
-                          </span>
-                        )}
-                        {entry?.csLedger?.hasBuilding && (
-                          <span
-                            title="CS Building Logged"
-                            className="px-1 rounded bg-[var(--success-soft)] text-[var(--success)] font-mono text-xs font-semibold leading-tight"
-                          >
-                            B
-                          </span>
-                        )}
-                        {treasuryEnabled && showSpendingLayer && spendingByDate[dateKey]?.totalSpent > 0 && (
-                          <span
-                            data-testid={`calendar-day-spend-badge-${dateKey}`}
-                            title={`Spent ₦${Math.round(spendingByDate[dateKey].totalSpent).toLocaleString('en-US')}`}
-                            className="px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-semibold leading-tight"
-                          >
-                            ₦{spendingByDate[dateKey].totalSpent >= 1000
-                              ? `${Math.round(spendingByDate[dateKey].totalSpent / 1000)}k`
-                              : Math.round(spendingByDate[dateKey].totalSpent)}
-                          </span>
-                        )}
-                        {dayTracks.length > 0 && (
-                          <span
-                            data-testid={`calendar-day-tracks-indicator-${dateKey}`}
-                            title={dayTracks.map((t) => t.title).join(' • ')}
-                            className="w-2 h-2 rounded-full bg-indigo-500"
-                          />
-                        )}
-                        {(dayScheduled.length > 0 || dayObs.length > 0) && (
-                          <span
-                            data-testid={`calendar-day-event-indicator-${dateKey}`}
-                            title={[...dayScheduled.map((e) => e.title), ...dayObs.map((o) => o.title)].join(' • ')}
-                            className="ml-auto w-2 h-2 rounded-full bg-[var(--warning)]"
-                          />
-                        )}
-                      </div>
-                    </button>
+                      dateKey={dateKey}
+                      entry={entry}
+                      dayScheduledCount={dayScheduled.length}
+                      hasTracks={dayTracks.length > 0}
+                      dayTracksTitle={dayTracks.map((t) => t.title).join(' • ')}
+                      hasEvents={dayScheduled.length > 0 || dayObs.length > 0}
+                      dayEventTitle={[...dayScheduled.map((e) => e.title), ...dayObs.map((o) => o.title)].join(' • ')}
+                      spentAmount={spendingByDate[dateKey]?.totalSpent || 0}
+                      showSpendingBadge={Boolean(treasuryEnabled && showSpendingLayer)}
+                      isToday={isToday}
+                      isSelected={isSelected}
+                      onSelectDay={handleSelectDay}
+                    />
                   );
                 })}
               </div>

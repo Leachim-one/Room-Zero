@@ -128,26 +128,45 @@ function checkInboundRateLimit(chatId, nowMs = Date.now()) {
   return true;
 }
 
+export function isTelegramSenderAllowed(fromUserId) {
+  const rawList = String(
+    process.env.TELEGRAM_ALLOWED_USER_IDS ?? env.TELEGRAM_ALLOWED_USER_IDS ?? ''
+  ).trim();
+  if (!rawList) return true;
+  const allowed = new Set(
+    rawList
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+  if (allowed.size === 0) return true;
+  return allowed.has(String(fromUserId ?? '').trim());
+}
+
 export async function resolveAuthorizedUserByChatId(chatId) {
   const cleanChatId = String(chatId ?? '').trim();
   if (!cleanChatId) return null;
 
-  const setting = await CsNotificationSetting.findOne({
+  const settings = await CsNotificationSetting.find({
     'channels.telegram.chatId': cleanChatId,
     'channels.telegram.enabled': true,
-  });
-  if (!setting) return null;
+  })
+    .sort({ updatedAt: -1, _id: -1 })
+    .limit(5);
 
-  const user = await User.findById(setting.userId).select('name email timezone').lean();
-  if (!user) return null;
-
-  return {
-    userId: setting.userId,
-    user,
-    setting,
-    chatId: cleanChatId,
-    tz: sanitizeTimezone(setting.timezone || user.timezone || env.DEFAULT_TZ),
-  };
+  for (const setting of settings) {
+    const user = await User.findById(setting.userId).select('name email timezone').lean();
+    if (user) {
+      return {
+        userId: setting.userId,
+        user,
+        setting,
+        chatId: cleanChatId,
+        tz: sanitizeTimezone(setting.timezone || user.timezone || env.DEFAULT_TZ),
+      };
+    }
+  }
+  return null;
 }
 
 export function classifyTelegramIntent(text = '') {
@@ -1226,6 +1245,10 @@ async function handleNaturalConversation(auth, rawText, extraOpts = {}) {
 export async function handleTelegramCallbackQuery(callbackQuery, extraOpts = {}) {
   const cbId = callbackQuery?.id;
   const chatId = callbackQuery?.message?.chat?.id;
+  const fromUserId = callbackQuery?.from?.id ?? chatId;
+  if (!isTelegramSenderAllowed(fromUserId)) {
+    return { handled: false, authorized: false, ignored: true, code: 'user_not_allowlisted' };
+  }
   const cbMessageId =
     callbackQuery?.message?.message_id !== undefined
       ? String(callbackQuery.message.message_id)
@@ -1288,6 +1311,7 @@ export async function handleTelegramCallbackQuery(callbackQuery, extraOpts = {})
     const revRes = await handleTreasuryRevealCallback(auth.userId, revealId, {
       chatId: auth.chatId,
       messageId: cbMessageId,
+      fromUserId,
       revealSecondsOverride: extraOpts.revealSecondsOverride ?? null,
       fetchImpl,
       tokenOverride,
@@ -1305,6 +1329,7 @@ export async function handleTelegramCallbackQuery(callbackQuery, extraOpts = {})
     const hideRes = await handleTreasuryHideCallback(auth.userId, revealId, {
       chatId: auth.chatId,
       messageId: cbMessageId,
+      fromUserId,
       fetchImpl,
       tokenOverride,
     });
@@ -1606,9 +1631,14 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
 
   const msg = update.message || update.edited_message;
   const chatId = msg?.chat?.id;
+  const fromUserId = msg?.from?.id ?? chatId;
   const text = String(msg?.text || '').trim();
   if (!chatId || !text) {
     return { handled: false, reason: 'no_text_message' };
+  }
+
+  if (!isTelegramSenderAllowed(fromUserId)) {
+    return { handled: false, authorized: false, ignored: true, code: 'user_not_allowlisted' };
   }
 
   const normalizedCmd = text.trim().split(/\s+/)[0].toLowerCase().split('@')[0];
@@ -1617,8 +1647,12 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
   if (!auth && normalizedCmd === '/start') {
     const cleanChat = String(chatId).trim();
     const envChat = String(env.TELEGRAM_CHAT_ID || '').trim();
-    const singleUserMode = (await User.countDocuments()) === 1;
-    if ((envChat && cleanChat === envChat) || singleUserMode) {
+    const allowlistConfigured = Boolean(
+      String(process.env.TELEGRAM_ALLOWED_USER_IDS ?? env.TELEGRAM_ALLOWED_USER_IDS ?? '').trim()
+    );
+    const singleUserMode =
+      env.NODE_ENV !== 'production' && !allowlistConfigured && (await User.countDocuments()) === 1;
+    if ((envChat && cleanChat === envChat) || singleUserMode || allowlistConfigured) {
       const targetUser = await User.findOne().sort({ createdAt: 1 }).lean();
       if (targetUser) {
         const existingSetting = await CsNotificationSetting.findOne({ userId: targetUser._id });

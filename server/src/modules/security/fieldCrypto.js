@@ -8,6 +8,10 @@ const DERIVE_SALT = 'roomzero:fieldcrypto:aes256gcm:v1';
 
 let cachedRing = null;
 
+export function resetFieldCryptoCacheForTests() {
+  cachedRing = null;
+}
+
 function normalizeKeyMaterial(raw) {
   const str = String(raw || '').trim();
   if (!str) return null;
@@ -49,6 +53,12 @@ function getKeyRing(overrideKeys = null) {
   }
 
   const dedicated = normalizeKeyMaterial(envKey);
+  const nodeEnv = process.env.NODE_ENV ?? env.NODE_ENV;
+  if (!dedicated && nodeEnv === 'production') {
+    throw new Error(
+      'TREASURY_ENCRYPTION_KEY is required in production (refusing fallback to JWT_SECRET).'
+    );
+  }
   const fallback = crypto.scryptSync(env.JWT_SECRET, DERIVE_SALT, KEY_BYTES);
   const primaryKey = dedicated || fallback;
   const previousKey = normalizeKeyMaterial(prevKey);

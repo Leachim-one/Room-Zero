@@ -4,6 +4,8 @@ import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
 import { requireAuth } from '../../middleware/auth.middleware.js';
+import { validate } from '../../middleware/validate.middleware.js';
+import { z } from 'zod';
 import { requireModule } from '../navigation/requireModule.middleware.js';
 import { validateUploadBuffer } from '../security/uploadValidator.js';
 import { ReadingBook } from './ReadingBook.model.js';
@@ -16,6 +18,7 @@ import {
   getOrCreateReadingSettings,
   updateReadingStreak,
   completeChapterAndGenerateStudy,
+  generateDeeperChapterExplanation,
   gradeChapterQuiz,
   loadChapterTextForBook,
   writeParsedChaptersCache,
@@ -154,6 +157,7 @@ router.get('/overview', async (req, res, next) => {
             totalPages: 1,
             progressPct: 1,
             zoomLevel: 1,
+            allowAiReadBookText: 1,
             totalReadSec: 1,
             lastOpenedAt: 1,
             updatedAt: 1,
@@ -179,7 +183,50 @@ router.get('/overview', async (req, res, next) => {
   }
 });
 
-router.patch('/settings', async (req, res, next) => {
+router.get('/settings', async (req, res, next) => {
+  try {
+    const settings = await getOrCreateReadingSettings(req.user._id);
+    res.json({ success: true, data: settings.toObject() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const readingSettingsSchema = z.object({
+  body: z.object({
+    allowAiReadBookText: z.boolean().optional(),
+    sendTelegramMoral: z.boolean().optional(),
+    fontSizePx: z.coerce.number().min(13).max(28).optional(),
+    lineHeight: z.coerce.number().min(1.3).max(2.2).optional(),
+    readerTheme: z.enum(['paper', 'sepia', 'night']).optional(),
+  }),
+});
+
+const metadataPatchSchema = z.object({
+  body: z.object({
+    title: z.string().max(240).optional(),
+    author: z.string().max(160).optional(),
+    allowAiReadBookText: z.boolean().nullable().optional(),
+  }),
+});
+
+const positionPatchSchema = z.object({
+  body: z
+    .object({
+      positionLocation: z.union([z.string().max(500), z.number()]).optional(),
+      currentChapterIndex: z.coerce.number().int().min(0).max(5000).optional(),
+      currentPage: z.coerce.number().int().min(1).max(20000).optional(),
+      totalPages: z.coerce.number().int().min(1).max(20000).optional(),
+      progressPct: z.coerce.number().min(0).max(100).optional(),
+      addedSeconds: z.coerce.number().min(0).max(7200).optional(),
+      status: z.enum(['to_read', 'reading', 'done']).optional(),
+      zoomLevel: z.coerce.number().min(0.6).max(2.5).optional(),
+      fontSizePx: z.coerce.number().min(13).max(28).optional(),
+    })
+    .passthrough(),
+});
+
+router.patch('/settings', validate(readingSettingsSchema), async (req, res, next) => {
   try {
     const settings = await getOrCreateReadingSettings(req.user._id);
     const { allowAiReadBookText, sendTelegramMoral, fontSizePx, lineHeight, readerTheme } = req.body || {};
@@ -427,11 +474,11 @@ router.post('/books/:id/cover', upload.single('cover'), async (req, res, next) =
   }
 });
 
-router.patch('/books/:id/metadata', async (req, res, next) => {
+router.patch('/books/:id/metadata', validate(metadataPatchSchema), async (req, res, next) => {
   try {
     const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id });
     if (!book) return res.status(404).json({ success: false, message: 'Book not found.' });
-    const { title, author } = req.body || {};
+    const { title, author, allowAiReadBookText } = req.body || {};
     if (typeof title === 'string') {
       const cleanTitle = title.trim().slice(0, 240);
       if (!cleanTitle) {
@@ -441,6 +488,9 @@ router.patch('/books/:id/metadata', async (req, res, next) => {
     }
     if (typeof author === 'string') {
       book.author = (author.trim() || 'Unknown Author').slice(0, 160);
+    }
+    if (allowAiReadBookText === null || typeof allowAiReadBookText === 'boolean') {
+      book.allowAiReadBookText = allowAiReadBookText;
     }
     await book.save();
     res.json({ success: true, data: serializeBook(book) });
@@ -481,7 +531,7 @@ router.get('/books/:id/chapters/:chapterIndex/text', async (req, res, next) => {
   }
 });
 
-router.patch('/books/:id/position', async (req, res, next) => {
+router.patch('/books/:id/position', validate(positionPatchSchema), async (req, res, next) => {
   try {
     const book = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id });
     if (!book) return res.status(404).json({ success: false, message: 'Book not found.' });
@@ -594,6 +644,7 @@ router.post('/books/:id/chapters/:chapterIndex/complete', async (req, res, next)
       chapterIndex: chIdx,
       suppliedChapterText: req.body?.chapterText || '',
       forceRegenerate: Boolean(req.body?.forceRegenerate),
+      enableBookAi: typeof req.body?.enableBookAi === 'boolean' ? req.body.enableBookAi : undefined,
     });
     if (!result) return res.status(404).json({ success: false, message: 'Book not found.' });
     const bookDoc = await ReadingBook.findOne({ _id: req.params.id, userId: req.user._id }).lean();
@@ -607,6 +658,38 @@ router.post('/books/:id/chapters/:chapterIndex/complete', async (req, res, next)
       }).catch(() => {});
     }
     res.status(201).json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/books/:id/chapters/:chapterIndex/deeper', async (req, res, next) => {
+  try {
+    const chIdx = Number(req.params.chapterIndex) || 0;
+    const mode = req.body?.mode === 'explain_differently' ? 'explain_differently' : 'go_deeper';
+    const result = await generateDeeperChapterExplanation({
+      userId: req.user._id,
+      bookId: req.params.id,
+      chapterIndex: chIdx,
+      mode,
+    });
+    if (!result) return res.status(404).json({ success: false, message: 'Chapter study not found.' });
+    res.json({ success: true, data: result });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/studies/:studyId/commitment', async (req, res, next) => {
+  try {
+    const commitment = String(req.body?.userCommitment || '').trim().slice(0, 600);
+    const study = await ReadingChapterStudy.findOneAndUpdate(
+      { _id: req.params.studyId, userId: req.user._id },
+      { $set: { userCommitment: commitment } },
+      { new: true }
+    ).lean();
+    if (!study) return res.status(404).json({ success: false, message: 'Study not found.' });
+    res.json({ success: true, data: study });
   } catch (err) {
     next(err);
   }

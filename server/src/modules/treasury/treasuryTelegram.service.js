@@ -174,10 +174,11 @@ export function resolveMaskPreference(chatState) {
 }
 
 /**
- * Checks optional TELEGRAM_ALLOWED_USER_IDS allowlist so ONLY Michael's Telegram user ID
- * can interact with Treasury /finance commands (silently ignores everyone else).
+ * Checks optional TELEGRAM_ALLOWED_USER_IDS allowlist so ONLY authorized Telegram user IDs
+ * can interact with Treasury /finance commands (in-app authenticated web tester passes source='in_app_web').
  */
-export function isTelegramUserAllowedForTreasury(fromUserId) {
+export function isTelegramUserAllowedForTreasury(fromUserId, { source = 'telegram' } = {}) {
+  if (source === 'in_app_web') return true;
   const rawList = String(
     process.env.TELEGRAM_ALLOWED_USER_IDS ?? env.TELEGRAM_ALLOWED_USER_IDS ?? ''
   ).trim();
@@ -387,12 +388,17 @@ export async function handleTreasuryRevealCallback(
   {
     chatId = null,
     messageId = null,
+    fromUserId = null,
+    source = 'telegram',
     now = new Date(),
     revealSecondsOverride = null,
     fetchImpl = fetch,
     tokenOverride = null,
   } = {}
 ) {
+  if (fromUserId !== null && !isTelegramUserAllowedForTreasury(fromUserId, { source })) {
+    return { ok: false, ignored: true, message: 'Unauthorized Telegram user.' };
+  }
   const doc = await TreasuryTelegramReveal.findOne({ _id: revealId, userId });
   if (!doc) return { ok: false, message: 'Reveal session expired or not found.' };
 
@@ -450,8 +456,11 @@ export async function handleTreasuryRevealCallback(
 export async function handleTreasuryHideCallback(
   userId,
   revealId,
-  { chatId = null, messageId = null, now = new Date(), fetchImpl = fetch, tokenOverride = null } = {}
+  { chatId = null, messageId = null, fromUserId = null, source = 'telegram', now = new Date(), fetchImpl = fetch, tokenOverride = null } = {}
 ) {
+  if (fromUserId !== null && !isTelegramUserAllowedForTreasury(fromUserId, { source })) {
+    return { ok: false, ignored: true, revealId: String(revealId), message: 'Unauthorized Telegram user.' };
+  }
   const res = await remaskTreasuryRevealById(revealId, {
     userId,
     chatIdOverride: chatId,
@@ -475,9 +484,9 @@ export async function handleTreasuryHideCallback(
 export async function handleTreasuryTelegramCommand(
   userId,
   rawQuery = '',
-  { fromUserId = null, now = new Date(), chatId = null, fetchImpl = fetch, tokenOverride = null } = {}
+  { fromUserId = null, source = 'telegram', now = new Date(), chatId = null, fetchImpl = fetch, tokenOverride = null } = {}
 ) {
-  if (!isTelegramUserAllowedForTreasury(fromUserId)) {
+  if (!isTelegramUserAllowedForTreasury(fromUserId, { source })) {
     return { ignored: true, reason: 'user_not_allowlisted' };
   }
 

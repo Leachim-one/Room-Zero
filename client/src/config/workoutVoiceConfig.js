@@ -50,6 +50,7 @@ export const WORKOUT_VOICE_CONFIG = {
     holdStart: 'Hold.',
     holdTenSec: 'Ten seconds.',
     holdFiveSec: 'Five seconds.',
+    switchSides: 'Switch sides.',
     finish: 'Workout complete. Great work.',
     emergencyStop:
       'Workout stopped for your safety. Rest now, hydrate, and breathe deeply. If pain, dizziness, or chest discomfort persists, please seek medical evaluation. This is not medical advice.',
@@ -70,6 +71,9 @@ export const WORKOUT_VOICE_CONFIG = {
   REST_LEAD_IN_SEC: 5,
   FAST_TEMPO_THRESHOLD_MS: 1500,
   STALE_GAP_MS: 1800,
+  CUE_LEAD_IN_MS: 110,
+  WORDS_PER_SEC_BUDGET: 2.5,
+  MAX_DYNAMIC_SPEECH_RATE: 1.25,
 
   defaults: { ...DEFAULT_GUIDED_SETTINGS },
 
@@ -275,5 +279,76 @@ export function resolveGuidedAudioState({
     captionsActive: Boolean(captionsEnabled),
     vibrateActive: Boolean(quietMode && !explicitUnmuteInQuiet),
     fallbackReason: voiceEnabled ? null : 'voice_disabled',
+  };
+}
+
+/**
+ * Fits a cue inside its timeline window (~2.5 words/sec baseline budget).
+ * Raises rate slightly (capped at 1.25x) before trimming filler prose while never dropping essentialText.
+ */
+export function fitCueToTimeWindow(
+  text,
+  windowMs = 0,
+  baseRate = 1.0,
+  essentialText = ''
+) {
+  const clean = sanitizeSpeechText(text);
+  if (!clean) return { text: '', rate: Number(baseRate) || 1.0, trimmed: false };
+
+  const safeBaseRate = Math.max(0.75, Math.min(2.0, Number(baseRate) || 1.0));
+  const wps = WORKOUT_VOICE_CONFIG.WORDS_PER_SEC_BUDGET || 2.5;
+  const maxRate = Math.max(safeBaseRate, WORKOUT_VOICE_CONFIG.MAX_DYNAMIC_SPEECH_RATE || 1.25);
+
+  const countWords = (s) => String(s || '').trim().split(/\s+/).filter(Boolean).length;
+  const estMs = (s, r) => (countWords(s) / (wps * Math.max(0.5, r))) * 1000;
+
+  if (!windowMs || windowMs <= 0) {
+    return { text: clean, rate: safeBaseRate, trimmed: false };
+  }
+
+  let candidate = clean;
+  let rate = safeBaseRate;
+  const softBudgetMs = Math.max(450, windowMs * 0.88);
+
+  if (estMs(candidate, rate) > softBudgetMs) {
+    const neededRate = (countWords(candidate) / (wps * (softBudgetMs / 1000)));
+    rate = Math.min(maxRate, Math.max(safeBaseRate, neededRate));
+  }
+
+  let trimmed = false;
+  if (estMs(candidate, rate) > windowMs * 0.92) {
+    const fillerPatterns = [
+      [/^Guided workout started\.\s*First exercise:\s*/i, 'First: '],
+      [/\s*\([^)]*\)/g, ''],
+      [/^Next:\s*set\s+\w+\s+of\s+\w+,\s*/i, 'Next: '],
+      [/\s*Great work\.$/i, ''],
+    ];
+    for (const [rx, rep] of fillerPatterns) {
+      if (estMs(candidate, rate) <= windowMs * 0.92) break;
+      const next = sanitizeSpeechText(candidate.replace(rx, rep));
+      if (!next) continue;
+      if (essentialText && !next.toLowerCase().includes(String(essentialText).trim().toLowerCase())) {
+        continue;
+      }
+      if (next !== candidate) {
+        candidate = next;
+        trimmed = true;
+      }
+    }
+
+    // Last resort: keep essentialText (exercise name or count) + compact prefix if still over budget
+    if (estMs(candidate, rate) > windowMs * 0.95 && essentialText) {
+      const essentialClean = sanitizeSpeechText(essentialText);
+      if (essentialClean && estMs(essentialClean, rate) <= estMs(candidate, rate)) {
+        candidate = essentialClean;
+        trimmed = true;
+      }
+    }
+  }
+
+  return {
+    text: candidate,
+    rate: Number(rate.toFixed(2)),
+    trimmed,
   };
 }

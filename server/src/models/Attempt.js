@@ -119,4 +119,6 @@ const attemptSchema = new mongoose.Schema(
   }
 );
 
+attemptSchema.index({ userId: 1, track: 1, status: 1, submittedAt: -1 });
+
 export const Attempt = mongoose.model('Attempt', attemptSchema);

@@ -5,10 +5,13 @@ node_modules/
 
 # Environment Variables
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private storage
+**/private_storage/
 
 # Production Builds
 dist/

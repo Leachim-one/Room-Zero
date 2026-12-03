@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
+import { sensitiveActionLimiter, webhookLimiter } from '../middleware/rateLimit.middleware.js';
 import {
   testTelegramSchema,
   devTriggerNudgeSchema,
@@ -26,13 +27,13 @@ import {
 const router = Router();
 
 // Webhook endpoint receives unauthenticated Telegram Bot API updates verified by X-Telegram-Bot-Api-Secret-Token
-router.post('/webhook', postTelegramWebhook);
+router.post('/webhook', webhookLimiter, postTelegramWebhook);
 
 router.use(requireAuth);
 
 router.get('/status', getTelegramStatus);
 router.put('/preferences', validate(telegramPreferencesSchema), putTelegramPreferences);
-router.post('/test', validate(testTelegramSchema), postTestTelegram);
+router.post('/test', sensitiveActionLimiter, validate(testTelegramSchema), postTestTelegram);
 router.post('/detect-chat-id', postDetectTelegramChatId);
 router.get('/ring/active', getActiveRingAlerts);
 router.post('/ring/test', validate(testRingAlertSchema), postTestRingAlert);

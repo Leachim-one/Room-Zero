@@ -158,6 +158,8 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
 
   // References
   const chessRef = useRef(null);
+  const puzzleBoardWrapRef = useRef(null);
+  const [puzzleBoardWidth, setPuzzleBoardWidth] = useState(320);
   const abortControllerRef = useRef(null);
   const seenPuzzleIdsRef = useRef([]);
   const attemptSubmittedRef = useRef(false);
@@ -196,6 +198,24 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
   // Keep puzzle reference synced for abort and exclude
   const currentPuzzleRef = useRef(null);
   currentPuzzleRef.current = state.puzzle;
+
+  useEffect(() => {
+    const el = puzzleBoardWrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = (w) => {
+      if (!w) return;
+      const floored = Math.max(240, Math.floor(w / 8) * 8);
+      setPuzzleBoardWidth((prev) => (prev !== floored ? floored : prev));
+    };
+    measure(el.clientWidth);
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        measure(entry.contentRect.width);
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [state.status]);
 
   // ─── Fetch Next Adaptive Puzzle ───────────────────────────────────────────
 
@@ -864,8 +884,8 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
 
   return (
     <div className="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start text-xs pt-2">
-      {/* Board Column - sized so whole board fits vertically on screen */}
-      <div className="lg:col-span-7 max-w-[min(440px,calc(100vh-210px))] sm:max-w-[min(460px,calc(100vh-220px))] mx-auto w-full space-y-3">
+      {/* Board Column - sized so whole board fits vertically & horizontally without overflow */}
+      <div className="lg:col-span-7 max-w-[min(440px,calc(100vh-210px))] sm:max-w-[min(460px,calc(100vh-220px))] mx-auto w-full min-w-0 box-border space-y-3">
         {/* User-Facing Status Line Above Board */}
         <div
           data-testid="puzzle-status-line"
@@ -934,8 +954,13 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
           </div>
         )}
 
-        <div className="relative overflow-visible rounded-xl overflow-hidden shadow-md border border-[var(--border-subtle)]">
+        <div
+          ref={puzzleBoardWrapRef}
+          data-no-tab-swipe="true"
+          className="chess-board-wrap relative w-full max-w-full aspect-square min-w-0 box-border rounded-xl overflow-hidden shadow-md border border-[var(--border-subtle)]"
+        >
           <Chessboard
+            boardWidth={puzzleBoardWidth}
             position={state.fen}
             boardOrientation={puzzle.turn}
             onPieceDrop={handlePieceDrop}

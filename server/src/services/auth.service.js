@@ -7,12 +7,13 @@ import { ApiError } from '../utils/ApiError.js';
 export const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: env.NODE_ENV === 'production',
-  sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
+  sameSite: env.NODE_ENV === 'production' ? (env.COOKIE_SAME_SITE || 'lax') : 'lax',
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
 };
 
 export const generateToken = (userId) => {
   return jwt.sign({ userId }, env.JWT_SECRET, {
+    algorithm: 'HS256',
     expiresIn: '7d',
   });
 };

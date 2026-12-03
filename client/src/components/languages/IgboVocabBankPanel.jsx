@@ -32,6 +32,11 @@ export default function IgboVocabBankPanel({
   const [searchTerm, setSearchTerm] = useState('');
   const [curatedPacks, setCuratedPacks] = useState({ packs: [], items: [] });
   const [selectedPack, setSelectedPack] = useState('all');
+  const [visibleLimit, setVisibleLimit] = useState(60);
+
+  useEffect(() => {
+    setVisibleLimit(60);
+  }, [level, bankFilter, searchTerm]);
 
   useEffect(() => {
     if (bankFilter === 'packs') {
@@ -442,7 +447,8 @@ export default function IgboVocabBankPanel({
               No vocabulary entries match this filter yet. Use English → Igbo Lookup above to add words!
             </p>
           ) : (
-            visibleItems.map((item) => (
+            <>
+              {visibleItems.slice(0, visibleLimit).map((item) => (
               <div key={item._id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -508,7 +514,19 @@ export default function IgboVocabBankPanel({
                   )}
                 </div>
               </div>
-            ))
+              ))}
+              {visibleItems.length > visibleLimit && (
+                <div className="pt-3 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleLimit((n) => n + 60)}
+                    className="min-h-[40px] px-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)]"
+                  >
+                    Show more ({visibleItems.length - visibleLimit} remaining)
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

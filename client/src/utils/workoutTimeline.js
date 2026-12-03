@@ -94,6 +94,13 @@ export function buildWorkoutTimeline(session = {}, rawSettings = {}, startTimeMs
       spokenName: meta?.spokenName || ex?.spokenName,
     });
     const exerciseTitle = ex?.name || meta?.name || spokenName;
+    const unilateral = Boolean(
+      ex?.unilateral ??
+        meta?.unilateral ??
+        /\b(each side|per side|single[- ]leg|side plank|archer|pistol|bulgarian|one[- ]arm|lunge|split squat)\b/i.test(
+          `${ex?.exerciseKey || ex?.key || meta?.key || ''} ${ex?.name || meta?.name || ''}`
+        )
+    );
 
     sets.forEach((setObj, setIdx) => {
       if (setObj?.completed) return;
@@ -119,6 +126,7 @@ export function buildWorkoutTimeline(session = {}, rawSettings = {}, startTimeMs
         exerciseTitle,
         cues: meta?.cues || ex?.cues || [],
         isIsometric,
+        unilateral,
         targetReps,
         targetHoldSec,
         repDurationMs,
@@ -182,6 +190,7 @@ export function buildWorkoutTimeline(session = {}, rawSettings = {}, startTimeMs
       exerciseTitle: item.exerciseTitle,
       cues: item.cues,
       isIsometric: item.isIsometric,
+      unilateral: Boolean(item.unilateral),
       targetReps: item.targetReps,
       targetHoldSec: item.targetHoldSec,
       repDurationMs: item.repDurationMs,
@@ -402,6 +411,8 @@ export function buildScheduledCues(timeline, rawSettings) {
             verbosity: settings.verbosity,
           }
         ),
+        essentialText: seg.spokenName || seg.exerciseTitle,
+        interrupt: true,
         priority: 'high',
         beep: null,
       });
@@ -470,7 +481,22 @@ export function buildScheduledCues(timeline, rawSettings) {
           }
         }
 
-        if (holdSec >= 22 && settings.verbosity !== 'minimal') {
+        if (seg.unilateral && seg.durationMs >= 16000) {
+          const midMs = seg.startMs + Math.round((holdSec * 1000) / 2);
+          if (Math.abs(midMs - (seg.endMs - 10000)) >= 1500) {
+            cues.push({
+              id: `${seg.id}:switch-sides`,
+              timestampMs: midMs,
+              state: 'SET_ACTIVE',
+              source: 'switch_sides',
+              text: WORKOUT_VOICE_CONFIG.voiceScript.switchSides,
+              essentialText: WORKOUT_VOICE_CONFIG.voiceScript.switchSides,
+              interrupt: true,
+              priority: 'high',
+              beep: 'softTick',
+            });
+          }
+        } else if (holdSec >= 22 && settings.verbosity !== 'minimal') {
           const midMs = seg.startMs + Math.round((holdSec * 1000) / 2);
           if (Math.abs(midMs - (seg.endMs - 10000)) >= 2200) {
             cues.push({
@@ -567,22 +593,56 @@ export function buildScheduledCues(timeline, rawSettings) {
             id: `${seg.id}:halfway`,
             timestampMs: repTimeMs,
             state: 'SET_ACTIVE',
-            source: 'set_halfway',
-            text: WORKOUT_VOICE_CONFIG.voiceScript.halfway,
-            priority: 'normal',
-            beep: null,
+            source: seg.unilateral && seg.durationMs >= 16000 ? 'switch_sides' : 'set_halfway',
+            text:
+              seg.unilateral && seg.durationMs >= 16000
+                ? WORKOUT_VOICE_CONFIG.voiceScript.switchSides
+                : WORKOUT_VOICE_CONFIG.voiceScript.halfway,
+            essentialText:
+              seg.unilateral && seg.durationMs >= 16000
+                ? WORKOUT_VOICE_CONFIG.voiceScript.switchSides
+                : WORKOUT_VOICE_CONFIG.voiceScript.halfway,
+            priority: seg.unilateral && seg.durationMs >= 16000 ? 'high' : 'normal',
+            beep: seg.unilateral && seg.durationMs >= 16000 ? 'softTick' : null,
           });
         }
 
         if (shouldSpeakRep) {
+          const repText = formatRepCue(rep, totalReps, seg.isFinalSetOfWorkout);
           cues.push({
             id: `${seg.id}:rep-${rep}`,
             timestampMs: repTimeMs,
             state: 'SET_ACTIVE',
             source: isLastRep ? 'set_complete' : 'rep_count',
-            text: formatRepCue(rep, totalReps, seg.isFinalSetOfWorkout),
+            text: repText,
+            essentialText: repText,
+            interrupt: isLastRep,
             priority: isLastRep ? 'high' : 'normal',
             beep: isLastRep ? 'completionTone' : null,
+          });
+        }
+      }
+
+      if (
+        seg.unilateral &&
+        seg.durationMs >= 16000 &&
+        halfwayRep < 0
+      ) {
+        const midMs = seg.startMs + Math.round(seg.durationMs / 2);
+        const collision = cues.some(
+          (c) => c.id.startsWith(`${seg.id}:`) && Math.abs(c.timestampMs - midMs) < 1500
+        );
+        if (!collision) {
+          cues.push({
+            id: `${seg.id}:switch-sides`,
+            timestampMs: midMs,
+            state: 'SET_ACTIVE',
+            source: 'switch_sides',
+            text: WORKOUT_VOICE_CONFIG.voiceScript.switchSides,
+            essentialText: WORKOUT_VOICE_CONFIG.voiceScript.switchSides,
+            interrupt: true,
+            priority: 'high',
+            beep: 'softTick',
           });
         }
       }
@@ -692,6 +752,21 @@ export function buildScheduledCues(timeline, rawSettings) {
   });
 
   cues.sort((a, b) => a.timestampMs - b.timestampMs);
+
+  for (let i = 0; i < cues.length; i += 1) {
+    const cue = cues[i];
+    const nextCue = cues[i + 1];
+    cue.windowMs = nextCue
+      ? Math.max(450, nextCue.timestampMs - cue.timestampMs)
+      : 3500;
+    if (!cue.essentialText) {
+      cue.essentialText = cue.text;
+    }
+    if (cue.interrupt === undefined) {
+      cue.interrupt = cue.priority === 'high';
+    }
+  }
+
   return cues;
 }
 
@@ -735,4 +810,76 @@ export function collectTimelineAudioCues(
   }
 
   return due;
+}
+
+/**
+ * Look ahead up to horizonMs for the next unfired cue so speech synthesis can pre-warm/fit it.
+ */
+export function peekNextTimelineCue(
+  timeline,
+  nowMs,
+  rawSettings,
+  spokenSet = new Set(),
+  horizonMs = 4000
+) {
+  if (!timeline || !Array.isArray(timeline.segments) || timeline.segments.length === 0) {
+    return null;
+  }
+  const allCues = buildScheduledCues(timeline, rawSettings);
+  for (const cue of allCues) {
+    if (spokenSet.has(cue.id)) continue;
+    if (cue.timestampMs > nowMs && cue.timestampMs <= nowMs + horizonMs) {
+      return cue;
+    }
+    if (cue.timestampMs > nowMs + horizonMs) break;
+  }
+  return null;
+}
+
+/**
+ * Shift an entire timeline forward/backward by deltaMs (used for Pause/Resume and Skip/Back).
+ */
+export function shiftWorkoutTimeline(timeline, deltaMs = 0) {
+  if (!timeline || !Array.isArray(timeline.segments) || !deltaMs) return timeline;
+  return {
+    ...timeline,
+    startTimeMs: timeline.startTimeMs + deltaMs,
+    endTimeMs: timeline.endTimeMs + deltaMs,
+    completionCueMs: timeline.completionCueMs + deltaMs,
+    segments: timeline.segments.map((s) => ({
+      ...s,
+      startMs: s.startMs + deltaMs,
+      endMs: s.endMs + deltaMs,
+      skipTriggeredAtMs: s.skipTriggeredAtMs ? s.skipTriggeredAtMs + deltaMs : s.skipTriggeredAtMs,
+    })),
+  };
+}
+
+/**
+ * Jump cleanly to targetSegmentIndex anchored at nowMs while marking earlier cues handled.
+ */
+export function jumpWorkoutTimelineToSegment(
+  timeline,
+  targetSegmentIndex,
+  nowMs = Date.now(),
+  rawSettings,
+  spokenSet = new Set()
+) {
+  if (!timeline || !Array.isArray(timeline.segments) || timeline.segments.length === 0) {
+    return { timeline, segmentIndex: 0 };
+  }
+  const clampedIdx = Math.max(0, Math.min(timeline.segments.length - 1, Number(targetSegmentIndex) || 0));
+  const targetSeg = timeline.segments[clampedIdx];
+  const deltaMs = nowMs - targetSeg.startMs;
+  const shifted = shiftWorkoutTimeline(timeline, deltaMs);
+
+  // Mark any cues before the jumped segment start as already handled (no stale replay)
+  const cues = buildScheduledCues(shifted, rawSettings);
+  spokenSet.clear();
+  for (const cue of cues) {
+    if (cue.timestampMs < nowMs) {
+      spokenSet.add(cue.id);
+    }
+  }
+  return { timeline: shifted, segmentIndex: clampedIdx };
 }

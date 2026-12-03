@@ -47,7 +47,14 @@ async function buildCurriculumNameMap() {
  * Idempotently migrates existing DayLog & legacy CS ProgressEvents into CsDayLedger
  * WITHOUT modifying or deleting any old DayLog or ProgressEvent rows.
  */
+const migratedUserIdsCache = new Set();
+
 export async function migrateLegacyDayLogsForUser(userId) {
+  const userKey = String(userId || '');
+  if (userKey && migratedUserIdsCache.has(userKey)) {
+    return { migratedDays: 0, cached: true };
+  }
+
   const dayLogs = await DayLog.find({
     userId,
     $or: [
@@ -56,7 +63,10 @@ export async function migrateLegacyDayLogsForUser(userId) {
     ],
   }).lean();
 
-  if (dayLogs.length === 0) return { migratedDays: 0 };
+  if (dayLogs.length === 0) {
+    if (userKey) migratedUserIdsCache.add(userKey);
+    return { migratedDays: 0 };
+  }
 
   const existingMigratedDates = new Set(
     (
@@ -67,7 +77,10 @@ export async function migrateLegacyDayLogsForUser(userId) {
   );
 
   const unmigratedLogs = dayLogs.filter((dl) => !existingMigratedDates.has(dl.date));
-  if (unmigratedLogs.length === 0) return { migratedDays: 0 };
+  if (unmigratedLogs.length === 0) {
+    if (userKey) migratedUserIdsCache.add(userKey);
+    return { migratedDays: 0 };
+  }
 
   const { topicMap, projectMap } = await buildCurriculumNameMap();
   let migratedDays = 0;

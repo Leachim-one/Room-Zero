@@ -118,22 +118,22 @@ export const WeeklyProgramPlanner = ({
   };
 
   return (
-    <div className="space-y-8 animate-fadeIn">
+    <div className="space-y-8 animate-fadeIn min-w-0 max-w-full box-border">
       {/* 1. Header Bar: Goal, Consistency & Controls */}
-      <div className="planner-card p-5 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)]">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5 flex-wrap">
+      <div className="planner-card w-full max-w-full min-w-0 box-border p-4 sm:p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)]">
+        <div className="min-w-0 max-w-full">
+          <div className="flex items-start sm:items-center gap-2.5 flex-wrap min-w-0">
             <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
               <Calendar className="w-5 h-5" />
             </span>
-            <h2 className="text-lg font-bold text-[var(--text-primary)]">
+            <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)] min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
               Weekly Calisthenic Program Planner
             </h2>
-            <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] uppercase">
+            <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] uppercase shrink-0">
               {goal.replace('_', ' ')}
             </span>
           </div>
-          <p className="text-xs text-[var(--text-secondary)] mt-1.5">
+          <p className="text-xs text-[var(--text-secondary)] mt-1.5 break-words [overflow-wrap:anywhere]">
             Individually scaled to your internship schedule (Mon/Wed/Fri 30–35 min, Tue/Thu 40–45 min, Sun Rest).
           </p>
         </div>
@@ -179,37 +179,37 @@ export const WeeklyProgramPlanner = ({
       {/* 1.5 Personal Trainer Hypertrophy Brain & Physique Gap Strip (Phase Q6 / R8) */}
       <div
         data-testid="trainer-priority-strip"
-        className="p-5 rounded-2xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent)] shadow-[var(--shadow-sm)] space-y-3.5"
+        className="w-full max-w-full min-w-0 box-border p-4 sm:p-5 rounded-2xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] border-l-4 border-l-[var(--accent)] shadow-[var(--shadow-sm)] space-y-3.5"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 min-w-0">
+          <div className="space-y-1.5 min-w-0 max-w-full">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] max-w-full break-words">
                 <Target className="w-3.5 h-3.5 shrink-0" />
                 System Hypertrophy Trainer Brain
               </span>
-              <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)]">
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--success-soft)] text-[var(--success)] border border-[var(--success-border)] max-w-full break-words">
                 {trainerAssessment?.assessment?.archetypeName || 'Lean Athletic V-Taper Blueprint'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+              <span className="px-2.5 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] max-w-full break-words">
                 {trainerAssessment?.assessment?.activeMilestone?.title || 'Milestone 1 — Lean Foundation & Core Control'}
               </span>
             </div>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed break-words [overflow-wrap:anywhere]">
               Full-body hybrid split: the system schedules every major muscle group <strong className="text-[var(--text-primary)]">≥ 2–3×/week</strong> with <strong className="text-[var(--text-primary)]">≥ 6–15 sets/week</strong> (including direct triceps, lateral deltoid, upper chest, V-taper lats &amp; core definition) while respecting joint contraindications and the ≤10% weekly volume cap.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
             <button
               type="button"
               data-testid="trainer-send-telegram-btn"
               disabled={trainerBriefState.loading}
               onClick={handleSendTrainerBrief}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-xs flex items-center gap-1.5 transition-colors"
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-xs flex items-center justify-center gap-1.5 text-center transition-colors"
             >
               <Send className="w-4 h-4 shrink-0" />
-              {trainerBriefState.loading ? 'Dispatching...' : 'Send Trainer Brief to Telegram'}
+              <span>{trainerBriefState.loading ? 'Dispatching...' : 'Send Trainer Brief to Telegram'}</span>
             </button>
           </div>
         </div>

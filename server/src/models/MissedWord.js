@@ -105,5 +105,6 @@ const missedWordSchema = new mongoose.Schema(
 );
 
 missedWordSchema.index({ userId: 1, language: 1, normalizedWord: 1 }, { unique: true });
+missedWordSchema.index({ userId: 1, language: 1, mastered: 1, nextReviewAt: 1 });
 
 export const MissedWord = mongoose.model('MissedWord', missedWordSchema);

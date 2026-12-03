@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
+import { readLocalFirst, writeLocalFirst } from '../modules/offline/localFirstCache';
 import { useToast } from '../context/ToastContext';
 import { usePreferences } from '../context/PreferencesContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
@@ -314,29 +315,43 @@ export const LanguagesPage = () => {
   const dictationStartedAtRef = useRef(Date.now());
 
   const fetchTelemetry = async () => {
+    const cached = await readLocalFirst(user?._id, 'languages:igbo:stats');
+    if (cached) setIgboTelemetry(cached);
     try {
       const res = await api.get('/languages/igbo/stats');
       setIgboTelemetry(res.data.data);
+      writeLocalFirst(user?._id, 'languages:igbo:stats', res.data.data);
     } catch (err) {
-      console.warn('Failed to load Igbo stats:', err);
+      if (!cached) console.warn('Failed to load Igbo stats:', err);
     }
   };
 
   const fetchLadder = async () => {
+    const cached = await readLocalFirst(user?._id, 'languages:igbo:ladder');
+    if (cached) setIgboLadder(cached);
     try {
       const res = await api.get('/languages/igbo/ladder');
       setIgboLadder(res.data?.data || null);
+      if (res.data?.data) writeLocalFirst(user?._id, 'languages:igbo:ladder', res.data.data);
     } catch {
       // non-fatal
     }
   };
 
   const fetchItems = async (level = activeIgboLevel) => {
-    setIsLoadingItems(true);
+    const cacheKey = `languages:igbo:items:lvl:${level}`;
+    const cached = await readLocalFirst(user?._id, cacheKey);
+    if (cached?.length) {
+      setIgboItems(cached);
+      setIsLoadingItems(false);
+    } else {
+      setIsLoadingItems(true);
+    }
     try {
       const res = await api.get(`/languages/igbo/items?level=${level}&limit=100`);
       const items = res.data.data.items || [];
       setIgboItems(items);
+      writeLocalFirst(user?._id, cacheKey, items);
       const speakable = items.filter((i) => i.type !== 'dialogue' && i.type !== 'story');
       if (speakable.length > 0) {
         setSelectedShadowItem((prev) =>
@@ -346,7 +361,7 @@ export const LanguagesPage = () => {
         setSelectedShadowItem(items[0]);
       }
     } catch {
-      toast.error('Failed to load Igbo vocabulary.');
+      if (!cached?.length) toast.error('Failed to load Igbo vocabulary.');
     } finally {
       setIsLoadingItems(false);
     }

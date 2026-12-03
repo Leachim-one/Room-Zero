@@ -7,6 +7,7 @@ import {
 } from '../controllers/account.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
+import { sensitiveActionLimiter } from '../middleware/rateLimit.middleware.js';
 import { PROGRESS_MODULES, PROGRESS_KINDS } from '../models/ProgressEvent.js';
 
 const router = Router();
@@ -121,12 +122,12 @@ const importSchema = z.object({
 router.use(requireAuth);
 
 // GET /api/v1/account/export
-router.get('/export', exportAccountData);
+router.get('/export', sensitiveActionLimiter, exportAccountData);
 
 // POST /api/v1/account/import
-router.post('/import', validate(importSchema), importAccountData);
+router.post('/import', sensitiveActionLimiter, validate(importSchema), importAccountData);
 
 // POST /api/v1/account/reset
-router.post('/reset', validate(resetSchema), resetAccount);
+router.post('/reset', sensitiveActionLimiter, validate(resetSchema), resetAccount);
 
 export default router;

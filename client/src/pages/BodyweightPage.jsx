@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import api from '../api/axios';
+import { useAuth } from '../hooks/useAuth';
+import { readLocalFirst, writeLocalFirst } from '../modules/offline/localFirstCache';
 import { useToast } from '../context/ToastContext';
 import {
   Dumbbell,
@@ -54,7 +56,7 @@ import PostWorkoutFeedbackModal from '../components/workout/PostWorkoutFeedbackM
 import DailyCheckInModal from '../components/wellbeing/DailyCheckInModal.jsx';
 import FeelDownModal from '../components/wellbeing/FeelDownModal.jsx';
 import WellbeingHistoryCard from '../components/wellbeing/WellbeingHistoryCard.jsx';
-import CardioShell from '../components/cardio/CardioShell.jsx';
+const CardioShell = React.lazy(() => import('../components/cardio/CardioShell.jsx'));
 import ErrorBoundary from '../components/ErrorBoundary.jsx';
 import BodyForgeLevelBar from '../components/BodyForgeLevelBar.jsx';
 import SkillTreePage from '../components/SkillTreePage.jsx';
@@ -67,10 +69,16 @@ import { usePreferences } from '../context/PreferencesContext.jsx';
 import { useNowActions } from '../context/NowContext.jsx';
 import { useFeatureToggles } from '../context/FeatureTogglesContext.jsx';
 import {
-  buildGuidedExerciseScript,
+  WORKOUT_VOICE_CONFIG,
   formatRestAnnouncement,
   resolveGuidedAudioState,
 } from '../config/workoutVoiceConfig.js';
+import {
+  buildWorkoutTimeline,
+  collectTimelineAudioCues,
+  normalizeTimelineSettings,
+  peekNextTimelineCue,
+} from '../utils/workoutTimeline.js';
 import voiceAudioService from '../services/voiceAudioService.js';
 import { getExercise } from '../config/exerciseRegistry.js';
 import { getMuscle } from '../config/muscleTaxonomy.js';
@@ -695,36 +703,55 @@ export const BodyweightPage = () => {
 
   // Fetch Weekly Schedule & Planner
   const fetchSchedule = async () => {
+    const cached = await readLocalFirst('bf', 'schedule');
+    if (cached) {
+      setScheduleData(cached);
+      if (cached?.todaySchedule?.muscleGroup !== 'rest') {
+        setSelectedMuscle(cached?.todaySchedule?.muscleGroup || 'chest');
+      }
+    }
     try {
       const res = await api.get('/bodyweight/schedule');
       setScheduleData(res.data.data);
+      writeLocalFirst('bf', 'schedule', res.data.data);
       if (res.data.data?.todaySchedule?.muscleGroup !== 'rest') {
         setSelectedMuscle(res.data.data?.todaySchedule?.muscleGroup || 'chest');
       }
     } catch (err) {
-      console.warn('Failed to load bodyweight schedule:', err);
+      if (!cached) console.warn('Failed to load bodyweight schedule:', err);
     }
   };
 
   // Fetch Analytics & PRs
   const fetchAnalytics = async () => {
+    const cached = await readLocalFirst('bf', 'stats');
+    if (cached) setAnalytics(cached);
     try {
       const res = await api.get('/bodyweight/stats');
       setAnalytics(res.data.data);
+      writeLocalFirst('bf', 'stats', res.data.data);
     } catch (err) {
-      console.warn('Failed to load bodyweight stats:', err);
+      if (!cached) console.warn('Failed to load bodyweight stats:', err);
     }
   };
 
   // Fetch Full Exercise Catalogue (WP-R5)
   const fetchCatalogue = async () => {
-    setCatalogueLoading(true);
+    const cached = await readLocalFirst('bf', 'catalogue');
+    if (cached) {
+      setCatalogueList(cached);
+      setCatalogueLoading(false);
+    } else {
+      setCatalogueLoading(true);
+    }
     try {
       const res = await api.get('/bodyweight/exercises');
       const raw = res.data.data;
-      setCatalogueList(Array.isArray(raw) ? raw : raw?.exercises || []);
+      const list = Array.isArray(raw) ? raw : raw?.exercises || [];
+      setCatalogueList(list);
+      writeLocalFirst('bf', 'catalogue', list);
     } catch (err) {
-      console.warn('Failed to load exercise catalogue:', err);
+      if (!cached) console.warn('Failed to load exercise catalogue:', err);
     } finally {
       setCatalogueLoading(false);
     }
@@ -808,7 +835,10 @@ export const BodyweightPage = () => {
   };
 
   const clearGuidedTimers = () => {
-    for (const id of guidedTimersRef.current) clearTimeout(id);
+    for (const id of guidedTimersRef.current) {
+      clearTimeout(id);
+      clearInterval(id);
+    }
     guidedTimersRef.current = [];
   };
 
@@ -844,14 +874,37 @@ export const BodyweightPage = () => {
   const startGuidedSequence = (exObj, setObj) => {
     if (!exObj) return;
     clearGuidedTimers();
+    voiceAudioService.cancelSpeech();
     voiceAudioService.unlockAudio();
+    voiceAudioService.warmUpSpeechEngine();
 
-    const script = buildGuidedExerciseScript(exObj, {
-      totalSets: exObj.sets?.length || 3,
-      targetReps: setObj?.targetReps,
-      targetHoldSec: setObj?.targetHoldSec,
-      restSec: exObj.defaultRestSec || 60,
+    const baseSettings = normalizeTimelineSettings({
+      ...(voiceAudioService.getSettings() || {}),
+      firstSetupSec: 4,
+      transitionCountdownSec: 3,
+      verbosity: 'minimal',
     });
+
+    const singleExerciseSession = {
+      exercises: [
+        {
+          ...exObj,
+          sets: [
+            {
+              ...(setObj || exObj.sets?.[0] || {}),
+              targetReps: setObj?.targetReps || exObj.sets?.[0]?.targetReps || 10,
+              targetHoldSec: setObj?.targetHoldSec || exObj.sets?.[0]?.targetHoldSec,
+              restSec: exObj.defaultRestSec || 60,
+            },
+          ],
+        },
+      ],
+    };
+
+    const startMs = Date.now();
+    const miniTimeline = buildWorkoutTimeline(singleExerciseSession, baseSettings, startMs);
+    const spokenSet = new Set();
+    let prevNow = startMs - 1;
 
     const audio = resolveGuidedAudioState({
       voiceEnabled: !explicitMute,
@@ -861,33 +914,46 @@ export const BodyweightPage = () => {
       captionsEnabled,
     });
 
-    const speakStep = (text) => {
-      setGuidedCaption(text);
-      if (audio.vibrateActive) voiceAudioService.triggerVibration([70]);
-      voiceAudioService.speak(text, { muted: !audio.shouldSpeak });
+    const tick = () => {
+      const currNow = Date.now();
+      const leadMs = WORKOUT_VOICE_CONFIG.CUE_LEAD_IN_MS || 110;
+      const targetNow = currNow + leadMs;
+      const due = collectTimelineAudioCues(miniTimeline, prevNow, targetNow, baseSettings, spokenSet);
+      prevNow = targetNow;
+
+      const upcoming = peekNextTimelineCue(miniTimeline, targetNow, baseSettings, spokenSet);
+      if (upcoming) voiceAudioService.prepareNextCue(upcoming);
+
+      for (const cue of due) {
+        if (cue.state === 'SETUP_COUNTDOWN') {
+          setGuidedPhase(cue.source === 'setup_countdown' ? 'COUNTDOWN' : 'INTRO');
+        } else if (cue.state === 'SET_ACTIVE') {
+          setGuidedPhase('ACTIVE_CUES');
+        }
+        setGuidedCaption(cue.text);
+        if (audio.vibrateActive && cue.priority === 'high') {
+          voiceAudioService.triggerVibration([70]);
+        }
+        voiceAudioService.speak(cue.text, {
+          priority: cue.priority,
+          muted: !audio.shouldSpeak,
+          state: cue.state,
+          source: cue.source,
+          windowMs: cue.windowMs,
+          essentialText: cue.essentialText,
+          cueId: cue.id,
+          interrupt: cue.interrupt,
+        });
+      }
+
+      if (currNow > miniTimeline.completionCueMs + 500) {
+        clearGuidedTimers();
+      }
     };
 
-    setGuidedPhase('INTRO');
-    speakStep(script.intro);
-
-    const t1 = setTimeout(() => {
-      setGuidedPhase('COUNTDOWN');
-      speakStep('3');
-    }, 1400);
-    const t2 = setTimeout(() => {
-      setGuidedPhase('COUNTDOWN');
-      speakStep('2');
-    }, 2200);
-    const t3 = setTimeout(() => {
-      setGuidedPhase('COUNTDOWN');
-      speakStep('1');
-    }, 3000);
-    const t4 = setTimeout(() => {
-      setGuidedPhase('ACTIVE_CUES');
-      speakStep(`${script.countdown[3]} ${script.activeCues[0]}`);
-    }, 3800);
-
-    guidedTimersRef.current = [t1, t2, t3, t4];
+    tick();
+    const intervalId = setInterval(tick, 100);
+    guidedTimersRef.current = [intervalId];
   };
 
   const applyContextFilterToActiveSession = (nextQuiet = quietMode, nextSpace = spaceAvailable, nextEquip = availableEquipment) => {
@@ -1613,7 +1679,7 @@ export const BodyweightPage = () => {
         )}
 
         {/* Content Column */}
-        <main className="min-w-0 w-full space-y-6">
+        <main className="min-w-0 max-w-full w-full box-border overflow-x-clip space-y-6">
 
       {/* BF-7 Dynamic Wellbeing & Volume Calibration Banner */}
       {todayCheckIn && (todayCheckIn.intensityReduction > 0 || todayCheckIn.sessionAdjustment !== 'normal' || todayCheckIn.drillInstructorSilenced) && (
@@ -3535,7 +3601,15 @@ export const BodyweightPage = () => {
       {/* ── T4: Cardio & Road Work Telemetry ── */}
       {viewMode === 'cardio' && (
         <ErrorBoundary variant="section" name="Cardio Road Work">
-          <CardioShell />
+          <React.Suspense
+            fallback={
+              <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs text-[var(--text-muted)]">
+                Loading Cardio GPS Studio...
+              </div>
+            }
+          >
+            <CardioShell />
+          </React.Suspense>
         </ErrorBoundary>
       )}
 

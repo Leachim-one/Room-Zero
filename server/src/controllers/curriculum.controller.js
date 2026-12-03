@@ -5,9 +5,14 @@ import {
   incrementProjectHint,
 } from '../services/curriculum.service.js';
 import { reviewProjectSubmission } from '../services/projectReviewService.js';
+import { ApiError } from '../utils/ApiError.js';
+import { env } from '../config/env.js';
 import { seedCurriculum } from '../seeds/seedCurriculum.js';
 
 export const triggerSeed = asyncHandler(async (req, res) => {
+  if ((process.env.NODE_ENV ?? env.NODE_ENV) === 'production' && req.user?.role !== 'admin') {
+    throw ApiError.forbidden('Only administrators may run curriculum seed in production.');
+  }
   const result = await seedCurriculum();
   res.status(200).json({
     success: true,

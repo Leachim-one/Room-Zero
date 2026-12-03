@@ -141,9 +141,9 @@ export const removeItem = asyncHandler(async (req, res) => {
     throw ApiError.notFound('Igbo item not found');
   }
 
-  // Allow deleting user-created items or if admin
-  if (item.userId && String(item.userId) !== String(req.user._id) && req.user.role !== 'admin') {
-    throw ApiError.forbidden('Cannot delete items created by other trainees');
+  // Allow deleting only user's own items (never shared seed items) or if admin
+  if (req.user.role !== 'admin' && (!item.userId || String(item.userId) !== String(req.user._id))) {
+    throw ApiError.forbidden('Cannot delete shared seed or other trainees\' Igbo items');
   }
 
   await IgboItem.findByIdAndDelete(id);

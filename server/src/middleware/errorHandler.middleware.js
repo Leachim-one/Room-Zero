@@ -17,10 +17,17 @@ export const errorHandler = (err, req, res, next) => {
 
   // Default to 500 if not an instance of ApiError
   const statusCode = error.statusCode || 500;
-  const message = error.message || 'Internal Server Error';
+  const isProd500 = statusCode === 500 && env.NODE_ENV === 'production';
+  const message = isProd500
+    ? 'Internal Server Error'
+    : error.message || 'Internal Server Error';
 
   if (statusCode === 500) {
-    console.error('💥 Unhandled Error:', err);
+    if (env.NODE_ENV === 'production') {
+      console.error('Unhandled Error:', err?.name || 'Error', err?.message || '');
+    } else {
+      console.error('Unhandled Error:', err);
+    }
   }
 
   res.status(statusCode).json({
@@ -28,7 +35,7 @@ export const errorHandler = (err, req, res, next) => {
     ...(error.code ? { code: error.code } : {}),
     ...(error.details && typeof error.details === 'object' ? error.details : {}),
     message,
-    errors: error.errors || [],
+    errors: isProd500 ? [] : error.errors || [],
     ...(env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 };

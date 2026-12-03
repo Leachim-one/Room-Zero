@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Chessboard } from 'react-chessboard';
 import { Chess } from 'chess.js';
 import {
@@ -57,6 +57,24 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
   const activeBoardTheme = boardTheme || getBoardTheme();
   const analysis = game.analysis;
   const analyzedMoves = analysis?.moves || [];
+  const reviewBoardWrapRef = useRef(null);
+  const [reviewBoardWidth, setReviewBoardWidth] = useState(320);
+
+  useEffect(() => {
+    const el = reviewBoardWrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = (w) => {
+      if (!w) return;
+      const floored = Math.max(240, Math.floor(w / 8) * 8);
+      setReviewBoardWidth((prev) => (prev !== floored ? floored : prev));
+    };
+    measure(el.clientWidth);
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) measure(entry.contentRect.width);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Active step: 0 means starting position, 1..N means after move 1..N
   const [currentStep, setCurrentStep] = useState(0);
@@ -224,9 +242,14 @@ export default function ChessGameReview({ game, onClose, boardTheme = null }) {
       {/* Main Review Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Board & Nav */}
-        <div className="lg:col-span-6 space-y-3">
-          <div className="relative mx-auto max-w-[440px]">
+        <div className="lg:col-span-6 space-y-3 min-w-0">
+          <div
+            ref={reviewBoardWrapRef}
+            data-no-tab-swipe="true"
+            className="chess-board-wrap relative mx-auto w-full max-w-[440px] aspect-square min-w-0 box-border"
+          >
             <Chessboard
+              boardWidth={reviewBoardWidth}
               position={currentPos.fen}
               boardOrientation={game.color}
               arePiecesDraggable={false}

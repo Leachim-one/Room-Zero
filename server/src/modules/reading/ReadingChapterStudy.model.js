@@ -4,6 +4,11 @@ const quizQuestionSchema = new mongoose.Schema(
   {
     id: { type: String, required: true },
     fingerprint: { type: String, required: true },
+    kind: {
+      type: String,
+      enum: ['recall', 'understanding', 'application'],
+      default: 'understanding',
+    },
     question: { type: String, required: true },
     options: { type: [String], default: [] },
     correctIndex: { type: Number, default: 0 },
@@ -17,11 +22,29 @@ const quizQuestionSchema = new mongoose.Schema(
 const exerciseSchema = new mongoose.Schema(
   {
     id: { type: String, required: true },
+    kind: { type: String, default: 'practice' },
     title: { type: String, required: true },
     action: { type: String, required: true },
     goalLink: { type: String, default: 'General' },
+    steps: { type: [String], default: [] },
+    modelAnswer: { type: String, default: '' },
+    selfCheck: { type: [String], default: [] },
     done: { type: Boolean, default: false },
     calendarEventId: { type: String, default: null },
+  },
+  { _id: false }
+);
+
+const realLifeExampleSchema = new mongoose.Schema(
+  {
+    id: {
+      type: String,
+      default: () => `exm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    },
+    title: { type: String, required: true },
+    scenario: { type: String, required: true },
+    howPrincipleApplies: { type: String, required: true },
+    outcome: { type: String, default: '' },
   },
   { _id: false }
 );
@@ -50,7 +73,7 @@ const readingChapterStudySchema = new mongoose.Schema(
     aiGeneratedLabel: { type: String, default: 'AI-generated — verify' },
     stageOrder: {
       type: [String],
-      default: ['quiz', 'teaching', 'exercises', 'moral'],
+      default: ['quiz', 'teaching', 'exercises', 'examples', 'moral'],
     },
     quiz: { type: [quizQuestionSchema], default: [] },
     quizScore: { type: Number, default: null },
@@ -66,8 +89,18 @@ const readingChapterStudySchema = new mongoose.Schema(
       default: [],
     },
     teaching: { type: String, default: '' },
+    teachingStructured: {
+      summary: { type: String, default: '' },
+      keyIdeas: { type: [String], default: [] },
+      howAuthorArgues: { type: String, default: '' },
+      criticalTake: { type: String, default: '' },
+      deeperExplanation: { type: String, default: '' },
+    },
     exercises: { type: [exerciseSchema], default: [] },
+    realLifeExamples: { type: [realLifeExampleSchema], default: [] },
     moral: { type: String, default: '' },
+    commitmentPrompt: { type: String, default: '' },
+    userCommitment: { type: String, default: '' },
     manualNotes: { type: String, default: '' },
   },
   {

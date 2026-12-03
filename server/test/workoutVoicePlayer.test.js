@@ -4,42 +4,51 @@ import {
   WORKOUT_VOICE_CONFIG,
   interpolateVoiceString,
   formatDurationForVoice,
+  fitCueToTimeWindow,
 } from '../../client/src/config/workoutVoiceConfig.js';
+import {
+  buildWorkoutTimeline,
+  buildScheduledCues,
+  jumpWorkoutTimelineToSegment,
+  peekNextTimelineCue,
+  shiftWorkoutTimeline,
+} from '../../client/src/utils/workoutTimeline.js';
 
 describe('BF-2: Voice-Guided Automatic Workout Player & Timing Engine', () => {
-  test('Voice Script Templates: Correct interpolation of dynamic workout variables', () => {
+  test('Voice Script Templates: Correct interpolation of Golden Script workout variables', () => {
     const { voiceScript } = WORKOUT_VOICE_CONFIG;
 
     // 1. Start line
     const startLine = interpolateVoiceString(voiceScript.start, {
-      program: 'Chest & Triceps',
       exercise: 'Standard Military Push-Up',
     });
-    assert.strictEqual(startLine, 'Starting Chest & Triceps. First exercise: Standard Military Push-Up.');
+    assert.strictEqual(startLine, 'Guided workout started. First exercise: Standard Military Push-Up.');
 
-    // 2. Set complete line
+    // 2. Rest duration formatting (pure English words)
     const restFormatted = formatDurationForVoice(60);
-    assert.strictEqual(restFormatted, '1 minute');
+    assert.strictEqual(restFormatted, 'sixty seconds');
 
     const restFormatted90 = formatDurationForVoice(90);
-    assert.strictEqual(restFormatted90, '1 minute and 30 seconds');
+    assert.strictEqual(restFormatted90, 'ninety seconds');
 
-    const setCompleteLine = interpolateVoiceString(voiceScript.setComplete, {
+    const restLine = interpolateVoiceString(voiceScript.rest, {
       restFormatted,
     });
-    assert.strictEqual(setCompleteLine, 'Set complete. Rest 1 minute.');
+    assert.strictEqual(restLine, 'Rest sixty seconds.');
 
-    // 3. Next exercise and set notice
-    const nextSetLine = interpolateVoiceString(voiceScript.nextSetNotice, {
-      setNumber: 2,
+    // 3. Next exercise, next set, and switch sides cues
+    const nextSetLine = interpolateVoiceString(voiceScript.nextSet, {
+      setWords: 'two',
+      totalWords: 'three',
       exercise: 'Bench Dips',
     });
-    assert.strictEqual(nextSetLine, 'Next: Set 2 of Bench Dips.');
+    assert.strictEqual(nextSetLine, 'Next: set two of three, Bench Dips.');
 
-    const nextExLine = interpolateVoiceString(voiceScript.nextNotice, {
+    const nextExLine = interpolateVoiceString(voiceScript.nextExercise, {
       exercise: 'Table Inverted Row',
     });
     assert.strictEqual(nextExLine, 'Next: Table Inverted Row.');
+    assert.strictEqual(voiceScript.switchSides, 'Switch sides.');
   });
 
   test('Rest Extension Caps: Strictly enforces 60s per-rest and 300s per-workout limits', () => {
@@ -202,5 +211,71 @@ describe('BF-2: Voice-Guided Automatic Workout Player & Timing Engine', () => {
     assert.ok(emergencyStop.includes('Workout stopped for your safety'));
     assert.ok(emergencyStop.includes('This is not medical advice'));
     assert.ok(emergencyStop.includes('hydrate'));
+  });
+
+  test('Phase 3 Voice Sync: fitCueToTimeWindow raises rate up to 1.25x and preserves essential text', () => {
+    const line = 'Guided workout started. First exercise: Bulgarian Split Squat.';
+    const tight = fitCueToTimeWindow(line, 2100, 1.0, 'Bulgarian Split Squat');
+    assert.ok(tight.rate <= 1.25 && tight.rate > 1.0, `Expected gentle rate bump <= 1.25, got ${tight.rate}`);
+    assert.ok(tight.text.toLowerCase().includes('bulgarian split squat'), 'Essential exercise name must never be dropped');
+
+    const ample = fitCueToTimeWindow('Hold.', 4000, 1.0, 'Hold.');
+    assert.strictEqual(ample.rate, 1.0);
+    assert.strictEqual(ample.trimmed, false);
+  });
+
+  test('Phase 3 Voice Sync: unilateral exercises emit Switch sides midpoint cue while bilateral exercises do not', () => {
+    const startMs = 1700000000000;
+    const tl = buildWorkoutTimeline(
+      {
+        exercises: [
+          {
+            exerciseKey: 'side_plank_hold',
+            name: 'Side Plank',
+            isIsometric: true,
+            sets: [{ targetHoldSec: 30, restSec: 45 }],
+          },
+          {
+            exerciseKey: 'standard_pushup',
+            name: 'Standard Military Push Up',
+            sets: [{ targetReps: 10, restSec: 60 }],
+          },
+        ],
+      },
+      { firstSetupSec: 10, transitionCountdownSec: 5, verbosity: 'minimal' },
+      startMs
+    );
+    const cues = buildScheduledCues(tl);
+    const switchCue = cues.find((c) => c.source === 'switch_sides' && c.text === 'Switch sides.');
+    assert.ok(switchCue, 'Expected Switch sides midpoint cue for unilateral Side Plank hold');
+    assert.strictEqual(switchCue.id.startsWith('active-0-0'), true);
+    const pushupSwitch = cues.find((c) => c.id.startsWith('active-1-0') && c.source === 'switch_sides');
+    assert.strictEqual(pushupSwitch, undefined, 'Bilateral pushup must not emit Switch sides');
+  });
+
+  test('Phase 3 Voice Sync: pause shift, lookahead peek, and jumpWorkoutTimelineToSegment lock cleanly', () => {
+    const startMs = 1700000000000;
+    const tl = buildWorkoutTimeline(
+      {
+        exercises: [
+          { exerciseKey: 'standard_pushup', name: 'Push Up', sets: [{ targetReps: 6, restSec: 30 }, { targetReps: 6, restSec: 30 }] },
+        ],
+      },
+      { firstSetupSec: 10, transitionCountdownSec: 5 },
+      startMs
+    );
+
+    const peek = peekNextTimelineCue(tl, startMs + 500, tl.settings, new Set(['setup-0-0:intro']), 10000);
+    assert.ok(peek && peek.timestampMs > startMs + 500, 'Expected upcoming cue lookahead');
+
+    const paused = shiftWorkoutTimeline(tl, 5000);
+    assert.strictEqual(paused.startTimeMs, startMs + 5000);
+
+    const spoken = new Set(['setup-0-0:intro']);
+    const jumpNow = startMs + 42000;
+    const { timeline: jumped, segmentIndex } = jumpWorkoutTimelineToSegment(tl, 2, jumpNow, tl.settings, spoken);
+    assert.strictEqual(segmentIndex, 2);
+    assert.strictEqual(jumped.segments[2].startMs, jumpNow);
+    assert.ok(spoken.has('setup-0-0:intro'), 'Prior segment cues must be marked skipped cleanly');
   });
 });

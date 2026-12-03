@@ -149,6 +149,7 @@ export default function ReadingShelf({
   const [editingBook, setEditingBook] = useState(null);
   const [editTitle, setEditTitle] = useState('');
   const [editAuthor, setEditAuthor] = useState('');
+  const [editAiConsent, setEditAiConsent] = useState('inherit'); // 'inherit' | 'allow' | 'deny'
   const [savingMeta, setSavingMeta] = useState(false);
 
   const uploadBookFile = async (file) => {
@@ -221,6 +222,13 @@ export default function ReadingShelf({
     setEditingBook(book);
     setEditTitle(book.title || '');
     setEditAuthor(book.author || '');
+    setEditAiConsent(
+      book.allowAiReadBookText === true
+        ? 'allow'
+        : book.allowAiReadBookText === false
+        ? 'deny'
+        : 'inherit'
+    );
   };
 
   const handleSaveMetadata = async (e) => {
@@ -228,9 +236,12 @@ export default function ReadingShelf({
     if (!editingBook || !editTitle.trim()) return;
     setSavingMeta(true);
     try {
+      const allowVal =
+        editAiConsent === 'allow' ? true : editAiConsent === 'deny' ? false : null;
       const res = await api.patch(`/reading/books/${editingBook._id}/metadata`, {
         title: editTitle.trim(),
         author: editAuthor.trim() || 'Unknown Author',
+        allowAiReadBookText: allowVal,
       });
       const updated = res.data?.data;
       if (updated) {
@@ -321,16 +332,21 @@ export default function ReadingShelf({
         </div>
 
         {/* Compact AI Privacy Banner (preserves exact allowAiReadBookText behavior) */}
-        <div className="px-3 py-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0 flex-1 text-xs">
+        <div className="px-3 py-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-start gap-2 min-w-0 flex-1 text-xs">
             {settings.allowAiReadBookText ? (
-              <Shield className="w-4 h-4 text-[var(--success)] shrink-0" />
+              <Shield className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
             ) : (
-              <ShieldOff className="w-4 h-4 text-[var(--warning)] shrink-0" />
+              <ShieldOff className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" />
             )}
-            <span className="font-semibold text-[var(--text-primary)] truncate">
-              Allow AI to read uploaded book text: {settings.allowAiReadBookText ? 'ON' : 'OFF (Private)'}
-            </span>
+            <div className="min-w-0">
+              <span className="font-semibold text-[var(--text-primary)] block">
+                Allow AI to read uploaded book text: {settings.allowAiReadBookText ? 'ON' : 'OFF (Private)'}
+              </span>
+              <span className="text-[11px] text-[var(--text-muted)] block mt-0.5">
+                Only the chapter text you choose to study is sent, solely to generate your teaching content.
+              </span>
+            </div>
           </div>
 
           <button
@@ -512,6 +528,24 @@ export default function ReadingShelf({
                   placeholder="Enter author name"
                   className="w-full min-h-[42px] px-3 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-sm text-[var(--text-primary)]"
                 />
+              </label>
+              <label className="block space-y-1 text-xs">
+                <span className="font-semibold text-[var(--text-secondary)]">
+                  AI Chapter Teaching for This Book
+                </span>
+                <select
+                  data-testid="edit-book-ai-select"
+                  value={editAiConsent}
+                  onChange={(e) => setEditAiConsent(e.target.value)}
+                  className="w-full min-h-[42px] px-3 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-sm text-[var(--text-primary)]"
+                >
+                  <option value="inherit">Use global Reading &amp; AI setting</option>
+                  <option value="allow">Allow AI for this book</option>
+                  <option value="deny">Keep private (AI OFF for this book)</option>
+                </select>
+                <span className="text-[11px] text-[var(--text-muted)] block pt-0.5">
+                  Only the chapter text you choose to study is sent, solely to generate your teaching content.
+                </span>
               </label>
             </div>
 

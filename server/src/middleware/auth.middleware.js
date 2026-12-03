@@ -21,7 +21,7 @@ export const requireAuth = async (req, res, next) => {
 
     let decoded;
     try {
-      decoded = jwt.verify(token, env.JWT_SECRET);
+      decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
     } catch (jwtErr) {
       if (jwtErr.name === 'TokenExpiredError') {
         throw ApiError.unauthorized('Session expired. Please log in again.');

@@ -24,6 +24,19 @@ function openQueueDb() {
 
 const memoryQueue = new Map();
 
+function emitQueueStatus(syncing = false) {
+  if (typeof window === 'undefined') return;
+  listOfflineWrites()
+    .then((rows) => {
+      window.dispatchEvent(
+        new CustomEvent('rz-sync-status', {
+          detail: { pendingCount: rows.length, syncing },
+        })
+      );
+    })
+    .catch(() => {});
+}
+
 export function resolveLastWriteWins(existing, incoming) {
   if (!existing) return incoming;
   const tA = Number(existing.clientUpdatedAt || 0);
@@ -44,8 +57,10 @@ export async function enqueueOfflineWrite({ method = 'POST', url, body = null, d
   const db = await openQueueDb().catch(() => null);
   if (!db) {
     const prev = memoryQueue.get(entry.id);
-    memoryQueue.set(entry.id, resolveLastWriteWins(prev, entry));
-    return entry;
+    const saved = resolveLastWriteWins(prev, entry);
+    memoryQueue.set(entry.id, saved);
+    emitQueueStatus(false);
+    return saved;
   }
 
   return new Promise((resolve, reject) => {
@@ -55,10 +70,25 @@ export async function enqueueOfflineWrite({ method = 'POST', url, body = null, d
     getReq.onsuccess = () => {
       const winner = resolveLastWriteWins(getReq.result, entry);
       store.put(winner);
+      emitQueueStatus(false);
       resolve(winner);
     };
     getReq.onerror = () => reject(getReq.error);
   });
+}
+
+export async function clearOfflineQueue() {
+  memoryQueue.clear();
+  const db = await openQueueDb().catch(() => null);
+  if (db) {
+    await new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    }).catch(() => {});
+  }
+  emitQueueStatus(false);
 }
 
 export async function listOfflineWrites() {
@@ -81,18 +111,27 @@ export async function removeOfflineWrite(id) {
   const db = await openQueueDb().catch(() => null);
   if (!db) {
     memoryQueue.delete(id);
+    emitQueueStatus(false);
     return;
   }
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     const req = tx.objectStore(STORE_NAME).delete(id);
-    req.onsuccess = () => resolve();
+    req.onsuccess = () => {
+      emitQueueStatus(false);
+      resolve();
+    };
     req.onerror = () => reject(req.error);
   });
 }
 
 export async function flushOfflineWrites(requestFn) {
   const pending = await listOfflineWrites();
+  if (pending.length === 0) {
+    emitQueueStatus(false);
+    return { syncedCount: 0, failedCount: 0, synced: [], failed: [] };
+  }
+  emitQueueStatus(true);
   const synced = [];
   const failed = [];
 
@@ -111,6 +150,7 @@ export async function flushOfflineWrites(requestFn) {
     }
   }
 
+  emitQueueStatus(false);
   return { syncedCount: synced.length, failedCount: failed.length, synced, failed };
 }
 

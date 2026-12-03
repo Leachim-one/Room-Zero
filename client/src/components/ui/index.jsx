@@ -270,8 +270,8 @@ export function PageHeader({
 }
 
 /**
- * Scrollable Tab Strip with dynamic canvas edge fades, active scroll-into-view,
- * and an automatic More bottom-sheet trigger when items > 4 on narrow screens.
+ * Scrollable, snap-aligned Tab Strip with dynamic canvas edge fades, active scroll-into-view,
+ * optional sticky header pinning, and an automatic More bottom-sheet trigger when items > 4.
  */
 export function Tabs({
   items,
@@ -281,6 +281,9 @@ export function Tabs({
   ariaLabel = 'Section tabs',
   overflowSheetTitle = 'All sections',
   moreTestId,
+  sticky = false,
+  className = '',
+  style,
 }) {
   const normalized = (tabs || items || []).map((t) => ({
     ...t,
@@ -318,8 +321,25 @@ export function Tabs({
   const showOverflowTrigger = normalized.length > 4;
 
   return (
-    <div style={{ position: 'relative', width: '100%', display: 'flex', alignItems: 'center', gap: 4 }}>
-      <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+    <div
+      className={className}
+      style={{
+        position: sticky ? 'sticky' : 'relative',
+        top: sticky ? 'calc(var(--header-h, 56px) + var(--safe-top, 0px))' : undefined,
+        zIndex: sticky ? 'var(--z-sticky, 20)' : undefined,
+        background: sticky ? 'var(--bg-canvas)' : undefined,
+        paddingTop: sticky ? 4 : undefined,
+        width: '100%',
+        maxWidth: '100%',
+        minWidth: 0,
+        boxSizing: 'border-box',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        ...style,
+      }}
+    >
+      <div style={{ position: 'relative', flex: 1, minWidth: 0, maxWidth: '100%' }}>
         <div
           role="tablist"
           aria-label={ariaLabel}
@@ -331,6 +351,9 @@ export function Tabs({
             alignItems: 'center',
             gap: 4,
             overflowX: 'auto',
+            scrollSnapType: 'x proximity',
+            WebkitOverflowScrolling: 'touch',
+            maxWidth: '100%',
             paddingBottom: 2,
             borderBottom: '1px solid var(--border-subtle)',
           }}
@@ -375,12 +398,13 @@ export function Tabs({
                   borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',
                   marginBottom: -1,
                   borderRadius: 'var(--r-sm) var(--r-sm) 0 0',
-                  background: 'transparent',
+                  background: isActive ? 'var(--accent-tint)' : 'transparent',
                   color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
                   fontWeight: isActive ? 600 : 500,
                   fontSize: 14,
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
+                  scrollSnapAlign: 'start',
                   cursor: 'pointer',
                 }}
               >
@@ -483,6 +507,95 @@ export function Tabs({
           })}
         </div>
       </BottomSheet>
+    </div>
+  );
+}
+
+/**
+ * Wraps tabbed page content so mobile users can swipe left/right between sub-pages,
+ * while ignoring gestures starting inside interactive boards, canvases, sliders, inputs,
+ * or horizontally scrollable tables.
+ */
+export function SwipeableTabArea({
+  items,
+  tabs,
+  activeId,
+  onChange,
+  children,
+  className = '',
+  style,
+}) {
+  const normalized = (tabs || items || []).map((t) => ({
+    ...t,
+    id: t.id ?? t.key,
+  }));
+  const touchStartRef = useRef(null);
+
+  const shouldIgnoreSwipe = (target) => {
+    if (!target || typeof target.closest !== 'function') return false;
+    if (
+      target.closest(
+        '[data-no-tab-swipe], .chess-board-wrap, [data-boardid], canvas, input, textarea, select, [role="slider"]'
+      )
+    ) {
+      return true;
+    }
+    let cur = target;
+    while (cur && cur !== document.body) {
+      if (cur.scrollWidth && cur.clientWidth && cur.scrollWidth > cur.clientWidth + 4) {
+        const overflowX =
+          typeof window !== 'undefined' ? window.getComputedStyle(cur).overflowX : '';
+        if (overflowX === 'auto' || overflowX === 'scroll') return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  };
+
+  const handleTouchStart = (e) => {
+    if (e.touches?.length !== 1) return;
+    if (shouldIgnoreSwipe(e.target)) {
+      touchStartRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+  };
+
+  const handleTouchEnd = (e) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || !e.changedTouches?.length) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const dt = Date.now() - start.ts;
+    if (dt > 700 || Math.abs(dx) < 56 || Math.abs(dx) <= Math.abs(dy) * 1.6) {
+      return;
+    }
+    const curIdx = normalized.findIndex((item) => item.id === activeId);
+    if (curIdx === -1) return;
+    const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
+    if (nextIdx >= 0 && nextIdx < normalized.length) {
+      const next = normalized[nextIdx];
+      onChange?.(next.id, next);
+    }
+  };
+
+  return (
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className={className}
+      style={{
+        minWidth: 0,
+        maxWidth: '100%',
+        boxSizing: 'border-box',
+        touchAction: 'pan-y',
+        ...style,
+      }}
+    >
+      {children}
     </div>
   );
 }

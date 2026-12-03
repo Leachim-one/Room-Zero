@@ -7,12 +7,13 @@ import BudgetsGoalsTab from './BudgetsGoalsTab';
 import InsightsInvestmentsTab from './InsightsInvestmentsTab';
 import TelegramPrivacyTab from './TelegramPrivacyTab';
 import { TREASURY_UPDATED_EVENT, fmtMoney } from './treasuryUi';
+import { Tabs, SwipeableTabArea } from '../../components/ui';
 
 const TABS = [
-  { id: 'ledger', label: 'Ledger & Capture', icon: Wallet },
-  { id: 'budgets', label: 'Budgets & Family Goals', icon: PiggyBank },
-  { id: 'advice', label: 'Insight & Investments', icon: Sparkles },
-  { id: 'telegram', label: 'Telegram /finance & Privacy', icon: MessageSquare },
+  { id: 'ledger', label: 'Ledger & Capture', icon: Wallet, testId: 'treasury-tab-ledger' },
+  { id: 'budgets', label: 'Budgets & Family Goals', icon: PiggyBank, testId: 'treasury-tab-budgets' },
+  { id: 'advice', label: 'Insight & Investments', icon: Sparkles, testId: 'treasury-tab-advice' },
+  { id: 'telegram', label: 'Telegram /finance & Privacy', icon: MessageSquare, testId: 'treasury-tab-telegram' },
 ];
 
 export default function TreasuryPage() {
@@ -85,10 +86,10 @@ export default function TreasuryPage() {
           {headerKpis.map((k) => (
             <div
               key={k.label}
-              className="p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-1 min-w-0"
+              className="p-3 sm:p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-1 min-w-0 box-border"
             >
               <div className="text-xs text-[var(--text-muted)] truncate">{k.label}</div>
-              <div className={`text-lg sm:text-xl font-bold font-mono tabular-nums text-right ${k.tone}`}>
+              <div className={`text-base sm:text-xl font-bold font-mono tabular-nums text-right break-words ${k.tone}`}>
                 {k.val}
               </div>
             </div>
@@ -96,45 +97,39 @@ export default function TreasuryPage() {
         </div>
       </header>
 
-      {/* Primary Area Navigation Tabs */}
-      <nav aria-label="Treasury sections" className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-3">
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const active = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setActiveTab(t.id)}
-              aria-current={active ? 'page' : undefined}
-              className={`min-h-[44px] px-4 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
-                active
-                  ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent-text)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* Primary Area Navigation Tabs — Single Swipeable Sticky Strip */}
+      <Tabs
+        sticky
+        items={TABS}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        ariaLabel="Treasury sections"
+        overflowSheetTitle="Treasury Sections"
+        moreTestId="treasury-tabs-more-btn"
+      />
 
-      {activeTab === 'ledger' && (
-        <LedgerCaptureTab
-          data={data}
-          period={period}
-          onPeriodChange={setPeriod}
-          onRefreshOverview={loadOverview}
-        />
-      )}
-      {activeTab === 'budgets' && (
-        <BudgetsGoalsTab data={data} onRefresh={loadOverview} />
-      )}
-      {activeTab === 'advice' && <InsightsInvestmentsTab data={data} />}
-      {activeTab === 'telegram' && (
-        <TelegramPrivacyTab data={data} onRefresh={loadOverview} />
-      )}
+      <SwipeableTabArea
+        tabs={TABS}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        className="min-w-0 max-w-full box-border"
+      >
+        {activeTab === 'ledger' && (
+          <LedgerCaptureTab
+            data={data}
+            period={period}
+            onPeriodChange={setPeriod}
+            onRefreshOverview={loadOverview}
+          />
+        )}
+        {activeTab === 'budgets' && (
+          <BudgetsGoalsTab data={data} onRefresh={loadOverview} />
+        )}
+        {activeTab === 'advice' && <InsightsInvestmentsTab data={data} />}
+        {activeTab === 'telegram' && (
+          <TelegramPrivacyTab data={data} onRefresh={loadOverview} />
+        )}
+      </SwipeableTabArea>
     </div>
   );
 }

@@ -60,6 +60,11 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
   const [selectedTheme, setSelectedTheme] = useState('');
   const [selectedPartOfSpeech, setSelectedPartOfSpeech] = useState('');
   const [totalCount, setTotalCount] = useState(0);
+  const [visibleLimit, setVisibleLimit] = useState(60);
+
+  useEffect(() => {
+    setVisibleLimit(60);
+  }, [language, searchQuery, selectedLevel, selectedCategory, selectedTheme, selectedPartOfSpeech]);
 
   // Word Detail Modal state
   const [selectedWordDetail, setSelectedWordDetail] = useState(null);
@@ -645,8 +650,9 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
           No words found matching your search. Try adjusting your filters or click "Add Word".
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {words.map((item) => {
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {words.slice(0, visibleLimit).map((item) => {
             const wordText = isFrench ? item.french : item.word;
             const meaningText = isFrench ? item.english : item.definition;
 
@@ -749,6 +755,18 @@ export default function LanguageDictionaryCatalogue({ language = 'french' }) {
               </div>
             );
           })}
+          </div>
+          {words.length > visibleLimit && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((n) => n + 60)}
+                className="min-h-[40px] px-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)]"
+              >
+                Show more ({words.length - visibleLimit} remaining)
+              </button>
+            </div>
+          )}
         </div>
       )}
 

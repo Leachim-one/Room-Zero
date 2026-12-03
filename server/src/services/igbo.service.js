@@ -208,8 +208,8 @@ export const updateIgboItem = async (id, updateData, actorUserId = null, actorRo
   if (!item) {
     throw ApiError.notFound('Igbo item not found');
   }
-  if (actorUserId && item.userId && String(item.userId) !== String(actorUserId) && actorRole !== 'admin') {
-    throw ApiError.forbidden('Cannot edit items created by another user');
+  if (actorRole !== 'admin' && (!item.userId || String(item.userId) !== String(actorUserId))) {
+    throw ApiError.forbidden('Cannot edit shared seed or other users\' Igbo items');
   }
 
   if (updateData.igbo) item.igbo = normalizeIgbo(updateData.igbo).normalize('NFC');

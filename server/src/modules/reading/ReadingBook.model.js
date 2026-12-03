@@ -69,6 +69,7 @@ const readingBookSchema = new mongoose.Schema(
     progressPct: { type: Number, min: 0, max: 100, default: 0 },
     zoomLevel: { type: Number, min: 0.6, max: 2.5, default: 1.0 },
     fontSizePx: { type: Number, min: 13, max: 28, default: null },
+    allowAiReadBookText: { type: Boolean, default: null },
     totalReadSec: { type: Number, default: 0 },
     lastOpenedAt: { type: Date, default: null },
     chapters: { type: [chapterMetaSchema], default: [] },

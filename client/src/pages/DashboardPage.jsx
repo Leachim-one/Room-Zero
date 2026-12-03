@@ -12,7 +12,6 @@ import {
   Circle,
   Lock,
   ArrowRight,
-  Zap,
   Dumbbell,
   Crown,
   Languages,
@@ -25,6 +24,7 @@ import {
   CheckSquare,
 } from 'lucide-react';
 import { MINI_APPS } from '../config/miniApps';
+import { readLocalFirst, writeLocalFirst } from '../modules/offline/localFirstCache';
 import { DashboardSkeleton } from '../components/Skeleton';
 import CrucibleIndexCard from '../components/CrucibleIndexCard';
 import { InstructorCard } from '../components/InstructorCard';
@@ -55,8 +55,19 @@ export const DashboardPage = () => {
   const [instructorMessage, setInstructorMessage] = useState(null);
 
   const fetchDashboardData = async () => {
+    const cacheKey = `dashboard:${togglesSig || 'default'}`;
     try {
-      setLoading(true);
+      const cached = await readLocalFirst(user?._id, cacheKey);
+      if (cached) {
+        if (cached.state) setState(cached.state);
+        if (cached.instructorMessage) setInstructorMessage(cached.instructorMessage);
+        if (cached.progressSummary) setProgressSummary(cached.progressSummary);
+        if (cached.crucibleData) setCrucibleData(cached.crucibleData);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+
       const [stateRes, instructorRes, summaryRes, crucibleRes] = await Promise.all([
         api.get('/state').catch(() => null),
         api.get('/instructors/latest').catch(() => null),
@@ -64,10 +75,24 @@ export const DashboardPage = () => {
         api.get('/state/crucible-index').catch(() => null),
       ]);
 
-      if (stateRes?.data?.data?.state) setState(stateRes.data.data.state);
-      if (instructorRes?.data?.data?.message) setInstructorMessage(instructorRes.data.data.message);
-      if (summaryRes?.data?.data) setProgressSummary(summaryRes.data.data);
-      if (crucibleRes?.data?.data) setCrucibleData(crucibleRes.data.data);
+      const nextState = stateRes?.data?.data?.state;
+      const nextInstructor = instructorRes?.data?.data?.message;
+      const nextSummary = summaryRes?.data?.data;
+      const nextCrucible = crucibleRes?.data?.data;
+
+      if (nextState) setState(nextState);
+      if (nextInstructor) setInstructorMessage(nextInstructor);
+      if (nextSummary) setProgressSummary(nextSummary);
+      if (nextCrucible) setCrucibleData(nextCrucible);
+
+      if (nextState || nextSummary) {
+        writeLocalFirst(user?._id, cacheKey, {
+          state: nextState || cached?.state || null,
+          instructorMessage: nextInstructor || cached?.instructorMessage || null,
+          progressSummary: nextSummary || cached?.progressSummary || null,
+          crucibleData: nextCrucible || cached?.crucibleData || null,
+        });
+      }
     } catch (err) {
       console.warn('Dashboard fetch error:', err);
     } finally {
@@ -326,9 +351,6 @@ export const DashboardPage = () => {
           >
             Training &amp; Learning
           </h2>
-          <span className="text-xs text-[var(--text-tertiary)] tabular-nums font-mono">
-            {state?.unlockAll ? 'All modules unlocked' : `Day ${dayNumber} clearance`}
-          </span>
         </div>
 
         {/* Debrief Adaptation Banner */}
@@ -833,101 +855,6 @@ export const DashboardPage = () => {
         )}
       </div>
 
-      {/* Crucible Track Unlock Timeline */}
-      <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)]">
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--text-primary)]">
-            <Zap className="w-4 h-4 text-[var(--accent)] shrink-0" />
-            <span>Crucible Track Unlock Timeline</span>
-          </div>
-          <span className="text-xs text-[var(--text-tertiary)] tabular-nums">Day {dayNumber} active</span>
-        </div>
-
-        <div className="space-y-2.5 text-sm">
-          {state?.unlockAll && (
-            <div className="p-3.5 mb-2 rounded-[10px] bg-[var(--info-soft)] border border-[var(--border-subtle)] text-[var(--info)] flex items-center gap-2 text-xs sm:text-sm">
-              <Zap className="w-4 h-4 shrink-0" />
-              <span>Test mode: everything unlocked. All tracks permitted regardless of trainee day.</span>
-            </div>
-          )}
-
-          <div className="flex items-center gap-3 p-3.5 rounded-[12px] bg-[var(--success-soft)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" />
-            <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-medium">Day 1: CS Rebuild, Cognitive Drills & Body Forge</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-medium text-[var(--success)]">
-                Unlocked
-              </span>
-            </div>
-          </div>
-
-          {isFeatureEnabled('languages') && (
-            <div
-              className={`flex items-center gap-3 p-3.5 rounded-[12px] border transition-colors ${
-                dayNumber >= 4 || state?.unlockAll
-                  ? 'bg-[var(--success-soft)] border-[var(--border-subtle)] text-[var(--text-primary)]'
-                  : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
-              }`}
-            >
-              {dayNumber >= 4 || state?.unlockAll ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" />
-              ) : (
-                <Lock className="w-4 h-4 shrink-0 text-[var(--warning)]" />
-              )}
-              <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium">Day 4: Languages (French, English & Igbo Studio)</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-medium">
-                  {dayNumber >= 4 || state?.unlockAll ? 'Unlocked' : 'Locked'}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {isFeatureEnabled('chess') && (
-            <div
-              className={`flex items-center gap-3 p-3.5 rounded-[12px] border transition-colors ${
-                dayNumber >= 8 || state?.unlockAll
-                  ? 'bg-[var(--success-soft)] border-[var(--border-subtle)] text-[var(--text-primary)]'
-                  : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
-              }`}
-            >
-              {dayNumber >= 8 || state?.unlockAll ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" />
-              ) : (
-                <Lock className="w-4 h-4 shrink-0 text-[var(--warning)]" />
-              )}
-              <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium">Day 8: Chess Lab (Bots, GM Characters & Analysis)</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-medium">
-                  {dayNumber >= 8 || state?.unlockAll ? 'Unlocked' : 'Locked'}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {isFeatureEnabled('languages.write') && (
-            <div
-              className={`flex items-center gap-3 p-3.5 rounded-[12px] border transition-colors ${
-                dayNumber >= 11 || state?.unlockAll
-                  ? 'bg-[var(--success-soft)] border-[var(--border-subtle)] text-[var(--text-primary)]'
-                  : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
-              }`}
-            >
-              {dayNumber >= 11 || state?.unlockAll ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--success)]" />
-              ) : (
-                <Lock className="w-4 h-4 shrink-0 text-[var(--warning)]" />
-              )}
-              <div className="flex-1 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-medium">Day 11: Writing & Long-Story Dictation Studio</span>
-                <span className="text-xs px-2.5 py-0.5 rounded-[6px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-medium">
-                  {dayNumber >= 11 || state?.unlockAll ? 'Unlocked' : 'Locked'}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
       </section>
     </div>
   );

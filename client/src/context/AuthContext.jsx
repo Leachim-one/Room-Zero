@@ -1,5 +1,8 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import api from '../api/axios';
+import { clearAllLocalFirstCaches } from '../modules/offline/localFirstCache';
+import { clearOfflineQueue } from '../modules/offline/offlineQueue';
+import { invalidateShelfCache } from '../modules/library/readingCache';
 
 export const AuthContext = createContext(null);
 
@@ -61,6 +64,16 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.warn('Logout API error:', err);
     } finally {
+      invalidateShelfCache();
+      await clearAllLocalFirstCaches().catch(() => {});
+      await clearOfflineQueue().catch(() => {});
+      if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
+        try {
+          navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_AUTH_CACHES' });
+        } catch {
+          // ignore
+        }
+      }
       setUser(null);
     }
   };

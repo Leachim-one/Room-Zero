@@ -12,6 +12,9 @@ import {
   HelpCircle,
   Sliders,
   Shuffle,
+  Pause,
+  Play,
+  SkipBack,
 } from 'lucide-react';
 import ExerciseFigure from '../ExerciseFigure.jsx';
 import { getExercise, resolveExerciseKey } from '../../config/exerciseRegistry.js';
@@ -25,8 +28,11 @@ import {
   buildWorkoutTimeline,
   collectTimelineAudioCues,
   getActiveSegmentAtTime,
+  jumpWorkoutTimelineToSegment,
   normalizeTimelineSettings,
+  peekNextTimelineCue,
   recomputeTimelineAfterRestChange,
+  shiftWorkoutTimeline,
 } from '../../utils/workoutTimeline.js';
 import {
   EFFORT_SCALE_ANCHORS,
@@ -127,8 +133,15 @@ export default function AutomaticWorkoutPlayer({
   timelineRef.current = timeline;
 
   const [now, setNow] = useState(Date.now());
+  const [isPaused, setIsPaused] = useState(false);
+  const isPausedRef = useRef(false);
+  const pausedAtMsRef = useRef(null);
   const [stoppedEarly, setStoppedEarly] = useState(false);
   const [liveCaption, setLiveCaption] = useState('');
+
+  useEffect(() => {
+    voiceAudioService.warmUpSpeechEngine();
+  }, []);
 
   const workoutStartTimestampRef = useRef(
     initialCheckpoint?.startTimeMs || timeline.startTimeMs || Date.now()
@@ -255,18 +268,30 @@ export default function AutomaticWorkoutPlayer({
   const settingsRef = useRef(guidedSettings);
   settingsRef.current = guidedSettings;
 
-  // Dispatch due audio cues from the pre-computed timeline
+  // Dispatch due audio cues from the pre-computed timeline (with lead-in & pre-warming)
   const dispatchTimelineCues = useCallback((currNow) => {
     const tl = timelineRef.current;
-    if (!tl) return;
+    if (!tl || isPausedRef.current) return;
+    const leadMs = WORKOUT_VOICE_CONFIG.CUE_LEAD_IN_MS || 110;
+    const targetNow = currNow + leadMs;
     const due = collectTimelineAudioCues(
       tl,
       prevTickMsRef.current,
-      currNow,
+      targetNow,
       settingsRef.current,
       spokenCueIdsRef.current
     );
-    prevTickMsRef.current = currNow;
+    prevTickMsRef.current = targetNow;
+
+    const upcoming = peekNextTimelineCue(
+      tl,
+      targetNow,
+      settingsRef.current,
+      spokenCueIdsRef.current
+    );
+    if (upcoming) {
+      voiceAudioService.prepareNextCue(upcoming);
+    }
 
     if (due.length === 0) return;
     const audio = effectiveAudioRef.current;
@@ -286,16 +311,21 @@ export default function AutomaticWorkoutPlayer({
         muted: !audio.shouldSpeak,
         state: cue.state,
         source: cue.source,
+        windowMs: cue.windowMs,
+        essentialText: cue.essentialText,
+        cueId: cue.id,
+        interrupt: cue.interrupt,
       });
     });
   }, []);
 
   // Main clock tick: rAF + 200ms fallback + visibilitychange resync
   useEffect(() => {
-    if (stoppedEarly) return undefined;
+    if (stoppedEarly || isPaused) return undefined;
 
     let animId;
     const syncTick = () => {
+      if (isPausedRef.current) return;
       const currNow = Date.now();
       setNow(currNow);
       dispatchTimelineCues(currNow);
@@ -311,7 +341,11 @@ export default function AutomaticWorkoutPlayer({
 
     const intervalId = setInterval(syncTick, 200);
     const onVisibility = () => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      if (
+        typeof document !== 'undefined' &&
+        document.visibilityState === 'visible' &&
+        !isPausedRef.current
+      ) {
         syncTick();
       }
     };
@@ -326,7 +360,7 @@ export default function AutomaticWorkoutPlayer({
         document.removeEventListener('visibilitychange', onVisibility);
       }
     };
-  }, [stoppedEarly, dispatchTimelineCues]);
+  }, [stoppedEarly, isPaused, dispatchTimelineCues]);
 
   // Derived active state & segment
   const activeInfo = useMemo(() => getActiveSegmentAtTime(timeline, now), [timeline, now]);
@@ -563,6 +597,52 @@ export default function AutomaticWorkoutPlayer({
     voiceAudioService.setVoiceEnabled(!nextMuted);
   };
 
+  const handleTogglePause = () => {
+    const nowMs = Date.now();
+    if (!isPausedRef.current) {
+      isPausedRef.current = true;
+      pausedAtMsRef.current = nowMs;
+      setIsPaused(true);
+      voiceAudioService.cancelSpeech();
+      return;
+    }
+    const pauseDelta = Math.max(0, nowMs - (pausedAtMsRef.current || nowMs));
+    const shifted = shiftWorkoutTimeline(timelineRef.current, pauseDelta);
+    timelineRef.current = shifted;
+    prevTickMsRef.current += pauseDelta;
+    isPausedRef.current = false;
+    pausedAtMsRef.current = null;
+    voiceAudioService.warmUpSpeechEngine();
+    setTimeline(shifted);
+    setIsPaused(false);
+    setNow(nowMs);
+  };
+
+  const handleJumpSegment = (delta) => {
+    const segs = timelineRef.current?.segments || [];
+    if (segs.length === 0) return;
+    const nowMs = Date.now();
+    const targetIdx = Math.max(0, Math.min(segs.length - 1, activeSegIdx + delta));
+    voiceAudioService.cancelSpeech();
+    voiceAudioService.warmUpSpeechEngine();
+    isPausedRef.current = false;
+    pausedAtMsRef.current = null;
+    setIsPaused(false);
+
+    const { timeline: jumped } = jumpWorkoutTimelineToSegment(
+      timelineRef.current,
+      targetIdx,
+      nowMs,
+      settingsRef.current,
+      spokenCueIdsRef.current
+    );
+    timelineRef.current = jumped;
+    prevTickMsRef.current = nowMs - 1;
+    setTimeline(jumped);
+    setNow(nowMs);
+    dispatchTimelineCues(nowMs);
+  };
+
   // ── Emergency Stop (Press-and-Hold 2.0s) ──
   const triggerEmergencyStop = () => {
     clearActiveWorkoutCheckpoint();
@@ -754,6 +834,45 @@ export default function AutomaticWorkoutPlayer({
 
         {/* Non-blocking Quick Controls + Emergency Stop */}
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {playerState !== WORKOUT_PLAYER_STATES.DONE &&
+            playerState !== WORKOUT_PLAYER_STATES.STOPPED_EARLY && (
+              <>
+                <button
+                  type="button"
+                  data-testid="guided-prev-segment-btn"
+                  disabled={activeSegIdx <= 0}
+                  onClick={() => handleJumpSegment(-1)}
+                  className="min-h-[44px] px-2.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] disabled:opacity-40 text-xs font-semibold flex items-center gap-1 transition-colors"
+                  title="Previous phase"
+                >
+                  <SkipBack size={14} />
+                </button>
+                <button
+                  type="button"
+                  data-testid="guided-pause-btn"
+                  onClick={handleTogglePause}
+                  className={`min-h-[44px] px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                    isPaused
+                      ? 'border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--warning)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  }`}
+                >
+                  {isPaused ? <Play size={14} /> : <Pause size={14} />}
+                  <span>{isPaused ? 'Resume' : 'Pause'}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="guided-next-segment-btn"
+                  disabled={activeSegIdx >= (timeline.segments?.length || 1) - 1}
+                  onClick={() => handleJumpSegment(1)}
+                  className="min-h-[44px] px-2.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] disabled:opacity-40 text-xs font-semibold flex items-center gap-1 transition-colors"
+                  title="Skip to next phase"
+                >
+                  <SkipForward size={14} />
+                </button>
+              </>
+            )}
+
           <button
             type="button"
             data-testid="guided-voice-mute-btn"

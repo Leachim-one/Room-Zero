@@ -21,6 +21,7 @@ import {
   Download,
   Upload,
   Info,
+  BookOpen,
 } from 'lucide-react';
 
 export const SettingsPage = () => {
@@ -65,6 +66,32 @@ export const SettingsPage = () => {
   const [voiceDefaultEnabled, setVoiceDefaultEnabled] = useState(() =>
     typeof window !== 'undefined' ? localStorage.getItem('bf_voice_enabled') !== 'false' : true
   );
+  const [readingAiEnabled, setReadingAiEnabled] = useState(false);
+  const [savingReadingAi, setSavingReadingAi] = useState(false);
+
+  useEffect(() => {
+    api
+      .get('/reading/settings')
+      .then((res) => {
+        if (typeof res.data?.data?.allowAiReadBookText === 'boolean') {
+          setReadingAiEnabled(res.data.data.allowAiReadBookText);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleToggleReadingAi = async () => {
+    const nextVal = !readingAiEnabled;
+    setSavingReadingAi(true);
+    setReadingAiEnabled(nextVal);
+    try {
+      await api.patch('/reading/settings', { allowAiReadBookText: nextVal });
+    } catch {
+      setReadingAiEnabled(!nextVal);
+    } finally {
+      setSavingReadingAi(false);
+    }
+  };
 
   const handleSaveRpeMode = async (mode) => {
     const cleanMode = mode === 'detailed' ? 'detailed' : 'quick';
@@ -411,6 +438,40 @@ export const SettingsPage = () => {
 
       {/* Phase 2 Motivation Engine Settings */}
       <MotivationSettingsCard />
+
+      {/* Reading & AI Chapter Teaching */}
+      <div
+        data-testid="settings-reading-ai-card"
+        className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <BookOpen className="w-5 h-5 text-[var(--accent)] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="text-base font-bold text-[var(--text-primary)] font-display">
+                Reading &amp; AI
+              </h2>
+              <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                Allow AI to read uploaded book text by default for deep chapter teaching, quizzes, and exercises. Only the chapter text you choose to study is sent, solely to generate your teaching content.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            data-testid="settings-reading-ai-toggle"
+            disabled={savingReadingAi}
+            onClick={handleToggleReadingAi}
+            className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs font-semibold shrink-0 transition-colors ${
+              readingAiEnabled
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+            }`}
+          >
+            {readingAiEnabled ? 'AI Reading: ON' : 'AI Reading: OFF'}
+          </button>
+        </div>
+      </div>
 
       {/* Units, Audio & Accessibility Preferences */}
       <div

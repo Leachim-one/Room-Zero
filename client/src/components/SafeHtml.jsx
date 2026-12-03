@@ -1,15 +1,23 @@
 import React from 'react';
+import DOMPurify from 'dompurify';
 
 /**
  * Safely parses and renders a string allowing only <code>, <strong>, <em> (and <b>/<i> aliases).
- * Strips all other HTML tags and never uses dangerouslySetInnerHTML.
+ * Uses DOMPurify in browser and never uses dangerouslySetInnerHTML.
  */
 export const parseSafeHtml = (input) => {
   if (!input || typeof input !== 'string') return input || '';
 
-  // 1. Strip all disallowed tags while preserving text inside them if harmless,
-  // or completely stripping if dangerous (e.g. script/style).
-  let sanitized = input
+  const preCleaned =
+    typeof window !== 'undefined' && typeof DOMPurify?.sanitize === 'function'
+      ? DOMPurify.sanitize(input, {
+          ALLOWED_TAGS: ['code', 'strong', 'b', 'em', 'i'],
+          ALLOWED_ATTR: [],
+        })
+      : input;
+
+  // 1. Strip any disallowed tags defensively (SSR/Node fallback)
+  let sanitized = preCleaned
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '');
 

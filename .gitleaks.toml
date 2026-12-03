@@ -1,0 +1,13 @@
+title = "Room Zero Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore example templates, synthetic tests, and dependency folders"
+paths = [
+  '''server/\.env\.example$''',
+  '''\.gitleaks\.toml$''',
+  '''scripts/secret-scan\.mjs$''',
+  '''server/test/.*\.test\.js$''',
+]

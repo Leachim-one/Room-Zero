@@ -890,6 +890,59 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                   </div>
                 </div>
               )}
+
+              {/* Per-Book AI Reading Consent Toggle */}
+              <div
+                className="pt-2 border-t space-y-1.5"
+                style={{ borderColor: activeTheme.borderColor }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold">AI Chapter Teaching</span>
+                  <button
+                    type="button"
+                    data-testid="reader-ai-consent-toggle"
+                    onClick={async () => {
+                      const currentEffective =
+                        typeof book.allowAiReadBookText === 'boolean'
+                          ? book.allowAiReadBookText
+                          : Boolean(settings?.allowAiReadBookText);
+                      const nextVal = !currentEffective;
+                      try {
+                        const res = await api.patch(`/reading/books/${book._id}/metadata`, {
+                          allowAiReadBookText: nextVal,
+                        });
+                        if (res.data?.data) setBook(res.data.data);
+                        toast.success(
+                          nextVal
+                            ? 'AI teaching enabled for this book.'
+                            : 'AI teaching turned off for this book.'
+                        );
+                      } catch {
+                        toast.error('Could not update AI setting.');
+                      }
+                    }}
+                    className="min-h-[34px] px-2.5 rounded-[8px] border text-[11px] font-semibold cursor-pointer"
+                    style={{
+                      borderColor:
+                        (typeof book.allowAiReadBookText === 'boolean'
+                          ? book.allowAiReadBookText
+                          : Boolean(settings?.allowAiReadBookText))
+                          ? activeTheme.linkColor
+                          : activeTheme.borderColor,
+                      backgroundColor: activeTheme.chromeBg,
+                    }}
+                  >
+                    {(typeof book.allowAiReadBookText === 'boolean'
+                      ? book.allowAiReadBookText
+                      : Boolean(settings?.allowAiReadBookText))
+                      ? 'ON for book'
+                      : 'OFF (Private)'}
+                  </button>
+                </div>
+                <p className="text-[11px] leading-snug" style={{ color: activeTheme.mutedColor }}>
+                  Only the chapter text you choose to study is sent, solely to generate your teaching content.
+                </p>
+              </div>
             </div>
           )}
         </header>

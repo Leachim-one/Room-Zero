@@ -63,6 +63,7 @@ import ChessPuzzleTrainer from '../components/ChessPuzzleTrainer.jsx';
 import ChessCharactersView from '../components/chess/ChessCharacterModal.jsx';
 import BoardThemePicker from '../components/chess/BoardThemePicker.jsx';
 import MasterAvatarSvg from '../components/chess/MasterAvatarSvg.jsx';
+import { Tabs, SwipeableTabArea } from '../components/ui';
 import {
   isLegalPromotion,
   extractPromotionPiece,
@@ -194,6 +195,7 @@ export default function ChessPage() {
 
   // Dynamic layout & board sizing
   const boardContainerRef = useRef(null);
+  const setupBoardWrapRef = useRef(null);
   const [boardSizePx, setBoardSizePx] = useState(280);
   const [setupBoardSize, setSetupBoardSize] = useState(() => {
     if (typeof window === 'undefined') return 520;
@@ -201,7 +203,7 @@ export default function ChessPage() {
     if (w >= 1280) return 540;
     if (w >= 1024) return 500;
     if (w >= 768) return 460;
-    return Math.min(360, Math.max(280, w - 32));
+    return Math.max(240, Math.floor((w - 32) / 8) * 8);
   });
   const [isLandscape, setIsLandscape] = useState(() => {
     return typeof window !== 'undefined'
@@ -311,23 +313,35 @@ export default function ChessPage() {
     fetchProfile();
   }, [fetchProfile]);
 
-  // Window resize listener to track landscape vs portrait layout and setup board size
+  // Window resize listener to track landscape vs portrait layout
   useEffect(() => {
     const handleResize = () => {
       const w = window.innerWidth;
       setIsLandscape(w > window.innerHeight && w >= 600);
-      let s;
-      if (w >= 1280) s = 540;
-      else if (w >= 1024) s = 500;
-      else if (w >= 768) s = 460;
-      else s = Math.min(360, Math.max(280, w - 32));
-      setSetupBoardSize(s);
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Compute dynamic board size via ResizeObserver
+  // Measure setup board container dynamically so board is always 100% of column width without overflow
+  useEffect(() => {
+    const target = setupBoardWrapRef.current;
+    if (!target || typeof ResizeObserver === 'undefined') return undefined;
+    const measureSetup = (width) => {
+      if (!width) return;
+      const clamped = Math.min(540, Math.floor(width));
+      const floored = Math.max(240, Math.floor(clamped / 8) * 8);
+      setSetupBoardSize((prev) => (prev !== floored ? floored : prev));
+    };
+    if (target.clientWidth) measureSetup(target.clientWidth);
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) measureSetup(entry.contentRect.width);
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [gameStatus, view]);
+
+  // Compute dynamic board size via ResizeObserver for active game
   useEffect(() => {
     const target = boardContainerRef.current;
     if (!target) return;
@@ -336,8 +350,7 @@ export default function ChessPage() {
       if (!width || !height) return;
       const available = Math.min(width, height);
       const rounded = Math.floor(available / 8) * 8;
-      // Minimum 280 px
-      const nextSize = Math.max(280, rounded);
+      const nextSize = Math.max(240, rounded);
       setBoardSizePx((prev) => (Math.abs(prev - nextSize) >= 8 ? nextSize : prev));
     };
 
@@ -1020,6 +1033,22 @@ export default function ChessPage() {
     if (document.body) document.body.scrollTop = 0;
   }, [view]);
 
+  const visibleChessTabs = [
+    { id: 'game', label: 'Play', icon: Swords },
+    { id: 'masters', label: 'Masters', icon: Crown, testId: 'tab-masters' },
+    puzzlesEnabled ? { id: 'puzzles', label: 'Puzzles', icon: Target } : null,
+    learnEnabled ? { id: 'learn', label: 'Learn', icon: BookOpen } : null,
+    styleEnabled ? { id: 'style', label: 'My Style', icon: Compass } : null,
+    { id: 'history', label: 'History', icon: Clock },
+    styleEnabled ? { id: 'leaks', label: 'Your Leaks', icon: ShieldAlert } : null,
+    { id: 'profile', label: 'Profile', icon: User },
+  ].filter(Boolean);
+
+  const handleChessViewChange = (nextId) => {
+    if (nextId === 'masters') setInspectCharacterId(null);
+    setView(nextId);
+  };
+
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <div className={`chess-lab ${isGameActive ? 'chess-game-active' : ''}`}>
@@ -1041,96 +1070,40 @@ export default function ChessPage() {
           </button>
         </div>
       ) : (
-        <header className={`${view === 'learn' ? '' : 'max-w-6xl mx-auto w-full '}flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pt-1 pb-3 mb-3 shrink-0`}>
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--accent-border)]">
-              <Crown size={20} />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] font-display">
-                  Chess Lab
-                </h1>
-                <span className="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
-                  Stockfish Engine
-                </span>
+        <>
+          <header className={`${view === 'learn' ? '' : 'max-w-6xl mx-auto w-full '}flex items-center justify-between gap-3 pt-1 pb-2 shrink-0 min-w-0`}>
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 border border-[var(--accent-border)]">
+                <Crown size={20} />
               </div>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                Tactical Coach & Adaptive Arena
-              </p>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] font-display">
+                    Chess Lab
+                  </h1>
+                  <span className="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]">
+                    Stockfish Engine
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  Tactical Coach & Adaptive Arena
+                </p>
+              </div>
             </div>
+          </header>
+
+          <div className={`${view === 'learn' ? '' : 'max-w-6xl mx-auto w-full '}mb-3 shrink-0 min-w-0`}>
+            <Tabs
+              sticky
+              items={visibleChessTabs}
+              activeId={view}
+              onChange={handleChessViewChange}
+              ariaLabel="Chess Lab sections"
+              overflowSheetTitle="Chess Lab Sections"
+              moreTestId="chess-tabs-more-btn"
+            />
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              className={`chess-tab-btn ${view === 'game' ? 'active' : ''}`}
-              onClick={() => setView('game')}
-            >
-              <Swords size={15} /> Play
-            </button>
-            <button
-              type="button"
-              data-testid="tab-masters"
-              className={`chess-tab-btn ${view === 'masters' ? 'active' : ''}`}
-              onClick={() => {
-                setInspectCharacterId(null);
-                setView('masters');
-              }}
-            >
-              <Crown size={15} /> Masters
-            </button>
-            {puzzlesEnabled && (
-              <button
-                type="button"
-                className={`chess-tab-btn ${view === 'puzzles' ? 'active' : ''}`}
-                onClick={() => setView('puzzles')}
-              >
-                <Target size={15} /> Puzzles
-              </button>
-            )}
-            {learnEnabled && (
-              <button
-                type="button"
-                className={`chess-tab-btn ${view === 'learn' ? 'active' : ''}`}
-                onClick={() => setView('learn')}
-              >
-                <BookOpen size={15} /> Learn
-              </button>
-            )}
-            {styleEnabled && (
-              <button
-                type="button"
-                className={`chess-tab-btn ${view === 'style' ? 'active' : ''}`}
-                onClick={() => setView('style')}
-              >
-                <Compass size={15} /> My Style
-              </button>
-            )}
-            <button
-              type="button"
-              className={`chess-tab-btn ${view === 'history' ? 'active' : ''}`}
-              onClick={() => setView('history')}
-            >
-              <Clock size={15} /> History
-            </button>
-            {styleEnabled && (
-              <button
-                type="button"
-                className={`chess-tab-btn ${view === 'leaks' ? 'active' : ''}`}
-                onClick={() => setView('leaks')}
-              >
-                <ShieldAlert size={15} /> Your Leaks
-              </button>
-            )}
-            <button
-              type="button"
-              className={`chess-tab-btn ${view === 'profile' ? 'active' : ''}`}
-              onClick={() => setView('profile')}
-            >
-              <User size={15} /> Profile
-            </button>
-          </div>
-        </header>
+        </>
       )}
 
       {/* Analysis Running Progress Banner */}
@@ -1159,6 +1132,12 @@ export default function ChessPage() {
         </div>
       )}
 
+      <SwipeableTabArea
+        tabs={gameStatus === 'playing' || reviewingGame ? [] : visibleChessTabs}
+        activeId={view}
+        onChange={handleChessViewChange}
+        className="w-full min-w-0 max-w-full box-border flex-1 flex flex-col"
+      >
       {view === 'game' && !reviewingGame && (
         <>
           {gameStatus === 'playing' || gameStatus === 'ended' ? (
@@ -1568,12 +1547,13 @@ export default function ChessPage() {
             /* ═══════════════════════════════════════════════════════════════
                SETUP SCREEN (gameStatus === 'idle')
                ═══════════════════════════════════════════════════════════════ */
-            <div className="chess-layout w-full max-w-6xl mx-auto p-2 sm:p-3">
+            <div className="chess-layout w-full max-w-6xl mx-auto p-0 sm:p-3 min-w-0">
               {/* Left: Preview Board */}
               <div className="chess-board-col items-center">
                 <div
-                  className="chess-board-wrap"
-                  style={{ width: `${setupBoardSize}px`, height: `${setupBoardSize}px`, touchAction: 'none' }}
+                  ref={setupBoardWrapRef}
+                  data-no-tab-swipe="true"
+                  className="chess-board-wrap w-full max-w-[540px] aspect-square min-w-0 box-border mx-auto"
                 >
                   <Chessboard
                     id="preview-board"
@@ -1590,7 +1570,7 @@ export default function ChessPage() {
                   />
                 </div>
 
-                <div className="w-full mt-4 space-y-2.5" style={{ maxWidth: `${setupBoardSize}px` }}>
+                <div className="w-full max-w-[540px] mx-auto mt-4 space-y-2.5 box-border">
                   <button
                     type="button"
                     className="w-full min-h-[48px] py-3 px-5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] flex items-center justify-center gap-2 text-sm font-semibold transition-colors cursor-pointer"
@@ -2138,6 +2118,7 @@ export default function ChessPage() {
         />
       )}
       {view === 'profile' && <ProfilePanel profile={profile} loading={profileLoading} />}
+      </SwipeableTabArea>
     </div>
   );
 }

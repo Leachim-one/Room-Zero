@@ -135,6 +135,7 @@ const envSchema = z.object({
     .optional()
     .default(true),
   REVEAL_SECONDS: z.coerce.number().int().min(5).max(600).optional().default(60),
+  COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).optional().default('lax'),
   APP_BASE_URL: z
     .string()
     .trim()

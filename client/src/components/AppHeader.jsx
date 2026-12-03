@@ -5,6 +5,7 @@ import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { ThemeToggle } from './ThemeToggle';
 import { LogOut, Settings } from 'lucide-react';
+import { prefetchRouteChunk } from '../modules/offline/routePrefetch';
 import {
   CS_UNREAD_NUDGES_EVENT,
   getStoredCsUnreadNudges,
@@ -85,6 +86,9 @@ export function AppHeader({ isGameActive = false }) {
                   key={item.id}
                   to={item.route}
                   end={Boolean(item.end)}
+                  onMouseEnter={() => prefetchRouteChunk(item.route)}
+                  onTouchStart={() => prefetchRouteChunk(item.route)}
+                  onFocus={() => prefetchRouteChunk(item.route)}
                   className={desktopNavClass}
                   data-testid={`nav-${item.key}`}
                 >

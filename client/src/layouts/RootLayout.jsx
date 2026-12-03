@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { resolveMobileNavItems } from '../modules/navigation/moduleRegistry';
+import { prefetchRouteChunk } from '../modules/offline/routePrefetch';
 import { AppHeader } from '../components/AppHeader';
 import { BottomSheet, ListRow } from '../components/ui';
 import {
@@ -26,6 +27,8 @@ import {
   Target,
   Wallet,
   FlaskConical,
+  WifiOff,
+  RefreshCw,
 } from 'lucide-react';
 
 const MOBILE_ICON_MAP = {
@@ -54,6 +57,39 @@ export const RootLayout = () => {
   const [csUnreadCount, setCsUnreadCount] = useState(() => getStoredCsUnreadNudges());
   const [moreOpen, setMoreOpen] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine !== false
+  );
+  const [syncState, setSyncState] = useState({ pendingCount: 0, syncing: false });
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    const onSyncStatus = (e) => {
+      if (e?.detail) {
+        setSyncState({
+          pendingCount: Number(e.detail.pendingCount || 0),
+          syncing: Boolean(e.detail.syncing),
+        });
+      }
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('rz-sync-status', onSyncStatus);
+
+    const idleCb = window.requestIdleCallback || ((fn) => setTimeout(fn, 1800));
+    const idleId = idleCb(() => {
+      ['/calendar', '/languages', '/bodyweight', '/cs'].forEach((p) => prefetchRouteChunk(p));
+    });
+
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('rz-sync-status', onSyncStatus);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idleId);
+      else clearTimeout(idleId);
+    };
+  }, []);
 
   // Mobile bottom nav strictly enforces NAVIGATION INVARIANT:
   // Dashboard first, up to 3 middle items, "More" immediately before Calendar (when > 3 middle items), Calendar last.
@@ -164,14 +200,35 @@ export const RootLayout = () => {
     >
       <AppHeader isGameActive={isGameActive} />
 
+      {(!isOnline || syncState.syncing || syncState.pendingCount > 0) && (
+        <div
+          data-testid="network-sync-pill"
+          className="sticky top-[var(--header-h,56px)] z-30 flex justify-center px-3 pt-1.5 pointer-events-none"
+        >
+          <div className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)]/95 backdrop-blur-xs shadow-xs text-[11px] font-medium text-[var(--text-secondary)]">
+            {!isOnline ? (
+              <>
+                <WifiOff className="w-3.5 h-3.5 text-[var(--warning)] shrink-0" />
+                <span>Offline — changes saved locally{syncState.pendingCount > 0 ? ` (${syncState.pendingCount})` : ''}</span>
+              </>
+            ) : (
+              <>
+                <RefreshCw className="w-3.5 h-3.5 text-[var(--accent)] animate-spin shrink-0" />
+                <span>Syncing{syncState.pendingCount > 0 ? ` (${syncState.pendingCount})` : '…'}</span>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Main Content with bottom-nav & safe-area clearance on mobile */}
       <main
         className={
           isGameActive
-            ? 'flex-1 w-full mx-auto p-0 min-h-0 flex flex-col overflow-hidden pb-[calc(var(--bottom-nav-h)+var(--safe-bottom))] md:pb-0'
+            ? 'flex-1 w-full max-w-full min-w-0 box-border mx-auto p-0 min-h-0 flex flex-col overflow-hidden pb-[calc(var(--bottom-nav-h)+var(--safe-bottom))] md:pb-0'
             : isChess
-            ? 'flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-2 pb-[calc(var(--bottom-nav-h)+var(--safe-bottom)+24px)] md:pb-12'
-            : 'flex-1 max-w-[1120px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-[calc(var(--bottom-nav-h)+var(--safe-bottom)+32px)] md:pb-12'
+            ? 'flex-1 max-w-7xl w-full min-w-0 box-border mx-auto px-4 sm:px-6 pt-2 pb-[calc(var(--bottom-nav-h)+var(--safe-bottom)+24px)] md:pb-12'
+            : 'flex-1 max-w-[1120px] w-full min-w-0 box-border mx-auto px-4 sm:px-6 py-5 sm:py-7 pb-[calc(var(--bottom-nav-h)+var(--safe-bottom)+32px)] md:pb-12'
         }
       >
         <Outlet />
@@ -215,6 +272,8 @@ export const RootLayout = () => {
                 key={item.id}
                 to={item.route}
                 end={Boolean(item.end)}
+                onTouchStart={() => prefetchRouteChunk(item.route)}
+                onFocus={() => prefetchRouteChunk(item.route)}
                 className={mobileNavClass}
                 data-testid={`mobile-nav-${item.key}`}
               >

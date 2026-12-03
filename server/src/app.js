@@ -3,6 +3,7 @@ import compression from 'compression';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import mongoSanitize from 'express-mongo-sanitize';
 import morgan from 'morgan';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -19,8 +20,22 @@ const uploadsDir = path.resolve(__dirname, '../uploads');
 
 const app = express();
 
+if (env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+  app.use((req, res, next) => {
+    if (
+      !req.secure &&
+      req.headers['x-forwarded-proto'] !== 'https' &&
+      req.path !== '/api/v1/health'
+    ) {
+      return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+    }
+    return next();
+  });
+}
+
 // Response gzip/deflate compression for API JSON & static assets (P10 Performance)
-app.use(compression());
+app.use(compression({ threshold: 1024, level: 6 }));
 
 // Hardened HTTP Security Headers (P10 Security: strict CSP, Referrer-Policy, HSTS in prod, nosniff)
 app.use(
@@ -55,22 +70,29 @@ app.use(['/api/v1/auth', '/api/v1/treasury', '/api/v1/motivation/vault', '/api/v
 // Serve statically uploaded user media/audio (public legacy media only; private books/audio live in private_storage/)
 app.use('/uploads', express.static(uploadsDir, { maxAge: '1d' }));
 
-// CORS Configuration - allows CLIENT_URL and local Vite ports (5173-5179) with credentials enabled
-const allowedOrigins = [
-  env.CLIENT_URL,
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'http://localhost:5175',
-  'http://localhost:5176',
-  'http://127.0.0.1:5173',
-  'http://127.0.0.1:5174',
-  'http://127.0.0.1:5175',
-];
+// CORS Configuration - strictly CLIENT_URL in production; allows local Vite ports in development/test
+const allowedOrigins =
+  env.NODE_ENV === 'production'
+    ? [env.CLIENT_URL].filter(Boolean)
+    : [
+        env.CLIENT_URL,
+        'http://localhost:5173',
+        'http://localhost:5174',
+        'http://localhost:5175',
+        'http://localhost:5176',
+        'http://127.0.0.1:5173',
+        'http://127.0.0.1:5174',
+        'http://127.0.0.1:5175',
+      ].filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin) || /^http:\/\/localhost:(517[3-9]|3000)$/.test(origin)) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        (env.NODE_ENV !== 'production' && /^http:\/\/localhost:(517[3-9]|3000)$/.test(origin))
+      ) {
         return callback(null, true);
       }
       return callback(new Error(`Not allowed by CORS: ${origin}`));
@@ -81,9 +103,10 @@ app.use(
   })
 );
 
-// Request body parsers & cookies
+// Request body parsers, NoSQL operator sanitization, & cookies
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(mongoSanitize());
 app.use(cookieParser());
 
 // Redacted request logging (never logs query tokens, finance bodies, or auth headers)

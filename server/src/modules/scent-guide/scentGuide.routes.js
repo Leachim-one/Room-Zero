@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import multer from 'multer';
+import { z } from 'zod';
 import { requireAuth } from '../../middleware/auth.middleware.js';
+import { validate } from '../../middleware/validate.middleware.js';
 import { requireModule } from '../navigation/requireModule.middleware.js';
 import { ScentItem } from './ScentItem.model.js';
 import { UserScentShelf } from './UserScentShelf.model.js';
@@ -88,7 +90,20 @@ router.get('/items/:slug', async (req, res, next) => {
   }
 });
 
-router.post('/items', async (req, res, next) => {
+const scentItemWriteSchema = z.object({
+  body: z
+    .object({
+      name: z.string().trim().min(1).max(160).optional(),
+      brand: z.string().trim().max(120).optional(),
+      house: z.string().trim().max(120).optional(),
+      family: z.string().trim().max(80).optional(),
+      notesSummary: z.string().trim().max(800).optional(),
+      priceNgn: z.coerce.number().min(0).max(50000000).optional(),
+    })
+    .passthrough(),
+});
+
+router.post('/items', validate(scentItemWriteSchema), async (req, res, next) => {
   try {
     const item = await createCustomScentItem(req.user._id, req.body || {});
     res.status(201).json({ success: true, data: item });
@@ -98,7 +113,7 @@ router.post('/items', async (req, res, next) => {
   }
 });
 
-router.patch('/items/:slug', async (req, res, next) => {
+router.patch('/items/:slug', validate(scentItemWriteSchema), async (req, res, next) => {
   try {
     const item = await updateScentItem(req.user._id, req.params.slug, req.body || {});
     if (!item) return res.status(404).json({ success: false, message: 'Perfume not found.' });

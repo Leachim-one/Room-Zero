@@ -112,7 +112,7 @@ describe('P8 Reading: Upload Validation, Private Isolation, Privacy Switch & 4-S
     assert.equal(privateRes.study.mode, 'manual_privacy');
     assert.equal(privateRes.study.quiz.length, 0);
 
-    // 2. Enable allowAiReadBookText -> generates strict 4-stage study with 5-8 unique fingerprinted questions
+    // 2. Enable allowAiReadBookText -> generates strict 5-stage study with 8-10 mixed questions, structured teaching, 5+ exercises & 4+ real-life examples
     await ReadingSetting.updateOne({ userId: userA._id }, { $set: { allowAiReadBookText: true } });
     const aiRes = await completeChapterAndGenerateStudy({
       userId: userA._id,
@@ -121,11 +121,25 @@ describe('P8 Reading: Upload Validation, Private Isolation, Privacy Switch & 4-S
       forceRegenerate: true,
     });
     assert.equal(aiRes.aiAllowed, true);
-    assert.deepEqual(aiRes.study.stageOrder, ['quiz', 'teaching', 'exercises', 'moral']);
-    assert.ok(aiRes.study.quiz.length >= 5 && aiRes.study.quiz.length <= 8);
-    assert.equal(aiRes.study.exercises.length, 3);
+    assert.deepEqual(aiRes.study.stageOrder, ['quiz', 'teaching', 'exercises', 'examples', 'moral']);
+    assert.ok(aiRes.study.quiz.length >= 8 && aiRes.study.quiz.length <= 10);
+    assert.ok(aiRes.study.exercises.length >= 5);
+    assert.ok(aiRes.study.realLifeExamples.length >= 4);
+    assert.ok(aiRes.study.teachingStructured?.summary?.length > 20);
     assert.ok(aiRes.study.teaching.length > 30);
     assert.ok(aiRes.study.moral.length > 10);
+
+    // 2b. Per-book override: global OFF + enableBookAi: true works immediately
+    await ReadingSetting.updateOne({ userId: userA._id }, { $set: { allowAiReadBookText: false } });
+    const bookAiRes = await completeChapterAndGenerateStudy({
+      userId: userA._id,
+      bookId: savedBookA._id,
+      chapterIndex: 1,
+      enableBookAi: true,
+    });
+    assert.equal(bookAiRes.aiAllowed, true);
+    assert.equal(bookAiRes.study.mode, 'ai_study');
+    assert.ok(bookAiRes.study.quiz.length >= 8);
 
     // Verify every quiz question has a unique fingerprint
     const fps = new Set(aiRes.study.quiz.map((q) => q.fingerprint));

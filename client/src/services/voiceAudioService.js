@@ -5,7 +5,11 @@
  * speech cancellation, persisted guided voice settings, WebAudio tones, and Screen Wake Lock API manager.
  */
 
-import { DEFAULT_GUIDED_SETTINGS, WORKOUT_VOICE_CONFIG } from '../config/workoutVoiceConfig.js';
+import {
+  DEFAULT_GUIDED_SETTINGS,
+  WORKOUT_VOICE_CONFIG,
+  fitCueToTimeWindow,
+} from '../config/workoutVoiceConfig.js';
 import { sanitizeSpeechText } from '../utils/speechFormatter.js';
 
 const SETTINGS_STORAGE_KEY = 'bf_guided_settings_v1';
@@ -268,6 +272,8 @@ class VoiceAudioService {
     this.wakeLockSentinel = null;
     this.wakeLockDesired = false;
     this.isAudioUnlocked = false;
+    this.isEngineWarmedUp = false;
+    this.preparedCue = null;
     this.lastRealSpeakTs = 0;
     this.speechLog = [];
     this.neuralBufferCache = new Map();
@@ -459,6 +465,62 @@ class VoiceAudioService {
   }
 
   /**
+   * Warms up Web Speech voices and WebAudio on user gesture so the first workout cue fires with zero cold lag.
+   */
+  warmUpSpeechEngine() {
+    if (this.isEngineWarmedUp || typeof window === 'undefined') return;
+    try {
+      this.initAudioContext();
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume().catch(() => {});
+      }
+      if ('speechSynthesis' in window) {
+        const voices = window.speechSynthesis.getVoices?.() || [];
+        if (voices.length > 0 && !this.selectedVoice) {
+          this.selectedVoice = this.getBestHumanVoice('en');
+        }
+        if (
+          typeof SpeechSynthesisUtterance !== 'undefined' &&
+          !window.speechSynthesis.speaking &&
+          !window.speechSynthesis.pending &&
+          Date.now() - this.lastRealSpeakTs > 1500
+        ) {
+          const primer = new SpeechSynthesisUtterance(' ');
+          primer.volume = 0;
+          primer.rate = 2.0;
+          window.speechSynthesis.speak(primer);
+        }
+      }
+      this.isEngineWarmedUp = true;
+    } catch {
+      // Ignore engine warm-up failures
+    }
+  }
+
+  /**
+   * Pre-computes fitted phrasing & dynamic speech rate for the next timeline cue.
+   */
+  prepareNextCue(cue) {
+    if (!cue || !cue.text) {
+      this.preparedCue = null;
+      return null;
+    }
+    const baseRate = Number(this.speechRate) || 1.0;
+    const fitted = fitCueToTimeWindow(
+      cue.text,
+      cue.windowMs || 0,
+      baseRate,
+      cue.essentialText || ''
+    );
+    this.preparedCue = {
+      id: cue.id,
+      rawText: cue.text,
+      ...fitted,
+    };
+    return this.preparedCue;
+  }
+
+  /**
    * Returns voices ranked by human Natural/Neural quality (never raw unsorted OS order).
    * Always includes the 4 Built-in Orpheus Neural Studio voices for English so users on
    * browsers with only legacy SAPI5 (Microsoft David) still get human neural voices first.
@@ -626,11 +688,25 @@ class VoiceAudioService {
       source = 'voice',
       lang = 'en-US',
       voiceOverride = null,
+      windowMs = 0,
+      essentialText = '',
+      cueId = null,
+      interrupt = false,
     } = {}
   ) {
     if (!text) return;
     const cleanText = sanitizeSpeechText(text);
     if (!cleanText) return;
+
+    const { rate: prosodyRate, pitch } = this.getEffectiveProsody(voiceOverride || this.selectedVoice);
+    const cachedFit =
+      cueId && this.preparedCue?.id === cueId && this.preparedCue?.rawText === text
+        ? this.preparedCue
+        : null;
+    const fitted =
+      cachedFit ||
+      fitCueToTimeWindow(cleanText, windowMs, prosodyRate, essentialText);
+    const spokenText = fitted.text || cleanText;
 
     this.lastRealSpeakTs = Date.now();
     this.recordSpeechLog({
@@ -641,7 +717,7 @@ class VoiceAudioService {
       engine: this.settings?.voiceEngine || 'browser_natural',
       persona: this.settings?.voicePersona || 'workout_guide',
       muted: Boolean(muted || !this.voiceEnabled),
-      text: cleanText,
+      text: spokenText,
     });
 
     if (typeof window === 'undefined') {
@@ -650,7 +726,7 @@ class VoiceAudioService {
     }
 
     if (this.onSpeechStart) {
-      this.onSpeechStart(cleanText);
+      this.onSpeechStart(spokenText);
     }
 
     if (muted || !this.voiceEnabled) {
@@ -665,10 +741,14 @@ class VoiceAudioService {
     }
 
     try {
-      // Cancel stale speech before new line so utterances never backlog across cues
-      window.speechSynthesis.cancel();
+      // Cancel stale speech before new line so utterances never backlog across cues or transitions
+      if (interrupt || priority === 'high' || window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        this.cancelSpeech();
+      } else {
+        window.speechSynthesis.cancel();
+      }
 
-      const utterance = new SpeechSynthesisUtterance(cleanText);
+      const utterance = new SpeechSynthesisUtterance(spokenText);
       utterance.lang = lang || 'en-US';
 
       const targetVoice =
@@ -691,9 +771,10 @@ class VoiceAudioService {
         }
       }
 
-      const { rate, pitch } = this.getEffectiveProsody(targetVoice);
-      utterance.rate = rate;
-      utterance.pitch = pitch;
+      const finalProsody = this.getEffectiveProsody(targetVoice);
+      const maxRate = Math.max(finalProsody.rate, WORKOUT_VOICE_CONFIG.MAX_DYNAMIC_SPEECH_RATE || 1.25);
+      utterance.rate = Math.min(maxRate, Math.max(finalProsody.rate, fitted.rate || finalProsody.rate));
+      utterance.pitch = finalProsody.pitch ?? pitch;
       utterance.volume = this.speechVolume;
 
       let settled = false;

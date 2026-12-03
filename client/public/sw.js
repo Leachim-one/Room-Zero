@@ -1,11 +1,12 @@
 /**
- * sw.js - Installable Static-Shell & Safe SWR Service Worker for Room Zero (P10)
- * - Precaches static shell & icons.
- * - Uses stale-while-revalidate for hashed Vite /assets/* for near-instant repeat loads.
+ * sw.js - Installable Static-Shell & Safe SWR Service Worker for Room Zero (Phase 5 v5)
+ * - Cache-first for fonts, icons, and hashed Vite /assets/* for instant repeat loads.
+ * - Stale-while-revalidate for safe, non-sensitive GET APIs (/progress, /curriculum, /languages, /bodyweight).
  * - STRICTLY NEVER caches /api/v1/auth, /api/v1/treasury, /api/v1/motivation/vault,
- *   /api/v1/reading/books, /uploads/*, or any authenticated sensitive endpoint.
+ *   /api/v1/reading/books, /api/v1/igbo-studio/voice/audio, or /uploads/*.
  */
-const SW_VERSION = 'white-room-shell-v4';
+const SW_VERSION = 'room-zero-v5';
+const API_CACHE = 'room-zero-api-v5';
 const SHELL_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -20,9 +21,20 @@ const NEVER_CACHE_PREFIXES = [
   '/api/v1/motivation/vault',
   '/api/v1/reading/books',
   '/api/v1/igbo-studio/voice/audio',
+  '/api/v1/account',
   '/uploads',
   '/@',
   '/src/',
+];
+
+const SAFE_API_SWR_PREFIXES = [
+  '/api/v1/progress/',
+  '/api/v1/curriculum/',
+  '/api/v1/bodyweight/',
+  '/api/v1/languages/',
+  '/api/v1/modules',
+  '/api/v1/state',
+  '/api/v1/instructors/latest',
 ];
 
 self.addEventListener('install', (event) => {
@@ -40,7 +52,9 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.map((key) => (key !== SW_VERSION ? caches.delete(key) : Promise.resolve()))
+          keys.map((key) =>
+            key !== SW_VERSION && key !== API_CACHE ? caches.delete(key) : Promise.resolve()
+          )
         )
       )
       .then(() => self.clients.claim())
@@ -54,11 +68,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Hard exclusion for all sensitive endpoints & API mutations/auth
-  if (
-    NEVER_CACHE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix)) ||
-    url.pathname.startsWith('/api')
-  ) {
+  // Hard exclusion for all sensitive endpoints
+  if (NEVER_CACHE_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+    return;
+  }
+
+  // Safe non-sensitive GET APIs: network-first with quick offline cache fallback (SWR-ready)
+  if (url.pathname.startsWith('/api/')) {
+    const isSafeRead = SAFE_API_SWR_PREFIXES.some((p) => url.pathname.startsWith(p));
+    if (!isSafeRead) return;
+
+    event.respondWith(
+      caches.open(API_CACHE).then((cache) =>
+        fetch(request)
+          .then((res) => {
+            if (res && res.status === 200) {
+              cache.put(request, res.clone());
+            }
+            return res;
+          })
+          .catch(() => cache.match(request))
+      )
+    );
     return;
   }
 
@@ -68,16 +99,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Hashed static assets & icons: stale-while-revalidate for fast repeat loads
+  // Hashed static assets, fonts & icons: cache-first for near-instant repeat loads
   if (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
-    url.pathname === '/manifest.webmanifest'
+    url.pathname === '/manifest.webmanifest' ||
+    /\.(woff2?|ttf|svg|png|webp)$/i.test(url.pathname)
   ) {
     event.respondWith(
       caches.open(SW_VERSION).then((cache) =>
         cache.match(request).then((cached) => {
-          const networkPromise = fetch(request)
+          if (cached) return cached;
+          return fetch(request)
             .then((res) => {
               if (res && res.status === 200) {
                 cache.put(request, res.clone());
@@ -85,7 +118,6 @@ self.addEventListener('fetch', (event) => {
               return res;
             })
             .catch(() => cached);
-          return cached || networkPromise;
         })
       )
     );
@@ -137,6 +169,10 @@ self.addEventListener('push', (event) => {
 });
 
 self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CLEAR_AUTH_CACHES') {
+    event.waitUntil(caches.delete(API_CACHE).catch(() => {}));
+    return;
+  }
   if (event.data && event.data.type === 'CS_TIMER_ALARM') {
     const { title, body, tag } = event.data;
     if (self.registration && typeof self.registration.showNotification === 'function') {

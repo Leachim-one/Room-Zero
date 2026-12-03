@@ -540,7 +540,10 @@ router.post(
   validate(z.object({ body: z.object({ message: z.string().trim().min(1).max(1500) }) })),
   asyncHandler(async (req, res) => {
     const cleaned = req.body.message.replace(/^\/finance\b\s*/i, '').trim();
-    const reply = await handleTreasuryTelegramCommand(req.user._id, cleaned);
+    const reply = await handleTreasuryTelegramCommand(req.user._id, cleaned, {
+      source: 'in_app_web',
+      fromUserId: req.user._id.toString(),
+    });
     res.status(200).json({ success: true, data: reply });
   })
 );
