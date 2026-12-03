@@ -315,6 +315,13 @@ export default function AutomaticWorkoutPlayer({
         essentialText: cue.essentialText,
         cueId: cue.id,
         interrupt: cue.interrupt,
+        queue: cue.queue,
+        nonInterruptible: cue.nonInterruptible,
+        forceInterrupt: cue.forceInterrupt,
+        rateMultiplier: cue.rateMultiplier,
+        skipRateSpeedup: cue.skipRateSpeedup,
+        scheduledAtMs: cue.timestampMs,
+        maxDelayMs: cue.maxDelayMs,
       });
     });
   }, []);
@@ -650,6 +657,7 @@ export default function AutomaticWorkoutPlayer({
     voiceAudioService.playEmergencyTone();
     voiceAudioService.speak(WORKOUT_VOICE_CONFIG.voiceScript.emergencyStop, {
       priority: 'high',
+      forceInterrupt: true,
       state: 'STOPPED_EARLY',
       source: 'emergency_stop',
       muted: !effectiveAudioState.shouldSpeak,
@@ -788,21 +796,21 @@ export default function AutomaticWorkoutPlayer({
       className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-sm)] space-y-4 select-none"
     >
       {/* Top Bar: Progress, ETA, Quiet/Mute/Settings/Emergency Stop */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
         <div className="flex-1 space-y-1.5 min-w-0">
-          <div className="flex items-center justify-between gap-2 text-xs font-mono">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs font-mono">
+            <div className="flex items-center gap-2.5 min-w-[60px] flex-1 overflow-hidden">
               <span
                 data-testid="guided-phase-badge"
-                className={`px-2 py-0.5 rounded-md font-semibold text-xs uppercase tracking-wider shrink-0 ${stateBadgeConfig.cls}`}
+                className={`inline-flex items-center justify-center min-w-[60px] px-2 py-0.5 rounded-md font-semibold text-xs uppercase tracking-wider text-center whitespace-nowrap shrink-0 ${stateBadgeConfig.cls}`}
               >
                 {stateBadgeConfig.label}
               </span>
-              <span className="font-semibold text-[var(--accent)] truncate font-sans">
+              <span className="font-semibold text-[var(--accent)] truncate font-sans min-w-0">
                 {session?.programName || session?.muscleGroup || 'Guided Session'}
               </span>
             </div>
-            <span className="text-[var(--text-secondary)] shrink-0 tabular-nums">
+            <span className="text-[var(--text-secondary)] shrink-0 whitespace-nowrap tabular-nums">
               Set {Math.min(totalWorkoutSets, completedSetsCount + (playerState === WORKOUT_PLAYER_STATES.SET_ACTIVE ? 1 : 0))} of {totalWorkoutSets} ({overallPercent}%)
             </span>
           </div>

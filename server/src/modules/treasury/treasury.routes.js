@@ -11,6 +11,7 @@ import { requireModule } from '../navigation/requireModule.middleware.js';
 import {
   TRANSACTION_DIRECTIONS,
   TRANSACTION_KINDS,
+  TRANSACTION_FOR_WHOM,
   TRANSACTION_RECIPIENTS,
   TRANSACTION_REASON_TAGS,
   TREASURY_CURRENCIES,
@@ -23,6 +24,7 @@ import { TreasuryAdviceLog } from './TreasuryAdviceLog.model.js';
 import { TreasuryParserRule } from './TreasuryParserRule.model.js';
 import {
   getTreasuryOverview,
+  getUserTreasuryTaxonomy,
   createTreasuryTransaction,
   updateTreasuryTransaction,
   bulkUpdateTreasuryTransactions,
@@ -42,6 +44,9 @@ import {
   exportAllTreasuryData,
   serializeTransactionsToCsv,
   deleteAllTreasuryDataForUser,
+  resetTreasuryTestData,
+  getReviewEntries,
+  applyReviewFixes,
   getCalendarDailySpending,
   importTreasuryTransactionsCsv,
 } from './treasury.service.js';
@@ -69,14 +74,17 @@ const createTxSchema = z.object({
     currency: z.enum(TREASURY_CURRENCIES).optional().default('NGN'),
     date: dateKeySchema.optional(),
     direction: z.enum(TRANSACTION_DIRECTIONS).optional().default('expense'),
+    type: z.enum(TRANSACTION_KINDS).optional(),
     kind: z.enum(TRANSACTION_KINDS).optional(),
-    category: z.string().trim().min(1).max(80).optional(),
+    category: z.string().trim().max(80).optional(),
     subcategory: z.string().trim().max(80).optional().default(''),
+    forWhom: z.enum(TRANSACTION_FOR_WHOM).optional(),
     recipient: z.enum(TRANSACTION_RECIPIENTS).optional(),
     reasonTag: z.enum(TRANSACTION_REASON_TAGS).optional().default('planned'),
     merchant: z.string().trim().max(140).optional().default(''),
     note: z.string().trim().max(600).optional().default(''),
     accountId: z.string().nullable().optional(),
+    matchedRuleId: z.string().nullable().optional(),
     idempotencyKey: z.string().trim().max(128).optional(),
     learnMapping: z.boolean().optional().default(false),
     learnKeyword: z.string().trim().max(80).optional(),
@@ -89,14 +97,17 @@ const updateTxSchema = z.object({
     currency: z.enum(TREASURY_CURRENCIES).optional(),
     date: dateKeySchema.optional(),
     direction: z.enum(TRANSACTION_DIRECTIONS).optional(),
+    type: z.enum(TRANSACTION_KINDS).optional(),
     kind: z.enum(TRANSACTION_KINDS).optional(),
-    category: z.string().trim().min(1).max(80).optional(),
+    category: z.string().trim().max(80).optional(),
     subcategory: z.string().trim().max(80).optional(),
+    forWhom: z.enum(TRANSACTION_FOR_WHOM).optional(),
     recipient: z.enum(TRANSACTION_RECIPIENTS).optional(),
     reasonTag: z.enum(TRANSACTION_REASON_TAGS).optional(),
     merchant: z.string().trim().max(140).optional(),
     note: z.string().trim().max(600).optional(),
     needsClarification: z.boolean().optional(),
+    editReason: z.string().trim().max(120).optional(),
     learnMapping: z.boolean().optional(),
     learnKeyword: z.string().trim().max(80).optional(),
   }),
@@ -104,6 +115,14 @@ const updateTxSchema = z.object({
 
 router.use(requireAuth);
 router.use(requireModule('treasury'));
+
+router.get(
+  '/taxonomy',
+  asyncHandler(async (req, res) => {
+    const taxonomy = await getUserTreasuryTaxonomy(req.user._id);
+    res.status(200).json({ success: true, data: { taxonomy } });
+  })
+);
 
 router.get(
   '/overview',
@@ -188,8 +207,10 @@ router.patch(
       body: z.object({
         ids: z.array(z.string()).min(1).max(500),
         updates: z.object({
+          type: z.enum(TRANSACTION_KINDS).optional(),
           kind: z.enum(TRANSACTION_KINDS).optional(),
-          category: z.string().trim().min(1).max(80).optional(),
+          category: z.string().trim().max(80).optional(),
+          forWhom: z.enum(TRANSACTION_FOR_WHOM).optional(),
           recipient: z.enum(TRANSACTION_RECIPIENTS).optional(),
         }),
       }),
@@ -287,7 +308,9 @@ router.get(
           normalizedKeyword: r.normalizedKeyword,
           kind: r.kind,
           category: r.category,
+          forWhom: r.forWhom || '',
           hitCount: r.hitCount,
+          lastUsedAt: r.lastUsedAt || r.updatedAt,
         })),
       },
     });
@@ -302,13 +325,36 @@ router.post(
       body: z.object({
         keyword: z.string().trim().min(2).max(80),
         kind: z.enum(TRANSACTION_KINDS),
-        category: z.string().trim().min(1).max(80),
+        category: z.string().trim().max(80).optional().default(''),
+        forWhom: z.enum(TRANSACTION_FOR_WHOM).optional().default(''),
       }),
     })
   ),
   asyncHandler(async (req, res) => {
     const rule = await upsertParserRuleForUser(req.user._id, req.body);
     res.status(201).json({ success: true, data: { rule } });
+  })
+);
+
+router.patch(
+  '/parser-rules/:id',
+  treasuryWriteLimiter,
+  validate(
+    z.object({
+      body: z.object({
+        keyword: z.string().trim().min(2).max(80),
+        kind: z.enum(TRANSACTION_KINDS),
+        category: z.string().trim().max(80).optional().default(''),
+        forWhom: z.enum(TRANSACTION_FOR_WHOM).optional().default(''),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    const rule = await upsertParserRuleForUser(req.user._id, {
+      ...req.body,
+      ruleId: req.params.id,
+    });
+    res.status(200).json({ success: true, data: { rule } });
   })
 );
 
@@ -321,6 +367,74 @@ router.delete(
     }
     await TreasuryParserRule.deleteOne({ _id: req.params.id, userId: req.user._id });
     res.status(200).json({ success: true, data: { deletedId: req.params.id } });
+  })
+);
+
+// Review suspicious / re-typed / legacy entries & approve fixes
+router.get(
+  '/review-entries',
+  asyncHandler(async (req, res) => {
+    const data = await getReviewEntries(req.user._id);
+    res.status(200).json({ success: true, data });
+  })
+);
+
+router.post(
+  '/review-entries/apply',
+  treasuryWriteLimiter,
+  validate(
+    z.object({
+      body: z.object({
+        transactionFixes: z
+          .array(
+            z.object({
+              id: z.string(),
+              type: z.enum(TRANSACTION_KINDS).optional(),
+              kind: z.enum(TRANSACTION_KINDS).optional(),
+              category: z.string().trim().max(80).optional(),
+              forWhom: z.enum(TRANSACTION_FOR_WHOM).optional(),
+              learnMapping: z.boolean().optional(),
+            })
+          )
+          .optional()
+          .default([]),
+        ruleFixes: z
+          .array(
+            z.object({
+              id: z.string(),
+              delete: z.boolean().optional(),
+              keyword: z.string().trim().max(80).optional(),
+              type: z.enum(TRANSACTION_KINDS).optional(),
+              kind: z.enum(TRANSACTION_KINDS).optional(),
+              category: z.string().trim().max(80).optional(),
+              forWhom: z.enum(TRANSACTION_FOR_WHOM).optional(),
+            })
+          )
+          .optional()
+          .default([]),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    const data = await applyReviewFixes(req.user._id, req.body);
+    res.status(200).json({ success: true, data });
+  })
+);
+
+router.post(
+  '/reset-test-data',
+  treasuryWriteLimiter,
+  validate(
+    z.object({
+      body: z.object({
+        confirmation: z.literal('RESET'),
+        seedFixture: z.enum(['empty', 'clean']).optional().default('empty'),
+      }),
+    })
+  ),
+  asyncHandler(async (req, res) => {
+    const data = await resetTreasuryTestData(req.user._id, req.body);
+    res.status(200).json({ success: true, data });
   })
 );
 

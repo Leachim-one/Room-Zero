@@ -61,6 +61,8 @@ function installSpeechSpy() {
       speak: (utt) => {
         speaking = true;
         spoken.push(utt.text);
+        speaking = false;
+        utt.onend?.();
       },
     },
   };
@@ -159,15 +161,17 @@ test('W1-02: Golden Script simulated 3-exercise workout emits clean whitelisted 
     assert.deepEqual(lines.slice(1, 7), ['5', '4', '3', '2', '1', 'Go.']);
     assert.deepEqual(lines.slice(7, 11), ['1', '2', '3', '4. Set complete.']);
 
-    // 2. First rest -> sixty seconds -> next set -> 5..1 -> Go.
+    // 2. First rest -> sixty seconds -> halfway -> next set -> 5..1 -> Go.
     assert.equal(lines[11], 'Rest sixty seconds.');
-    assert.match(lines[12], /^Next: set two of two, Standard Military Push Up\.$/);
-    assert.deepEqual(lines.slice(13, 19), ['5', '4', '3', '2', '1', 'Go.']);
+    assert.equal(lines[12], 'Halfway through rest.');
+    assert.match(lines[13], /^Next: set two of two, Standard Military Push Up\.$/);
+    assert.deepEqual(lines.slice(14, 20), ['5', '4', '3', '2', '1', 'Go.']);
 
-    // 3. Rest before Plank Hold -> Rest sixty seconds -> Next: Rigid Forearm Plank Hold. -> 5..1 -> Hold. -> Ten seconds. -> Five seconds. -> 3,2,1 -> Done. Set complete.
+    // 3. Rest before Plank Hold -> Rest sixty seconds -> Halfway through rest -> Next: Rigid Forearm Plank Hold. -> 5..1 -> Hold. -> Ten seconds. -> Five seconds. -> 3,2,1 -> Done. Set complete.
     const restToPlankIdx = lines.indexOf('Next: Rigid Forearm Plank Hold.');
-    assert.ok(restToPlankIdx > 19, 'Expected transition announcement Next: Rigid Forearm Plank Hold.');
-    assert.equal(lines[restToPlankIdx - 1], 'Rest sixty seconds.');
+    assert.ok(restToPlankIdx > 20, 'Expected transition announcement Next: Rigid Forearm Plank Hold.');
+    assert.equal(lines[restToPlankIdx - 2], 'Rest sixty seconds.');
+    assert.equal(lines[restToPlankIdx - 1], 'Halfway through rest.');
     assert.deepEqual(lines.slice(restToPlankIdx + 1, restToPlankIdx + 7), ['5', '4', '3', '2', '1', 'Hold.']);
     const holdIdx = restToPlankIdx + 6;
     assert.deepEqual(lines.slice(holdIdx + 1, holdIdx + 7), [
@@ -179,10 +183,11 @@ test('W1-02: Golden Script simulated 3-exercise workout emits clean whitelisted 
       'Done. Set complete.',
     ]);
 
-    // 4. Rest 90s -> Rest ninety seconds. -> Next: Jumping Jacks. -> fast tempo <1500ms only speaks 5, 10, 11, 12. -> Workout complete.
+    // 4. Rest 90s -> Rest ninety seconds. -> Halfway through rest. -> Next: Jumping Jacks. -> fast tempo <1500ms only speaks 5, 10, 11, 12. -> Workout complete.
     const jacksIdx = lines.indexOf('Next: Jumping Jacks.');
     assert.ok(jacksIdx > holdIdx, 'Expected transition to Jumping Jacks');
-    assert.equal(lines[jacksIdx - 1], 'Rest ninety seconds.');
+    assert.equal(lines[jacksIdx - 2], 'Rest ninety seconds.');
+    assert.equal(lines[jacksIdx - 1], 'Halfway through rest.');
     assert.deepEqual(lines.slice(jacksIdx + 1), [
       '5',
       '4',

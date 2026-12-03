@@ -1,5 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Wallet, PiggyBank, Sparkles, MessageSquare, Lock } from 'lucide-react';
+import {
+  Wallet,
+  PiggyBank,
+  Sparkles,
+  MessageSquare,
+  Lock,
+  ArrowDownLeft,
+  ArrowUpRight,
+  TrendingUp,
+  Scale,
+  HelpCircle,
+  AlertTriangle,
+} from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import LedgerCaptureTab from './LedgerCaptureTab';
@@ -22,6 +34,7 @@ export default function TreasuryPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('ledger');
   const [period, setPeriod] = useState('month');
+  const [openFormulaKey, setOpenFormulaKey] = useState(null);
 
   const loadOverview = useCallback(async () => {
     try {
@@ -53,24 +66,110 @@ export default function TreasuryPage() {
   }
 
   const m = data.metrics?.month || {};
+  const deltas = data.momDeltas || {};
+  const formulas = m.formulas || {
+    earned: 'Earned = sum of income',
+    spent: 'Spent = sum of expenses',
+    invested: 'Invested = sum of investment transfers',
+    saved: 'Saved = sum of transfers into Savings accounts',
+    unallocated: 'Unallocated = Earned − Spent − Invested − Saved',
+  };
+  const ratioFlags = m.ratioFlags || {};
   const currency = data.savingsPolicy?.defaultCurrency || 'NGN';
 
+  const formatDeltaText = (deltaObj) => {
+    if (!deltaObj?.hasBaseline) return 'First month baseline';
+    const d = Number(deltaObj.diff || 0);
+    if (d === 0) return `Same as ${data.prevMonthLabel || 'last month'}`;
+    const prefix = d > 0 ? '+' : '-';
+    const pctPart =
+      deltaObj.pct !== null && deltaObj.pct !== undefined
+        ? ` (${deltaObj.pct > 0 ? `+${deltaObj.pct}` : deltaObj.pct}%)`
+        : '';
+    return `${prefix}${fmtMoney(Math.abs(d), currency)}${pctPart} vs prev`;
+  };
+
+  const unallocatedVal = m.unallocated ?? m.leftToUse ?? 0;
+
   const headerKpis = [
-    { label: 'Month Earned', val: fmtMoney(m.totalIncome || 0, currency), tone: 'text-[var(--success)]' },
-    { label: 'Month Spent', val: fmtMoney(m.totalExpense || 0, currency), tone: 'text-[var(--text-primary)]' },
-    { label: 'Month Invested', val: fmtMoney(m.totalInvested || 0, currency), tone: 'text-blue-600 dark:text-blue-400' },
-    { label: 'Left to use', val: fmtMoney(m.leftToUse || 0, currency), tone: 'text-[var(--accent-text)]' },
+    {
+      key: 'earned',
+      label: 'Earned',
+      val: fmtMoney(m.totalIncome || 0, currency),
+      sign: m.totalIncome > 0 ? '+' : '',
+      icon: ArrowDownLeft,
+      tone: 'text-[var(--success)]',
+      formula: formulas.earned,
+      delta: formatDeltaText(deltas.earned),
+      flagText: null,
+    },
+    {
+      key: 'spent',
+      label: 'Spent',
+      val: fmtMoney(m.totalExpense || 0, currency),
+      sign: m.totalExpense > 0 ? '-' : '',
+      icon: ArrowUpRight,
+      tone: 'text-[var(--text-primary)]',
+      formula: formulas.spent,
+      delta: formatDeltaText(deltas.spent),
+      flagText: null,
+    },
+    {
+      key: 'invested',
+      label: 'Invested',
+      val: fmtMoney(m.totalInvested || 0, currency),
+      sign: '',
+      icon: TrendingUp,
+      tone: 'text-blue-600 dark:text-blue-400',
+      formula: formulas.invested,
+      delta: formatDeltaText(deltas.invested),
+      flagText: ratioFlags.investedHigh
+        ? `${ratioFlags.investedPctOfIncome ?? '>70'}% of income`
+        : null,
+    },
+    {
+      key: 'saved',
+      label: 'Saved',
+      val: fmtMoney(m.totalSaved || 0, currency),
+      sign: '',
+      icon: PiggyBank,
+      tone: 'text-emerald-600 dark:text-emerald-400',
+      formula: formulas.saved,
+      delta: formatDeltaText(deltas.saved),
+      flagText: ratioFlags.savedHigh
+        ? `${ratioFlags.savedPctOfIncome ?? '>70'}% of income`
+        : null,
+    },
+    {
+      key: 'unallocated',
+      label: 'Unallocated',
+      val: fmtMoney(unallocatedVal, currency),
+      sign: unallocatedVal > 0 ? '+' : '',
+      icon: Scale,
+      tone: unallocatedVal < 0 ? 'text-[var(--danger-text)]' : 'text-[var(--accent-text)]',
+      formula: formulas.unallocated,
+      delta: formatDeltaText(deltas.unallocated),
+      flagText: ratioFlags.setAsideExceedsIncome ? 'Reserve > 100% of Earned' : null,
+    },
   ];
 
   return (
     <div data-testid="treasury-page" className="space-y-6 animate-fade-in motion-reduce:animate-none">
-      {/* Header + Primary Month Snapshot */}
+      {/* Header + Single Primary Month Snapshot */}
       <header className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-text)]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--accent-text)]">
               <Wallet className="w-4 h-4 shrink-0" />
               <span>Treasury · Private Encrypted Finance</span>
+              {data.monthLabel && (
+                <span
+                  data-testid="treasury-month-label"
+                  className="px-2 py-0.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-primary)]"
+                >
+                  {data.monthLabel}
+                </span>
+              )}
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] mt-1">
               Clear Numbers. Calm Control.
@@ -82,19 +181,71 @@ export default function TreasuryPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {headerKpis.map((k) => (
-            <div
-              key={k.label}
-              className="p-3 sm:p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-1 min-w-0 box-border"
-            >
-              <div className="text-xs text-[var(--text-muted)] truncate">{k.label}</div>
-              <div className={`text-base sm:text-xl font-bold font-mono tabular-nums text-right break-words ${k.tone}`}>
-                {k.val}
+        <div data-testid="treasury-hero-metrics" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {headerKpis.map((k) => {
+            const Icon = k.icon;
+            const formulaOpen = openFormulaKey === k.key;
+            return (
+              <div
+                key={k.key}
+                data-testid={`hero-metric-${k.key}`}
+                className="relative p-3 sm:p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-1 min-w-0 box-border flex flex-col justify-between"
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-secondary)] truncate">
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${k.tone}`} />
+                    <span className="truncate">{k.label}</span>
+                  </span>
+                  <button
+                    type="button"
+                    title={k.formula}
+                    aria-label={`${k.label} formula: ${k.formula}`}
+                    onClick={() => setOpenFormulaKey(formulaOpen ? null : k.key)}
+                    className="p-1 -mr-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className={`text-base sm:text-lg font-bold font-mono tabular-nums text-right break-words ${k.tone}`}>
+                  {k.sign}
+                  {k.val}
+                </div>
+
+                <div className="text-[11px] font-mono text-[var(--text-muted)] truncate text-right">
+                  {k.delta}
+                </div>
+
+                {k.flagText && (
+                  <div className="text-[11px] font-semibold text-[var(--warning)] inline-flex items-center justify-end gap-1">
+                    <AlertTriangle className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{k.flagText}</span>
+                  </div>
+                )}
+
+                {formulaOpen && (
+                  <div
+                    role="note"
+                    data-testid={`formula-popover-${k.key}`}
+                    className="mt-1 p-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[11px] text-[var(--text-primary)] shadow-sm"
+                  >
+                    {k.formula}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+
+        {ratioFlags.unusual && (ratioFlags.warnings || []).length > 0 && (
+          <div
+            data-testid="treasury-ratio-warning"
+            className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-[10px] border border-[var(--warning-border)] bg-[var(--warning-soft)]/50 text-xs text-[var(--text-primary)]"
+          >
+            <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0" />
+            <span>{ratioFlags.warnings.join(' · ')}</span>
+          </div>
+        )}
       </header>
 
       {/* Primary Area Navigation Tabs — Single Swipeable Sticky Strip */}

@@ -77,6 +77,14 @@ const treasuryChatStateSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    goalsSeededAt: {
+      type: Date,
+      default: null,
+    },
+    accountsSeededAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     collection: 'treasury_chat_state',

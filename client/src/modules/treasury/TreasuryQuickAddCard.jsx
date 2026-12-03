@@ -12,6 +12,7 @@ export default function TreasuryQuickAddCard() {
   const [meta, setMeta] = useState({
     month: { totalIncome: 0, totalExpense: 0, totalInvested: 0 },
     categories: [],
+    taxonomy: null,
     learnedRules: [],
     historyMap: {},
     todayKey: null,
@@ -27,6 +28,7 @@ export default function TreasuryQuickAddCard() {
         setMeta({
           month: d.metrics?.month || { totalIncome: 0, totalExpense: 0, totalInvested: 0 },
           categories: d.categories || [],
+          taxonomy: d.taxonomy || null,
           learnedRules: d.parserRules || [],
           historyMap: d.historyMap || {},
           todayKey: d.todayKey || null,
@@ -120,6 +122,7 @@ export default function TreasuryQuickAddCard() {
       <SmartQuickLog
         compact
         categories={meta.categories}
+        taxonomy={meta.taxonomy}
         learnedRules={meta.learnedRules}
         historyMap={meta.historyMap}
         todayKey={meta.todayKey}

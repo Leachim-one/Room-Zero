@@ -264,25 +264,119 @@ export async function getCurriculumLessons(userId) {
   };
 }
 
+function resolveLegalMoveStrings(fen, candidates = []) {
+  const seen = new Set();
+  const legal = [];
+  for (const cand of candidates) {
+    const clean = String(cand || '').trim();
+    if (!clean) continue;
+    try {
+      const c = new Chess(fen);
+      const m = /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(clean)
+        ? c.move({ from: clean.slice(0, 2), to: clean.slice(2, 4), promotion: clean[4] || undefined })
+        : c.move(clean);
+      if (m) {
+        if (!seen.has(m.san)) {
+          seen.add(m.san);
+          legal.push(m.san);
+        }
+        const uci = `${m.from}${m.to}${m.promotion || ''}`;
+        if (!seen.has(uci)) {
+          seen.add(uci);
+          legal.push(uci);
+        }
+      }
+    } catch {
+      // Ignore candidate illegal in this FEN
+    }
+  }
+  return legal;
+}
+
+function buildWatchStartSpec(lesson) {
+  const ch = lesson.challenge || {};
+  const v0 = Array.isArray(ch.variants) && ch.variants.length > 0 ? ch.variants[0] : {};
+  let fen = lesson.demo?.startFen || lesson.fen || v0.fen || ch.startFen;
+  const rawDemoMoves = Array.isArray(lesson.demo?.moves) ? [...lesson.demo.moves] : [];
+  let demoLine = [...rawDemoMoves];
+  let setupOpponentMove = null;
+
+  const initialFenTurn = String(fen || '').split(' ')[1] || 'w';
+  if (initialFenTurn === 'b' && rawDemoMoves.length >= 2) {
+    try {
+      const c = new Chess(fen);
+      const played = c.move(rawDemoMoves[0]);
+      if (played) {
+        fen = c.fen();
+        setupOpponentMove = played.san;
+        demoLine = rawDemoMoves.slice(1);
+      }
+    } catch {
+      // Keep original demo FEN
+    }
+  }
+
+  const turn = String(fen || '').split(' ')[1] || 'w';
+  const sameFenAsV0 = (v0.fen || ch.startFen) === fen;
+  const candidatePool = [
+    ...(demoLine[0] ? [demoLine[0]] : []),
+    ...(sameFenAsV0 ? [...(v0.solutionMoves || []), ...(lesson.solutionMoves || [])] : []),
+  ];
+  const keyMoves = resolveLegalMoveStrings(fen, candidatePool);
+
+  let instruction =
+    (sameFenAsV0 && v0.instruction) ||
+    ch.instruction ||
+    `Apply the key technique demonstrated in Watch for "${lesson.title}".`;
+  if (lesson.id === 'rules_board_geometry') {
+    instruction =
+      'Play the central opening move demonstrated in Watch (e4), then develop your Knight (Nf3) against the computer.';
+  } else if (setupOpponentMove) {
+    instruction = `Opponent played ${setupOpponentMove}. ${instruction}`;
+  } else if (!sameFenAsV0 && demoLine[0]) {
+    instruction = `Watch position: Play the key move (${demoLine[0]}) demonstrated in Watch, then finish the position against the computer.`;
+  }
+
+  return {
+    fen,
+    turn,
+    instruction,
+    solutionMoves: keyMoves,
+    keyMoves,
+    demoLine,
+    setupOpponentMove,
+    tasks: null,
+    generatorSeed: null,
+    generatedHint: null,
+  };
+}
+
 export async function getLessonChallenge(userId, lessonId, { variantIndex } = {}) {
   const raw = CHESS_LESSONS.find((l) => l.id === lessonId);
   if (!raw) throw ApiError.notFound('Lesson not found');
   const lesson = applyLessonBlueprint(raw);
   const ch = lesson.challenge;
 
-  const profile = userId ? await ChessProfile.findOne({ userId }).lean() : null;
-  const prog = readLessonProg(profile?.lessonProgress, lessonId);
-  const defaultIdx = Number(prog.challengesCompleted ?? prog.attempts ?? 0);
-  const selectedIndex = Number.isInteger(variantIndex) && variantIndex >= 0 ? variantIndex : defaultIdx;
+  const selectedIndex = Number.isInteger(variantIndex) && variantIndex >= 0 ? variantIndex : 0;
 
   let boardSpec = null;
-  if (ch.generator) {
+  if (selectedIndex === 0 && lesson.demo?.startFen) {
+    boardSpec = buildWatchStartSpec(lesson);
+  } else if (ch.generator) {
     const generated = generateEndgameChallenge(ch.generator, selectedIndex);
+    const fenTurn = String(generated.fen || '').split(' ')[1] || 'w';
+    const keyMoves = resolveLegalMoveStrings(
+      generated.fen,
+      ch.variants?.[0]?.solutionMoves || lesson.solutionMoves || []
+    );
     boardSpec = {
       fen: generated.fen,
-      turn: generated.turn || 'w',
+      turn: fenTurn,
       instruction: generated.instruction,
       solutionMoves: ch.variants?.[0]?.solutionMoves || lesson.solutionMoves || [],
+      keyMoves,
+      demoLine: [],
+      setupOpponentMove: null,
       tasks: null,
       generatorSeed: generated.seed,
       generatedHint: generated.hint || null,
@@ -292,11 +386,17 @@ export async function getLessonChallenge(userId, lessonId, { variantIndex } = {}
       ? ch.variants
       : [{ fen: ch.startFen, turn: ch.turn || 'w', instruction: ch.instruction, solutionMoves: lesson.solutionMoves, tasks: ch.tasks }];
     const picked = variants[selectedIndex % variants.length];
+    const resolvedFen = picked.fen || ch.startFen;
+    const fenTurn = String(resolvedFen || '').split(' ')[1] || picked.turn || ch.turn || 'w';
+    const sols = picked.solutionMoves || lesson.solutionMoves || [];
     boardSpec = {
-      fen: picked.fen || ch.startFen,
-      turn: picked.turn || ch.turn || 'w',
+      fen: resolvedFen,
+      turn: fenTurn,
       instruction: picked.instruction || ch.instruction,
-      solutionMoves: picked.solutionMoves || lesson.solutionMoves || [],
+      solutionMoves: sols,
+      keyMoves: resolveLegalMoveStrings(resolvedFen, sols),
+      demoLine: [],
+      setupOpponentMove: null,
       tasks: picked.tasks || ch.tasks || null,
       generatorSeed: null,
       generatedHint: null,
@@ -308,18 +408,27 @@ export async function getLessonChallenge(userId, lessonId, { variantIndex } = {}
     hints[0] = boardSpec.generatedHint;
   }
 
+  const isWatchOverrideGeometry = selectedIndex === 0 && lesson.id === 'rules_board_geometry';
+  const effectiveGoal = isWatchOverrideGeometry ? 'opening_line' : ch.goal;
+  const effectiveBudget =
+    effectiveGoal === 'checkmate' || effectiveGoal === 'promote'
+      ? Math.max(ch.moveBudget || 8, 12)
+      : isWatchOverrideGeometry
+        ? 8
+        : ch.moveBudget || 8;
+
   const result = {
     lessonId: lesson.id,
     title: lesson.title,
-    goal: ch.goal,
-    goalLabel: ch.goalLabel,
-    allowEnginePlay: Boolean(ch.allowEnginePlay),
-    moveBudget: ch.moveBudget || 8,
+    goal: effectiveGoal,
+    goalLabel: isWatchOverrideGeometry ? 'Play the Demonstrated Central Opening' : ch.goalLabel,
+    allowEnginePlay: isWatchOverrideGeometry ? true : Boolean(ch.allowEnginePlay),
+    moveBudget: effectiveBudget,
     stockfishDepth: ch.stockfishDepth || 8,
-    evalTargetCp: ch.evalTargetCp ?? null,
+    evalTargetCp: isWatchOverrideGeometry ? -40 : (ch.evalTargetCp ?? null),
     requiredMoveRule: ch.requiredMoveRule || null,
-    openingCategory: ch.openingCategory || null,
-    bookPliesRequired: ch.bookPliesRequired || null,
+    openingCategory: isWatchOverrideGeometry ? 'golden_rules' : (ch.openingCategory || null),
+    bookPliesRequired: isWatchOverrideGeometry ? 2 : (ch.bookPliesRequired || null),
     generator: ch.generator || null,
     variantIndex: selectedIndex,
     totalVariants: ch.generator ? 6 : Math.max(1, (ch.variants || []).length),
@@ -327,16 +436,19 @@ export async function getLessonChallenge(userId, lessonId, { variantIndex } = {}
     turn: boardSpec.turn,
     instruction: boardSpec.instruction,
     solutionMoves: boardSpec.solutionMoves,
+    keyMoves: boardSpec.keyMoves || [],
+    demoLine: boardSpec.demoLine || [],
+    setupOpponentMove: boardSpec.setupOpponentMove || null,
     tasks: boardSpec.tasks,
     hints,
     mastery: lesson.mastery || MASTERY_CONFIG,
   };
 
-  if (ch.openingCategory) {
+  if (result.openingCategory) {
     result.book = getBookMetadata();
     result.initialBookLookup = lookupOpeningPosition({
       fen: boardSpec.fen,
-      category: ch.openingCategory,
+      category: result.openingCategory,
     });
   }
 

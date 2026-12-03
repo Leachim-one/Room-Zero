@@ -3,159 +3,31 @@
  * and honest Nigerian bank-aggregation research for Treasury.
  */
 
+import { DEFAULT_TAXONOMY_CATEGORIES } from './treasuryTaxonomy.js';
+
 export const DEFAULT_TREASURY_ACCOUNTS = Object.freeze([
   { name: 'Main Bank', type: 'bank', currency: 'NGN', initialBalance: 0, isDefault: true },
   { name: 'Cash Wallet', type: 'cash', currency: 'NGN', initialBalance: 0, isDefault: false },
   { name: 'Savings Vault', type: 'savings', currency: 'NGN', initialBalance: 0, isDefault: false },
 ]);
 
-export const DEFAULT_TREASURY_CATEGORIES = Object.freeze([
-  {
-    slug: 'myself',
-    name: 'Myself',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'user',
-    color: '#C2410C',
-    defaultRecipient: 'me',
-    subcategories: ['Cravings & treats', 'Grooming & perfume', 'Clothing', 'Health'],
-    sortOrder: 1,
-  },
-  {
-    slug: 'girlfriend',
-    name: 'Girlfriend',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'heart',
-    color: '#DB2777',
-    defaultRecipient: 'girlfriend',
-    subcategories: ['Dinner & dates', 'Gifts', 'Support', 'Transport'],
-    sortOrder: 2,
-  },
-  {
-    slug: 'food_drink',
-    name: 'Food and drink',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'utensils',
-    color: '#EA580C',
-    defaultRecipient: 'me',
-    subcategories: ['Meals', 'Groceries', 'Drinks & water', 'Snacks'],
-    sortOrder: 3,
-  },
-  {
-    slug: 'transport',
-    name: 'Transport',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'car',
-    color: '#0284C7',
-    defaultRecipient: 'me',
-    subcategories: ['Ride-hailing', 'Public transit', 'Fuel', 'Bike'],
-    sortOrder: 4,
-  },
-  {
-    slug: 'income',
-    name: 'Income',
-    direction: 'income',
-    defaultKind: 'income',
-    icon: 'arrow-down-left',
-    color: '#15803D',
-    defaultRecipient: 'me',
-    subcategories: ['Salary', 'Meta Ads', 'Freelance', 'Allowance', 'Other'],
-    sortOrder: 5,
-  },
-  {
-    slug: 'investments',
-    name: 'Investments',
-    direction: 'both',
-    defaultKind: 'investment',
-    icon: 'trending-up',
-    color: '#2563EB',
-    defaultRecipient: 'me',
-    subcategories: ['Money market fund', 'Treasury bills', 'FGN bonds', 'Equities / ETF'],
-    sortOrder: 6,
-  },
-  {
-    slug: 'good_deeds',
-    name: 'Good deeds',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'hand-heart',
-    color: '#0D9488',
-    defaultRecipient: 'others',
-    subcategories: ['Charity', 'Church / giving', 'Helping someone in need'],
-    sortOrder: 7,
-  },
-  {
-    slug: 'data_airtime',
-    name: 'Data and airtime',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'wifi',
-    color: '#7C3AED',
-    defaultRecipient: 'me',
-    subcategories: ['Data bundle', 'Airtime', 'Wi-Fi / MiFi'],
-    sortOrder: 8,
-  },
-  {
-    slug: 'responsibilities',
-    name: 'Responsibilities',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'home',
-    color: '#B45309',
-    defaultRecipient: 'responsibilities',
-    subcategories: ['Family', 'Dad', 'Mom', 'House & bills'],
-    sortOrder: 9,
-  },
-  {
-    slug: 'savings',
-    name: 'Savings',
-    direction: 'both',
-    defaultKind: 'savings',
-    icon: 'piggy-bank',
-    color: '#059669',
-    defaultRecipient: 'me',
-    subcategories: ['Emergency fund', 'Family car / house fund', 'Short-term reserve'],
-    sortOrder: 10,
-  },
-  // Preserved legacy categories so existing entries stay attached seamlessly
-  {
-    slug: 'food_transport',
-    name: 'Food and transport',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'utensils',
-    color: '#D97706',
-    defaultRecipient: 'me',
-    subcategories: ['Food', 'Transport', 'Fuel', 'Groceries'],
-    archived: true,
-    sortOrder: 11,
-  },
-  {
-    slug: 'others_gifts',
-    name: 'Others and gifts',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'gift',
-    color: '#6366F1',
-    defaultRecipient: 'others',
-    subcategories: ['Friends', 'Gifts', 'Favours', 'Celebrations'],
-    sortOrder: 12,
-  },
-  {
-    slug: 'learning',
-    name: 'Learning',
-    direction: 'expense',
-    defaultKind: 'expense',
-    icon: 'book-open',
-    color: '#4F46E5',
-    defaultRecipient: 'me',
-    subcategories: ['Books', 'Courses', 'Tools & software'],
-    sortOrder: 13,
-  },
-]);
+export const DEFAULT_TREASURY_CATEGORIES = DEFAULT_TAXONOMY_CATEGORIES;
+
+export function buildCleanTestSeedEntries(todayKey = '2026-12-10') {
+  const ym = String(todayKey || '2026-12-10').slice(0, 7);
+  const parsedDay = Number(String(todayKey || '').slice(8, 10));
+  const maxDay = Number.isFinite(parsedDay) && parsedDay >= 1 ? Math.min(28, parsedDay) : 10;
+  const dayKey = (offsetFromToday) =>
+    `${ym}-${String(Math.max(1, maxDay - offsetFromToday)).padStart(2, '0')}`;
+  return [
+    { date: dayKey(2), kind: 'income', amount: 500000, category: 'Salary', forWhom: '', note: 'income 500000' },
+    { date: dayKey(2), kind: 'income', amount: 500000, category: 'Freelance', forWhom: '', note: 'Meta Ads client retainer' },
+    { date: dayKey(1), kind: 'income', amount: 250000, category: 'Gain', forWhom: '', note: 'money gain' },
+    { date: dayKey(1), kind: 'expense', amount: 10000, category: 'Food and drink', forWhom: 'girlfriend', note: 'gf dinner' },
+    { date: dayKey(0), kind: 'expense', amount: 10000, category: 'Transport', forWhom: '', note: 'fuel and rides' },
+    { date: dayKey(0), kind: 'investment', amount: 599000, category: 'Investments', forWhom: '', note: 'invested in MMF & T-bills' },
+  ];
+}
 
 export const NIGERIA_INVESTMENT_OPTIONS = Object.freeze({
   disclaimer:

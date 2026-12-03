@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { TRANSACTION_KINDS } from './TreasuryTransaction.model.js';
+import { TRANSACTION_KINDS, TRANSACTION_FOR_WHOM } from './TreasuryTransaction.model.js';
 
 const treasuryParserRuleSchema = new mongoose.Schema(
   {
@@ -30,14 +30,23 @@ const treasuryParserRuleSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      required: true,
+      default: '',
       trim: true,
       maxlength: 80,
+    },
+    forWhom: {
+      type: String,
+      enum: TRANSACTION_FOR_WHOM,
+      default: '',
     },
     hitCount: {
       type: Number,
       default: 1,
       min: 0,
+    },
+    lastUsedAt: {
+      type: Date,
+      default: Date.now,
     },
   },
   {

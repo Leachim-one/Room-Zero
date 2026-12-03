@@ -126,15 +126,15 @@ describe('Treasury Overhaul Suite (T1-T10)', () => {
 
     const vectors = [
       // Income (+, salary, freelance, stipend, gift received, profit, refund)
-      ['salary 250000', 250000, 'income', 'Income'],
-      ['+150000 freelance client', 150000, 'income', 'Income'],
+      ['salary 250000', 250000, 'income', 'Salary'],
+      ['+150000 freelance client', 150000, 'income', 'Freelance'],
       ['received 45k paycheck', 45000, 'income', 'Income'],
-      ['stipend 60000', 60000, 'income', 'Income'],
-      ['bonus 120k', 120000, 'income', 'Income'],
+      ['stipend 60000', 60000, 'income', 'Salary'],
+      ['bonus 120k', 120000, 'income', 'Gain'],
       ['client payment 2.5k', 2500, 'income', 'Income'],
-      ['dividend 18000', 18000, 'income', 'Income'],
-      ['cashback 1500', 1500, 'income', 'Income'],
-      ['refund 7500', 7500, 'income', 'Income'],
+      ['dividend 18000', 18000, 'income', 'Gain'],
+      ['cashback 1500', 1500, 'income', 'Gain'],
+      ['refund 7500', 7500, 'income', 'Gain'],
       ['allowance 50,000', 50000, 'income', 'Income'],
 
       // Investments (T-bill, ETF, stocks, Risevest, Bamboo, Cowrywise, PiggyVest Investify, bond, shares)
@@ -189,22 +189,22 @@ describe('Treasury Overhaul Suite (T1-T10)', () => {
       ['9mobile bundle 3000', 3000, 'expense', 'Data and airtime'],
       ['fiber internet 20000', 20000, 'expense', 'Data and airtime'],
 
-      // Girlfriend
-      ['gf dinner 12000', 12000, 'expense', 'Girlfriend'],
-      ['girlfriend flowers 15000', 15000, 'expense', 'Girlfriend'],
-      ['babe lunch 8500', 8500, 'expense', 'Girlfriend'],
-      ['date night 25000', 25000, 'expense', 'Girlfriend'],
-      ['anniversary wig 45000', 45000, 'expense', 'Girlfriend'],
-      ['partner hair 18000', 18000, 'expense', 'Girlfriend'],
+      // Purpose category separated from forWhom='girlfriend' (Girlfriend category is legacy)
+      ['gf dinner 12000', 12000, 'expense', 'Food and drink', undefined, 'girlfriend'],
+      ['girlfriend flowers 15000', 15000, 'expense', 'Others and gifts', undefined, 'girlfriend'],
+      ['babe lunch 8500', 8500, 'expense', 'Food and drink', undefined, 'girlfriend'],
+      ['date night 25000', 25000, 'expense', 'Others and gifts', undefined, 'girlfriend'],
+      ['anniversary wig 45000', 45000, 'expense', 'Others and gifts'],
+      ['partner hair 18000', 18000, 'expense', 'Others and gifts', undefined, 'girlfriend'],
 
-      // Responsibilities
+      // Responsibilities & Bills
       ['mom drugs 12000', 12000, 'expense', 'Responsibilities'],
       ['dad support 25000', 25000, 'expense', 'Responsibilities'],
-      ['nepa light bill 15000', 15000, 'expense', 'Responsibilities'],
-      ['rent contribution 150k', 150000, 'expense', 'Responsibilities'],
+      ['nepa light bill 15000', 15000, 'expense', 'Bills'],
+      ['rent contribution 150k', 150000, 'expense', 'Bills'],
       ['tuition school fees 80000', 80000, 'expense', 'Responsibilities'],
       ['family support 30000', 30000, 'expense', 'Responsibilities'],
-      ['generator diesel 10000', 10000, 'expense', 'Responsibilities'],
+      ['generator diesel 10000', 10000, 'expense', 'Transport'],
 
       // Good deeds
       ['church tithe 20000', 20000, 'expense', 'Good deeds'],
@@ -214,32 +214,33 @@ describe('Treasury Overhaul Suite (T1-T10)', () => {
       ['alms sadaka 2500', 2500, 'expense', 'Good deeds'],
       ['donation charity box 10000', 10000, 'expense', 'Good deeds'],
 
-      // Myself
-      ['barber haircut 4000', 4000, 'expense', 'Myself'],
-      ['gym membership 25000', 25000, 'expense', 'Myself'],
-      ['skincare cream 12000', 12000, 'expense', 'Myself'],
-      ['netflix movies 5000', 5000, 'expense', 'Myself'],
-      ['sneakers 45000', 45000, 'expense', 'Myself'],
-      ['ps5 game 30000', 30000, 'expense', 'Myself'],
+      // Personal (replaced legacy Myself category)
+      ['barber haircut 4000', 4000, 'expense', 'Personal', undefined, 'myself'],
+      ['gym membership 25000', 25000, 'expense', 'Personal', undefined, 'myself'],
+      ['skincare cream 12000', 12000, 'expense', 'Personal', undefined, 'myself'],
+      ['netflix movies 5000', 5000, 'expense', 'Personal', undefined, 'myself'],
+      ['sneakers 45000', 45000, 'expense', 'Personal', undefined, 'myself'],
+      ['ps5 game 30000', 30000, 'expense', 'Personal', undefined, 'myself'],
 
       // Amount variations & dates
       ['UBER trip 2 500 yesterday', 2500, 'expense', 'Transport', '2026-11-30'],
       ['₦12,500.50 supermarket 2026-11-28', 12500.5, 'expense', 'Food and drink', '2026-11-28'],
       ['N3500 mtn airtime', 3500, 'expense', 'Data and airtime', todayKey],
-      ['+₦125,000 dividend payout', 125000, 'income', 'Income', todayKey],
+      ['+₦125,000 dividend payout', 125000, 'income', 'Gain', todayKey],
       ['1.5k shawarma', 1500, 'expense', 'Food and drink', todayKey],
       ['CHOWDECK 4,250', 4250, 'expense', 'Food and drink', todayKey],
     ];
 
     assert.ok(vectors.length >= 80, `Expected >= 80 vectors, got ${vectors.length}`);
 
-    for (const [text, expAmt, expKind, expCat, expDate] of vectors) {
+    for (const [text, expAmt, expKind, expCat, expDate, expForWhom] of vectors) {
       const p = parseEntry(text, ctx);
       assert.ok(p, `Parser returned null for "${text}"`);
       assert.equal(p.amount, expAmt, `Amount mismatch for "${text}"`);
       assert.equal(p.kind, expKind, `Kind mismatch for "${text}" -> got ${p.kind}`);
       assert.equal(p.category, expCat, `Category mismatch for "${text}" -> got ${p.category}`);
       if (expDate) assert.equal(p.date, expDate, `Date mismatch for "${text}"`);
+      if (expForWhom) assert.equal(p.forWhom, expForWhom, `forWhom mismatch for "${text}"`);
     }
 
     // Ambiguous phrases trigger clarification with top 3 alternatives

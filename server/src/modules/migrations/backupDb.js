@@ -19,6 +19,8 @@ export async function createPreMigrationBackup({
   db = mongoose.connection.db,
   targetCollections = [],
   label = 'migration',
+  includeInventory = true,
+  filter = {},
 } = {}) {
   if (!db) {
     throw new Error('Database connection is required before running pre-migration backup.');
@@ -32,35 +34,39 @@ export async function createPreMigrationBackup({
   const existingCols = await db.listCollections({}, { nameOnly: true }).toArray();
   const existingNames = new Set(existingCols.map((c) => c.name));
 
-  const inventory = [];
-  for (const name of [...existingNames].sort()) {
-    const col = db.collection(name);
-    const count = await col.estimatedDocumentCount().catch(() => 0);
-    const indexes = await col.indexes().catch(() => []);
-    inventory.push({ name, count, indexCount: indexes.length });
-  }
+  const inventory = includeInventory
+    ? await Promise.all(
+        [...existingNames].sort().map(async (name) => {
+          const col = db.collection(name);
+          const [count, indexes] = await Promise.all([
+            col.estimatedDocumentCount().catch(() => 0),
+            col.indexes().catch(() => []),
+          ]);
+          return { name, count, indexCount: indexes.length };
+        })
+      )
+    : [];
 
-  const dumped = [];
-  for (const colName of targetCollections) {
-    if (!existingNames.has(colName)) {
-      dumped.push({ collection: colName, status: 'not_present_yet', documents: 0 });
-      continue;
-    }
-    if (SENSITIVE_COLLECTIONS_METADATA_ONLY.has(colName)) {
-      dumped.push({ collection: colName, status: 'metadata_only', documents: 0 });
-      continue;
-    }
-    const docs = await db.collection(colName).find({}).toArray();
-    const outFile = path.join(backupDir, `${colName}.json`);
-    fs.writeFileSync(outFile, JSON.stringify(docs, null, 2), 'utf8');
-    dumped.push({ collection: colName, status: 'backed_up', documents: docs.length });
-  }
+  const dumped = await Promise.all(
+    targetCollections.map(async (colName) => {
+      if (!existingNames.has(colName)) {
+        return { collection: colName, status: 'not_present_yet', documents: 0 };
+      }
+      if (SENSITIVE_COLLECTIONS_METADATA_ONLY.has(colName)) {
+        return { collection: colName, status: 'metadata_only', documents: 0 };
+      }
+      const docs = await db.collection(colName).find(filter).toArray();
+      const outFile = path.join(backupDir, `${colName}.json`);
+      fs.writeFileSync(outFile, JSON.stringify(docs, null, 2), 'utf8');
+      return { collection: colName, status: 'backed_up', documents: docs.length };
+    })
+  );
 
   const manifest = {
     createdAt: new Date().toISOString(),
     label: safeLabel,
     databaseName: db.databaseName,
-    totalCollections: inventory.length,
+    totalCollections: includeInventory ? inventory.length : existingNames.size,
     inventory,
     dumped,
   };

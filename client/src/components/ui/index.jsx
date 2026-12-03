@@ -472,14 +472,16 @@ export function Tabs({
       </div>
 
       {showOverflowTrigger && (
-        <IconButton
-          label={overflowSheetTitle}
-          icon={MoreHorizontal}
-          variant="tertiary"
-          data-testid={moreTestId}
-          onClick={() => setSheetOpen(true)}
-          style={{ borderBottom: '1px solid var(--border-subtle)', borderRadius: 'var(--r-sm) var(--r-sm) 0 0' }}
-        />
+        <span className="md:hidden shrink-0 inline-flex">
+          <IconButton
+            label={overflowSheetTitle}
+            icon={MoreHorizontal}
+            variant="tertiary"
+            data-testid={moreTestId}
+            onClick={() => setSheetOpen(true)}
+            style={{ borderBottom: '1px solid var(--border-subtle)', borderRadius: 'var(--r-sm) var(--r-sm) 0 0' }}
+          />
+        </span>
       )}
 
       <BottomSheet

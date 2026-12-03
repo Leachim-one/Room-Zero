@@ -59,7 +59,7 @@ const treasuryAccountSchema = new mongoose.Schema(
   }
 );
 
-treasuryAccountSchema.index({ userId: 1, name: 1 }, { name: 'userId_1_name_1' });
+treasuryAccountSchema.index({ userId: 1, name: 1 }, { unique: true, name: 'userId_1_name_1' });
 
 export const TreasuryAccount =
   mongoose.models.TreasuryAccount || mongoose.model('TreasuryAccount', treasuryAccountSchema);

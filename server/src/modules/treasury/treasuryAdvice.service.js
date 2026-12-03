@@ -10,7 +10,7 @@ export function formatNaira(amount) {
 }
 
 export function resolveTxKind(tx = {}) {
-  if (['expense', 'income', 'investment', 'savings'].includes(tx.kind)) {
+  if (['expense', 'income', 'investment', 'savings', 'transfer'].includes(tx.kind)) {
     return tx.kind;
   }
   if (tx.direction === 'income' || /^income$/i.test(String(tx.category || ''))) {
@@ -21,6 +21,9 @@ export function resolveTxKind(tx = {}) {
   }
   if (/^savings?$/i.test(String(tx.category || ''))) {
     return 'savings';
+  }
+  if (tx.direction === 'transfer' || /^transfer$/i.test(String(tx.category || ''))) {
+    return 'transfer';
   }
   return 'expense';
 }
@@ -66,13 +69,15 @@ export function computeGoalNeededPerMonth(goal = {}, todayKey = null) {
 }
 
 /**
- * Exact integer minor-unit computation across kinds (expense, income, investment, savings).
+ * Exact integer minor-unit computation across types (expense, income, investment, savings, transfer).
  * Semantics:
- * - Spent (totalExpense): expenses only (+ savings ONLY when savingsCountsAsSpending=true).
- * - Earned (totalIncome): income entries.
- * - Invested (totalInvested): investment entries (excluded from Spent).
- * - Saved (totalSaved): savings entries (excluded from Spent unless flag enabled).
- * - Left to use: Earned - (Spent + Invested + (savingsCountsAsSpending ? 0 : Saved)).
+ * - Earned (totalIncome): sum of income entries.
+ * - Spent (totalExpense): sum of expense entries (+ savings ONLY when legacy savingsCountsAsSpending=true).
+ * - Invested (totalInvested): sum of investment transfers/entries.
+ * - Saved (totalSaved): sum of savings transfers/entries.
+ * - Unallocated (unallocated, legacy alias leftToUse): Earned - Spent - Invested - Saved.
+ * - Transfers (transfer): neutral internal moves between accounts (not counted in flow metrics).
+ * - Category totals (`byCategory`) and budget usage strictly count ONLY `type === 'expense'`.
  */
 export function computeTreasuryMetrics(
   transactions = [],
@@ -83,10 +88,12 @@ export function computeTreasuryMetrics(
   let expenseMinor = 0;
   let savedMinor = 0;
   let investedMinor = 0;
+  let transferMinor = 0;
   let goodDeedsMinor = 0;
 
   const byCategoryMinor = {};
-  const byKindMinor = { expense: 0, income: 0, investment: 0, savings: 0 };
+  const byKindMinor = { expense: 0, income: 0, investment: 0, savings: 0, transfer: 0 };
+  const byForWhomMinor = { myself: 0, girlfriend: 0, family: 0, others: 0 };
   const byRecipientMinor = {
     me: 0,
     girlfriend: 0,
@@ -102,11 +109,21 @@ export function computeTreasuryMetrics(
         : majorToMinor(tx.amount || 0);
     const minor = Math.max(0, rawMinor);
     const kind = resolveTxKind(tx);
-    const cat = tx.category || (kind === 'income' ? 'Income' : kind === 'investment' ? 'Investments' : kind === 'savings' ? 'Savings' : 'Myself');
+    const cat =
+      tx.category ||
+      (kind === 'income'
+        ? 'Income'
+        : kind === 'investment'
+        ? 'Investments'
+        : kind === 'savings'
+        ? 'Savings'
+        : kind === 'transfer'
+        ? 'Transfer'
+        : 'Uncategorized');
     const rec = tx.recipient || 'me';
+    const fw = tx.forWhom || '';
 
     byKindMinor[kind] = (byKindMinor[kind] || 0) + minor;
-    byCategoryMinor[cat] = (byCategoryMinor[cat] || 0) + minor;
 
     if (kind === 'income') {
       incomeMinor += minor;
@@ -117,12 +134,19 @@ export function computeTreasuryMetrics(
       if (savingsCountsAsSpending) {
         expenseMinor += minor;
       }
+    } else if (kind === 'transfer') {
+      transferMinor += minor;
     } else {
       expenseMinor += minor;
+      // Strict separation: ONLY type='expense' entries enter byCategory and expense totals
+      byCategoryMinor[cat] = (byCategoryMinor[cat] || 0) + minor;
       if (byRecipientMinor[rec] !== undefined) {
         byRecipientMinor[rec] += minor;
       } else {
         byRecipientMinor.general += minor;
+      }
+      if (fw && byForWhomMinor[fw] !== undefined) {
+        byForWhomMinor[fw] += minor;
       }
       if (/good\s*deeds/i.test(cat)) {
         goodDeedsMinor += minor;
@@ -134,13 +158,17 @@ export function computeTreasuryMetrics(
   const consumptionMinor = savingsCountsAsSpending
     ? Math.max(0, expenseMinor - savedMinor)
     : expenseMinor;
-  const leftToUseMinor =
+  const unallocatedMinor =
     incomeMinor - expenseMinor - investedMinor - (savingsCountsAsSpending ? 0 : savedMinor);
   const netCashflowMinor = incomeMinor - expenseMinor;
 
   const byCategory = {};
   for (const [k, v] of Object.entries(byCategoryMinor)) {
     byCategory[k] = minorToMajor(v);
+  }
+  const byForWhom = {};
+  for (const [k, v] of Object.entries(byForWhomMinor)) {
+    byForWhom[k] = minorToMajor(v);
   }
   const byRecipient = {};
   for (const [k, v] of Object.entries(byRecipientMinor)) {
@@ -151,6 +179,7 @@ export function computeTreasuryMetrics(
     income: minorToMajor(byKindMinor.income),
     investment: minorToMajor(byKindMinor.investment),
     savings: minorToMajor(byKindMinor.savings),
+    transfer: minorToMajor(byKindMinor.transfer),
   };
 
   const remainingDaysInMonth = getRemainingDaysInLocalMonth(todayKey || '2026-12-01');
@@ -196,6 +225,63 @@ export function computeTreasuryMetrics(
     });
 
   const totalIncome = minorToMajor(incomeMinor);
+  const investedPctOfIncome =
+    incomeMinor > 0
+      ? Number(((investedMinor / incomeMinor) * 100).toFixed(1))
+      : investedMinor > 0
+      ? null
+      : 0;
+  const savedPctOfIncome =
+    incomeMinor > 0
+      ? Number(((savedMinor / incomeMinor) * 100).toFixed(1))
+      : savedMinor > 0
+      ? null
+      : 0;
+  const setAsidePctOfIncome =
+    incomeMinor > 0
+      ? Number(((savingsAndInvestmentMinor / incomeMinor) * 100).toFixed(1))
+      : savingsAndInvestmentMinor > 0
+      ? null
+      : 0;
+
+  const investedHigh =
+    (investedPctOfIncome !== null && investedPctOfIncome > 70) ||
+    (incomeMinor === 0 && investedMinor > 0);
+  const savedHigh =
+    (savedPctOfIncome !== null && savedPctOfIncome > 70) ||
+    (incomeMinor === 0 && savedMinor > 0);
+  const setAsideExceedsIncome =
+    (setAsidePctOfIncome !== null && setAsidePctOfIncome > 100) ||
+    (incomeMinor === 0 && savingsAndInvestmentMinor > 0);
+
+  const warnings = [];
+  if (setAsideExceedsIncome) {
+    warnings.push(
+      incomeMinor > 0
+        ? `Set aside (${setAsidePctOfIncome}%) exceeds 100% of logged income — verify misclassified entries or prior-month reserves.`
+        : 'Savings or investments logged with ₦0 income in this period.'
+    );
+  } else {
+    if (investedHigh) {
+      warnings.push(`Invested is ${investedPctOfIncome}% of logged income (above 70%).`);
+    }
+    if (savedHigh) {
+      warnings.push(`Saved is ${savedPctOfIncome}% of logged income (above 70%).`);
+    }
+  }
+
+  const ratioFlags = {
+    investedPctOfIncome,
+    savedPctOfIncome,
+    setAsidePctOfIncome,
+    investedHigh,
+    savedHigh,
+    setAsideExceedsIncome,
+    unusual: setAsideExceedsIncome || investedHigh || savedHigh,
+    warnings,
+  };
+
+  // Cap headline savingsRatePct safely? Keep exact math in ratioFlags.setAsidePctOfIncome and guard narrative insights.
   const savingsRatePct =
     incomeMinor > 0
       ? Number(((savingsAndInvestmentMinor / incomeMinor) * 100).toFixed(1))
@@ -212,17 +298,31 @@ export function computeTreasuryMetrics(
     savedMinor,
     totalInvested: minorToMajor(investedMinor),
     investedMinor,
+    totalTransfer: minorToMajor(transferMinor),
+    transferMinor,
     savingsAndInvestmentTotal: minorToMajor(savingsAndInvestmentMinor),
     savingsAndInvestmentMinor,
-    leftToUse: minorToMajor(leftToUseMinor),
-    leftToUseMinor,
+    unallocated: minorToMajor(unallocatedMinor),
+    unallocatedMinor,
+    leftToUse: minorToMajor(unallocatedMinor),
+    leftToUseMinor: unallocatedMinor,
     totalGoodDeeds: minorToMajor(goodDeedsMinor),
     netCashflow: minorToMajor(netCashflowMinor),
     savingsRatePct,
+    ratioFlags,
+    formulas: {
+      earned: 'Earned = sum of income',
+      spent: 'Spent = sum of expenses',
+      invested: 'Invested = sum of investment transfers',
+      saved: 'Saved = sum of transfers into Savings accounts',
+      unallocated: 'Unallocated = Earned − Spent − Invested − Saved',
+    },
     byKind,
     byKindMinor,
     byCategory,
     byCategoryMinor,
+    byForWhom,
+    byForWhomMinor,
     byRecipient,
     byRecipientMinor,
     budgetStatuses,
@@ -418,27 +518,50 @@ export function buildGroundedAdviceCards({
     });
   }
 
-  // 5. Savings policy pacing against earned income
-  if (monthMetrics.totalIncome > 0) {
+  // 5. Savings policy pacing against earned income (with impossible >100% / >70% guardrails)
+  if (monthMetrics.totalIncome > 0 || monthMetrics.ratioFlags?.setAsideExceedsIncome) {
     const targetPct = Number(savingsPolicy.savingsRatePct ?? 25);
     const targetSaveNaira = Math.round((monthMetrics.totalIncome * targetPct) / 100);
     const actualSaved = monthMetrics.savingsAndInvestmentTotal;
     const gap = Math.max(0, targetSaveNaira - actualSaved);
+    const flags = monthMetrics.ratioFlags || {};
 
-    cards.push({
-      topicKey: 'savings_policy',
-      kind: 'savings_policy',
-      strategyTier: 'gentle',
-      title:
-        gap === 0
-          ? `Savings Policy On Track (${monthMetrics.savingsRatePct}% Set Aside)`
-          : `Savings Policy: ${targetPct}% Target From ${formatNaira(monthMetrics.totalIncome)} Earned`,
-      body:
-        gap === 0
-          ? `You earned ${formatNaira(monthMetrics.totalIncome)} and set aside ${formatNaira(actualSaved)} (${monthMetrics.savingsRatePct}%), hitting your ${targetPct}% target.`
-          : `From ${formatNaira(monthMetrics.totalIncome)} earned this month, a ${targetPct}% reserve is ${formatNaira(targetSaveNaira)}. You have ${formatNaira(actualSaved)} in Savings and Investments (${formatNaira(gap)} remaining to target).`,
-      alternative: `Remember: ${NIGERIA_INVESTMENT_OPTIONS.disclaimer}`,
-    });
+    if (flags.setAsideExceedsIncome) {
+      const pctText =
+        flags.setAsidePctOfIncome !== null ? `${flags.setAsidePctOfIncome}%` : 'over 100%';
+      cards.push({
+        topicKey: 'savings_policy_unusual',
+        kind: 'savings_policy',
+        strategyTier: 'firmer',
+        title: `Unusual Set-Aside Ratio (${pctText} of Income)`,
+        body:
+          monthMetrics.totalIncome > 0
+            ? `Saved (${formatNaira(monthMetrics.totalSaved)}) + Invested (${formatNaira(monthMetrics.totalInvested)}) = ${formatNaira(actualSaved)}, which exceeds logged Earned (${formatNaira(monthMetrics.totalIncome)}) this month.`
+            : `You logged ${formatNaira(actualSaved)} in Savings/Investments with ₦0 income recorded this month.`,
+        alternative:
+          'Check "Review entries" in Ledger & Capture in case an income or expense entry was misclassified as Savings, or confirm if this funded from prior-month balances.',
+      });
+    } else {
+      const highRatioNote =
+        flags.investedHigh || flags.savedHigh
+          ? ` Note: ${(flags.warnings || []).join(' ')}`
+          : '';
+      cards.push({
+        topicKey: 'savings_policy',
+        kind: 'savings_policy',
+        strategyTier: 'gentle',
+        title:
+          gap === 0
+            ? `Savings Policy On Track (${monthMetrics.savingsRatePct}% Set Aside)`
+            : `Savings Policy: ${targetPct}% Target From ${formatNaira(monthMetrics.totalIncome)} Earned`,
+        body:
+          (gap === 0
+            ? `You earned ${formatNaira(monthMetrics.totalIncome)} and set aside ${formatNaira(actualSaved)} (${monthMetrics.savingsRatePct}%), hitting your ${targetPct}% target.`
+            : `From ${formatNaira(monthMetrics.totalIncome)} earned this month, a ${targetPct}% reserve is ${formatNaira(targetSaveNaira)}. You have ${formatNaira(actualSaved)} in Savings and Investments (${formatNaira(gap)} remaining to target).`) +
+          highRatioNote,
+        alternative: `Remember: ${NIGERIA_INVESTMENT_OPTIONS.disclaimer}`,
+      });
+    }
   }
 
   return cards.slice(0, 5);
@@ -498,7 +621,7 @@ export function buildNightlySummaryText(dateKey, todayMetrics, monthMetrics) {
     `• Today spent: ${formatNaira(todayMetrics.totalExpense)} across ${todayMetrics.transactionCount} entr${todayMetrics.transactionCount === 1 ? 'y' : 'ies'}\n` +
     (todayMetrics.totalIncome > 0 ? `• Today earned: ${formatNaira(todayMetrics.totalIncome)}\n` : '') +
     (topCat ? `• Top category today: ${topCat[0]} (${formatNaira(topCat[1])})\n` : '') +
-    `• Month spent: ${formatNaira(monthMetrics.totalExpense)} | Month earned: ${formatNaira(monthMetrics.totalIncome)} | Left to use: ${formatNaira(monthMetrics.leftToUse)}`
+    `• Month spent: ${formatNaira(monthMetrics.totalExpense)} | Month earned: ${formatNaira(monthMetrics.totalIncome)} | Unallocated: ${formatNaira(monthMetrics.unallocated)}`
   );
 }
 

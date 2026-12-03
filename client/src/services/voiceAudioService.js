@@ -276,6 +276,10 @@ class VoiceAudioService {
     this.preparedCue = null;
     this.lastRealSpeakTs = 0;
     this.speechLog = [];
+    this.speechQueue = [];
+    this.isSpeakingActive = false;
+    this.activeUtteranceMeta = null;
+    this.utteranceSeq = 0;
     this.neuralBufferCache = new Map();
     this.activeNeuralSource = null;
 
@@ -505,13 +509,19 @@ class VoiceAudioService {
       this.preparedCue = null;
       return null;
     }
-    const baseRate = Number(this.speechRate) || 1.0;
-    const fitted = fitCueToTimeWindow(
-      cue.text,
-      cue.windowMs || 0,
-      baseRate,
-      cue.essentialText || ''
-    );
+    const baseRate = (Number(this.speechRate) || 1.0) * (Number(cue.rateMultiplier) || 1.0);
+    const fitted = cue.skipRateSpeedup
+      ? {
+          text: sanitizeSpeechText(cue.text),
+          rate: Math.min(1.6, Math.max(0.65, Number(baseRate.toFixed(2)))),
+          trimmed: false,
+        }
+      : fitCueToTimeWindow(
+          cue.text,
+          cue.windowMs || 0,
+          baseRate,
+          cue.essentialText || ''
+        );
     this.preparedCue = {
       id: cue.id,
       rawText: cue.text,
@@ -692,67 +702,189 @@ class VoiceAudioService {
       essentialText = '',
       cueId = null,
       interrupt = false,
+      queue = false,
+      nonInterruptible = false,
+      forceInterrupt = false,
+      rateMultiplier = 1.0,
+      skipRateSpeedup = false,
+      scheduledAtMs = null,
+      maxDelayMs = null,
     } = {}
   ) {
     if (!text) return;
     const cleanText = sanitizeSpeechText(text);
     if (!cleanText) return;
 
-    const { rate: prosodyRate, pitch } = this.getEffectiveProsody(voiceOverride || this.selectedVoice);
+    const targetVoiceHint = voiceOverride || this.selectedVoice;
+    const { rate: prosodyRate, pitch } = this.getEffectiveProsody(targetVoiceHint);
+    const scaledBaseRate = Math.min(
+      1.6,
+      Math.max(0.65, Number((prosodyRate * (Number(rateMultiplier) || 1.0)).toFixed(2)))
+    );
+
     const cachedFit =
       cueId && this.preparedCue?.id === cueId && this.preparedCue?.rawText === text
         ? this.preparedCue
         : null;
-    const fitted =
-      cachedFit ||
-      fitCueToTimeWindow(cleanText, windowMs, prosodyRate, essentialText);
+    const fitted = skipRateSpeedup
+      ? { text: cleanText, rate: scaledBaseRate, trimmed: false }
+      : cachedFit ||
+        fitCueToTimeWindow(cleanText, windowMs, scaledBaseRate, essentialText);
     const spokenText = fitted.text || cleanText;
 
-    this.lastRealSpeakTs = Date.now();
-    this.recordSpeechLog({
-      timestamp: this.lastRealSpeakTs,
-      state,
-      source,
-      priority,
-      engine: this.settings?.voiceEngine || 'browser_natural',
-      persona: this.settings?.voicePersona || 'workout_guide',
-      muted: Boolean(muted || !this.voiceEnabled),
-      text: spokenText,
-    });
+    const QUEUED_SOURCES = new Set([
+      'rest_announce',
+      'rest_halfway',
+      'next_exercise',
+      'skip_rest',
+      'rest_countdown',
+      'setup_countdown',
+    ]);
+    const useQueue = Boolean(queue || QUEUED_SOURCES.has(source));
+    const isCountdown = source === 'rest_countdown' || source === 'setup_countdown';
+    const effectiveNonInterruptible = Boolean(
+      nonInterruptible || source === 'next_exercise' || source === 'skip_rest'
+    );
+    const nowMs = Date.now();
+    const isRealWallClock = Number.isFinite(scheduledAtMs) && Math.abs(nowMs - scheduledAtMs) < 60000;
+    const ageAnchorMs = isRealWallClock ? scheduledAtMs : nowMs;
+    const resolvedMaxDelayMs =
+      maxDelayMs !== null && maxDelayMs !== undefined
+        ? maxDelayMs
+        : isCountdown && isRealWallClock
+        ? 850
+        : null;
 
     if (typeof window === 'undefined') {
+      this.lastRealSpeakTs = nowMs;
+      this.recordSpeechLog({
+        timestamp: this.lastRealSpeakTs,
+        state,
+        source,
+        priority,
+        engine: this.settings?.voiceEngine || 'browser_natural',
+        persona: this.settings?.voicePersona || 'workout_guide',
+        muted: Boolean(muted || !this.voiceEnabled),
+        text: spokenText,
+      });
       if (onEnd) onEnd();
       return;
     }
 
-    if (this.onSpeechStart) {
-      this.onSpeechStart(spokenText);
-    }
-
     if (muted || !this.voiceEnabled) {
+      this.lastRealSpeakTs = nowMs;
+      this.recordSpeechLog({
+        timestamp: this.lastRealSpeakTs,
+        state,
+        source,
+        priority,
+        engine: this.settings?.voiceEngine || 'browser_natural',
+        persona: this.settings?.voicePersona || 'workout_guide',
+        muted: true,
+        text: spokenText,
+      });
+      if (this.onSpeechStart) {
+        this.onSpeechStart(spokenText);
+      }
       if (onEnd) setTimeout(onEnd, 200);
       return;
     }
 
     if (!this.isSpeechSupported()) {
+      this.lastRealSpeakTs = nowMs;
+      this.recordSpeechLog({
+        timestamp: this.lastRealSpeakTs,
+        state,
+        source,
+        priority,
+        engine: this.settings?.voiceEngine || 'browser_natural',
+        persona: this.settings?.voicePersona || 'workout_guide',
+        muted: false,
+        text: spokenText,
+      });
+      if (this.onSpeechStart) {
+        this.onSpeechStart(spokenText);
+      }
       this.playTick();
       if (onEnd) setTimeout(onEnd, 350);
       return;
     }
 
-    try {
-      // Cancel stale speech before new line so utterances never backlog across cues or transitions
-      if (interrupt || priority === 'high' || window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        this.cancelSpeech();
-      } else {
-        window.speechSynthesis.cancel();
-      }
+    const item = {
+      cleanText,
+      spokenText,
+      fitted,
+      prosodyRate: scaledBaseRate,
+      pitch,
+      priority,
+      onEnd,
+      state,
+      source,
+      lang,
+      voiceOverride,
+      cueId,
+      skipRateSpeedup: Boolean(skipRateSpeedup),
+      nonInterruptible: effectiveNonInterruptible,
+      isCountdown,
+      ageAnchorMs,
+      maxDelayMs: effectiveNonInterruptible ? null : resolvedMaxDelayMs,
+    };
 
-      const utterance = new SpeechSynthesisUtterance(spokenText);
-      utterance.lang = lang || 'en-US';
+    const synthBusy = Boolean(
+      this.isSpeakingActive ||
+        window.speechSynthesis.speaking ||
+        window.speechSynthesis.pending
+    );
+
+    if (synthBusy && !forceInterrupt) {
+      if (this.activeUtteranceMeta?.nonInterruptible || (useQueue && !interrupt)) {
+        if (isCountdown) {
+          this.speechQueue = this.speechQueue.filter((q) => !q.isCountdown);
+        }
+        this.speechQueue.push(item);
+        return;
+      }
+    }
+
+    if (synthBusy) {
+      this.cancelSpeech();
+    } else if (forceInterrupt) {
+      this.speechQueue = [];
+    }
+
+    this._startUtterance(item);
+  }
+
+  _startUtterance(item) {
+    if (!item || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+    if (item.maxDelayMs != null && Date.now() - item.ageAnchorMs > item.maxDelayMs) {
+      this._drainSpeechQueue();
+      return;
+    }
+
+    this.lastRealSpeakTs = Date.now();
+    this.recordSpeechLog({
+      timestamp: this.lastRealSpeakTs,
+      state: item.state,
+      source: item.source,
+      priority: item.priority,
+      engine: this.settings?.voiceEngine || 'browser_natural',
+      persona: this.settings?.voicePersona || 'workout_guide',
+      muted: false,
+      text: item.spokenText,
+    });
+
+    if (this.onSpeechStart) {
+      this.onSpeechStart(item.spokenText);
+    }
+
+    try {
+      const utterance = new SpeechSynthesisUtterance(item.spokenText);
+      utterance.lang = item.lang || 'en-US';
 
       const targetVoice =
-        voiceOverride || this.selectedVoice || this.getBestHumanVoice(utterance.lang);
+        item.voiceOverride || this.selectedVoice || this.getBestHumanVoice(utterance.lang);
       const nativeOsVoice =
         targetVoice && !targetVoice.isNeuralCloud
           ? targetVoice
@@ -772,29 +904,67 @@ class VoiceAudioService {
       }
 
       const finalProsody = this.getEffectiveProsody(targetVoice);
-      const maxRate = Math.max(finalProsody.rate, WORKOUT_VOICE_CONFIG.MAX_DYNAMIC_SPEECH_RATE || 1.25);
-      utterance.rate = Math.min(maxRate, Math.max(finalProsody.rate, fitted.rate || finalProsody.rate));
-      utterance.pitch = finalProsody.pitch ?? pitch;
+      if (item.skipRateSpeedup) {
+        utterance.rate = Math.min(1.6, Math.max(0.65, Number(item.fitted.rate || item.prosodyRate || finalProsody.rate)));
+      } else {
+        const maxRate = Math.max(finalProsody.rate, WORKOUT_VOICE_CONFIG.MAX_DYNAMIC_SPEECH_RATE || 1.25);
+        utterance.rate = Math.min(maxRate, Math.max(finalProsody.rate, item.fitted.rate || finalProsody.rate));
+      }
+      utterance.pitch = finalProsody.pitch ?? item.pitch;
       utterance.volume = this.speechVolume;
 
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(safetyTimer);
-        if (this.onSpeechEnd) this.onSpeechEnd();
-        if (onEnd) onEnd();
+      this.utteranceSeq += 1;
+      const mySeq = this.utteranceSeq;
+      this.isSpeakingActive = true;
+      this.activeUtteranceMeta = {
+        nonInterruptible: item.nonInterruptible,
+        source: item.source,
+        cueId: item.cueId,
       };
 
-      const safetyTimer = onEnd ? setTimeout(finish, 8000) : null;
+      const words = String(item.spokenText || '').trim().split(/\s+/).filter(Boolean).length;
+      const maxWaitMs = Math.max(4000, Math.min(15000, words * 1000 + 3000));
+      let settled = false;
+      let safetyTimer = null;
 
+      const finish = () => {
+        if (settled || mySeq !== this.utteranceSeq) return;
+        settled = true;
+        if (safetyTimer) clearTimeout(safetyTimer);
+        this.isSpeakingActive = false;
+        this.activeUtteranceMeta = null;
+        if (this.onSpeechEnd) this.onSpeechEnd();
+        if (item.onEnd) item.onEnd();
+        this._drainSpeechQueue();
+      };
+
+      safetyTimer = setTimeout(finish, maxWaitMs);
+      if (typeof safetyTimer?.unref === 'function') {
+        safetyTimer.unref();
+      }
       utterance.onend = finish;
       utterance.onerror = finish;
 
       window.speechSynthesis.speak(utterance);
     } catch (err) {
       console.warn('Speech synthesis execution failed, falling back:', err);
-      if (onEnd) onEnd();
+      this.isSpeakingActive = false;
+      this.activeUtteranceMeta = null;
+      if (item.onEnd) item.onEnd();
+      this._drainSpeechQueue();
+    }
+  }
+
+  _drainSpeechQueue() {
+    if (this.isSpeakingActive || this.speechQueue.length === 0) return;
+    while (this.speechQueue.length > 0) {
+      const next = this.speechQueue.shift();
+      if (!next) continue;
+      if (next.maxDelayMs != null && Date.now() - next.ageAnchorMs > next.maxDelayMs) {
+        continue;
+      }
+      this._startUtterance(next);
+      return;
     }
   }
 
@@ -933,6 +1103,10 @@ class VoiceAudioService {
   }
 
   cancelSpeech() {
+    this.utteranceSeq += 1;
+    this.speechQueue = [];
+    this.isSpeakingActive = false;
+    this.activeUtteranceMeta = null;
     if (this.activeNeuralSource) {
       try {
         this.activeNeuralSource.stop();

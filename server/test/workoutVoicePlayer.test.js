@@ -209,8 +209,150 @@ describe('BF-2: Voice-Guided Automatic Workout Player & Timing Engine', () => {
     const { emergencyStop } = WORKOUT_VOICE_CONFIG.voiceScript;
 
     assert.ok(emergencyStop.includes('Workout stopped for your safety'));
-    assert.ok(emergencyStop.includes('This is not medical advice'));
+    assert.ok(emergencyStop.includes('please seek medical evaluation'));
     assert.ok(emergencyStop.includes('hydrate'));
+    assert.equal(/not medical advice/i.test(emergencyStop), false);
+  });
+
+  test('Rest Voice Sync: emits halfway announcement at duration/2 and schedules next exercise well before 5..1 countdown without changing segment durations', () => {
+    const startMs = 1700000000000;
+    const tl = buildWorkoutTimeline(
+      {
+        exercises: [
+          {
+            exerciseKey: 'standard_pushup',
+            name: 'Standard Push-Up',
+            repDurationMs: 2000,
+            defaultRestSec: 60,
+            sets: [{ targetReps: 6, restSec: 60 }],
+          },
+          {
+            exerciseKey: 'elevated_pike_pushup',
+            name: 'Elevated Single Leg Decline Pike Shoulder Press Push Up',
+            spokenName: 'Elevated Single Leg Decline Pike Shoulder Press Push Up',
+            repDurationMs: 2000,
+            defaultRestSec: 45,
+            sets: [{ targetReps: 6, restSec: 45 }],
+          },
+        ],
+      },
+      { firstSetupSec: 10, transitionCountdownSec: 5 },
+      startMs
+    );
+
+    const restSeg = tl.segments.find((s) => s.type === 'REST');
+    assert.strictEqual(restSeg.durationMs, 60000, 'Rest duration must remain unchanged');
+    const cues = buildScheduledCues(tl);
+    const restCues = cues.filter((c) => c.id.startsWith(`${restSeg.id}:`));
+
+    const announce = restCues.find((c) => c.source === 'rest_announce');
+    const halfway = restCues.find((c) => c.source === 'rest_halfway');
+    const nextEx = restCues.find((c) => c.source === 'next_exercise');
+    const cd5 = restCues.find((c) => c.id.endsWith(':cd-5'));
+
+    assert.ok(announce, 'Expected rest duration announcement');
+    assert.ok(halfway, 'Expected halfway through rest announcement');
+    assert.strictEqual(halfway.timestampMs, restSeg.startMs + 30000);
+    assert.strictEqual(halfway.text, 'Halfway through rest.');
+    assert.ok(nextEx && nextEx.nonInterruptible === true && nextEx.skipRateSpeedup === true);
+    assert.ok(nextEx.rateMultiplier < 1.0);
+    assert.ok(nextEx.timestampMs > halfway.timestampMs);
+    assert.ok(cd5.timestampMs - nextEx.timestampMs >= 5500, 'Long next-exercise name must start well before 5s countdown');
+  });
+
+  test('Rest Voice Queue: never cancels non-interruptible next-exercise speech and drops stale countdown numbers', async () => {
+    const prevWindow = globalThis.window;
+    const prevUtt = globalThis.SpeechSynthesisUtterance;
+    const activeUtterances = [];
+    const spokenRecords = [];
+    let cancelCount = 0;
+
+    class MockUtt {
+      constructor(text) {
+        this.text = text;
+        this.rate = 1;
+        this.pitch = 1;
+        this.volume = 1;
+        this.onend = null;
+        this.onerror = null;
+      }
+    }
+
+    const storage = new Map();
+    globalThis.SpeechSynthesisUtterance = MockUtt;
+    globalThis.window = {
+      localStorage: {
+        getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+        setItem: (k, v) => storage.set(k, String(v)),
+      },
+      speechSynthesis: {
+        get speaking() {
+          return activeUtterances.length > 0;
+        },
+        pending: false,
+        getVoices: () => [],
+        cancel: () => {
+          cancelCount += 1;
+          activeUtterances.length = 0;
+        },
+        speak: (utt) => {
+          activeUtterances.push(utt);
+          spokenRecords.push({ text: utt.text, rate: utt.rate });
+        },
+      },
+    };
+
+    try {
+      const mod = await import(`../../client/src/services/voiceAudioService.js?queue_test=${Date.now()}`);
+      const svc = mod.default;
+      svc.setVoiceEnabled(true);
+      svc.cancelSpeech();
+      cancelCount = 0;
+
+      const now = Date.now();
+      svc.speak('Next: Elevated Decline Pike Push Up.', {
+        source: 'next_exercise',
+        nonInterruptible: true,
+        queue: true,
+        rateMultiplier: 0.92,
+        skipRateSpeedup: true,
+        scheduledAtMs: now,
+      });
+
+      assert.strictEqual(spokenRecords.length, 1);
+      assert.ok(spokenRecords[0].rate <= 0.95, `Expected calm slower rate for rest announcement, got ${spokenRecords[0].rate}`);
+
+      // Stale countdown "5" arrives while next_exercise is still speaking -> must NOT cancel next_exercise
+      svc.speak('5', {
+        source: 'rest_countdown',
+        queue: true,
+        interrupt: false,
+        scheduledAtMs: now - 1000, // already 1000ms stale (>850ms)
+        maxDelayMs: 850,
+      });
+      // Fresh countdown "4" arrives right after -> replaces stale "5" in queue without interrupting next_exercise
+      svc.speak('4', {
+        source: 'rest_countdown',
+        queue: true,
+        interrupt: false,
+        scheduledAtMs: Date.now(),
+        maxDelayMs: 850,
+      });
+
+      assert.strictEqual(cancelCount, 0, 'Countdown must NEVER cancel in-progress next_exercise utterance');
+      assert.strictEqual(spokenRecords.length, 1, 'Queued countdown must wait for next_exercise onend');
+
+      // Finish next_exercise utterance -> queued fresh "4" runs immediately while "5" was never stacked
+      const firstUtt = activeUtterances.shift();
+      firstUtt.onend();
+
+      assert.strictEqual(spokenRecords.length, 2);
+      assert.strictEqual(spokenRecords[1].text, '4');
+      svc.cancelSpeech();
+    } finally {
+      globalThis.window = prevWindow;
+      globalThis.SpeechSynthesisUtterance = prevUtt;
+    }
   });
 
   test('Phase 3 Voice Sync: fitCueToTimeWindow raises rate up to 1.25x and preserves essential text', () => {

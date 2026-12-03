@@ -12,11 +12,13 @@ import {
   Sparkles,
   Tag,
   Archive,
+  Pencil,
+  Check,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import { PARSER_KINDS } from './treasuryParser';
-import { KIND_META, fmtMoney, getCategoryIcon } from './treasuryUi';
+import { KIND_META, FOR_WHOM_OPTIONS, fmtMoney, forWhomLabel, getCategoryIcon } from './treasuryUi';
 
 function ProgressRing({ pct = 0, size = 56, stroke = 5 }) {
   const clamped = Math.max(0, Math.min(100, Number(pct || 0)));
@@ -104,8 +106,15 @@ export default function BudgetsGoalsTab({ data, onRefresh }) {
     defaultKind: 'expense',
     icon: 'tag',
   });
+  const [editingRuleId, setEditingRuleId] = useState(null);
+  const [ruleDraft, setRuleDraft] = useState({
+    keyword: '',
+    kind: 'expense',
+    category: 'Food and drink',
+    forWhom: '',
+  });
 
-  const activeCategories = categories.filter((c) => !c.archived);
+  const activeCategories = categories.filter((c) => !c.archived && !c.hiddenForNewEntries && !c.legacy);
 
   const handleSaveBudget = async (e) => {
     e.preventDefault();
@@ -225,6 +234,36 @@ export default function BudgetsGoalsTab({ data, onRefresh }) {
       await onRefresh();
     } catch {
       toast.error('Could not delete rule.');
+    }
+  };
+
+  const beginEditRule = (rule) => {
+    setEditingRuleId(rule.id);
+    setRuleDraft({
+      keyword: rule.keyword || '',
+      kind: rule.kind || 'expense',
+      category: rule.category || '',
+      forWhom: rule.forWhom || '',
+    });
+  };
+
+  const handleSaveRuleEdit = async (ruleId) => {
+    if (!ruleDraft.keyword.trim() || ruleDraft.keyword.trim().length < 2) {
+      toast.error('Keyword must be at least 2 characters.');
+      return;
+    }
+    try {
+      await api.patch(`/treasury/parser-rules/${ruleId}`, {
+        keyword: ruleDraft.keyword.trim(),
+        kind: ruleDraft.kind,
+        category: ruleDraft.category,
+        forWhom: ruleDraft.forWhom,
+      });
+      setEditingRuleId(null);
+      toast.success('Learned mapping updated.');
+      await onRefresh();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not update mapping.');
     }
   };
 
@@ -413,7 +452,7 @@ export default function BudgetsGoalsTab({ data, onRefresh }) {
             </h2>
           </div>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">
-            Track milestones, monthly target pace when a deadline is set, and contribution history.
+            Track milestones and target pace. Each contribution logs one linked Savings entry so it is counted once.
           </p>
         </div>
 
@@ -618,6 +657,11 @@ export default function BudgetsGoalsTab({ data, onRefresh }) {
               >
                 <span className={`font-medium ${cat.archived ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}`}>
                   {cat.name} <span className="text-[11px] text-[var(--text-muted)]">({cat.defaultKind || 'expense'})</span>
+                  {cat.legacy && (
+                    <span className="ml-1.5 px-1.5 py-0.5 rounded border border-[var(--warning-border)] bg-[var(--warning-soft)]/50 text-[10px] font-semibold text-[var(--warning)]">
+                      legacy
+                    </span>
+                  )}
                 </span>
                 <button
                   type="button"
@@ -640,32 +684,115 @@ export default function BudgetsGoalsTab({ data, onRefresh }) {
             </h2>
           </div>
           <p className="text-xs text-[var(--text-muted)]">
-            Whenever you correct a Quick Log or Telegram suggestion, Room Zero saves it here so future logs auto-fill.
+            Keyed on normalized note text (never amount). Pre-fills Capture preview without silent saves.
           </p>
           {parserRules.length === 0 ? (
             <div className="p-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-muted)] text-center">
               No custom keyword mappings saved yet.
             </div>
           ) : (
-            <div className="space-y-1.5 max-h-60 overflow-y-auto">
-              {parserRules.map((rule) => (
-                <div
-                  key={rule.id}
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-xs"
-                >
-                  <span className="text-[var(--text-primary)] truncate">
-                    <strong>&ldquo;{rule.keyword}&rdquo;</strong> maps to {rule.category} ({rule.kind})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteParserRule(rule.id)}
-                    aria-label={`Delete mapping ${rule.keyword}`}
-                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[8px] text-[var(--text-muted)] hover:text-[var(--danger-text)] cursor-pointer shrink-0"
+            <div className="space-y-2 max-h-72 overflow-y-auto">
+              {parserRules.map((rule) => {
+                const isEditingRule = editingRuleId === rule.id;
+                const lastUsedLabel = rule.lastUsedAt
+                  ? String(rule.lastUsedAt).slice(0, 10)
+                  : 'Never';
+                const fwText = forWhomLabel(rule.forWhom);
+                return (
+                  <div
+                    key={rule.id}
+                    data-testid={`parser-rule-${rule.id}`}
+                    className="px-3 py-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-xs space-y-2"
                   >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-[var(--text-primary)] truncate">
+                          <strong>&ldquo;{rule.keyword}&rdquo;</strong> → {KIND_META[rule.kind]?.label || rule.kind} · {rule.category || 'None'}
+                          {fwText ? ` · for ${fwText}` : ''}
+                        </div>
+                        <div className="text-[11px] font-mono text-[var(--text-muted)]">
+                          Used {rule.hitCount || 0}× · Last used: {lastUsedLabel}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => (isEditingRule ? setEditingRuleId(null) : beginEditRule(rule))}
+                          aria-label={`Edit mapping ${rule.keyword}`}
+                          className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[8px] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] cursor-pointer"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteParserRule(rule.id)}
+                          aria-label={`Delete mapping ${rule.keyword}`}
+                          className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[8px] text-[var(--text-muted)] hover:text-[var(--danger-text)] cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {isEditingRule && (
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                        <input
+                          type="text"
+                          value={ruleDraft.keyword}
+                          onChange={(e) => setRuleDraft((p) => ({ ...p, keyword: e.target.value }))}
+                          aria-label="Mapping keyword"
+                          className="sm:col-span-4 min-h-[38px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                        />
+                        <select
+                          value={ruleDraft.kind}
+                          onChange={(e) => setRuleDraft((p) => ({ ...p, kind: e.target.value }))}
+                          aria-label="Mapping type"
+                          className="sm:col-span-2 min-h-[38px] px-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                        >
+                          {PARSER_KINDS.map((k) => (
+                            <option key={k} value={k}>
+                              {KIND_META[k].label}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={ruleDraft.category}
+                          onChange={(e) => setRuleDraft((p) => ({ ...p, category: e.target.value }))}
+                          aria-label="Mapping category"
+                          className="sm:col-span-3 min-h-[38px] px-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                        >
+                          <option value="">Optional / None</option>
+                          {activeCategories.map((c) => (
+                            <option key={c.slug} value={c.name}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          value={ruleDraft.forWhom}
+                          onChange={(e) => setRuleDraft((p) => ({ ...p, forWhom: e.target.value }))}
+                          aria-label="Mapping for whom"
+                          className="sm:col-span-2 min-h-[38px] px-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                        >
+                          {FOR_WHOM_OPTIONS.map((fw) => (
+                            <option key={fw.value || 'none'} value={fw.value}>
+                              {fw.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleSaveRuleEdit(rule.id)}
+                          aria-label="Save mapping edit"
+                          className="sm:col-span-1 min-h-[38px] px-2 rounded-[8px] bg-[var(--accent)] text-[var(--accent-ink)] inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <Check className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>

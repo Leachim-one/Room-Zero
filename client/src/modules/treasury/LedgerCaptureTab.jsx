@@ -12,11 +12,12 @@ import {
   List,
   ArrowDownLeft,
   ArrowUpRight,
-  TrendingUp,
-  PiggyBank,
-  Scale,
   ChevronLeft,
   ChevronRight,
+  AlertTriangle,
+  ShieldCheck,
+  History,
+  RefreshCw,
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
@@ -24,11 +25,21 @@ import SmartQuickLog from './SmartQuickLog';
 import { PARSER_KINDS } from './treasuryParser';
 import {
   KIND_META,
+  FOR_WHOM_OPTIONS,
   TREASURY_UPDATED_EVENT,
   fmtMoney,
+  forWhomLabel,
   getCategoryIcon,
   resolveDatePresetRange,
 } from './treasuryUi';
+
+const METRIC_BUCKET_LABEL = {
+  income: 'Earned',
+  expense: 'Spent',
+  investment: 'Invested',
+  savings: 'Saved',
+  transfer: 'Transfers',
+};
 
 const DATE_PRESETS = [
   { id: 'all', label: 'All dates' },
@@ -61,8 +72,9 @@ export default function LedgerCaptureTab({
   const todayKey = data?.todayKey || '2026-12-01';
   const currency = data?.savingsPolicy?.defaultCurrency || 'NGN';
   const categories = data?.categories || [];
+  const taxonomy = data?.taxonomy || null;
   const activeCategories = useMemo(
-    () => categories.filter((c) => !c.archived),
+    () => categories.filter((c) => !c.archived && !c.hiddenForNewEntries && !c.legacy),
     [categories]
   );
 
@@ -125,19 +137,35 @@ export default function LedgerCaptureTab({
   const [parsedPreview, setParsedPreview] = useState(null);
   const [parsingAlert, setParsingAlert] = useState(false);
 
-  // Row edit, delete-undo & bulk recategorise state
+  // Row edit, re-type confirmation, delete-undo, bulk, review & reset-test-data state
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState({
     amount: '',
     kind: 'expense',
-    category: 'Myself',
+    category: 'Food and drink',
+    forWhom: '',
     note: '',
     date: '',
+    rememberMapping: false,
   });
+  const [retypeConfirmId, setRetypeConfirmId] = useState(null);
+  const [expandedHistoryId, setExpandedHistoryId] = useState(null);
   const [deletedUndo, setDeletedUndo] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkCat, setBulkCat] = useState('');
   const [bulkKind, setBulkKind] = useState('');
+
+  // Review suspicious / re-typed / legacy entries state
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewData, setReviewData] = useState({ flaggedTransactions: [], flaggedRules: [] });
+  const [reviewTxSelections, setReviewTxSelections] = useState({});
+  const [reviewRuleSelections, setReviewRuleSelections] = useState({});
+
+  // Reset test data state
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState('');
+  const [resetSeedMode, setResetSeedMode] = useState('empty');
 
   const fetchFilteredTransactions = useCallback(async () => {
     setListState((prev) => ({ ...prev, loading: true }));
@@ -233,31 +261,148 @@ export default function LedgerCaptureTab({
 
   const beginEditRow = (tx) => {
     setEditingId(tx.id);
+    setRetypeConfirmId(null);
     setEditDraft({
       amount: String(tx.amount),
       kind: tx.kind || 'expense',
-      category: tx.category || 'Myself',
+      category: tx.category || '',
+      forWhom: tx.forWhom || '',
       note: tx.note || '',
       date: tx.date || todayKey,
+      rememberMapping: false,
     });
   };
 
-  const saveEditRow = async (tx) => {
+  const commitSaveEditRow = async (tx) => {
     try {
       await api.patch(`/treasury/transactions/${tx.id}`, {
         amount: Number(editDraft.amount) || tx.amount,
+        type: editDraft.kind,
         kind: editDraft.kind,
         category: editDraft.category,
+        forWhom: editDraft.forWhom,
         note: editDraft.note,
         date: editDraft.date,
-        learnMapping: true,
+        learnMapping: Boolean(editDraft.rememberMapping),
         learnKeyword: editDraft.note || tx.note,
       });
       setEditingId(null);
+      setRetypeConfirmId(null);
       toast.success('Entry updated.');
       await Promise.all([onRefreshOverview(), fetchFilteredTransactions()]);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Could not update entry.');
+    }
+  };
+
+  const handleSaveEditClick = (tx) => {
+    const oldKind = tx.kind || 'expense';
+    if (editDraft.kind !== oldKind && retypeConfirmId !== tx.id) {
+      setRetypeConfirmId(tx.id);
+      return;
+    }
+    commitSaveEditRow(tx);
+  };
+
+  const loadReviewEntries = async () => {
+    setReviewLoading(true);
+    try {
+      const res = await api.get('/treasury/review-entries');
+      const d = res.data?.data || { flaggedTransactions: [], flaggedRules: [] };
+      setReviewData(d);
+      const txSel = {};
+      for (const item of d.flaggedTransactions || []) {
+        txSel[item.id] = {
+          checked: true,
+          type: item.suggestion?.type || item.kind,
+          category: item.suggestion?.category || item.category || '',
+          forWhom: item.suggestion?.forWhom ?? item.forWhom ?? '',
+        };
+      }
+      const ruleSel = {};
+      for (const r of d.flaggedRules || []) {
+        ruleSel[r.id] = {
+          checked: true,
+          keyword: r.suggestion?.keyword || r.keyword,
+          kind: r.suggestion?.kind || r.kind,
+          category: r.suggestion?.category || r.category || '',
+          forWhom: r.suggestion?.forWhom ?? r.forWhom ?? '',
+        };
+      }
+      setReviewTxSelections(txSel);
+      setReviewRuleSelections(ruleSel);
+    } catch {
+      toast.error('Could not load review entries.');
+    } finally {
+      setReviewLoading(false);
+    }
+  };
+
+  const handleToggleReview = async () => {
+    const next = !reviewOpen;
+    setReviewOpen(next);
+    if (next) await loadReviewEntries();
+  };
+
+  const handleApplyReviewFixes = async () => {
+    const transactionFixes = Object.entries(reviewTxSelections)
+      .filter(([, v]) => v.checked)
+      .map(([id, v]) => ({
+        id,
+        type: v.type,
+        kind: v.type,
+        category: v.category,
+        forWhom: v.forWhom,
+      }));
+    const ruleFixes = Object.entries(reviewRuleSelections)
+      .filter(([, v]) => v.checked)
+      .map(([id, v]) => ({
+        id,
+        keyword: v.keyword,
+        kind: v.kind,
+        category: v.category,
+        forWhom: v.forWhom,
+      }));
+    if (transactionFixes.length === 0 && ruleFixes.length === 0) {
+      toast.error('Select at least one fix to approve.');
+      return;
+    }
+    try {
+      const res = await api.post('/treasury/review-entries/apply', {
+        transactionFixes,
+        ruleFixes,
+      });
+      const rData = res.data?.data || {};
+      toast.success(
+        `Applied ${rData.updatedTransactions || 0} entry fix(es) and ${rData.updatedRules || 0} mapping fix(es).`
+      );
+      setReviewOpen(false);
+      await Promise.all([onRefreshOverview(), fetchFilteredTransactions()]);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not apply review fixes.');
+    }
+  };
+
+  const handleResetTestData = async () => {
+    if (resetConfirmText !== 'RESET') {
+      toast.error('Type RESET exactly to reset test data.');
+      return;
+    }
+    try {
+      await api.post('/treasury/reset-test-data', {
+        confirmation: 'RESET',
+        seedFixture: resetSeedMode,
+      });
+      setResetConfirmText('');
+      setResetOpen(false);
+      toast.success(
+        resetSeedMode === 'clean'
+          ? 'Test data reset and clean fixture loaded (backup saved).'
+          : 'Test data cleared cleanly (backup saved).'
+      );
+      await Promise.all([onRefreshOverview(), fetchFilteredTransactions()]);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not reset test data.');
     }
   };
 
@@ -324,15 +469,20 @@ export default function LedgerCaptureTab({
     [totalsByCategory]
   );
 
-  // Day-by-day grouping for viewMode === 'grouped'
+  // Day-by-day grouping for viewMode === 'grouped' with signed NET subtotal (inflows - outflows)
   const groupedDays = useMemo(() => {
     const map = new Map();
     for (const tx of listState.transactions) {
       const dk = tx.date || 'Unknown';
-      if (!map.has(dk)) map.set(dk, { date: dk, items: [], subtotalMinor: 0 });
+      if (!map.has(dk)) {
+        map.set(dk, { date: dk, items: [], netMinor: 0, transferMinor: 0 });
+      }
       const grp = map.get(dk);
       grp.items.push(tx);
-      grp.subtotalMinor += tx.amountMinor ?? Math.round((tx.amount || 0) * 100);
+      const minor = tx.amountMinor ?? Math.round((tx.amount || 0) * 100);
+      if (tx.kind === 'income') grp.netMinor += minor;
+      else if (tx.kind === 'expense') grp.netMinor -= minor;
+      else grp.transferMinor += minor;
     }
     return [...map.values()];
   }, [listState.transactions]);
@@ -383,13 +533,7 @@ export default function LedgerCaptureTab({
 
   const recentThree = (data?.transactions || []).slice(0, 3);
 
-  const summaryStripCards = [
-    { label: 'Earned', val: fmtMoney(periodMetrics.totalIncome || 0, currency), icon: ArrowDownLeft, tone: 'text-[var(--success)]' },
-    { label: 'Spent', val: fmtMoney(periodMetrics.totalExpense || 0, currency), icon: ArrowUpRight, tone: 'text-[var(--text-primary)]' },
-    { label: 'Invested', val: fmtMoney(periodMetrics.totalInvested || 0, currency), icon: TrendingUp, tone: 'text-blue-600 dark:text-blue-400' },
-    { label: 'Saved', val: fmtMoney(periodMetrics.totalSaved || 0, currency), icon: PiggyBank, tone: 'text-emerald-600 dark:text-emerald-400' },
-    { label: 'Left to use', val: fmtMoney(periodMetrics.leftToUse || 0, currency), icon: Scale, tone: 'text-[var(--accent-text)]' },
-  ];
+  const reviewSummary = data?.reviewSummary || { flaggedTxCount: 0, flaggedRuleCount: 0, totalFlagged: 0 };
 
   const renderTransactionRow = (tx) => {
     const kindKey = tx.kind || 'expense';
@@ -398,7 +542,11 @@ export default function LedgerCaptureTab({
     const catObj = categories.find((c) => c.name === tx.category);
     const CatIcon = getCategoryIcon(catObj?.icon, tx.category);
     const isEditing = editingId === tx.id;
+    const isConfirmingRetype = retypeConfirmId === tx.id;
+    const isHistoryOpen = expandedHistoryId === tx.id;
     const checked = selectedIds.includes(tx.id);
+    const fwText = forWhomLabel(tx.forWhom);
+    const retypeEffectAmt = fmtMoney(Number(editDraft.amount) || tx.amount, tx.currency || currency);
 
     return (
       <div
@@ -412,7 +560,7 @@ export default function LedgerCaptureTab({
               <input
                 type="checkbox"
                 checked={checked}
-                aria-label={`Select ${tx.category} entry`}
+                aria-label={`Select ${tx.category || meta.label} entry`}
                 onChange={(e) => {
                   setSelectedIds((prev) =>
                     e.target.checked ? [...prev, tx.id] : prev.filter((id) => id !== tx.id)
@@ -432,7 +580,7 @@ export default function LedgerCaptureTab({
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-semibold text-[var(--text-primary)] truncate">
-                  {tx.category}
+                  {tx.category || meta.label}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] border text-[11px] font-semibold ${meta.badgeClass}`}
@@ -440,6 +588,34 @@ export default function LedgerCaptureTab({
                   <KindIcon className="w-3 h-3 shrink-0" />
                   <span>{meta.label}</span>
                 </span>
+                {fwText && (
+                  <span
+                    data-testid={`tx-forwhom-${tx.id}`}
+                    className="inline-flex items-center px-2 py-0.5 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[11px] font-medium text-[var(--text-secondary)]"
+                  >
+                    for {fwText}
+                  </span>
+                )}
+                {tx.isLegacyCategory && (
+                  <span
+                    data-testid={`tx-legacy-badge-${tx.id}`}
+                    className="inline-flex items-center px-1.5 py-0.5 rounded-[6px] border border-[var(--warning-border)] bg-[var(--warning-soft)]/60 text-[10px] font-semibold text-[var(--warning)]"
+                  >
+                    legacy
+                  </span>
+                )}
+                {tx.retyped && (
+                  <button
+                    type="button"
+                    data-testid={`tx-edited-badge-${tx.id}`}
+                    onClick={() => setExpandedHistoryId(isHistoryOpen ? null : tx.id)}
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[6px] border border-[var(--warning-border)] bg-[var(--warning-soft)] text-[10px] font-semibold text-[var(--warning)] cursor-pointer"
+                    title="View edit history"
+                  >
+                    <History className="w-3 h-3" />
+                    <span>edited</span>
+                  </button>
+                )}
                 {tx.subcategory && (
                   <span className="text-[11px] text-[var(--text-muted)]">· {tx.subcategory}</span>
                 )}
@@ -478,57 +654,138 @@ export default function LedgerCaptureTab({
           </div>
         </div>
 
-        {/* Inline Edit & Recategorise Controls */}
+        {/* Decrypted Edit History Viewer */}
+        {isHistoryOpen && Array.isArray(tx.editHistory) && tx.editHistory.length > 0 && (
+          <div className="p-2.5 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1 text-[11px]">
+            <div className="font-semibold text-[var(--text-primary)]">Edit history</div>
+            {tx.editHistory.map((ev, idx) => (
+              <div key={idx} className="text-[var(--text-secondary)] font-mono">
+                {String(ev.at || '').slice(0, 16)} · {(ev.changes || []).map((c) => `${c.field}: ${c.from || 'none'} -> ${c.to || 'none'}`).join(', ')}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Inline Edit & Guardrailed Re-typing Controls */}
         {isEditing && (
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-[var(--border-subtle)]">
-            <input
-              type="number"
-              min="1"
-              step="any"
-              value={editDraft.amount}
-              onChange={(e) => setEditDraft((p) => ({ ...p, amount: e.target.value }))}
-              aria-label="Edit amount"
-              className="sm:col-span-2 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs text-[var(--text-primary)]"
-            />
-            <select
-              value={editDraft.kind}
-              onChange={(e) => setEditDraft((p) => ({ ...p, kind: e.target.value }))}
-              aria-label="Edit kind"
-              className="sm:col-span-2 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
-            >
-              {PARSER_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {KIND_META[k].label}
-                </option>
-              ))}
-            </select>
-            <select
-              value={editDraft.category}
-              onChange={(e) => setEditDraft((p) => ({ ...p, category: e.target.value }))}
-              aria-label="Edit category"
-              className="sm:col-span-3 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
-            >
-              {activeCategories.map((c) => (
-                <option key={c.slug} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              value={editDraft.note}
-              onChange={(e) => setEditDraft((p) => ({ ...p, note: e.target.value }))}
-              aria-label="Edit note"
-              className="sm:col-span-3 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
-            />
-            <button
-              type="button"
-              onClick={() => saveEditRow(tx)}
-              className="sm:col-span-2 min-h-[44px] px-3 rounded-[8px] bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
-            >
-              <Check className="w-4 h-4" />
-              <span>Save</span>
-            </button>
+          <div className="space-y-2.5 pt-2 border-t border-[var(--border-subtle)]">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <input
+                type="number"
+                min="1"
+                step="any"
+                value={editDraft.amount}
+                onChange={(e) => setEditDraft((p) => ({ ...p, amount: e.target.value }))}
+                aria-label="Edit amount"
+                className="sm:col-span-2 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs text-[var(--text-primary)]"
+              />
+              <select
+                value={editDraft.kind}
+                onChange={(e) => {
+                  setRetypeConfirmId(null);
+                  setEditDraft((p) => ({ ...p, kind: e.target.value }));
+                }}
+                aria-label="Edit type"
+                className="sm:col-span-2 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
+              >
+                {PARSER_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {KIND_META[k].label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={editDraft.category}
+                onChange={(e) => setEditDraft((p) => ({ ...p, category: e.target.value }))}
+                aria-label="Edit category"
+                className="sm:col-span-3 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
+              >
+                <option value="">Optional / None</option>
+                {tx.isLegacyCategory && editDraft.category === tx.category && (
+                  <option value={tx.category}>{tx.category} (legacy)</option>
+                )}
+                {activeCategories.map((c) => (
+                  <option key={c.slug} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={editDraft.forWhom}
+                onChange={(e) => setEditDraft((p) => ({ ...p, forWhom: e.target.value }))}
+                aria-label="Edit for whom"
+                className="sm:col-span-2 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
+              >
+                {FOR_WHOM_OPTIONS.map((fw) => (
+                  <option key={fw.value || 'none'} value={fw.value}>
+                    {fw.value ? `For: ${fw.label}` : 'For: None'}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={editDraft.note}
+                onChange={(e) => setEditDraft((p) => ({ ...p, note: e.target.value }))}
+                aria-label="Edit note"
+                className="sm:col-span-3 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-primary)]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={Boolean(editDraft.rememberMapping)}
+                  onChange={(e) => setEditDraft((p) => ({ ...p, rememberMapping: e.target.checked }))}
+                  className="w-4 h-4 accent-[var(--accent)]"
+                />
+                <span>Remember this mapping (off by default when editing)</span>
+              </label>
+
+              {!isConfirmingRetype && (
+                <button
+                  type="button"
+                  data-testid={`save-edit-tx-${tx.id}`}
+                  onClick={() => handleSaveEditClick(tx)}
+                  className="min-h-[44px] px-4 rounded-[8px] bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Check className="w-4 h-4" />
+                  <span>Save</span>
+                </button>
+              )}
+            </div>
+
+            {isConfirmingRetype && (
+              <div
+                data-testid="retype-confirm-box"
+                className="p-3 rounded-[8px] border border-[var(--warning-border)] bg-[var(--warning-soft)]/70 flex flex-wrap items-center justify-between gap-2"
+              >
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                  <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0" />
+                  <span>
+                    This moves {retypeEffectAmt} out of {METRIC_BUCKET_LABEL[tx.kind || 'expense']} and into{' '}
+                    {METRIC_BUCKET_LABEL[editDraft.kind]}.
+                  </span>
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="confirm-retype-btn"
+                    onClick={() => commitSaveEditRow(tx)}
+                    className="min-h-[38px] px-3 rounded-[8px] bg-[var(--accent)] text-[var(--accent-ink)] text-xs font-semibold cursor-pointer"
+                  >
+                    Confirm re-type
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRetypeConfirmId(null)}
+                    className="min-h-[38px] px-3 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -546,13 +803,41 @@ export default function LedgerCaptureTab({
                 Smart Capture
               </h2>
               <p className="text-xs text-[var(--text-muted)]">
-                Type amount plus note. Enter saves confident matches immediately.
+                Live preview as you type. Press Enter or Log Entry to confirm.
               </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                data-testid="review-entries-toggle"
+                onClick={handleToggleReview}
+                className={`min-h-[38px] px-3 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                  reviewSummary.totalFlagged > 0
+                    ? 'border-[var(--warning-border)] bg-[var(--warning-soft)]/70 text-[var(--warning)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)]'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  Review entries
+                  {reviewSummary.totalFlagged > 0 ? ` (${reviewSummary.totalFlagged})` : ''}
+                </span>
+              </button>
+              <button
+                type="button"
+                data-testid="reset-test-data-toggle"
+                onClick={() => setResetOpen((v) => !v)}
+                className="min-h-[38px] px-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Reset test data</span>
+              </button>
             </div>
           </div>
 
           <SmartQuickLog
             categories={categories}
+            taxonomy={taxonomy}
             learnedRules={data?.parserRules || []}
             historyMap={data?.historyMap || {}}
             todayKey={todayKey}
@@ -576,7 +861,8 @@ export default function LedgerCaptureTab({
                       className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[8px] bg-[var(--bg-inset)] text-xs"
                     >
                       <span className="truncate text-[var(--text-secondary)]">
-                        <strong className="text-[var(--text-primary)]">{r.category}</strong>
+                        <strong className="text-[var(--text-primary)]">{r.category || km.label}</strong>
+                        {r.forWhom ? ` · for ${forWhomLabel(r.forWhom)}` : ''}
                         {r.note ? ` · ${r.note}` : ''}
                       </span>
                       <span className={`font-mono font-semibold tabular-nums shrink-0 ${km.amountClass}`}>
@@ -651,43 +937,322 @@ export default function LedgerCaptureTab({
         </section>
       </div>
 
-      {/* 2. Summary Strip (Earned, Spent, Invested, Saved, Left to use) */}
-      <div
-        data-testid="ledger-summary-strip"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
-      >
-        {summaryStripCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <div
-              key={card.label}
-              className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-sm)] space-y-1 min-w-0"
+      {/* Review Suspicious / Legacy / Re-typed Entries Drawer (Never changes anything without approval) */}
+      {reviewOpen && (
+        <section
+          data-testid="review-entries-panel"
+          className="rounded-[14px] border border-[var(--warning-border)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] space-y-4 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+                Review Entries &amp; Learned Mappings
+              </h2>
+              <p className="text-[var(--text-muted)]">
+                These entries look inconsistent with their category or note, use a legacy category, or were re-typed manually. Approve only what you want fixed.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReviewOpen(false)}
+              className="min-h-[38px] px-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] font-semibold cursor-pointer"
             >
-              <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <Icon className={`w-3.5 h-3.5 shrink-0 ${card.tone}`} />
-                <span className="truncate">{card.label}</span>
-              </div>
-              <div className={`text-lg font-mono font-bold tabular-nums text-right ${card.tone}`}>
-                {card.val}
+              Close
+            </button>
+          </div>
+
+          {reviewLoading ? (
+            <div className="py-4 text-center text-[var(--text-muted)]">Checking entries…</div>
+          ) : (reviewData.flaggedTransactions || []).length === 0 && (reviewData.flaggedRules || []).length === 0 ? (
+            <div className="p-4 rounded-[10px] border border-dashed border-[var(--border-subtle)] text-center text-[var(--text-muted)]">
+              No suspicious entries or legacy mappings found. Everything looks clean.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {(reviewData.flaggedTransactions || []).length > 0 && (
+                <div className="space-y-2">
+                  <div className="font-semibold text-[var(--text-primary)]">
+                    Flagged Entries ({reviewData.flaggedTransactions.length})
+                  </div>
+                  {reviewData.flaggedTransactions.map((tx) => {
+                    const sel = reviewTxSelections[tx.id] || {};
+                    return (
+                      <div
+                        key={tx.id}
+                        data-testid={`review-tx-${tx.id}`}
+                        className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="inline-flex items-center gap-2 font-semibold text-[var(--text-primary)] cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(sel.checked)}
+                              onChange={(e) =>
+                                setReviewTxSelections((p) => ({
+                                  ...p,
+                                  [tx.id]: { ...sel, checked: e.target.checked },
+                                }))
+                              }
+                              className="w-4 h-4 accent-[var(--accent)]"
+                            />
+                            <span>
+                              {tx.date} · {fmtMoney(tx.amount, tx.currency || currency)} · &ldquo;{tx.note || tx.merchant}&rdquo;
+                            </span>
+                          </label>
+                          <span className="text-[11px] text-[var(--warning)] font-medium">
+                            {(tx.reasons || []).join(' · ')}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pl-6">
+                          <select
+                            aria-label="Suggested type"
+                            value={sel.type || tx.kind}
+                            onChange={(e) =>
+                              setReviewTxSelections((p) => ({
+                                ...p,
+                                [tx.id]: { ...sel, type: e.target.value },
+                              }))
+                            }
+                            className="min-h-[38px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                          >
+                            {PARSER_KINDS.map((k) => (
+                              <option key={k} value={k}>
+                                {KIND_META[k].label}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            aria-label="Suggested category"
+                            value={sel.category || ''}
+                            onChange={(e) =>
+                              setReviewTxSelections((p) => ({
+                                ...p,
+                                [tx.id]: { ...sel, category: e.target.value },
+                              }))
+                            }
+                            className="min-h-[38px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                          >
+                            <option value="">Optional / None</option>
+                            {activeCategories.map((c) => (
+                              <option key={c.slug} value={c.name}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            aria-label="Suggested for whom"
+                            value={sel.forWhom || ''}
+                            onChange={(e) =>
+                              setReviewTxSelections((p) => ({
+                                ...p,
+                                [tx.id]: { ...sel, forWhom: e.target.value },
+                              }))
+                            }
+                            className="min-h-[38px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                          >
+                            {FOR_WHOM_OPTIONS.map((fw) => (
+                              <option key={fw.value || 'none'} value={fw.value}>
+                                {fw.value ? `For: ${fw.label}` : 'For: None'}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {(reviewData.flaggedRules || []).length > 0 && (
+                <div className="space-y-2">
+                  <div className="font-semibold text-[var(--text-primary)]">
+                    Flagged Learned Mappings ({reviewData.flaggedRules.length})
+                  </div>
+                  {reviewData.flaggedRules.map((r) => {
+                    const sel = reviewRuleSelections[r.id] || {};
+                    return (
+                      <div
+                        key={r.id}
+                        data-testid={`review-rule-${r.id}`}
+                        className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="inline-flex items-center gap-2 font-semibold text-[var(--text-primary)] cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(sel.checked)}
+                              onChange={(e) =>
+                                setReviewRuleSelections((p) => ({
+                                  ...p,
+                                  [r.id]: { ...sel, checked: e.target.checked },
+                                }))
+                              }
+                              className="w-4 h-4 accent-[var(--accent)]"
+                            />
+                            <span>
+                              Rule &ldquo;{r.keyword}&rdquo; → {r.category} ({r.kind})
+                            </span>
+                          </label>
+                          <span className="text-[11px] text-[var(--warning)] font-medium">
+                            {(r.reasons || []).join(' · ')}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pl-6">
+                          <input
+                            type="text"
+                            aria-label="Clean keyword"
+                            value={sel.keyword || ''}
+                            onChange={(e) =>
+                              setReviewRuleSelections((p) => ({
+                                ...p,
+                                [r.id]: { ...sel, keyword: e.target.value },
+                              }))
+                            }
+                            className="min-h-[38px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                          />
+                          <select
+                            aria-label="Rule type"
+                            value={sel.kind || 'expense'}
+                            onChange={(e) =>
+                              setReviewRuleSelections((p) => ({
+                                ...p,
+                                [r.id]: { ...sel, kind: e.target.value },
+                              }))
+                            }
+                            className="min-h-[38px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                          >
+                            {PARSER_KINDS.map((k) => (
+                              <option key={k} value={k}>
+                                {KIND_META[k].label}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            aria-label="Rule category"
+                            value={sel.category || ''}
+                            onChange={(e) =>
+                              setReviewRuleSelections((p) => ({
+                                ...p,
+                                [r.id]: { ...sel, category: e.target.value },
+                              }))
+                            }
+                            className="min-h-[38px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                          >
+                            {activeCategories.map((c) => (
+                              <option key={c.slug} value={c.name}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          <select
+                            aria-label="Rule for whom"
+                            value={sel.forWhom || ''}
+                            onChange={(e) =>
+                              setReviewRuleSelections((p) => ({
+                                ...p,
+                                [r.id]: { ...sel, forWhom: e.target.value },
+                              }))
+                            }
+                            className="min-h-[38px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
+                          >
+                            {FOR_WHOM_OPTIONS.map((fw) => (
+                              <option key={fw.value || 'none'} value={fw.value}>
+                                {fw.value ? `For: ${fw.label}` : 'For: None'}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                <button
+                  type="button"
+                  data-testid="review-apply-approved-btn"
+                  onClick={handleApplyReviewFixes}
+                  className="min-h-[44px] px-4 rounded-[10px] bg-[var(--accent)] text-[var(--accent-ink)] font-semibold cursor-pointer"
+                >
+                  Apply approved fixes
+                </button>
               </div>
             </div>
-          );
-        })}
-      </div>
+          )}
+        </section>
+      )}
 
-      {/* 3. Total Expenses by Category Panel (T8: Stays Fixed During Spending Log Filtering) */}
+      {/* Reset Test Data Panel (Guarded; takes DB backup first) */}
+      {resetOpen && (
+        <section
+          data-testid="reset-test-data-panel"
+          className="rounded-[14px] border border-[var(--danger-border)] bg-[var(--danger-soft)]/30 p-4 space-y-3 text-xs"
+        >
+          <div className="font-semibold text-[var(--text-primary)]">
+            Reset Test Data (creates automatic JSON backup first)
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="radio"
+                name="resetSeedMode"
+                checked={resetSeedMode === 'empty'}
+                onChange={() => setResetSeedMode('empty')}
+              />
+              <span>Start completely blank</span>
+            </label>
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="radio"
+                name="resetSeedMode"
+                checked={resetSeedMode === 'clean'}
+                onChange={() => setResetSeedMode('clean')}
+              />
+              <span>Load clean Phase 1 fixture (Earned ₦1.25m / Spent ₦20k / Invested ₦599k)</span>
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={resetConfirmText}
+              onChange={(e) => setResetConfirmText(e.target.value)}
+              placeholder='Type "RESET"'
+              aria-label='Confirm reset by typing RESET'
+              className="min-h-[40px] px-3 rounded-[8px] border border-[var(--danger-border)] bg-[var(--bg-surface)] font-mono text-xs sm:w-36"
+            />
+            <button
+              type="button"
+              data-testid="confirm-reset-test-data-btn"
+              onClick={handleResetTestData}
+              className="min-h-[40px] px-4 rounded-[8px] bg-[var(--danger)] text-white font-semibold cursor-pointer"
+            >
+              Reset Test Data
+            </button>
+            <button
+              type="button"
+              onClick={() => setResetOpen(false)}
+              className="min-h-[40px] px-3 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* 2. Total Expenses by Category Panel (Expenses ONLY — no Income, Savings, or Investments mixed in) */}
       <section
         data-testid="totals-by-category-panel"
-        aria-label="Totals by category"
+        aria-label="Totals by expense category"
         className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)] space-y-3.5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-              Total by Category
+              Total Expenses by Category
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Reflects the selected period cleanly even while searching or filtering entries below. Tap a card to filter the Spending Log.
+              Includes Expense entries only (Income, Savings &amp; Investments are tracked separately). Tap a card to filter the Spending Log.
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -1047,17 +1612,44 @@ export default function LedgerCaptureTab({
           </div>
         ) : viewMode === 'grouped' ? (
           <div className="space-y-4">
-            {groupedDays.map((grp) => (
-              <div key={grp.date} className="space-y-2">
-                <div className="flex items-center justify-between px-1 text-xs">
-                  <span className="font-semibold text-[var(--text-primary)]">{grp.date}</span>
-                  <span className="font-mono font-bold tabular-nums text-[var(--text-secondary)]">
-                    Subtotal: {fmtMoney(grp.subtotalMinor / 100, currency)}
-                  </span>
+            {groupedDays.map((grp) => {
+              const netVal = grp.netMinor / 100;
+              const isPos = netVal > 0;
+              const isNeg = netVal < 0;
+              return (
+                <div key={grp.date} className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+                    <span className="font-semibold text-[var(--text-primary)]">{grp.date}</span>
+                    <span
+                      data-testid={`daily-net-${grp.date}`}
+                      className={`inline-flex items-center gap-1 font-mono font-bold tabular-nums ${
+                        isPos
+                          ? 'text-[var(--success)]'
+                          : isNeg
+                          ? 'text-[var(--text-primary)]'
+                          : 'text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {isPos ? (
+                        <ArrowDownLeft className="w-3.5 h-3.5" />
+                      ) : isNeg ? (
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      ) : null}
+                      <span>
+                        Net: {isPos ? '+' : ''}
+                        {fmtMoney(netVal, currency)}
+                      </span>
+                      {grp.transferMinor > 0 && (
+                        <span className="font-normal text-[var(--text-muted)]">
+                          · {fmtMoney(grp.transferMinor / 100, currency)} transfers
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="space-y-2">{grp.items.map(renderTransactionRow)}</div>
                 </div>
-                <div className="space-y-2">{grp.items.map(renderTransactionRow)}</div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="space-y-2">{listState.transactions.map(renderTransactionRow)}</div>

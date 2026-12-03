@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const DEFAULT_TIMEOUT_MS = 8000;
 
@@ -233,7 +233,10 @@ export default function useLessonStockfish() {
   }, []);
 
   const analyzePosition = useCallback(
-    (fen, options = {}) => runSearch(fen, { depth: options.depth ?? 8, skillLevel: 20 }),
+    (fen, options = {}) => {
+      const opts = typeof options === 'number' ? { depth: options } : (options || {});
+      return runSearch(fen, { depth: opts.depth ?? 8, skillLevel: 20 });
+    },
     [runSearch]
   );
 
@@ -246,11 +249,14 @@ export default function useLessonStockfish() {
     [runSearch]
   );
 
-  return {
-    isReady,
-    isThinking,
-    engineError,
-    analyzePosition,
-    getBestReply,
-  };
+  return useMemo(
+    () => ({
+      isReady,
+      isThinking,
+      engineError,
+      analyzePosition,
+      getBestReply,
+    }),
+    [isReady, isThinking, engineError, analyzePosition, getBestReply]
+  );
 }

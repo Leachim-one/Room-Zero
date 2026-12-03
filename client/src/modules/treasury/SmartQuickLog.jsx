@@ -1,30 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, RotateCcw, HelpCircle, CheckCircle2 } from 'lucide-react';
+import { Plus, RotateCcw, HelpCircle, CheckCircle2, AlertTriangle } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
 import { parseEntry, PARSER_KINDS } from './treasuryParser';
 import {
   KIND_META,
+  FOR_WHOM_OPTIONS,
   TREASURY_UPDATED_EVENT,
   fmtMoney,
+  forWhomLabel,
   getCategoryIcon,
 } from './treasuryUi';
 
-const DEFAULT_CHIPS = [
-  'Food and drink',
-  'Transport',
-  'Data and airtime',
-  'Myself',
-  'Girlfriend',
-  'Responsibilities',
-  'Good deeds',
-  'Income',
-  'Investments',
-  'Savings',
-];
-
 export default function SmartQuickLog({
   categories = [],
+  taxonomy = null,
   learnedRules = [],
   historyMap = {},
   todayKey = null,
@@ -35,19 +25,22 @@ export default function SmartQuickLog({
   const toast = useToast();
   const [text, setText] = useState('');
   const [selectedKind, setSelectedKind] = useState('expense');
-  const [selectedCategory, setSelectedCategory] = useState('Food and drink');
-  const [userOverrode, setUserOverrode] = useState(false);
+  const [userSelectedType, setUserSelectedType] = useState(false);
+  const [overrideConflict, setOverrideConflict] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedForWhom, setSelectedForWhom] = useState('');
+  const [userOverrodeCat, setUserOverrodeCat] = useState(false);
+  const [userOverrodeForWhom, setUserOverrodeForWhom] = useState(false);
+  const [rememberMapping, setRememberMapping] = useState(false);
   const [saving, setSaving] = useState(false);
   const [clarifyState, setClarifyState] = useState(null);
   const [undoBanner, setUndoBanner] = useState(null);
   const inFlightKeyRef = useRef(null);
   const lastSubmitTextRef = useRef('');
+  const undoTimerRef = useRef(null);
+  const hadTextRef = useRef(false);
 
-  const activeCategoryNames = useMemo(() => {
-    const active = (categories || []).filter((c) => !c.archived).map((c) => c.name);
-    if (active.length > 0) return active;
-    return DEFAULT_CHIPS;
-  }, [categories]);
+  const forWhomList = taxonomy?.forWhomOptions || FOR_WHOM_OPTIONS;
 
   const parsed = useMemo(() => {
     if (!text.trim()) return null;
@@ -57,48 +50,114 @@ export default function SmartQuickLog({
       historyMap,
       todayKey,
       source: 'manual',
+      selectedType: selectedKind,
+      userSelectedType,
+      overrideConflict,
     });
-  }, [text, categories, learnedRules, historyMap, todayKey]);
+  }, [
+    text,
+    categories,
+    learnedRules,
+    historyMap,
+    todayKey,
+    selectedKind,
+    userSelectedType,
+    overrideConflict,
+  ]);
 
-  // Keep detected kind & category chips synchronized as user types unless manually overridden
+  const effectiveType = parsed?.conflict && !overrideConflict ? parsed.kind : selectedKind;
+
+  // Categories dynamically filtered from shared taxonomy for the effective type (excludes legacy categories)
+  const activeCategoriesForKind = useMemo(() => {
+    const byType = taxonomy?.categoriesByType?.[effectiveType];
+    if (Array.isArray(byType) && byType.length > 0) {
+      return byType;
+    }
+    return (categories || []).filter(
+      (c) =>
+        !c.archived &&
+        !c.hiddenForNewEntries &&
+        !c.legacy &&
+        (c.defaultKind || 'expense') === effectiveType
+    );
+  }, [taxonomy, categories, effectiveType]);
+
+  const activeCategoryNames = useMemo(
+    () => activeCategoriesForKind.map((c) => c.name),
+    [activeCategoriesForKind]
+  );
+
+  // Synchronize detected preview unless explicitly overridden by user
   useEffect(() => {
     if (!text.trim()) {
-      setUserOverrode(false);
-      setClarifyState(null);
-      inFlightKeyRef.current = null;
+      if (hadTextRef.current) {
+        setUserSelectedType(false);
+        setOverrideConflict(false);
+        setUserOverrodeCat(false);
+        setUserOverrodeForWhom(false);
+        setSelectedForWhom('');
+        setClarifyState(null);
+        setRememberMapping(false);
+        inFlightKeyRef.current = null;
+        hadTextRef.current = false;
+      }
       return;
     }
-    if (parsed && !userOverrode) {
-      setSelectedKind(parsed.kind || 'expense');
-      setSelectedCategory(parsed.category || 'Food and drink');
+    hadTextRef.current = true;
+    if (parsed) {
+      if (!userSelectedType) {
+        setSelectedKind(parsed.kind || 'expense');
+      }
+      if (!userOverrodeCat) {
+        setSelectedCategory(parsed.category || activeCategoryNames[0] || '');
+      }
+      if (!userOverrodeForWhom) {
+        setSelectedForWhom(parsed.forWhom || '');
+      }
     }
-  }, [text, parsed, userOverrode]);
+  }, [text, parsed, userSelectedType, userOverrodeCat, userOverrodeForWhom, activeCategoryNames]);
+
+  useEffect(() => {
+    return () => {
+      if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+    };
+  }, []);
 
   const handleKindPick = (kind) => {
     setSelectedKind(kind);
-    setUserOverrode(true);
-    if (kind === 'income' && activeCategoryNames.includes('Income')) {
-      setSelectedCategory('Income');
-    } else if (kind === 'investment' && activeCategoryNames.includes('Investments')) {
-      setSelectedCategory('Investments');
-    } else if (kind === 'savings' && activeCategoryNames.includes('Savings')) {
-      setSelectedCategory('Savings');
-    }
+    setUserSelectedType(true);
+    setOverrideConflict(false);
+    const matchingCats =
+      taxonomy?.categoriesByType?.[kind] ||
+      (categories || []).filter(
+        (c) => !c.archived && !c.hiddenForNewEntries && !c.legacy && (c.defaultKind || 'expense') === kind
+      );
+    setSelectedCategory(matchingCats[0]?.name || '');
+    setUserOverrodeCat(false);
   };
 
   const handleCategoryPick = (catName) => {
     setSelectedCategory(catName);
-    setUserOverrode(true);
-    const meta = (categories || []).find((c) => c.name === catName);
-    if (meta?.defaultKind) {
-      setSelectedKind(meta.defaultKind);
-    }
+    setUserOverrodeCat(true);
+  };
+
+  const handleForWhomPick = (val) => {
+    setSelectedForWhom(val);
+    setUserOverrodeForWhom(true);
+  };
+
+  const triggerUndoTimer = () => {
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = setTimeout(() => {
+      setUndoBanner(null);
+    }, 10000);
   };
 
   const submitEntry = async ({
-    kindToSave = selectedKind,
-    categoryToSave = selectedCategory,
-    learn = userOverrode,
+    kindToSave = parsed?.conflict && !overrideConflict ? parsed.kind : selectedKind,
+    categoryToSave = selectedCategory || parsed?.category || '',
+    forWhomToSave = selectedForWhom,
+    learn = rememberMapping,
   } = {}) => {
     if (saving) return;
     if (!parsed || !parsed.amount || parsed.amount <= 0) {
@@ -106,8 +165,8 @@ export default function SmartQuickLog({
       return;
     }
 
-    // Low confidence gate: never silently save an ambiguous entry unless user confirmed/overrode
-    if (parsed.needsClarification && !userOverrode && !learn) {
+    const userTouchedAny = userSelectedType || userOverrodeCat || userOverrodeForWhom || overrideConflict;
+    if (parsed.needsClarification && !userTouchedAny && !learn) {
       setClarifyState(parsed);
       return;
     }
@@ -124,25 +183,25 @@ export default function SmartQuickLog({
       const res = await api.post('/treasury/transactions', {
         amount: parsed.amount,
         currency,
+        type: kindToSave,
         kind: kindToSave,
-        direction: kindToSave === 'income' ? 'income' : 'expense',
+        direction:
+          kindToSave === 'income'
+            ? 'income'
+            : kindToSave === 'expense'
+            ? 'expense'
+            : 'transfer',
         category: categoryToSave,
         subcategory: parsed.subcategory || '',
-        recipient:
-          categoryToSave === 'Girlfriend'
-            ? 'girlfriend'
-            : categoryToSave === 'Responsibilities'
-            ? 'responsibilities'
-            : categoryToSave === 'Good deeds' || categoryToSave === 'Others and gifts'
-            ? 'others'
-            : 'me',
+        forWhom: forWhomToSave,
         note: parsed.note || text.trim(),
-        merchant: parsed.merchant || categoryToSave,
+        merchant: parsed.merchant || categoryToSave || KIND_META[kindToSave]?.label || 'Entry',
         date: parsed.date || undefined,
         source: 'manual',
-        confidence: learn ? 1 : parsed.confidence,
+        confidence: userTouchedAny ? 1 : parsed.confidence,
         needsClarification: false,
         idempotencyKey: idemKey,
+        matchedRuleId: parsed.matchedRule?.id || null,
         learnMapping: Boolean(learn),
         learnKeyword: parsed.note || '',
       });
@@ -150,15 +209,28 @@ export default function SmartQuickLog({
       const savedTx = res.data?.data?.transaction;
       setText('');
       setClarifyState(null);
-      setUserOverrode(false);
+      setUserSelectedType(false);
+      setOverrideConflict(false);
+      setUserOverrodeCat(false);
+      setUserOverrodeForWhom(false);
+      setSelectedForWhom('');
+      setRememberMapping(false);
       inFlightKeyRef.current = null;
 
-      const msg = `${categoryToSave}, ${kindToSave}`;
+      const labelParts = [
+        KIND_META[kindToSave]?.label || kindToSave,
+        categoryToSave || null,
+        forWhomLabel(forWhomToSave) || null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+
       setUndoBanner({
         id: savedTx?.id,
-        label: `Saved: ${fmtMoney(parsed.amount, currency)} (${msg})`,
+        label: `Saved: ${fmtMoney(parsed.amount, currency)} (${labelParts})`,
       });
-      toast.success(`Saved: ${msg}`);
+      triggerUndoTimer();
+      toast.success(`Saved: ${labelParts}`);
       window.dispatchEvent(new CustomEvent(TREASURY_UPDATED_EVENT));
       if (typeof onSaved === 'function') await onSaved(savedTx);
     } catch (err) {
@@ -170,6 +242,7 @@ export default function SmartQuickLog({
   };
 
   const handleUndo = async () => {
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
     if (!undoBanner?.id) {
       setUndoBanner(null);
       return;
@@ -190,6 +263,20 @@ export default function SmartQuickLog({
     submitEntry({});
   };
 
+  const effectiveCategory = selectedCategory || parsed?.category || '';
+  const detectedByLabel =
+    parsed?.detectedBy === 'prefix'
+      ? 'prefix'
+      : parsed?.detectedBy === 'selected'
+      ? 'selected button'
+      : parsed?.detectedBy === 'learned'
+      ? 'learned mapping'
+      : parsed?.detectedBy === 'keyword'
+      ? 'keyword'
+      : parsed?.detectedBy === 'history'
+      ? 'history'
+      : 'default';
+
   return (
     <div data-testid="smart-quick-log" className="space-y-3 min-w-0">
       <form onSubmit={handleSubmitForm} className="space-y-2.5">
@@ -209,42 +296,75 @@ export default function SmartQuickLog({
             type="submit"
             data-testid="quick-log-submit"
             disabled={saving || !text.trim()}
-            className="min-h-[44px] px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+            className="min-h-[44px] px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4 shrink-0" />
             <span>{saving ? 'Saving…' : 'Log Entry'}</span>
           </button>
         </div>
 
-        {/* Live Detection Preview (Amount & Date) */}
+        {/* Live Capture Preview Chip (Never silent-saves; Enter confirms what you see here) */}
         {parsed && (
           <div
             data-testid="quick-log-preview"
-            className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-[8px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] text-xs"
+            className="px-3 py-2 rounded-[10px] bg-[var(--bg-inset)] border border-[var(--border-default)] text-xs space-y-1.5"
           >
-            <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
-              Detected: {fmtMoney(parsed.amount, currency)}
-              {parsed.date ? ` · ${parsed.date}` : ''}
-            </span>
-            <span className="text-[var(--text-muted)]">
-              {parsed.needsClarification && !userOverrode
-                ? 'Low confidence: confirm kind & category'
-                : `${selectedKind} · ${selectedCategory}`}
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+                {KIND_META[effectiveType]?.label || effectiveType}
+                {effectiveCategory ? ` · ${effectiveCategory}` : ''}
+                {selectedForWhom ? ` · ${forWhomLabel(selectedForWhom)}` : ''}
+                {` · ${fmtMoney(parsed.amount, currency)}`}
+                {parsed.date ? ` · ${parsed.date}` : ''}
+              </span>
+              <span className="text-[11px] text-[var(--text-secondary)]">
+                Detected by: <strong>{detectedByLabel}</strong>
+                {parsed.needsClarification && !userSelectedType && !userOverrodeCat
+                  ? ' (confirm before saving)'
+                  : ' · Enter to save'}
+              </span>
+            </div>
+
+            {parsed.conflict && !parsed.conflict.overridden && (
+              <div
+                data-testid="quick-log-conflict"
+                className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-[8px] border border-[var(--warning-border)] bg-[var(--warning-soft)]/60 text-xs"
+              >
+                <span className="inline-flex items-center gap-1.5 text-[var(--text-primary)]">
+                  <AlertTriangle className="w-3.5 h-3.5 text-[var(--warning)] shrink-0" />
+                  <span>
+                    Conflict: {KIND_META[parsed.conflict.selectedType]?.label} selected, but{' '}
+                    {parsed.conflict.trigger} sets{' '}
+                    <strong>{KIND_META[parsed.conflict.prefixType]?.label}</strong>.
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  data-testid="quick-log-conflict-override"
+                  onClick={() => {
+                    setOverrideConflict(true);
+                    setSelectedKind(parsed.conflict.selectedType);
+                  }}
+                  className="px-2.5 py-1 rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
+                >
+                  Use {KIND_META[parsed.conflict.selectedType]?.label} instead
+                </button>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Editable Kind Chips (always visible) */}
+        {/* Type Selector Buttons */}
         <div
           data-testid="quick-log-kind-chips"
           role="group"
-          aria-label="Entry kind"
+          aria-label="Entry type"
           className="flex flex-wrap gap-1.5"
         >
           {PARSER_KINDS.map((k) => {
             const meta = KIND_META[k];
             const Icon = meta.icon;
-            const active = selectedKind === k;
+            const active = effectiveType === k;
             return (
               <button
                 key={k}
@@ -265,20 +385,21 @@ export default function SmartQuickLog({
           })}
         </div>
 
-        {/* Editable Category Control (Select on compact Dashboard card to avoid clipping; full chips on Treasury page) */}
+        {/* Category Selector (filtered strictly from shared taxonomy for chosen type; legacy excluded) */}
         {compact ? (
           <div className="flex items-center gap-2">
-            <label htmlFor="quick-log-category-select" className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] shrink-0">
+            <label htmlFor="quick-log-category-select" className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] shrink-0">
               Category
             </label>
             <select
               id="quick-log-category-select"
               data-testid="quick-cat-select"
               aria-label="Category"
-              value={selectedCategory}
+              value={effectiveCategory}
               onChange={(e) => handleCategoryPick(e.target.value)}
               className="flex-1 min-w-0 min-h-[44px] px-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-[var(--accent)] cursor-pointer"
             >
+              <option value="">Optional / None</option>
               {activeCategoryNames.map((catName) => (
                 <option key={catName} value={catName}>
                   {catName}
@@ -294,16 +415,16 @@ export default function SmartQuickLog({
             className="flex flex-wrap gap-1.5"
           >
             {activeCategoryNames.map((catName) => {
-              const catObj = (categories || []).find((c) => c.name === catName);
+              const catObj = activeCategoriesForKind.find((c) => c.name === catName);
               const Icon = getCategoryIcon(catObj?.icon, catName);
-              const active = selectedCategory === catName;
+              const active = effectiveCategory === catName;
               return (
                 <button
                   key={catName}
                   type="button"
                   data-testid={`quick-cat-${catName}`}
                   aria-pressed={active}
-                  onClick={() => handleCategoryPick(catName)}
+                  onClick={() => handleCategoryPick(active ? '' : catName)}
                   className={`min-h-[44px] px-2.5 rounded-[10px] border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                     active
                       ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent-text)] font-semibold'
@@ -317,6 +438,47 @@ export default function SmartQuickLog({
             })}
           </div>
         )}
+
+        {/* Optional For Whom Selector + Optional Remember Mapping toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="For whom">
+            <span className="text-[11px] font-semibold text-[var(--text-muted)] mr-0.5">
+              For whom:
+            </span>
+            {forWhomList.map((fw) => {
+              const active = selectedForWhom === fw.value;
+              return (
+                <button
+                  key={fw.value || 'none'}
+                  type="button"
+                  data-testid={`quick-forwhom-${fw.value || 'none'}`}
+                  aria-pressed={active}
+                  onClick={() => handleForWhomPick(fw.value)}
+                  className={`min-h-[36px] px-2.5 rounded-[8px] border text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent-text)] font-semibold'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  {fw.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {parsed && parsed.note && (
+            <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                data-testid="quick-log-remember-checkbox"
+                checked={rememberMapping}
+                onChange={(e) => setRememberMapping(e.target.checked)}
+                className="w-4 h-4 accent-[var(--accent)]"
+              />
+              <span>Remember mapping</span>
+            </label>
+          )}
+        </div>
       </form>
 
       {/* Low-Confidence 3-Option Disambiguation (Never silently guesses) */}
@@ -330,7 +492,7 @@ export default function SmartQuickLog({
           <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
             <HelpCircle className="w-4 h-4 text-[var(--warning)] shrink-0" />
             <span>
-              Where should {fmtMoney(clarifyState.amount, currency)} go? Tap one to save and remember:
+              Where should {fmtMoney(clarifyState.amount, currency)} go? Tap one to save:
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -341,12 +503,13 @@ export default function SmartQuickLog({
                 data-testid={`quicklog-suggestion-${idx}`}
                 onClick={() => {
                   setSelectedKind(alt.kind);
+                  setUserSelectedType(true);
                   setSelectedCategory(alt.category);
-                  setUserOverrode(true);
+                  setUserOverrodeCat(true);
                   submitEntry({
                     kindToSave: alt.kind,
                     categoryToSave: alt.category,
-                    learn: true,
+                    learn: rememberMapping,
                   });
                 }}
                 className="min-h-[44px] px-3 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)] cursor-pointer"
@@ -358,7 +521,7 @@ export default function SmartQuickLog({
         </div>
       )}
 
-      {/* Undo Banner */}
+      {/* 10s Undo Banner */}
       {undoBanner && (
         <div
           data-testid="quick-log-undo-banner"

@@ -75,6 +75,13 @@ import {
   attachMessageIdToReveal,
   hasPendingTreasuryClarification,
 } from '../modules/treasury/treasuryTelegram.service.js';
+import {
+  attachMessageIdToCard,
+  handleTreasuryCardCallback,
+  createEditCardForTransaction,
+  hasAwaitingTreasuryEdit,
+  handleTreasuryEditReply,
+} from '../modules/treasury/treasuryTelegramCard.service.js';
 
 const botReplySchema = z.object({
   reply: z.string().min(4).max(3200),
@@ -948,6 +955,12 @@ async function handleSlashCommand(auth, rawText, extraOpts = {}) {
       },
       extraOpts
     );
+    if (finRes.cardMeta?.pendingId && sent?.messageIds?.[0]) {
+      await attachMessageIdToCard(finRes.cardMeta.pendingId, {
+        chatId: auth.chatId,
+        messageId: sent.messageIds[0],
+      });
+    }
     if (finRes.revealMeta?.revealId && sent?.messageIds?.[0]) {
       await attachMessageIdToReveal(finRes.revealMeta.revealId, {
         chatId: auth.chatId,
@@ -1304,6 +1317,56 @@ export async function handleTelegramCallbackQuery(callbackQuery, extraOpts = {})
       );
     }
     return { handled: true, authorized: true, action: `ring:${action}`, result: actRes };
+  }
+
+  if (data.startsWith('fin:c:')) {
+    const cardRes = await handleTreasuryCardCallback(auth.userId, data, {
+      chatId: auth.chatId,
+      messageId: cbMessageId,
+      fetchImpl,
+      tokenOverride,
+    });
+    await telegramService.answerCallbackQuery(cbId, {
+      text: cardRes.text || 'OK',
+      showAlert: Boolean(cardRes.showAlert),
+      fetchImpl,
+      tokenOverride,
+    });
+    return { handled: true, authorized: true, action: 'fin:c', result: { ok: cardRes.ok } };
+  }
+
+  if (data.startsWith('fin:e:')) {
+    const [, , txId, flag] = data.split(':');
+    const edit = await createEditCardForTransaction(auth.userId, txId, {
+      chatId: auth.chatId,
+      useSuggestion: flag === 's',
+    });
+    await telegramService.answerCallbackQuery(cbId, {
+      text: edit.ok ? 'Opening edit card…' : edit.message || 'Could not open entry.',
+      showAlert: !edit.ok,
+      fetchImpl,
+      tokenOverride,
+    });
+    if (edit.ok) {
+      const sent = await sendDirectBotReply(
+        auth,
+        {
+          source: 'treasury',
+          title: edit.title,
+          text: edit.text,
+          deepLinkPath: edit.deepLinkPath,
+          replyMarkup: edit.replyMarkup,
+        },
+        extraOpts
+      );
+      if (edit.cardMeta?.pendingId && sent?.messageIds?.[0]) {
+        await attachMessageIdToCard(edit.cardMeta.pendingId, {
+          chatId: auth.chatId,
+          messageId: sent.messageIds[0],
+        });
+      }
+    }
+    return { handled: true, authorized: true, action: 'fin:e', result: { ok: Boolean(edit.ok) } };
   }
 
   if (data.startsWith('fin:reveal:')) {
@@ -1725,6 +1788,24 @@ export async function processTelegramUpdate(update, extraOpts = {}) {
       fromUserId: msg?.from?.id ?? chatId,
     });
     return { handled: true, authorized: true, command: normalizedCmd, result: res };
+  }
+
+  // A Treasury card is waiting for an amount / date / note typed as a plain reply
+  if (!text.startsWith('/') && (await hasAwaitingTreasuryEdit(auth.userId))) {
+    const editRes = await handleTreasuryEditReply(auth.userId, text, {
+      fetchImpl: extraOpts.fetchImpl || fetch,
+      tokenOverride: extraOpts.tokenOverride || null,
+    });
+    if (editRes.handled) {
+      if (editRes.text) {
+        await sendDirectBotReply(
+          auth,
+          { source: 'treasury', title: 'Try Again', text: editRes.text, deepLinkPath: '/treasury' },
+          extraOpts
+        );
+      }
+      return { handled: true, authorized: true, command: '/finance', result: { edit: editRes.ok } };
+    }
   }
 
   // If Treasury asked a short category clarification question within the last 30m, handle direct reply

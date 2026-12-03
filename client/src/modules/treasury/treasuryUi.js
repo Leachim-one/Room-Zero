@@ -13,10 +13,24 @@ import {
   BookOpen,
   Tag,
   ArrowUpRight,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { shiftDateKey } from './treasuryParser';
 
 export const TREASURY_UPDATED_EVENT = 'rz:treasury-updated';
+
+export const FOR_WHOM_OPTIONS = Object.freeze([
+  { value: '', label: 'None' },
+  { value: 'myself', label: 'Myself' },
+  { value: 'girlfriend', label: 'Girlfriend' },
+  { value: 'family', label: 'Family' },
+  { value: 'others', label: 'Others' },
+]);
+
+export function forWhomLabel(value = '') {
+  const found = FOR_WHOM_OPTIONS.find((o) => o.value === value);
+  return found && found.value ? found.label : '';
+}
 
 export const KIND_META = {
   expense: {
@@ -66,6 +80,18 @@ export const KIND_META = {
       'border-emerald-500/50 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
     amountClass: 'text-emerald-600 dark:text-emerald-400',
     sign: '',
+  },
+  transfer: {
+    key: 'transfer',
+    label: 'Transfer',
+    shortLabel: 'Transfer',
+    icon: ArrowLeftRight,
+    badgeClass:
+      'border-slate-500/40 bg-slate-500/10 text-slate-600 dark:text-slate-300',
+    chipActiveClass:
+      'border-slate-500/50 bg-slate-500/15 text-slate-700 dark:text-slate-200',
+    amountClass: 'text-[var(--text-secondary)]',
+    sign: '↔ ',
   },
 };
 

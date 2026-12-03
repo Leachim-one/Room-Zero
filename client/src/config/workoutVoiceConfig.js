@@ -44,6 +44,7 @@ export const WORKOUT_VOICE_CONFIG = {
     setComplete: 'Set complete.',
     setCompleteWithRep: '{n}. Set complete.',
     rest: 'Rest {restFormatted}.',
+    restHalfway: 'Halfway through rest.',
     nextExercise: 'Next: {exercise}.',
     nextSet: 'Next: set {setWords} of {totalWords}, {exercise}.',
     skipRest: 'Skipping rest.',
@@ -53,7 +54,7 @@ export const WORKOUT_VOICE_CONFIG = {
     switchSides: 'Switch sides.',
     finish: 'Workout complete. Great work.',
     emergencyStop:
-      'Workout stopped for your safety. Rest now, hydrate, and breathe deeply. If pain, dizziness, or chest discomfort persists, please seek medical evaluation. This is not medical advice.',
+      'Workout stopped for your safety. Rest now, hydrate, and breathe deeply. If pain, dizziness, or chest discomfort persists, please seek medical evaluation.',
   },
 
   // Rest extension & safety floor constraints

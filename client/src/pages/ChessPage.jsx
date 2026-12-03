@@ -341,35 +341,39 @@ export default function ChessPage() {
     return () => observer.disconnect();
   }, [gameStatus, view]);
 
-  // Compute dynamic board size via ResizeObserver for active game
+  // Compute dynamic board size via ResizeObserver for active game (bounded strictly by container and viewport)
   useEffect(() => {
     const target = boardContainerRef.current;
     if (!target) return;
 
-    const updateFromRect = (width, height) => {
+    const measure = () => {
+      const width = target.clientWidth;
+      const height = target.clientHeight;
       if (!width || !height) return;
-      const available = Math.min(width, height);
+      const maxViewportH = Math.max(240, window.innerHeight - (isLandscape ? 172 : 240));
+      const maxViewportW = Math.max(240, window.innerWidth - (isLandscape ? 308 : 16));
+      const available = Math.min(width - 4, height - 4, maxViewportW, maxViewportH);
       const rounded = Math.floor(available / 8) * 8;
       const nextSize = Math.max(240, rounded);
-      setBoardSizePx((prev) => (Math.abs(prev - nextSize) >= 8 ? nextSize : prev));
+      setBoardSizePx((prev) => (prev !== nextSize ? nextSize : prev));
     };
 
-    if (target.clientWidth && target.clientHeight) {
-      updateFromRect(target.clientWidth, target.clientHeight);
-    }
+    measure();
 
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-        updateFromRect(width, height);
-      }
-    });
-    observer.observe(target);
+    const observer =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => measure())
+        : null;
+    if (observer) observer.observe(target);
+    window.addEventListener('resize', measure);
+    window.addEventListener('orientationchange', measure);
 
     return () => {
-      observer.disconnect();
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
     };
-  }, [gameStatus, view, isLandscape]);
+  }, [gameStatus, view, isLandscape, Boolean(result)]);
 
   // Effective board orientation (Black places rank 1 at top so player pieces sit at bottom)
   const orientationMeta = getBoardOrientationConfig({
@@ -1009,7 +1013,7 @@ export default function ChessPage() {
     ? `${activeRatingInfo.rating}${activeRatingInfo.isProvisional ? '?' : ''} Elo • UNRATED`
     : `${activeRatingInfo.rating}${activeRatingInfo.isProvisional ? '?' : ''} Elo • ${activeRatingInfo.category.toUpperCase()}`;
 
-  const isGameActive = view === 'game' && gameStatus === 'playing';
+  const isGameActive = view === 'game' && (gameStatus === 'playing' || gameStatus === 'ended') && !reviewingGame;
 
   // Scope locked 100dvh layout ONLY to active running match
   useEffect(() => {
@@ -1136,7 +1140,7 @@ export default function ChessPage() {
         tabs={gameStatus === 'playing' || reviewingGame ? [] : visibleChessTabs}
         activeId={view}
         onChange={handleChessViewChange}
-        className="w-full min-w-0 max-w-full box-border flex-1 flex flex-col"
+        className={`w-full min-w-0 max-w-full box-border flex-1 flex flex-col ${isGameActive ? 'min-h-0 overflow-hidden h-full' : ''}`}
       >
       {view === 'game' && !reviewingGame && (
         <>
@@ -1164,15 +1168,18 @@ export default function ChessPage() {
                     />
 
                     {/* Dynamic Square Board Container */}
-                    <div ref={boardContainerRef} className="flex-1 w-full min-h-0 min-w-0 flex items-center justify-center p-0.5 overflow-visible">
+                    <div ref={boardContainerRef} className="relative flex-1 w-full min-h-0 min-w-0 overflow-hidden">
                       <div
-                        className="chess-board-wrap"
+                        className="chess-board-wrap absolute inset-0 m-auto"
                         data-testid="active-board-wrap"
                         data-orientation={effectiveOrientation}
                         data-rank-at-top={orientationMeta.rankAtTop}
                         style={{
                           width: `${boardSizePx}px`,
                           height: `${boardSizePx}px`,
+                          aspectRatio: '1 / 1',
+                          maxWidth: '100%',
+                          maxHeight: '100%',
                           touchAction: 'none',
                         }}
                       >
@@ -1393,15 +1400,18 @@ export default function ChessPage() {
                   />
 
                   {/* Board Container */}
-                  <div ref={boardContainerRef} className="flex-1 w-full min-h-0 min-w-0 flex items-center justify-center p-0.5 overflow-visible">
+                  <div ref={boardContainerRef} className="relative flex-1 w-full min-h-0 min-w-0 overflow-hidden">
                     <div
-                      className="chess-board-wrap"
+                      className="chess-board-wrap absolute inset-0 m-auto"
                       data-testid="active-board-wrap"
                       data-orientation={effectiveOrientation}
                       data-rank-at-top={orientationMeta.rankAtTop}
                       style={{
                         width: `${boardSizePx}px`,
                         height: `${boardSizePx}px`,
+                        aspectRatio: '1 / 1',
+                        maxWidth: '100%',
+                        maxHeight: '100%',
                         touchAction: 'none',
                       }}
                     >
@@ -2550,7 +2560,7 @@ function PlayerBar({
         <span className="font-semibold truncate text-[var(--text-primary)]">{name}</span>
         {sub && <span className="text-xs text-[var(--text-muted)] truncate hidden sm:inline">({sub})</span>}
         {/* Captured display */}
-        <div className="flex items-center gap-0.5 ml-1">
+        <div className="flex items-center gap-0.5 ml-1 overflow-hidden whitespace-nowrap shrink-0">
           {capturedPieces.map((p, i) => (
             <span key={i} className="text-xs leading-none opacity-80">
               {PIECE_SYMBOLS[`${color[0]}${p.toUpperCase()}`] || p}

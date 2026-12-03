@@ -53,6 +53,7 @@ export const migration010TreasuryOverhaul = {
       );
 
       // Fast batch kind backfill without touching amounts or categories
+      // Run specific rules before the catch-all expense fallback to avoid race conditions
       await Promise.all([
         txCol.updateMany(
           { kind: { $exists: false }, $or: [{ direction: 'income' }, { category: 'Income' }] },
@@ -66,11 +67,11 @@ export const migration010TreasuryOverhaul = {
           { kind: { $exists: false }, category: 'Savings' },
           { $set: { kind: 'savings' } }
         ),
-        txCol.updateMany(
-          { kind: { $exists: false } },
-          { $set: { kind: 'expense' } }
-        ),
       ]);
+      await txCol.updateMany(
+        { kind: { $exists: false } },
+        { $set: { kind: 'expense' } }
+      );
     }
 
     if (existing.has(catColName)) {

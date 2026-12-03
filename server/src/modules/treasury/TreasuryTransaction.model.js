@@ -1,7 +1,10 @@
 import mongoose from 'mongoose';
+import { TREASURY_TYPES, FOR_WHOM_VALUES } from './treasuryTaxonomy.js';
 
 export const TRANSACTION_DIRECTIONS = Object.freeze(['expense', 'income', 'transfer']);
-export const TRANSACTION_KINDS = Object.freeze(['expense', 'income', 'investment', 'savings']);
+export const TRANSACTION_KINDS = TREASURY_TYPES;
+export const TRANSACTION_TYPES = TREASURY_TYPES;
+export const TRANSACTION_FOR_WHOM = FOR_WHOM_VALUES;
 export const TRANSACTION_SOURCES = Object.freeze([
   'manual',
   'telegram',
@@ -63,7 +66,8 @@ const treasuryTransactionSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
       trim: true,
       maxlength: 80,
     },
@@ -73,10 +77,29 @@ const treasuryTransactionSchema = new mongoose.Schema(
       trim: true,
       maxlength: 80,
     },
+    forWhom: {
+      type: String,
+      enum: TRANSACTION_FOR_WHOM,
+      default: '',
+    },
     recipient: {
       type: String,
       enum: TRANSACTION_RECIPIENTS,
       default: 'me',
+    },
+    retyped: {
+      type: Boolean,
+      default: false,
+    },
+    // Field-level AES-256-GCM encrypted edit history JSON array
+    editHistoryEnc: {
+      type: String,
+      default: '',
+    },
+    goalId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'TreasuryGoal',
+      default: null,
     },
     reasonTag: {
       type: String,

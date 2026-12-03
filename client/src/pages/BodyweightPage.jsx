@@ -943,6 +943,13 @@ export const BodyweightPage = () => {
           essentialText: cue.essentialText,
           cueId: cue.id,
           interrupt: cue.interrupt,
+          queue: cue.queue,
+          nonInterruptible: cue.nonInterruptible,
+          forceInterrupt: cue.forceInterrupt,
+          rateMultiplier: cue.rateMultiplier,
+          skipRateSpeedup: cue.skipRateSpeedup,
+          scheduledAtMs: cue.timestampMs,
+          maxDelayMs: cue.maxDelayMs,
         });
       }
 

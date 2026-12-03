@@ -350,12 +350,12 @@ export const FoodGraderCard = ({
                 key={item.foodId + idx}
                 className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2 text-xs"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_292px] items-start sm:items-center gap-3">
                   <div className="space-y-0.5 min-w-0">
                     <div className="font-semibold text-[var(--text-primary)] flex flex-wrap items-center gap-2">
-                      {item.foodName}
+                      <span>{item.foodName}</span>
                       {item.isEstimated && (
-                        <span className="px-2 py-0.5 rounded bg-[var(--warning-soft)] text-[var(--warning)] text-xs">
+                        <span className="px-2 py-0.5 rounded bg-[var(--warning-soft)] text-[var(--warning)] text-xs shrink-0">
                           Estimated
                         </span>
                       )}
@@ -365,10 +365,10 @@ export const FoodGraderCard = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center flex-wrap gap-2.5">
+                  <div className="grid grid-cols-[100px_132px_44px] items-center gap-2 shrink-0">
                     {/* Servings Stepper */}
-                    <div className="flex items-center gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-2.5 py-1">
-                      <span className="text-xs text-[var(--text-secondary)] font-medium">Qty:</span>
+                    <div className="flex items-center justify-between gap-1.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-2.5 py-1 w-full">
+                      <span className="text-xs text-[var(--text-secondary)] font-medium shrink-0">Qty:</span>
                       <input
                         type="number"
                         min="0.25"
@@ -376,14 +376,14 @@ export const FoodGraderCard = ({
                         step="0.25"
                         value={item.servings}
                         onChange={(e) => handleUpdateServings(idx, e.target.value)}
-                        className="w-14 min-h-[36px] bg-transparent text-base font-mono font-bold text-[var(--text-primary)] text-center focus:outline-none"
+                        className="w-12 min-h-[36px] bg-transparent text-base font-mono font-bold text-[var(--text-primary)] text-center focus:outline-none"
                         aria-label={`Quantity for ${item.foodName}`}
                       />
                     </div>
 
                     {/* Grade Chip */}
                     <span
-                      className={`px-2.5 py-1 rounded-lg border font-semibold text-xs uppercase shrink-0 ${getGradeBadgeStyle(
+                      className={`w-full px-2 py-1 rounded-lg border font-semibold text-xs uppercase text-center whitespace-nowrap ${getGradeBadgeStyle(
                         item.grade
                       )}`}
                     >
@@ -394,7 +394,7 @@ export const FoodGraderCard = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveItem(idx)}
-                      className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--danger)] rounded-xl hover:bg-[var(--danger-soft)] transition-colors"
+                      className="min-h-[44px] min-w-[44px] w-[44px] h-[44px] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--danger)] rounded-xl hover:bg-[var(--danger-soft)] transition-colors"
                       title="Remove item"
                       aria-label={`Remove ${item.foodName}`}
                     >
@@ -436,12 +436,13 @@ export const FoodGraderCard = ({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <div
-                className={`w-16 h-16 rounded-2xl flex flex-col items-center justify-center border font-bold text-sm shrink-0 ${getGradeBadgeStyle(
+                data-testid="nutrition-score-badge"
+                className={`min-w-[88px] h-16 px-2.5 py-2 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-center border font-bold text-sm shrink-0 ${getGradeBadgeStyle(
                   gradeResult.overallGrade
                 )}`}
               >
-                <span className="text-base font-mono tabular-nums">{gradeResult.overallScore}</span>
-                <span className="text-xs">{gradeResult.shortLabel}</span>
+                <span className="text-base leading-none font-mono tabular-nums">{gradeResult.overallScore}</span>
+                <span className="text-[11px] leading-tight whitespace-nowrap text-center">{gradeResult.shortLabel}</span>
               </div>
 
               <div className="min-w-0">

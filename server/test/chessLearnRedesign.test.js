@@ -222,4 +222,41 @@ describe('P5 Chess Lab Learn Redesign — Curriculum, CC0 Openings, Generators &
       srv.close();
     }
   });
+
+  it('starts every one of the 43 lessons in DO from its Watch position with legal player keyMoves', async () => {
+    if (mongoose.connection.readyState === 0) {
+      await mongoose.connect(env.MONGODB_URI);
+    }
+    const userId = new mongoose.Types.ObjectId();
+    createdUserIds.push(userId);
+
+    for (const raw of CHESS_LESSONS) {
+      const l = applyLessonBlueprint(raw);
+      const ch = await getLessonChallenge(userId, l.id, { variantIndex: 0 });
+      const fenChess = new Chess(ch.fen);
+      assert.strictEqual(
+        fenChess.turn(),
+        ch.turn,
+        `[${l.id}] ch.turn=${ch.turn} does not match FEN turn=${fenChess.turn()}`
+      );
+      assert.ok(!fenChess.isGameOver(), `[${l.id}] DO starting FEN must not be terminal`);
+      assert.strictEqual(ch.allowEnginePlay, true, `[${l.id}] DO must allow live match`);
+      assert.ok(
+        Array.isArray(ch.keyMoves) && ch.keyMoves.length > 0,
+        `[${l.id}] expected legal keyMoves in Watch position`
+      );
+      const kmRes = new Chess(ch.fen).move(ch.keyMoves[0]);
+      assert.ok(kmRes, `[${l.id}] first keyMove ${ch.keyMoves[0]} is illegal in ${ch.fen}`);
+
+      // Verify exact Watch correspondence
+      const demoTurn = String(l.demo.startFen || '').split(' ')[1];
+      if (demoTurn === 'w') {
+        assert.strictEqual(ch.fen, l.demo.startFen, `[${l.id}] DO must start from exact Watch startFen`);
+      } else {
+        const expected = new Chess(l.demo.startFen);
+        expected.move(l.demo.moves[0]);
+        assert.strictEqual(ch.fen, expected.fen(), `[${l.id}] DO must start right after Watch setup move`);
+      }
+    }
+  });
 });

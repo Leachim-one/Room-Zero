@@ -1,32 +1,98 @@
 /**
  * Pure, framework-free Treasury Entry & Nigerian Bank Alert Parser.
  * Identical logic mirrored on client & server with zero Node/Express dependencies.
+ *
+ * TYPE RESOLUTION ORDER (enforced in `parseEntry`):
+ *  1. Explicit prefix / keyword (`+` amount prefix -> income; "income"/"salary"/etc. -> income;
+ *     "invest"/"shares"/"tbill"/etc. -> investment; "save"/"savings"/"vault" -> savings;
+ *     "transfer" -> transfer)
+ *  2. Selected type button (`context.selectedType` when `context.userSelectedType === true`)
+ *  3. Learned mapping (`context.learnedRules` keyed strictly on `normalizeNoteKey`, never amount)
+ *  4. Default `'expense'` (via keyword dictionary, user history, live category name, or safe fallback)
+ *
+ * CONFLICT RULE:
+ *  When `context.userSelectedType === true` and `selectedType` conflicts with an explicit prefix/keyword,
+ *  the explicit prefix/keyword wins by default and a `conflict` object is returned so the UI can show
+ *  the conflict in the preview chip with a one-tap override (`context.overrideConflict = true`).
  */
 
-export const PARSER_KINDS = Object.freeze(['expense', 'income', 'investment', 'savings']);
+export const PARSER_KINDS = Object.freeze([
+  'expense',
+  'income',
+  'investment',
+  'savings',
+  'transfer',
+]);
+
+export const TYPE_RESOLUTION_ORDER = Object.freeze([
+  'prefix',
+  'selected',
+  'learned',
+  'default',
+]);
+
+export const FOR_WHOM_OPTIONS = Object.freeze([
+  { value: '', label: 'None' },
+  { value: 'myself', label: 'Myself' },
+  { value: 'girlfriend', label: 'Girlfriend' },
+  { value: 'family', label: 'Family' },
+  { value: 'others', label: 'Others' },
+]);
 
 export const DEFAULT_SEED_CATEGORY_MAP = Object.freeze({
-  Myself: { kind: 'expense', recipient: 'me' },
-  Girlfriend: { kind: 'expense', recipient: 'girlfriend' },
-  'Food and drink': { kind: 'expense', recipient: 'me' },
-  Transport: { kind: 'expense', recipient: 'me' },
-  Income: { kind: 'income', recipient: 'me' },
-  Investments: { kind: 'investment', recipient: 'me' },
-  'Good deeds': { kind: 'expense', recipient: 'others' },
-  'Data and airtime': { kind: 'expense', recipient: 'me' },
-  Responsibilities: { kind: 'expense', recipient: 'responsibilities' },
-  Savings: { kind: 'savings', recipient: 'me' },
+  'Food and drink': { kind: 'expense', recipient: 'me', forWhom: '' },
+  Transport: { kind: 'expense', recipient: 'me', forWhom: '' },
+  'Data and airtime': { kind: 'expense', recipient: 'me', forWhom: '' },
+  Bills: { kind: 'expense', recipient: 'responsibilities', forWhom: 'family' },
+  Responsibilities: { kind: 'expense', recipient: 'responsibilities', forWhom: 'family' },
+  Personal: { kind: 'expense', recipient: 'me', forWhom: 'myself' },
+  'Good deeds': { kind: 'expense', recipient: 'others', forWhom: 'others' },
+  'Others and gifts': { kind: 'expense', recipient: 'others', forWhom: 'others' },
+  Learning: { kind: 'expense', recipient: 'me', forWhom: '' },
+  Income: { kind: 'income', recipient: 'me', forWhom: '' },
+  Salary: { kind: 'income', recipient: 'me', forWhom: '' },
+  Freelance: { kind: 'income', recipient: 'me', forWhom: '' },
+  Gift: { kind: 'income', recipient: 'me', forWhom: '' },
+  Gain: { kind: 'income', recipient: 'me', forWhom: '' },
+  Other: { kind: 'income', recipient: 'me', forWhom: '' },
+  Investments: { kind: 'investment', recipient: 'me', forWhom: '' },
+  Savings: { kind: 'savings', recipient: 'me', forWhom: '' },
+  Transfer: { kind: 'transfer', recipient: 'me', forWhom: '' },
 });
+
+export function forWhomToRecipient(forWhom = '', categoryName = '') {
+  const fw = String(forWhom || '').trim().toLowerCase();
+  if (fw === 'girlfriend') return 'girlfriend';
+  if (fw === 'family') return 'responsibilities';
+  if (fw === 'others') return 'others';
+  if (fw === 'myself') return 'me';
+
+  const cat = String(categoryName || '').trim().toLowerCase();
+  if (cat === 'girlfriend') return 'girlfriend';
+  if (cat === 'responsibilities' || cat === 'bills') return 'responsibilities';
+  if (cat === 'good deeds' || cat === 'others and gifts') return 'others';
+  return 'me';
+}
 
 export const DEFAULT_KEYWORD_DICTIONARY = [
   {
     kind: 'income',
     category: 'Income',
-    recipient: 'me',
+    forWhom: '',
     explicitMarker: true,
     patterns: [
-      /\b(income|salary|salaries|paycheck|earned|earning|wage|wages|allowance|stipend|upkeep|freelance|commission|payout|payroll|retainer|client\s+(?:paid|payment)|deposit\s+from|got\s+paid|received|credit(?:ed)?|inflow|dividend|profit|refund|cashback|bonus|salaire|revenu)\b/i,
+      /\b(income|salary|salaries|paycheck|earned|earning|wage|wages|allowance|stipend|upkeep|freelance|commission|payout|payroll|retainer|client\s+(?:paid|payment)|deposit\s+from|got\s+paid|received|credit(?:ed)?|inflow|dividend|profit|gain|refund|cashback|bonus|salaire|revenu)\b/i,
     ],
+    categoryFor: (n) =>
+      /\b(salary|wage|payroll|retainer|stipend)\b/i.test(n)
+        ? 'Salary'
+        : /\b(meta\s+ads?|ad\s+client|video\s+ad|client\s+paid|freelance|gig|fiverr|upwork|commission)\b/i.test(n)
+        ? 'Freelance'
+        : /\b(gain|dividend|profit|refund|cashback|interest|bonus)\b/i.test(n)
+        ? 'Gain'
+        : /\b(gift)\b/i.test(n)
+        ? 'Gift'
+        : 'Income',
     subcategoryFor: (n) =>
       /\b(meta\s+ads?|ad\s+client|video\s+ad|client\s+paid|retainer)\b/i.test(n)
         ? 'Meta Ads'
@@ -41,7 +107,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
   {
     kind: 'investment',
     category: 'Investments',
-    recipient: 'me',
+    forWhom: '',
     explicitMarker: true,
     patterns: [
       /\b(inv|invest|invested|investing|investment|investments|bought\s+shares|shares|stocks?|etf|etfs|mmf|money\s+market|treasury\s+bills?|t-?bills?|fgn\s+bonds?|bonds?|cowrywise\s+(?:invest|mutual)|risevest|bamboo|trove|portfolio|equity|equities|crypto|bitcoin|btc|investissement)\b/i,
@@ -58,7 +124,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
   {
     kind: 'savings',
     category: 'Savings',
-    recipient: 'me',
+    forWhom: '',
     explicitMarker: true,
     patterns: [
       /\b(save|saved|saving|savings|vault|safelock|piggybank|piggyvest|emergency\s+fund|rainy\s+day|stash|put\s+aside|put\s+away|reserve|set\s+aside|epargne)\b/i,
@@ -66,23 +132,17 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
     subcategoryFor: () => 'Emergency fund',
   },
   {
-    kind: 'expense',
-    category: 'Girlfriend',
-    recipient: 'girlfriend',
-    patterns: [
-      /\b(gf|girlfriend|babe|baby|bae|my\s+girl|date\s+night|her\s+hair|her\s+gift|for\s+her|partner|copine|anniversary|her\s+wig|wigs?)\b/i,
-    ],
-    subcategoryFor: (n) =>
-      /\b(dinner|lunch|food|eat|date|cinema|movie)\b/i.test(n)
-        ? 'Dinner & dates'
-        : /\b(gift|perfume|bag|flower|hair|cake)\b/i.test(n)
-        ? 'Gifts'
-        : 'Support',
+    kind: 'transfer',
+    category: 'Transfer',
+    forWhom: '',
+    explicitMarker: true,
+    patterns: [/\b(internal\s+transfer|account\s+transfer|moved\s+to\s+(?:bank|wallet|cash)|transfer\s+between)\b/i],
+    subcategoryFor: () => 'Internal move',
   },
   {
     kind: 'expense',
     category: 'Good deeds',
-    recipient: 'others',
+    forWhom: 'others',
     patterns: [
       /\b(good\s+deed|good\s+deeds|charity|tithe|offering|church|mosque|zakat|alms|sadaka|sadaqah|beggar|orphan|donation|donated|helpful|giveaway|helped\s+(?:someone|a\s+stranger|neighbour|neighbor)|offrande|charite|gave\s+\d+\s+(?:offering|charity|alms)|offering)\b/i,
     ],
@@ -92,7 +152,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
   {
     kind: 'expense',
     category: 'Data and airtime',
-    recipient: 'me',
+    forWhom: '',
     patterns: [
       /\b(data|airtime|mtn|airtel|glo|9mobile|etisalat|mifi|wifi|wi-fi|internet|recharge|sub|subscription|spectranet|starlink|megabyte|gigabyte|gb|mb|credit\s+card\s+topup|top\s*up)\b/i,
     ],
@@ -100,24 +160,8 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
   },
   {
     kind: 'expense',
-    category: 'Responsibilities',
-    recipient: 'responsibilities',
-    patterns: [
-      /\b(dad|father|mom|mum|mother|family|parents|sibling|brother|sister|nepa|phcn|ekedc|ikedc|light\s+bill|electricity|generator|water\s+bill|bills?|utilities|house\s+rent|rent|gas\s+refill|fridge|stove|plates|medicine|hospital|clinic|drugs|school\s+fees|tuition|famille|loyer)\b/i,
-    ],
-    subcategoryFor: (n) =>
-      /\b(dad|father)\b/i.test(n)
-        ? 'Dad'
-        : /\b(mom|mum|mother)\b/i.test(n)
-        ? 'Mom'
-        : /\b(rent|nepa|light|electricity|gas|bills?|utilities|loyer)\b/i.test(n)
-        ? 'House & bills'
-        : 'Family',
-  },
-  {
-    kind: 'expense',
     category: 'Transport',
-    recipient: 'me',
+    forWhom: '',
     patterns: [
       /\b(taxi|cab|bolt|uber|indrive|keke|napep|danfo|brt|bus|bike|okada|zem|zemidjan|fuel|petrol|diesel|transport|tfare|t-fare|fare|commute|trip|flight|train|toll|moto|voiture|essence)\b/i,
     ],
@@ -131,7 +175,7 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
   {
     kind: 'expense',
     category: 'Food and drink',
-    recipient: 'me',
+    forWhom: '',
     patterns: [
       /\b(food|lunch|breakfast|dinner|supper|brunch|meal|meals|eat|ate|rice|shawarma|sharwama|suya|amala|ewa|bread|pie|pastry|drink|drinks|water|soda|coke|fanta|malt|juice|coffee|tea|grocer(?:y|ies)|supermarket|market|chowdeck|glovo|chicken\s+republic|kfc|eatery|restaurant|cafe|snack|snacks|dejeuner|repas|boisson|eau)\b/i,
     ],
@@ -146,10 +190,38 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
   },
   {
     kind: 'expense',
-    category: 'Myself',
-    recipient: 'me',
+    category: 'Bills',
+    forWhom: 'family',
     patterns: [
-      /\b(perfume|cologne|attar|oil|barber|haircut|salon|clothes|shirt|trousers|shoes|sneakers|gym|creatine|whey|ice\s+cream|craving|cravings|treat|myself|self\s*care|ps5|spotify|netflix|game|soap|cream|lotion|grooming|book|books|course|parfum|coiffeur)\b/i,
+      /\b(nepa|phcn|ekedc|ikedc|light\s+bill|electricity|generator|water\s+bill|bills?|utilities|house\s+rent|rent|gas\s+refill|loyer)\b/i,
+    ],
+    subcategoryFor: (n) =>
+      /\b(rent|loyer)\b/i.test(n)
+        ? 'Rent'
+        : /\b(nepa|phcn|ekedc|ikedc|light|electricity)\b/i.test(n)
+        ? 'Electricity'
+        : 'Utilities',
+  },
+  {
+    kind: 'expense',
+    category: 'Responsibilities',
+    forWhom: 'family',
+    patterns: [
+      /\b(dad|father|mom|mum|mother|family|parents|sibling|brother|sister|fridge|stove|plates|medicine|hospital|clinic|drugs|school\s+fees|tuition|famille)\b/i,
+    ],
+    subcategoryFor: (n) =>
+      /\b(dad|father)\b/i.test(n)
+        ? 'Dad'
+        : /\b(mom|mum|mother)\b/i.test(n)
+        ? 'Mom'
+        : 'Family',
+  },
+  {
+    kind: 'expense',
+    category: 'Personal',
+    forWhom: 'myself',
+    patterns: [
+      /\b(perfume|cologne|attar|oil|barber|haircut|salon|clothes|shirt|trousers|shoes|sneakers|gym|creatine|whey|ice\s+cream|craving|cravings|treat|myself|self\s*care|ps5|spotify|netflix|game|soap|cream|lotion|grooming|parfum|coiffeur)\b/i,
     ],
     subcategoryFor: (n) =>
       /\b(perfume|cologne|attar|barber|haircut|salon|soap|cream|lotion|parfum|coiffeur)\b/i.test(n)
@@ -160,14 +232,43 @@ export const DEFAULT_KEYWORD_DICTIONARY = [
   },
   {
     kind: 'expense',
+    category: 'Learning',
+    forWhom: '',
+    patterns: [/\b(book|books|course|courses|udemy|coursera|tuition|study|tutorial)\b/i],
+    subcategoryFor: () => 'Books & courses',
+  },
+  {
+    kind: 'expense',
     category: 'Others and gifts',
-    recipient: 'others',
+    forWhom: 'others',
     patterns: [
-      /\b(gift|gifts|birthday|friend|friends|guy|guys|bro|boys|treat\s+for|lent|loaned|favour|favor|split\s+bill|cadeau)\b/i,
+      /\b(gift|gifts|birthday|friend|friends|guy|guys|bro|boys|treat\s+for|lent|loaned|favour|favor|split\s+bill|cadeau|gf|girlfriend|babe|baby|bae|my\s+girl|date\s+night|her\s+hair|her\s+gift|for\s+her|partner|copine|anniversary|her\s+wig|wigs?)\b/i,
     ],
-    subcategoryFor: (n) => (/\b(gift|gifts|birthday|cadeau)\b/i.test(n) ? 'Gifts' : 'Friends'),
+    subcategoryFor: (n) => (/\b(gift|gifts|birthday|cadeau|her)\b/i.test(n) ? 'Gifts' : 'Friends'),
   },
 ];
+
+export function extractForWhomFromText(rawText = '') {
+  const norm = normalizeText(rawText);
+  if (!norm) return '';
+  if (
+    /\b(gf|girlfriend|babe|baby|bae|my\s+girl|date\s+night|her\s+hair|her\s+gift|for\s+her|partner|copine|her\s+wig)\b/i.test(
+      norm
+    )
+  ) {
+    return 'girlfriend';
+  }
+  if (/\b(dad|father|mom|mum|mother|family|parents?|sibling|brother|sister|famille)\b/i.test(norm)) {
+    return 'family';
+  }
+  if (/\b(for\s+myself|myself|self\s*care|for\s+me)\b/i.test(norm)) {
+    return 'myself';
+  }
+  if (/\b(friend|friends|bro|guys|stranger|neighbour|neighbor|charity|beggar)\b/i.test(norm)) {
+    return 'others';
+  }
+  return '';
+}
 
 export function normalizeText(str = '') {
   return String(str || '')
@@ -183,7 +284,7 @@ export function normalizeNoteKey(str = '') {
     .replace(/(?:ngn|xof|cfa|₦|\+|\$)/gi, ' ')
     .replace(/\b\d+(?:[.,\s]\d{3})*(?:\.\d{1,2})?\s*[km]?\b/gi, ' ')
     .replace(/\b(yesterday|today|hier|aujourd\s*hui|\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]20\d{2})\b/gi, ' ')
-    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/[^a-z\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -243,7 +344,6 @@ export function extractDateFromText(rawText = '', todayKey = null) {
 }
 
 export function extractAmountFromText(rawText = '') {
-  // Remove ISO / DMY date tokens before scanning numbers so '2026' or '12' isn't picked as amount
   const sanitizedForAmt = String(rawText || '')
     .replace(/\b20\d{2}-\d{2}-\d{2}\b/g, ' ')
     .replace(/\b\d{1,2}[/-]\d{1,2}[/-]20\d{2}\b/g, ' ')
@@ -268,14 +368,32 @@ export function extractAmountFromText(rawText = '') {
   }
 
   if (matches.length === 0) return null;
-  // Prefer amounts >= 10 when standalone small integers like "2" appear alongside a real money value
   const preferred = matches.find((c) => c.amount >= 10) || matches[0];
   return preferred;
 }
 
 export function kindToDirection(kind = 'expense') {
   if (kind === 'income') return 'income';
+  if (kind === 'investment' || kind === 'savings' || kind === 'transfer') return 'transfer';
   return 'expense';
+}
+
+function getEligibleCategories(categories = [], typeFilter = null) {
+  return (categories || []).filter((c) => {
+    if (c.archived || c.hiddenForNewEntries || c.legacy) return false;
+    if (typeFilter && (c.defaultKind || 'expense') !== typeFilter) return false;
+    return true;
+  });
+}
+
+function defaultCategoryForType(type, categories = []) {
+  const eligible = getEligibleCategories(categories, type);
+  if (eligible.length > 0) return eligible[0].name;
+  if (type === 'income') return 'Income';
+  if (type === 'investment') return 'Investments';
+  if (type === 'savings') return 'Savings';
+  if (type === 'transfer') return 'Transfer';
+  return 'Food and drink';
 }
 
 function buildAlternatives({
@@ -287,10 +405,12 @@ function buildAlternatives({
   const seen = new Set();
   const out = [];
   const pushOpt = (kind, category, reason) => {
-    const key = `${kind}:${category.toLowerCase()}`;
+    const cleanCat = String(category || '').trim();
+    if (!cleanCat) return;
+    const key = `${kind}:${cleanCat.toLowerCase()}`;
     if (seen.has(key)) return;
     seen.add(key);
-    out.push({ kind, category, reason });
+    out.push({ kind, category: cleanCat, reason });
   };
 
   for (const c of candidates) {
@@ -299,17 +419,19 @@ function buildAlternatives({
   if (primaryCategory) pushOpt(primaryKind || 'expense', primaryCategory, 'Best match');
 
   const fallbackDefaults = [
-    { kind: 'expense', category: 'Myself', reason: 'Personal spend' },
     { kind: 'expense', category: 'Food and drink', reason: 'Food & drinks' },
+    { kind: 'expense', category: 'Transport', reason: 'Transport' },
+    { kind: 'expense', category: 'Personal', reason: 'Personal spend' },
     { kind: 'expense', category: 'Responsibilities', reason: 'Family or bills' },
-    { kind: 'income', category: 'Income', reason: 'Money received' },
-    { kind: 'investment', category: 'Investments', reason: 'Investment contribution' },
-    { kind: 'savings', category: 'Savings', reason: 'Savings reserve' },
+    { kind: 'income', category: 'Salary', reason: 'Money received' },
+    { kind: 'investment', category: 'Investments', reason: 'Investment transfer' },
+    { kind: 'savings', category: 'Savings', reason: 'Savings transfer' },
   ];
+  const activePool = getEligibleCategories(categories);
   for (const fb of fallbackDefaults) {
     if (out.length >= 3) break;
-    const validCat = categories.find(
-      (c) => !c.archived && normalizeText(c.name) === normalizeText(fb.category)
+    const validCat = activePool.find(
+      (c) => normalizeText(c.name) === normalizeText(fb.category)
     );
     pushOpt(validCat?.defaultKind || fb.kind, validCat?.name || fb.category, fb.reason);
   }
@@ -317,19 +439,17 @@ function buildAlternatives({
 }
 
 /**
- * Shared parser used by Web Quick Log AND Telegram /finance bot.
- * Priority:
- *  1) Explicit markers (+, income/salary/earned, inv/invest/shares, save/saving)
- *  2) User-learned parser rules (explicit corrections)
- *  3) Keyword dictionary (English + Nigerian/Pidgin + French + custom keywords)
- *  4) User history (most frequent kind+category for same normalized note)
- *  5) Low-confidence fallback returning top 3 alternatives (never guesses blindly)
+ * Shared parser used by Web Smart Capture AND Telegram /finance bot.
+ * Enforces deterministic type resolution priority:
+ *   1) Explicit prefix (+ -> income) / explicit type keywords
+ *   2) Selected type button (when userSelectedType === true)
+ *   3) Learned mapping (keyed ONLY on normalized note text, never amount)
+ *   4) Keyword dictionary / history / default 'expense'
  */
 export function parseEntry(text = '', context = {}) {
   const raw = String(text || '').trim();
   if (!raw) return null;
 
-  // Reject pure questions (so "how much did I spend on data this month?" is handled as a query)
   if (
     /^(how\s+much|what\s+did|total|summary|report|advice|help|show|list|compare|where\s+did)\b/i.test(
       raw
@@ -339,7 +459,6 @@ export function parseEntry(text = '', context = {}) {
     return null;
   }
 
-  // Delegate Nigerian bank alerts automatically when detected cleanly
   if (!context.skipBankAlertCheck && looksLikeBankAlert(raw)) {
     const alert = parseBankAlertText(raw, context);
     if (alert) return alert;
@@ -351,6 +470,7 @@ export function parseEntry(text = '', context = {}) {
   if (!amtInfo) return null;
 
   const categories = Array.isArray(context.categories) ? context.categories : [];
+  const eligibleCats = getEligibleCategories(categories);
   const learnedRules = Array.isArray(context.learnedRules) ? context.learnedRules : [];
   const historyMap = context.historyMap || {};
   const customDict = Array.isArray(context.keywordDict) ? context.keywordDict : [];
@@ -362,30 +482,9 @@ export function parseEntry(text = '', context = {}) {
 
   const normNote = normalizeNoteKey(cleanedNote || raw);
   const normRaw = normalizeText(raw);
+  const inferredForWhom = extractForWhomFromText(`${cleanedNote} ${raw}`);
 
-  const candidates = [];
-
-  // 1) Explicit + marker for income
-  let explicitKind = null;
-  if (amtInfo.hasPlusPrefix) {
-    explicitKind = 'income';
-  }
-
-  // 2) Check user learned rules first for exact/keyword overrides (except explicit inv/save override conflicts cleanly)
-  let learnedMatch = null;
-  let bestRuleLen = 0;
-  for (const rule of learnedRules) {
-    const rk = normalizeNoteKey(rule.normalizedKeyword || rule.keyword || '');
-    if (!rk) continue;
-    if (normNote === rk || normNote.includes(rk) || normRaw.includes(rk)) {
-      if (rk.length > bestRuleLen) {
-        bestRuleLen = rk.length;
-        learnedMatch = rule;
-      }
-    }
-  }
-
-  // Check explicit markers & keyword dictionary
+  // Gather keyword dictionary hits
   const activeDict = [...customDict, ...DEFAULT_KEYWORD_DICTIONARY];
   const explicitMatches = [];
   const dictMatches = [];
@@ -393,10 +492,11 @@ export function parseEntry(text = '', context = {}) {
   for (const rule of activeDict) {
     const matched = rule.patterns.some((rx) => rx.test(normRaw) || rx.test(normNote));
     if (!matched) continue;
+    const catName = rule.categoryFor ? rule.categoryFor(normRaw) : rule.category;
     const item = {
-      kind: explicitKind || rule.kind,
-      category: explicitKind === 'income' ? 'Income' : rule.category,
-      recipient: rule.recipient || 'me',
+      kind: rule.kind,
+      category: catName,
+      forWhom: rule.forWhom || inferredForWhom || '',
       subcategory: rule.subcategoryFor ? rule.subcategoryFor(normRaw) : '',
       reason: rule.explicitMarker ? 'Explicit keyword' : 'Keyword match',
       explicitMarker: Boolean(rule.explicitMarker),
@@ -405,92 +505,197 @@ export function parseEntry(text = '', context = {}) {
     else dictMatches.push(item);
   }
 
-  let chosen = null;
-  let confidence = 0.35;
-  let needsClarification = true;
+  // Priority 1 detection: explicit '+' prefix OR explicit type keyword
+  let prefixType = null;
+  let prefixTrigger = '';
+  let prefixItem = null;
 
-  if (explicitKind === 'income' && !learnedMatch) {
-    const inc = explicitMatches.find((m) => m.kind === 'income');
-    chosen = inc || {
+  if (amtInfo.hasPlusPrefix) {
+    prefixType = 'income';
+    prefixTrigger = '+ prefix';
+    prefixItem = explicitMatches.find((m) => m.kind === 'income') || {
       kind: 'income',
-      category: 'Income',
-      recipient: 'me',
+      category: defaultCategoryForType('income', eligibleCats),
+      forWhom: inferredForWhom,
       subcategory: 'Other',
       reason: 'Plus income prefix',
     };
+  } else if (explicitMatches.length > 0) {
+    prefixType = explicitMatches[0].kind;
+    prefixTrigger = explicitMatches[0].reason;
+    prefixItem = explicitMatches[0];
+  }
+
+  // Priority 2: Selected type button (when explicitly picked by user)
+  const selectedType =
+    context.userSelectedType && PARSER_KINDS.includes(context.selectedType)
+      ? context.selectedType
+      : null;
+
+  // Priority 3: Learned rule match (keyed strictly on normalized note text without amounts)
+  let learnedMatch = null;
+  let bestRuleLen = 0;
+  for (const rule of learnedRules) {
+    const rk = normalizeNoteKey(rule.normalizedKeyword || rule.keyword || '');
+    if (!rk || !normNote) continue;
+    if (normNote === rk || normNote.includes(rk) || rk.includes(normNote) && normNote.length >= 3) {
+      if (rk.length > bestRuleLen) {
+        bestRuleLen = rk.length;
+        learnedMatch = rule;
+      }
+    }
+  }
+
+  // Live category direct match (non-legacy only)
+  const liveCatMatch = eligibleCats.find(
+    (c) =>
+      normNote &&
+      (normalizeText(c.name) === normNote ||
+        normalizeText(c.slug).replace(/_/g, ' ') === normNote ||
+        normNote.includes(normalizeText(c.name)))
+  );
+
+  // Determine effective type following strict priority + conflict check
+  let detectedBy = 'default';
+  let chosen = null;
+  let confidence = 0.35;
+  let needsClarification = true;
+  let conflict = null;
+  const candidates = [];
+
+  if (prefixType && selectedType && prefixType !== selectedType) {
+    if (context.overrideConflict === true) {
+      const catForSelected =
+        selectedType === 'expense' && dictMatches[0]
+          ? dictMatches[0].category
+          : defaultCategoryForType(selectedType, eligibleCats);
+      chosen = {
+        kind: selectedType,
+        category: catForSelected,
+        forWhom: inferredForWhom || dictMatches[0]?.forWhom || '',
+        subcategory: dictMatches[0]?.subcategory || '',
+        reason: 'Manual type override',
+      };
+      detectedBy = 'selected';
+      confidence = 0.95;
+      needsClarification = false;
+      conflict = {
+        selectedType,
+        prefixType,
+        resolvedType: selectedType,
+        trigger: prefixTrigger,
+        overridden: true,
+      };
+    } else {
+      chosen = prefixItem;
+      detectedBy = 'prefix';
+      confidence = 0.96;
+      needsClarification = false;
+      conflict = {
+        selectedType,
+        prefixType,
+        resolvedType: prefixType,
+        trigger: prefixTrigger,
+        overridden: false,
+      };
+    }
+  } else if (prefixType) {
+    chosen = prefixItem;
+    detectedBy = 'prefix';
     confidence = 0.95;
     needsClarification = false;
-  } else if (learnedMatch && (!explicitKind || learnedMatch.kind === explicitKind)) {
-    const catMeta = DEFAULT_SEED_CATEGORY_MAP[learnedMatch.category];
+    candidates.push(...explicitMatches.slice(1), ...dictMatches);
+  } else if (selectedType) {
+    const matchedCat =
+      (dictMatches[0] && dictMatches[0].kind === selectedType ? dictMatches[0].category : null) ||
+      (learnedMatch && learnedMatch.kind === selectedType ? learnedMatch.category : null) ||
+      (liveCatMatch && (liveCatMatch.defaultKind || 'expense') === selectedType ? liveCatMatch.name : null) ||
+      defaultCategoryForType(selectedType, eligibleCats);
     chosen = {
-      kind: learnedMatch.kind,
-      category: learnedMatch.category,
-      recipient: catMeta?.recipient || 'me',
-      subcategory: '',
-      reason: 'Learned preference',
+      kind: selectedType,
+      category: matchedCat,
+      forWhom: learnedMatch?.forWhom || inferredForWhom || dictMatches[0]?.forWhom || '',
+      subcategory: dictMatches[0]?.subcategory || '',
+      reason: 'Selected type button',
     };
+    detectedBy = 'selected';
+    confidence = 0.92;
+    needsClarification = false;
+  } else if (learnedMatch) {
+    // Learned mapping resolves category/forWhom/type on note text alone (never auto-saves)
+    const activeLearnedCat = eligibleCats.find(
+      (c) => normalizeText(c.name) === normalizeText(learnedMatch.category)
+    );
+    chosen = {
+      kind: learnedMatch.kind || 'expense',
+      category: activeLearnedCat ? activeLearnedCat.name : learnedMatch.category,
+      forWhom: learnedMatch.forWhom || inferredForWhom || '',
+      subcategory: '',
+      reason: 'Learned mapping',
+    };
+    detectedBy = 'learned';
     confidence = 0.94;
     needsClarification = false;
-  } else if (explicitMatches.length > 0) {
-    chosen = explicitMatches[0];
-    confidence = 0.93;
-    needsClarification = false;
-    candidates.push(...explicitMatches.slice(1), ...dictMatches);
   } else if (dictMatches.length > 0) {
-    chosen = dictMatches[0];
-    confidence = 0.91;
+    // Purpose category wins (e.g. "gf dinner 10000" -> Food and drink + forWhom=girlfriend)
+    const primary = dictMatches[0];
+    chosen = {
+      ...primary,
+      forWhom: inferredForWhom || primary.forWhom || '',
+    };
+    detectedBy = 'keyword';
+    confidence = 0.9;
     needsClarification = false;
     candidates.push(...dictMatches.slice(1));
   } else if (normNote && historyMap[normNote]) {
     const hist = historyMap[normNote];
-    const catMeta = DEFAULT_SEED_CATEGORY_MAP[hist.category];
     chosen = {
       kind: hist.kind || 'expense',
-      category: hist.category,
-      recipient: hist.recipient || catMeta?.recipient || 'me',
+      category: hist.category || defaultCategoryForType(hist.kind || 'expense', eligibleCats),
+      forWhom: hist.forWhom || inferredForWhom || '',
       subcategory: '',
       reason: 'Past history match',
     };
+    detectedBy = 'history';
     confidence = 0.86;
     needsClarification = false;
+  } else if (liveCatMatch) {
+    chosen = {
+      kind: liveCatMatch.defaultKind || (liveCatMatch.direction === 'income' ? 'income' : 'expense'),
+      category: liveCatMatch.name,
+      forWhom: inferredForWhom || '',
+      subcategory: '',
+      reason: 'Matched category name',
+    };
+    detectedBy = 'keyword';
+    confidence = 0.88;
+    needsClarification = false;
   } else {
-    // Check direct category name match in user's live categories
-    const liveCat = categories.find(
-      (c) =>
-        !c.archived &&
-        normNote &&
-        (normalizeText(c.name) === normNote ||
-          normalizeText(c.slug).replace(/_/g, ' ') === normNote ||
-          normNote.includes(normalizeText(c.name)))
-    );
-    if (liveCat) {
-      chosen = {
-        kind: liveCat.defaultKind || (liveCat.direction === 'income' ? 'income' : 'expense'),
-        category: liveCat.name,
-        recipient: liveCat.defaultRecipient || 'me',
-        subcategory: '',
-        reason: 'Matched category name',
-      };
-      confidence = 0.88;
-      needsClarification = false;
-    } else {
-      chosen = {
-        kind: explicitKind || 'expense',
-        category: explicitKind === 'income' ? 'Income' : 'Myself',
-        recipient: 'me',
-        subcategory: '',
-        reason: 'Low confidence',
-      };
-      confidence = 0.35;
-      needsClarification = true;
-    }
+    chosen = {
+      kind: 'expense',
+      category: defaultCategoryForType('expense', eligibleCats),
+      forWhom: inferredForWhom || '',
+      subcategory: '',
+      reason: 'Default expense',
+    };
+    detectedBy = 'default';
+    confidence = 0.35;
+    needsClarification = true;
   }
 
-  // Reconcile category name against user's configured active categories if exact match exists
-  const activeMatch = categories.find(
-    (c) => !c.archived && normalizeText(c.name) === normalizeText(chosen.category)
+  // Reconcile chosen category against eligible active categories (never suggest legacy categories for new entries)
+  const activeMatch = eligibleCats.find(
+    (c) => normalizeText(c.name) === normalizeText(chosen.category)
   );
-  const resolvedCategory = activeMatch ? activeMatch.name : chosen.category;
+  const isLegacyName = /^(myself|girlfriend|food and transport)$/i.test(String(chosen.category || ''));
+  const resolvedCategory = activeMatch
+    ? activeMatch.name
+    : isLegacyName || !chosen.category
+    ? defaultCategoryForType(chosen.kind, eligibleCats)
+    : chosen.category;
+
+  const finalForWhom = chosen.forWhom || inferredForWhom || '';
+  const finalRecipient = forWhomToRecipient(finalForWhom, resolvedCategory);
 
   const alternatives = buildAlternatives({
     primaryKind: chosen.kind,
@@ -502,16 +707,29 @@ export function parseEntry(text = '', context = {}) {
   return {
     amount: amtInfo.amount,
     amountMinor: amtInfo.amountMinor,
+    type: chosen.kind,
     kind: chosen.kind,
     direction: kindToDirection(chosen.kind),
     category: resolvedCategory,
     subcategory: chosen.subcategory || '',
-    recipient: chosen.recipient || 'me',
+    forWhom: finalForWhom,
+    recipient: finalRecipient,
     merchant: cleanedNote || resolvedCategory,
     note: cleanedNote || raw,
     rawText: raw,
     date,
     source: context.source || 'telegram',
+    detectedBy,
+    conflict,
+    matchedRule: learnedMatch
+      ? {
+          id: learnedMatch.id || String(learnedMatch._id || ''),
+          keyword: learnedMatch.keyword,
+          kind: learnedMatch.kind,
+          category: learnedMatch.category,
+          forWhom: learnedMatch.forWhom || '',
+        }
+      : null,
     confidence,
     needsClarification,
     alternatives,
@@ -524,8 +742,9 @@ export function inferCategoryAndRecipient(text = '', direction = 'expense', cont
   if (!res) {
     return {
       kind: direction === 'income' ? 'income' : 'expense',
-      category: direction === 'income' ? 'Income' : 'Myself',
+      category: direction === 'income' ? 'Income' : 'Food and drink',
       subcategory: '',
+      forWhom: '',
       recipient: 'me',
       confidence: 0.4,
       needsClarification: true,
@@ -535,15 +754,13 @@ export function inferCategoryAndRecipient(text = '', direction = 'expense', cont
     kind: res.kind,
     category: res.category,
     subcategory: res.subcategory,
+    forWhom: res.forWhom || '',
     recipient: res.recipient,
     confidence: res.confidence,
     needsClarification: res.needsClarification,
   };
 }
 
-/**
- * Detects whether a pasted/forwarded message looks like a Nigerian bank alert (SMS or email).
- */
 export function looksLikeBankAlert(text = '') {
   const raw = String(text || '').trim();
   if (raw.length < 18) return false;
@@ -557,9 +774,6 @@ export function looksLikeBankAlert(text = '') {
   return score >= 3;
 }
 
-/**
- * Parses Nigerian bank SMS or forwarded email alerts cleanly into structured fields.
- */
 export function parseBankAlertText(text = '', context = {}) {
   const raw = String(text || '')
     .replace(/\r\n/g, '\n')
@@ -619,23 +833,27 @@ export function parseBankAlertText(text = '', context = {}) {
 
   const resolvedKind = kind === 'income' ? 'income' : hintParsed?.kind || 'expense';
   const resolvedCat =
-    resolvedKind === 'income' ? 'Income' : hintParsed?.category || 'Myself';
+    resolvedKind === 'income' ? 'Income' : hintParsed?.category || 'Food and drink';
   const confidence = merchant ? hintParsed?.confidence || 0.85 : 0.45;
   const needsClarification = !merchant || Boolean(hintParsed?.needsClarification);
 
   return {
     amount,
     amountMinor: Math.round(amount * 100),
+    type: resolvedKind,
     kind: resolvedKind,
     direction: kindToDirection(resolvedKind),
     category: resolvedCat,
     subcategory: hintParsed?.subcategory || '',
+    forWhom: hintParsed?.forWhom || '',
     recipient: hintParsed?.recipient || 'me',
     merchant: merchant || (resolvedKind === 'income' ? 'Bank credit alert' : 'Bank debit alert'),
     note: merchant ? `Bank alert: ${merchant}` : 'Parsed from bank alert',
     rawText: raw,
     date,
     source: 'parsed',
+    detectedBy: 'keyword',
+    conflict: null,
     confidence,
     needsClarification,
     alternatives: buildAlternatives({
@@ -654,7 +872,10 @@ export function matchCategoryFromReply(replyText = '', categories = []) {
   const lower = normalizeText(replyText);
   if (!lower) return null;
 
-  for (const cat of categories) {
+  const eligible = getEligibleCategories(categories);
+  const pool = eligible.length > 0 ? eligible : categories;
+
+  for (const cat of pool) {
     const name = normalizeText(cat.name || '');
     const slug = normalizeText(cat.slug || '');
     if (lower === name || lower === slug || (name && (name.includes(lower) || lower.includes(name)))) {
@@ -668,8 +889,7 @@ export function matchCategoryFromReply(replyText = '', categories = []) {
     }
   }
 
-  // Match meaningful category name tokens (e.g. "data" -> "Data and airtime", "food" -> "Food and drink")
-  for (const cat of categories) {
+  for (const cat of pool) {
     const tokens = normalizeText(cat.name || '')
       .split(/\s+/)
       .filter((t) => t.length >= 3 && !['and', 'the', 'for'].includes(t));
@@ -684,7 +904,6 @@ export function matchCategoryFromReply(replyText = '', categories = []) {
     }
   }
 
-  // Fall back to shared keyword matching on a stripped subject phrase
   const stripped = lower
     .replace(/^(how\s+much|what\s+did|where\s+did)(\s+i)?(\s+spend)?(\s+on)?/i, '')
     .replace(/\?+$/, '')
@@ -695,6 +914,7 @@ export function matchCategoryFromReply(replyText = '', categories = []) {
       return {
         kind: probed.kind || 'expense',
         category: probed.category,
+        forWhom: probed.forWhom || '',
         recipient: probed.recipient || 'me',
         direction: probed.direction || 'expense',
       };

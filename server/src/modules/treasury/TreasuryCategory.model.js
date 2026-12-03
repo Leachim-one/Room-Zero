@@ -47,6 +47,14 @@ const treasuryCategorySchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    legacy: {
+      type: Boolean,
+      default: false,
+    },
+    hiddenForNewEntries: {
+      type: Boolean,
+      default: false,
+    },
     defaultRecipient: {
       type: String,
       enum: TRANSACTION_RECIPIENTS,

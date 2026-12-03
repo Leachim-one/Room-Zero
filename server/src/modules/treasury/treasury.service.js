@@ -17,9 +17,20 @@ import { TreasuryIncomeQueue } from '../conquest/TreasuryIncomeQueue.model.js';
 import {
   DEFAULT_TREASURY_ACCOUNTS,
   DEFAULT_TREASURY_CATEGORIES,
+  buildCleanTestSeedEntries,
   NIGERIA_INVESTMENT_OPTIONS,
   NIGERIA_BANK_AGGREGATION_RESEARCH,
 } from './treasurySeed.data.js';
+import {
+  LEGACY_CATEGORY_SLUGS,
+  LEGACY_CATEGORY_NAMES,
+  buildUserTaxonomy,
+  normalizeForWhom,
+  mapForWhomToRecipient,
+  mapRecipientToForWhom,
+  isLegacyCategory,
+} from './treasuryTaxonomy.js';
+import { createPreMigrationBackup } from '../migrations/backupDb.js';
 import {
   encryptTreasuryNumber,
   decryptTreasuryNumber,
@@ -102,11 +113,30 @@ export function decryptAccountDoc(doc) {
   };
 }
 
+function decryptEditHistory(enc) {
+  if (!enc) return [];
+  try {
+    const raw = decryptTreasuryText(enc);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export function decryptTransactionDoc(doc) {
   if (!doc) return null;
   const amount = decryptTreasuryNumber(doc.amountEnc);
   const amountMinor = majorToMinor(amount);
   const kind = resolveTxKind(doc);
+  const forWhom =
+    doc.forWhom !== undefined && doc.forWhom !== null
+      ? doc.forWhom
+      : mapRecipientToForWhom(doc.recipient);
+  const isLegacyCat = LEGACY_CATEGORY_NAMES.some(
+    (n) => n.toLowerCase() === String(doc.category || '').trim().toLowerCase()
+  );
   return {
     id: String(doc._id),
     accountId: doc.accountId ? String(doc.accountId) : null,
@@ -115,11 +145,17 @@ export function decryptTransactionDoc(doc) {
     amountMinor,
     currency: doc.currency || 'NGN',
     direction: doc.direction,
+    type: kind,
     kind,
-    category: doc.category,
+    category: doc.category || '',
     subcategory: doc.subcategory || '',
+    forWhom,
     recipient: doc.recipient || 'me',
     reasonTag: doc.reasonTag || 'planned',
+    isLegacyCategory: isLegacyCat,
+    retyped: Boolean(doc.retyped),
+    editHistory: decryptEditHistory(doc.editHistoryEnc),
+    goalId: doc.goalId ? String(doc.goalId) : null,
     note: decryptTreasuryText(doc.noteEnc),
     merchant: decryptTreasuryText(doc.merchantEnc),
     source: doc.source || 'manual',
@@ -160,6 +196,7 @@ export function decryptGoalDoc(doc, todayKey = null) {
             amountMinor: majorToMinor(amt),
             date: c.date,
             note: c.noteEnc ? decryptTreasuryText(c.noteEnc) : '',
+            transactionId: c.transactionId ? String(c.transactionId) : null,
             createdAt: c.createdAt,
           };
         })
@@ -200,31 +237,100 @@ async function fireMotivationSafe(params) {
 }
 
 /**
- * Idempotently seeds accounts, merged 10-category set, default chat/mask state, and family goals.
+ * Auto-archives any legacy category (Myself, Girlfriend, Food and transport) once 0 entries use it.
+ */
+export async function autoArchiveEmptyLegacyCategories(userId) {
+  const legacyCats = await TreasuryCategory.find({
+    userId,
+    slug: { $in: LEGACY_CATEGORY_SLUGS },
+    archived: { $ne: true },
+  }).lean();
+  if (legacyCats.length === 0) return [];
+
+  const counts = await TreasuryTransaction.aggregate([
+    { $match: { userId: new mongoose.Types.ObjectId(String(userId)) } },
+    { $group: { _id: '$category', count: { $sum: 1 } } },
+  ]);
+  const countMap = new Map(counts.map((c) => [String(c._id || '').toLowerCase(), c.count]));
+  const newlyArchived = [];
+
+  for (const cat of legacyCats) {
+    const cnt = countMap.get(String(cat.name || '').toLowerCase()) || 0;
+    if (cnt === 0) {
+      await TreasuryCategory.updateOne(
+        { _id: cat._id },
+        { $set: { archived: true, legacy: true, hiddenForNewEntries: true } }
+      );
+      newlyArchived.push(cat.name);
+    }
+  }
+  return newlyArchived;
+}
+
+/**
+ * Atomically & idempotently seeds accounts, shared taxonomy categories, chat state, and 3 default goals.
+ * Concurrency-safe: uses findOneAndUpdate + upsert bulkWrite so parallel requests NEVER duplicate seed records.
  */
 export async function ensureUserTreasurySeeded(userId) {
   const flags = getTreasuryRuntimeFlags();
-  const [acctCount, existingCats, chatState] = await Promise.all([
-    TreasuryAccount.countDocuments({ userId }),
-    TreasuryCategory.find({ userId }).lean(),
-    TreasuryChatState.findOne({ userId }),
-  ]);
-
-  if (acctCount === 0) {
-    await TreasuryAccount.insertMany(
-      DEFAULT_TREASURY_ACCOUNTS.map((a) => ({
-        userId,
-        name: a.name,
-        type: a.type,
-        currency: a.currency,
-        balanceEnc: encryptTreasuryNumber(a.initialBalance),
-        isDefault: a.isDefault,
-        archived: false,
-      }))
+  let chatState = await TreasuryChatState.findOne({ userId });
+  if (!chatState) {
+    chatState = await TreasuryChatState.findOneAndUpdate(
+      { userId },
+      {
+        $setOnInsert: {
+          userId,
+          savingsRatePct: 25,
+          investmentShareOfSavingsPct: 60,
+          goodDeedsShareOfSavingsPct: 20,
+          nightlySummaryTime: '21:00',
+          missingEntriesPromptTime: '20:30',
+          maskedTelegramAmounts: flags.telegramMaskDefault,
+          neverSendToAi: false,
+          defaultCurrency: 'NGN',
+        },
+      },
+      { upsert: true, new: true }
     );
   }
 
-  // Merge required seed categories without ever duplicating or deleting existing categories
+  const [acctCount, existingCats, goalCount] = await Promise.all([
+    TreasuryAccount.countDocuments({ userId }),
+    TreasuryCategory.find({ userId }).lean(),
+    TreasuryGoal.countDocuments({ userId }),
+  ]);
+
+  if (acctCount === 0 && !chatState?.accountsSeededAt) {
+    const claimedAccts = await TreasuryChatState.findOneAndUpdate(
+      { userId, accountsSeededAt: null },
+      { $set: { accountsSeededAt: new Date() } },
+      { new: true }
+    );
+    if (claimedAccts) {
+      await TreasuryAccount.bulkWrite(
+        DEFAULT_TREASURY_ACCOUNTS.map((a) => ({
+          updateOne: {
+            filter: { userId, name: a.name },
+            update: {
+              $setOnInsert: {
+                userId,
+                name: a.name,
+                type: a.type,
+                currency: a.currency,
+                balanceEnc: encryptTreasuryNumber(a.initialBalance),
+                isDefault: a.isDefault,
+                archived: false,
+              },
+            },
+            upsert: true,
+          },
+        })),
+        { ordered: false }
+      ).catch(() => {});
+    }
+  }
+
+  // Merge taxonomy categories without ever duplicating or overwriting user-edited ones
   const existingBySlug = new Map(existingCats.map((c) => [c.slug, c]));
   const existingByName = new Map(existingCats.map((c) => [normalizeText(c.name), c]));
   const bulkCatOps = [];
@@ -244,7 +350,9 @@ export async function ensureUserTreasurySeeded(userId) {
               defaultKind: def.defaultKind,
               icon: def.icon,
               color: def.color,
-              archived: Boolean(def.archived),
+              archived: def.legacy ? true : Boolean(def.archived),
+              legacy: Boolean(def.legacy),
+              hiddenForNewEntries: Boolean(def.hiddenForNewEntries),
               defaultRecipient: def.defaultRecipient,
               subcategories: def.subcategories,
               isDefault: true,
@@ -254,7 +362,7 @@ export async function ensureUserTreasurySeeded(userId) {
           upsert: true,
         },
       });
-    } else if (!match.defaultKind || !match.icon || !match.color) {
+    } else if (!match.defaultKind || !match.icon || !match.color || (def.legacy && !match.legacy)) {
       bulkCatOps.push({
         updateOne: {
           filter: { _id: match._id },
@@ -263,6 +371,11 @@ export async function ensureUserTreasurySeeded(userId) {
               defaultKind: match.defaultKind || def.defaultKind,
               icon: match.icon || def.icon,
               color: match.color || def.color,
+              legacy: Boolean(def.legacy || match.legacy),
+              hiddenForNewEntries:
+                typeof match.hiddenForNewEntries === 'boolean'
+                  ? match.hiddenForNewEntries
+                  : Boolean(def.hiddenForNewEntries),
               archived: typeof match.archived === 'boolean' ? match.archived : Boolean(def.archived),
             },
           },
@@ -274,63 +387,72 @@ export async function ensureUserTreasurySeeded(userId) {
     await TreasuryCategory.bulkWrite(bulkCatOps, { ordered: false }).catch(() => {});
   }
 
-  if (!chatState) {
-    await TreasuryChatState.findOneAndUpdate(
-      { userId },
-      {
-        $setOnInsert: {
-          userId,
-          savingsRatePct: 25,
-          investmentShareOfSavingsPct: 60,
-          goodDeedsShareOfSavingsPct: 20,
-          nightlySummaryTime: '21:00',
-          missingEntriesPromptTime: '20:30',
-          maskedTelegramAmounts: flags.telegramMaskDefault,
-          neverSendToAi: false,
-          defaultCurrency: 'NGN',
-        },
-      },
-      { upsert: true, new: true }
+  if (goalCount === 0 && !chatState?.goalsSeededAt) {
+    const claimedGoals = await TreasuryChatState.findOneAndUpdate(
+      { userId, goalsSeededAt: null },
+      { $set: { goalsSeededAt: new Date() } },
+      { new: true }
     );
-  }
-
-  const goalCount = await TreasuryGoal.countDocuments({ userId });
-  if (goalCount === 0) {
-    await TreasuryGoal.insertMany([
-      {
-        userId,
-        name: "Dad's comfort and retirement",
-        kind: 'family',
-        targetEnc: encryptTreasuryNumber(2000000),
-        currentEnc: encryptTreasuryNumber(0),
-        savingsPctOfIncome: 10,
-        noteEnc: encryptTreasuryText('Step by step so Dad can finally rest.'),
-        status: 'active',
-      },
-      {
-        userId,
-        name: 'Home and kitchen upgrade',
-        kind: 'family',
-        targetEnc: encryptTreasuryNumber(500000),
-        currentEnc: encryptTreasuryNumber(0),
-        savingsPctOfIncome: 5,
-        noteEnc: encryptTreasuryText('Fridge, stove, plates, and home comfort.'),
-        status: 'active',
-      },
-      {
-        userId,
-        name: 'Reliable car fund',
-        kind: 'family',
-        targetEnc: encryptTreasuryNumber(3500000),
-        currentEnc: encryptTreasuryNumber(0),
-        savingsPctOfIncome: 10,
-        noteEnc: encryptTreasuryText('Retire the old car with a dependable ride.'),
-        status: 'active',
-      },
-    ]);
+    if (claimedGoals) {
+      const seedGoals = [
+        {
+          name: "Dad's comfort and retirement",
+          kind: 'family',
+          targetEnc: encryptTreasuryNumber(2000000),
+          currentEnc: encryptTreasuryNumber(0),
+          savingsPctOfIncome: 10,
+          noteEnc: encryptTreasuryText('Step by step so Dad can finally rest.'),
+        },
+        {
+          name: 'Home and kitchen upgrade',
+          kind: 'family',
+          targetEnc: encryptTreasuryNumber(500000),
+          currentEnc: encryptTreasuryNumber(0),
+          savingsPctOfIncome: 5,
+          noteEnc: encryptTreasuryText('Fridge, stove, plates, and home comfort.'),
+        },
+        {
+          name: 'Reliable car fund',
+          kind: 'family',
+          targetEnc: encryptTreasuryNumber(3500000),
+          currentEnc: encryptTreasuryNumber(0),
+          savingsPctOfIncome: 10,
+          noteEnc: encryptTreasuryText('Retire the old car with a dependable ride.'),
+        },
+      ];
+      await TreasuryGoal.bulkWrite(
+        seedGoals.map((g) => ({
+          updateOne: {
+            filter: { userId, name: g.name },
+            update: {
+              $setOnInsert: {
+                userId,
+                name: g.name,
+                kind: g.kind,
+                targetEnc: g.targetEnc,
+                currentEnc: g.currentEnc,
+                savingsPctOfIncome: g.savingsPctOfIncome,
+                noteEnc: g.noteEnc,
+                status: 'active',
+              },
+            },
+            upsert: true,
+          },
+        })),
+        { ordered: false }
+      ).catch(() => {});
+    }
   }
 
   await syncQueuedConquestIncome(userId);
+}
+
+export async function getUserTreasuryTaxonomy(userId) {
+  await ensureUserTreasurySeeded(userId);
+  const categories = await TreasuryCategory.find({ userId })
+    .sort({ sortOrder: 1, name: 1 })
+    .lean();
+  return buildUserTaxonomy(categories);
 }
 
 /**
@@ -399,7 +521,8 @@ export async function getUserParserContext(userId, { now = new Date() } = {}) {
     const key = normalizeNoteKey(noteText);
     if (!key) continue;
     const kind = resolveTxKind(doc);
-    const sig = `${kind}|${doc.category}|${doc.recipient || 'me'}`;
+    const fw = doc.forWhom || '';
+    const sig = `${kind}|${doc.category || ''}|${fw}|${doc.recipient || 'me'}`;
     if (!freqMap.has(key)) freqMap.set(key, new Map());
     const bucket = freqMap.get(key);
     bucket.set(sig, (bucket.get(sig) || 0) + 1);
@@ -416,8 +539,8 @@ export async function getUserParserContext(userId, { now = new Date() } = {}) {
       }
     }
     if (bestSig) {
-      const [kind, category, recipient] = bestSig.split('|');
-      historyMap[noteKey] = { kind, category, recipient, count: bestCount };
+      const [kind, category, forWhom, recipient] = bestSig.split('|');
+      historyMap[noteKey] = { kind, category, forWhom, recipient, count: bestCount };
     }
   }
 
@@ -430,31 +553,80 @@ export async function parseUserTreasuryText(userId, text, { source = 'manual', n
   return parseEntry(text, { ...ctx, source });
 }
 
-export async function upsertParserRuleForUser(userId, { keyword, kind = 'expense', category }) {
+export async function upsertParserRuleForUser(
+  userId,
+  { ruleId = null, keyword, kind = 'expense', category = '', forWhom = '' }
+) {
   const normalizedKeyword = normalizeNoteKey(keyword);
-  if (!normalizedKeyword || normalizedKeyword.length < 2 || !category) return null;
+  if (!normalizedKeyword || normalizedKeyword.length < 2) return null;
+  const cleanKind = TRANSACTION_KINDS.includes(kind) ? kind : 'expense';
+  const cleanCategory = String(category || '').trim().slice(0, 80);
+  const cleanForWhom = normalizeForWhom(forWhom || '');
+  const nowDate = new Date();
 
-  const doc = await TreasuryParserRule.findOneAndUpdate(
-    { userId, normalizedKeyword },
-    {
-      $set: {
-        keyword: String(keyword).trim().slice(0, 80),
-        normalizedKeyword,
-        kind: TRANSACTION_KINDS.includes(kind) ? kind : 'expense',
-        category: String(category).trim().slice(0, 80),
+  let doc = null;
+  if (ruleId && mongoose.isValidObjectId(String(ruleId))) {
+    const existingById = await TreasuryParserRule.findOne({ _id: ruleId, userId });
+    if (!existingById) throw ApiError.notFound('Learned mapping rule not found.');
+    const duplicateKey = await TreasuryParserRule.findOne({
+      userId,
+      normalizedKeyword,
+      _id: { $ne: existingById._id },
+    });
+    if (duplicateKey) {
+      await TreasuryParserRule.deleteOne({ _id: existingById._id });
+      doc = await TreasuryParserRule.findOneAndUpdate(
+        { _id: duplicateKey._id },
+        {
+          $set: {
+            keyword: normalizedKeyword,
+            normalizedKeyword,
+            kind: cleanKind,
+            category: cleanCategory,
+            forWhom: cleanForWhom,
+            lastUsedAt: nowDate,
+          },
+        },
+        { new: true }
+      );
+    } else {
+      existingById.keyword = normalizedKeyword;
+      existingById.normalizedKeyword = normalizedKeyword;
+      existingById.kind = cleanKind;
+      existingById.category = cleanCategory;
+      existingById.forWhom = cleanForWhom;
+      existingById.lastUsedAt = nowDate;
+      await existingById.save();
+      doc = existingById;
+    }
+  } else {
+    doc = await TreasuryParserRule.findOneAndUpdate(
+      { userId, normalizedKeyword },
+      {
+        $set: {
+          keyword: normalizedKeyword,
+          normalizedKeyword,
+          kind: cleanKind,
+          category: cleanCategory,
+          forWhom: cleanForWhom,
+          lastUsedAt: nowDate,
+        },
+        $inc: { hitCount: 1 },
+        $setOnInsert: { userId },
       },
-      $inc: { hitCount: 1 },
-      $setOnInsert: { userId },
-    },
-    { upsert: true, new: true }
-  );
+      { upsert: true, new: true }
+    );
+  }
+
   return {
     id: String(doc._id),
     keyword: doc.keyword,
     normalizedKeyword: doc.normalizedKeyword,
     kind: doc.kind,
     category: doc.category,
+    forWhom: doc.forWhom || '',
     hitCount: doc.hitCount,
+    lastUsedAt: doc.lastUsedAt || doc.updatedAt,
     updatedAt: doc.updatedAt,
   };
 }
@@ -479,15 +651,21 @@ export async function createTreasuryTransaction(userId, payload = {}, { now = ne
   }
 
   const dateKey = payload.date && DATE_KEY_REGEX.test(payload.date) ? payload.date : todayKey;
+  const hasExplicitEmptyCat = payload.category === '';
   const preliminaryCategory = String(payload.category || '').trim();
-  const kind = TRANSACTION_KINDS.includes(payload.kind)
-    ? payload.kind
+  const rawType = payload.type || payload.kind;
+  const kind = TRANSACTION_KINDS.includes(rawType)
+    ? rawType
     : resolveTxKind({ direction: payload.direction, category: preliminaryCategory });
 
   const direction = TRANSACTION_DIRECTIONS.includes(payload.direction)
-    ? payload.direction === 'income' || kind === 'income'
+    ? kind === 'income'
       ? 'income'
-      : payload.direction
+      : kind === 'expense'
+      ? payload.direction === 'income'
+        ? 'expense'
+        : payload.direction
+      : 'transfer'
     : kindToDirection(kind);
 
   const defaultCatForKind =
@@ -497,18 +675,17 @@ export async function createTreasuryTransaction(userId, payload = {}, { now = ne
       ? 'Investments'
       : kind === 'savings'
       ? 'Savings'
-      : 'Myself';
-  const category = preliminaryCategory || defaultCatForKind;
+      : kind === 'transfer'
+      ? 'Transfer'
+      : 'Food and drink';
+  const category = hasExplicitEmptyCat ? '' : preliminaryCategory || defaultCatForKind;
   const subcategory = String(payload.subcategory || '').trim();
+  const forWhom = normalizeForWhom(
+    payload.forWhom !== undefined ? payload.forWhom : mapRecipientToForWhom(payload.recipient)
+  );
   const recipient = TRANSACTION_RECIPIENTS.includes(payload.recipient)
     ? payload.recipient
-    : category === 'Girlfriend'
-    ? 'girlfriend'
-    : category === 'Responsibilities'
-    ? 'responsibilities'
-    : category === 'Others and gifts' || category === 'Good deeds'
-    ? 'others'
-    : 'me';
+    : mapForWhomToRecipient(forWhom, category);
   const source = TRANSACTION_SOURCES.includes(payload.source) ? payload.source : 'manual';
 
   let accountId = payload.accountId || null;
@@ -529,8 +706,12 @@ export async function createTreasuryTransaction(userId, payload = {}, { now = ne
       kind,
       category,
       subcategory,
+      forWhom,
       recipient,
       reasonTag: payload.reasonTag || 'planned',
+      retyped: false,
+      editHistoryEnc: '',
+      goalId: payload.goalId && mongoose.isValidObjectId(String(payload.goalId)) ? payload.goalId : null,
       noteEnc: encryptTreasuryText(payload.note || ''),
       merchantEnc: encryptTreasuryText(payload.merchant || ''),
       source,
@@ -552,11 +733,18 @@ export async function createTreasuryTransaction(userId, payload = {}, { now = ne
     throw err;
   }
 
-  if (payload.learnMapping && (payload.learnKeyword || payload.note)) {
+  // Record rule hit timestamps cleanly if a rule was confirmed, or create/update rule ONLY when explicitly opted in
+  if (payload.matchedRuleId && mongoose.isValidObjectId(String(payload.matchedRuleId))) {
+    await TreasuryParserRule.updateOne(
+      { _id: payload.matchedRuleId, userId },
+      { $set: { lastUsedAt: new Date(now) }, $inc: { hitCount: 1 } }
+    ).catch(() => {});
+  } else if (payload.learnMapping && (payload.learnKeyword || payload.note)) {
     await upsertParserRuleForUser(userId, {
       keyword: payload.learnKeyword || payload.note,
       kind,
-      category,
+      category: category || defaultCatForKind,
+      forWhom,
     }).catch(() => {});
   }
 
@@ -569,33 +757,71 @@ export async function createTreasuryTransaction(userId, payload = {}, { now = ne
   return decryptTransactionDoc(doc.toJSON());
 }
 
-export async function updateTreasuryTransaction(userId, txId, updates = {}) {
+export async function updateTreasuryTransaction(userId, txId, updates = {}, { now = new Date() } = {}) {
   if (!mongoose.isValidObjectId(String(txId))) {
     throw ApiError.badRequest('Invalid transaction ID.');
   }
   const doc = await TreasuryTransaction.findOne({ _id: txId, userId });
   if (!doc) throw ApiError.notFound('Transaction not found.');
 
+  const oldKind = resolveTxKind(doc);
+  const oldCategory = doc.category || '';
+  const oldForWhom = doc.forWhom || '';
+  const oldAmount = decryptTreasuryNumber(doc.amountEnc);
+  const changes = [];
+
   if (updates.amount !== undefined) {
     const amt = Number(updates.amount);
     if (!Number.isFinite(amt) || amt <= 0) {
       throw ApiError.badRequest('Amount must be positive.');
     }
-    doc.amountEnc = encryptTreasuryNumber(amt);
+    if (amt !== oldAmount) {
+      changes.push({ field: 'amount', from: oldAmount, to: amt });
+      doc.amountEnc = encryptTreasuryNumber(amt);
+    }
   }
-  if (updates.date && DATE_KEY_REGEX.test(updates.date)) doc.date = updates.date;
-  if (updates.kind && TRANSACTION_KINDS.includes(updates.kind)) {
-    doc.kind = updates.kind;
-    doc.direction = kindToDirection(updates.kind);
+  if (updates.date && DATE_KEY_REGEX.test(updates.date) && updates.date !== doc.date) {
+    changes.push({ field: 'date', from: doc.date, to: updates.date });
+    doc.date = updates.date;
+  }
+
+  const nextTypeInput = updates.type || updates.kind;
+  let retypedNow = false;
+  if (nextTypeInput && TRANSACTION_KINDS.includes(nextTypeInput)) {
+    if (nextTypeInput !== oldKind) {
+      retypedNow = true;
+      changes.push({ field: 'type', from: oldKind, to: nextTypeInput });
+    }
+    doc.kind = nextTypeInput;
+    doc.direction = kindToDirection(nextTypeInput);
   } else if (updates.direction && TRANSACTION_DIRECTIONS.includes(updates.direction)) {
     doc.direction = updates.direction;
-    if (updates.direction === 'income') doc.kind = 'income';
+    if (updates.direction === 'income' && oldKind !== 'income') {
+      retypedNow = true;
+      changes.push({ field: 'type', from: oldKind, to: 'income' });
+      doc.kind = 'income';
+    }
   }
-  if (typeof updates.category === 'string' && updates.category.trim()) {
-    doc.category = updates.category.trim();
+
+  if (typeof updates.category === 'string') {
+    const trimmedCat = updates.category.trim();
+    if (trimmedCat !== oldCategory) {
+      changes.push({ field: 'category', from: oldCategory, to: trimmedCat });
+    }
+    doc.category = trimmedCat;
   }
   if (typeof updates.subcategory === 'string') {
     doc.subcategory = updates.subcategory.trim();
+  }
+  if (updates.forWhom !== undefined) {
+    const nextFw = normalizeForWhom(updates.forWhom);
+    if (nextFw !== oldForWhom) {
+      changes.push({ field: 'forWhom', from: oldForWhom, to: nextFw });
+    }
+    doc.forWhom = nextFw;
+    if (!updates.recipient) {
+      doc.recipient = mapForWhomToRecipient(nextFw, doc.category);
+    }
   }
   if (updates.recipient && TRANSACTION_RECIPIENTS.includes(updates.recipient)) {
     doc.recipient = updates.recipient;
@@ -610,9 +836,30 @@ export async function updateTreasuryTransaction(userId, txId, updates = {}) {
     doc.needsClarification = updates.needsClarification;
   }
 
+  if (retypedNow) {
+    doc.retyped = updates.clearRetypedFlag === true ? false : true;
+  } else if (updates.clearRetypedFlag === true) {
+    doc.retyped = false;
+  }
+
+  if (changes.length > 0) {
+    const history = decryptEditHistory(doc.editHistoryEnc);
+    const finalAmt = decryptTreasuryNumber(doc.amountEnc);
+    history.push({
+      at: new Date(now).toISOString(),
+      amount: finalAmt,
+      previousType: oldKind,
+      nextType: resolveTxKind(doc),
+      changes,
+      reason: String(updates.editReason || (retypedNow ? 'Manual re-type' : 'Manual edit')).slice(0, 120),
+    });
+    doc.editHistoryEnc = encryptTreasuryText(JSON.stringify(history));
+  }
+
   await doc.save();
 
-  if (updates.learnMapping) {
+  // Guardrail: Re-typing MUST NEVER teach a learned mapping unless explicitly requested (updates.learnMapping === true)
+  if (updates.learnMapping === true) {
     const currentNote = decryptTreasuryText(doc.noteEnc);
     const kw = updates.learnKeyword || currentNote;
     if (kw) {
@@ -620,9 +867,12 @@ export async function updateTreasuryTransaction(userId, txId, updates = {}) {
         keyword: kw,
         kind: resolveTxKind(doc),
         category: doc.category,
+        forWhom: doc.forWhom || '',
       }).catch(() => {});
     }
   }
+
+  await autoArchiveEmptyLegacyCategories(userId).catch(() => {});
 
   return decryptTransactionDoc(doc.toJSON());
 }
@@ -633,33 +883,17 @@ export async function bulkUpdateTreasuryTransactions(userId, { ids = [], updates
     throw ApiError.badRequest('Select at least one valid transaction to update.');
   }
 
-  const setObj = {};
-  if (updates.kind && TRANSACTION_KINDS.includes(updates.kind)) {
-    setObj.kind = updates.kind;
-    setObj.direction = kindToDirection(updates.kind);
+  const docs = await TreasuryTransaction.find({ _id: { $in: validIds }, userId });
+  let modifiedCount = 0;
+  for (const doc of docs) {
+    await updateTreasuryTransaction(userId, doc._id, {
+      ...updates,
+      learnMapping: false,
+      editReason: 'Bulk update',
+    });
+    modifiedCount += 1;
   }
-  if (typeof updates.category === 'string' && updates.category.trim()) {
-    setObj.category = updates.category.trim();
-    if (!updates.recipient) {
-      if (setObj.category === 'Girlfriend') setObj.recipient = 'girlfriend';
-      else if (setObj.category === 'Responsibilities') setObj.recipient = 'responsibilities';
-      else if (setObj.category === 'Others and gifts' || setObj.category === 'Good deeds')
-        setObj.recipient = 'others';
-      else setObj.recipient = 'me';
-    }
-  }
-  if (updates.recipient && TRANSACTION_RECIPIENTS.includes(updates.recipient)) {
-    setObj.recipient = updates.recipient;
-  }
-  if (Object.keys(setObj).length === 0) {
-    throw ApiError.badRequest('No valid updates provided for bulk edit.');
-  }
-
-  const res = await TreasuryTransaction.updateMany(
-    { _id: { $in: validIds }, userId },
-    { $set: setObj }
-  );
-  return { modifiedCount: res.modifiedCount || 0 };
+  return { modifiedCount };
 }
 
 export async function deleteTreasuryTransaction(userId, txId) {
@@ -668,6 +902,7 @@ export async function deleteTreasuryTransaction(userId, txId) {
   }
   const deleted = await TreasuryTransaction.findOneAndDelete({ _id: txId, userId });
   if (!deleted) throw ApiError.notFound('Transaction not found.');
+  await autoArchiveEmptyLegacyCategories(userId).catch(() => {});
   return { deletedId: String(deleted._id), deleted: decryptTransactionDoc(deleted.toJSON()) };
 }
 
@@ -798,6 +1033,286 @@ export async function listTreasuryTransactionsFiltered(userId, filters = {}) {
 export async function listTreasuryTransactions(userId, filters = {}) {
   const res = await listTreasuryTransactionsFiltered(userId, filters);
   return res.transactions;
+}
+
+function buildMonthLabel(dateKey = '2026-12-01') {
+  const m = String(dateKey || '').match(/^(\d{4})-(\d{2})/);
+  if (!m) return '';
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(dt);
+}
+
+function computeDelta(curr, prev, hasPrevBaseline) {
+  const diff = Number((Number(curr || 0) - Number(prev || 0)).toFixed(2));
+  const pct =
+    hasPrevBaseline && Math.abs(Number(prev || 0)) > 0
+      ? Math.round((diff / Math.abs(Number(prev))) * 100)
+      : null;
+  return { diff, pct, hasBaseline: hasPrevBaseline };
+}
+
+/**
+ * Pure detector for suspicious, inconsistent, re-typed, or legacy-category entries and polluted rules.
+ * Never mutates data — outputs explicit suggestions for user review and approval.
+ */
+export function buildReviewQueue(transactions = [], parserRules = [], categories = []) {
+  const flaggedTransactions = [];
+  const incomeCats = new Set(['income', 'salary', 'freelance', 'gift', 'gain', 'other']);
+  const savingCats = new Set(['savings']);
+  const investCats = new Set(['investments']);
+
+  for (const tx of transactions) {
+    const kind = tx.kind || resolveTxKind(tx);
+    const cat = String(tx.category || '').trim();
+    const catLow = cat.toLowerCase();
+    const note = String(tx.note || tx.merchant || '').trim();
+    const reasons = [];
+
+    const legacyCat = LEGACY_CATEGORY_NAMES.some((n) => n.toLowerCase() === catLow);
+    if (tx.retyped) {
+      reasons.push('Type was manually changed after logging');
+    }
+    if (legacyCat) {
+      reasons.push(`Uses legacy category "${cat}"`);
+    }
+
+    const parsedProbe = parseEntry(`${tx.amount || 100} ${note}`, {
+      categories,
+      skipBankAlertCheck: true,
+    });
+
+    if (kind === 'income' && !incomeCats.has(catLow) && cat !== '') {
+      reasons.push(`Income entry placed under "${cat}" category`);
+    } else if ((kind === 'savings' || kind === 'investment') && catLow && !savingCats.has(catLow) && !investCats.has(catLow)) {
+      reasons.push(`${kind === 'savings' ? 'Savings' : 'Investment'} entry placed under "${cat}"`);
+    } else if (
+      (kind === 'savings' || kind === 'investment') &&
+      /\b(income|salary|retainer|freelance|earned|gain|dividend|dinner|lunch|food|girlfriend|gf|transport|uber|bolt|haircut|data|airtime)\b/i.test(note)
+    ) {
+      reasons.push(`Type "${kind}" conflicts with note "${note}"`);
+    } else if (kind === 'expense' && (incomeCats.has(catLow) || savingCats.has(catLow) || investCats.has(catLow))) {
+      reasons.push(`Expense entry placed under "${cat}"`);
+    }
+
+    if (reasons.length === 0) continue;
+
+    // Suggest fix without mutating automatically
+    let suggestedType = kind;
+    let suggestedCategory = cat;
+    let suggestedForWhom = tx.forWhom || '';
+
+    if (/\b(income|salary|retainer|freelance|earned|wage|stipend)\b/i.test(note)) {
+      suggestedType = 'income';
+      suggestedCategory = parsedProbe?.category && incomeCats.has(parsedProbe.category.toLowerCase()) ? parsedProbe.category : 'Salary';
+      suggestedForWhom = '';
+    } else if (/\b(money\s+gain|gain|dividend|refund|bonus)\b/i.test(note) && kind === 'income') {
+      suggestedType = 'income';
+      suggestedCategory = 'Gain';
+      suggestedForWhom = '';
+    } else if (kind === 'income') {
+      suggestedType = 'income';
+      suggestedCategory = incomeCats.has(catLow) ? cat : 'Gain';
+    } else if (catLow === 'girlfriend') {
+      suggestedType = 'expense';
+      suggestedForWhom = 'girlfriend';
+      suggestedCategory = parsedProbe?.kind === 'expense' && parsedProbe?.category ? parsedProbe.category : 'Food and drink';
+    } else if (catLow === 'myself') {
+      suggestedType = 'expense';
+      suggestedForWhom = 'myself';
+      suggestedCategory = parsedProbe?.kind === 'expense' && parsedProbe?.category ? parsedProbe.category : 'Personal';
+    } else if (catLow === 'food and transport') {
+      suggestedType = kind === 'income' ? 'income' : 'expense';
+      if (suggestedType === 'income') {
+        suggestedCategory = 'Gain';
+      } else {
+        suggestedCategory = /\b(transport|uber|bolt|bus|fuel|fare|keke|danfo|taxi|bike)\b/i.test(note)
+          ? 'Transport'
+          : 'Food and drink';
+      }
+    } else if (parsedProbe && !parsedProbe.needsClarification) {
+      suggestedType = parsedProbe.kind || kind;
+      suggestedCategory = parsedProbe.category || cat;
+      suggestedForWhom = parsedProbe.forWhom || suggestedForWhom;
+    }
+
+    flaggedTransactions.push({
+      ...tx,
+      reasons,
+      suggestion: {
+        type: suggestedType,
+        category: suggestedCategory,
+        forWhom: suggestedForWhom,
+      },
+    });
+  }
+
+  const flaggedRules = [];
+  for (const r of parserRules) {
+    const reasons = [];
+    const rawKw = String(r.keyword || r.normalizedKeyword || '').trim();
+    const cleanedKey = normalizeNoteKey(rawKw);
+    const ruleCatLow = String(r.category || '').trim().toLowerCase();
+    if (/\d/.test(rawKw) || /\d/.test(String(r.normalizedKeyword || ''))) {
+      reasons.push('Mapping keyword includes an amount/number');
+    }
+    if (LEGACY_CATEGORY_NAMES.some((n) => n.toLowerCase() === ruleCatLow)) {
+      reasons.push(`Mapping points to legacy category "${r.category}"`);
+    }
+    const probe = parseEntry(`100 ${cleanedKey || rawKw}`, {
+      categories,
+      skipBankAlertCheck: true,
+    });
+    if (probe && !probe.needsClarification && probe.kind !== r.kind) {
+      reasons.push(`Mapping type "${r.kind}" looks inconsistent with "${cleanedKey || rawKw}"`);
+    }
+    if (reasons.length === 0) continue;
+
+    let sugKind = probe && !probe.needsClarification ? probe.kind : r.kind;
+    let sugCat = probe && !probe.needsClarification ? probe.category : r.category;
+    let sugForWhom = r.forWhom || probe?.forWhom || '';
+    if (ruleCatLow === 'girlfriend') {
+      sugKind = 'expense';
+      sugForWhom = 'girlfriend';
+      sugCat = probe?.kind === 'expense' ? probe.category : 'Food and drink';
+    } else if (ruleCatLow === 'myself') {
+      sugKind = 'expense';
+      sugForWhom = 'myself';
+      sugCat = 'Personal';
+    }
+
+    flaggedRules.push({
+      id: r.id || String(r._id || ''),
+      keyword: r.keyword,
+      normalizedKeyword: r.normalizedKeyword,
+      kind: r.kind,
+      category: r.category,
+      forWhom: r.forWhom || '',
+      hitCount: r.hitCount || 0,
+      lastUsedAt: r.lastUsedAt || r.updatedAt || null,
+      reasons,
+      suggestion: {
+        keyword: cleanedKey || rawKw,
+        kind: sugKind,
+        category: sugCat,
+        forWhom: sugForWhom,
+      },
+    });
+  }
+
+  return {
+    flaggedTransactions,
+    flaggedRules,
+    summary: {
+      flaggedTxCount: flaggedTransactions.length,
+      flaggedRuleCount: flaggedRules.length,
+      totalFlagged: flaggedTransactions.length + flaggedRules.length,
+    },
+  };
+}
+
+export async function getReviewEntries(userId) {
+  await ensureUserTreasurySeeded(userId);
+  const [txDocs, ruleDocs, categories] = await Promise.all([
+    TreasuryTransaction.find({ userId }).sort({ date: -1, createdAt: -1 }).limit(1000).lean(),
+    TreasuryParserRule.find({ userId }).sort({ hitCount: -1, updatedAt: -1 }).lean(),
+    TreasuryCategory.find({ userId }).sort({ sortOrder: 1, name: 1 }).lean(),
+  ]);
+  const allTx = txDocs.map(decryptTransactionDoc);
+  const rules = ruleDocs.map((r) => ({
+    id: String(r._id),
+    keyword: r.keyword,
+    normalizedKeyword: r.normalizedKeyword,
+    kind: r.kind,
+    category: r.category,
+    forWhom: r.forWhom || '',
+    hitCount: r.hitCount,
+    lastUsedAt: r.lastUsedAt || r.updatedAt,
+  }));
+  return buildReviewQueue(allTx, rules, categories);
+}
+
+export async function applyReviewFixes(userId, { transactionFixes = [], ruleFixes = [] } = {}) {
+  await ensureUserTreasurySeeded(userId);
+  let updatedTransactions = 0;
+  let updatedRules = 0;
+
+  for (const fix of transactionFixes) {
+    if (!fix?.id || !mongoose.isValidObjectId(String(fix.id))) continue;
+    await updateTreasuryTransaction(userId, fix.id, {
+      ...(fix.type || fix.kind ? { type: fix.type || fix.kind } : {}),
+      ...(fix.category !== undefined ? { category: fix.category } : {}),
+      ...(fix.forWhom !== undefined ? { forWhom: fix.forWhom } : {}),
+      clearRetypedFlag: true,
+      editReason: 'Approved in Review entries',
+      learnMapping: Boolean(fix.learnMapping),
+    });
+    updatedTransactions += 1;
+  }
+
+  for (const rfix of ruleFixes) {
+    if (!rfix?.id || !mongoose.isValidObjectId(String(rfix.id))) continue;
+    if (rfix.delete) {
+      await TreasuryParserRule.deleteOne({ _id: rfix.id, userId });
+      updatedRules += 1;
+    } else if (rfix.keyword) {
+      await upsertParserRuleForUser(userId, {
+        ruleId: rfix.id,
+        keyword: rfix.keyword,
+        kind: rfix.kind || rfix.type || 'expense',
+        category: rfix.category || '',
+        forWhom: rfix.forWhom || '',
+      });
+      updatedRules += 1;
+    }
+  }
+
+  const newlyArchivedCategories = await autoArchiveEmptyLegacyCategories(userId);
+  return { updatedTransactions, updatedRules, newlyArchivedCategories };
+}
+
+export async function resetTreasuryTestData(
+  userId,
+  { confirmation, seedFixture = 'empty' } = {},
+  { now = new Date() } = {}
+) {
+  if (confirmation !== 'RESET') {
+    throw ApiError.badRequest('Type RESET exactly to reset test data.');
+  }
+  const { backupDir } = await createPreMigrationBackup({
+    targetCollections: ['transactions', 'goals', 'budgets', 'treasury_parser_rules', 'accounts', 'categories'],
+    label: `reset_test_${String(userId).slice(-6)}`,
+    includeInventory: false,
+    filter: { userId },
+  });
+
+  await deleteAllTreasuryDataForUser(userId);
+  await ensureUserTreasurySeeded(userId);
+
+  let seededCount = 0;
+  if (seedFixture === 'clean') {
+    const todayKey = await getUserTodayKey(userId, now);
+    const entries = buildCleanTestSeedEntries(todayKey);
+    await Promise.all(
+      entries.map((item) =>
+        createTreasuryTransaction(userId, {
+          amount: item.amount,
+          kind: item.kind,
+          category: item.category,
+          forWhom: item.forWhom,
+          note: item.note,
+          date: item.date,
+          source: 'import',
+        })
+      )
+    );
+    seededCount = entries.length;
+  }
+
+  return { reset: true, backupDir, seedFixture, seededCount };
 }
 
 export async function getTreasuryOverview(
@@ -932,12 +1447,36 @@ export async function getTreasuryOverview(
     entries: investmentEntries.slice(0, 100),
   };
 
+  const monthLabel = buildMonthLabel(todayKey);
+  const prevMonthLabel = buildMonthLabel(`${prevMonthPrefix}-01`);
+  const hasPrevBaseline = prevMonthMetrics.transactionCount > 0;
+  const momDeltas = {
+    earned: computeDelta(monthMetrics.totalIncome, prevMonthMetrics.totalIncome, hasPrevBaseline),
+    spent: computeDelta(monthMetrics.totalExpense, prevMonthMetrics.totalExpense, hasPrevBaseline),
+    invested: computeDelta(monthMetrics.totalInvested, prevMonthMetrics.totalInvested, hasPrevBaseline),
+    saved: computeDelta(monthMetrics.totalSaved, prevMonthMetrics.totalSaved, hasPrevBaseline),
+    unallocated: computeDelta(monthMetrics.unallocated, prevMonthMetrics.unallocated, hasPrevBaseline),
+  };
+
+  const taxonomy = buildUserTaxonomy(categories);
+  const formattedRules = parserRules.map((r) => ({
+    id: String(r._id),
+    keyword: r.keyword,
+    normalizedKeyword: r.normalizedKeyword,
+    kind: r.kind,
+    category: r.category,
+    forWhom: r.forWhom || '',
+    hitCount: r.hitCount,
+    lastUsedAt: r.lastUsedAt || r.updatedAt,
+  }));
+  const reviewQueue = buildReviewQueue(allTx, formattedRules, categories);
+
   // History map for client-side live quick-log suggestions
   const freqMap = new Map();
   for (const t of allTx.slice(0, 300)) {
     const key = normalizeNoteKey(t.note || t.merchant);
     if (!key) continue;
-    const sig = `${t.kind}|${t.category}|${t.recipient || 'me'}`;
+    const sig = `${t.kind}|${t.category}|${t.forWhom || ''}|${t.recipient || 'me'}`;
     if (!freqMap.has(key)) freqMap.set(key, new Map());
     const b = freqMap.get(key);
     b.set(sig, (b.get(sig) || 0) + 1);
@@ -953,8 +1492,8 @@ export async function getTreasuryOverview(
       }
     }
     if (bestSig) {
-      const [hk, hcat, hrec] = bestSig.split('|');
-      historyMap[k] = { kind: hk, category: hcat, recipient: hrec, count: bestCnt };
+      const [hk, hcat, hfw, hrec] = bestSig.split('|');
+      historyMap[k] = { kind: hk, category: hcat, forWhom: hfw, recipient: hrec, count: bestCnt };
     }
   }
 
@@ -963,21 +1502,12 @@ export async function getTreasuryOverview(
     period,
     weekStart,
     monthStart,
+    monthLabel,
+    prevMonthLabel,
+    momDeltas,
     accounts,
-    categories: categories.map((c) => ({
-      id: String(c._id),
-      slug: c.slug,
-      name: c.name,
-      direction: c.direction,
-      defaultKind: c.defaultKind || 'expense',
-      icon: c.icon || 'tag',
-      color: c.color || '#C2410C',
-      archived: Boolean(c.archived),
-      defaultRecipient: c.defaultRecipient || 'me',
-      subcategories: c.subcategories || [],
-      isDefault: c.isDefault !== false,
-      sortOrder: c.sortOrder || 0,
-    })),
+    categories: taxonomy.categories,
+    taxonomy,
     budgets,
     goals,
     transactions: filteredTx,
@@ -997,14 +1527,8 @@ export async function getTreasuryOverview(
     }),
     investments,
     savingsPolicy,
-    parserRules: parserRules.map((r) => ({
-      id: String(r._id),
-      keyword: r.keyword,
-      normalizedKeyword: r.normalizedKeyword,
-      kind: r.kind,
-      category: r.category,
-      hitCount: r.hitCount,
-    })),
+    parserRules: formattedRules,
+    reviewSummary: reviewQueue.summary,
     historyMap,
     liveAdvice,
     adviceLogs,
@@ -1197,11 +1721,32 @@ export async function addGoalContribution(userId, goalId, { amount, date = null,
   const newMinor = existingMinor + addMinor;
   const targetMinor = majorToMinor(decryptTreasuryNumber(doc.targetEnc));
 
+  // Link every goal contribution to ONE Savings transfer transaction so money is never double-counted
+  const cleanNote = String(note || '').trim();
+  const txNote = cleanNote ? `Goal (${doc.name}): ${cleanNote}` : `Goal contribution: ${doc.name}`;
+  const linkedTx = await createTreasuryTransaction(
+    userId,
+    {
+      amount: contribNum,
+      kind: doc.kind === 'investment' ? 'investment' : 'savings',
+      direction: 'transfer',
+      category: doc.kind === 'investment' ? 'Investments' : 'Savings',
+      forWhom: doc.kind === 'family' ? 'family' : '',
+      goalId: doc._id,
+      date: dateKey,
+      note: txNote,
+      merchant: doc.name,
+      source: 'manual',
+    },
+    { now }
+  );
+
   doc.currentEnc = encryptTreasuryNumber(minorToMajor(newMinor));
   doc.contributions.push({
     amountEnc: encryptTreasuryNumber(contribNum),
     date: dateKey,
-    noteEnc: encryptTreasuryText(String(note || '').trim()),
+    noteEnc: encryptTreasuryText(cleanNote),
+    transactionId: linkedTx.id,
     createdAt: now,
   });
   if (targetMinor > 0 && newMinor >= targetMinor) {

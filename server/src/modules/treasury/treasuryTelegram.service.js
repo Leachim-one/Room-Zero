@@ -1,22 +1,22 @@
 import { TreasuryChatState } from './TreasuryChatState.model.js';
 import { TreasuryCategory } from './TreasuryCategory.model.js';
 import { TreasuryTelegramReveal } from './TreasuryTelegramReveal.model.js';
+import { TreasuryTransaction } from './TreasuryTransaction.model.js';
 import {
   ensureUserTreasurySeeded,
-  createTreasuryTransaction,
   updateTreasuryTransaction,
   getTreasuryOverview,
   getUserTodayKey,
-  getUserParserContext,
   upsertParserRuleForUser,
   getTreasuryRuntimeFlags,
+  decryptTransactionDoc,
 } from './treasury.service.js';
+import { matchCategoryFromReply, kindToDirection, shiftDateKey } from './treasuryParser.js';
 import {
-  parseEntry,
-  parseBankAlertText,
-  matchCategoryFromReply,
-  kindToDirection,
-} from './treasuryParser.js';
+  createClassificationCard,
+  buildLastEntriesReply,
+  buildReviewReply,
+} from './treasuryTelegramCard.service.js';
 import { formatTelegramMoney } from './treasuryMoneyFormatter.js';
 import { encryptTreasuryText, decryptTreasuryText } from './treasuryCrypto.js';
 import * as telegramService from '../../services/telegram.service.js';
@@ -139,7 +139,7 @@ function buildSummaryPairFromOverview(overview, { period = 'month' } = {}) {
   const catEntries = Object.entries(met.byCategory || {})
     .filter(([k, val]) => k !== 'Income' && Number(val || 0) > 0)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 6);
+    .slice(0, 3);
 
   const formatFor = (masked) => {
     const catLines = catEntries
@@ -152,8 +152,9 @@ function buildSummaryPairFromOverview(overview, { period = 'month' } = {}) {
       `Earned ${money(met.totalIncome, { masked })} · ` +
       `Invested ${money(met.totalInvested, { masked })} · ` +
       `Saved ${money(met.totalSaved, { masked })}` +
-      (masked ? '' : `\nSavings rate: ${met.savingsRatePct}% · Left to use: ${money(met.leftToUse, { masked: false })}`) +
-      (catLines ? `\n\nTop categories:\n${catLines}` : '\n\nNo spending logged in this period yet.')
+      (masked ? '' : `\nSavings rate: ${met.savingsRatePct}% · Unallocated: ${money(met.unallocated ?? met.leftToUse, { masked: false })}`) +
+      '\nNet worth: not tracked yet (accounts and net worth arrive with the next Treasury update).' +
+      (catLines ? `\n\nTop 3 expense categories:\n${catLines}` : '\n\nNo spending logged in this period yet.')
     );
   };
 
@@ -477,6 +478,71 @@ export async function handleTreasuryHideCallback(
 }
 
 /**
+ * Facts for natural questions ("how much did I spend on food this month"):
+ * entry count, biggest entry, comparison with the previous period, and % of budget used (if a budget exists).
+ */
+async function buildSpendingFacts(userId, { period, categoryName, forWhom, now, budgetStatuses }) {
+  const todayKey = await getUserTodayKey(userId, now);
+  const monthStart = `${todayKey.slice(0, 7)}-01`;
+  const [y, m] = todayKey.slice(0, 7).split('-').map(Number);
+  let from;
+  let prevFrom;
+  let prevTo;
+  if (period === 'month') {
+    from = monthStart;
+    prevFrom = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 10);
+    prevTo = shiftDateKey(monthStart, -1);
+  } else {
+    const len = period === 'week' ? 7 : 1;
+    from = period === 'week' ? shiftDateKey(todayKey, -6) : todayKey;
+    prevFrom = shiftDateKey(from, -len);
+    prevTo = shiftDateKey(from, -1);
+  }
+  const docs = await TreasuryTransaction.find({ userId, date: { $gte: prevFrom, $lte: todayKey } }).lean();
+  const txs = docs
+    .map(decryptTransactionDoc)
+    .filter(
+      (t) =>
+        t.kind === 'expense' &&
+        (!categoryName || t.category === categoryName) &&
+        (!forWhom || t.forWhom === forWhom || (forWhom === 'family' && t.recipient === 'responsibilities'))
+    );
+  const cur = txs.filter((t) => t.date >= from);
+  const prev = txs.filter((t) => t.date <= prevTo);
+  const total = cur.reduce((s, t) => s + t.amount, 0);
+  const prevTotal = prev.reduce((s, t) => s + t.amount, 0);
+  const biggest = cur.reduce((best, t) => (!best || t.amount > best.amount ? t : best), null);
+  const budget = categoryName ? budgetStatuses.find((b) => b.category === categoryName) : null;
+  return {
+    count: cur.length,
+    biggest: biggest ? { amount: biggest.amount, date: biggest.date, category: biggest.category } : null,
+    total,
+    prevTotal,
+    budgetPct: budget ? budget.pct : null,
+    prevLabel: period === 'month' ? 'last month' : period === 'week' ? 'the previous 7 days' : 'yesterday',
+  };
+}
+
+function formatSpendingFacts(f, masked) {
+  const lines = [`Entries: ${f.count}`];
+  if (f.biggest) {
+    lines.push(
+      `Biggest: ${money(f.biggest.amount, { masked })} (${f.biggest.category || 'no category'}, ${f.biggest.date})`
+    );
+  }
+  let cmp = `vs ${f.prevLabel}: ${money(f.prevTotal, { masked })}`;
+  if (f.prevTotal > 0) {
+    const pct = Math.round(((f.total - f.prevTotal) / f.prevTotal) * 100);
+    cmp += ` (${pct >= 0 ? '+' : ''}${pct}%)`;
+  } else {
+    cmp += ' (no earlier spending to compare)';
+  }
+  lines.push(cmp);
+  if (f.budgetPct !== null && f.budgetPct !== undefined) lines.push(`Budget used: ${f.budgetPct}%`);
+  return lines.join('\n');
+}
+
+/**
  * Handles `/finance ...` and `/mask ...` messages on Telegram.
  * 100% DB-grounded: every number quoted comes strictly from decrypted MongoDB transactions,
  * and every currency string passes through formatTelegramMoney.
@@ -642,6 +708,21 @@ export async function handleTreasuryTelegramCommand(
     };
   }
 
+  // 5b. `/finance last`, `/finance review`, `/finance networth` (card-style replies; buttons reopen the edit card)
+  if (/^last(\s+\d+)?$/i.test(lower)) {
+    return buildLastEntriesReply(userId, { masked });
+  }
+  if (/^review$/i.test(lower)) {
+    return buildReviewReply(userId, { masked });
+  }
+  if (/^(networth|net\s*worth)$/i.test(lower)) {
+    return {
+      title: 'Net Worth',
+      text: 'Net worth is not tracked yet. Treasury accounts, wallets and the portfolio connection arrive in the next update; until then Treasury shows Earned, Spent, Invested, Saved and Unallocated (send /finance summary).',
+      deepLinkPath: '/treasury',
+    };
+  }
+
   // 6. Pending category clarification reply (text reply within 30 minutes)
   if (
     chatState?.pendingClarification?.transactionId &&
@@ -790,6 +871,20 @@ export async function handleTreasuryTelegramCommand(
         `Responsibilities (${period}): ${money(met.byRecipient.responsibilities || 0, { masked: mFlag })}.`;
     }
 
+    const facts = await buildSpendingFacts(userId, {
+      period,
+      categoryName: matchedCat && met.byCategory[matchedCat.category] !== undefined ? matchedCat.category : '',
+      forWhom: /\b(girlfriend|gf|partner)\b/i.test(lower)
+        ? 'girlfriend'
+        : /\b(family|dad|mom|responsibilit)/i.test(lower)
+        ? 'family'
+        : '',
+      now,
+      budgetStatuses: overview.metrics.month.budgetStatuses || [],
+    });
+    const baseMakeQText = makeQText;
+    makeQText = (mFlag) => `${baseMakeQText(mFlag)}\n${formatSpendingFacts(facts, mFlag)}`;
+
     if (masked) {
       const mText = makeQText(true);
       const uText = makeQText(false);
@@ -821,102 +916,8 @@ export async function handleTreasuryTelegramCommand(
     };
   }
 
-  // 10. Log entry using IDENTICAL shared parser + user learned context (T10)
-  const parserCtx = await getUserParserContext(userId, { now });
-  const parsed = parseBankAlertText(query, parserCtx) || parseEntry(query, { ...parserCtx, source: 'telegram' });
-  if (!parsed) {
-    return {
-      title: 'Could Not Parse Entry',
-      text: 'Include an amount to log (e.g. "/finance bought data 2000", "/finance freelance 150k", or "/finance tbill 50000"), or ask "/finance how much did I spend on data this month?".',
-      deepLinkPath: '/treasury',
-    };
-  }
-
-  const todayKey = await getUserTodayKey(userId, now);
-  const reasonTag =
-    parsed.category === 'Girlfriend' || parsed.category === 'Good deeds'
-      ? 'generosity'
-      : parsed.category === 'Responsibilities'
-      ? 'responsibility'
-      : parsed.category === 'Myself'
-      ? 'craving'
-      : 'planned';
-
-  const saved = await createTreasuryTransaction(
-    userId,
-    {
-      amount: parsed.amount,
-      kind: parsed.kind || 'expense',
-      direction: parsed.direction || kindToDirection(parsed.kind || 'expense'),
-      category: parsed.category,
-      subcategory: parsed.subcategory,
-      recipient: parsed.recipient,
-      reasonTag,
-      merchant: parsed.merchant,
-      note: parsed.note,
-      date: parsed.date || todayKey,
-      source: parsed.source === 'parsed' ? 'parsed' : 'telegram',
-      confidence: parsed.confidence,
-      needsClarification: Boolean(parsed.needsClarification),
-    },
-    { now }
-  );
-
-  const clarifyMarkup = buildClarificationMarkup(saved.id, parsed.alternatives, categories);
-
-  if (parsed.needsClarification) {
-    const question = `Saved ${money(saved.amount, { masked })} (${saved.date}). Confidence is low for "${parsed.merchant || parsed.note || query}". Pick what this is below or reply with the category name:`;
-    await TreasuryChatState.findOneAndUpdate(
-      { userId },
-      {
-        $set: {
-          pendingClarification: {
-            transactionId: saved.id,
-            askedAt: new Date(now),
-            question,
-          },
-        },
-      },
-      { upsert: true }
-    );
-
-    return {
-      title: 'Quick Category Check',
-      text: question,
-      deepLinkPath: '/treasury',
-      replyMarkup: clarifyMarkup,
-      transaction: saved,
-      needsClarification: true,
-    };
-  }
-
-  const overview = await getTreasuryOverview(userId, { period: 'month', now });
-  const catMonthTotal = overview.metrics.month.byCategory[saved.category] || saved.amount;
-  const kindLabel = KIND_LABELS[saved.kind] || 'Expense';
-  const sign = saved.kind === 'income' ? '+' : saved.kind === 'expense' ? '-' : '';
-  const warmTone =
-    saved.category === 'Girlfriend'
-      ? 'Generosity logged. Nice treating her.'
-      : saved.kind === 'investment'
-      ? 'Strong move. Logged to Investments.'
-      : saved.kind === 'savings'
-      ? 'Solid reserve. Added to Savings.'
-      : saved.kind === 'income'
-      ? 'Nice inflow recorded.'
-      : 'Logged cleanly.';
-
-  return {
-    title: `${kindLabel} Logged`,
-    text:
-      `${warmTone}\n` +
-      `${money(saved.amount, { masked, sign })} · ${kindLabel} · ${saved.category}` +
-      `${saved.subcategory ? ` (${saved.subcategory})` : ''}\n` +
-      `${saved.category} this month: ${money(catMonthTotal, { masked })}. (Tap a button below only if you want to switch.)`,
-    deepLinkPath: '/treasury',
-    replyMarkup: clarifyMarkup,
-    transaction: saved,
-    needsClarification: false,
-  };
+  // 10. Free text -> button-driven classification card (nothing is saved until the user taps Save)
+  return createClassificationCard(userId, query, { now, chatId });
 }
 
 /**

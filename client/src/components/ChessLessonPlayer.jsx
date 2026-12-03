@@ -104,6 +104,67 @@ function computeEfficiencyScore(hintsUsed, movesUsed, moveBudget, passed) {
   return Math.max(35, Math.min(100, Math.round(raw)));
 }
 
+const PIECE_CP = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+
+function computeMaterialCp(fen, side = 'w') {
+  try {
+    const chess = new Chess(fen);
+    if (chess.isCheckmate()) {
+      return chess.turn() === side ? -9900 : 9900;
+    }
+    const board = chess.board();
+    let whiteSum = 0;
+    let blackSum = 0;
+    for (const row of board) {
+      for (const cell of row) {
+        if (!cell) continue;
+        const val = PIECE_CP[cell.type] || 0;
+        if (cell.color === 'w') whiteSum += val;
+        else blackSum += val;
+      }
+    }
+    return side === 'w' ? whiteSum - blackSum : blackSum - whiteSum;
+  } catch {
+    return 0;
+  }
+}
+
+function normalizeSan(san) {
+  return String(san || '').replace(/[+#?!]/g, '').trim();
+}
+
+function matchesKeyMove(moveObj, keyMoves = []) {
+  if (!moveObj || !Array.isArray(keyMoves) || keyMoves.length === 0) return false;
+  const uci = `${moveObj.from}${moveObj.to}${moveObj.promotion || ''}`;
+  const sanNorm = normalizeSan(moveObj.san);
+  return keyMoves.some((k) => {
+    const clean = String(k || '').trim();
+    return clean === uci || normalizeSan(clean) === sanNorm;
+  });
+}
+
+function pickFallbackOpponentMove(chess) {
+  const legal = chess.moves({ verbose: true });
+  if (!legal || legal.length === 0) return null;
+  let best = legal[0];
+  let bestScore = -9999;
+  for (const m of legal) {
+    let score = 0;
+    const probe = new Chess(chess.fen());
+    probe.move(m);
+    if (probe.isCheckmate()) score += 10000;
+    else if (probe.inCheck()) score += 45;
+    if (m.captured) score += PIECE_CP[m.captured] || 100;
+    if (m.promotion) score += 800;
+    if (/^[de][45]$/.test(m.to)) score += 20;
+    if (score > bestScore) {
+      bestScore = score;
+      best = m;
+    }
+  }
+  return best;
+}
+
 export default function ChessLessonPlayer({ initialLessonId = null, onProgressUpdate = null, boardTheme = null }) {
   const [curriculum, setCurriculum] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -139,6 +200,8 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
   const [latestEval, setLatestEval] = useState(null);
   const [challengeOutcome, setChallengeOutcome] = useState(null); // { passed, reason, efficiencyScore, idealLineSan, attemptResp }
   const [coordinateFlash, setCoordinateFlash] = useState(null);
+  const [undoStack, setUndoStack] = useState([]);
+  const [techniqueMatched, setTechniqueMatched] = useState(false);
 
   // Board responsive sizing
   const boardWrapRef = useRef(null);
@@ -236,6 +299,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setIsAutoPlaying(!reduceMotion && (activeLesson.demo?.moves?.length || 0) > 0);
     setChallengeData(null);
+    setCurrentFen(activeLesson.demo?.startFen || activeLesson.fen || 'start');
     setChallengeOutcome(null);
     setMovesPlayed([]);
     setUserMovesCount(0);
@@ -246,6 +310,11 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
     setOpeningInfo(null);
     setSelectedSquare(null);
     setPendingPromo(null);
+    setBaselineEval(null);
+    setLatestEval(null);
+    setIsHandlingTurn(false);
+    setUndoStack([]);
+    setTechniqueMatched(false);
     setFeedback({ type: 'info', text: '' });
   }, [activeLesson]);
 
@@ -308,6 +377,8 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       setPendingPromo(null);
       setOpeningInfo(null);
       setCoordinateFlash(null);
+      setUndoStack([]);
+      setTechniqueMatched(false);
       setIsHandlingTurn(false);
 
       try {
@@ -330,10 +401,13 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
 
         // Capture baseline evaluation quietly in background for non-coordinate tasks
         if (ch.goal !== 'coordinate_task') {
+          const fallbackMat = computeMaterialCp(ch.fen, ch.turn || 'w');
+          setBaselineEval({ scoreCp: fallbackMat, mateIn: null, pvUci: [] });
+          setLatestEval({ scoreCp: fallbackMat, mateIn: null, pvUci: [] });
           stockfish
             .analyzePosition(ch.fen, 6)
             .then((evalObj) => {
-              if (mountedRef.current) {
+              if (mountedRef.current && evalObj) {
                 setBaselineEval(evalObj);
                 setLatestEval(evalObj);
               }
@@ -370,6 +444,74 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
     },
     [activeLesson?.id, challengeData, challengeOutcome?.passed, loadChallenge]
   );
+
+  const playerSide = useMemo(() => {
+    if (challengeData?.turn === 'b' || challengeData?.turn === 'w') return challengeData.turn;
+    const fenToCheck = challengeData?.fen || currentFen;
+    return String(fenToCheck || '').split(' ')[1] === 'b' ? 'b' : 'w';
+  }, [challengeData, currentFen]);
+
+  const currentTurn = useMemo(() => {
+    try {
+      return new Chess(currentFen).turn();
+    } catch {
+      return playerSide;
+    }
+  }, [currentFen, playerSide]);
+
+  const isPlayerTurn =
+    step === 'do' &&
+    Boolean(challengeData) &&
+    challengeData.goal !== 'coordinate_task' &&
+    !challengeOutcome &&
+    !isHandlingTurn &&
+    currentTurn === playerSide;
+
+  const handleResetPosition = useCallback(() => {
+    if (!challengeData) return;
+    setCurrentFen(challengeData.fen);
+    setMovesPlayed([]);
+    setUndoStack([]);
+    setUserMovesCount(0);
+    setTechniqueMatched(false);
+    setChallengeOutcome(null);
+    setSelectedSquare(null);
+    setPendingPromo(null);
+    setDynamicHintMove(null);
+    setHintTier(0);
+    setCoordinateFlash(null);
+    setTaskIndex(0);
+    setIsHandlingTurn(false);
+    setOpeningInfo(
+      challengeData.initialBookLookup?.positionName
+        ? {
+            name: challengeData.initialBookLookup.positionName,
+            ecos: challengeData.initialBookLookup.ecos || [],
+            inBook: challengeData.initialBookLookup.inBook,
+          }
+        : null
+    );
+    const mat = computeMaterialCp(challengeData.fen, playerSide);
+    setLatestEval(baselineEval || { scoreCp: mat, mateIn: null, pvUci: [] });
+    setFeedback({ type: 'info', text: challengeData.instruction || 'Position reset. Find the key move!' });
+  }, [baselineEval, challengeData, playerSide]);
+
+  const handleUndoMove = useCallback(() => {
+    if (step !== 'do' || isHandlingTurn || challengeOutcome || undoStack.length === 0) return;
+    const prevSnap = undoStack[undoStack.length - 1];
+    setUndoStack((prev) => prev.slice(0, -1));
+    setCurrentFen(prevSnap.fen);
+    setMovesPlayed(prevSnap.movesPlayed);
+    setUserMovesCount(prevSnap.userMovesCount);
+    setTechniqueMatched(prevSnap.techniqueMatched);
+    setOpeningInfo(prevSnap.openingInfo);
+    setSelectedSquare(null);
+    setPendingPromo(null);
+    setFeedback({
+      type: 'info',
+      text: 'Move undone. Your turn — find the best continuation.',
+    });
+  }, [challengeOutcome, isHandlingTurn, step, undoStack]);
 
   const finalizeChallenge = useCallback(
     async ({
@@ -459,13 +601,25 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       if (step !== 'do' || !challengeData || challengeOutcome || isHandlingTurn) return false;
       if (challengeData.goal === 'coordinate_task') return false;
 
+      let preTurn = 'w';
+      try {
+        preTurn = new Chess(currentFen).turn();
+      } catch {
+        preTurn = playerSide;
+      }
+      if (preTurn !== playerSide) {
+        setFeedback({ type: 'info', text: 'Waiting for opponent move...' });
+        setSelectedSquare(null);
+        return false;
+      }
+
       const applied = tryApplyMove(currentFen, {
         from,
         to,
         promotion: promotionPiece,
       });
       if (!applied) {
-        setFeedback({ type: 'error', text: 'Illegal move in this position. Try a valid move.' });
+        setFeedback({ type: 'error', text: 'Illegal move in this position. Select your piece and choose a highlighted legal square.' });
         setSelectedSquare(null);
         return false;
       }
@@ -473,9 +627,12 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       const { chess, moveObj, fenAfter } = applied;
       const playedUci = `${moveObj.from}${moveObj.to}${moveObj.promotion || ''}`;
       const requiredRule = challengeData.requiredMoveRule;
+      const keyMoves = Array.isArray(challengeData.keyMoves) && challengeData.keyMoves.length > 0
+        ? challengeData.keyMoves
+        : challengeData.solutionMoves || [];
 
       // Enforce lesson-specific special move on move 1 where relevant
-      if (requiredRule === 'en_passant' && userMovesCount === 0 && !moveObj.flags.includes('e')) {
+      if (requiredRule === 'en_passant' && !techniqueMatched && !moveObj.flags.includes('e')) {
         setFeedback({
           type: 'error',
           text: 'Lesson objective: Capture en passant immediately (diagonally onto the skipped square) before the right expires!',
@@ -485,7 +642,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       }
       if (
         requiredRule === 'castling' &&
-        userMovesCount === 0 &&
+        !techniqueMatched &&
         !moveObj.flags.includes('k') &&
         !moveObj.flags.includes('q')
       ) {
@@ -497,6 +654,35 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
         return false;
       }
 
+      const matchedNow =
+        techniqueMatched ||
+        chess.isCheckmate() ||
+        (challengeData.goal === 'promote' && Boolean(moveObj.promotion)) ||
+        requiredRule === 'en_passant' ||
+        requiredRule === 'castling' ||
+        matchesKeyMove(moveObj, keyMoves);
+
+      // Keep the user in the exact lesson position until they play the lesson's key technique move
+      if (!techniqueMatched && keyMoves.length > 0 && !matchedNow) {
+        setFeedback({
+          type: 'error',
+          text: `Not quite — ${moveObj.san} misses the key technique for this lesson. Try again from this position or click "Show hint".`,
+        });
+        setSelectedSquare(null);
+        return false;
+      }
+
+      setUndoStack((prev) => [
+        ...prev,
+        {
+          fen: currentFen,
+          movesPlayed,
+          userMovesCount,
+          techniqueMatched,
+          openingInfo,
+        },
+      ]);
+      setTechniqueMatched(true);
       setIsHandlingTurn(true);
       setSelectedSquare(null);
       setDynamicHintMove(null);
@@ -507,21 +693,35 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       setMovesPlayed(nextLine);
       setUserMovesCount(nextUserMoves);
 
+      const justAppliedTechnique = !techniqueMatched && matchedNow;
+      if (justAppliedTechnique) {
+        setFeedback({
+          type: 'success',
+          text: `Strong move! ${moveObj.san} applies the lesson technique.`,
+        });
+      }
+
       try {
         const goal = challengeData.goal;
         const budget = challengeData.moveBudget || 8;
+        const demoLine = Array.isArray(challengeData.demoLine) ? challengeData.demoLine : [];
 
         // 1. Opening Line Book Phase
         if (goal === 'opening_line' && (!openingInfo || !openingInfo.leftBook)) {
-          const bookResp = await api.post('/chess/openings/evaluate', {
-            fen: currentFen,
-            move: playedUci,
-            lessonId: challengeData.lessonId,
-            expectedCategory: challengeData.openingCategory,
-            expectedMoves: challengeData.solutionMoves || [],
-            replySeed: (challengeData.variantIndex || 0) + nextUserMoves,
-          });
-          const ev = bookResp.data?.data;
+          let ev = null;
+          try {
+            const bookResp = await api.post('/chess/openings/evaluate', {
+              fen: currentFen,
+              move: playedUci,
+              lessonId: challengeData.lessonId,
+              expectedCategory: challengeData.openingCategory,
+              expectedMoves: challengeData.solutionMoves || [],
+              replySeed: (challengeData.variantIndex || 0) + nextUserMoves,
+            });
+            ev = bookResp.data?.data;
+          } catch {
+            ev = null;
+          }
 
           if (ev?.openingName) {
             setOpeningInfo({
@@ -539,7 +739,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
               type: 'info',
               text: `${ev.explanation || ''} Opponent replies from book: ${ev.opponentReply.san}.`,
             });
-            await new Promise((r) => setTimeout(r, 200));
+            await new Promise((r) => setTimeout(r, 180));
             const replyApplied = tryApplyMove(fenAfter, ev.opponentReply.uci || ev.opponentReply.san);
             const afterReplyFen = replyApplied ? replyApplied.fenAfter : ev.opponentReply.fenAfter;
             const afterReplyLine = [
@@ -550,12 +750,17 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
             setCurrentFen(afterReplyFen);
             setMovesPlayed(afterReplyLine);
 
-            if (nextUserMoves >= (challengeData.bookPliesRequired || 3)) {
-              const checkEval = await stockfish.analyzePosition(afterReplyFen, 6);
-              if (checkEval.scoreCp >= (challengeData.evalTargetCp ?? -40)) {
+            if (nextUserMoves >= (challengeData.bookPliesRequired || 2)) {
+              let checkEval = null;
+              try {
+                checkEval = await stockfish.analyzePosition(afterReplyFen, 6);
+              } catch {
+                checkEval = { scoreCp: computeMaterialCp(afterReplyFen, playerSide), mateIn: null };
+              }
+              if (checkEval.scoreCp >= (challengeData.evalTargetCp ?? -80)) {
                 await finalizeChallenge({
                   passed: true,
-                  reason: `Well played! Completed ${nextUserMoves} coherent CC0 theory moves in ${ev.openingName || 'the target opening'}.`,
+                  reason: `Well played! Applied ${nextLine[0]?.san || moveObj.san} and completed ${nextUserMoves} coherent opening moves.`,
                   finalFen: afterReplyFen,
                   lineMoves: afterReplyLine,
                   userCount: nextUserMoves,
@@ -565,14 +770,12 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                 return true;
               }
             }
-            setIsHandlingTurn(false);
             return true;
           }
 
-          // Left book or book line finished: hand off smoothly to Stockfish
           setFeedback({
             type: ev?.matchedTargetOpening ? 'info' : 'warning',
-            text: `${ev?.explanation || 'Leaving opening book.'} Stockfish takes over.`,
+            text: `${ev?.explanation || 'Continuing live match from your opening move.'}`,
           });
         }
 
@@ -580,7 +783,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
         if (chess.isCheckmate()) {
           await finalizeChallenge({
             passed: true,
-            reason: `Checkmate with ${moveObj.san}! Challenge mastered cleanly.`,
+            reason: `Checkmate with ${moveObj.san}! Technique executed cleanly.`,
             finalFen: fenAfter,
             lineMoves: nextLine,
             userCount: nextUserMoves,
@@ -602,7 +805,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
           } else {
             await finalizeChallenge({
               passed: false,
-              reason: `Stalemate trap after ${moveObj.san}! The defender has zero legal moves without being in check. Try another move or variant.`,
+              reason: `Stalemate trap after ${moveObj.san}! Undo or Reset position to try another winning continuation.`,
               finalFen: fenAfter,
               lineMoves: nextLine,
               userCount: nextUserMoves,
@@ -613,11 +816,17 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
         }
 
         if (goal === 'promote' && moveObj.promotion) {
-          const postEval = await stockfish.analyzePosition(fenAfter, 6);
-          if (postEval.scoreCp >= 200 || (postEval.mateIn !== null && postEval.mateIn > 0)) {
+          let postEval = null;
+          try {
+            postEval = await stockfish.analyzePosition(fenAfter, 6);
+          } catch {
+            postEval = { scoreCp: computeMaterialCp(fenAfter, playerSide), mateIn: null };
+          }
+          const promotedAdvantage = playerSide === 'w' ? postEval.scoreCp : -postEval.scoreCp;
+          if (promotedAdvantage >= 200 || (postEval.mateIn !== null && (playerSide === 'w' ? postEval.mateIn > 0 : postEval.mateIn < 0))) {
             await finalizeChallenge({
               passed: true,
-              reason: `Promoted cleanly with ${moveObj.san}! Decisive advantage achieved (${formatEvalLabel(postEval.scoreCp, postEval.mateIn)}).`,
+              reason: `Promoted cleanly with ${moveObj.san}! Decisive advantage achieved (${formatEvalLabel(promotedAdvantage, null)}).`,
               finalFen: fenAfter,
               lineMoves: nextLine,
               userCount: nextUserMoves,
@@ -628,108 +837,177 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
           }
         }
 
-        // 3. Engine defense reply if game continues
+        // 3. Engine / demonstrated defense reply if game continues
         let latestBoardFen = fenAfter;
         let updatedLine = nextLine;
         let evalAfterReply = null;
 
         if (!chess.isGameOver()) {
-          const sfReply = await stockfish.getBestReply(fenAfter, {
-            depth: Math.min(8, challengeData.stockfishDepth || 7),
-            skillLevel: goal === 'checkmate' ? 18 : 16,
-          });
+          let replyMoveSpec = null;
+
+          // If player is walking cleanly through the Watch line, prefer matching Watch reply when still legal
+          const demoReplyCandidate =
+            nextLine.length < demoLine.length &&
+            nextLine.every((m, idx) => idx >= demoLine.length || normalizeSan(m.san) === normalizeSan(demoLine[idx]))
+              ? demoLine[nextLine.length]
+              : null;
+
+          if (demoReplyCandidate) {
+            replyMoveSpec = demoReplyCandidate;
+          } else {
+            try {
+              const sfReply = await stockfish.getBestReply(fenAfter, {
+                depth: Math.min(7, challengeData.stockfishDepth || 7),
+                skillLevel: goal === 'checkmate' ? 16 : 14,
+              });
+              if (sfReply?.bestMoveUci) {
+                replyMoveSpec = sfReply.bestMoveUci;
+              }
+            } catch {
+              replyMoveSpec = null;
+            }
+          }
+
           if (!mountedRef.current) return true;
 
-          if (sfReply?.bestMoveUci) {
-            const engApplied = tryApplyMove(fenAfter, sfReply.bestMoveUci);
-            if (engApplied) {
-              latestBoardFen = engApplied.fenAfter;
-              updatedLine = [
-                ...nextLine,
-                { san: engApplied.moveObj.san, uci: sfReply.bestMoveUci, by: 'engine' },
-              ];
-              setCurrentFen(latestBoardFen);
-              setMovesPlayed(updatedLine);
+          let engApplied = replyMoveSpec ? tryApplyMove(fenAfter, replyMoveSpec) : null;
+          if (!engApplied) {
+            const fallbackMove = pickFallbackOpponentMove(new Chess(fenAfter));
+            if (fallbackMove) {
+              engApplied = tryApplyMove(fenAfter, {
+                from: fallbackMove.from,
+                to: fallbackMove.to,
+                promotion: fallbackMove.promotion,
+              });
+            }
+          }
 
-              if (engApplied.chess.isCheckmate()) {
+          if (engApplied) {
+            latestBoardFen = engApplied.fenAfter;
+            const repUci = `${engApplied.moveObj.from}${engApplied.moveObj.to}${engApplied.moveObj.promotion || ''}`;
+            updatedLine = [
+              ...nextLine,
+              { san: engApplied.moveObj.san, uci: repUci, by: 'engine' },
+            ];
+            setCurrentFen(latestBoardFen);
+            setMovesPlayed(updatedLine);
+
+            if (engApplied.chess.isCheckmate()) {
+              await finalizeChallenge({
+                passed: false,
+                reason: `Opponent found checkmate (${engApplied.moveObj.san}). Undo or Reset position to retry!`,
+                finalFen: latestBoardFen,
+                lineMoves: updatedLine,
+                userCount: nextUserMoves,
+                hintsCount: hintsUsed,
+              });
+              return true;
+            }
+
+            if (engApplied.chess.isStalemate() || engApplied.chess.isDraw()) {
+              if (goal === 'survive_draw') {
                 await finalizeChallenge({
-                  passed: false,
-                  reason: `Stockfish found mate (${engApplied.moveObj.san}). Retry cleanly!`,
+                  passed: true,
+                  reason: 'Draw achieved against the computer! Defensive fortress held.',
                   finalFen: latestBoardFen,
                   lineMoves: updatedLine,
                   userCount: nextUserMoves,
                   hintsCount: hintsUsed,
                 });
-                return true;
+              } else {
+                await finalizeChallenge({
+                  passed: false,
+                  reason: 'Position ended in a draw instead of converting. Undo or Reset position and try again!',
+                  finalFen: latestBoardFen,
+                  lineMoves: updatedLine,
+                  userCount: nextUserMoves,
+                  hintsCount: hintsUsed,
+                });
               }
-
-              if (engApplied.chess.isStalemate() || engApplied.chess.isDraw()) {
-                if (goal === 'survive_draw') {
-                  await finalizeChallenge({
-                    passed: true,
-                    reason: 'Draw achieved against Stockfish! Fortress held.',
-                    finalFen: latestBoardFen,
-                    lineMoves: updatedLine,
-                    userCount: nextUserMoves,
-                    hintsCount: hintsUsed,
-                  });
-                } else {
-                  await finalizeChallenge({
-                    passed: false,
-                    reason: 'Position ended in a draw instead of winning. Retry and convert cleanly!',
-                    finalFen: latestBoardFen,
-                    lineMoves: updatedLine,
-                    userCount: nextUserMoves,
-                    hintsCount: hintsUsed,
-                  });
-                }
-                return true;
-              }
+              return true;
             }
           }
         }
 
-        // Evaluate updated board after engine reply
-        evalAfterReply = await stockfish.analyzePosition(latestBoardFen, 6);
+        // Evaluate updated board after opponent reply (Stockfish with deterministic material fallback)
+        const fallbackMat = computeMaterialCp(latestBoardFen, playerSide);
+        try {
+          evalAfterReply = await stockfish.analyzePosition(latestBoardFen, 6);
+        } catch {
+          evalAfterReply = null;
+        }
+        if (!evalAfterReply) {
+          evalAfterReply = { scoreCp: fallbackMat, mateIn: null };
+        }
         if (!mountedRef.current) return true;
         setLatestEval(evalAfterReply);
 
-        const targetCp = challengeData.evalTargetCp ?? 150;
-        const playerSide = challengeData.turn || 'w';
+        const targetCp = challengeData.evalTargetCp ?? 120;
         const playerEval = playerSide === 'w' ? evalAfterReply.scoreCp : -evalAfterReply.scoreCp;
         const playerMate =
-          evalAfterReply.mateIn === null
+          evalAfterReply.mateIn === null || evalAfterReply.mateIn === undefined
             ? null
             : playerSide === 'w'
               ? evalAfterReply.mateIn
               : -evalAfterReply.mateIn;
+        const matAdvantage = fallbackMat;
 
-        // Goal checks after reply
+        const completedDemoSequence =
+          demoLine.length > 0 &&
+          updatedLine.length >= demoLine.length &&
+          updatedLine.slice(0, demoLine.length).every((m, idx) => normalizeSan(m.san) === normalizeSan(demoLine[idx]));
+
+        // Goal checks after opponent reply
         if (goal === 'win_material') {
-          const minPlies = nextUserMoves >= 1;
-          const blunderDrop = baselineEval && playerEval < Math.min(targetCp, baselineEval.scoreCp - 120);
-          if (minPlies && !blunderDrop && (playerEval >= targetCp || (playerMate !== null && playerMate > 0))) {
-            // Require at least 2 user moves for multi-step tactics/conversions unless already overwhelming (+450cp)
-            if (nextUserMoves >= 2 || playerEval >= 450 || (playerMate !== null && playerMate > 0)) {
-              await finalizeChallenge({
-                passed: true,
-                reason: `Material/tactical objective achieved (${formatEvalLabel(playerEval, playerMate)}) vs Stockfish!`,
-                finalFen: latestBoardFen,
-                lineMoves: updatedLine,
-                userCount: nextUserMoves,
-                hintsCount: hintsUsed,
-                evalSnapshot: evalAfterReply,
-              });
-              return true;
-            }
+          const blunderDrop = baselineEval && playerEval < Math.min(targetCp, baselineEval.scoreCp - 150);
+          if (completedDemoSequence || (!blunderDrop && nextUserMoves >= 2 && (playerEval >= targetCp || matAdvantage >= 100 || (playerMate !== null && playerMate > 0)))) {
+            await finalizeChallenge({
+              passed: true,
+              reason: `Material/tactical objective achieved (${formatEvalLabel(playerEval, playerMate)})!`,
+              finalFen: latestBoardFen,
+              lineMoves: updatedLine,
+              userCount: nextUserMoves,
+              hintsCount: hintsUsed,
+              evalSnapshot: evalAfterReply,
+            });
+            return true;
+          }
+        } else if (goal === 'checkmate') {
+          if (completedDemoSequence || (challengeData.lessonId === 'rules_check_vs_checkmate' && nextUserMoves >= 2 && (playerEval >= 400 || matAdvantage >= 400 || (playerMate !== null && playerMate > 0)))) {
+            await finalizeChallenge({
+              passed: true,
+              reason: `Technique demonstrated cleanly (${updatedLine.map((m) => m.san).join(' ')})!`,
+              finalFen: latestBoardFen,
+              lineMoves: updatedLine,
+              userCount: nextUserMoves,
+              hintsCount: hintsUsed,
+              evalSnapshot: evalAfterReply,
+            });
+            return true;
+          }
+        } else if (goal === 'promote') {
+          if (completedDemoSequence && (playerEval >= 80 || matAdvantage >= 80 || nextUserMoves >= 2)) {
+            await finalizeChallenge({
+              passed: true,
+              reason: `Endgame pawn-promotion technique executed cleanly (${updatedLine.map((m) => m.san).join(' ')})!`,
+              finalFen: latestBoardFen,
+              lineMoves: updatedLine,
+              userCount: nextUserMoves,
+              hintsCount: hintsUsed,
+              evalSnapshot: evalAfterReply,
+            });
+            return true;
           }
         } else if (goal === 'strategic_hold' || goal === 'opening_line') {
-          const neededMoves = goal === 'opening_line' ? (challengeData.bookPliesRequired || 3) : 3;
-          if (nextUserMoves >= neededMoves) {
-            if (playerEval >= (challengeData.evalTargetCp ?? -80)) {
+          const neededMoves = goal === 'opening_line' ? Math.min(2, challengeData.bookPliesRequired || 2) : 2;
+          const notGettingMated = playerMate === null || playerMate >= 0;
+          if (
+            (completedDemoSequence && notGettingMated) ||
+            (nextUserMoves >= neededMoves && (playerEval >= (challengeData.evalTargetCp ?? -80) || matAdvantage >= -100))
+          ) {
               await finalizeChallenge({
                 passed: true,
-                reason: `Positional target held across ${nextUserMoves} moves (${formatEvalLabel(playerEval, playerMate)}) vs Stockfish!`,
+                reason: `Positional target held across ${nextUserMoves} moves (${formatEvalLabel(playerEval, playerMate)})!`,
                 finalFen: latestBoardFen,
                 lineMoves: updatedLine,
                 userCount: nextUserMoves,
@@ -737,11 +1015,10 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                 evalSnapshot: evalAfterReply,
               });
               return true;
-            }
           }
         } else if (goal === 'survive_draw') {
-          if (nextUserMoves >= 4) {
-            if (playerEval >= (challengeData.evalTargetCp ?? -85)) {
+          if (completedDemoSequence || nextUserMoves >= 3) {
+            if (playerEval >= (challengeData.evalTargetCp ?? -120) || matAdvantage >= -250) {
               await finalizeChallenge({
                 passed: true,
                 reason: `Defensive fortress held cleanly across ${nextUserMoves} moves (${formatEvalLabel(playerEval, playerMate)})!`,
@@ -760,7 +1037,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
         if (nextUserMoves >= budget) {
           await finalizeChallenge({
             passed: false,
-            reason: `Move budget (${budget}) reached before achieving goal (${formatEvalLabel(playerEval, playerMate)}). Retry this position or load a new one!`,
+            reason: `Move budget (${budget}) reached before achieving goal (${formatEvalLabel(playerEval, playerMate)}). Reset position or undo to retry!`,
             finalFen: latestBoardFen,
             lineMoves: updatedLine,
             userCount: nextUserMoves,
@@ -772,12 +1049,14 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
 
         const lastMove = updatedLine[updatedLine.length - 1];
         const statusPrefix =
-          lastMove?.by === 'engine'
-            ? `Stockfish played ${lastMove.san}.`
-            : `Played ${moveObj.san}.`;
+          justAppliedTechnique
+            ? `Strong move (${moveObj.san})! ${lastMove?.by === 'engine' ? `Opponent replied ${lastMove.san}.` : ''}`
+            : lastMove?.by === 'engine'
+              ? `Opponent played ${lastMove.san}.`
+              : `Played ${moveObj.san}.`;
         setFeedback({
           type: 'info',
-          text: `${statusPrefix} Eval: ${formatEvalLabel(playerEval, playerMate)}. ${budget - nextUserMoves} moves remaining.`,
+          text: `${statusPrefix} Your turn — ${budget - nextUserMoves} moves remaining.`,
         });
         return true;
       } finally {
@@ -794,8 +1073,10 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       isHandlingTurn,
       movesPlayed,
       openingInfo,
+      playerSide,
       step,
       stockfish,
+      techniqueMatched,
       userMovesCount,
     ]
   );
@@ -870,35 +1151,61 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
   // Drag & drop piece
   const onPieceDrop = useCallback(
     (sourceSquare, targetSquare) => {
-      if (step !== 'do' || !challengeData || challengeOutcome || isHandlingTurn) return false;
-      if (challengeData.goal === 'coordinate_task') return false;
+      if (!isPlayerTurn) return false;
       if (sourceSquare === targetSquare) return false;
 
-      const chess = new Chess(currentFen);
+      let chess;
+      try {
+        chess = new Chess(currentFen);
+      } catch {
+        return false;
+      }
+      const movingPiece = chess.get(sourceSquare);
+      if (!movingPiece || movingPiece.color !== playerSide || chess.turn() !== playerSide) {
+        return false;
+      }
+
       if (isLegalPromotion(chess, sourceSquare, targetSquare)) {
         setPendingPromo({ from: sourceSquare, to: targetSquare });
         return true;
       }
+
+      const legalCheck = tryApplyMove(currentFen, { from: sourceSquare, to: targetSquare });
+      if (!legalCheck) {
+        setFeedback({
+          type: 'error',
+          text: 'Illegal move in this position. Highlighted dots show legal destinations.',
+        });
+        return false;
+      }
+
       executePlayerMove(sourceSquare, targetSquare);
       return true;
     },
-    [challengeData, challengeOutcome, currentFen, executePlayerMove, isHandlingTurn, step]
+    [currentFen, executePlayerMove, isPlayerTurn, playerSide]
   );
 
   // Click square on board (click-to-move OR coordinate_task)
   const onSquareClick = useCallback(
     (square) => {
-      if (step !== 'do' || !challengeData || challengeOutcome || isHandlingTurn) return;
+      if (step !== 'do' || !challengeData || challengeOutcome || isHandlingTurn || !square) return;
 
       if (challengeData.goal === 'coordinate_task') {
         handleCoordinateTaskClick(square);
         return;
       }
 
-      const chess = new Chess(currentFen);
+      let chess;
+      try {
+        chess = new Chess(currentFen);
+      } catch {
+        return;
+      }
+      if (chess.turn() !== playerSide) return;
+
       if (!selectedSquare) {
         const piece = chess.get(square);
-        if (piece && piece.color === chess.turn()) {
+        if (piece && piece.color === playerSide) {
           setSelectedSquare(square);
         }
         return;
@@ -922,7 +1229,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       }
 
       const clickedPiece = chess.get(square);
-      if (clickedPiece && clickedPiece.color === chess.turn()) {
+      if (clickedPiece && clickedPiece.color === playerSide) {
         setSelectedSquare(square);
       } else {
         setSelectedSquare(null);
@@ -935,6 +1242,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       executePlayerMove,
       handleCoordinateTaskClick,
       isHandlingTurn,
+      playerSide,
       selectedSquare,
       step,
     ]
@@ -986,28 +1294,47 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       return;
     }
 
-    // For Level 2 (highlight piece) & Level 3 (show move arrow + SAN), compute exact engine best move for current position
+    // For Level 2 (highlight piece) & Level 3 (show move arrow + SAN), use Watch/key move first when still at key step, otherwise Stockfish
     let bestFrom = null;
     let bestTo = null;
     let bestSan = null;
-    try {
-      const analysis = await stockfish.analyzePosition(currentFen, 7);
-      if (analysis?.bestMoveUci && /^[a-h][1-8][a-h][1-8]/.test(analysis.bestMoveUci)) {
-        bestFrom = analysis.bestMoveUci.slice(0, 2);
-        bestTo = analysis.bestMoveUci.slice(2, 4);
-        const res = tryApplyMove(currentFen, analysis.bestMoveUci);
-        bestSan = res?.moveObj?.san || analysis.bestMoveUci;
-      }
-    } catch {
-      bestSan = null;
-    }
 
-    if (!bestSan && Array.isArray(challengeData.solutionMoves) && challengeData.solutionMoves[0]) {
-      const res = tryApplyMove(currentFen, challengeData.solutionMoves[0]);
+    const plannedMoves = !techniqueMatched
+      ? (challengeData.keyMoves?.length ? challengeData.keyMoves : challengeData.solutionMoves || [])
+      : [];
+    for (const candidate of plannedMoves) {
+      const res = tryApplyMove(currentFen, candidate);
       if (res) {
         bestFrom = res.moveObj.from;
         bestTo = res.moveObj.to;
         bestSan = res.moveObj.san;
+        break;
+      }
+    }
+
+    if (!bestSan) {
+      try {
+        const analysis = await stockfish.analyzePosition(currentFen, 7);
+        if (analysis?.bestMoveUci && /^[a-h][1-8][a-h][1-8]/.test(analysis.bestMoveUci)) {
+          bestFrom = analysis.bestMoveUci.slice(0, 2);
+          bestTo = analysis.bestMoveUci.slice(2, 4);
+          const res = tryApplyMove(currentFen, analysis.bestMoveUci);
+          bestSan = res?.moveObj?.san || analysis.bestMoveUci;
+        }
+      } catch {
+        bestSan = null;
+      }
+    }
+
+    if (!bestSan) {
+      for (const fallbackCand of [...(challengeData.keyMoves || []), ...(challengeData.solutionMoves || [])]) {
+        const res = tryApplyMove(currentFen, fallbackCand);
+        if (res) {
+          bestFrom = res.moveObj.from;
+          bestTo = res.moveObj.to;
+          bestSan = res.moveObj.san;
+          break;
+        }
       }
     }
 
@@ -1030,7 +1357,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
           : `Hint 3: ${challengeData.hints?.[2] || ''}`,
       });
     }
-  }, [challengeData, challengeOutcome, currentFen, hintTier, hintsUsed, stockfish, taskIndex]);
+  }, [challengeData, challengeOutcome, currentFen, hintTier, hintsUsed, stockfish, taskIndex, techniqueMatched]);
 
   // Compute active board FEN, arrows, and square highlights
   const activeSnap = demoSnapshots[Math.min(demoStepIdx, demoSnapshots.length - 1)] || demoSnapshots[0];
@@ -1101,6 +1428,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
         demoTotal: Math.max(0, demoSnapshots.length - 1),
         isAutoPlaying,
         challengeGoal: challengeData?.goal || null,
+        challengeReady: Boolean(!challengeLoading && challengeData && challengeData.lessonId === activeLesson?.id),
         fen: currentFen,
         movesUsed: userMovesCount,
         moveBudget: challengeData?.moveBudget || 0,
@@ -1353,18 +1681,22 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
           {/* Board + Step Workspace */}
           <div className="mt-4 grid grid-cols-1 xl:grid-cols-[auto_1fr] gap-5 items-start">
             {/* Large Fit-to-Page Interactive Board */}
-            <div ref={boardWrapRef} className="lesson-board-container w-full flex flex-col items-center xl:items-start">
+            <div ref={boardWrapRef} data-no-tab-swipe="true" className="lesson-board-container w-full flex flex-col items-center xl:items-start">
               <div
+                data-no-tab-swipe="true"
+                data-testid="lesson-board-wrap"
                 className="relative rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-sm"
-                style={{ width: boardWidth, height: boardWidth, maxWidth: '100%' }}
+                style={{ width: boardWidth, height: boardWidth, maxWidth: '100%', touchAction: 'none' }}
               >
                 <Chessboard
                   id="lesson-player-board"
                   position={boardFen}
                   boardWidth={boardWidth}
-                  boardOrientation={challengeData?.turn === 'b' && step === 'do' ? 'black' : 'white'}
-                  arePiecesDraggable={step === 'do' && challengeData?.goal !== 'coordinate_task' && !challengeOutcome && !isHandlingTurn}
+                  boardOrientation={step === 'do' && playerSide === 'b' ? 'black' : 'white'}
+                  arePiecesDraggable={isPlayerTurn}
+                  isDraggablePiece={({ piece }) => isPlayerTurn && String(piece || '').startsWith(playerSide)}
                   onPieceDrop={onPieceDrop}
+                  onPieceClick={(_piece, square) => onSquareClick(square)}
                   onSquareClick={onSquareClick}
                   customSquareStyles={customSquareStyles}
                   customArrows={customArrows}
@@ -1611,9 +1943,31 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           <span className="text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5">
                             <Target size={14} /> {challengeData?.goalLabel || 'Interactive Challenge'}
                           </span>
-                          <span className="text-xs font-mono tabular-nums px-2.5 py-0.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]" data-testid="do-move-budget">
-                            Moves: {userMovesCount} / {challengeData?.moveBudget || 8}
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            {challengeData?.goal !== 'coordinate_task' && (
+                              <span
+                                data-testid="do-turn-indicator"
+                                className={`text-xs font-semibold px-2.5 py-0.5 rounded-lg border ${
+                                  challengeOutcome
+                                    ? 'bg-[var(--success-soft)] border-[var(--success-border)] text-[var(--success)]'
+                                    : isPlayerTurn
+                                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)]'
+                                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                                }`}
+                              >
+                                {challengeOutcome
+                                  ? challengeOutcome.passed
+                                    ? 'Completed'
+                                    : 'Challenge ended'
+                                  : isHandlingTurn
+                                    ? 'Computer thinking...'
+                                    : `Your turn (${playerSide === 'b' ? 'Black' : 'White'})`}
+                              </span>
+                            )}
+                            <span className="text-xs font-mono tabular-nums px-2.5 py-0.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)]" data-testid="do-move-budget">
+                              Moves: {userMovesCount} / {challengeData?.moveBudget || 8}
+                            </span>
+                          </div>
                         </div>
 
                         <p className="text-sm font-medium text-[var(--text-primary)] leading-relaxed">
@@ -1661,16 +2015,26 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--warning)] text-xs font-semibold flex items-center gap-1.5 disabled:opacity-45"
                         >
                           <HelpCircle size={14} />
-                          Hint ({hintTier}/3)
+                          Show hint ({hintTier}/3)
+                        </button>
+
+                        <button
+                          type="button"
+                          data-testid="do-undo-btn"
+                          disabled={undoStack.length === 0 || Boolean(challengeOutcome) || isHandlingTurn}
+                          onClick={handleUndoMove}
+                          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium flex items-center gap-1.5 text-[var(--text-primary)] hover:border-[var(--border-default)] disabled:opacity-45"
+                        >
+                          <ChevronLeft size={14} /> Undo
                         </button>
 
                         <button
                           type="button"
                           data-testid="do-retry-same"
-                          onClick={() => loadChallenge(activeLesson.id, variantSeed)}
+                          onClick={handleResetPosition}
                           className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-medium flex items-center gap-1.5 text-[var(--text-primary)] hover:border-[var(--border-default)]"
                         >
-                          <RotateCcw size={14} /> Reset Board
+                          <RotateCcw size={14} /> Reset position
                         </button>
 
                         <button

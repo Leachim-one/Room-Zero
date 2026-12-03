@@ -87,8 +87,9 @@ export default function InsightsInvestmentsTab({ data }) {
 
   const [trendSpan, setTrendSpan] = useState('daily'); // 'daily' | 'weekly' | 'monthly'
 
+  // Strict separation: Top Categories donut counts ONLY Expense categories
   const catBreakdown = Object.entries(m.byCategory || {})
-    .filter(([cat, val]) => cat !== 'Income' && Number(val || 0) > 0)
+    .filter(([, val]) => Number(val || 0) > 0)
     .sort((a, b) => b[1] - a[1])
     .map(([name, amount]) => ({
       name,
@@ -168,12 +169,15 @@ export default function InsightsInvestmentsTab({ data }) {
           <div className="flex items-center gap-2">
             <PieChart className="w-4 h-4 text-[var(--accent)]" />
             <h2 className="font-display text-sm font-semibold text-[var(--text-primary)]">
-              Top Categories This Month
+              Top Expense Categories This Month
             </h2>
           </div>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Expense entries only. Income, Savings, and Investments appear in the flow panel.
+          </p>
           {catBreakdown.length === 0 ? (
             <div className="p-6 text-center rounded-[10px] border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
-              Log transactions this month to unlock category distribution charts.
+              Log expense transactions this month to unlock category distribution charts.
             </div>
           ) : (
             <CategoryDonut items={catBreakdown} />

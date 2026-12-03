@@ -104,7 +104,8 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
 
     const p2 = parseFinanceEntryText('gf dinner 8500');
     assert.equal(p2.amount, 8500);
-    assert.equal(p2.category, 'Girlfriend');
+    assert.equal(p2.category, 'Food and drink');
+    assert.equal(p2.forWhom, 'girlfriend');
     assert.equal(p2.recipient, 'girlfriend');
 
     const unclear = parseFinanceEntryText('spent 4500');
@@ -202,7 +203,8 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
       };
     };
 
-    // 1. Mask mode is ON by default: /finance bought data 3000 logs into DB but replies with ••••
+    // 1. Mask mode is ON by default: /finance bought data 3000 shows a classification card with •••• amounts.
+    //    Nothing is saved until the user taps Save.
     await processTelegramUpdate(
       {
         update_id: Date.now(),
@@ -214,6 +216,22 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
     assert.match(sent[0].text, /\[Treasury\]/);
     assert.match(sent[0].text, /••••/);
     assert.ok(!sent[0].text.includes('3,000'));
+    assert.ok(!sent[0].text.includes('3000'));
+    const saveBtn = sent[0].reply_markup.inline_keyboard.flat().find((b) => /Save/.test(b.text));
+    assert.ok(saveBtn, 'card has a Save button');
+    await processTelegramUpdate(
+      {
+        update_id: Date.now() + 10,
+        callback_query: {
+          id: 'cb_p4_save',
+          data: saveBtn.callback_data,
+          from: { id: chatId },
+          message: { chat: { id: chatId }, message_id: 1 },
+        },
+      },
+      { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
+    );
+    sent.length = 0;
 
     // 2. Turn /mask off -> exact DB figures show cleanly without masking
     await processTelegramUpdate(
@@ -223,7 +241,7 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
       },
       { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
     );
-    assert.equal(sent.length, 2);
+    assert.equal(sent.length, 1);
 
     // 3. Ask grounded question: "how much did I spend on data this month?" -> exact DB sum 2000.50 + 3000 = 5,000.50
     await processTelegramUpdate(
@@ -237,8 +255,8 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
       },
       { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
     );
-    assert.equal(sent.length, 3);
-    assert.match(sent[2].text, /5,000\.50/);
+    assert.equal(sent.length, 2);
+    assert.match(sent[1].text, /5,000\.50/);
 
     // 4. Mask mode back ON hides exact amounts again with Reveal button
     await processTelegramUpdate(
@@ -255,8 +273,8 @@ describe('P4 Treasury: Encryption, Parser, Filters, Grounded Advice, Telegram /f
       },
       { fetchImpl: mockFetch, skipRatePace: true, tokenOverride: '123456:TEST_TOKEN' }
     );
-    assert.match(sent[4].text, /••••/);
-    assert.equal(sent[4].reply_markup?.inline_keyboard?.[0]?.[0]?.text, 'Reveal');
+    assert.match(sent[3].text, /••••/);
+    assert.equal(sent[3].reply_markup?.inline_keyboard?.[0]?.[0]?.text, 'Reveal');
   });
 
   test('P4-05: Two-week ignored advice escalates to firmer strategy & missed-expense prompt fires on empty day', async () => {

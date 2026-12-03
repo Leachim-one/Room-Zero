@@ -443,6 +443,11 @@ export function buildScheduledCues(timeline, rawSettings) {
             source: 'setup_countdown',
             text: String(i),
             priority: i <= 3 ? 'high' : 'normal',
+            interrupt: false,
+            queue: true,
+            rateMultiplier: 0.96,
+            skipRateSpeedup: true,
+            maxDelayMs: 850,
             beep: 'softTick',
           });
         }
@@ -685,7 +690,35 @@ export function buildScheduledCues(timeline, rawSettings) {
           state: 'REST',
           source: 'rest_announce',
           text: formatRestAnnouncement(seg.restSec),
+          essentialText: formatRestAnnouncement(seg.restSec),
           priority: 'normal',
+          interrupt: false,
+          queue: true,
+          rateMultiplier: 0.92,
+          skipRateSpeedup: true,
+          beep: null,
+        });
+      }
+
+      // Halfway through rest announcement at exact duration/2
+      const halfwayMs = seg.startMs + Math.round(seg.durationMs / 2);
+      const hasHalfway =
+        !seg.skippedToCountdown &&
+        halfwayMs >= seg.startMs + 5000 &&
+        halfwayMs < cdStartMs - 1000;
+      if (hasHalfway) {
+        cues.push({
+          id: `${seg.id}:rest-halfway`,
+          timestampMs: halfwayMs,
+          state: 'REST',
+          source: 'rest_halfway',
+          text: WORKOUT_VOICE_CONFIG.voiceScript.restHalfway,
+          essentialText: WORKOUT_VOICE_CONFIG.voiceScript.restHalfway,
+          priority: 'normal',
+          interrupt: false,
+          queue: true,
+          rateMultiplier: 0.92,
+          skipRateSpeedup: true,
           beep: null,
         });
       }
@@ -701,6 +734,12 @@ export function buildScheduledCues(timeline, rawSettings) {
         totalSets: seg.nextTotalSets,
       });
 
+      const nextWordCount = String(nextText || '').trim().split(/\s+/).filter(Boolean).length;
+      const nextLeadMs = Math.max(
+        5500,
+        Math.min(14000, Math.ceil((nextWordCount / 1.8) * 1000) + 1800)
+      );
+
       if (seg.skippedToCountdown && seg.skipTriggeredAtMs != null) {
         cues.push({
           id: `${seg.id}:v${rv}:skip-next`,
@@ -708,19 +747,35 @@ export function buildScheduledCues(timeline, rawSettings) {
           state: 'REST',
           source: 'skip_rest',
           text: `${WORKOUT_VOICE_CONFIG.voiceScript.skipRest} ${nextText}`,
+          essentialText: nextText,
           priority: 'high',
+          interrupt: true,
+          forceInterrupt: true,
+          queue: true,
+          nonInterruptible: true,
+          rateMultiplier: 0.92,
+          skipRateSpeedup: true,
+          maxDelayMs: null,
           beep: null,
         });
       } else {
-        const nextCueMs = Math.max(seg.startMs + 3400, cdStartMs - 3400);
-        if (nextCueMs <= cdStartMs - 1400) {
+        const minAfterStartMs = hasHalfway ? halfwayMs + 500 : seg.startMs + 1800;
+        const nextCueMs = Math.max(minAfterStartMs, cdStartMs - nextLeadMs);
+        if (nextCueMs < seg.endMs - 1000) {
           cues.push({
             id: `${seg.id}:v${rv}:next`,
             timestampMs: nextCueMs,
             state: 'REST',
             source: 'next_exercise',
             text: nextText,
-            priority: 'normal',
+            essentialText: nextText,
+            priority: 'high',
+            interrupt: false,
+            queue: true,
+            nonInterruptible: true,
+            rateMultiplier: 0.92,
+            skipRateSpeedup: true,
+            maxDelayMs: null,
             beep: null,
           });
         }
@@ -733,7 +788,13 @@ export function buildScheduledCues(timeline, rawSettings) {
           state: 'REST',
           source: 'rest_countdown',
           text: String(i),
+          essentialText: String(i),
           priority: i <= 3 ? 'high' : 'normal',
+          interrupt: false,
+          queue: true,
+          rateMultiplier: 0.96,
+          skipRateSpeedup: true,
+          maxDelayMs: 850,
           beep: 'softTick',
         });
       }

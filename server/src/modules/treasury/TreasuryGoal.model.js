@@ -54,6 +54,11 @@ const treasuryGoalSchema = new mongoose.Schema(
             amountEnc: { type: String, required: true },
             date: { type: String, required: true, trim: true },
             noteEnc: { type: String, default: '' },
+            transactionId: {
+              type: mongoose.Schema.Types.ObjectId,
+              ref: 'TreasuryTransaction',
+              default: null,
+            },
             createdAt: { type: Date, default: Date.now },
           },
           { _id: true }
@@ -84,6 +89,7 @@ const treasuryGoalSchema = new mongoose.Schema(
 );
 
 treasuryGoalSchema.index({ userId: 1, status: 1 }, { name: 'userId_1_status_1' });
+treasuryGoalSchema.index({ userId: 1, name: 1 }, { unique: true, name: 'userId_1_name_1' });
 
 export const TreasuryGoal =
   mongoose.models.TreasuryGoal || mongoose.model('TreasuryGoal', treasuryGoalSchema);
