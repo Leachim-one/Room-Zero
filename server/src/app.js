@@ -85,12 +85,15 @@ const allowedOrigins =
         'http://127.0.0.1:5175',
       ].filter(Boolean);
 
+const vercelPreviewOriginRegex = /^https:\/\/room-zero(?:-[a-z0-9-]+)*-oji-michaels-projects\.vercel\.app$/;
+
 app.use(
   cors({
     origin: (origin, callback) => {
       if (
         !origin ||
         allowedOrigins.includes(origin) ||
+        vercelPreviewOriginRegex.test(origin) ||
         (env.NODE_ENV !== 'production' && /^http:\/\/localhost:(517[3-9]|3000)$/.test(origin))
       ) {
         return callback(null, true);
