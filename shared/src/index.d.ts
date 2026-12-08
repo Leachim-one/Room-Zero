@@ -1,4 +1,5 @@
 export type TreasuryKind = 'expense' | 'income' | 'investment' | 'savings' | 'transfer';
+export const PARSER_KINDS: readonly TreasuryKind[];
 export type NotificationChannelMode = 'telegram' | 'push' | 'both';
 export type PushTypeKey =
   | 'training'

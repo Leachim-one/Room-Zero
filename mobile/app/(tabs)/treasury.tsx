@@ -1,6 +1,6 @@
 import React from 'react';
-import { TreasuryPlaceholderScreen } from '@/screens/TreasuryPlaceholderScreen';
+import { TreasuryScreen } from '@/screens/TreasuryScreen';
 
 export default function TreasuryRoute() {
-  return <TreasuryPlaceholderScreen />;
+  return <TreasuryScreen />;
 }
