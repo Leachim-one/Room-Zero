@@ -12,6 +12,8 @@
     "lint:typography": "node scripts/check-typography.mjs",
     "test:client": "node --test client/test/*.test.js",
     "test:server": "npm --prefix server test",
+    "test:shared": "node --test shared/test/*.test.js",
+    "test:mobile": "npm --prefix mobile test",
     "test:e2e": "playwright test",
     "validate:exercise": "node scripts/validateExercise.mjs",
     "security:scan": "node scripts/secret-scan.mjs"

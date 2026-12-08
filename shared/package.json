@@ -1,0 +1,22 @@
+{
+  "name": "@room-zero/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./treasury/parser": "./src/treasury/parser.js",
+    "./treasury/taxonomy": "./src/treasury/taxonomy.js",
+    "./treasury/money": "./src/treasury/money.js",
+    "./text/typographySanitizer": "./src/text/typographySanitizer.js",
+    "./cardio/liveRouteCore": "./src/cardio/liveRouteCore.js",
+    "./time/clock": "./src/time/clock.js",
+    "./theme/tokens": "./src/theme/tokens.js",
+    "./constants/api": "./src/constants/api.js"
+  }
+}
