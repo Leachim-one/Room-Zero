@@ -61,6 +61,30 @@ export function MoreScreen() {
       </Card>
 
       <Card>
+        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>More Modules</Text>
+        <Button
+          label="Reading Library"
+          variant="secondary"
+          onPress={() => router.push('/reading')}
+        />
+        <Button
+          label="Cognitive Drills"
+          variant="secondary"
+          onPress={() => router.push('/drills')}
+        />
+        <Button
+          label="Conquest Ventures"
+          variant="secondary"
+          onPress={() => router.push('/conquest')}
+        />
+        <Button
+          label="Scent Guide"
+          variant="secondary"
+          onPress={() => router.push('/scent')}
+        />
+      </Card>
+
+      <Card>
         <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Alerts & Appearance</Text>
         <Button
           label="Notification & Push Settings"

@@ -14,4 +14,7 @@ Tracks web-to-Android parity across P1 to P4 priorities (`M10`).
 | **CS Track & Focus Timer (P3)** | Server Focus Timer (start/pause/stop + Keep Screen Awake), curriculum topics progress toggle, mentor thread sync | Implemented (`CsTrackScreen.tsx` + offline queue fallback) | Automated (`p3Trackers.test.tsx`) |
 | **Chess Lab (P3)** | Rolling 7-day / 5-distinct-days habit (`evaluateRollingChessHabit`), profile & rating, next tactical puzzle, games & leaks summary | Implemented (`ChessScreen.tsx`) | Automated (`p3Trackers.test.tsx`, `shared.test.js`) |
 | **Calendar, Birthdays & Rosary (P3)** | Prayer & Rosary of the day (`getRosaryForDate`), upcoming 30-day schedule & birthdays, event create/delete, Catholic & public holiday observance toggles | Implemented (`CalendarScreen.tsx` + offline queue fallback) | Automated (`p3Trackers.test.tsx`, `shared.test.js`) |
-| **Reading, Drills, Ventures, Scent Guide (P4)** | Reader library, cognitive drills, Conquest ventures, Scent Lab | Planned (Phase 3D) | Planned |
+| **Reading Library (P4)** | Books overview, chapter reader text, keep-screen-awake toggle, chapter completion | Implemented (`ReadingScreen.tsx`) | Automated (`p4Modules.test.tsx`) |
+| **Cognitive Drills (P4)** | Maths, Working Memory, Logic & Processing Speed drills with keep-awake & score submit | Implemented (`DrillsScreen.tsx`) | Automated (`p4Modules.test.tsx`) |
+| **Conquest Ventures (P4)** | Active venture track steps toggle & daily effort/outreach log | Implemented (`ConquestScreen.tsx`) | Automated (`p4Modules.test.tsx`) |
+| **Scent Guide (P4)** | Searchable perfume catalog, Treasury budget check & wishlist shelf toggle | Implemented (`ScentGuideScreen.tsx`) | Automated (`p4Modules.test.tsx`) |

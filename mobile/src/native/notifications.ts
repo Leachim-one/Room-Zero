@@ -31,6 +31,10 @@ export function normalizeDeepLinkPath(rawPath?: string): string {
   if (path.startsWith('/cs')) return '/cs';
   if (path.startsWith('/chess')) return '/chess';
   if (path.startsWith('/calendar')) return '/calendar';
+  if (path.startsWith('/reading')) return '/reading';
+  if (path.startsWith('/drills')) return '/drills';
+  if (path.startsWith('/conquest')) return '/conquest';
+  if (path.startsWith('/scent')) return '/scent';
   if (path.startsWith('/settings/notifications') || path.startsWith('/notifications')) {
     return '/settings/notifications';
   }
