@@ -5,7 +5,9 @@ import type { ExpoConfig, ConfigContext } from 'expo/config';
 const APP_ENV = process.env.APP_ENV || 'development';
 const API_URL = process.env.EXPO_PUBLIC_API_URL || '';
 const EAS_PROJECT_ID =
-  process.env.EXPO_PUBLIC_EAS_PROJECT_ID || process.env.EAS_PROJECT_ID || '';
+  process.env.EXPO_PUBLIC_EAS_PROJECT_ID ||
+  process.env.EAS_PROJECT_ID ||
+  'eacb1afe-3483-4d02-88b5-66fad1e124b2';
 
 const localGoogleServices = path.join(__dirname, 'google-services.json');
 const googleServicesFile =
@@ -16,6 +18,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: APP_ENV === 'development' ? 'Room Zero Dev' : 'Room Zero',
   slug: 'room-zero',
+  owner: 'oji_michael',
   scheme: 'roomzero',
   version: '1.0.0',
   runtimeVersion: {
