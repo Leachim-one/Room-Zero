@@ -13,6 +13,7 @@ import { TreasuryGoal } from './TreasuryGoal.model.js';
 import { TreasuryAdviceLog } from './TreasuryAdviceLog.model.js';
 import { TreasuryChatState } from './TreasuryChatState.model.js';
 import { TreasuryParserRule } from './TreasuryParserRule.model.js';
+import { recordSyncTombstone } from '../../models/SyncTombstone.js';
 import { TreasuryIncomeQueue } from '../conquest/TreasuryIncomeQueue.model.js';
 import {
   DEFAULT_TREASURY_ACCOUNTS,
@@ -902,6 +903,7 @@ export async function deleteTreasuryTransaction(userId, txId) {
   }
   const deleted = await TreasuryTransaction.findOneAndDelete({ _id: txId, userId });
   if (!deleted) throw ApiError.notFound('Transaction not found.');
+  await recordSyncTombstone(userId, 'treasuryTransaction', deleted._id).catch(() => {});
   await autoArchiveEmptyLegacyCategories(userId).catch(() => {});
   return { deletedId: String(deleted._id), deleted: decryptTransactionDoc(deleted.toJSON()) };
 }

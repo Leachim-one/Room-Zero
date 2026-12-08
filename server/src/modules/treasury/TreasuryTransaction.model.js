@@ -147,6 +147,10 @@ const treasuryTransactionSchema = new mongoose.Schema(
       trim: true,
       maxlength: 128,
     },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     collection: 'transactions',

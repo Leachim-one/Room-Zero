@@ -36,6 +36,10 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
     preferences: {
       quietHours: {
         enabled: { type: Boolean, default: true },

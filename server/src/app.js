@@ -5,6 +5,7 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import mongoSanitize from 'express-mongo-sanitize';
 import morgan from 'morgan';
+import mongoose from 'mongoose';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
@@ -26,7 +27,8 @@ if (env.NODE_ENV === 'production') {
     if (
       !req.secure &&
       req.headers['x-forwarded-proto'] !== 'https' &&
-      req.path !== '/api/v1/health'
+      req.path !== '/api/v1/health' &&
+      req.path !== '/health'
     ) {
       return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
     }
@@ -102,7 +104,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Offline-Idempotency-Key'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Offline-Idempotency-Key'],
   })
 );
 
@@ -116,6 +118,21 @@ app.use(cookieParser());
 if (env.NODE_ENV !== 'test') {
   app.use(morgan(':method :url :status :res[content-length] - :response-time ms'));
 }
+
+// Root health endpoint (Render / uptime monitor alias for /api/v1/health)
+app.get('/health', (req, res) => {
+  const dbStatus = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+  res.status(200).json({
+    success: true,
+    status: 'operational',
+    service: 'Room Zero API',
+    timestamp: new Date().toISOString(),
+    uptimeSeconds: Math.floor(process.uptime()),
+    database: dbStatus,
+    timezone: env.DEFAULT_TZ,
+    unlockAll: env.UNLOCK_ALL,
+  });
+});
 
 // Global rate limiting
 app.use('/api', apiLimiter);

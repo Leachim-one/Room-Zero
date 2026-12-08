@@ -3,6 +3,7 @@ import { CalendarEvent } from '../models/CalendarEvent.js';
 import { CalendarReminder } from '../models/CalendarReminder.js';
 import { CalendarSubscription } from '../models/CalendarSubscription.js';
 import { CsNotificationSetting } from '../models/CsNotificationSetting.js';
+import { recordSyncTombstone } from '../models/SyncTombstone.js';
 import { User } from '../models/User.js';
 import { formatLocalDateKey, formatLocalTimeHHMM, getAuthoritativeNow, sanitizeTimezone } from './csClock.service.js';
 import {
@@ -630,7 +631,10 @@ export async function updateCalendarEventForUser(userId, eventId, patch = {}) {
 export async function deleteCalendarEventForUser(userId, eventId) {
   const deleted = await CalendarEvent.findOneAndDelete({ _id: eventId, userId });
   if (!deleted) return false;
-  await CalendarReminder.deleteMany({ userId, eventId });
+  await Promise.all([
+    CalendarReminder.deleteMany({ userId, eventId }),
+    recordSyncTombstone(userId, 'calendarEvent', deleted._id),
+  ]);
   return true;
 }
 

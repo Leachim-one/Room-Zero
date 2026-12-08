@@ -40,6 +40,10 @@ const whyAnchorSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     collection: 'why_anchors',

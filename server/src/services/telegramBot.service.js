@@ -259,6 +259,7 @@ async function sendDirectBotReply(
     bypassCap: true,
     bypassMute: true,
     bypassSourceToggle: true,
+    skipMobilePush: true,
     fetchImpl: extraOpts.fetchImpl || fetch,
     skipRatePace: Boolean(extraOpts.skipRatePace),
     tokenOverride: extraOpts.tokenOverride || null,

@@ -136,6 +136,19 @@ const envSchema = z.object({
     .default(true),
   REVEAL_SECONDS: z.coerce.number().int().min(5).max(600).optional().default(60),
   COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).optional().default('lax'),
+  MOBILE_ACCESS_TOKEN_TTL: z.string().trim().min(2).max(16).optional().default('15m'),
+  MOBILE_REFRESH_TOKEN_DAYS: z.coerce.number().int().min(1).max(180).optional().default(30),
+  EXPO_ACCESS_TOKEN: z.string().trim().optional().default(''),
+  PUSH_DRY_RUN: z
+    .preprocess(
+      (v) =>
+        typeof v === 'string'
+          ? ['true', '1', 'yes', 'on'].includes(v.trim().toLowerCase())
+          : Boolean(v ?? false),
+      z.boolean()
+    )
+    .optional()
+    .default(false),
   APP_BASE_URL: z
     .string()
     .trim()

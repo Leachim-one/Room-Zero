@@ -3,6 +3,11 @@ import { TelegramDelivery } from '../models/TelegramDelivery.js';
 import { getAuthoritativeNow, sanitizeTimezone } from './csClock.service.js';
 import { isFeatureEnabledForUser } from './featureToggleGuard.service.js';
 import * as telegramService from './telegram.service.js';
+import {
+  resolveNotificationTypeKey,
+  resolveChannelMode,
+  sendMobilePushForUser,
+} from './pushNotification.service.js';
 
 export const TELEGRAM_SOURCES = Object.freeze({
   body_forge: Object.freeze({
@@ -167,6 +172,8 @@ export async function sendModuleTelegramNotification({
   sleepFn,
   tokenOverride = null,
   skipRatePace = false,
+  skipMobilePush = false,
+  pushFetchImpl = fetch,
   now = new Date(),
   disabledFeaturesOverride = null,
 } = {}) {
@@ -174,36 +181,10 @@ export async function sendModuleTelegramNotification({
   const setting = await CsNotificationSetting.findOne({ userId });
   const tg = setting?.channels?.telegram || {};
   const chatId = String(tg.chatId || process.env.TELEGRAM_CHAT_ID || '').trim();
-
-  if (!tg.enabled && !chatId) {
-    return {
-      ok: false,
-      skipped: true,
-      code: 'telegram_unconfigured',
-      source: meta.key,
-      reason: 'Telegram Chat ID is not configured.',
-    };
-  }
-  if (!tg.enabled || !chatId) {
-    return {
-      ok: false,
-      skipped: true,
-      code: 'telegram_unconfigured',
-      source: meta.key,
-      reason: !chatId ? 'Telegram Chat ID is not configured.' : 'Telegram channel is disabled.',
-    };
-  }
-
-  const checkChat = telegramService.validateTelegramChatId(chatId);
-  if (!checkChat.valid) {
-    return {
-      ok: false,
-      skipped: true,
-      code: 'invalid_chat_id',
-      source: meta.key,
-      reason: checkChat.error,
-    };
-  }
+  const typeKey = resolveNotificationTypeKey(source, type, title);
+  const channelMode = resolveChannelMode(setting, typeKey);
+  const wantsTelegram = channelMode === 'telegram' || channelMode === 'both';
+  const wantsPush = !skipMobilePush && (channelMode === 'push' || channelMode === 'both');
 
   if (meta.featureId) {
     const enabled = await isFeatureEnabledForUser(userId, meta.featureId, {
@@ -218,17 +199,6 @@ export async function sendModuleTelegramNotification({
         reason: `Module "${meta.label}" is turned off in Settings.`,
       };
     }
-  }
-
-  const srcToggles = tg.sourceToggles || {};
-  if (!bypassSourceToggle && srcToggles[meta.toggleKey] === false) {
-    return {
-      ok: false,
-      skipped: true,
-      code: 'source_disabled',
-      source: meta.key,
-      reason: `Telegram notifications for "${meta.label}" are muted in Telegram preferences.`,
-    };
   }
 
   const tz = sanitizeTimezone(setting?.timezone || 'Africa/Porto-Novo');
@@ -256,6 +226,81 @@ export async function sendModuleTelegramNotification({
       code: 'quiet_hours',
       source: meta.key,
       reason: `Suppressed during quiet hours (${quietStart}-${quietEnd} ${tz}).`,
+    };
+  }
+
+  const resolvedDeliveryKey =
+    idempotencyKey ||
+    (nudgeId ? null : `composer:${meta.key}:${nowObj.epochMs}:${Math.random().toString(36).slice(2, 10)}`);
+
+  let mobilePush = null;
+  if (wantsPush) {
+    mobilePush = await sendMobilePushForUser(userId, {
+      source: meta.key,
+      type,
+      typeKey,
+      title: formatSourceTitle(meta.key, title),
+      text,
+      deepLinkPath: deepLinkPath || meta.defaultPath,
+      dedupeKey: resolvedDeliveryKey,
+      bypassQuietHours,
+      bypassMute,
+      fetchImpl: pushFetchImpl,
+      now: new Date(nowObj.epochMs),
+    }).catch((err) => ({ ok: false, skipped: false, code: 'push_error', message: err?.message }));
+
+    if (!wantsTelegram) {
+      return {
+        ...mobilePush,
+        skippedTelegram: true,
+        source: meta.key,
+        typeKey,
+      };
+    }
+  }
+
+  if (!tg.enabled && !chatId) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'telegram_unconfigured',
+      source: meta.key,
+      reason: 'Telegram Chat ID is not configured.',
+      mobilePush,
+    };
+  }
+  if (!tg.enabled || !chatId) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'telegram_unconfigured',
+      source: meta.key,
+      reason: !chatId ? 'Telegram Chat ID is not configured.' : 'Telegram channel is disabled.',
+      mobilePush,
+    };
+  }
+
+  const checkChat = telegramService.validateTelegramChatId(chatId);
+  if (!checkChat.valid) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'invalid_chat_id',
+      source: meta.key,
+      reason: checkChat.error,
+      mobilePush,
+    };
+  }
+
+  const srcToggles = tg.sourceToggles || {};
+  if (!bypassSourceToggle && srcToggles[meta.toggleKey] === false) {
+    return {
+      ok: false,
+      skipped: true,
+      code: 'source_disabled',
+      source: meta.key,
+      reason: `Telegram notifications for "${meta.label}" are muted in Telegram preferences.`,
+      mobilePush,
     };
   }
 
@@ -288,14 +333,12 @@ export async function sendModuleTelegramNotification({
         code: 'daily_cap_reached',
         source: meta.key,
         reason: `Daily Telegram notification cap (${dailyCap}) already reached for ${nowObj.localDate}.`,
+        mobilePush,
       };
     }
   }
 
   const formattedTitle = formatSourceTitle(meta.key, title);
-  const resolvedDeliveryKey =
-    idempotencyKey ||
-    (nudgeId ? null : `composer:${meta.key}:${nowObj.epochMs}:${Math.random().toString(36).slice(2, 10)}`);
 
   const sendOpts = {
     userId,
@@ -325,5 +368,6 @@ export async function sendModuleTelegramNotification({
     ...result,
     source: meta.key,
     formattedTitle,
+    mobilePush,
   };
 }

@@ -1,0 +1,484 @@
+openapi: 3.1.0
+info:
+  title: Room Zero API Contract
+  version: 1.1.0
+  description: |
+    Shared REST API contract for the Room Zero web client and Android Expo mobile app.
+    Both clients talk to the same Node.js/Express API and MongoDB Atlas database.
+servers:
+  - url: https://room-zero-fx3a.onrender.com
+    description: Production Render backend
+  - url: http://localhost:5000
+    description: Local Express development server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived mobile access token (or legacy JWT) sent as Authorization Bearer token.
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+      description: HttpOnly auth cookie used by the React web app.
+  parameters:
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 160
+      description: Optional key on POST requests so offline mobile retries do not create duplicates.
+  schemas:
+    HealthResponse:
+      type: object
+      required: [success, status, service, timestamp, uptimeSeconds, database, timezone, unlockAll]
+      properties:
+        success:
+          type: boolean
+        status:
+          type: string
+          enum: [operational, degraded]
+        service:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        uptimeSeconds:
+          type: number
+        database:
+          type: string
+          enum: [connected, disconnected]
+        timezone:
+          type: string
+          example: Africa/Porto-Novo
+        unlockAll:
+          type: boolean
+    MobileAuthTokens:
+      type: object
+      required: [user, sessionId, familyId, accessToken, refreshToken, accessTokenExpiresAt, refreshTokenExpiresAt]
+      properties:
+        user:
+          type: object
+        sessionId:
+          type: string
+        familyId:
+          type: string
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+    DeviceRegistration:
+      type: object
+      properties:
+        _id:
+          type: string
+        platform:
+          type: string
+          enum: [android, ios]
+        pushToken:
+          type: string
+        provider:
+          type: string
+          enum: [expo, fcm]
+        appVersion:
+          type: string
+        deviceName:
+          type: string
+        status:
+          type: string
+          enum: [active, invalid]
+        lastSeenAt:
+          type: string
+          format: date-time
+    ChannelPreferenceMap:
+      type: object
+      properties:
+        training:
+          type: string
+          enum: [telegram, push, both]
+        calendar:
+          type: string
+          enum: [telegram, push, both]
+        prayer:
+          type: string
+          enum: [telegram, push, both]
+        birthdays:
+          type: string
+          enum: [telegram, push, both]
+        motivation:
+          type: string
+          enum: [telegram, push, both]
+        chess:
+          type: string
+          enum: [telegram, push, both]
+        treasury:
+          type: string
+          enum: [telegram, push, both]
+        languages:
+          type: string
+          enum: [telegram, push, both]
+        csTrack:
+          type: string
+          enum: [telegram, push, both]
+
+paths:
+  /health:
+    get:
+      summary: Root liveness & database health probe
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Database disconnected
+
+  /api/v1/health:
+    get:
+      summary: Versioned liveness & database health probe
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /api/v1/auth/login:
+    post:
+      summary: Web login (sets HttpOnly cookie and returns token)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authenticated web session
+
+  /api/v1/auth/mobile/login:
+    post:
+      summary: Mobile login issuing short-lived JWT access token + rotating refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                deviceName:
+                  type: string
+                platform:
+                  type: string
+                  enum: [android, ios]
+                appVersion:
+                  type: string
+      responses:
+        '200':
+          description: Mobile token bundle issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: '#/components/schemas/MobileAuthTokens'
+
+  /api/v1/auth/mobile/refresh:
+    post:
+      summary: Rotate mobile refresh token and issue a fresh access token
+      description: Reusing a previously rotated refresh token revokes the entire session family.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+                deviceName:
+                  type: string
+                appVersion:
+                  type: string
+      responses:
+        '200':
+          description: Rotated token pair
+        '401':
+          description: Invalid, expired, or reused refresh token
+
+  /api/v1/auth/mobile/logout:
+    post:
+      summary: Revoke current mobile session and optionally remove registered push token
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken:
+                  type: string
+                pushToken:
+                  type: string
+      responses:
+        '200':
+          description: Session revoked
+
+  /api/v1/auth/logout-all:
+    post:
+      summary: Revoke all mobile sessions, web tokens (increments tokenVersion), and device push registrations
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: All devices logged out
+
+  /api/v1/auth/sessions:
+    get:
+      summary: List active mobile sessions
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Active sessions list
+
+  /api/v1/devices:
+    get:
+      summary: List registered mobile devices for current user
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Device list
+    post:
+      summary: Register or update Expo/FCM push token for this Android device
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pushToken]
+              properties:
+                platform:
+                  type: string
+                  enum: [android, ios]
+                  default: android
+                pushToken:
+                  type: string
+                provider:
+                  type: string
+                  enum: [expo, fcm]
+                appVersion:
+                  type: string
+                deviceName:
+                  type: string
+      responses:
+        '201':
+          description: Device registered
+    delete:
+      summary: Unregister a device by pushToken
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Removed status
+
+  /api/v1/devices/{id}:
+    delete:
+      summary: Unregister a device by document id
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Device removed
+
+  /api/v1/devices/preferences:
+    get:
+      summary: Get per-type Telegram/Push channel preferences and quiet hours
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Channel preferences
+    put:
+      summary: Update per-type Telegram/Push channel preferences and quiet hours
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mobilePushEnabled:
+                  type: boolean
+                perTypeChannel:
+                  $ref: '#/components/schemas/ChannelPreferenceMap'
+                quietHoursStart:
+                  type: string
+                  example: '22:00'
+                quietHoursEnd:
+                  type: string
+                  example: '06:30'
+      responses:
+        '200':
+          description: Updated preferences
+
+  /api/v1/devices/test-push:
+    post:
+      summary: Send an immediate test push notification to registered devices
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                typeKey:
+                  type: string
+                title:
+                  type: string
+                text:
+                  type: string
+                deepLinkPath:
+                  type: string
+      responses:
+        '200':
+          description: Push delivery summary
+
+  /api/v1/sync/changes:
+    get:
+      summary: Incremental delta sync feed across core collections since a timestamp
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: since
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+          description: Return records created/updated/deleted strictly after this ISO timestamp.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 200
+      responses:
+        '200':
+          description: Delta bundle per collection (created, updated, deleted) plus notification preferences
+
+  /api/v1/sync/schedule:
+    get:
+      summary: Upcoming multi-day notification schedule computed in Africa/Porto-Novo timezone
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 14
+            default: 7
+      responses:
+        '200':
+          description: Scheduled calendar reminders and recurring daily notification slots
+
+  /api/v1/treasury/transactions:
+    post:
+      summary: Create or quick-log a Treasury transaction (supports Idempotency-Key)
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '201':
+          description: Created transaction
+
+  /api/v1/workouts:
+    post:
+      summary: Log a Body Forge workout session (supports Idempotency-Key)
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '201':
+          description: Created workout session
+
+  /api/v1/cardio:
+    post:
+      summary: Save a GPS cardio run with route points (supports Idempotency-Key)
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      responses:
+        '201':
+          description: Saved cardio run

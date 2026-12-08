@@ -75,6 +75,10 @@ const treasuryGoalSchema = new mongoose.Schema(
       enum: ['active', 'done'],
       default: 'active',
     },
+    deletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     collection: 'goals',

@@ -32,6 +32,20 @@ const csNotificationSettingSchema = new mongoose.Schema(
         enabled: { type: Boolean, default: false },
         subscriptions: [pushSubscriptionSchema],
       },
+      mobilePush: {
+        enabled: { type: Boolean, default: true },
+        perTypeChannel: {
+          training: { type: String, enum: ['telegram', 'push', 'both'], default: 'both' },
+          calendar: { type: String, enum: ['telegram', 'push', 'both'], default: 'both' },
+          prayer: { type: String, enum: ['telegram', 'push', 'both'], default: 'both' },
+          birthdays: { type: String, enum: ['telegram', 'push', 'both'], default: 'both' },
+          motivation: { type: String, enum: ['telegram', 'push', 'both'], default: 'telegram' },
+          chess: { type: String, enum: ['telegram', 'push', 'both'], default: 'telegram' },
+          treasury: { type: String, enum: ['telegram', 'push', 'both'], default: 'both' },
+          languages: { type: String, enum: ['telegram', 'push', 'both'], default: 'both' },
+          csTrack: { type: String, enum: ['telegram', 'push', 'both'], default: 'both' },
+        },
+      },
       email: {
         enabled: { type: Boolean, default: false },
         address: { type: String, trim: true, default: '' },

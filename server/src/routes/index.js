@@ -28,8 +28,11 @@ import cardioLiveRoutes from '../modules/cardio-live/cardioLive.routes.js';
 import igboStudioRoutes from '../modules/igbo-studio/igboStudio.routes.js';
 import readingRoutes from '../modules/reading/reading.routes.js';
 import scentGuideRoutes from '../modules/scent-guide/scentGuide.routes.js';
+import devicesRoutes from './devices.routes.js';
+import syncRoutes from './sync.routes.js';
 import { patchProgress } from '../controllers/curriculum.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { idempotencyMiddleware } from '../middleware/idempotency.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 import { z } from 'zod';
 import { env } from '../config/env.js';
@@ -128,6 +131,9 @@ const progressSchema = z.object({
   }),
 });
 
+// Optional Idempotency-Key deduplication for offline retry safety on POST mutations
+router.use(idempotencyMiddleware);
+
 // Mount modular sub-routes
 router.use('/auth', authRoutes);
 router.use('/curriculum', curriculumRoutes);
@@ -157,6 +163,8 @@ router.use('/cardio-live', cardioLiveRoutes);
 router.use('/igbo-studio', igboStudioRoutes);
 router.use('/reading', readingRoutes);
 router.use('/scent-guide', scentGuideRoutes);
+router.use('/devices', devicesRoutes);
+router.use('/sync', syncRoutes);
 
 // Spec alias: PATCH /api/v1/progress/:itemId
 router.patch('/progress/:itemId', requireAuth, validate(progressSchema), patchProgress);
