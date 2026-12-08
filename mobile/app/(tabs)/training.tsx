@@ -1,6 +1,6 @@
 import React from 'react';
-import { TrainingPlaceholderScreen } from '@/screens/TrainingPlaceholderScreen';
+import { BodyForgeScreen } from '@/screens/BodyForgeScreen';
 
 export default function TrainingRoute() {
-  return <TrainingPlaceholderScreen />;
+  return <BodyForgeScreen />;
 }

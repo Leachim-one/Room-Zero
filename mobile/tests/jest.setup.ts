@@ -1,3 +1,5 @@
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 jest.mock('@react-native-async-storage/async-storage', () => {
   const store = new Map<string, string>();
   return {
@@ -72,3 +74,39 @@ jest.mock('expo-notifications', () => ({
     LOW: 2,
   },
 }));
+
+jest.mock('expo-location', () => ({
+  Accuracy: {
+    Balanced: 3,
+    BestForNavigation: 6,
+  },
+  getForegroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  getBackgroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  requestForegroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  requestBackgroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  getCurrentPositionAsync: jest.fn(async () => ({
+    coords: { latitude: 6.4969, longitude: 2.6289, accuracy: 8 },
+    timestamp: 1700000000000,
+  })),
+  watchPositionAsync: jest.fn(async (_opts: unknown, cb: (loc: unknown) => void) => {
+    cb({
+      coords: { latitude: 6.4979, longitude: 2.6289, accuracy: 8 },
+      timestamp: 1700000015000,
+    });
+    return { remove: jest.fn() };
+  }),
+}));
+
+jest.mock('@maplibre/maplibre-react-native', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    Map: ({ children, testID }: { children?: React.ReactNode; testID?: string }) =>
+      React.createElement(View, { testID: testID || 'mock-maplibre-map' }, children),
+    Camera: ({ children }: { children?: React.ReactNode }) =>
+      React.createElement(View, { testID: 'mock-maplibre-camera' }, children),
+    GeoJSONSource: ({ children }: { children?: React.ReactNode }) =>
+      React.createElement(View, { testID: 'mock-maplibre-geojson' }, children),
+    Layer: () => React.createElement(View, { testID: 'mock-maplibre-layer' }),
+  };
+});

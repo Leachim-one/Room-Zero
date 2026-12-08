@@ -1,6 +1,6 @@
 import React from 'react';
-import { NotificationSettingsPlaceholderScreen } from '@/screens/NotificationSettingsPlaceholderScreen';
+import { NotificationsSettingsScreen } from '@/screens/NotificationsSettingsScreen';
 
 export default function NotificationSettingsRoute() {
-  return <NotificationSettingsPlaceholderScreen />;
+  return <NotificationsSettingsScreen />;
 }

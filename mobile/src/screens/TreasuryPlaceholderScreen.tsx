@@ -8,11 +8,13 @@ import { Button } from '@/components/Button';
 import { Badge } from '@/components/Badge';
 import { useTheme } from '@/hooks/useTheme';
 import { authenticateWithBiometrics } from '@/native/biometrics';
+import { useSecurityStore } from '@/state/securityStore';
 import { SPACING, TYPOGRAPHY } from '@/theme';
 
 export function TreasuryPlaceholderScreen() {
   const { tokens } = useTheme();
-  const [unlocked, setUnlocked] = useState(false);
+  const treasuryLockEnabled = useSecurityStore((s) => s.treasuryBiometricLockEnabled);
+  const [unlocked, setUnlocked] = useState(!treasuryLockEnabled);
   const [quickInput, setQuickInput] = useState('lunch 2500');
   const [bioError, setBioError] = useState<string | null>(null);
 

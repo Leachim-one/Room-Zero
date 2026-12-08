@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { Card } from '@/components/Card';
@@ -7,12 +7,17 @@ import { Button } from '@/components/Button';
 import { Badge } from '@/components/Badge';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/hooks/useAuth';
+import { useSecurityStore } from '@/state/securityStore';
 import { SPACING, TYPOGRAPHY } from '@/theme';
 
 export function MoreScreen() {
   const { tokens, mode, setMode } = useTheme();
   const { user, signOut, signOutAll } = useAuth();
   const router = useRouter();
+  const biometricAppLockEnabled = useSecurityStore((s) => s.biometricAppLockEnabled);
+  const treasuryBiometricLockEnabled = useSecurityStore((s) => s.treasuryBiometricLockEnabled);
+  const setBiometricAppLock = useSecurityStore((s) => s.setBiometricAppLock);
+  const setTreasuryBiometricLock = useSecurityStore((s) => s.setTreasuryBiometricLock);
 
   const nextTheme = mode === 'dark' ? 'light' : mode === 'light' ? 'system' : 'dark';
 
@@ -27,17 +32,54 @@ export function MoreScreen() {
       </View>
 
       <Card>
-        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Preferences & Modules</Text>
+        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Navigation & Alerts</Text>
         <Button
           label="Notification & Push Settings"
           variant="secondary"
           onPress={() => router.push('/settings/notifications')}
         />
         <Button
+          label="Open Cardio GPS Map"
+          variant="secondary"
+          onPress={() => router.push('/cardio')}
+        />
+        <Button
           label={`Switch Theme (Current: ${mode})`}
           variant="secondary"
           onPress={() => setMode(nextTheme)}
         />
+      </Card>
+
+      <Card>
+        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Biometric Security</Text>
+        <View style={styles.toggleRow}>
+          <View style={styles.toggleCopy}>
+            <Text style={[styles.toggleLabel, { color: tokens.textPrimary }]}>
+              App Unlock Gate
+            </Text>
+            <Text style={[styles.toggleSub, { color: tokens.textSecondary }]}>
+              Require fingerprint or PIN when returning from background
+            </Text>
+          </View>
+          <Switch
+            value={biometricAppLockEnabled}
+            onValueChange={(v) => void setBiometricAppLock(v)}
+          />
+        </View>
+        <View style={styles.toggleRow}>
+          <View style={styles.toggleCopy}>
+            <Text style={[styles.toggleLabel, { color: tokens.textPrimary }]}>
+              Treasury Biometric Lock
+            </Text>
+            <Text style={[styles.toggleSub, { color: tokens.textSecondary }]}>
+              Keep financial logs gated behind biometrics (ON by default)
+            </Text>
+          </View>
+          <Switch
+            value={treasuryBiometricLockEnabled}
+            onValueChange={(v) => void setTreasuryBiometricLock(v)}
+          />
+        </View>
       </Card>
 
       <Card>
@@ -54,4 +96,14 @@ const styles = StyleSheet.create({
   title: { fontSize: TYPOGRAPHY.h1, fontWeight: '700' },
   subtitle: { fontSize: TYPOGRAPHY.secondary },
   cardTitle: { fontSize: TYPOGRAPHY.h3, fontWeight: '700' },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING[3],
+    minHeight: 44,
+  },
+  toggleCopy: { flex: 1, gap: 2 },
+  toggleLabel: { fontSize: TYPOGRAPHY.body, fontWeight: '600' },
+  toggleSub: { fontSize: TYPOGRAPHY.caption },
 });
