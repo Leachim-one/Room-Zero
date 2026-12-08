@@ -1,15 +1,25 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
-import { Redirect, Slot, useSegments } from 'expo-router';
+import { Redirect, Slot, useRouter, useSegments } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import * as Notifications from 'expo-notifications';
+import '@/native/backgroundLocation';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuthStore } from '@/state/authStore';
 import { useThemeStore } from '@/state/themeStore';
 import { useOfflineQueueStore } from '@/state/offlineQueueStore';
 import { useSecurityStore } from '@/state/securityStore';
-import { ensureAndroidNotificationChannels } from '@/native/notifications';
+import { toggleDayChecklist } from '@/api/dashboard.api';
+import { fetchNotificationSchedule } from '@/api/sync.api';
+import {
+  configureNotificationPresentation,
+  ensureAndroidNotificationChannels,
+  handleNotificationResponse,
+  registerForAndroidPushToken,
+  syncLocalBackupAlarms,
+} from '@/native/notifications';
 import { authenticateWithBiometrics } from '@/native/biometrics';
 import { Card } from '@/components/Card';
 import { Button } from '@/components/Button';
@@ -53,6 +63,8 @@ function AuthNavigationGate() {
   const appLocked = useSecurityStore((s) => s.appLocked);
   const setAppLocked = useSecurityStore((s) => s.setAppLocked);
   const segments = useSegments();
+  const router = useRouter();
+  const handledResponseIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     void hydrateAuth();
@@ -60,7 +72,41 @@ function AuthNavigationGate() {
     void hydrateQueue();
     void hydrateSecurity();
     void ensureAndroidNotificationChannels();
+    void configureNotificationPresentation();
   }, [hydrateAuth, hydrateQueue, hydrateSecurity, hydrateTheme]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+
+    void registerForAndroidPushToken().catch(() => {});
+    void fetchNotificationSchedule(3)
+      .then((sched) => syncLocalBackupAlarms(sched))
+      .catch(() => {});
+
+    const processResponse = (res: Notifications.NotificationResponse | null) => {
+      if (!res) return;
+      const reqId = res.notification?.request?.identifier || 'unknown';
+      const actionKey = `${reqId}:${res.actionIdentifier}`;
+      if (handledResponseIdsRef.current.has(actionKey)) return;
+      handledResponseIdsRef.current.add(actionKey);
+
+      void handleNotificationResponse(res, {
+        navigate: (target) => router.push(target as never),
+        markHabitDone: (item) => toggleDayChecklist(item, true),
+      });
+    };
+
+    void Notifications.getLastNotificationResponseAsync()
+      .then((res) => processResponse(res))
+      .catch(() => {});
+
+    const sub = Notifications.addNotificationResponseReceivedListener((res) => {
+      processResponse(res);
+    });
+    return () => {
+      sub.remove();
+    };
+  }, [isAuthenticated, router]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {

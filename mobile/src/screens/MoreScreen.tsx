@@ -92,6 +92,11 @@ export function MoreScreen() {
           onPress={() => router.push('/settings/notifications')}
         />
         <Button
+          label="Battery & Reliability Guide"
+          variant="secondary"
+          onPress={() => router.push('/settings/reliability')}
+        />
+        <Button
           label={`Switch Theme (Current: ${mode})`}
           variant="secondary"
           onPress={() => setMode(nextTheme)}

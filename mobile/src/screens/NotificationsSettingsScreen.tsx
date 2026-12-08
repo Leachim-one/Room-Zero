@@ -15,6 +15,8 @@ import {
   updateNotificationPreferences,
 } from '@/api/devices.api';
 import { fetchTelegramStatus, sendTestTelegram } from '@/api/telegram.api';
+import { fetchNotificationSchedule } from '@/api/sync.api';
+import { registerForAndroidPushToken, syncLocalBackupAlarms } from '@/native/notifications';
 import { ScreenContainer } from '@/components/ScreenContainer';
 import { Card } from '@/components/Card';
 import { Badge } from '@/components/Badge';
@@ -89,6 +91,30 @@ export function NotificationsSettingsScreen() {
     mutationFn: () => sendTestTelegram(),
     onSuccess: () => setFeedback('Test Telegram message sent.'),
     onError: (err) => setFeedback(err instanceof Error ? err.message : 'Telegram test failed.'),
+  });
+
+  const registerDeviceMutation = useMutation({
+    mutationFn: () => registerForAndroidPushToken(),
+    onSuccess: (res) => {
+      if (res.pushToken) {
+        setFeedback('Android phone registered for pop-up notifications.');
+        void queryClient.invalidateQueries({ queryKey: ['notifications', 'devices'] });
+      } else {
+        setFeedback(res.error || 'Unable to register Android push token.');
+      }
+    },
+    onError: (err) => setFeedback(err instanceof Error ? err.message : 'Device registration failed.'),
+  });
+
+  const syncBackupAlarmsMutation = useMutation({
+    mutationFn: async () => {
+      const sched = await fetchNotificationSchedule(3);
+      return syncLocalBackupAlarms(sched);
+    },
+    onSuccess: (res) => {
+      setFeedback(`Synced ${res.scheduled} local backup alarms (${res.skippedQuiet} skipped for quiet hours).`);
+    },
+    onError: (err) => setFeedback(err instanceof Error ? err.message : 'Backup alarm sync failed.'),
   });
 
   const mobilePushEnabled = prefsQuery.data?.mobilePushEnabled !== false;
@@ -236,6 +262,35 @@ export function NotificationsSettingsScreen() {
         <Text style={[styles.caption, { color: tokens.textMuted }]}>
           Registered Android devices: {devices.filter((d) => d.status === 'active').length} active
         </Text>
+      </Card>
+
+      <Card>
+        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+          Phone Registration & Backup Alarms
+        </Text>
+        <Text style={[styles.caption, { color: tokens.textSecondary }]}>
+          Register this Android phone for push alerts and mirror the next 48 hours of reminders locally.
+        </Text>
+        <Button
+          testID="register-push-device-btn"
+          label="Register This Phone"
+          variant="secondary"
+          loading={registerDeviceMutation.isPending}
+          onPress={() => registerDeviceMutation.mutate()}
+        />
+        <Button
+          testID="sync-backup-alarms-btn"
+          label="Sync 48h Backup Alarms"
+          variant="secondary"
+          loading={syncBackupAlarmsMutation.isPending}
+          onPress={() => syncBackupAlarmsMutation.mutate()}
+        />
+        <Button
+          testID="open-reliability-guide-btn"
+          label="Battery & Reliability Guide"
+          variant="secondary"
+          onPress={() => router.push('/settings/reliability')}
+        />
       </Card>
 
       <Button label="Back" variant="secondary" onPress={() => router.back()} />

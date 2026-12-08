@@ -1,41 +1,76 @@
 import { apiRequest } from './auth.api';
 
-export interface SyncDeltaResponse {
+export interface SyncDeltaBucket<T = Record<string, unknown>> {
+  created: T[];
+  updated: T[];
+  deleted: string[];
+}
+
+export interface SyncChangesResponse {
   serverTime: string;
   timezone: string;
   localDate: string;
   since: string | null;
   hasMore: boolean;
-  changes: Record<
-    string,
-    {
-      created: Array<Record<string, unknown>>;
-      updated: Array<Record<string, unknown>>;
-      deleted: string[];
-    }
-  >;
+  changes: {
+    dayLogs: SyncDeltaBucket;
+    workouts: SyncDeltaBucket;
+    cardioRuns: SyncDeltaBucket;
+    calendarEvents: SyncDeltaBucket;
+    treasuryTransactions: SyncDeltaBucket;
+    treasuryGoals: SyncDeltaBucket;
+    treasuryBudgets: SyncDeltaBucket;
+    whyAnchors: SyncDeltaBucket;
+  };
+  notificationPreferences: {
+    updatedAt?: string;
+    quietHoursStart?: string;
+    quietHoursEnd?: string;
+    mobilePushEnabled?: boolean;
+  } | null;
+}
+
+export interface NotificationScheduleSlot {
+  id: string;
+  typeKey: string;
+  dateKey: string;
+  localTimeHHMM: string;
+  title: string;
+  deepLinkPath: string;
+  channelId: string;
+}
+
+export interface CalendarReminderSlot {
+  id: string;
+  eventId: string;
+  triggerAt: string;
+  title: string;
+  category: string;
+  channelId: string;
+  deepLinkPath: string;
+}
+
+export interface NotificationScheduleResponse {
+  timezone: string;
+  generatedAt: string;
+  quietHours: {
+    start: string;
+    end: string;
+  };
+  perTypeChannel: Record<string, string>;
+  calendarReminders: CalendarReminderSlot[];
+  dailySlots: NotificationScheduleSlot[];
 }
 
 export function fetchSyncChanges(since?: string | null, limit = 200) {
-  const qs = new URLSearchParams();
-  if (since) qs.set('since', since);
-  qs.set('limit', String(limit));
-  return apiRequest<SyncDeltaResponse>(`/sync/changes?${qs.toString()}`);
+  const params = new URLSearchParams();
+  if (since && since.trim()) {
+    params.set('since', since.trim());
+  }
+  params.set('limit', String(limit));
+  return apiRequest<SyncChangesResponse>(`/sync/changes?${params.toString()}`);
 }
 
-export function fetchNotificationSchedule(days = 7) {
-  return apiRequest<{
-    timezone: string;
-    generatedAt: string;
-    quietHours: { start: string; end: string };
-    dailySlots: Array<{
-      id: string;
-      typeKey: string;
-      dateKey: string;
-      localTimeHHMM: string;
-      title: string;
-      deepLinkPath: string;
-      channelId: string;
-    }>;
-  }>(`/sync/schedule?days=${days}`);
+export function fetchNotificationSchedule(days = 3) {
+  return apiRequest<NotificationScheduleResponse>(`/sync/schedule?days=${days}`);
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import {
@@ -30,6 +30,14 @@ import {
   requestBackgroundLocation,
   requestForegroundLocationFirst,
 } from '@/native/location';
+import {
+  clearRecoverableRun,
+  loadRecoverableRun,
+  saveActiveRunState,
+  startBackgroundCardioTracking,
+  stopBackgroundCardioTracking,
+  type PersistedActiveRun,
+} from '@/native/backgroundLocation';
 import { makeIdempotencyKey, useOfflineQueueStore } from '@/state/offlineQueueStore';
 import { RADII, SPACING, TYPOGRAPHY } from '@/theme';
 
@@ -50,6 +58,8 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
   const enqueueOffline = useOfflineQueueStore((s) => s.enqueue);
 
   const [runStatus, setRunStatus] = useState<RunStatus>('idle');
+  const [bgActive, setBgActive] = useState(false);
+  const [recoverableRun, setRecoverableRun] = useState<PersistedActiveRun | null>(null);
   const [distanceMeters, setDistanceMeters] = useState(0);
   const [movingTimeSec, setMovingTimeSec] = useState(0);
   const [elapsedTimeSec, setElapsedTimeSec] = useState(0);
@@ -60,8 +70,31 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
   const trackerRef = useRef<ReturnType<typeof createLiveRouteTracker> | null>(null);
   const watchSubRef = useRef<Location.LocationSubscription | null>(null);
   const startedAtRef = useRef<number | null>(null);
+  const trackPointsRef = useRef<TrackCoord[]>([]);
+  const runMetaRef = useRef<{
+    runId: string;
+    startedAtMs: number;
+    pausedAtMs: number | null;
+    totalPausedMs: number;
+  } | null>(null);
 
   useKeepAwakeGuard(runStatus === 'running', 'cardio-live-run');
+
+  useEffect(() => {
+    trackPointsRef.current = trackPoints;
+  }, [trackPoints]);
+
+  useEffect(() => {
+    let mounted = true;
+    void loadRecoverableRun().then((saved) => {
+      if (mounted && saved && saved.startedAtMs) {
+        setRecoverableRun(saved);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (runStatus === 'idle') return undefined;
@@ -91,6 +124,29 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
     queryFn: fetchCardioPersonalBests,
   });
 
+  const persistSnapshot = (
+    status: 'running' | 'paused',
+    points: TrackCoord[],
+    metaOverride?: {
+      runId: string;
+      startedAtMs: number;
+      pausedAtMs: number | null;
+      totalPausedMs: number;
+    }
+  ) => {
+    const meta = metaOverride || runMetaRef.current;
+    if (!meta) return;
+    void saveActiveRunState({
+      runId: meta.runId,
+      startedAtMs: meta.startedAtMs,
+      pausedAtMs: meta.pausedAtMs,
+      totalPausedMs: meta.totalPausedMs,
+      status,
+      points,
+      updatedAtMs: Date.now(),
+    });
+  };
+
   const ingestLocationPoint = (pt: TrackCoord) => {
     if (!trackerRef.current) {
       trackerRef.current = createLiveRouteTracker({ targetDistanceMeters: 5000 });
@@ -100,9 +156,31 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
     if (out.accepted) {
       const dist = Number((out.state.distanceMeters as number) || 0);
       setDistanceMeters(dist);
-      setTrackPoints((prev) => [...prev, pt]);
+      const nextPoints = [...trackPointsRef.current, pt];
+      trackPointsRef.current = nextPoints;
+      setTrackPoints(nextPoints);
+      persistSnapshot('running', nextPoints);
     }
   };
+
+  useEffect(() => {
+    if (runStatus !== 'running') return undefined;
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState !== 'active') return;
+      void loadRecoverableRun().then((saved) => {
+        if (!saved || saved.points.length === 0) return;
+        const current = trackPointsRef.current;
+        const latestTs = current.length > 0 ? current[current.length - 1].timestamp : 0;
+        const missed = saved.points.filter((pt) => pt.timestamp > latestTs);
+        if (missed.length > 0) {
+          for (const pt of missed) {
+            ingestLocationPoint(pt);
+          }
+        }
+      });
+    });
+    return () => sub.remove();
+  }, [runStatus]);
 
   const startWatchLoop = async () => {
     watchSubRef.current?.remove();
@@ -130,16 +208,35 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
       setFeedback('Location permission is required to track your run.');
       return;
     }
-    // Ask background location smoothly after foreground permission is granted
     await requestBackgroundLocation().catch(() => false);
 
+    const nowMs = Date.now();
+    const meta = {
+      runId: `run_${nowMs}`,
+      startedAtMs: nowMs,
+      pausedAtMs: null,
+      totalPausedMs: 0,
+    };
+    runMetaRef.current = meta;
     trackerRef.current = createLiveRouteTracker({ targetDistanceMeters: 5000 });
-    startedAtRef.current = Date.now();
+    startedAtRef.current = nowMs;
+    trackPointsRef.current = [];
+    setRecoverableRun(null);
     setDistanceMeters(0);
     setMovingTimeSec(0);
     setElapsedTimeSec(0);
     setTrackPoints([]);
     setRunStatus('running');
+
+    await saveActiveRunState({
+      ...meta,
+      status: 'running',
+      points: [],
+      updatedAtMs: nowMs,
+    });
+
+    const bg = await startBackgroundCardioTracking();
+    setBgActive(bg.started);
 
     try {
       const current = await Location.getCurrentPositionAsync({
@@ -158,13 +255,90 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
     await startWatchLoop().catch(() => {});
   };
 
+  const handleResumeRecoveredRun = async () => {
+    if (!recoverableRun) return;
+    setFeedback(null);
+    const tracker = createLiveRouteTracker({ targetDistanceMeters: 5000 });
+    const acceptedPoints: TrackCoord[] = [];
+    let latestDist = 0;
+
+    for (const pt of recoverableRun.points) {
+      const res = tracker.pushPoint(pt);
+      if (res.accepted) {
+        acceptedPoints.push(pt);
+        latestDist = Number((res.state.distanceMeters as number) || 0);
+      }
+    }
+
+    const nowMs = Date.now();
+    const extraPaused =
+      recoverableRun.status === 'paused' && recoverableRun.pausedAtMs
+        ? Math.max(0, nowMs - recoverableRun.pausedAtMs)
+        : 0;
+    const totalPausedMs = (recoverableRun.totalPausedMs || 0) + extraPaused;
+    const elapsedSec = Math.max(0, Math.floor((nowMs - recoverableRun.startedAtMs) / 1000));
+    const movingSec = Math.max(
+      0,
+      Math.floor((nowMs - recoverableRun.startedAtMs - totalPausedMs) / 1000)
+    );
+
+    trackerRef.current = tracker;
+    startedAtRef.current = recoverableRun.startedAtMs;
+    runMetaRef.current = {
+      runId: recoverableRun.runId,
+      startedAtMs: recoverableRun.startedAtMs,
+      pausedAtMs: null,
+      totalPausedMs,
+    };
+    trackPointsRef.current = acceptedPoints;
+    setTrackPoints(acceptedPoints);
+    setDistanceMeters(latestDist);
+    setElapsedTimeSec(elapsedSec);
+    setMovingTimeSec(movingSec);
+    setRecoverableRun(null);
+    setRunStatus('running');
+
+    await saveActiveRunState({
+      ...runMetaRef.current,
+      status: 'running',
+      points: acceptedPoints,
+      updatedAtMs: nowMs,
+    });
+    const bg = await startBackgroundCardioTracking();
+    setBgActive(bg.started);
+    await startWatchLoop().catch(() => {});
+    setFeedback('Recovered interrupted run.');
+  };
+
+  const handleDiscardRecoveredRun = async () => {
+    await stopBackgroundCardioTracking();
+    await clearRecoverableRun();
+    setRecoverableRun(null);
+    setBgActive(false);
+    setFeedback('Previous unfinished run discarded.');
+  };
+
   const handlePauseResume = async () => {
+    const nowMs = Date.now();
     if (runStatus === 'running') {
       watchSubRef.current?.remove();
       watchSubRef.current = null;
+      await stopBackgroundCardioTracking();
+      setBgActive(false);
+      if (runMetaRef.current) {
+        runMetaRef.current.pausedAtMs = nowMs;
+      }
+      persistSnapshot('paused', trackPointsRef.current);
       setRunStatus('paused');
     } else if (runStatus === 'paused') {
+      if (runMetaRef.current && runMetaRef.current.pausedAtMs) {
+        runMetaRef.current.totalPausedMs += Math.max(0, nowMs - runMetaRef.current.pausedAtMs);
+        runMetaRef.current.pausedAtMs = null;
+      }
       setRunStatus('running');
+      persistSnapshot('running', trackPointsRef.current);
+      const bg = await startBackgroundCardioTracking();
+      setBgActive(bg.started);
       await startWatchLoop().catch(() => {});
     }
   };
@@ -173,9 +347,27 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
     mutationFn: async () => {
       watchSubRef.current?.remove();
       watchSubRef.current = null;
+      await stopBackgroundCardioTracking();
+
+      const saved = await loadRecoverableRun();
+      if (saved && saved.points.length > 0) {
+        const latestTs =
+          trackPointsRef.current.length > 0
+            ? trackPointsRef.current[trackPointsRef.current.length - 1].timestamp
+            : 0;
+        const extra = saved.points.filter((pt) => pt.timestamp > latestTs);
+        for (const pt of extra) {
+          ingestLocationPoint(pt);
+        }
+      }
+
+      const finalPoints = trackPointsRef.current;
       const nowMs = Date.now();
       const startedMs = startedAtRef.current || nowMs - elapsedTimeSec * 1000;
-      const km = distanceMeters / 1000;
+      const finalDistance = Math.round(
+        Number((trackerRef.current?.getState()?.distanceMeters as number) ?? distanceMeters)
+      );
+      const km = finalDistance / 1000;
       const avgPaceSecPerKm = km > 0.01 ? Math.round(movingTimeSec / km) : 0;
 
       const payload: CardioRunPayload = {
@@ -183,10 +375,10 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
         endedAt: new Date(nowMs).toISOString(),
         movingTimeSec,
         elapsedTimeSec: Math.max(elapsedTimeSec, movingTimeSec),
-        distanceMeters: Math.round(distanceMeters),
+        distanceMeters: finalDistance,
         avgPaceSecPerKm,
         mode: 'free',
-        track: trackPoints.map((p) => ({
+        track: finalPoints.map((p) => ({
           lat: p.lat,
           lng: p.lng,
           timestamp: p.timestamp,
@@ -197,6 +389,7 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
       const idem = makeIdempotencyKey('cardio_run');
       try {
         await recordCardioRun(payload, idem);
+        await clearRecoverableRun();
         return { queued: false };
       } catch (err) {
         const msg = err instanceof Error ? err.message : '';
@@ -205,15 +398,18 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
             method: 'POST',
             path: '/cardio/runs',
             body: payload,
-            label: `Cardio Run ${(distanceMeters / 1000).toFixed(2)} km`,
+            label: `Cardio Run ${(finalDistance / 1000).toFixed(2)} km`,
             idempotencyKey: idem,
           });
+          await clearRecoverableRun();
           return { queued: true };
         }
         throw err;
       }
     },
     onSuccess: (res) => {
+      runMetaRef.current = null;
+      setBgActive(false);
       setRunStatus('idle');
       setFeedback(
         res.queued
@@ -223,6 +419,7 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
       void queryClient.invalidateQueries({ queryKey: ['cardio'] });
     },
     onError: (err) => {
+      setBgActive(false);
       setFeedback(err instanceof Error ? err.message : 'Failed to save cardio run.');
     },
   });
@@ -258,11 +455,46 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
 
   const body = (
     <ScrollView contentContainerStyle={styles.scrollWrap}>
+      {recoverableRun && runStatus === 'idle' ? (
+        <Card elevated>
+          <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>
+            Unfinished Run Detected
+          </Text>
+          <Text style={[styles.caption, { color: tokens.textSecondary }]}>
+            Saved GPS track with {recoverableRun.points.length} points (
+            {Math.max(1, Math.round((Date.now() - recoverableRun.startedAtMs) / 60000))} min ago).
+          </Text>
+          <View style={styles.hudRow}>
+            <Button
+              testID="cardio-recover-resume-btn"
+              label="Resume Run"
+              onPress={() => void handleResumeRecoveredRun()}
+              style={styles.flexOne}
+            />
+            <Button
+              testID="cardio-recover-discard-btn"
+              label="Discard"
+              variant="secondary"
+              onPress={() => void handleDiscardRecoveredRun()}
+              style={styles.flexOne}
+            />
+          </View>
+        </Card>
+      ) : null}
+
       <View style={styles.rowBetween}>
-        <Badge
-          label={runStatus === 'running' ? 'Screen Awake ON' : 'GPS Ready'}
-          tone={runStatus === 'running' ? 'success' : 'neutral'}
-        />
+        <View style={styles.badgeRow}>
+          <Badge
+            label={runStatus === 'running' ? 'Screen Awake ON' : 'GPS Ready'}
+            tone={runStatus === 'running' ? 'success' : 'neutral'}
+          />
+          {runStatus !== 'idle' ? (
+            <Badge
+              label={bgActive ? 'Background GPS ON' : 'Foreground GPS Only'}
+              tone={bgActive ? 'success' : 'warning'}
+            />
+          ) : null}
+        </View>
         <Text style={[styles.caption, { color: tokens.textSecondary }]}>
           Accuracy: {accuracyMeters !== null ? `${accuracyMeters}m` : 'Waiting'}
         </Text>
@@ -365,7 +597,8 @@ export function CardioMapScreen({ embedded = false }: { embedded?: boolean }) {
 
 const styles = StyleSheet.create({
   scrollWrap: { gap: SPACING[4], paddingBottom: SPACING[10] },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACING[2] },
+  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING[2], flexWrap: 'wrap' },
   mapWrap: {
     height: 260,
     borderRadius: RADII.lg,

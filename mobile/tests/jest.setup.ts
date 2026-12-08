@@ -36,12 +36,23 @@ jest.mock('expo-constants', () => ({
   __esModule: true,
   default: {
     expoConfig: {
+      version: '1.0.0',
       extra: {
         appEnv: 'development',
         apiUrl: 'http://10.0.2.2:5000/api/v1',
+        eas: {
+          projectId: 'roomzero-test-project-id',
+        },
       },
     },
   },
+}));
+
+jest.mock('expo-device', () => ({
+  brand: 'Samsung',
+  manufacturer: 'samsung',
+  modelName: 'Galaxy S23',
+  deviceName: 'Galaxy S23',
 }));
 
 jest.mock('expo-router', () => ({
@@ -67,12 +78,34 @@ jest.mock('expo-local-authentication', () => ({
 }));
 
 jest.mock('expo-notifications', () => ({
+  setNotificationHandler: jest.fn(),
+  setNotificationCategoryAsync: jest.fn(async () => null),
   setNotificationChannelAsync: jest.fn(async () => null),
+  getPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  requestPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  getExpoPushTokenAsync: jest.fn(async () => ({ data: 'ExponentPushToken[jest-test-token]' })),
+  getAllScheduledNotificationsAsync: jest.fn(async () => []),
+  scheduleNotificationAsync: jest.fn(async (req: { identifier?: string }) => req.identifier || 'mock-notif-id'),
+  cancelScheduledNotificationAsync: jest.fn(async () => {}),
+  addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  getLastNotificationResponseAsync: jest.fn(async () => null),
+  DEFAULT_ACTION_IDENTIFIER: 'expo.modules.notifications.actions.DEFAULT',
+  SchedulableTriggerInputTypes: {
+    DATE: 'date',
+    TIME_INTERVAL: 'timeInterval',
+  },
   AndroidImportance: {
     HIGH: 4,
     DEFAULT: 3,
     LOW: 2,
   },
+}));
+
+jest.mock('expo-task-manager', () => ({
+  defineTask: jest.fn(),
+  isTaskDefined: jest.fn(() => false),
+  unregisterAllTasksAsync: jest.fn(async () => {}),
 }));
 
 jest.mock('expo-location', () => ({
@@ -84,6 +117,9 @@ jest.mock('expo-location', () => ({
   getBackgroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
   requestForegroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
   requestBackgroundPermissionsAsync: jest.fn(async () => ({ status: 'granted' })),
+  hasStartedLocationUpdatesAsync: jest.fn(async () => false),
+  startLocationUpdatesAsync: jest.fn(async () => {}),
+  stopLocationUpdatesAsync: jest.fn(async () => {}),
   getCurrentPositionAsync: jest.fn(async () => ({
     coords: { latitude: 6.4969, longitude: 2.6289, accuracy: 8 },
     timestamp: 1700000000000,
