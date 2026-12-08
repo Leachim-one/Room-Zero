@@ -1,7 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { ExpoConfig, ConfigContext } from 'expo/config';
 
 const APP_ENV = process.env.APP_ENV || 'development';
 const API_URL = process.env.EXPO_PUBLIC_API_URL || '';
+const EAS_PROJECT_ID =
+  process.env.EXPO_PUBLIC_EAS_PROJECT_ID || process.env.EAS_PROJECT_ID || '';
+
+const localGoogleServices = path.join(__dirname, 'google-services.json');
+const googleServicesFile =
+  process.env.GOOGLE_SERVICES_JSON ||
+  (fs.existsSync(localGoogleServices) ? './google-services.json' : undefined);
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -9,12 +18,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'room-zero',
   scheme: 'roomzero',
   version: '1.0.0',
+  runtimeVersion: {
+    policy: 'appVersion',
+  },
+  ...(EAS_PROJECT_ID
+    ? {
+        updates: {
+          url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+        },
+      }
+    : {}),
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   android: {
     package: 'com.roomzero.app',
     versionCode: 1,
+    ...(googleServicesFile ? { googleServicesFile } : {}),
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#121110',
@@ -76,5 +96,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     appEnv: APP_ENV,
     apiUrl: API_URL,
+    ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
   },
 });

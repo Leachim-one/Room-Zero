@@ -7,7 +7,13 @@
     "start": "expo start --dev-client",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
-    "test": "jest --ci"
+    "test": "jest --ci",
+    "config:check": "npx expo config --type public",
+    "build:dev": "npx eas-cli build --platform android --profile development",
+    "build:preview": "npx eas-cli build --platform android --profile preview",
+    "build:prod": "npx eas-cli build --platform android --profile production",
+    "update:preview": "npx eas-cli update --branch preview --message \"Room Zero preview OTA update\"",
+    "update:prod": "npx eas-cli update --branch production --message \"Room Zero production OTA update\""
   },
   "dependencies": {
     "@maplibre/maplibre-react-native": "^11.5.2",
