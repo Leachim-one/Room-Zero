@@ -21,3 +21,5 @@ export {
 } from './time/clock.js';
 export * from './theme/tokens.js';
 export * from './constants/api.js';
+export * from './prayer/rosary.js';
+export * from './chess/habit.js';

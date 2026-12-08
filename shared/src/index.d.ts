@@ -152,3 +152,24 @@ export const ANDROID_NOTIFICATION_CHANNELS: ReadonlyArray<{ id: string; name: st
 export const OPENFREEMAP_STYLE_URL: string;
 export const OSM_ATTRIBUTION: string;
 export const SYNC_COLLECTIONS: readonly string[];
+
+export const ROSARY_MYSTERY_SETS: Readonly<Record<'Joyful' | 'Luminous' | 'Sorrowful' | 'Glorious', readonly string[]>>;
+export function getRosaryForDate(localDate?: string): {
+  dayIndex: number;
+  setName: 'Joyful' | 'Luminous' | 'Sorrowful' | 'Glorious' | string;
+  mysteries: readonly string[];
+};
+
+export function evaluateRollingChessHabit(
+  playedLocalDates?: string[],
+  todayLocalDate?: string,
+  requiredDistinctDays?: number
+): {
+  todayLocalDate: string;
+  playedCount: number;
+  requiredDays: number;
+  compliant: boolean;
+  todayPlayed: boolean;
+  missingDays: number;
+  window: Array<{ dateKey: string; played: boolean }>;
+};

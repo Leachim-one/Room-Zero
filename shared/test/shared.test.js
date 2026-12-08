@@ -22,6 +22,8 @@ import {
   MIN_TOUCH_TARGET,
   DEFAULT_CHANNEL_PREFS,
   OPENFREEMAP_STYLE_URL,
+  getRosaryForDate,
+  evaluateRollingChessHabit,
 } from '../src/index.js';
 
 describe('@room-zero/shared core package', () => {
@@ -82,5 +84,22 @@ describe('@room-zero/shared core package', () => {
     assert.equal(DEFAULT_CHANNEL_PREFS.training, 'both');
     assert.equal(DEFAULT_CHANNEL_PREFS.chess, 'telegram');
     assert.ok(OPENFREEMAP_STYLE_URL.startsWith('https://'));
+  });
+
+  test('Rosary mystery schedule and Chess 7d/5d habit helpers calculate accurately', () => {
+    // 2026-12-08 is Tuesday -> Sorrowful Mysteries
+    const rosary = getRosaryForDate('2026-12-08');
+    assert.equal(rosary.setName, 'Sorrowful');
+    assert.equal(rosary.mysteries.length, 5);
+
+    const habit = evaluateRollingChessHabit(
+      ['2026-12-02', '2026-12-04', '2026-12-05', '2026-12-07', '2026-12-08'],
+      '2026-12-08',
+      5
+    );
+    assert.equal(habit.playedCount, 5);
+    assert.equal(habit.compliant, true);
+    assert.equal(habit.todayPlayed, true);
+    assert.equal(habit.missingDays, 0);
   });
 });

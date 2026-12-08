@@ -24,13 +24,15 @@ export async function ensureAndroidNotificationChannels(): Promise<void> {
 
 export function normalizeDeepLinkPath(rawPath?: string): string {
   const path = String(rawPath || '/').trim();
+  if (path.startsWith('/bodyweight/cardio') || path.startsWith('/cardio')) return '/cardio';
   if (path.startsWith('/bodyweight')) return '/(tabs)/training';
   if (path.startsWith('/treasury')) return '/(tabs)/treasury';
+  if (path.startsWith('/languages')) return '/languages';
+  if (path.startsWith('/cs')) return '/cs';
+  if (path.startsWith('/chess')) return '/chess';
+  if (path.startsWith('/calendar')) return '/calendar';
   if (path.startsWith('/settings/notifications') || path.startsWith('/notifications')) {
     return '/settings/notifications';
-  }
-  if (path.startsWith('/calendar') || path.startsWith('/languages') || path.startsWith('/cs') || path.startsWith('/chess')) {
-    return '/(tabs)/more';
   }
   return '/(tabs)';
 }

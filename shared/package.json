@@ -17,6 +17,8 @@
     "./cardio/liveRouteCore": "./src/cardio/liveRouteCore.js",
     "./time/clock": "./src/time/clock.js",
     "./theme/tokens": "./src/theme/tokens.js",
-    "./constants/api": "./src/constants/api.js"
+    "./constants/api": "./src/constants/api.js",
+    "./prayer/rosary": "./src/prayer/rosary.js",
+    "./chess/habit": "./src/chess/habit.js"
   }
 }

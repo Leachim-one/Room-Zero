@@ -32,16 +32,40 @@ export function MoreScreen() {
       </View>
 
       <Card>
-        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Navigation & Alerts</Text>
+        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Core Modules</Text>
         <Button
-          label="Notification & Push Settings"
+          label="Languages & Igbo Studio"
           variant="secondary"
-          onPress={() => router.push('/settings/notifications')}
+          onPress={() => router.push('/languages')}
+        />
+        <Button
+          label="CS Track & Focus Timer"
+          variant="secondary"
+          onPress={() => router.push('/cs')}
+        />
+        <Button
+          label="Chess Lab & 7d Habit"
+          variant="secondary"
+          onPress={() => router.push('/chess')}
+        />
+        <Button
+          label="Calendar, Birthdays & Rosary"
+          variant="secondary"
+          onPress={() => router.push('/calendar')}
         />
         <Button
           label="Open Cardio GPS Map"
           variant="secondary"
           onPress={() => router.push('/cardio')}
+        />
+      </Card>
+
+      <Card>
+        <Text style={[styles.cardTitle, { color: tokens.textPrimary }]}>Alerts & Appearance</Text>
+        <Button
+          label="Notification & Push Settings"
+          variant="secondary"
+          onPress={() => router.push('/settings/notifications')}
         />
         <Button
           label={`Switch Theme (Current: ${mode})`}
