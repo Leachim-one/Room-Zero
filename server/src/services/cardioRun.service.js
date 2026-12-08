@@ -4,6 +4,7 @@ import { DayLog } from '../models/DayLog.js';
 import { InstructorMessage } from '../models/InstructorMessage.js';
 import { ApiError } from '../utils/ApiError.js';
 import { safeRecordProgressEvent } from './progressEvents.service.js';
+import { recordSyncTombstone } from '../models/SyncTombstone.js';
 
 // Earth radius for Haversine
 const R = 6371000;
@@ -359,6 +360,7 @@ export const deleteUserCardioRun = async (userId, runId) => {
   if (!result) {
     throw ApiError.notFound('Run not found or not authorized to delete.');
   }
+  await recordSyncTombstone(userId, 'cardioRun', runId);
   return { deleted: true, runId };
 };
 

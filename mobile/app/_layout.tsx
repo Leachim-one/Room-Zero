@@ -11,6 +11,7 @@ import { useAuthStore } from '@/state/authStore';
 import { useThemeStore } from '@/state/themeStore';
 import { useOfflineQueueStore } from '@/state/offlineQueueStore';
 import { useSecurityStore } from '@/state/securityStore';
+import { useSyncManager } from '@/hooks/useSyncManager';
 import { toggleDayChecklist } from '@/api/dashboard.api';
 import { fetchNotificationSchedule } from '@/api/sync.api';
 import {
@@ -65,6 +66,8 @@ function AuthNavigationGate() {
   const segments = useSegments();
   const router = useRouter();
   const handledResponseIdsRef = useRef<Set<string>>(new Set());
+
+  useSyncManager(isAuthenticated);
 
   useEffect(() => {
     void hydrateAuth();

@@ -597,6 +597,53 @@ describe('Phase 1: Backend Readiness for Room Zero Android App', () => {
     assert.equal(schedRes.body.data.timezone, 'Africa/Porto-Novo');
     assert.ok(Array.isArray(schedRes.body.data.dailySlots));
     assert.equal(schedRes.body.data.dailySlots.length, 12);
+
+    // CardioRun delta sync create + delete tombstone regression
+    const cardioSyncBefore = new Date(Date.now() - 1000).toISOString();
+    const runCreateRes = await httpJson('POST', '/api/v1/cardio/runs', {
+      token: activeAccessToken,
+      body: {
+        movingTimeSec: 320,
+        elapsedTimeSec: 340,
+        distanceMeters: 1050,
+        avgPaceSecPerKm: 305,
+        mode: 'free',
+        track: [
+          { lat: 6.4969, lng: 2.6289, timestamp: Date.now() - 340000 },
+          { lat: 6.5064, lng: 2.6289, timestamp: Date.now() },
+        ],
+        completed: true,
+      },
+    });
+    assert.equal(runCreateRes.status, 201);
+    const createdRunId = String(
+      runCreateRes.body?.data?.run?._id || runCreateRes.body?.data?.run?.id || ''
+    );
+    assert.ok(createdRunId);
+
+    const cardioSyncCreateRes = await httpJson(
+      'GET',
+      `/api/v1/sync/changes?since=${encodeURIComponent(cardioSyncBefore)}`,
+      { token: activeAccessToken }
+    );
+    assert.equal(cardioSyncCreateRes.status, 200);
+    const syncedRuns = cardioSyncCreateRes.body?.data?.changes?.cardioRuns?.created || [];
+    assert.ok(syncedRuns.some((r) => String(r._id || r.id) === createdRunId));
+
+    const cursorAfterRunCreate = cardioSyncCreateRes.body.data.serverTime;
+    const delRunRes = await httpJson('DELETE', `/api/v1/cardio/runs/${createdRunId}`, {
+      token: activeAccessToken,
+    });
+    assert.equal(delRunRes.status, 200);
+
+    const cardioSyncDelRes = await httpJson(
+      'GET',
+      `/api/v1/sync/changes?since=${encodeURIComponent(cursorAfterRunCreate)}`,
+      { token: activeAccessToken }
+    );
+    assert.equal(cardioSyncDelRes.status, 200);
+    const deletedRunIds = cardioSyncDelRes.body?.data?.changes?.cardioRuns?.deleted || [];
+    assert.ok(deletedRunIds.includes(createdRunId));
   });
 
   test('5. Migration 012 up/down/up reversibility & idempotency on isolated collection prefix', async () => {

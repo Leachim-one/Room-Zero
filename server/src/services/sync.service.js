@@ -65,6 +65,7 @@ export async function getUserSyncChanges(userId, { since = null, limit = 200, no
   const todayKey = await getUserTodayKey(userId, now);
 
   const queryFilter = sinceDate ? { userId, updatedAt: { $gt: sinceDate } } : { userId };
+  const cardioFilter = sinceDate ? { user: userId, updatedAt: { $gt: sinceDate } } : { user: userId };
   const tombstoneFilter = sinceDate ? { userId, deletedAt: { $gt: sinceDate } } : { userId };
 
   const [
@@ -81,7 +82,7 @@ export async function getUserSyncChanges(userId, { since = null, limit = 200, no
   ] = await Promise.all([
     DayLog.find(queryFilter).sort({ updatedAt: 1 }).limit(safeLimit + 1).lean(),
     WorkoutSession.find(queryFilter).sort({ updatedAt: 1 }).limit(safeLimit + 1).lean(),
-    CardioRun.find(queryFilter).sort({ updatedAt: 1 }).limit(safeLimit + 1).lean(),
+    CardioRun.find(cardioFilter).sort({ updatedAt: 1 }).limit(safeLimit + 1).lean(),
     CalendarEvent.find(queryFilter).sort({ updatedAt: 1 }).limit(safeLimit + 1).lean(),
     TreasuryTransaction.find(queryFilter).sort({ updatedAt: 1 }).limit(safeLimit + 1).lean(),
     TreasuryGoal.find(queryFilter).sort({ updatedAt: 1 }).limit(safeLimit + 1).lean(),

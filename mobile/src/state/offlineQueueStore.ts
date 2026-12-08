@@ -13,10 +13,23 @@ export interface OfflineMutationItem {
   createdAt: string;
   attempts: number;
   lastError?: string;
+  nextRetryAt?: number;
 }
 
 export interface OfflineExecutor {
   (item: OfflineMutationItem): Promise<unknown>;
+}
+
+export interface OfflineFlushOptions {
+  ignoreBackoff?: boolean;
+  nowMs?: number;
+  isPermanentConflict?: (err: unknown) => boolean;
+  onConflictDrop?: (item: OfflineMutationItem, err: unknown) => void;
+}
+
+export function computeBackoffDelayMs(attempts: number): number {
+  const exp = Math.max(0, Number(attempts) || 0);
+  return Math.min(30_000, 1000 * Math.pow(2, exp));
 }
 
 interface OfflineQueueState {
@@ -31,7 +44,10 @@ interface OfflineQueueState {
   ) => Promise<OfflineMutationItem>;
   removeItem: (id: string) => Promise<void>;
   clearQueue: () => Promise<void>;
-  flush: (executor: OfflineExecutor) => Promise<{ processed: number; failed: number }>;
+  flush: (
+    executor: OfflineExecutor,
+    options?: OfflineFlushOptions
+  ) => Promise<{ processed: number; failed: number }>;
 }
 
 async function persistQueue(items: OfflineMutationItem[]) {
@@ -86,25 +102,37 @@ export const useOfflineQueueStore = create<OfflineQueueState>((set, get) => ({
     await persistQueue([]);
   },
 
-  flush: async (executor) => {
+  flush: async (executor, options) => {
     if (get().flushing) return { processed: 0, failed: 0 };
     const snapshot = [...get().items];
     if (snapshot.length === 0) return { processed: 0, failed: 0 };
 
+    const nowMs = options?.nowMs ?? Date.now();
     set({ flushing: true });
     let processed = 0;
     let failed = 0;
     const remaining: OfflineMutationItem[] = [];
 
     for (const item of snapshot) {
+      if (!options?.ignoreBackoff && item.nextRetryAt && item.nextRetryAt > nowMs) {
+        remaining.push(item);
+        continue;
+      }
+
       try {
         await executor(item);
         processed += 1;
       } catch (err) {
+        if (options?.isPermanentConflict?.(err)) {
+          options.onConflictDrop?.(item, err);
+          continue;
+        }
         failed += 1;
+        const nextAttempts = item.attempts + 1;
         remaining.push({
           ...item,
-          attempts: item.attempts + 1,
+          attempts: nextAttempts,
+          nextRetryAt: nowMs + computeBackoffDelayMs(item.attempts),
           lastError: err instanceof Error ? err.message : 'Sync failed',
         });
       }
