@@ -54,11 +54,14 @@ jobs:
         run: npm run build:client
 
       - name: Decode google-services.json when configured
-        if: ${{ secrets.GOOGLE_SERVICES_JSON != '' }}
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          echo "$GOOGLE_SERVICES_JSON" | base64 -d > client/android/app/google-services.json
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" | tr -d '\r\n ' | base64 -d > client/android/app/google-services.json
+          else
+            echo "GOOGLE_SERVICES_JSON not set; skipping Firebase config."
+          fi
 
       - name: Sync Capacitor Android project
         working-directory: client
@@ -74,7 +77,8 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Build Signed Release APK & AAB (when keystore secrets are present)
-        if: ${{ inputs.build_type == 'release' && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        id: release_build
+        if: ${{ inputs.build_type == 'release' }}
         working-directory: client/android
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -82,13 +86,19 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > app/release.keystore
-          ./gradlew assembleRelease bundleRelease \
-            -Pandroid.injected.signing.store.file="$PWD/app/release.keystore" \
-            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
-          rm -f app/release.keystore
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > app/release.keystore
+            ./gradlew assembleRelease bundleRelease \
+              -Pandroid.injected.signing.store.file="$PWD/app/release.keystore" \
+              -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+            rm -f app/release.keystore
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ANDROID_KEYSTORE_BASE64 not set; skipping signed release build."
+            echo "built=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload Debug APK Artifact
         if: ${{ inputs.build_type != 'release' }}
@@ -99,7 +109,7 @@ jobs:
           retention-days: 30
 
       - name: Upload Release Artifacts
-        if: ${{ inputs.build_type == 'release' && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ inputs.build_type == 'release' && steps.release_build.outputs.built == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: room-zero-android-release
