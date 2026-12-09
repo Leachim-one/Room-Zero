@@ -43,3 +43,12 @@ Currently **not installed** on this Windows workstation:
 - [ ] Battery optimization & Autostart steps on your phone brand (Tecno/Infinix/Itel/Samsung/Xiaomi) + 1-hour idle test.
 - [ ] Offline logging in Airplane Mode (Workout sets, Drill submit, Treasury entry, Calendar edit) -> reconnect sync verification.
 - [ ] WebView Stockfish WASM speed check (Chess Play / Review / Learn) and Android TTS voices check (French dictation & Igbo playback).
+
+---
+
+## 4. Firebase `google-services.json` & GitHub Actions Secrets (Added in Phase R10)
+
+To compile release/debug APKs with live FCM push notifications enabled via GitHub Actions (without committing any secrets into Git):
+1. Copy your `google-services.json` locally into `client/android/app/google-services.json` (this path is explicitly git-ignored in `.gitignore`) OR base64-encode it into a GitHub Repository Secret named `GOOGLE_SERVICES_JSON`.
+2. In your Render backend environment, set `FIREBASE_SERVICE_ACCOUNT_JSON` to the contents of your Firebase Admin SDK service-account JSON file so `server/src/services/pushNotification.service.js` dispatches live FCM HTTP v1 notifications to Android devices.
+3. Optional release signing secrets for GitHub Actions: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without those, the CI workflow still builds an installable signed debug APK.

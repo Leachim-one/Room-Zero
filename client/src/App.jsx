@@ -18,6 +18,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { AppUnlockGate } from './components/mobile/AppUnlockGate';
 
 // Code-split heavy domain pages & all Growth Suite modules to keep initial JS lean
 const CSPage = lazy(() => import('./pages/CSPage').then((m) => ({ default: m.CSPage })));
@@ -54,6 +55,7 @@ export default function App() {
     <ErrorBoundary name="White Room Operating System">
       <BrowserRouter>
         <AuthProvider>
+          <AppUnlockGate />
           <HomeLocationProvider>
           <PreferencesProvider>
             <NowProvider>

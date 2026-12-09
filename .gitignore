@@ -43,3 +43,11 @@ server/.igbo-venv/
 server/backups/pre-migration-*/
 server/backups/*.json
 test-results/
+
+# Android / Capacitor secrets and Gradle build artifacts
+client/android/app/google-services.json
+client/android/.gradle/
+client/android/app/build/
+client/android/build/
+*.keystore
+*.jks

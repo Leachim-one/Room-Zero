@@ -15,6 +15,6 @@ Architecture: **One App, Two Shells** (Web `client/` + Capacitor Android wrapper
 | **R7** | Languages (Igbo Studio, French Dictation/Write, English, SRS) | `done` | `reports/mobile/R7_REPORT.md` | Unified `Tabs` + `...` overflow sheet, compact 1-row Play/Slow/Stop, sticky KeyboardAvoiding accent bar, dictation autocorrect off, Android TTS hint |
 | **R8** | Calendar (Month/Week/Year, Observances, Reminders, Spending) | `done` | `reports/mobile/R8_REPORT.md` | Single horizontal filter strip, mobile Day Detail BottomSheet, delete confirmation sheet, bottom-sheet modals, month swipe, unified Home Location timezone |
 | **R9** | Drills, Treasury, Ventures, Reading, Scent Guide, Settings | `done` | `reports/mobile/R9_REPORT.md` | Drills `InSessionLayout` + `AnswerPad` at 360x640, Treasury Hide/Lock + biometric + privacyScreen, Ventures/Scent `Tabs`, Reading Awake & filePicker, Settings 6-group mobile drill-in |
-| **R10** | Native Layer (Capacitor Plugins, Foreground GPS, FCM Push, Biometrics, Guide) | `in_progress` | `reports/mobile/R10_REPORT.md` | - |
-| **R11** | QA, Visual Regression, Touch/Truncation Audits, Performance | `pending` | `reports/mobile/R11_REPORT.md` | - |
+| **R10** | Native Layer (Capacitor Plugins, Foreground GPS, FCM Push, Biometrics, Guide) | `done` | `reports/mobile/R10_REPORT.md` | Capacitor 9.1.1 Android shell (`14` native plugins synced), `AppUnlockGate`, BG GPS FG service bridge, FCM HTTP v1 server push + 4 unit tests (hardware items marked `NOT VERIFIED ON DEVICE`) |
+| **R11** | QA, Visual Regression, Touch/Truncation Audits, Performance | `in_progress` | `reports/mobile/R11_REPORT.md` | - |
 | **R12** | Retire Legacy UI, Release Config, Final Docs & `MORNING_REPORT.md` | `pending` | `MORNING_REPORT.md` | - |

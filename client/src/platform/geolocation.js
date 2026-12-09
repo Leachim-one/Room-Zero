@@ -2,12 +2,12 @@ import { getPlugin, isNative } from './bridge.js';
 
 function normalizePosition(pos) {
   return {
-    lat: pos?.coords?.latitude,
-    lng: pos?.coords?.longitude,
-    accuracy: pos?.coords?.accuracy ?? null,
-    speed: pos?.coords?.speed ?? null,
-    heading: pos?.coords?.heading ?? null,
-    timestamp: pos?.timestamp || Date.now(),
+    lat: pos?.coords?.latitude ?? pos?.latitude,
+    lng: pos?.coords?.longitude ?? pos?.longitude,
+    accuracy: pos?.coords?.accuracy ?? pos?.accuracy ?? null,
+    speed: pos?.coords?.speed ?? pos?.speed ?? null,
+    heading: pos?.coords?.heading ?? pos?.bearing ?? null,
+    timestamp: pos?.timestamp ?? pos?.time ?? Date.now(),
   };
 }
 
@@ -63,6 +63,28 @@ export const geolocation = {
 
   async watchPosition(callback, errorCallback, options = { enableHighAccuracy: true, timeout: 15000 }) {
     if (isNative()) {
+      if (options?.background) {
+        const bg = getPlugin('BackgroundGeolocation');
+        if (bg && typeof bg.addWatcher === 'function') {
+          const watcherId = await bg.addWatcher(
+            {
+              backgroundTitle: options.backgroundTitle || 'Room Zero Cardio',
+              backgroundMessage: options.backgroundMessage || 'Room Zero is tracking your run',
+              requestPermissions: true,
+              stale: false,
+              distanceFilter: options.distanceFilter ?? 5,
+            },
+            (location, err) => {
+              if (err) {
+                errorCallback?.(err);
+              } else if (location) {
+                callback(normalizePosition(location));
+              }
+            }
+          );
+          return `bg:${String(watcherId)}`;
+        }
+      }
       const plugin = getPlugin('Geolocation');
       if (plugin && typeof plugin.watchPosition === 'function') {
         const watchId = await plugin.watchPosition(options, (pos, err) => {
@@ -89,9 +111,17 @@ export const geolocation = {
   async clearWatch(watchId) {
     if (!watchId) return;
     if (isNative()) {
+      const strId = String(watchId);
+      if (strId.startsWith('bg:')) {
+        const bg = getPlugin('BackgroundGeolocation');
+        if (bg && typeof bg.removeWatcher === 'function') {
+          await bg.removeWatcher({ id: strId.slice(3) }).catch(() => {});
+          return;
+        }
+      }
       const plugin = getPlugin('Geolocation');
       if (plugin && typeof plugin.clearWatch === 'function') {
-        await plugin.clearWatch({ id: String(watchId) }).catch(() => {});
+        await plugin.clearWatch({ id: strId }).catch(() => {});
         return;
       }
     }
