@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { Tabs } from '../../components/ui';
 import ConquestTracksTab from './ConquestTracksTab';
 import MetaAdsPipelineTab from './MetaAdsPipelineTab';
 import MetaAdsJobsPricingTab from './MetaAdsJobsPricingTab';
@@ -353,33 +354,14 @@ export default function ConquestPage() {
       )}
 
       {/* Navigation Tabs */}
-      <div
-        role="tablist"
-        aria-label="Conquest sections"
-        className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-3"
-      >
-        {TABS.map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[44px] px-4 rounded-[10px] border text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
-                active
-                  ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent-text)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        items={TABS.map((t) => ({ ...t, testId: `conquest-tab-${t.id}` }))}
+        activeId={activeTab}
+        onChange={setActiveTab}
+        ariaLabel="Conquest sections"
+        overflowSheetTitle="Ventures Sections"
+        moreTestId="conquest-tabs-more-btn"
+      />
 
       {/* Tab Body */}
       {activeTab === 'tracks' && (

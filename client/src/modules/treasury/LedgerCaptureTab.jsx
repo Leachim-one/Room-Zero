@@ -672,12 +672,13 @@ export default function LedgerCaptureTab({
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <input
                 type="number"
+                inputMode="decimal"
                 min="1"
                 step="any"
                 value={editDraft.amount}
                 onChange={(e) => setEditDraft((p) => ({ ...p, amount: e.target.value }))}
                 aria-label="Edit amount"
-                className="sm:col-span-2 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs text-[var(--text-primary)]"
+                className="sm:col-span-2 min-h-[44px] px-2.5 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-base sm:text-xs text-[var(--text-primary)]"
               />
               <select
                 value={editDraft.kind}

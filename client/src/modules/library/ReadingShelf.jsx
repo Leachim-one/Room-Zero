@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { filePicker, isNative } from '../../platform';
 import { extractPdfUploadExtras, renderPdfCoverFromBuffer } from './pdfCoverUtil';
 import {
   getCachedCoverUrl,
@@ -181,6 +182,31 @@ export default function ReadingShelf({
   };
 
   const handleOpenLocalFilePicker = async () => {
+    if (isNative()) {
+      try {
+        const picked = await filePicker.pickFile({ accept: '.epub,.pdf,.txt', multiple: false });
+        const entry = picked?.[0];
+        if (entry?.data) {
+          const binary = atob(entry.data);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const file = new File([bytes], entry.name || 'book.pdf', {
+            type: entry.mimeType || 'application/octet-stream',
+          });
+          await uploadBookFile(file);
+          return;
+        }
+        if (entry?.blob) {
+          const file = new File([entry.blob], entry.name || 'book.pdf', {
+            type: entry.mimeType || entry.blob.type || 'application/octet-stream',
+          });
+          await uploadBookFile(file);
+          return;
+        }
+      } catch {
+        // fallback to input picker below
+      }
+    }
     if (typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function') {
       try {
         const [handle] = await window.showOpenFilePicker({

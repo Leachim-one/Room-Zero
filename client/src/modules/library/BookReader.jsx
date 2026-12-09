@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { keepAwake } from '../../platform';
 import {
   getCachedBookMeta,
   setCachedBookMeta,
@@ -116,6 +117,13 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
     }
   });
   const [controlsAwake, setControlsAwake] = useState(true);
+  const [keepScreenAwake, setKeepScreenAwake] = useState(() => {
+    try {
+      return localStorage.getItem('rz_reader_keep_awake') !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const [navState, setNavState] = useState({ canPrev: true, canNext: true, label: '' });
 
   const [editingMeta, setEditingMeta] = useState(false);
@@ -139,6 +147,29 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
 
   const activeTheme = READER_THEMES[settings?.readerTheme] || READER_THEMES.paper;
   const lineHeight = settings?.lineHeight || 1.7;
+
+  useEffect(() => {
+    if (!keepScreenAwake) {
+      void keepAwake.release();
+      return undefined;
+    }
+    void keepAwake.acquire();
+    return () => {
+      void keepAwake.release();
+    };
+  }, [keepScreenAwake]);
+
+  const handleToggleKeepScreenAwake = () => {
+    setKeepScreenAwake((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('rz_reader_keep_awake', next ? 'true' : 'false');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     mountedRef.current = true;
@@ -890,6 +921,28 @@ export default function BookReader({ bookId, settings, onUpdateSettings }) {
                   </div>
                 </div>
               )}
+
+              {/* Keep Screen Awake (Reading Comfort) */}
+              <div
+                className="pt-2 border-t space-y-1.5"
+                style={{ borderColor: activeTheme.borderColor }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold">Keep Screen Awake</span>
+                  <button
+                    type="button"
+                    data-testid="reader-keep-awake-toggle"
+                    onClick={handleToggleKeepScreenAwake}
+                    className="min-h-[44px] px-3 rounded-[8px] border text-[11px] font-semibold cursor-pointer"
+                    style={{
+                      borderColor: keepScreenAwake ? activeTheme.linkColor : activeTheme.borderColor,
+                      backgroundColor: activeTheme.chromeBg,
+                    }}
+                  >
+                    {keepScreenAwake ? 'Awake ON' : 'Awake OFF'}
+                  </button>
+                </div>
+              </div>
 
               {/* Per-Book AI Reading Consent Toggle */}
               <div

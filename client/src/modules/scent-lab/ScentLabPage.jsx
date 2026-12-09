@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { Tabs } from '../../components/ui';
 import ScentCard from './ScentCard';
 import ScentDetailModal from './ScentDetailModal';
 import AddCustomScentModal from './AddCustomScentModal';
@@ -442,42 +443,23 @@ export default function ScentLabPage() {
           </div>
         </div>
 
-        {/* Dedicated Full-Width Navigation Tab Bar (Fixes desktop tab wrapping/misalignment bug) */}
-        <nav
-          aria-label="Scent Guide sections"
-          data-testid="scent-header-tabs"
-          className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-[var(--border-subtle)]"
-        >
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const active = tab === id;
+        {/* Dedicated Full-Width Navigation Tab Bar */}
+        <Tabs
+          items={TABS.map(({ id, label, icon }) => {
             const badgeCount = id === 'shelf' ? savedItems.length : id === 'catalog' ? catalogState.totalCount : null;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTab(id)}
-                aria-current={active ? 'page' : undefined}
-                className={`shrink-0 h-10 px-3.5 rounded-xl inline-flex items-center gap-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors border ${
-                  active
-                    ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] shadow-sm'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{label}</span>
-                {badgeCount !== null && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
-                      active ? 'bg-white/20 text-white' : 'bg-[var(--bg-inset)] text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {badgeCount}
-                  </span>
-                )}
-              </button>
-            );
+            return {
+              id,
+              label: badgeCount !== null ? `${label} (${badgeCount})` : label,
+              icon,
+              testId: `scent-tab-${id}`,
+            };
           })}
-        </nav>
+          activeId={tab}
+          onChange={setTab}
+          ariaLabel="Scent Guide sections"
+          overflowSheetTitle="Scent Guide Sections"
+          moreTestId="scent-tabs-more-btn"
+        />
 
         {/* Top Search Bar + Recent Searches */}
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 sm:p-4 space-y-2.5 shadow-sm">

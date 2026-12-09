@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, RotateCcw, HelpCircle, CheckCircle2, AlertTriangle } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { KeyboardAvoidingContainer } from '../../components/mobile';
 import { parseEntry, PARSER_KINDS } from './treasuryParser';
 import {
   KIND_META,
@@ -280,28 +281,30 @@ export default function SmartQuickLog({
   return (
     <div data-testid="smart-quick-log" className="space-y-3 min-w-0">
       <form onSubmit={handleSubmitForm} className="space-y-2.5">
-        <div className="flex flex-col sm:flex-row gap-2">
-          <div className="relative flex-1 min-w-0">
-            <input
-              type="text"
-              data-testid="quick-log-input"
-              aria-label="Quick financial entry (amount and note)"
-              placeholder='Try "2500 lunch", "+150000 salary", or "invest 20000"'
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-            />
+        <KeyboardAvoidingContainer>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1 min-w-0">
+              <input
+                type="text"
+                data-testid="quick-log-input"
+                aria-label="Quick financial entry (amount and note)"
+                placeholder='Try "2500 lunch", "+150000 salary", or "invest 20000"'
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                className="w-full min-h-[48px] px-3.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              />
+            </div>
+            <button
+              type="submit"
+              data-testid="quick-log-submit"
+              disabled={saving || !text.trim()}
+              className="min-h-[48px] px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4 shrink-0" />
+              <span>{saving ? 'Saving…' : 'Log Entry'}</span>
+            </button>
           </div>
-          <button
-            type="submit"
-            data-testid="quick-log-submit"
-            disabled={saving || !text.trim()}
-            className="min-h-[44px] px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>{saving ? 'Saving…' : 'Log Entry'}</span>
-          </button>
-        </div>
+        </KeyboardAvoidingContainer>
 
         {/* Live Capture Preview Chip (Never silent-saves; Enter confirms what you see here) */}
         {parsed && (

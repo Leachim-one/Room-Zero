@@ -9,6 +9,7 @@ import ModulesFeaturesCard from '../components/ModulesFeaturesCard';
 import MotivationSettingsCard from '../modules/motivation/MotivationSettingsCard';
 import TelegramHubCard from '../components/settings/TelegramHubCard';
 import VoiceLabCard from '../components/settings/VoiceLabCard';
+import DeviceSecurityCard from '../components/settings/DeviceSecurityCard';
 import voiceAudioService from '../services/voiceAudioService';
 import {
   RotateCcw,
@@ -23,6 +24,12 @@ import {
   Upload,
   Info,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Layers,
+  BellRing,
+  ShieldCheck,
+  UserCheck,
 } from 'lucide-react';
 
 export const SettingsPage = () => {
@@ -34,6 +41,7 @@ export const SettingsPage = () => {
   const [homeLngInput, setHomeLngInput] = useState(String(homeLocation?.lng ?? 3.448));
   const [savingHomeLocation, setSavingHomeLocation] = useState(false);
   const [homeLocationMsg, setHomeLocationMsg] = useState(null);
+  const [mobileGroup, setMobileGroup] = useState(null);
 
   useEffect(() => {
     setHomeCityInput(homeLocation?.city || 'Lagos');
@@ -351,8 +359,20 @@ export const SettingsPage = () => {
       'Deletes your custom Calendar events, reminder schedules, and Catholic/Muslim observance subscriptions while keeping Progress Event activity history.',
   };
 
+  const settingsMobileGroups = [
+    { id: 'modules', title: 'Modules & Features', desc: 'Toggle Training, Ventures, Reading, Scent Guide, and Treasury cards', icon: Layers },
+    { id: 'telegram', title: 'Telegram & Notifications', desc: 'Bot linking, delivery channels, quiet hours & test alert', icon: BellRing },
+    { id: 'voice', title: 'Voice, Units & Location', desc: 'Metric/Imperial, TTS speed, Home Location & Body Forge schedule', icon: Sliders },
+    { id: 'diagnostics', title: 'AI & Diagnostics', desc: 'Groq overseer health, key pool & Active API Host', icon: Cpu },
+    { id: 'security', title: 'Device, Privacy & Battery', desc: 'App Unlock Gate, Treasury biometrics, theme & OEM reliability guide', icon: ShieldCheck },
+    { id: 'account', title: 'Account, Backup & Reset', desc: 'JSON export/import, device sign-out & scoped reset', icon: UserCheck },
+  ];
+
+  const groupCls = (id) => (mobileGroup === id ? 'space-y-6 block' : 'space-y-6 hidden md:block');
+  const activeMobileMeta = settingsMobileGroups.find((g) => g.id === mobileGroup);
+
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fadeIn">
+    <div data-testid="settings-page" className="max-w-4xl mx-auto space-y-8 animate-fadeIn">
       {/* Header */}
       <div className="pb-6 border-b border-[var(--border-subtle)]">
         <div className="flex items-center gap-2 mb-1.5">
@@ -363,7 +383,58 @@ export const SettingsPage = () => {
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] font-display">Settings & Diagnostics</h1>
       </div>
 
+      {/* Mobile Grouped Drill-In List (<768px only; desktop shows full flow unchanged) */}
+      {!mobileGroup ? (
+        <div data-testid="settings-mobile-groups" className="md:hidden space-y-2.5">
+          {settingsMobileGroups.map((g) => {
+            const Icon = g.icon;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                data-testid={`settings-group-${g.id}`}
+                onClick={() => setMobileGroup(g.id)}
+                className="w-full min-h-[56px] p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-default)] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[var(--text-primary)] font-display">
+                      {g.title}
+                    </div>
+                    <div className="text-xs text-[var(--text-muted)] mt-0.5 break-words">
+                      {g.desc}
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="md:hidden sticky top-2 z-20">
+          <button
+            type="button"
+            data-testid="settings-mobile-back"
+            onClick={() => setMobileGroup(null)}
+            className="w-full min-h-[48px] px-4 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]/95 backdrop-blur-sm text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2 shadow-sm cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4 text-[var(--accent)] shrink-0" />
+            <span>All Settings</span>
+            {activeMobileMeta && (
+              <span className="ml-auto text-[var(--accent-text)] font-bold truncate">
+                {activeMobileMeta.title}
+              </span>
+            )}
+          </button>
+        </div>
+      )}
+
       {/* AI Health Diagnostics Card (Moved to top above Modules) */}
+      <div className={groupCls('diagnostics')}>
       <div
         data-testid="ai-diagnostics-section"
         className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4"
@@ -468,14 +539,16 @@ export const SettingsPage = () => {
           <div className="text-xs text-[var(--text-muted)]">Probing AI status...</div>
         )}
       </div>
+      </div>
 
       {/* Unified Modules Section */}
-      <ModulesFeaturesCard />
-
-      {/* Phase 2 Motivation Engine Settings */}
-      <MotivationSettingsCard />
+      <div className={groupCls('modules')}>
+        <ModulesFeaturesCard />
+        <MotivationSettingsCard />
+      </div>
 
       {/* Reading & AI Chapter Teaching */}
+      <div className={groupCls('security')}>
       <div
         data-testid="settings-reading-ai-card"
         className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3"
@@ -508,8 +581,11 @@ export const SettingsPage = () => {
           </button>
         </div>
       </div>
+      <DeviceSecurityCard showSection="security" />
+      </div>
 
       {/* Units, Audio & Accessibility Preferences */}
+      <div className={groupCls('voice')}>
       <div
         data-testid="settings-preferences-card"
         className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5"
@@ -664,11 +740,16 @@ export const SettingsPage = () => {
           voiceAudioService.updateSettings({ speechRate: speed });
         }}
       />
+      </div>
 
-      {/* Unified Telegram Platform Hub (R11 / Q4) */}
-      <TelegramHubCard />
+      {/* Unified Telegram Platform Hub & Notification Channels */}
+      <div className={groupCls('telegram')}>
+        <TelegramHubCard />
+        <DeviceSecurityCard showSection="telegram" />
+      </div>
 
       {/* Body Forge Exertion Logging Mode & Quiet Hours (hidden cleanly when Body Forge is turned off) */}
+      <div className={groupCls('voice')}>
       {bodyweightEnabled && (
         <>
           {/* Body Forge Exertion Logging Mode */}
@@ -813,8 +894,11 @@ export const SettingsPage = () => {
           </div>
         </>
       )}
+      </div>
 
       {/* Portable Data Backup (JSON Export / Import) */}
+      <div className={groupCls('account')}>
+      <DeviceSecurityCard showSection="account" />
       <div
         data-testid="settings-backup-card"
         className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4"
@@ -873,8 +957,10 @@ export const SettingsPage = () => {
           </div>
         )}
       </div>
+      </div>
 
-      {/* App Version & Level-Up Changelog */}
+      {/* App Version & Level-Up Changelog (Diagnostics) */}
+      <div className={groupCls('diagnostics')}>
       <div
         data-testid="settings-version-card"
         className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3"
@@ -902,8 +988,13 @@ export const SettingsPage = () => {
             API Host: <span data-testid="diagnostics-api-host" className="font-mono font-semibold text-[var(--text-primary)]">{getActiveApiHost()}</span>
           </div>
         </div>
+      </div>
+      </div>
 
-        <form onSubmit={handleSaveHomeLocation} className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+      {/* Home Location & Timezone (Voice & Clock) */}
+      <div className={groupCls('voice')}>
+      <div className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-3">
+        <form onSubmit={handleSaveHomeLocation} className="space-y-3">
           <div className="text-xs font-semibold text-[var(--text-primary)]">
             Home Location & Timezone (Cardio Default & Schedule Clock)
           </div>
@@ -971,8 +1062,10 @@ export const SettingsPage = () => {
           <li>Cardio GPS checkpoint resilience, Body Forge recovery guardrails & portable JSON backup</li>
         </ul>
       </div>
+      </div>
 
       {/* Danger Zone: Scoped Account Reset & Quick Calibration */}
+      <div className={groupCls('account')}>
       <div className="p-5 sm:p-6 rounded-2xl border border-[var(--danger-border)] bg-[var(--bg-surface)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3 text-[var(--danger)]">
@@ -1098,6 +1191,7 @@ export const SettingsPage = () => {
             <span>{isResetting ? 'Executing Reset...' : `Execute ${scope.toUpperCase()} Reset`}</span>
           </button>
         </form>
+      </div>
       </div>
     </div>
   );

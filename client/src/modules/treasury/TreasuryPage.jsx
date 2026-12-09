@@ -5,6 +5,9 @@ import {
   Sparkles,
   MessageSquare,
   Lock,
+  Unlock,
+  Eye,
+  EyeOff,
   ArrowDownLeft,
   ArrowUpRight,
   TrendingUp,
@@ -14,6 +17,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { biometrics, isNative, privacyScreen } from '../../platform';
 import LedgerCaptureTab from './LedgerCaptureTab';
 import BudgetsGoalsTab from './BudgetsGoalsTab';
 import InsightsInvestmentsTab from './InsightsInvestmentsTab';
@@ -35,6 +39,48 @@ export default function TreasuryPage() {
   const [activeTab, setActiveTab] = useState('ledger');
   const [period, setPeriod] = useState('month');
   const [openFormulaKey, setOpenFormulaKey] = useState(null);
+  const [amountsHidden, setAmountsHidden] = useState(() => {
+    try {
+      return localStorage.getItem('rz_treasury_hide_amounts') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [isLocked, setIsLocked] = useState(() => {
+    try {
+      return isNative() && localStorage.getItem('rz_treasury_bio_lock') !== 'false';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    void privacyScreen.enablePrivacyScreen();
+    return () => {
+      void privacyScreen.disablePrivacyScreen();
+    };
+  }, []);
+
+  const handleToggleHideAmounts = () => {
+    setAmountsHidden((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('rz_treasury_hide_amounts', next ? '1' : '0');
+      } catch {
+        // ignore storage failure
+      }
+      return next;
+    });
+  };
+
+  const handleUnlockTreasury = async () => {
+    const res = await biometrics.authenticate('Unlock Treasury & Private Finance');
+    if (res?.success) {
+      setIsLocked(false);
+    } else {
+      toast.error(res?.error || 'Biometric unlock failed.');
+    }
+  };
 
   const loadOverview = useCallback(async () => {
     try {
@@ -153,6 +199,36 @@ export default function TreasuryPage() {
     },
   ];
 
+  if (isLocked) {
+    return (
+      <div
+        data-testid="treasury-lock-gate"
+        className="max-w-md mx-auto my-8 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center space-y-4 shadow-[var(--shadow-sm)]"
+      >
+        <div className="w-12 h-12 rounded-2xl bg-[var(--accent-tint)] border border-[var(--accent-border)] text-[var(--accent-text)] flex items-center justify-center mx-auto">
+          <Lock className="w-6 h-6" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+            Treasury Locked
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Your private balances and transaction ledger are protected.
+          </p>
+        </div>
+        <button
+          type="button"
+          data-testid="treasury-unlock-btn"
+          onClick={handleUnlockTreasury}
+          className="w-full min-h-[48px] px-4 rounded-[12px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <Unlock className="w-4 h-4" />
+          <span>Unlock Treasury</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div data-testid="treasury-page" className="space-y-6 animate-fade-in motion-reduce:animate-none">
       {/* Header + Single Primary Month Snapshot */}
@@ -175,10 +251,31 @@ export default function TreasuryPage() {
               Clear Numbers. Calm Control.
             </h1>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--success-border)] bg-[var(--success-soft)] text-xs font-semibold text-[var(--success)]">
-            <Lock className="w-3.5 h-3.5 shrink-0" />
-            <span>{data.encryption?.algorithm || 'AES-256-GCM'} Encrypted</span>
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="treasury-hide-toggle"
+              onClick={handleToggleHideAmounts}
+              aria-pressed={amountsHidden}
+              className="min-h-[44px] px-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {amountsHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              <span>{amountsHidden ? 'Show' : 'Hide'}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="treasury-lock-btn"
+              onClick={() => setIsLocked(true)}
+              className="min-h-[44px] px-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Lock className="w-4 h-4" />
+              <span>Lock</span>
+            </button>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--success-border)] bg-[var(--success-soft)] text-xs font-semibold text-[var(--success)]">
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              <span>{data.encryption?.algorithm || 'AES-256-GCM'} Encrypted</span>
+            </span>
+          </div>
         </div>
 
         <div data-testid="treasury-hero-metrics" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -208,8 +305,7 @@ export default function TreasuryPage() {
                 </div>
 
                 <div className={`text-base sm:text-lg font-bold font-mono tabular-nums text-right break-words ${k.tone}`}>
-                  {k.sign}
-                  {k.val}
+                  {amountsHidden ? '••••••' : `${k.sign}${k.val}`}
                 </div>
 
                 <div className="text-[11px] font-mono text-[var(--text-muted)] truncate text-right">
