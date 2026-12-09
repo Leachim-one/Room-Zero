@@ -4,6 +4,8 @@ import {
   resetAccount,
   exportAccountData,
   importAccountData,
+  getHomeLocation,
+  updateHomeLocation,
 } from '../controllers/account.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
@@ -119,7 +121,33 @@ const importSchema = z.object({
   }),
 });
 
+const homeLocationSchema = z.object({
+  body: z.object({
+    city: z.string().trim().max(80).optional(),
+    lat: z.number().min(-90).max(90).nullable().optional(),
+    lng: z.number().min(-180).max(180).nullable().optional(),
+    timezone: z
+      .string()
+      .trim()
+      .max(64)
+      .refine((tz) => {
+        if (!tz) return true;
+        try {
+          Intl.DateTimeFormat('en-US', { timeZone: tz });
+          return true;
+        } catch {
+          return false;
+        }
+      }, 'Invalid IANA timezone')
+      .optional(),
+  }),
+});
+
 router.use(requireAuth);
+
+// GET & PUT /api/v1/account/home-location
+router.get('/home-location', getHomeLocation);
+router.put('/home-location', validate(homeLocationSchema), updateHomeLocation);
 
 // GET /api/v1/account/export
 router.get('/export', sensitiveActionLimiter, exportAccountData);

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import api from '../api/axios';
+import api, { getActiveApiHost } from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
+import { useHomeLocation } from '../context/HomeLocationContext';
 import { usePreferences, PREFERENCES_STORAGE_KEY } from '../context/PreferencesContext';
 import { useFeatureToggles, FEATURE_TOGGLES_CACHE_PREFIX } from '../context/FeatureTogglesContext';
 import { MODULE_FLAGS_CACHE_PREFIX } from '../modules/navigation/ModuleRegistryContext';
@@ -26,6 +27,41 @@ import {
 
 export const SettingsPage = () => {
   const { user, refreshUser } = useAuth();
+  const { homeLocation, updateHomeLocation } = useHomeLocation();
+  const [homeCityInput, setHomeCityInput] = useState(homeLocation?.city || 'Lagos');
+  const [homeTzInput, setHomeTzInput] = useState(homeLocation?.timezone || 'Africa/Porto-Novo');
+  const [homeLatInput, setHomeLatInput] = useState(String(homeLocation?.lat ?? 6.435));
+  const [homeLngInput, setHomeLngInput] = useState(String(homeLocation?.lng ?? 3.448));
+  const [savingHomeLocation, setSavingHomeLocation] = useState(false);
+  const [homeLocationMsg, setHomeLocationMsg] = useState(null);
+
+  useEffect(() => {
+    setHomeCityInput(homeLocation?.city || 'Lagos');
+    setHomeTzInput(homeLocation?.timezone || 'Africa/Porto-Novo');
+    setHomeLatInput(String(homeLocation?.lat ?? 6.435));
+    setHomeLngInput(String(homeLocation?.lng ?? 3.448));
+  }, [homeLocation]);
+
+  const handleSaveHomeLocation = async (e) => {
+    e.preventDefault();
+    setSavingHomeLocation(true);
+    setHomeLocationMsg(null);
+    try {
+      const latNum = Number(homeLatInput);
+      const lngNum = Number(homeLngInput);
+      await updateHomeLocation({
+        city: homeCityInput.trim() || 'Lagos',
+        timezone: homeTzInput.trim() || 'Africa/Porto-Novo',
+        lat: Number.isFinite(latNum) ? latNum : 6.435,
+        lng: Number.isFinite(lngNum) ? lngNum : 3.448,
+      });
+      setHomeLocationMsg('Home location updated.');
+    } catch (err) {
+      setHomeLocationMsg(err.message || 'Failed to save home location.');
+    } finally {
+      setSavingHomeLocation(false);
+    }
+  };
   const { preferences, updatePreference, resetPreferences } = usePreferences();
   const {
     isFeatureEnabled,
@@ -855,14 +891,78 @@ export const SettingsPage = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[var(--text-secondary)]">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-[var(--text-secondary)]">
           <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
             Account: <span className="font-mono font-semibold text-[var(--text-primary)]">{user?.email || 'Unknown'}</span>
           </div>
           <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
-            Timezone: <span className="font-mono font-semibold text-[var(--text-primary)]">{user?.timezone || 'Africa/Lagos'}</span>
+            Timezone: <span className="font-mono font-semibold text-[var(--text-primary)]">{homeLocation?.timezone || user?.timezone || 'Africa/Porto-Novo'}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+            API Host: <span data-testid="diagnostics-api-host" className="font-mono font-semibold text-[var(--text-primary)]">{getActiveApiHost()}</span>
           </div>
         </div>
+
+        <form onSubmit={handleSaveHomeLocation} className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
+          <div className="text-xs font-semibold text-[var(--text-primary)]">
+            Home Location & Timezone (Cardio Default & Schedule Clock)
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <div>
+              <label className="block text-xs text-[var(--text-muted)] mb-1">City</label>
+              <input
+                type="text"
+                value={homeCityInput}
+                onChange={(e) => setHomeCityInput(e.target.value)}
+                data-testid="home-location-city"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[var(--text-muted)] mb-1">IANA Timezone</label>
+              <input
+                type="text"
+                value={homeTzInput}
+                onChange={(e) => setHomeTzInput(e.target.value)}
+                data-testid="home-location-timezone"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[var(--text-muted)] mb-1">Latitude</label>
+              <input
+                type="number"
+                step="0.0001"
+                value={homeLatInput}
+                onChange={(e) => setHomeLatInput(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-[var(--text-muted)] mb-1">Longitude</label>
+              <input
+                type="number"
+                step="0.0001"
+                value={homeLngInput}
+                onChange={(e) => setHomeLngInput(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-base text-[var(--text-primary)]"
+              />
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={savingHomeLocation}
+              data-testid="save-home-location-btn"
+              className="min-h-[44px] px-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)]"
+            >
+              {savingHomeLocation ? 'Saving...' : 'Save Home Location'}
+            </button>
+            {homeLocationMsg && (
+              <span className="text-xs text-[var(--accent-text)] font-medium">{homeLocationMsg}</span>
+            )}
+          </div>
+        </form>
 
         <ul className="text-xs text-[var(--text-muted)] space-y-1 list-disc list-inside leading-relaxed">
           <li>Unified Progress Events backbone + Groq resilience cache/dedupe/failover pool</li>

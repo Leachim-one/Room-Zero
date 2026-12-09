@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { HomeLocationProvider } from './context/HomeLocationContext';
 import { NowProvider } from './context/NowContext';
 import { ToastProvider } from './context/ToastContext';
 import { PreferencesProvider } from './context/PreferencesContext';
@@ -31,6 +32,7 @@ const AnimationQAPage = lazy(() => import('./pages/AnimationQAPage'));
 
 const DesignSystemShowcase = lazy(() => import('./design/DesignSystemShowcase'));
 const DesignPreviewRouter = lazy(() => import('./design/DesignPreviewRouter'));
+const MobilePrimitivesGallery = lazy(() => import('./design/MobilePrimitivesGallery'));
 const ConquestPage = lazy(() => import('./modules/conquest/ConquestPage'));
 const TreasuryPage = lazy(() => import('./modules/treasury/TreasuryPage'));
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage'));
@@ -52,6 +54,7 @@ export default function App() {
     <ErrorBoundary name="White Room Operating System">
       <BrowserRouter>
         <AuthProvider>
+          <HomeLocationProvider>
           <PreferencesProvider>
             <NowProvider>
               <ToastProvider>
@@ -59,6 +62,16 @@ export default function App() {
                   <ModuleRegistryProvider>
                     <Routes>
                       {/* Isolated Phase D2–D3 Redesign Showcase & Previews */}
+                      <Route
+                        path="/dev/mobile-primitives"
+                        element={
+                          <ErrorBoundary name="Mobile Primitives Gallery">
+                            <Suspense fallback={<div style={{ padding: 24 }}>Loading primitives…</div>}>
+                              <MobilePrimitivesGallery />
+                            </Suspense>
+                          </ErrorBoundary>
+                        }
+                      />
                       <Route
                         path="/dev/design-system"
                         element={
@@ -339,6 +352,7 @@ export default function App() {
               </ToastProvider>
             </NowProvider>
           </PreferencesProvider>
+          </HomeLocationProvider>
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>

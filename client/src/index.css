@@ -49,6 +49,13 @@
     /* Safe-Area, Layout & Viewport Dimensions */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --touch-min: 48px;
+    --touch-gap: 8px;
+    --sheet-radius: 20px;
+    --rz-elevation-1: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --rz-elevation-2: 0 8px 24px rgba(0, 0, 0, 0.16);
     --gutter-mobile: 16px;
     --container-max: 1120px;
     --measure-prose: 65ch;
@@ -1321,4 +1328,59 @@ html.reduce-motion *::after {
   .animate-pulse {
     animation: none !important;
   }
+}
+
+/* ========================================================= */
+/* MOBILE STANDARD FOUNDATION (R1: Safe Areas, Touch, dvh)   */
+/* ========================================================= */
+html {
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: contain;
+}
+
+.rz-min-h-dvh {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.rz-safe-top {
+  padding-top: var(--safe-top);
+}
+
+.rz-safe-bottom {
+  padding-bottom: var(--safe-bottom);
+}
+
+.rz-safe-inset {
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+.rz-no-truncate {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  word-break: break-word;
+}
+
+.rz-touch-target {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.rz-touch-target:active {
+  transform: scale(0.98);
+}
+
+html.is-native body.rz-in-session nav[aria-label="Primary bottom navigation"],
+body.rz-in-session nav[aria-label="Primary bottom navigation"] {
+  display: none !important;
 }

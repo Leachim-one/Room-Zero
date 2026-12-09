@@ -6,8 +6,8 @@ Architecture: **One App, Two Shells** (Web `client/` + Capacitor Android wrapper
 | Phase | Title | Status | Report | Key Notes |
 | --- | --- | --- | --- | --- |
 | **R0** | Deep Audit & Baselines | `done` | `reports/mobile/R0_REPORT.md` | Inventories, parity matrix, data root causes, 36 Playwright baselines (`165de7e` base) |
-| **R1** | Foundation (Adapters, Tokens, Primitives, Data Fix, Home Location) | `in_progress` | `reports/mobile/R1_REPORT.md` | - |
-| **R2** | Shell & Navigation | `pending` | `reports/mobile/R2_REPORT.md` | - |
+| **R1** | Foundation (Adapters, Tokens, Primitives, Data Fix, Home Location) | `done` | `reports/mobile/R1_REPORT.md` | Platform adapters, bearer/cookie parity test (8/8), 13 primitives, `/dev/mobile-primitives`, `homeLocation` |
+| **R2** | Shell & Navigation | `in_progress` | `reports/mobile/R2_REPORT.md` | - |
 | **R3** | Today (Dashboard) | `pending` | `reports/mobile/R3_REPORT.md` | - |
 | **R4** | CS Track (Mentor, Roadmap, Build, Opportunities) | `pending` | `reports/mobile/R4_REPORT.md` | - |
 | **R5** | Body Forge (Workouts, Hands-Free, Catalogue, Cardio, Profile) | `pending` | `reports/mobile/R5_REPORT.md` | - |

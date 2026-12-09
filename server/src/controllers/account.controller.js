@@ -1,4 +1,5 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { env } from '../config/env.js';
 import { resetUserAccountScope } from '../config/modules.js';
 import { ApiError } from '../utils/ApiError.js';
 import { User } from '../models/User.js';
@@ -227,5 +228,67 @@ export const importAccountData = asyncHandler(async (req, res) => {
     success: true,
     message: 'Portable backup imported successfully.',
     data: { imported: counts },
+  });
+});
+
+function buildResolvedHomeLocation(user) {
+  const hl = user?.homeLocation || {};
+  const city = String(hl.city || '').trim();
+  const lat = typeof hl.lat === 'number' ? hl.lat : null;
+  const lng = typeof hl.lng === 'number' ? hl.lng : null;
+  const tz = String(hl.timezone || '').trim();
+  return {
+    city: city || 'Lagos',
+    lat: lat !== null ? lat : 6.435,
+    lng: lng !== null ? lng : 3.448,
+    timezone: tz || user?.timezone || env.DEFAULT_TZ || 'Africa/Porto-Novo',
+    isCustom: Boolean(city || lat !== null || lng !== null || tz),
+  };
+}
+
+/**
+ * GET /api/v1/account/home-location
+ */
+export const getHomeLocation = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id).select('timezone homeLocation').lean();
+  res.status(200).json({
+    success: true,
+    data: {
+      homeLocation: buildResolvedHomeLocation(user),
+    },
+  });
+});
+
+/**
+ * PUT /api/v1/account/home-location
+ */
+export const updateHomeLocation = asyncHandler(async (req, res) => {
+  const { city, lat, lng, timezone } = req.body || {};
+  const updates = {};
+  if (city !== undefined) updates['homeLocation.city'] = String(city || '').trim();
+  if (lat !== undefined) updates['homeLocation.lat'] = lat === null ? null : Number(lat);
+  if (lng !== undefined) updates['homeLocation.lng'] = lng === null ? null : Number(lng);
+  if (timezone !== undefined) {
+    const cleanTz = String(timezone || '').trim();
+    updates['homeLocation.timezone'] = cleanTz;
+    if (cleanTz) {
+      updates.timezone = cleanTz;
+    }
+  }
+
+  const updated = await User.findByIdAndUpdate(
+    req.user._id,
+    { $set: updates },
+    { new: true, runValidators: true }
+  )
+    .select('timezone homeLocation')
+    .lean();
+
+  res.status(200).json({
+    success: true,
+    message: 'Home location updated.',
+    data: {
+      homeLocation: buildResolvedHomeLocation(updated),
+    },
   });
 });

@@ -47,6 +47,12 @@ const userSchema = new mongoose.Schema(
         end: { type: String, default: '07:00' },
       },
     },
+    homeLocation: {
+      city: { type: String, trim: true, maxlength: 80, default: '' },
+      lat: { type: Number, min: -90, max: 90, default: null },
+      lng: { type: Number, min: -180, max: 180, default: null },
+      timezone: { type: String, trim: true, maxlength: 64, default: '' },
+    },
   },
   {
     timestamps: true,

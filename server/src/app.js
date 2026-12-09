@@ -72,12 +72,14 @@ app.use(['/api/v1/auth', '/api/v1/treasury', '/api/v1/motivation/vault', '/api/v
 // Serve statically uploaded user media/audio (public legacy media only; private books/audio live in private_storage/)
 app.use('/uploads', express.static(uploadsDir, { maxAge: '1d' }));
 
-// CORS Configuration - strictly CLIENT_URL in production; allows local Vite ports in development/test
+// CORS Configuration - strictly CLIENT_URL + Capacitor origins in production; allows local Vite ports in development/test
+const capacitorOrigins = ['https://localhost', 'capacitor://localhost', 'http://localhost'];
 const allowedOrigins =
   env.NODE_ENV === 'production'
-    ? [env.CLIENT_URL].filter(Boolean)
+    ? [env.CLIENT_URL, ...capacitorOrigins].filter(Boolean)
     : [
         env.CLIENT_URL,
+        ...capacitorOrigins,
         'http://localhost:5173',
         'http://localhost:5174',
         'http://localhost:5175',
