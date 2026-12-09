@@ -318,7 +318,7 @@ export function Tabs({
     }
   }, [activeId]);
 
-  const showOverflowTrigger = normalized.length > 4;
+  const showOverflowTrigger = normalized.length > 3;
 
   return (
     <div
@@ -391,8 +391,8 @@ export function Tabs({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 8,
-                  minHeight: 44,
-                  minWidth: 44,
+                  minHeight: 48,
+                  minWidth: 48,
                   padding: '10px 14px',
                   border: 'none',
                   borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',

@@ -1,8 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useHomeLocation } from '../context/HomeLocationContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
+import { isNative } from '../platform';
+import { BottomSheet, Button } from './ui';
 import { ThemeToggle } from './ThemeToggle';
 import { LogOut, Settings } from 'lucide-react';
 import { prefetchRouteChunk } from '../modules/offline/routePrefetch';
@@ -16,11 +19,15 @@ import {
  * Warm Studio unified top bar preserving "R0" logo mark, icons, and all test IDs.
  */
 export function AppHeader({ isGameActive = false }) {
-  const { user, logout } = useAuth();
+  const { user, logout, logoutAllDevices } = useAuth();
+  const { homeLocation } = useHomeLocation();
   const { isFeatureEnabled } = useFeatureToggles();
   const { visibleNavItems } = useModuleRegistry();
   const navigate = useNavigate();
   const [csUnreadCount, setCsUnreadCount] = useState(() => getStoredCsUnreadNudges());
+  const [mobileHidden, setMobileHidden] = useState(false);
+  const [logoutSheetOpen, setLogoutSheetOpen] = useState(false);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     const onBadgeUpdate = (e) => {
@@ -30,9 +37,46 @@ export function AppHeader({ isGameActive = false }) {
     return () => window.removeEventListener(CS_UNREAD_NUDGES_EVENT, onBadgeUpdate);
   }, []);
 
-  const handleLogout = async () => {
-    await logout();
+  // Slim mobile-only scroll collapse (<768px); desktop stays fixed cleanly
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onScroll = () => {
+      if (window.innerWidth >= 768) {
+        setMobileHidden(false);
+        return;
+      }
+      const y = window.scrollY || 0;
+      const prev = lastScrollYRef.current;
+      if (y <= 64) {
+        setMobileHidden(false);
+      } else if (y > prev + 10 && y > 80) {
+        setMobileHidden(true);
+      } else if (y < prev - 8) {
+        setMobileHidden(false);
+      }
+      lastScrollYRef.current = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const executeLogout = async (all = false) => {
+    setLogoutSheetOpen(false);
+    if (all && logoutAllDevices) {
+      await logoutAllDevices();
+    } else {
+      await logout();
+    }
     navigate('/login');
+  };
+
+  const handleLogoutClick = () => {
+    const isPhoneViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+    if (isPhoneViewport || isNative()) {
+      setLogoutSheetOpen(true);
+    } else {
+      void executeLogout(false);
+    }
   };
 
   const desktopNavClass = ({ isActive }) =>
@@ -43,10 +87,13 @@ export function AppHeader({ isGameActive = false }) {
     }`;
 
   return (
-    <header
-      data-testid="app-header"
-      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] backdrop-blur-sm shrink-0 w-full pt-[var(--safe-top)]"
-    >
+    <>
+      <header
+        data-testid="app-header"
+        className={`sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] backdrop-blur-sm shrink-0 w-full pt-[var(--safe-top)] transition-transform duration-200 ${
+          mobileHidden ? '-translate-y-full md:translate-y-0' : 'translate-y-0'
+        }`}
+      >
       <div
         data-testid="header-inner"
         className={`${
@@ -126,7 +173,7 @@ export function AppHeader({ isGameActive = false }) {
               </span>
               <span className="text-[var(--text-muted)]">·</span>
               <span className="text-xs text-[var(--text-muted)] whitespace-nowrap">
-                {user.timezone || 'Africa/Lagos'}
+                {homeLocation?.timezone || user.timezone || 'Africa/Lagos'}
               </span>
             </div>
           )}
@@ -157,7 +204,7 @@ export function AppHeader({ isGameActive = false }) {
             <button
               type="button"
               data-testid="btn-logout"
-              onClick={handleLogout}
+              onClick={handleLogoutClick}
               className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--danger-text)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-tint)] transition-colors cursor-pointer shrink-0"
               title="Log out of Room Zero"
               aria-label="Logout"
@@ -168,6 +215,36 @@ export function AppHeader({ isGameActive = false }) {
         </div>
       </div>
     </header>
+
+    <BottomSheet
+      open={logoutSheetOpen}
+      onClose={() => setLogoutSheetOpen(false)}
+      title="Sign out of Room Zero?"
+      subtitle="Choose whether to sign out on this device or revoke all active sessions."
+    >
+      <div className="flex flex-col gap-2.5" data-testid="mobile-logout-sheet">
+        <Button variant="secondary" fullWidth onClick={() => setLogoutSheetOpen(false)}>
+          Stay Signed In
+        </Button>
+        <Button
+          variant="secondary"
+          fullWidth
+          data-testid="confirm-logout-device-btn"
+          onClick={() => void executeLogout(false)}
+        >
+          Sign Out This Device
+        </Button>
+        <Button
+          variant="destructive"
+          fullWidth
+          data-testid="confirm-logout-all-btn"
+          onClick={() => void executeLogout(true)}
+        >
+          Log Out All Devices
+        </Button>
+      </div>
+    </BottomSheet>
+    </>
   );
 }
 

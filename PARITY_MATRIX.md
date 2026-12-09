@@ -5,10 +5,10 @@ Target: **100% of rows `Equal` or `Equal-with-approved-difference` with linked e
 
 | Area | Web Feature (`client/`) | Old Mobile Build (`mobile/`) | New Mobile (Capacitor + Shared `client/`) | Needs | Target Phase | Evidence | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Global Shell Top Bar | Slim header (`R0`, Title, ThemeToggle, Settings, Sign-out) | No global bar; scattered `Back` buttons | Pending | Layout (56px collapse + safe logout) | R2 | - | - |
-| Global Bottom Nav & More Sheet | 6 items: Today, CS, Lang, Body, More (`BottomSheet`), Calendar | 4 tabs: Dashboard, Training, Treasury, More; Calendar buried | Pending | Layout + native safe-area | R2 | - | Log 6-item exception in `OPEN_QUESTIONS.md` |
+| Global Shell Top Bar | Slim header (`R0`, Title, ThemeToggle, Settings, Sign-out) | No global bar; scattered `Back` buttons | `Equal` | Layout (56px collapse + safe logout) | R2 | `reports/mobile/R2_REPORT.md` | Collapses on `<768px` scroll down; phone Sign-Out sheet (`Sign Out Device` / `Log Out All`) |
+| Global Bottom Nav & More Sheet | 6 items: Today, CS, Lang, Body, More (`BottomSheet`), Calendar | 4 tabs: Dashboard, Training, Treasury, More; Calendar buried | `Equal` | Layout + native safe-area | R2 | `reports/mobile/R2_REPORT.md` | 6-item exception logged in `OPEN_QUESTIONS.md`; feature toggles sync dynamically |
 | Auth & Native Secure Sessions | Cookie `/auth/login`, `/register`, `/me` | Separate `/auth/mobile/login`, SecureStore, no register | Native Bearer adapter + web cookie adapter wired | Native + Auth adapter | R1, R10 | `server/test/r1DataParity.test.js` | Native plugins install in R10 |
-| Tab Strip Pattern | `Tabs` (auto sheet >4) | Fixed pill rows, cut off or custom | Pending | Layout (`SegmentedTabs` + `...` sheet) | R2 | - | Zero truncated labels at 360px |
+| Tab Strip Pattern | `Tabs` (auto sheet >4) | Fixed pill rows, cut off or custom | `Equal` | Layout (`48px` Tabs + `...` sheet >3) | R2 | `reports/mobile/R2_REPORT.md` | Zero truncated labels at 360px |
 | Dashboard Header & Numbers | `Day N`, `events`, `active days`, `streak`, Open CS Mentor, Close Day | Wrong keys (`Day 1`, `Streak 0d`), omitted CS CTA | Pending | Data + Layout | R1, R3 | - | Config-driven card order |
 | Dashboard Crucible Index & Plan | Semicircle gauge, breakdown bars, pressure chip, Assembled Plan (5), Calendar 72h, CS card | Flat wrong fallback (`25/100`), missing Plan/Calendar/CS | Pending | Data + Layout | R1, R3 | - | Do NOT touch Today's Why (pending removal) |
 | CS Track: Mentor Chat | SSE streaming, memory/career modals, pinned plan, timer bar | Timer only; no chat/roadmap/memories | Pending | Layout + Keyboard + Native Timer | R4, R10 | - | Focus timer persistent bar + local notification |

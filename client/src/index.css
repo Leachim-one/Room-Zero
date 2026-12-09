@@ -1380,7 +1380,7 @@ html {
   transform: scale(0.98);
 }
 
-html.is-native body.rz-in-session nav[aria-label="Primary bottom navigation"],
-body.rz-in-session nav[aria-label="Primary bottom navigation"] {
+html.is-native body.rz-in-session nav[data-testid="mobile-bottom-nav"],
+body.rz-in-session nav[data-testid="mobile-bottom-nav"] {
   display: none !important;
 }

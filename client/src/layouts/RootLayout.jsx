@@ -1,11 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Outlet, NavLink, useLocation } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../hooks/useAuth';
+import { useToast } from '../context/ToastContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { resolveMobileNavItems } from '../modules/navigation/moduleRegistry';
 import { prefetchRouteChunk } from '../modules/offline/routePrefetch';
+import { appLifecycle, backButton, notifications } from '../platform';
 import { AppHeader } from '../components/AppHeader';
 import { BottomSheet, ListRow } from '../components/ui';
 import {
@@ -47,11 +49,15 @@ const MOBILE_ICON_MAP = {
 
 const MOBILE_PRIMARY_PRIORITY = ['dashboard', 'cs', 'languages', 'bodyweight', 'calendar', 'drills', 'chess'];
 
+const LAST_ROUTE_STORAGE_KEY = 'rz_last_route_v1';
+
 export const RootLayout = () => {
   const { user } = useAuth();
+  const toast = useToast();
   const { isFeatureEnabled } = useFeatureToggles();
   const { visibleNavItems } = useModuleRegistry();
   const location = useLocation();
+  const navigate = useNavigate();
   const isChess = location.pathname.startsWith('/chess');
   const [isGameActive, setIsGameActive] = useState(false);
   const [csUnreadCount, setCsUnreadCount] = useState(() => getStoredCsUnreadNudges());
@@ -61,6 +67,8 @@ export const RootLayout = () => {
     typeof navigator === 'undefined' ? true : navigator.onLine !== false
   );
   const [syncState, setSyncState] = useState({ pendingCount: 0, syncing: false });
+  const lastBackExitAttemptRef = useRef(0);
+  const restoredRouteRef = useRef(false);
 
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
@@ -105,10 +113,87 @@ export const RootLayout = () => {
     );
   }, [location.pathname, overflowMobileItems]);
 
-  // Close mobile "More" sheet cleanly on route change
+  // Persist last route & handle deep links + Android hardware back button
   useEffect(() => {
     setMoreOpen(false);
-  }, [location.pathname]);
+    if (typeof localStorage !== 'undefined' && location.pathname !== '/login' && location.pathname !== '/register') {
+      try {
+        localStorage.setItem(LAST_ROUTE_STORAGE_KEY, `${location.pathname}${location.search || ''}`);
+      } catch {
+        // ignore quota errors
+      }
+    }
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (restoredRouteRef.current) return;
+    restoredRouteRef.current = true;
+    if (location.pathname === '/' && typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem(LAST_ROUTE_STORAGE_KEY);
+      if (saved && saved !== '/' && !saved.startsWith('/login') && !saved.startsWith('/register')) {
+        // Only restore if launched cold inside native shell or explicit session resume
+        if (document.documentElement.classList.contains('is-native')) {
+          navigate(saved, { replace: true });
+        }
+      }
+    }
+  }, [location.pathname, navigate]);
+
+  useEffect(() => {
+    const removeBack = backButton.addBackListener(() => {
+      if (moreOpen) {
+        setMoreOpen(false);
+        return;
+      }
+      const openDialog = document.querySelector('[role="dialog"]');
+      if (openDialog) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        return;
+      }
+      const isChildRoute =
+        /^\/(reading|bodyweight)\/.+/.test(location.pathname) ||
+        location.pathname === '/settings';
+      if (isChildRoute) {
+        navigate(-1);
+        return;
+      }
+      if (location.pathname !== '/') {
+        navigate('/');
+        return;
+      }
+      const now = Date.now();
+      if (now - lastBackExitAttemptRef.current < 2000) {
+        void backButton.exitApp();
+      } else {
+        lastBackExitAttemptRef.current = now;
+        toast?.info?.('Press back again to exit Room Zero.');
+      }
+    });
+
+    const removeUrlOpen = appLifecycle.addUrlOpenListener((ev) => {
+      try {
+        const parsed = new URL(ev?.url || '');
+        if (parsed.pathname && parsed.pathname !== '/') {
+          navigate(`${parsed.pathname}${parsed.search || ''}`);
+        }
+      } catch {
+        // ignore malformed external URL
+      }
+    });
+
+    const removeNotifAction = notifications.addActionListener((ev) => {
+      const deepLinkPath = ev?.notification?.extra?.deepLinkPath || ev?.notification?.data?.deepLinkPath;
+      if (typeof deepLinkPath === 'string' && deepLinkPath.startsWith('/')) {
+        navigate(deepLinkPath);
+      }
+    });
+
+    return () => {
+      removeBack();
+      removeUrlOpen();
+      removeNotifAction();
+    };
+  }, [location.pathname, moreOpen, navigate, toast]);
 
   // Hide mobile fixed bottom bar gracefully when virtual keyboard shrinks visualViewport
   useEffect(() => {
@@ -184,7 +269,7 @@ export const RootLayout = () => {
   }, [location.pathname]);
 
   const mobileNavClass = ({ isActive }) =>
-    `flex-1 min-w-[44px] min-h-[52px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-[10px] text-xs leading-tight whitespace-nowrap select-none transition-colors ${
+    `flex-1 min-w-[44px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-[10px] text-[11px] leading-tight whitespace-nowrap select-none transition-colors ${
       isActive
         ? 'text-[var(--accent-text)] font-semibold'
         : 'text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)]'
@@ -250,7 +335,7 @@ export const RootLayout = () => {
                   data-testid="mobile-nav-more"
                   aria-expanded={moreOpen}
                   onClick={() => setMoreOpen(true)}
-                  className={`flex-1 min-w-[44px] min-h-[52px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-[10px] text-xs leading-tight whitespace-nowrap select-none cursor-pointer transition-colors ${
+                  className={`flex-1 min-w-[44px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-[10px] text-[11px] leading-tight whitespace-nowrap select-none cursor-pointer transition-colors ${
                     isOverflowRouteActive || moreOpen
                       ? 'text-[var(--accent-text)] font-semibold'
                       : 'text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)]'
