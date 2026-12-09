@@ -167,7 +167,7 @@ export default function CsTodayStrip({
         </div>
 
         <BottomSheet
-          isOpen={tabsSheetOpen}
+          open={tabsSheetOpen}
           onClose={() => setTabsSheetOpen(false)}
           title="CS Track Sections"
           subtitle="Jump cleanly to any module view"

@@ -17,11 +17,13 @@ import {
 } from 'lucide-react';
 import api from '../api/axios';
 import { useToast } from '../context/ToastContext';
+import { BottomSheet } from './ui';
 
 export default function ChessStyleViewer({ onSelectLesson }) {
   const toast = useToast();
   const [styleData, setStyleData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [recalibrateOpen, setRecalibrateOpen] = useState(false);
 
   const fetchStyle = useCallback(async () => {
     setLoading(true);
@@ -84,8 +86,9 @@ export default function ChessStyleViewer({ onSelectLesson }) {
 
           <button
             type="button"
-            onClick={fetchStyle}
-            className="self-start sm:self-center min-h-[44px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold flex items-center gap-2 text-[var(--text-primary)] transition-colors shrink-0"
+            data-testid="style-recalibrate-btn"
+            onClick={() => setRecalibrateOpen(true)}
+            className="self-start sm:self-center min-h-[48px] px-4 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold flex items-center gap-2 text-[var(--text-primary)] transition-colors shrink-0"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Recalibrate</span>
@@ -109,7 +112,7 @@ export default function ChessStyleViewer({ onSelectLesson }) {
                 style={{ width: `${summary.aggressionScore}%` }}
               />
             </div>
-            <span className="text-xs text-[var(--text-muted)] block truncate">{summary.archetype}</span>
+            <span className="text-xs text-[var(--text-muted)] block break-words leading-snug">{summary.archetype}</span>
           </div>
 
           {/* Trading Index */}
@@ -127,7 +130,7 @@ export default function ChessStyleViewer({ onSelectLesson }) {
                 style={{ width: `${summary.tradingScore}%` }}
               />
             </div>
-            <span data-testid="trading-tendency" className="text-xs text-[var(--text-muted)] block truncate">{summary.tradingTendency}</span>
+            <span data-testid="trading-tendency" className="text-xs text-[var(--text-muted)] block break-words leading-snug">{summary.tradingTendency}</span>
           </div>
 
           {/* Time Management */}
@@ -136,7 +139,7 @@ export default function ChessStyleViewer({ onSelectLesson }) {
               <Clock className="w-4 h-4 text-[var(--success)] shrink-0" />
               <span>Time Use</span>
             </span>
-            <div data-testid="time-use-rating" className="text-base font-bold text-[var(--text-primary)] pt-0.5 truncate">
+            <div data-testid="time-use-rating" className="text-base font-bold text-[var(--text-primary)] pt-0.5 break-words leading-snug">
               {summary.timeUseRating}
             </div>
             <span className="text-xs text-[var(--text-muted)] block">Pacing Telemetry</span>
@@ -330,6 +333,34 @@ export default function ChessStyleViewer({ onSelectLesson }) {
           ))}
         </div>
       </div>
+
+      <BottomSheet
+        open={recalibrateOpen}
+        onClose={() => setRecalibrateOpen(false)}
+        title="Recalibrate Stylistic Fingerprint"
+        subtitle="Re-evaluates your aggression, trading tension, and pacing telemetry from recent games. Your chess and puzzle ratings never change."
+      >
+        <div className="space-y-3 pb-2">
+          <button
+            type="button"
+            data-testid="style-recalibrate-confirm-btn"
+            onClick={() => {
+              setRecalibrateOpen(false);
+              fetchStyle();
+            }}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-sm font-semibold"
+          >
+            Recalculate Tendencies Now
+          </button>
+          <button
+            type="button"
+            onClick={() => setRecalibrateOpen(false)}
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] text-sm font-semibold text-[var(--text-primary)]"
+          >
+            Cancel
+          </button>
+        </div>
+      </BottomSheet>
     </div>
   );
 }

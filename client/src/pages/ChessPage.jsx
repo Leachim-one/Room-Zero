@@ -64,6 +64,7 @@ import ChessCharactersView from '../components/chess/ChessCharacterModal.jsx';
 import BoardThemePicker from '../components/chess/BoardThemePicker.jsx';
 import MasterAvatarSvg from '../components/chess/MasterAvatarSvg.jsx';
 import { Tabs, SwipeableTabArea } from '../components/ui';
+import { haptics, keepAwake } from '../platform';
 import {
   isLegalPromotion,
   extractPromotionPiece,
@@ -641,11 +642,13 @@ export default function ChessPage() {
     const g = gameRef.current;
     const move = g.move({ from, to, promotion });
     if (!move) {
+      haptics.notification('error');
       selectedSquareRef.current = null;
       setSelectedSquare(null);
       setHighlightSquares({});
       return false;
     }
+    haptics.impact(g.inCheck() ? 'medium' : 'light');
 
     const newFen = g.fen();
     setFen(newFen);
@@ -1015,11 +1018,12 @@ export default function ChessPage() {
 
   const isGameActive = view === 'game' && (gameStatus === 'playing' || gameStatus === 'ended') && !reviewingGame;
 
-  // Scope locked 100dvh layout ONLY to active running match
+  // Scope locked 100dvh layout & keepAwake ONLY to active running match
   useEffect(() => {
     if (isGameActive) {
       document.body.classList.add('chess-game-active');
       document.documentElement.classList.add('chess-game-active');
+      keepAwake.acquire().catch(() => {});
     } else {
       document.body.classList.remove('chess-game-active');
       document.documentElement.classList.remove('chess-game-active');
@@ -1027,6 +1031,9 @@ export default function ChessPage() {
     return () => {
       document.body.classList.remove('chess-game-active');
       document.documentElement.classList.remove('chess-game-active');
+      if (isGameActive) {
+        keepAwake.release().catch(() => {});
+      }
     };
   }, [isGameActive]);
 
@@ -2166,7 +2173,63 @@ function GameHistory({ profile, onReviewGame }) {
         <h3 className="chess-section-title mb-0">Recent Games</h3>
         <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">{games.length} Recorded</span>
       </div>
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+      {/* Mobile Stacked Game Cards (< 768px) */}
+      <div className="md:hidden space-y-2.5" data-testid="chess-history-mobile-cards">
+        {games.map((g) => {
+          const won = (g.result === '1-0' && g.color === 'white') || (g.result === '0-1' && g.color === 'black');
+          const draw = g.result === '1/2-1/2';
+          const cls = won ? 'win' : draw ? 'draw' : 'loss';
+          const label = won ? 'Win' : draw ? 'Draw' : 'Loss';
+          const sign = g.eloChange >= 0 ? '+' : '';
+          const hasAnalysis = Boolean(g.analysis?.completedAt);
+          const oppText = g.opponentName ? `${g.opponentName} (${g.opponentElo})` : `${g.opponentElo}`;
+          return (
+            <div
+              key={g._id}
+              data-testid={`chess-history-card-${g._id}`}
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className={`chess-result-badge ${cls}`}>{label}</span>
+                  <span className="text-xs font-medium capitalize text-[var(--text-secondary)]">
+                    {g.color}
+                  </span>
+                  <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
+                    · {g.timeControl}
+                  </span>
+                </div>
+                <span className={`chess-elo-delta text-xs font-mono tabular-nums font-bold ${g.eloChange >= 0 ? 'positive' : 'negative'}`}>
+                  {sign}{g.eloChange} Elo
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                <span className="break-words">{oppText}</span>
+                {g.starsEarned > 0 && (
+                  <span className="text-[var(--warning)] font-bold shrink-0" aria-label={`${g.starsEarned} of 3 stars`}>
+                    {'★'.repeat(g.starsEarned)}
+                  </span>
+                )}
+              </div>
+              {g.outcomeReason && (
+                <div className="text-xs text-[var(--text-secondary)] capitalize break-words leading-snug">
+                  {g.outcomeReason.replace(/_/g, ' ')}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => openGameForReview(g._id)}
+                className="w-full min-h-[48px] px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] border border-[var(--accent-border)] transition-colors"
+              >
+                {hasAnalysis ? 'Open Game Review' : 'Analyze & Review'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table (>= 768px) */}
+      <div className="hidden md:block rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="chess-history-table">
             <thead>

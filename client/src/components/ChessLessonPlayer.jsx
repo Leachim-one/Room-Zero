@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import api from '../api/axios';
 import useLessonStockfish from '../hooks/useLessonStockfish';
+import { BottomSheet } from './ui';
 import {
   LEGAL_PROMOTION_PIECES,
   extractPromotionPiece,
@@ -1580,7 +1581,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           : 'hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                     }`}
                   >
-                    <span className="truncate">{lesson.title}</span>
+                    <span className="break-words leading-snug">{lesson.title}</span>
                     <span className="shrink-0 flex items-center gap-1 text-xs font-mono tabular-nums">
                       {lesson.isLocked ? (
                         <Lock size={13} />
@@ -1607,22 +1608,30 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
       data-testid="lesson-player"
       className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[290px_1fr] gap-4 items-start overflow-x-hidden"
     >
-      {/* Mobile Curriculum Toggle */}
+      {/* Mobile Curriculum Selector */}
       <div className="lg:hidden flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
         <button
           type="button"
-          onClick={() => setShowSidebarMobile((v) => !v)}
-          className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5"
+          data-testid="lesson-selector-sheet-btn"
+          onClick={() => setShowSidebarMobile(true)}
+          className="min-h-[48px] px-2.5 text-xs font-semibold text-[var(--accent)] flex items-center gap-1.5 shrink-0"
         >
           <BookOpen size={15} />
-          {showSidebarMobile ? 'Hide Curriculum' : `Lessons (${curriculum?.masteredLessonsCount || 0}/${curriculum?.totalLessons || 43})`}
+          <span>{`Lessons (${curriculum?.masteredLessonsCount || 0}/${curriculum?.totalLessons || 43})`}</span>
         </button>
-        <span className="text-xs text-[var(--text-muted)] truncate max-w-[180px]">
+        <span className="text-xs text-[var(--text-muted)] text-right break-words leading-snug min-w-0">
           {activeLesson?.title}
         </span>
       </div>
 
-      {showSidebarMobile && <div className="lg:hidden">{curriculumListNode}</div>}
+      <BottomSheet
+        open={showSidebarMobile}
+        onClose={() => setShowSidebarMobile(false)}
+        title={`Chess Curriculum (${curriculum?.totalLessons || 43} Lessons)`}
+        subtitle="Select any unlocked lesson to open its 4-step track"
+      >
+        <div className="lg:hidden">{curriculumListNode}</div>
+      </BottomSheet>
 
       {/* Desktop Curriculum Sidebar */}
       <aside className="hidden lg:block">{curriculumListNode}</aside>
@@ -1642,7 +1651,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                     : `Progress: ${activeLesson.masteryPoints || 0}/${activeLesson.requiredChallenges || 2}`}
                 </span>
               </div>
-              <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] font-display mt-0.5 truncate">
+              <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] font-display mt-0.5 break-words leading-snug">
                 {activeLesson.title}
               </h2>
             </div>
@@ -1660,9 +1669,10 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                     role="tab"
                     aria-selected={active}
                     disabled={locked}
+                    title={locked ? 'Pass the 3. Do challenge first to unlock Review' : undefined}
                     data-testid={`lesson-step-tab-${s.id}`}
                     onClick={() => goToStep(s.id)}
-                    className={`min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors border ${
+                    className={`min-h-[48px] px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors border ${
                       active
                         ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
                         : locked
@@ -1823,7 +1833,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           }
                           setIsAutoPlaying((p) => !p);
                         }}
-                        className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                        className="min-h-[48px] px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 transition-colors"
                       >
                         {isAutoPlaying ? <Pause size={14} /> : <Play size={14} />}
                         {isAutoPlaying ? 'Pause' : 'Play'}
@@ -1836,7 +1846,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           setIsAutoPlaying(false);
                           setDemoStepIdx((i) => Math.max(0, i - 1));
                         }}
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium disabled:opacity-40 flex items-center gap-1 text-[var(--text-primary)]"
+                        className="min-h-[48px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium disabled:opacity-40 flex items-center gap-1 text-[var(--text-primary)]"
                       >
                         <ChevronLeft size={14} /> Back
                       </button>
@@ -1848,7 +1858,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           setIsAutoPlaying(false);
                           setDemoStepIdx((i) => Math.min(demoSnapshots.length - 1, i + 1));
                         }}
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium disabled:opacity-40 flex items-center gap-1 text-[var(--text-primary)]"
+                        className="min-h-[48px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium disabled:opacity-40 flex items-center gap-1 text-[var(--text-primary)]"
                       >
                         Step <ChevronRight size={14} />
                       </button>
@@ -1859,7 +1869,7 @@ export default function ChessLessonPlayer({ initialLessonId = null, onProgressUp
                           setDemoStepIdx(0);
                           setIsAutoPlaying(true);
                         }}
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium flex items-center gap-1.5 text-[var(--text-primary)]"
+                        className="min-h-[48px] px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium flex items-center gap-1.5 text-[var(--text-primary)]"
                       >
                         <RotateCcw size={14} /> Restart
                       </button>

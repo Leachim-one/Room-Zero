@@ -29,6 +29,7 @@ import {
   usePromotionKeyboard,
 } from '../utils/chessPromotion.js';
 import { getBoardTheme } from '../config/chessBoardThemes.js';
+import { haptics } from '../platform';
 
 // ─── State Machine Reducer ────────────────────────────────────────────────────
 
@@ -420,6 +421,7 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
       }
 
       if (!move) {
+        haptics.notification('error');
         selectedSquareRef.current = null;
         setSelectedSquare(null);
         setHighlightSquares({});
@@ -441,6 +443,7 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
         (expectedUci.length === 4 && playedUci.slice(0, 4) === expectedUci);
 
       if (isCorrect) {
+        haptics.impact('light');
         chessRef.current.move({ from, to, promotion: promoChar || move.promotion || 'q' });
         const updatedFen = chessRef.current.fen();
         selectedSquareRef.current = null;
@@ -908,29 +911,6 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
           </div>
         </div>
 
-        {/* Clear Feedback Banner for Wrong or Illegal Move */}
-        {feedback && (
-          <div
-            data-testid="puzzle-feedback-banner"
-            className={`px-3.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 border transition-colors ${
-              feedback.type === 'error'
-                ? 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger-border)]'
-                : feedback.type === 'success'
-                ? 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success-border)]'
-                : 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]'
-            }`}
-          >
-            <span>{feedback.text}</span>
-            <button
-              onClick={() => setFeedback(null)}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-bold shrink-0"
-              aria-label="Dismiss feedback"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
         {/* 3-Second Watchdog Error Banner */}
         {loadWatchdog && state.status !== 'playing' && (
           <div
@@ -958,6 +938,7 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
           ref={puzzleBoardWrapRef}
           data-no-tab-swipe="true"
           className="chess-board-wrap relative w-full max-w-full aspect-square min-w-0 box-border rounded-xl overflow-hidden shadow-md border border-[var(--border-subtle)]"
+          style={{ touchAction: 'none' }}
         >
           <Chessboard
             boardWidth={puzzleBoardWidth}
@@ -982,6 +963,30 @@ export default function ChessPuzzleTrainer({ onRatingUpdate, boardTheme = null }
             }}
           />
         </div>
+
+        {/* Non-blocking Feedback Banner placed BELOW board so board Y-position never shifts */}
+        {feedback && (
+          <div
+            data-testid="puzzle-feedback-banner"
+            role="status"
+            className={`px-3.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 border transition-colors ${
+              feedback.type === 'error'
+                ? 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--danger-border)]'
+                : feedback.type === 'success'
+                ? 'bg-[var(--success-soft)] text-[var(--success)] border-[var(--success-border)]'
+                : 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]'
+            }`}
+          >
+            <span>{feedback.text}</span>
+            <button
+              onClick={() => setFeedback(null)}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-bold shrink-0"
+              aria-label="Dismiss feedback"
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
         {/* Development Debug Strip */}
         {import.meta.env.DEV && (

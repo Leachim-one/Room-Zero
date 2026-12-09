@@ -7,6 +7,7 @@ import {
   getMasterMeta,
 } from '../../config/chessEngineConfig.js';
 import MasterAvatarSvg from './MasterAvatarSvg.jsx';
+import { ExpandableText } from '../mobile';
 
 function StarRow({ count = 0, max = 3, size = 14 }) {
   return (
@@ -274,7 +275,7 @@ export default function ChessCharactersView({
                       </div>
                       <StarRow count={stars} size={13} />
                     </div>
-                    <h4 className="font-bold text-sm text-[var(--text-primary)] mt-1 truncate">
+                    <h4 className="font-bold text-sm text-[var(--text-primary)] mt-1 break-words leading-snug">
                       {gm.name}
                     </h4>
                     <div className="text-xs text-[var(--text-muted)] mt-0.5">
@@ -285,14 +286,12 @@ export default function ChessCharactersView({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[var(--accent)] font-semibold truncate">
+                  <span className="text-[var(--accent)] font-semibold break-words leading-snug">
                     {gm.playingStyle}
                   </span>
                 </div>
 
-                <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-2">
-                  {gm.bio}
-                </p>
+                <ExpandableText text={gm.bio} previewLength={110} style={{ fontSize: 12 }} />
 
                 <div className="flex items-center justify-between text-xs text-[var(--text-muted)] pt-0.5 tabular-nums">
                   <span className="px-2 py-0.5 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs font-medium">
@@ -309,7 +308,7 @@ export default function ChessCharactersView({
                   type="button"
                   data-testid={`open-char-${gm.id}`}
                   onClick={() => setActiveId(gm.id)}
-                  className="flex-1 min-h-[44px] py-2 px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
+                  className="flex-1 min-h-[48px] py-2 px-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-default)] text-xs font-semibold text-[var(--text-primary)] transition-colors"
                 >
                   View Profile
                 </button>
@@ -317,7 +316,7 @@ export default function ChessCharactersView({
                   type="button"
                   data-testid={`quick-challenge-${gm.id}`}
                   onClick={() => onChallengeCharacter?.(gm.id)}
-                  className="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                  className="flex-1 min-h-[48px] py-2 px-3 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-fg)] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <Swords size={14} /> Play
                 </button>
