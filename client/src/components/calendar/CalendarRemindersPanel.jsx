@@ -183,13 +183,14 @@ export function CalendarEventModal({
   return (
     <div
       data-testid="calendar-event-modal"
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm p-0 md:p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-t-2xl md:rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl p-5 sm:p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] md:pb-6 space-y-4 md:my-auto">
+        <div className="md:hidden w-10 h-1.5 rounded-full bg-[var(--border-default)] mx-auto -mt-1 mb-1" />
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <CalendarPlus className="w-5 h-5 text-[var(--accent)] shrink-0" />
-            <h3 className="text-base font-bold font-display text-[var(--text-primary)] truncate">
+            <h3 className="text-base font-bold font-display text-[var(--text-primary)] break-words">
               {initialEvent ? 'Edit Calendar Event' : 'Add Calendar Event & Reminders'}
             </h3>
           </div>
@@ -496,13 +497,14 @@ export function CalendarObservancesModal({
   return (
     <div
       data-testid="calendar-observances-modal"
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm p-0 md:p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl p-5 sm:p-6 space-y-4 my-auto">
+      <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-t-2xl md:rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl p-5 sm:p-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)] md:pb-6 space-y-4 md:my-auto">
+        <div className="md:hidden w-10 h-1.5 rounded-full bg-[var(--border-default)] mx-auto -mt-1 mb-1" />
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Globe className="w-5 h-5 text-[var(--warning)] shrink-0" />
-            <h3 className="text-base font-bold font-display text-[var(--text-primary)] truncate">
+            <h3 className="text-base font-bold font-display text-[var(--text-primary)] break-words">
               Catholic &amp; Muslim Observances
             </h3>
           </div>
@@ -767,7 +769,7 @@ export default function CalendarRemindersPanel({
                         </button>
                         <button
                           type="button"
-                          onClick={() => onDeleteEvent(ev.id || ev._id)}
+                          onClick={() => onDeleteEvent(ev)}
                           title="Delete event"
                           aria-label="Delete event"
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--danger)]"

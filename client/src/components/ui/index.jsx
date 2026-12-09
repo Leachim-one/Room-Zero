@@ -1226,7 +1226,7 @@ export function Modal({ open, title, subtitle, onClose, children, footer, maxWid
 }
 
 /** Accessible Bottom Sheet with Escape close & safe-area bottom inset */
-export function BottomSheet({ open, title, subtitle, onClose, children, footer }) {
+export function BottomSheet({ open, title, subtitle, onClose, children, footer, testId }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
@@ -1240,6 +1240,7 @@ export function BottomSheet({ open, title, subtitle, onClose, children, footer }
 
   return (
     <div
+      data-testid={testId}
       role="dialog"
       aria-modal="true"
       aria-label={title}

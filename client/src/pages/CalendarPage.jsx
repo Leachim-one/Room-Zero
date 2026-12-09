@@ -28,10 +28,13 @@ import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { useToast } from '../context/ToastContext';
 import { getFeatureIdForCalendarModule } from '../config/featureRegistry';
 import { DEFAULT_TIMEZONE, formatLocalDateKey } from '../utils/liveClock';
+import { useHomeLocation } from '../context/HomeLocationContext';
+import { BottomSheet } from '../components/ui';
 import CalendarRemindersPanel, {
   CalendarEventModal,
   CalendarObservancesModal,
 } from '../components/calendar/CalendarRemindersPanel';
+import CalendarDayDetailContent from '../components/calendar/CalendarDayDetailContent';
 import CalendarSmartSearchBar from '../modules/calendar-search/CalendarSmartSearchBar';
 
 const HERO_POINTER_MODULES = new Set(['cs', 'bodyweight', 'languages']);
@@ -295,9 +298,11 @@ export const CalendarPage = () => {
   );
 
   const { epochMs: nowMs } = useNow(60000);
+  const { homeLocation } = useHomeLocation();
+  const activeTimezone = homeLocation?.timezone || DEFAULT_TIMEZONE;
   const liveTodayKey = useMemo(
-    () => formatLocalDateKey(nowMs, DEFAULT_TIMEZONE),
-    [nowMs]
+    () => formatLocalDateKey(nowMs, activeTimezone),
+    [nowMs, activeTimezone]
   );
   const prevTodayRef = useRef(liveTodayKey);
   const [todayKey, setTodayKey] = useState(liveTodayKey);
@@ -306,6 +311,10 @@ export const CalendarPage = () => {
   const [moduleFilter, setModuleFilter] = useState('all');
   const [cursorDate, setCursorDate] = useState(liveTodayKey);
   const [drawerOpen, setDrawerOpen] = useState(true);
+  const [mobileDaySheetOpen, setMobileDaySheetOpen] = useState(false);
+  const [pendingDeleteEvent, setPendingDeleteEvent] = useState(null);
+  const [deletingEvent, setDeletingEvent] = useState(false);
+  const monthSwipeStartRef = useRef(null);
 
   useEffect(() => {
     if (liveTodayKey && liveTodayKey !== todayKey) {
@@ -463,13 +472,36 @@ export const CalendarPage = () => {
     }
   };
 
-  const handleDeleteEvent = async (id) => {
+  const handleRequestDeleteEvent = (evOrId) => {
+    if (!evOrId) return;
+    if (typeof evOrId === 'string') {
+      const found = (calendarBundle.events || []).find((item) => (item.id || item._id) === evOrId);
+      setPendingDeleteEvent({
+        id: evOrId,
+        title: found?.title || 'this scheduled event',
+      });
+      return;
+    }
+    const id = evOrId.id || evOrId._id;
+    if (!id) return;
+    setPendingDeleteEvent({
+      id,
+      title: evOrId.title || 'this scheduled event',
+    });
+  };
+
+  const handleConfirmDeleteEvent = async () => {
+    if (!pendingDeleteEvent?.id) return;
+    setDeletingEvent(true);
     try {
-      await api.delete(`/calendar/events/${id}`);
+      await api.delete(`/calendar/events/${pendingDeleteEvent.id}`);
       toast.success('Event deleted.');
+      setPendingDeleteEvent(null);
       await loadCalendarBundle();
     } catch {
       toast.error('Could not delete event.');
+    } finally {
+      setDeletingEvent(false);
     }
   };
 
@@ -612,6 +644,29 @@ export const CalendarPage = () => {
   const handleSelectDay = (dateKey) => {
     setSelectedDate(dateKey);
     setDrawerOpen(true);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setMobileDaySheetOpen(true);
+    }
+  };
+
+  const handleCanvasTouchStart = (e) => {
+    if (viewMode === 'year') return;
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    monthSwipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleCanvasTouchEnd = (e) => {
+    if (viewMode === 'year' || !monthSwipeStartRef.current) return;
+    const touch = e.changedTouches?.[0];
+    const start = monthSwipeStartRef.current;
+    monthSwipeStartRef.current = null;
+    if (!touch || !start) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      handleStepCursor(dx < 0 ? 1 : -1);
+    }
   };
 
   useEffect(() => {
@@ -674,7 +729,7 @@ export const CalendarPage = () => {
             <span>Activity Calendar & Analytics</span>
           </h1>
           <p className="text-xs text-[var(--text-muted)] mt-1">
-            Timezone: <span className="font-mono">{calendarData?.timezone || summaryData?.timezone || 'Africa/Lagos'}</span> • Consolidated from Progress Events
+            Timezone: <span className="font-mono">{calendarData?.timezone || summaryData?.timezone || activeTimezone}</span> • Consolidated from Progress Events
           </p>
         </div>
 
@@ -720,55 +775,58 @@ export const CalendarPage = () => {
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="p-3 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
             <Flame className="w-4 h-4 text-[var(--warning)] shrink-0" />
             <span>Current Streak</span>
           </div>
-          <div data-testid="calendar-current-streak" className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1.5">
+          <div data-testid="calendar-current-streak" className="text-xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 sm:mt-1.5">
             {streaks.currentStreak ?? 0}d
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="p-3 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
             <Trophy className="w-4 h-4 text-[var(--success)] shrink-0" />
             <span>Best Streak</span>
           </div>
-          <div data-testid="calendar-best-streak" className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1.5">
+          <div data-testid="calendar-best-streak" className="text-xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 sm:mt-1.5">
             {streaks.longestStreak ?? 0}d
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="p-3 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
             <CalendarIcon className="w-4 h-4 text-[var(--accent)] shrink-0" />
             <span>Active Days</span>
           </div>
-          <div data-testid="calendar-active-days" className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1.5">
+          <div data-testid="calendar-active-days" className="text-xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 sm:mt-1.5">
             {streaks.totalActiveDays ?? 0}
           </div>
         </div>
 
-        <div className="p-4 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="p-3 sm:p-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
           <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
             <Activity className="w-4 h-4 text-[var(--info)] shrink-0" />
             <span>Logged Events</span>
           </div>
-          <div data-testid="calendar-total-events" className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1.5">
+          <div data-testid="calendar-total-events" className="text-xl sm:text-3xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 sm:mt-1.5">
             {calendarData?.totalEvents ?? 0}
           </div>
         </div>
       </div>
 
-      {/* Module Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Module Filter Pills — single horizontal scrollable row on phones */}
+      <div
+        data-testid="calendar-filter-strip"
+        className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap md:overflow-visible items-center gap-2 -mx-4 px-4 md:mx-0 md:px-0 pb-1 md:pb-0"
+      >
         <button
           type="button"
           data-testid="calendar-filter-all"
           onClick={() => setModuleFilter('all')}
-          className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold shrink-0 whitespace-nowrap transition-colors ${
             moduleFilter === 'all'
               ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
               : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
@@ -786,7 +844,7 @@ export const CalendarPage = () => {
               type="button"
               data-testid={`calendar-filter-${mod}`}
               onClick={() => setModuleFilter(mod)}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors ${
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors ${
                 isSelected
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
@@ -835,7 +893,12 @@ export const CalendarPage = () => {
 
       {/* Main Calendar Canvas + Day Detail Drawer */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5">
+        <div
+          data-testid="calendar-canvas"
+          onTouchStart={handleCanvasTouchStart}
+          onTouchEnd={handleCanvasTouchEnd}
+          className="lg:col-span-2 p-4 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-5"
+        >
           {/* Sub-header navigation for Month / Week */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-sm font-bold text-[var(--text-primary)] font-display">
@@ -1053,10 +1116,10 @@ export const CalendarPage = () => {
           </div>
         </div>
 
-        {/* Day Detail Drawer */}
+        {/* Day Detail Drawer (desktop sidebar) */}
         <div
           data-testid="calendar-day-drawer"
-          className="p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4"
+          className="hidden lg:block p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4"
         >
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
             <div>
@@ -1067,389 +1130,30 @@ export const CalendarPage = () => {
                 {selectedDate}
               </h2>
             </div>
-            {drawerOpen && (
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--text-muted)]"
-                aria-label="Close day detail"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
-              <div className="text-xs text-[var(--text-muted)]">Events</div>
-              <div className="font-bold font-mono tabular-nums text-base text-[var(--text-primary)] mt-0.5">{selectedDayData.count || 0}</div>
-            </div>
-            <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
-              <div className="text-xs text-[var(--text-muted)]">Duration</div>
-              <div className="font-bold font-mono tabular-nums text-base text-[var(--text-primary)] mt-0.5">
-                {formatDuration(selectedDayData.totalDurationSec)}
-              </div>
-            </div>
-          </div>
-
-          {/* Enriched CS Track Day Ledger */}
-          {(selectedDayExtra || selectedDayData.csLedger) && (() => {
-            const csDay = selectedDayExtra || selectedDayData.csLedger;
-            const hasCsDetail =
-              (csDay.hoursLearned || 0) > 0 ||
-              (csDay.hoursBuilt || 0) > 0 ||
-              (csDay.sessions?.length || 0) > 0 ||
-              (csDay.topicsStudied?.length || 0) > 0 ||
-              (csDay.projectWork?.length || 0) > 0 ||
-              Boolean(csDay.mentorDayVerdict?.summary);
-            if (!hasCsDetail) return null;
-            return (
-              <div
-                data-testid="calendar-day-cs-ledger"
-                className="p-3.5 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] space-y-2 text-xs"
-              >
-                <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent)]">
-                  <span className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    CS Track Day Log
-                  </span>
-                  <span className="font-mono tabular-nums">
-                    {csDay.hoursLearned || 0}h Learn · {csDay.hoursBuilt || 0}h Build
-                  </span>
-                </div>
-
-                {csDay.topicsStudied?.length > 0 && (
-                  <div className="space-y-1">
-                    {csDay.topicsStudied.slice(0, 4).map((t, i) => (
-                      <div key={i} className="text-xs text-[var(--text-primary)]">
-                        • <strong>{t.topicName}</strong>
-                        {t.userNote || t.mentorSummary ? `: ${t.userNote || t.mentorSummary}` : ''}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {csDay.mentorDayVerdict?.summary && (
-                  <div className="pt-1.5 border-t border-[var(--accent-border)] text-xs text-[var(--text-secondary)]">
-                    <strong className="text-[var(--text-primary)]">Mentor Verdict:</strong> {csDay.mentorDayVerdict.summary}
-                  </div>
-                )}
-
-                {csDay.moneyLogs?.length > 0 && (
-                  <div className="pt-1.5 border-t border-[var(--accent-border)] space-y-1 font-mono text-xs tabular-nums">
-                    <div className="font-semibold text-[var(--success)]">Money Log (₦)</div>
-                    {csDay.moneyLogs.map((m) => (
-                      <div key={m._id} className="flex justify-between text-[var(--text-primary)]">
-                        <span>{m.type === 'cost' ? 'Cost' : 'Received'}: {m.source}</span>
-                        <span className={m.type === 'cost' ? 'text-[var(--danger)]' : 'text-[var(--success)]'}>
-                          {m.type === 'cost' ? '-' : '+'}{m.displayAmount}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-
-          {/* Scheduled Events & Observances for Selected Date */}
-          {(() => {
-            const dayEvents = occurrencesByDate[selectedDate] || [];
-            const dayObs = observancesByDate[selectedDate] || [];
-            return (
-              <div
-                data-testid="calendar-day-scheduled"
-                className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2.5 text-xs"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
-                    <Bell className="w-3.5 h-3.5 text-[var(--accent)]" />
-                    Events &amp; Observances ({dayEvents.length + dayObs.length})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenNewEventModal(selectedDate)}
-                    className="min-h-[44px] px-2.5 text-xs font-semibold text-[var(--accent-text)] hover:underline inline-flex items-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Add
-                  </button>
-                </div>
-                {dayEvents.map((ev) => (
-                  <div
-                    key={`${ev.id}-${ev.occurrenceDate}`}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
-                  >
-                    <div className="min-w-0">
-                      <div className={`font-semibold text-[var(--text-primary)] truncate ${ev.completed ? 'line-through opacity-60' : ''}`}>
-                        {ev.title}
-                      </div>
-                      <div className="text-xs text-[var(--text-muted)]">
-                        {ev.category} · {ev.allDay ? 'All day' : ev.time}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingEvent(ev);
-                          setShowEventModal(true);
-                        }}
-                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--bg-elevated)]"
-                        title="Edit event"
-                        aria-label="Edit event"
-                      >
-                        <Edit3 className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteEvent(ev.id || ev._id)}
-                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)]"
-                        title="Delete event"
-                        aria-label="Delete event"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-                {dayObs.map((obs) => (
-                  <div
-                    key={obs.id}
-                    className="p-2.5 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning-border)] text-xs"
-                  >
-                    <div className="font-semibold text-[var(--text-primary)]">{obs.title}</div>
-                    {obs.note && <div className="text-xs text-[var(--text-secondary)] mt-0.5">{obs.note}</div>}
-                  </div>
-                ))}
-                {dayEvents.length === 0 && dayObs.length === 0 && (
-                  <div className="text-xs text-[var(--text-muted)]">
-                    No events or observances on {selectedDate}.
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-
-          {/* Conquest Track Steps, Checkpoints & Follow-ups (Category: Tracks) */}
-          {conquestEnabled && (trackEventsByDate[selectedDate] || []).length > 0 && (
-            <div
-              data-testid="calendar-day-tracks"
-              className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2 text-xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
-                  <Flag className="w-3.5 h-3.5 text-indigo-500" />
-                  Tracks ({(trackEventsByDate[selectedDate] || []).length})
-                </span>
-                <Link
-                  to="/conquest"
-                  className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
-                >
-                  Open Conquest →
-                </Link>
-              </div>
-              {(trackEventsByDate[selectedDate] || []).map((te) => (
-                <div
-                  key={te._id || te.sourceKey}
-                  className="p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-0.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`font-semibold text-[var(--text-primary)] ${
-                        te.completed ? 'line-through opacity-60' : ''
-                      }`}
-                    >
-                      {te.title}
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] text-[10px] font-medium text-[var(--text-muted)]">
-                      {te.category || 'Tracks'}
-                    </span>
-                  </div>
-                  {te.details && (
-                    <div className="text-xs text-[var(--text-muted)] line-clamp-2">{te.details}</div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Treasury Daily Spending Layer (P4: shows what was spent, on what & grand total) */}
-          {treasuryEnabled && (
-            <div
-              data-testid="calendar-day-spending"
-              className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-2 text-xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
-                  Daily Spending (Treasury)
-                </span>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowSpendingLayer((v) => !v)}
-                    className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  >
-                    {showSpendingLayer ? 'Hide badges' : 'Show badges'}
-                  </button>
-                  <Link
-                    to="/treasury"
-                    className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
-                  >
-                    Treasury →
-                  </Link>
-                </div>
-              </div>
-              {spendingByDate[selectedDate]?.items?.length > 0 ? (
-                <div className="space-y-1.5">
-                  {spendingByDate[selectedDate].items.map((sp) => (
-                    <div
-                      key={sp.id}
-                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
-                    >
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[var(--text-primary)] truncate">
-                          {sp.category}
-                          {sp.note ? ` · ${sp.note}` : ''}
-                        </div>
-                        <div className="text-[11px] text-[var(--text-muted)] capitalize">
-                          {sp.recipient} · {sp.reasonTag}
-                        </div>
-                      </div>
-                      <span
-                        className={`font-mono font-bold tabular-nums shrink-0 ${
-                          sp.direction === 'income'
-                            ? 'text-[var(--success)]'
-                            : 'text-[var(--text-primary)]'
-                        }`}
-                      >
-                        {sp.direction === 'income' ? '+' : '-'}₦
-                        {Math.round(sp.amount || 0).toLocaleString('en-US')}
-                      </span>
-                    </div>
-                  ))}
-                  <div className="flex items-center justify-between pt-1.5 border-t border-[var(--border-subtle)] font-mono font-bold text-[var(--text-primary)]">
-                    <span>Grand Total Spent</span>
-                    <span>
-                      ₦{Math.round(spendingByDate[selectedDate].totalSpent || 0).toLocaleString('en-US')}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <div className="text-xs text-[var(--text-muted)]">
-                  No spending recorded on {selectedDate}.
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Reading Log for Selected Date */}
-          {libraryEnabled && (() => {
-            const readingItems = (selectedDayData.items || []).filter((it) => it.module === 'reading');
-            if (readingItems.length === 0) return null;
-            const totalMins = readingItems.reduce(
-              (acc, it) => acc + Number(it.metrics?.minutesRead || Math.round((it.durationSec || 0) / 60) || 0),
-              0
-            );
-            return (
-              <div
-                data-testid="calendar-day-reading"
-                className="p-3.5 rounded-xl border border-violet-500/30 bg-violet-500/10 space-y-2 text-xs"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-violet-700 dark:text-violet-300">
-                  <span className="flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    Reading Session{readingItems.length === 1 ? '' : 's'} ({readingItems.length})
-                  </span>
-                  <span className="font-mono tabular-nums">{totalMins}m read</span>
-                </div>
-                <div className="space-y-1.5">
-                  {readingItems.map((it) => {
-                    const mins = Number(it.metrics?.minutesRead || Math.round((it.durationSec || 0) / 60) || 0);
-                    const pages = Number(it.metrics?.pagesRead || it.metrics?.currentPage || 0);
-                    const totalPages = Number(it.metrics?.totalPages || 0);
-                    const pct = Number(it.metrics?.progressPct || 0);
-                    return (
-                      <div
-                        key={it.id}
-                        className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-0.5"
-                      >
-                        <div className="font-semibold text-[var(--text-primary)] truncate">
-                          {it.meta?.bookTitle || 'Book'}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--text-secondary)]">
-                          <span>{mins}m</span>
-                          {pages > 0 && (
-                            <span>
-                              · {totalPages > 0 ? `Page ${pages}/${totalPages}` : `${pages} pages`}
-                            </span>
-                          )}
-                          <span>· {pct}%</span>
-                          {it.meta?.lastChapter && (
-                            <span className="truncate">· {it.meta.lastChapter}</span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
-
-          {!selectedDayData.items || selectedDayData.items.length === 0 ? (
-            <div
-              data-testid="calendar-day-empty"
-              className="p-4 rounded-xl border border-dashed border-[var(--border-subtle)] text-xs text-[var(--text-muted)]"
-            >
-              No activity recorded on this date.
-            </div>
-          ) : (
-            <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
-              {selectedDayData.items.map((item) => {
-                const meta = MODULE_META[item.module] || { label: item.module, badge: '', dot: 'bg-[var(--text-muted)]' };
-                const metricEntries = Object.entries(item.metrics || {}).filter(
-                  ([, v]) => v !== null && v !== undefined && v !== ''
-                );
-                return (
-                  <div
-                    key={item.id}
-                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1.5 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`px-2 py-0.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 ${meta.badge}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${meta.dot || 'bg-current'}`} />
-                        {meta.label}
-                      </span>
-                      <span className="text-xs font-mono tabular-nums text-[var(--text-muted)] flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {item.localTime || '00:00'}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[var(--text-primary)]">
-                      <span>{item.kind}</span>
-                      {typeof item.score === 'number' && (
-                        <span className="font-bold font-mono tabular-nums text-[var(--success)]">Score: {item.score}</span>
-                      )}
-                    </div>
-
-                    {metricEntries.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pt-1 text-xs text-[var(--text-muted)]">
-                        {metricEntries.slice(0, 4).map(([k, v]) => (
-                          <span
-                            key={k}
-                            className="px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono"
-                          >
-                            {k}: {String(v)}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <CalendarDayDetailContent
+            selectedDate={selectedDate}
+            selectedDayData={selectedDayData}
+            selectedDayExtra={selectedDayExtra}
+            occurrencesByDate={occurrencesByDate}
+            observancesByDate={observancesByDate}
+            trackEventsByDate={trackEventsByDate}
+            spendingByDate={spendingByDate}
+            conquestEnabled={conquestEnabled}
+            treasuryEnabled={treasuryEnabled}
+            libraryEnabled={libraryEnabled}
+            showSpendingLayer={showSpendingLayer}
+            onToggleSpendingLayer={() => setShowSpendingLayer((v) => !v)}
+            onOpenNewEventModal={handleOpenNewEventModal}
+            onEditEvent={(ev) => {
+              setEditingEvent(ev);
+              setShowEventModal(true);
+            }}
+            onRequestDeleteEvent={handleRequestDeleteEvent}
+            formatDuration={formatDuration}
+            moduleMeta={MODULE_META}
+          />
         </div>
       </div>
 
@@ -1499,7 +1203,7 @@ export const CalendarPage = () => {
           setShowEventModal(true);
         }}
         onToggleComplete={handleToggleEventComplete}
-        onDeleteEvent={handleDeleteEvent}
+        onDeleteEvent={handleRequestDeleteEvent}
         onDismissReminder={handleDismissReminder}
         onOpenObservances={() => setShowObsModal(true)}
       />
@@ -1553,6 +1257,81 @@ export const CalendarPage = () => {
         onSave={handleSaveSubscriptions}
         saving={savingObs}
       />
+
+      {/* Mobile Day Detail Bottom Sheet */}
+      <BottomSheet
+        open={mobileDaySheetOpen}
+        onClose={() => setMobileDaySheetOpen(false)}
+        title={`Selected Local Date · ${selectedDate}`}
+        subtitle={`${selectedDayData.count || 0} logged event${(selectedDayData.count || 0) === 1 ? '' : 's'} · ${formatDuration(selectedDayData.totalDurationSec)}`}
+        testId="calendar-day-sheet"
+      >
+        <div data-testid="calendar-day-drawer-mobile">
+          <CalendarDayDetailContent
+            selectedDate={selectedDate}
+            selectedDayData={selectedDayData}
+            selectedDayExtra={selectedDayExtra}
+            occurrencesByDate={occurrencesByDate}
+            observancesByDate={observancesByDate}
+            trackEventsByDate={trackEventsByDate}
+            spendingByDate={spendingByDate}
+            conquestEnabled={conquestEnabled}
+            treasuryEnabled={treasuryEnabled}
+            libraryEnabled={libraryEnabled}
+            showSpendingLayer={showSpendingLayer}
+            onToggleSpendingLayer={() => setShowSpendingLayer((v) => !v)}
+            onOpenNewEventModal={(dateStr) => {
+              setMobileDaySheetOpen(false);
+              handleOpenNewEventModal(dateStr);
+            }}
+            onEditEvent={(ev) => {
+              setMobileDaySheetOpen(false);
+              setEditingEvent(ev);
+              setShowEventModal(true);
+            }}
+            onRequestDeleteEvent={handleRequestDeleteEvent}
+            formatDuration={formatDuration}
+            moduleMeta={MODULE_META}
+          />
+        </div>
+      </BottomSheet>
+
+      {/* Delete Event Confirmation Sheet */}
+      <BottomSheet
+        open={Boolean(pendingDeleteEvent)}
+        onClose={() => {
+          if (!deletingEvent) setPendingDeleteEvent(null);
+        }}
+        title="Remove calendar event?"
+        subtitle={pendingDeleteEvent?.title || 'This event and its reminders will be removed.'}
+        testId="calendar-delete-confirm-sheet"
+      >
+        <div className="space-y-3 pt-1">
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Scheduled alerts and repeat reminders for <strong className="text-[var(--text-primary)]">{pendingDeleteEvent?.title}</strong> will stop immediately.
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={deletingEvent}
+              data-testid="calendar-delete-cancel-btn"
+              onClick={() => setPendingDeleteEvent(null)}
+              className="min-h-[48px] px-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)]"
+            >
+              Keep Event
+            </button>
+            <button
+              type="button"
+              disabled={deletingEvent}
+              data-testid="calendar-delete-confirm-btn"
+              onClick={handleConfirmDeleteEvent}
+              className="min-h-[48px] px-4 rounded-xl bg-[var(--danger)] text-white text-xs font-semibold disabled:opacity-60"
+            >
+              {deletingEvent ? 'Removing...' : 'Remove Event'}
+            </button>
+          </div>
+        </div>
+      </BottomSheet>
     </div>
   );
 };

@@ -13,8 +13,8 @@ Architecture: **One App, Two Shells** (Web `client/` + Capacitor Android wrapper
 | **R5** | Body Forge (Workouts, Hands-Free, Catalogue, Cardio, Profile) | `done` | `reports/mobile/R5_REPORT.md` | Non-truncating 7 ladders & PRs, InSessionLayout + Awake, 56px stepper, visibility animation pause, privacyScreen, Cardio HomeLocation & confirm discard |
 | **R6** | Chess Lab (Play, Masters, Puzzles, Learn 43, Style, History, Leaks, Review) | `done` | `reports/mobile/R6_REPORT.md` | Stockfish WASM `e2-e4` verified, keepAwake+haptics, non-shifting puzzle banner, Masters `ExpandableText`, 43-lesson `BottomSheet`, My Style sheet, mobile History cards |
 | **R7** | Languages (Igbo Studio, French Dictation/Write, English, SRS) | `done` | `reports/mobile/R7_REPORT.md` | Unified `Tabs` + `...` overflow sheet, compact 1-row Play/Slow/Stop, sticky KeyboardAvoiding accent bar, dictation autocorrect off, Android TTS hint |
-| **R8** | Calendar (Month/Week/Year, Observances, Reminders, Spending) | `in_progress` | `reports/mobile/R8_REPORT.md` | - |
-| **R9** | Drills, Treasury, Ventures, Reading, Scent Guide, Settings | `pending` | `reports/mobile/R9_REPORT.md` | - |
+| **R8** | Calendar (Month/Week/Year, Observances, Reminders, Spending) | `done` | `reports/mobile/R8_REPORT.md` | Single horizontal filter strip, mobile Day Detail BottomSheet, delete confirmation sheet, bottom-sheet modals, month swipe, unified Home Location timezone |
+| **R9** | Drills, Treasury, Ventures, Reading, Scent Guide, Settings | `in_progress` | `reports/mobile/R9_REPORT.md` | - |
 | **R10** | Native Layer (Capacitor Plugins, Foreground GPS, FCM Push, Biometrics, Guide) | `pending` | `reports/mobile/R10_REPORT.md` | - |
 | **R11** | QA, Visual Regression, Touch/Truncation Audits, Performance | `pending` | `reports/mobile/R11_REPORT.md` | - |
 | **R12** | Retire Legacy UI, Release Config, Final Docs & `MORNING_REPORT.md` | `pending` | `MORNING_REPORT.md` | - |
