@@ -25,7 +25,7 @@ This repo includes [`.github/workflows/android-build.yml`](../.github/workflows/
   ```
 - In Render Environment Variables for `server/`, set `FIREBASE_SERVICE_ACCOUNT_JSON` to your Firebase Admin SDK service-account JSON string so `server/src/services/pushNotification.service.js` sends background FCM alerts directly to Android.
 
-### Building Locally (If Android Studio + JDK 17 Are Installed)
+### Building Locally (If Android Studio + JDK 21 Are Installed)
 ```powershell
 npm run build:client
 Push-Location client; npx cap sync android; Pop-Location

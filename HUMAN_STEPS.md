@@ -23,13 +23,13 @@ Actions below require your accounts, credentials, local SDK tools, or physical A
 ## 2. Local Android Build Environment (Checked in Phase R0)
 
 Currently **not installed** on this Windows workstation:
-- `java` (JDK 17+ is required by Gradle / Capacitor Android CLI to compile APKs locally) -> *Not installed*
+- `java` (JDK 21+ is required by Gradle 9 / Capacitor 9 Android CLI to compile APKs locally) -> *Not installed*
 - `ANDROID_HOME` (Android SDK + Platform Tools / Emulator) -> *Unset*
 
 **Two ways to build APKs cleanly starting at Phase R10/R12:**
-1. **Recommended (Zero local SDK required): GitHub Actions CI Workflow (added in R12):** Automatically installs JDK 17 + Android SDK in Ubuntu runners and attaches the signed debug/release `.apk` artifact for download directly to your phone.
+1. **Recommended (Zero local SDK required): GitHub Actions CI Workflow (added in R12):** Automatically installs JDK 21 + Node 24 + Android SDK in Ubuntu runners and attaches the signed debug/release `.apk` artifact for download directly to your phone.
 2. **Local Windows Builds (if you want local emulator / ADB debugging):**
-   - Install **Android Studio** (includes JDK 17+ and Android SDK Platform 35) and set `ANDROID_HOME`.
+   - Install **Android Studio** (includes JDK 21+ and Android SDK Platform Tools).
 
 ---
 
