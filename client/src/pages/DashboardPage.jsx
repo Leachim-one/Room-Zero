@@ -5,6 +5,8 @@ import { useToast } from '../context/ToastContext';
 import { useFeatureToggles } from '../context/FeatureTogglesContext';
 import { useModuleRegistry } from '../modules/navigation/ModuleRegistryContext';
 import { useNow } from '../context/NowContext';
+import { useHomeLocation } from '../context/HomeLocationContext';
+import { PullToRefresh } from '../components/mobile';
 import api from '../api/axios';
 import {
   Flame,
@@ -34,8 +36,11 @@ import ConquestNextStepCard from '../modules/conquest/ConquestNextStepCard';
 import TreasuryQuickAddCard from '../modules/treasury/TreasuryQuickAddCard';
 import CurrentBookCard from '../modules/library/CurrentBookCard';
 
+export const DASHBOARD_SECTIONS = ['hero', 'focus', 'training', 'tracks', 'telemetry'];
+
 export const DashboardPage = () => {
   const { user } = useAuth();
+  const { homeLocation } = useHomeLocation();
   const toast = useToast();
   const { epochMs: liveNowMs } = useNow(30000);
   const { effectiveDisabledFeatureIds, isFeatureEnabled } = useFeatureToggles();
@@ -169,7 +174,7 @@ export const DashboardPage = () => {
   const languageOrWritingToday = todayModules.some((m) => ['languages', 'igbo', 'writing'].includes(m));
   const recentEvents = progressSummary?.recentEvents || [];
 
-  const tz = user?.timezone || 'Africa/Lagos';
+  const tz = homeLocation?.timezone || user?.timezone || 'Africa/Lagos';
   const liveClockFormatted = new Intl.DateTimeFormat('en-US', {
     timeZone: tz,
     weekday: 'short',
@@ -179,15 +184,15 @@ export const DashboardPage = () => {
     minute: '2-digit',
   }).format(new Date(liveNowMs || Date.now()));
 
-  return (
-    <div data-testid="dashboard-page" className="space-y-8 animate-fade-in min-w-0">
-      {/* Trainee Live Briefing Header */}
+  const sectionNodes = {
+    hero: (
       <header
+        key="hero"
         data-testid="dashboard-hero-card"
-        className="relative rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)]"
+        className="relative rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-sm)]"
       >
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 min-w-0">
-          <div className="space-y-2 w-full min-w-0">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 sm:gap-4 min-w-0">
+          <div className="space-y-1.5 sm:space-y-2 w-full min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
               <span className="w-2 h-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
               <span className="font-semibold text-[var(--text-primary)] tabular-nums">Day {dayNumber}</span>
@@ -200,7 +205,7 @@ export const DashboardPage = () => {
                 {liveClockFormatted} ({tz})
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+            <h1 className="font-display text-xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
               Welcome back, {user?.name || 'Trainee'}.
             </h1>
             <p className="text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
@@ -210,11 +215,11 @@ export const DashboardPage = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0 w-full sm:w-auto">
+          <div className="flex flex-row flex-wrap items-center gap-2.5 sm:gap-3 shrink-0 w-full sm:w-auto">
             <Link
               to="/cs"
               data-testid="dashboard-open-mentor-btn"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
             >
               <MessageSquare className="w-4 h-4 shrink-0" />
               <span>Open CS Mentor</span>
@@ -223,7 +228,7 @@ export const DashboardPage = () => {
               type="button"
               disabled={isDayClosed || closingDay}
               onClick={() => setShowDebriefModal(true)}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] text-sm font-semibold disabled:opacity-50 transition-colors flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-2.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--border-strong)] text-sm font-semibold disabled:opacity-50 transition-colors flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
             >
               <Moon className="w-4 h-4 text-[var(--accent)] shrink-0" />
               <span>{isDayClosed ? 'Day Closed' : 'Close Day'}</span>
@@ -231,9 +236,9 @@ export const DashboardPage = () => {
           </div>
         </div>
       </header>
-
-      {/* SECTION 1: TODAY'S FOCUS */}
-      <section aria-labelledby="section-todays-focus" className="space-y-4">
+    ),
+    focus: (
+      <section key="focus" aria-labelledby="section-todays-focus" className="space-y-4">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
           <h2
             id="section-todays-focus"
@@ -279,11 +284,11 @@ export const DashboardPage = () => {
 
               <div className="space-y-2.5">
                 {(crucibleData?.todayPlan || []).map((item) => (
-                  <Link
-                    key={item.moduleKey}
-                    to={item.route}
-                    className="block min-h-[44px] p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                  >
+                    <Link
+                      key={item.moduleKey}
+                      to={item.route}
+                      className="block min-h-[56px] p-3.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] active:scale-[0.99] transition-all focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+                    >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[var(--accent)]">
                         {item.label}
@@ -327,10 +332,13 @@ export const DashboardPage = () => {
                   {crucibleData.upcomingEvents.map((ev) => (
                     <div
                       key={ev._id}
-                      className="flex items-center justify-between gap-2 min-h-[44px] px-3.5 py-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)]"
+                      data-testid="dashboard-upcoming-event"
+                      className="flex items-start sm:items-center justify-between gap-2 min-h-[48px] px-3.5 py-2.5 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)]"
                     >
-                      <span className="text-sm font-medium text-[var(--text-primary)] truncate">{ev.title}</span>
-                      <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)] shrink-0">
+                      <span className="text-sm font-medium text-[var(--text-primary)] break-words leading-snug min-w-0">
+                        {ev.title}
+                      </span>
+                      <span className="text-xs font-mono tabular-nums text-[var(--text-secondary)] shrink-0 pt-0.5 sm:pt-0">
                         {ev.date} {ev.time || ''}
                       </span>
                     </div>
@@ -341,9 +349,9 @@ export const DashboardPage = () => {
           </div>
         </div>
       </section>
-
-      {/* SECTION 2: TRAINING & LEARNING EXECUTION */}
-      <section aria-labelledby="section-training-learning" className="space-y-4">
+    ),
+    training: (
+      <section key="training" aria-labelledby="section-training-learning" className="space-y-4">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
           <h2
             id="section-training-learning"
@@ -560,7 +568,7 @@ export const DashboardPage = () => {
             </div>
 
             <span className="text-xs text-[var(--text-tertiary)] mt-4 block">
-              Resets automatically at midnight ({user?.timezone || 'Africa/Lagos'})
+              Resets automatically at midnight ({tz})
             </span>
           </div>
 
@@ -680,10 +688,9 @@ export const DashboardPage = () => {
           </div>
         </div>
       </section>
-
-      {/* SECTION 3: ACTIVE TRACKS & LIFE (Balanced responsive card row) */}
-      {showGrowthSection && (
-        <section aria-labelledby="section-active-tracks" className="space-y-4">
+    ),
+    tracks: showGrowthSection ? (
+      <section key="tracks" aria-labelledby="section-active-tracks" className="space-y-4">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
             <h2
               id="section-active-tracks"
@@ -702,46 +709,9 @@ export const DashboardPage = () => {
             {showReadingCard && <CurrentBookCard />}
           </div>
         </section>
-      )}
-
-      {/* Confirmation Modal for Day Close */}
-      {showDebriefModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)] space-y-4">
-            <div className="flex items-center gap-2 text-[var(--warning)] font-display text-base font-semibold">
-              <AlertTriangle className="w-5 h-5 shrink-0" />
-              <span>Confirm Crucible Day Close</span>
-            </div>
-
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              You have completed <strong className="text-[var(--text-primary)] font-mono tabular-nums">{topicsDone}</strong> of your{' '}
-              <strong className="text-[var(--text-primary)] font-mono tabular-nums">{csQuota}</strong> topic quota today.
-              Closing the day is irreversible for today.
-            </p>
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowDebriefModal(false)}
-                className="min-h-[44px] px-4 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={closingDay}
-                onClick={handleCloseDay}
-                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors disabled:opacity-50"
-              >
-                {closingDay ? 'Evaluating...' : 'Confirm & Close Day'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* SECTION 4: COACHING, TELEMETRY & PROGRESSION */}
-      <section aria-labelledby="section-telemetry-coaching" className="space-y-5">
+      ) : null,
+    telemetry: (
+      <section key="telemetry" aria-labelledby="section-telemetry-coaching" className="space-y-5">
         <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
           <h2
             id="section-telemetry-coaching"
@@ -856,7 +826,63 @@ export const DashboardPage = () => {
       </div>
 
       </section>
-    </div>
+    ),
+  };
+
+  return (
+    <PullToRefresh onRefresh={fetchDashboardData}>
+      <div data-testid="dashboard-page" className="space-y-6 sm:space-y-8 animate-fade-in min-w-0">
+        {/* Phone Sticky Date & Streak Status Bar */}
+        <div
+          data-testid="dashboard-sticky-bar"
+          className="md:hidden sticky top-0 z-20 -mx-4 px-4 py-2 bg-[var(--bg-canvas)]/95 backdrop-blur border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs font-mono tabular-nums text-[var(--text-secondary)]"
+        >
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+            <span className="w-2 h-2 rounded-full bg-[var(--success)] shrink-0" aria-hidden="true" />
+            Day {dayNumber} · {streaks.currentStreak ?? 0}d streak
+          </span>
+          <span className="truncate">{liveClockFormatted}</span>
+        </div>
+
+        {DASHBOARD_SECTIONS.map((key) => sectionNodes[key] || null)}
+
+        {/* Confirmation Modal for Day Close */}
+        {showDebriefModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+            <div className="w-full max-w-md rounded-[14px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-lg)] space-y-4">
+              <div className="flex items-center gap-2 text-[var(--warning)] font-display text-base font-semibold">
+                <AlertTriangle className="w-5 h-5 shrink-0" />
+                <span>Confirm Crucible Day Close</span>
+              </div>
+
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                You have completed <strong className="text-[var(--text-primary)] font-mono tabular-nums">{topicsDone}</strong> of your{' '}
+                <strong className="text-[var(--text-primary)] font-mono tabular-nums">{csQuota}</strong> topic quota today.
+                Closing the day is irreversible for today.
+              </p>
+
+              <div className="flex items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowDebriefModal(false)}
+                  className="min-h-[48px] px-4 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={closingDay}
+                  onClick={handleCloseDay}
+                  className="min-h-[48px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors disabled:opacity-50"
+                >
+                  {closingDay ? 'Evaluating...' : 'Confirm & Close Day'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </PullToRefresh>
   );
 };
 

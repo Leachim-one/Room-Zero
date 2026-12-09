@@ -8,8 +8,8 @@ Architecture: **One App, Two Shells** (Web `client/` + Capacitor Android wrapper
 | **R0** | Deep Audit & Baselines | `done` | `reports/mobile/R0_REPORT.md` | Inventories, parity matrix, data root causes, 36 Playwright baselines (`165de7e` base) |
 | **R1** | Foundation (Adapters, Tokens, Primitives, Data Fix, Home Location) | `done` | `reports/mobile/R1_REPORT.md` | Platform adapters, bearer/cookie parity test (8/8), 13 primitives, `/dev/mobile-primitives`, `homeLocation` |
 | **R2** | Shell & Navigation | `done` | `reports/mobile/R2_REPORT.md` | Collapsing phone TopBar, safe Sign-Out sheet, 6-item nav, 48px Tabs/`...` sheet, back button & deep-link wiring |
-| **R3** | Today (Dashboard) | `in_progress` | `reports/mobile/R3_REPORT.md` | - |
-| **R4** | CS Track (Mentor, Roadmap, Build, Opportunities) | `pending` | `reports/mobile/R4_REPORT.md` | - |
+| **R3** | Today (Dashboard) | `done` | `reports/mobile/R3_REPORT.md` | Config-driven `DASHBOARD_SECTIONS`, phone sticky streak/date bar, PullToRefresh, collapsible Breakdown, non-truncating calendar titles |
+| **R4** | CS Track (Mentor, Roadmap, Build, Opportunities) | `in_progress` | `reports/mobile/R4_REPORT.md` | - |
 | **R5** | Body Forge (Workouts, Hands-Free, Catalogue, Cardio, Profile) | `pending` | `reports/mobile/R5_REPORT.md` | - |
 | **R6** | Chess Lab (Play, Masters, Puzzles, Learn 43, Style, History, Leaks, Review) | `pending` | `reports/mobile/R6_REPORT.md` | - |
 | **R7** | Languages (Igbo Studio, French Dictation/Write, English, SRS) | `pending` | `reports/mobile/R7_REPORT.md` | - |

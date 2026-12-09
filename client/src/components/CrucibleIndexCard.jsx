@@ -18,8 +18,29 @@ const BAND_PILLS = {
   overload: 'bg-[var(--danger-soft)] text-[var(--danger)] border-[var(--border-subtle)]',
 };
 
+const BREAKDOWN_STORAGE_KEY = 'rz_crucible_breakdown_open';
+
 export default function CrucibleIndexCard({ crucibleIndex, loading = false }) {
   const [explainOpen, setExplainOpen] = useState(false);
+  const [breakdownOpen, setBreakdownOpen] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && localStorage.getItem(BREAKDOWN_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleBreakdown = () => {
+    setBreakdownOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(BREAKDOWN_STORAGE_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   if (loading && !crucibleIndex) {
     return (
@@ -54,7 +75,7 @@ export default function CrucibleIndexCard({ crucibleIndex, loading = false }) {
   return (
     <div
       data-testid="crucible-index-card"
-      className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-5"
+      className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 shadow-[var(--shadow-sm)] space-y-4 sm:space-y-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -136,7 +157,23 @@ export default function CrucibleIndexCard({ crucibleIndex, loading = false }) {
           )}
         </div>
 
-        <div className="md:col-span-8 space-y-3" data-testid="crucible-module-bars">
+        <div className="md:hidden w-full">
+          <button
+            type="button"
+            data-testid="crucible-breakdown-toggle"
+            aria-expanded={breakdownOpen}
+            onClick={toggleBreakdown}
+            className="w-full min-h-[48px] px-3.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] flex items-center justify-between gap-2 transition-colors"
+          >
+            <span>Breakdown ({(idx.breakdown || []).length} modules)</span>
+            {breakdownOpen ? <ChevronUp className="w-4 h-4 text-[var(--text-secondary)]" /> : <ChevronDown className="w-4 h-4 text-[var(--text-secondary)]" />}
+          </button>
+        </div>
+
+        <div
+          className={`md:col-span-8 space-y-3 ${breakdownOpen ? 'block' : 'hidden md:block'}`}
+          data-testid="crucible-module-bars"
+        >
           {(idx.breakdown || []).map((mod) => (
             <div key={mod.key} data-testid={`crucible-bar-${mod.key}`} className="space-y-1 text-xs">
               <div className="flex items-center justify-between gap-2">

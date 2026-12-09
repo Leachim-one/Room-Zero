@@ -33,3 +33,8 @@ Log of every non-obvious technical decision made across Phases R0 to R12.
 - Official plugins: `@capacitor/app@9.0.2`, `@capacitor/haptics@9.0.0`, `@capacitor/keyboard@9.0.0`, `@capacitor/status-bar@9.0.2`, `@capacitor/splash-screen@9.0.2`, `@capacitor/geolocation@9.0.0`, `@capacitor/local-notifications@9.0.0`, `@capacitor/push-notifications@9.0.2`, `@capacitor/network@9.0.2`, `@capacitor/preferences@9.0.2`, `@capacitor/share@9.0.2`, `@capacitor/camera@9.0.0`, `@capacitor/filesystem@9.0.0`
 - Community / Native capability plugins: `@capacitor-community/keep-awake@8.0.1`, `@capacitor-community/background-geolocation@2.0.0`, `@capawesome-team/capacitor-android-foreground-service@8.1.0`, `@capacitor-community/privacy-screen@8.0.0`, `@capgo/capacitor-native-biometric@9.0.0`, `@capawesome/capacitor-file-picker@8.1.1` (note: check peer dependency compatibility between Capacitor 8 community plugins and Capacitor 9 core during R10 install; pin Capacitor 8 or 9 consistently if needed).
 - **Reason:** Open-source Capacitor official + active community plugins avoid paid Ionic Enterprise SDKs.
+
+
+## 4. Dashboard Card Order Configuration (`DASHBOARD_SECTIONS`)
+- **Decision:** Keep the current default section sequence (`['hero', 'focus', 'training', 'tracks', 'telemetry']`) exported as `DASHBOARD_SECTIONS` inside `DashboardPage.jsx` without changing card order in R3, while rendering via keyed lookup (`sectionNodes[key]`) so any future pending Dashboard reorder or `TodaysWhyWidget` removal drops cleanly without grid gaps.
+- **Reason:** Part 5.2 specifies keeping desktop/web elements and order unless logged behind a flag.
