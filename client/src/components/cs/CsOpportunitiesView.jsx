@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/axios';
 import { useToast } from '../../context/ToastContext';
+import { filePicker } from '../../platform';
 
 const VERDICT_BADGE = {
   'Learn now': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
@@ -198,6 +199,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
   const [overrideEdits, setOverrideEdits] = useState({});
   const pollTimerRef = useRef(null);
   const retryCountdownRef = useRef(null);
+  const discoverAbortRef = useRef(null);
 
   const stopPolling = () => {
     if (pollTimerRef.current) {
@@ -327,8 +329,24 @@ export default function CsOpportunitiesView({ onAskMentor }) {
     });
   };
 
+  const handleCancelDiscovery = () => {
+    if (discoverAbortRef.current) {
+      discoverAbortRef.current.abort();
+      discoverAbortRef.current = null;
+    }
+    stopRetryCountdown();
+    setSearching(false);
+    setDiscoveryState('idle');
+    toast.info('Lead discovery cancelled.');
+  };
+
   const handleDiscoverLeads = async (e, { forceRefresh = false } = {}) => {
     if (e?.preventDefault) e.preventDefault();
+    if (discoverAbortRef.current) {
+      discoverAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    discoverAbortRef.current = controller;
     stopRetryCountdown();
     setSearching(true);
     setDiscoveryState('searching');
@@ -346,12 +364,16 @@ export default function CsOpportunitiesView({ onAskMentor }) {
     }, 1000);
 
     try {
-      const res = await api.post('/cs-mentor/opportunities-hub/discover', {
-        sources: selectedSources,
-        cityId,
-        category,
-        forceRefresh,
-      });
+      const res = await api.post(
+        '/cs-mentor/opportunities-hub/discover',
+        {
+          sources: selectedSources,
+          cityId,
+          category,
+          forceRefresh,
+        },
+        { signal: controller.signal }
+      );
       stopRetryCountdown();
       const d = res.data?.data || {};
       const leads = d.leads || [];
@@ -384,6 +406,9 @@ export default function CsOpportunitiesView({ onAskMentor }) {
       }
     } catch (err) {
       stopRetryCountdown();
+      if (err?.name === 'CanceledError' || err?.name === 'AbortError' || err?.code === 'ERR_CANCELED') {
+        return;
+      }
       setDiscoveryState('failed');
       setSearchWarning(
         err?.response?.data?.message ||
@@ -490,6 +515,22 @@ export default function CsOpportunitiesView({ onAskMentor }) {
       toast.error(err.response?.data?.message || 'CSV import failed.');
     } finally {
       setImportingCsv(false);
+    }
+  };
+
+  const handleNativeCsvPick = async () => {
+    try {
+      const picked = await filePicker.pickFiles({ accept: '.csv,text/csv' });
+      const first = picked?.[0];
+      if (!first) return;
+      if (first.file && typeof first.file.text === 'function') {
+        const text = await first.file.text();
+        if (text) setCsvText(text);
+      } else if (first.text) {
+        setCsvText(first.text);
+      }
+    } catch {
+      toast.error('Could not read CSV file.');
     }
   };
 
@@ -1117,67 +1158,113 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             </div>
 
             {/* Search Controls */}
-            <form onSubmit={(e) => handleDiscoverLeads(e, { forceRefresh: false })} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-              <select
-                data-testid="opps-city-select"
-                value={cityId}
-                onChange={(e) => setCityId(e.target.value)}
-                disabled={!selectedSources.includes('osm_overpass')}
-                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] disabled:opacity-50"
-              >
-                {(hub?.cities?.length ? hub.cities : DEFAULT_CITY_PRESETS).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+            <form onSubmit={(e) => handleDiscoverLeads(e, { forceRefresh: false })} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+              <div className="space-y-1">
+                <label
+                  htmlFor="opps-city-select"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Target City
+                </label>
+                <select
+                  id="opps-city-select"
+                  data-testid="opps-city-select"
+                  value={cityId}
+                  onChange={(e) => setCityId(e.target.value)}
+                  disabled={!selectedSources.includes('osm_overpass')}
+                  className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] disabled:opacity-50"
+                >
+                  {(hub?.cities?.length ? hub.cities : DEFAULT_CITY_PRESETS).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                disabled={!selectedSources.includes('osm_overpass')}
-                className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] disabled:opacity-50"
-              >
-                <option value="all">All Narrow Commercial Categories</option>
-                <option value="clinic">Clinics &amp; Hospitals</option>
-                <option value="pharmacy">Pharmacies</option>
-                <option value="school">Schools &amp; Universities</option>
-                <option value="hotel">Hotels &amp; Guesthouses</option>
-                <option value="restaurant">Restaurants &amp; Cafes</option>
-                <option value="shop">Local Retail Shops</option>
-                <option value="office">Offices &amp; Agencies</option>
-                <option value="logistics">Logistics &amp; Couriers</option>
-              </select>
+              <div className="space-y-1">
+                <label
+                  htmlFor="opps-category-select"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Business Category
+                </label>
+                <select
+                  id="opps-category-select"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  disabled={!selectedSources.includes('osm_overpass')}
+                  className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3 py-2 text-base sm:text-sm text-[var(--text-primary)] disabled:opacity-50"
+                >
+                  <option value="all">All Narrow Commercial Categories</option>
+                  <option value="clinic">Clinics &amp; Hospitals</option>
+                  <option value="pharmacy">Pharmacies</option>
+                  <option value="school">Schools &amp; Universities</option>
+                  <option value="hotel">Hotels &amp; Guesthouses</option>
+                  <option value="restaurant">Restaurants &amp; Cafes</option>
+                  <option value="shop">Local Retail Shops</option>
+                  <option value="office">Offices &amp; Agencies</option>
+                  <option value="logistics">Logistics &amp; Couriers</option>
+                </select>
+              </div>
 
-              <button
-                type="submit"
-                disabled={searching}
-                data-testid="opps-osm-search-btn"
-                className="sm:col-span-2 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
-              >
-                <Search className="w-4 h-4 shrink-0" />
-                {searching ? 'Searching Sources...' : 'Discover Leads Across Selected Sources'}
-              </button>
+              <div className="sm:col-span-2 flex gap-2">
+                <button
+                  type="submit"
+                  disabled={searching}
+                  data-testid="opps-osm-search-btn"
+                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
+                >
+                  <Search className="w-4 h-4 shrink-0" />
+                  {searching ? 'Searching Sources...' : 'Discover Leads Across Selected Sources'}
+                </button>
+                {searching && (
+                  <button
+                    type="button"
+                    data-testid="opps-discover-cancel-btn"
+                    onClick={handleCancelDiscovery}
+                    className="min-h-[48px] px-4 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] shrink-0"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
             </form>
 
             {/* Discovery States */}
             {discoveryState !== 'idle' && (
               <div data-testid="opps-discovery-state" className="space-y-2">
                 {discoveryState === 'searching' && (
-                  <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--info-soft)] p-3 flex items-center gap-2 text-xs sm:text-sm text-[var(--info)]">
-                    <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
-                    <span>Querying selected sources (respecting 24h cache, Overpass 1-slot queue, and API limits)…</span>
+                  <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--info-soft)] p-3 flex items-center justify-between gap-2 text-xs sm:text-sm text-[var(--info)]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                      <span>Querying selected sources (respecting 24h cache, Overpass 1-slot queue, and API limits)…</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCancelDiscovery}
+                      className="min-h-[44px] px-3 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] shrink-0"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 )}
 
                 {discoveryState === 'retrying' && (
                   <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--warning-soft)] p-3 flex items-center justify-between gap-2 text-xs sm:text-sm text-[var(--warning)]">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
                       <span>
                         Primary Overpass mirror busy — retrying / failing over cleanly (next check in ~{retryCountdownSec}s)…
                       </span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={handleCancelDiscovery}
+                      className="min-h-[44px] px-3 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] shrink-0"
+                    >
+                      Cancel
+                    </button>
                   </div>
                 )}
 
@@ -1277,41 +1364,63 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             </div>
 
             {quickAddMode === 'paste' && (
-              <form onSubmit={handlePasteUrlAndSave} className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                <input
-                  type="text"
-                  data-testid="opps-paste-url-input"
-                  placeholder="https://company-website.example"
-                  value={pasteUrl}
-                  onChange={(e) => setPasteUrl(e.target.value)}
-                  className="sm:col-span-2 min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)]"
-                />
-                <input
-                  type="text"
-                  placeholder="Organisation name (optional)"
-                  value={pasteBizName}
-                  onChange={(e) => setPasteBizName(e.target.value)}
-                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)]"
-                />
-                <div className="flex gap-2">
-                  <select
-                    value={pasteCountry}
-                    onChange={(e) => setPasteCountry(e.target.value)}
-                    className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-2 text-base sm:text-sm flex-1 text-[var(--text-primary)]"
-                  >
-                    <option value="Nigeria">Nigeria</option>
-                    <option value="Benin">Benin</option>
-                    <option value="Ghana">Ghana</option>
-                    <option value="Kenya">Kenya</option>
-                    <option value="United Kingdom">United Kingdom</option>
-                    <option value="United States">United States</option>
-                    <option value="Global Remote">Other / Global</option>
-                  </select>
+              <form onSubmit={handlePasteUrlAndSave} className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                <div className="sm:col-span-2 space-y-1">
+                  <label htmlFor="opps-paste-url-input" className="block text-xs font-medium text-[var(--text-secondary)]">
+                    Website URL
+                  </label>
+                  <input
+                    id="opps-paste-url-input"
+                    type="url"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    data-testid="opps-paste-url-input"
+                    placeholder="https://company-website.example"
+                    value={pasteUrl}
+                    onChange={(e) => setPasteUrl(e.target.value)}
+                    className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="opps-paste-biz-input" className="block text-xs font-medium text-[var(--text-secondary)]">
+                    Organisation Name (Optional)
+                  </label>
+                  <input
+                    id="opps-paste-biz-input"
+                    type="text"
+                    placeholder="Organisation name"
+                    value={pasteBizName}
+                    onChange={(e) => setPasteBizName(e.target.value)}
+                    className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                  />
+                </div>
+                <div className="flex gap-2 items-end">
+                  <div className="flex-1 space-y-1">
+                    <label htmlFor="opps-paste-country" className="block text-xs font-medium text-[var(--text-secondary)]">
+                      Country
+                    </label>
+                    <select
+                      id="opps-paste-country"
+                      value={pasteCountry}
+                      onChange={(e) => setPasteCountry(e.target.value)}
+                      className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-2 text-base sm:text-sm text-[var(--text-primary)]"
+                    >
+                      <option value="Nigeria">Nigeria</option>
+                      <option value="Benin">Benin</option>
+                      <option value="Ghana">Ghana</option>
+                      <option value="Kenya">Kenya</option>
+                      <option value="United Kingdom">United Kingdom</option>
+                      <option value="United States">United States</option>
+                      <option value="Global Remote">Other / Global</option>
+                    </select>
+                  </div>
                   <button
                     type="submit"
                     disabled={pastingUrl}
                     data-testid="opps-paste-url-submit"
-                    className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold shrink-0"
+                    className="min-h-[48px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-xs font-semibold shrink-0"
                   >
                     {pastingUrl ? 'Auditing...' : 'Audit & Save'}
                   </button>
@@ -1322,12 +1431,23 @@ export default function CsOpportunitiesView({ onAskMentor }) {
             {quickAddMode === 'csv' && (
               <form onSubmit={handleImportCsv} className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-[var(--text-primary)]">
+                  <label htmlFor="opps-csv-textarea" className="text-xs font-medium text-[var(--text-primary)]">
                     Import Public Organisation CSV (columns: organisation,role_or_need,country,city,language,url,description)
-                  </span>
-                  <input type="file" accept=".csv,text/csv" onChange={handleCsvFileUpload} className="text-xs text-[var(--text-secondary)]" />
+                  </label>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      data-testid="opps-csv-pick-btn"
+                      onClick={handleNativeCsvPick}
+                      className="min-h-[44px] px-3 py-1.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5"
+                    >
+                      <Upload className="w-3.5 h-3.5 shrink-0" /> Choose CSV File
+                    </button>
+                    <input type="file" accept=".csv,text/csv" onChange={handleCsvFileUpload} className="sr-only" aria-label="Upload CSV file" />
+                  </div>
                 </div>
                 <textarea
+                  id="opps-csv-textarea"
                   rows={3}
                   data-testid="opps-csv-textarea"
                   placeholder={'organisation,role_or_need,country,city,language,url\nClinique Espoir,Booking portal,Benin,Cotonou,FR,https://clinique-espoir.bj'}
@@ -1339,7 +1459,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   type="submit"
                   disabled={importingCsv}
                   data-testid="opps-csv-submit"
-                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold"
+                  className="w-full sm:w-auto min-h-[48px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold"
                 >
                   {importingCsv ? 'Importing...' : 'Import CSV Rows'}
                 </button>
@@ -1527,64 +1647,113 @@ export default function CsOpportunitiesView({ onAskMentor }) {
 
             <form onSubmit={handleVerifyLeadOrJob} className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <input
-                  type="text"
-                  data-testid="opps-verify-name"
-                  placeholder={verifyLeadType === 'job' ? 'Employer / company name...' : 'Business / org name...'}
-                  value={verifyName}
-                  onChange={(e) => setVerifyName(e.target.value)}
-                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
-                />
-                <input
-                  type="text"
-                  data-testid="opps-verify-url"
-                  placeholder="https://organization-website.com (optional)"
-                  value={verifyUrl}
-                  onChange={(e) => setVerifyUrl(e.target.value)}
-                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
-                />
-                <input
-                  type="text"
-                  placeholder="Country (Nigeria, Benin, UK, USA...)"
-                  value={verifyCountry}
-                  onChange={(e) => setVerifyCountry(e.target.value)}
-                  className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
-                />
+                <div className="space-y-1">
+                  <label htmlFor="opps-verify-name" className="block text-xs font-medium text-[var(--text-secondary)]">
+                    {verifyLeadType === 'job' ? 'Employer / Company Name' : 'Business / Organisation Name'}
+                  </label>
+                  <input
+                    id="opps-verify-name"
+                    type="text"
+                    data-testid="opps-verify-name"
+                    placeholder={verifyLeadType === 'job' ? 'e.g. Paystack' : 'e.g. Acme Clinic'}
+                    value={verifyName}
+                    onChange={(e) => setVerifyName(e.target.value)}
+                    className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="opps-verify-url" className="block text-xs font-medium text-[var(--text-secondary)]">
+                    Website URL (Optional)
+                  </label>
+                  <input
+                    id="opps-verify-url"
+                    type="url"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    data-testid="opps-verify-url"
+                    placeholder="https://organization-website.com"
+                    value={verifyUrl}
+                    onChange={(e) => setVerifyUrl(e.target.value)}
+                    className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="opps-verify-country" className="block text-xs font-medium text-[var(--text-secondary)]">
+                    Country
+                  </label>
+                  <input
+                    id="opps-verify-country"
+                    type="text"
+                    placeholder="Nigeria, Benin, UK, USA..."
+                    value={verifyCountry}
+                    onChange={(e) => setVerifyCountry(e.target.value)}
+                    className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                  />
+                </div>
               </div>
 
               {verifyLeadType === 'job' && (
                 <div className="space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <input
-                      type="text"
-                      placeholder="Recruiter email (checks corporate vs gmail)..."
-                      value={verifyEmail}
-                      onChange={(e) => setVerifyEmail(e.target.value)}
-                      className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Contact channel (portal / email / telegram)..."
-                      value={verifyChannel}
-                      onChange={(e) => setVerifyChannel(e.target.value)}
-                      className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Stated pay (e.g. ₦300k/mo or $500/wk)..."
-                      value={verifyPay}
-                      onChange={(e) => setVerifyPay(e.target.value)}
-                      className="min-h-[44px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                    <div className="space-y-1">
+                      <label htmlFor="opps-verify-email" className="block text-xs font-medium text-[var(--text-secondary)]">
+                        Recruiter Email
+                      </label>
+                      <input
+                        id="opps-verify-email"
+                        type="email"
+                        inputMode="email"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        placeholder="Recruiter email (corporate vs gmail)..."
+                        value={verifyEmail}
+                        onChange={(e) => setVerifyEmail(e.target.value)}
+                        className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="opps-verify-channel" className="block text-xs font-medium text-[var(--text-secondary)]">
+                        Contact Channel
+                      </label>
+                      <input
+                        id="opps-verify-channel"
+                        type="text"
+                        placeholder="portal / email / telegram..."
+                        value={verifyChannel}
+                        onChange={(e) => setVerifyChannel(e.target.value)}
+                        className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="opps-verify-pay" className="block text-xs font-medium text-[var(--text-secondary)]">
+                        Stated Pay
+                      </label>
+                      <input
+                        id="opps-verify-pay"
+                        type="text"
+                        placeholder="e.g. ₦300k/mo or $500/wk..."
+                        value={verifyPay}
+                        onChange={(e) => setVerifyPay(e.target.value)}
+                        className="w-full min-h-[48px] rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] px-3.5 py-2 text-base text-[var(--text-primary)]"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="opps-verify-job-text" className="block text-xs font-medium text-[var(--text-secondary)]">
+                      Job Posting Text
+                    </label>
+                    <textarea
+                      id="opps-verify-job-text"
+                      rows={3}
+                      data-testid="opps-verify-job-text"
+                      placeholder="Paste job posting text to screen for upfront fees, cheque/money-mule traps, free webmail, WhatsApp-only requests..."
+                      value={verifyJobText}
+                      onChange={(e) => setVerifyJobText(e.target.value)}
+                      className="w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] p-3 text-base text-[var(--text-primary)]"
                     />
                   </div>
-                  <textarea
-                    rows={3}
-                    data-testid="opps-verify-job-text"
-                    placeholder="Paste job posting text to screen for upfront fees, cheque/money-mule traps, free webmail, WhatsApp-only requests..."
-                    value={verifyJobText}
-                    onChange={(e) => setVerifyJobText(e.target.value)}
-                    className="w-full rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-inset)] p-3 text-base text-[var(--text-primary)]"
-                  />
                 </div>
               )}
 
@@ -1593,7 +1762,7 @@ export default function CsOpportunitiesView({ onAskMentor }) {
                   type="submit"
                   disabled={verifyingLead}
                   data-testid="opps-verify-submit-btn"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[48px] px-4 py-2 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--text-on-accent)] text-sm font-semibold transition-colors"
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   {verifyingLead ? 'Verifying Signals...' : 'Verify Legitimacy & Score'}

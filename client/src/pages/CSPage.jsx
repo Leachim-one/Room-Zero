@@ -19,12 +19,31 @@ import {
 } from '../utils/csTimerAlarm';
 import { syncBrowserAppBadge } from '../utils/csAppBadge';
 import { useNow } from '../context/NowContext';
+import { notifications } from '../platform';
 import {
   DEFAULT_TIMEZONE,
   computeLiveRemainingSec,
   computeLiveStageTiming,
   formatLocalDateKey,
 } from '../utils/liveClock';
+
+const CS_TIMER_STORAGE_KEY = 'rz_cs_active_timer_v1';
+const CS_TIMER_SYNC_EVENT = 'rz:cs-timer-sync';
+const CS_TIMER_NOTIF_ID = 9101;
+
+function broadcastActiveTimer(timer) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (timer) {
+      localStorage.setItem(CS_TIMER_STORAGE_KEY, JSON.stringify(timer));
+    } else {
+      localStorage.removeItem(CS_TIMER_STORAGE_KEY);
+    }
+    window.dispatchEvent(new CustomEvent(CS_TIMER_SYNC_EVENT, { detail: timer || null }));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const VALID_VIEWS = new Set(['mentor', 'roadmap', 'build', 'opportunities']);
 
@@ -131,6 +150,27 @@ export const CSPage = () => {
   useEffect(() => {
     syncBrowserAppBadge(shell?.unreadNudgeCount || 0);
   }, [shell?.unreadNudgeCount]);
+
+  useEffect(() => {
+    broadcastActiveTimer(activeTimer);
+    if (activeTimer?.status === 'running') {
+      const remain = computeLiveRemainingSec(activeTimer, getNowMs());
+      if (remain > 0) {
+        notifications
+          .scheduleLocal({
+            id: CS_TIMER_NOTIF_ID,
+            title: 'CS Focus Block Complete',
+            body: `Your ${activeTimer.label || 'CS'} focus block finished.`,
+            firesAt: new Date(Date.now() + remain * 1000).toISOString(),
+            route: '/cs',
+            channelId: 'training',
+          })
+          .catch(() => {});
+      }
+    } else {
+      notifications.cancelLocal(CS_TIMER_NOTIF_ID).catch(() => {});
+    }
+  }, [activeTimer, getNowMs]);
 
   const displayRemainingSec = useMemo(
     () => computeLiveRemainingSec(activeTimer, nowMs),

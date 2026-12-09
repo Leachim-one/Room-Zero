@@ -10,6 +10,9 @@ import { prefetchRouteChunk } from '../modules/offline/routePrefetch';
 import { appLifecycle, backButton, notifications } from '../platform';
 import { AppHeader } from '../components/AppHeader';
 import { BottomSheet, ListRow } from '../components/ui';
+import { useNow } from '../context/NowContext';
+import { computeLiveRemainingSec } from '../utils/liveClock';
+import { formatMMSS } from '../utils/csTimerAlarm';
 import {
   CS_UNREAD_NUDGES_EVENT,
   getStoredCsUnreadNudges,
@@ -31,6 +34,7 @@ import {
   FlaskConical,
   WifiOff,
   RefreshCw,
+  Clock,
 } from 'lucide-react';
 
 const MOBILE_ICON_MAP = {
@@ -275,6 +279,43 @@ export const RootLayout = () => {
         : 'text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)]'
     }`;
 
+  const [globalCsTimer, setGlobalCsTimer] = useState(() => {
+    try {
+      const raw = localStorage.getItem('rz_cs_active_timer_v1');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const { epochMs: timerNowMs } = useNow(1000);
+
+  useEffect(() => {
+    const readTimer = () => {
+      try {
+        const raw = localStorage.getItem('rz_cs_active_timer_v1');
+        setGlobalCsTimer(raw ? JSON.parse(raw) : null);
+      } catch {
+        setGlobalCsTimer(null);
+      }
+    };
+    const onCustom = (e) => setGlobalCsTimer(e?.detail || null);
+    window.addEventListener('rz:cs-timer-sync', onCustom);
+    window.addEventListener('storage', readTimer);
+    return () => {
+      window.removeEventListener('rz:cs-timer-sync', onCustom);
+      window.removeEventListener('storage', readTimer);
+    };
+  }, []);
+
+  const showFloatingTimer =
+    Boolean(globalCsTimer) &&
+    location.pathname !== '/cs' &&
+    !isGameActive;
+  const globalTimerRemainSec = useMemo(
+    () => (globalCsTimer ? computeLiveRemainingSec(globalCsTimer, timerNowMs) : 0),
+    [globalCsTimer, timerNowMs]
+  );
+
   return (
     <div
       className={
@@ -284,6 +325,25 @@ export const RootLayout = () => {
       }
     >
       <AppHeader isGameActive={isGameActive} />
+
+      {showFloatingTimer && (
+        <div
+          data-testid="global-cs-timer-bar"
+          className="sticky top-[var(--header-h,56px)] z-30 flex justify-center px-3 pt-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => navigate('/cs')}
+            className="inline-flex items-center gap-2 min-h-[36px] px-3.5 py-1 rounded-full border border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--text-primary)] shadow-xs text-xs font-medium cursor-pointer"
+          >
+            <Clock className="w-3.5 h-3.5 text-[var(--success)] shrink-0" />
+            <span className="font-mono font-bold tabular-nums">{formatMMSS(globalTimerRemainSec)}</span>
+            <span className="truncate max-w-[160px] text-[var(--text-secondary)]">
+              {globalCsTimer?.label || 'CS Focus'}
+            </span>
+          </button>
+        </div>
+      )}
 
       {(!isOnline || syncState.syncing || syncState.pendingCount > 0) && (
         <div

@@ -11,7 +11,9 @@ import {
   Square,
   ArrowRight,
   AlertTriangle,
+  MoreHorizontal,
 } from 'lucide-react';
+import { BottomSheet } from '../ui';
 import { formatMMSS } from '../../utils/csTimerAlarm';
 import { useFeatureToggles } from '../../context/FeatureTogglesContext';
 import {
@@ -59,6 +61,8 @@ export default function CsTodayStrip({
   const btnRefs = useRef({});
   const [fadeLeft, setFadeLeft] = useState(false);
   const [fadeRight, setFadeRight] = useState(false);
+  const [tabsSheetOpen, setTabsSheetOpen] = useState(false);
+  const visibleDestinations = DESTINATIONS.filter((dest) => !dest.featureId || isFeatureEnabled(dest.featureId));
 
   const updateFades = () => {
     const el = navScrollerRef.current;
@@ -86,67 +90,116 @@ export default function CsTodayStrip({
   return (
     <header className="space-y-3" data-testid="cs-shell-header">
       {/* Row 1: Scrollable edge-faded CS tabs + Preferences & Clock */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="relative flex-1 min-w-0">
-          <nav
-            ref={navScrollerRef}
-            onScroll={updateFades}
-            aria-label="CS Track views"
-            className="rz-tabs-scroller flex items-center gap-1 overflow-x-auto border-b border-[var(--border-subtle)] pb-0.5"
-          >
-            {DESTINATIONS.filter((dest) => !dest.featureId || isFeatureEnabled(dest.featureId)).map((dest) => {
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div className="relative flex items-center w-full sm:flex-1 sm:w-auto min-w-0 gap-1">
+          <div className="relative flex-1 min-w-0">
+            <nav
+              ref={navScrollerRef}
+              onScroll={updateFades}
+              aria-label="CS Track views"
+              className="rz-tabs-scroller flex items-center gap-1 overflow-x-auto border-b border-[var(--border-subtle)] pb-0.5"
+            >
+              {visibleDestinations.map((dest) => {
+                const Icon = dest.icon;
+                const active = activeView === dest.id;
+                return (
+                  <button
+                    key={dest.id}
+                    ref={(node) => {
+                      btnRefs.current[dest.id] = node;
+                    }}
+                    type="button"
+                    data-testid={`cs-nav-${dest.id}`}
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => onSelectView?.(dest.id)}
+                    className={`relative inline-flex items-center gap-1.5 min-h-[48px] min-w-[48px] px-3.5 py-2 -mb-px border-b-2 text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      active
+                        ? 'border-[var(--accent)] text-[var(--text-primary)] font-semibold'
+                        : 'border-transparent text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <Icon
+                      className="w-4 h-4 shrink-0"
+                      strokeWidth={1.75}
+                      style={{ color: active ? 'var(--accent-text)' : 'currentColor' }}
+                    />
+                    <span>{dest.label}</span>
+                    {dest.id === 'mentor' && unreadNudgeCount > 0 && (
+                      <span
+                        data-testid="cs-unread-badge"
+                        className="ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] tabular-nums inline-flex items-center justify-center"
+                      >
+                        {unreadNudgeCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {fadeLeft && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 top-0 bottom-0.5 w-6"
+                style={{ background: 'linear-gradient(to right, var(--bg-canvas), transparent)' }}
+              />
+            )}
+            {fadeRight && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 bottom-0.5 w-6"
+                style={{ background: 'linear-gradient(to left, var(--bg-canvas), transparent)' }}
+              />
+            )}
+          </div>
+
+          {visibleDestinations.length > 3 && (
+            <button
+              type="button"
+              data-testid="cs-tabs-overflow-btn"
+              onClick={() => setTabsSheetOpen(true)}
+              aria-label="All CS Track sections"
+              className="md:hidden shrink-0 inline-flex items-center justify-center min-w-[48px] min-h-[48px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              <MoreHorizontal className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        <BottomSheet
+          isOpen={tabsSheetOpen}
+          onClose={() => setTabsSheetOpen(false)}
+          title="CS Track Sections"
+          subtitle="Jump cleanly to any module view"
+        >
+          <div className="space-y-1.5 pb-2">
+            {visibleDestinations.map((dest) => {
               const Icon = dest.icon;
               const active = activeView === dest.id;
               return (
                 <button
                   key={dest.id}
-                  ref={(node) => {
-                    btnRefs.current[dest.id] = node;
-                  }}
                   type="button"
-                  data-testid={`cs-nav-${dest.id}`}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => onSelectView?.(dest.id)}
-                  className={`relative inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 py-2 -mb-px border-b-2 text-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  onClick={() => {
+                    onSelectView?.(dest.id);
+                    setTabsSheetOpen(false);
+                  }}
+                  className={`w-full min-h-[48px] px-4 py-2.5 rounded-[12px] border flex items-center justify-between text-sm font-medium transition-colors ${
                     active
-                      ? 'border-[var(--accent)] text-[var(--text-primary)] font-semibold'
-                      : 'border-transparent text-[var(--text-muted)] font-medium hover:text-[var(--text-primary)]'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] text-[var(--text-primary)]'
                   }`}
                 >
-                  <Icon
-                    className="w-4 h-4 shrink-0"
-                    strokeWidth={1.75}
-                    style={{ color: active ? 'var(--accent-text)' : 'currentColor' }}
-                  />
-                  <span>{dest.label}</span>
-                  {dest.id === 'mentor' && unreadNudgeCount > 0 && (
-                    <span
-                      data-testid="cs-unread-badge"
-                      className="ml-0.5 min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-[var(--accent)] text-[var(--accent-ink)] tabular-nums inline-flex items-center justify-center"
-                    >
-                      {unreadNudgeCount}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-2.5">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{dest.label}</span>
+                  </span>
+                  {active && <span className="text-xs font-semibold">Active</span>}
                 </button>
               );
             })}
-          </nav>
-
-          {fadeLeft && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 bottom-0.5 w-6"
-              style={{ background: 'linear-gradient(to right, var(--bg-canvas), transparent)' }}
-            />
-          )}
-          {fadeRight && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-0 top-0 bottom-0.5 w-6"
-              style={{ background: 'linear-gradient(to left, var(--bg-canvas), transparent)' }}
-            />
-          )}
-        </div>
+          </div>
+        </BottomSheet>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
           {unreadNudgeCount > 0 && onMarkAllNudgesRead && (

@@ -331,6 +331,7 @@ export default function CsRoadmapView({
 
                       <button
                         type="button"
+                        data-testid={`roadmap-explain-${topic.id}`}
                         onClick={() =>
                           onOpenLesson?.({
                             topicId: topic.id,
@@ -338,7 +339,7 @@ export default function CsRoadmapView({
                             levelId: topic.levelId,
                           })
                         }
-                        className="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--accent)] transition-colors"
+                        className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--accent)] transition-colors"
                       >
                         <BookOpen className="w-4 h-4 shrink-0" /> Explain Simply
                       </button>

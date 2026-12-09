@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Send, Square, Sparkles, Terminal, Wrench, ChevronDown, ChevronUp, Pin, Brain, Compass } from 'lucide-react';
 import { useToast } from '../../context/ToastContext';
 import { useNowActions } from '../../context/NowContext';
+import { resolveApiBaseUrl } from '../../api/axios';
+import { secureStorage } from '../../platform';
+import { KeyboardAvoidingContainer } from '../mobile';
 import { formatLocalTimeShort, DEFAULT_TIMEZONE } from '../../utils/liveClock';
 import CsMentorMessageRenderer from './CsMentorMessageRenderer';
 import CsInlineCards from './CsInlineCards';
 import CsMemoryPanelModal from './CsMemoryPanelModal';
 import CsCareerNavigatorModal from './CsCareerNavigatorModal';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
 const BRANCH_FOCUS_LABELS = {
   fullstack_ai_core: 'Full-Stack + Applied AI',
@@ -120,14 +121,19 @@ export default function CsMentorChatHome({
     abortRef.current = controller;
 
     try {
+      const apiBase = resolveApiBaseUrl();
+      const tokens = await secureStorage.getAuthTokens().catch(() => null);
       const endpoint = primaryThread?._id
-        ? `${API_BASE}/cs-mentor/threads/${primaryThread._id}/stream`
-        : `${API_BASE}/cs-mentor/chat/stream`;
+        ? `${apiBase}/cs-mentor/threads/${primaryThread._id}/stream`
+        : `${apiBase}/cs-mentor/chat/stream`;
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (tokens?.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
 
       const response = await fetch(endpoint, {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         signal: controller.signal,
         body: JSON.stringify({
           threadId: primaryThread?._id || null,
@@ -544,65 +550,70 @@ export default function CsMentorChatHome({
       </div>
 
       {/* Quick chips + Composer */}
-      <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 space-y-2.5">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-          {STARTER_CHIPS.map((chip) => (
+      <KeyboardAvoidingContainer>
+        <div
+          data-testid="cs-chat-composer"
+          className="border-t border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 space-y-2.5"
+        >
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {STARTER_CHIPS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                disabled={streaming}
+                onClick={() => sendMessage(chip)}
+                className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] transition-colors"
+              >
+                {chip}
+              </button>
+            ))}
             <button
-              key={chip}
               type="button"
               disabled={streaming}
-              onClick={() => sendMessage(chip)}
-              className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] transition-colors"
+              data-testid="cs-chip-friend-tip"
+              onClick={() => handlePromptAdjust('My friend told me: ')}
+              className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-full border border-dashed border-[var(--accent)] bg-[var(--accent-soft)] hover:opacity-90 text-xs font-medium text-[var(--accent)] transition-opacity"
             >
-              {chip}
+              Check a friend&apos;s tip
             </button>
-          ))}
-          <button
-            type="button"
-            disabled={streaming}
-            data-testid="cs-chip-friend-tip"
-            onClick={() => handlePromptAdjust('My friend told me: ')}
-            className="shrink-0 min-h-[44px] px-3.5 py-2 rounded-full border border-dashed border-[var(--accent)] bg-[var(--accent-soft)] hover:opacity-90 text-xs font-medium text-[var(--accent)] transition-opacity"
-          >
-            Check a friend&apos;s tip
-          </button>
-        </div>
+          </div>
 
-        <div className="flex items-end gap-2">
-          <textarea
-            ref={textareaRef}
-            data-testid="cs-chat-input"
-            rows={1}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Ask mentor or start timer..."
-            className="flex-1 min-h-[44px] max-h-32 resize-y px-3.5 py-2.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
-          />
-          {streaming ? (
-            <button
-              type="button"
-              onClick={stopStream}
-              aria-label="Stop response"
-              className="min-h-[44px] min-w-[44px] px-4 rounded-[10px] bg-[var(--danger)] text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
-            >
-              <Square className="w-4 h-4 shrink-0" /> Stop
-            </button>
-          ) : (
-            <button
-              type="button"
-              data-testid="cs-chat-send"
-              disabled={!input.trim()}
-              onClick={() => sendMessage()}
-              aria-label="Send message"
-              className="min-h-[44px] min-w-[44px] px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-45 text-[var(--text-on-accent)] text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
-            >
-              <Send className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline">Send</span>
-            </button>
-          )}
+          <div className="flex items-end gap-2">
+            <textarea
+              ref={textareaRef}
+              data-testid="cs-chat-input"
+              rows={1}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ask mentor or start timer..."
+              className="flex-1 min-h-[48px] max-h-32 resize-y px-3.5 py-2.5 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent)]"
+            />
+            {streaming ? (
+              <button
+                type="button"
+                onClick={stopStream}
+                aria-label="Stop response"
+                className="min-h-[48px] min-w-[48px] px-4 rounded-[10px] bg-[var(--danger)] text-[var(--accent-fg)] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+              >
+                <Square className="w-4 h-4 shrink-0" /> Stop
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-testid="cs-chat-send"
+                disabled={!input.trim()}
+                onClick={() => sendMessage()}
+                aria-label="Send message"
+                className="min-h-[48px] min-w-[48px] px-4 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-45 text-[var(--text-on-accent)] text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+              >
+                <Send className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">Send</span>
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      </KeyboardAvoidingContainer>
       <CsMemoryPanelModal isOpen={memoryOpen} onClose={() => setMemoryOpen(false)} />
       <CsCareerNavigatorModal isOpen={careerOpen} onClose={() => setCareerOpen(false)} />
     </div>
