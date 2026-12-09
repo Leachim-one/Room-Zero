@@ -20,8 +20,15 @@ import WeightLogChart from './WeightLogChart.jsx';
 import PhotoGallerySlider from './PhotoGallerySlider.jsx';
 import TimelineEstimatorView from './TimelineEstimatorView.jsx';
 import OnboardingWizardModal from './OnboardingWizardModal.jsx';
+import { privacyScreen } from '../../platform';
 
 export const ProfileGoalsTab = ({ onProfileUpdated }) => {
+  useEffect(() => {
+    privacyScreen.enable().catch(() => {});
+    return () => {
+      privacyScreen.disable().catch(() => {});
+    };
+  }, []);
   const toast = useToast();
   const [profileData, setProfileData] = useState(null);
   const [photos, setPhotos] = useState([]);

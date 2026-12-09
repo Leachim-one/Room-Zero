@@ -18,6 +18,8 @@ import {
   ArrowLeft,
   ChevronRight,
   TrendingUp,
+  TrendingDown,
+  Minus,
   Award,
   Layers,
   Zap,
@@ -41,6 +43,8 @@ import {
   MoreHorizontal,
 } from 'lucide-react';
 import { Tabs } from '../components/ui';
+import { InSessionLayout } from '../components/mobile';
+import { haptics } from '../platform';
 import ExerciseFigure from '../components/ExerciseFigure.jsx';
 import ExerciseSwapModal from '../components/ExerciseSwapModal.jsx';
 import ExerciseDetailModal from '../components/ExerciseDetailModal.jsx';
@@ -236,6 +240,7 @@ export const BodyweightPage = () => {
 
   const mobileTabStripRef = useRef(null);
   const activeTabButtonRef = useRef(null);
+  const [trajectoryFilter, setTrajectoryFilter] = useState('ALL');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1271,6 +1276,7 @@ export const BodyweightPage = () => {
   // Adjust actual reps/hold via -1 / +1 stepper without clamping to target
   const handleAdjustSetVolume = (delta) => {
     if (!currentEx) return;
+    haptics.impact('light');
     const raw = currentEx.isIsometric ? holdInput : repInput;
     const base = Number.isFinite(Number(raw)) ? Math.floor(Number(raw)) : 0;
     const nextVal = Math.max(0, base + delta);
@@ -2080,6 +2086,7 @@ export const BodyweightPage = () => {
 
       {viewMode === 'player' && activeSession && (
         <ErrorBoundary variant="section" name="Workout Chamber">
+          <InSessionLayout active={!workoutResult} keepAwake={true}>
           <div className="space-y-6">
           {/* Post-Workout Completion Summary Modal */}
           {workoutResult && (
@@ -2595,7 +2602,7 @@ export const BodyweightPage = () => {
                         data-testid="chamber-reps-minus-btn"
                         aria-label="Decrease completed reps or hold"
                         onClick={() => handleAdjustSetVolume(-1)}
-                        className="min-w-[48px] min-h-[48px] rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold text-lg hover:border-[var(--accent)] transition-colors"
+                        className="min-w-[56px] min-h-[56px] rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold text-lg hover:border-[var(--accent)] transition-colors"
                       >
                         -1
                       </button>
@@ -2617,14 +2624,14 @@ export const BodyweightPage = () => {
                             setRepInput(raw);
                           }
                         }}
-                        className="flex-1 min-w-0 min-h-[48px] text-center py-2.5 text-2xl font-bold rounded-[var(--r-md)] border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-mono focus:border-[var(--accent)] outline-none"
+                        className="flex-1 min-w-0 min-h-[56px] text-center py-2.5 text-2xl font-bold rounded-[var(--r-md)] border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-mono focus:border-[var(--accent)] outline-none"
                       />
                       <button
                         type="button"
                         data-testid="chamber-reps-plus-btn"
                         aria-label="Increase completed reps or hold"
                         onClick={() => handleAdjustSetVolume(1)}
-                        className="min-w-[48px] min-h-[48px] rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold text-lg hover:border-[var(--accent)] transition-colors"
+                        className="min-w-[56px] min-h-[56px] rounded-[var(--r-md)] border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] font-bold text-lg hover:border-[var(--accent)] transition-colors"
                       >
                         +1
                       </button>
@@ -2883,6 +2890,7 @@ export const BodyweightPage = () => {
             </div>
           )}
         </div>
+        </InSessionLayout>
         </ErrorBoundary>
       )}
 
@@ -2892,37 +2900,37 @@ export const BodyweightPage = () => {
       {viewMode === 'stats' && (
         <ErrorBoundary variant="section" name="PRs & Volume">
           <div className="space-y-6">
-          {/* Summary Metric Counters */}
-          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-              <span className="text-xs font-medium text-[var(--text-secondary)] block">
+          {/* Summary Metric Counters (3-up compact on phone) */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 text-sm">
+            <div className="p-2.5 sm:p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] block leading-snug">
                 Workouts Completed
               </span>
-              <span className="text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
+              <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
                 {analytics?.totalSessionsCompleted || 0}
               </span>
-              <span className="text-xs text-[var(--accent-text)] font-medium">Zero equipment</span>
+              <span className="text-[11px] sm:text-xs text-[var(--accent-text)] font-medium">Zero equipment</span>
             </div>
 
-            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-              <span className="text-xs font-medium text-[var(--text-secondary)] block">
+            <div className="p-2.5 sm:p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] block leading-snug">
                 Total reps logged
               </span>
-              <span className="text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
+              <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--text-primary)] mt-1 block">
                 {analytics?.totalRepsAllTime || 0}
               </span>
-              <span className="text-xs text-[var(--success-text)] font-semibold">Bodyweight work</span>
+              <span className="text-[11px] sm:text-xs text-[var(--success-text)] font-semibold">Bodyweight work</span>
             </div>
 
-            <div className="p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] min-[400px]:col-span-2 sm:col-span-1">
-              <span className="text-xs font-medium text-[var(--text-secondary)] block">
+            <div className="p-2.5 sm:p-4 rounded-[var(--r-lg)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+              <span className="text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] block leading-snug">
                 Training streak
               </span>
-              <span className="text-2xl font-bold font-mono tabular-nums text-[var(--warning-text)] mt-1 flex items-center gap-1.5">
-                <Flame className="w-5 h-5 fill-current shrink-0" />
-                <span>{analytics?.streak || 0} Days</span>
+              <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[var(--warning-text)] mt-1 flex items-center gap-1">
+                <Flame className="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0" />
+                <span>{analytics?.streak || 0}d</span>
               </span>
-              <span className="text-xs text-[var(--text-muted)]">Consistent training</span>
+              <span className="text-[11px] sm:text-xs text-[var(--text-muted)]">Consistent</span>
             </div>
           </div>
 
@@ -2957,19 +2965,50 @@ export const BodyweightPage = () => {
                 'Log repeated sessions across core exercises to see your multi-week strength trend.'}
             </p>
 
+            {analytics?.progressionTrajectory?.exercises?.length > 0 && (
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" role="group" aria-label="Filter trajectory by status">
+                {['ALL', 'GAIN', 'PLATEAU', 'LOSS', 'BASELINE'].map((statusKey) => (
+                  <button
+                    key={statusKey}
+                    type="button"
+                    data-testid={`trajectory-filter-${statusKey}`}
+                    onClick={() => setTrajectoryFilter(statusKey)}
+                    className={`min-h-[44px] px-3 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors ${
+                      trajectoryFilter === statusKey
+                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] border-[var(--accent)]'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                    }`}
+                  >
+                    {statusKey === 'ALL' ? 'All' : statusKey}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {analytics?.progressionTrajectory?.exercises?.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {analytics.progressionTrajectory.exercises.map((ex) => (
+                {analytics.progressionTrajectory.exercises
+                  .filter((ex) => trajectoryFilter === 'ALL' || ex.status === trajectoryFilter)
+                  .map((ex) => {
+                    const StatusIcon =
+                      ex.status === 'GAIN'
+                        ? TrendingUp
+                        : ex.status === 'LOSS'
+                        ? TrendingDown
+                        : ex.status === 'PLATEAU'
+                        ? Minus
+                        : ShieldCheck;
+                    return (
                   <div
                     key={ex.exerciseKey}
                     className="p-3.5 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] space-y-1.5 text-sm"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[var(--text-primary)] truncate">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-semibold text-[var(--text-primary)] break-words leading-snug min-w-0">
                         {ex.name}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-[var(--r-sm)] font-mono text-xs font-semibold shrink-0 ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--r-sm)] font-mono text-xs font-semibold shrink-0 ${
                           ex.status === 'GAIN'
                             ? 'bg-[var(--success-tint)] text-[var(--success-text)]'
                             : ex.status === 'LOSS'
@@ -2979,7 +3018,8 @@ export const BodyweightPage = () => {
                             : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                         }`}
                       >
-                        {ex.status} {ex.pctDelta !== 0 ? `(${ex.pctDelta > 0 ? '+' : ''}${ex.pctDelta}%)` : ''}
+                        <StatusIcon className="w-3 h-3 shrink-0" />
+                        <span>{ex.status} {ex.pctDelta !== 0 ? `(${ex.pctDelta > 0 ? '+' : ''}${ex.pctDelta}%)` : ''}</span>
                       </span>
                     </div>
                     <div className="text-xs font-mono text-[var(--text-muted)]">
@@ -2989,7 +3029,8 @@ export const BodyweightPage = () => {
                       {ex.recommendation}
                     </p>
                   </div>
-                ))}
+                    );
+                  })}
               </div>
             ) : null}
           </div>
@@ -3474,7 +3515,7 @@ export const BodyweightPage = () => {
                                   </div>
                                 </div>
 
-                                <h3 className="font-bold font-display text-base text-[var(--text-primary)] truncate">
+                                <h3 className="font-bold font-display text-base text-[var(--text-primary)] break-words leading-snug">
                                   {ex.name}
                                 </h3>
 

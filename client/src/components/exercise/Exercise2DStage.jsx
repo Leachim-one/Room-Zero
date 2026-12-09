@@ -75,6 +75,9 @@ export default function Exercise2DStage({
   const lastFrameIdxRef = useRef(-1);
 
   const [inView, setInView] = useState(true);
+  const [isPageVisible, setIsPageVisible] = useState(() =>
+    typeof document !== 'undefined' ? document.visibilityState !== 'hidden' : true
+  );
   const [userPlaying, setUserPlaying] = useState(true);
   const [reducedManualPlay, setReducedManualPlay] = useState(!forceReducedMotion);
   const [speed, setSpeed] = useState(1.0);
@@ -137,6 +140,14 @@ export default function Exercise2DStage({
     return () => obs.disconnect();
   }, []);
 
+  // Pause animations automatically when app/tab is backgrounded
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const onVis = () => setIsPageVisible(document.visibilityState !== 'hidden');
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
   const reducedMotion = forceReducedMotion || reducedMotionPref;
   const effectiveSpeed = playbackSpeedOverride ?? speed;
   const activePlaying = reducedMotion ? reducedManualPlay : userPlaying;
@@ -145,6 +156,7 @@ export default function Exercise2DStage({
     forcedTNorm === null &&
     !propPaused &&
     activePlaying &&
+    isPageVisible &&
     inView;
 
   const renderAtT = useCallback(

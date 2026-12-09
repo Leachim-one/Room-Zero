@@ -1,11 +1,14 @@
+import { geolocation, isNative } from '../../platform/index.js';
+
 /**
- * Browser platform adapters for Cardio Live Route.
- * Swap this single adapter file when migrating to Capacitor or React Native background geolocation.
+ * Browser & Native-aware platform adapters for Cardio Live Route.
+ * Uses Capacitor / Native Geolocation & Keep-Awake automatically on native shells.
  */
 
 export function createBrowserCardioAdapter() {
   let wakeLockSentinel = null;
   let watchId = null;
+  let nativeWatchHandle = null;
 
   async function requestWakeLock() {
     try {
@@ -31,6 +34,28 @@ export function createBrowserCardioAdapter() {
   }
 
   function startGeolocation(onFix, onError) {
+    if (isNative()) {
+      geolocation
+        .watchPosition(
+          (pos) => {
+            onFix?.({
+              lat: pos.coords?.latitude ?? pos.lat,
+              lng: pos.coords?.longitude ?? pos.lng,
+              accuracy: pos.coords?.accuracy ?? pos.accuracy ?? 15,
+              heading: pos.coords?.heading ?? pos.heading ?? null,
+              timestamp: pos.timestamp || Date.now(),
+            });
+          },
+          (err) => onError?.(err),
+          { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
+        )
+        .then((id) => {
+          nativeWatchHandle = id;
+        })
+        .catch((err) => onError?.(err));
+      return true;
+    }
+
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       onError?.(new Error('Browser Geolocation is unavailable on this device.'));
       return false;
@@ -52,6 +77,10 @@ export function createBrowserCardioAdapter() {
   }
 
   function stopGeolocation() {
+    if (nativeWatchHandle !== null) {
+      geolocation.clearWatch(nativeWatchHandle).catch(() => {});
+      nativeWatchHandle = null;
+    }
     if (watchId !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
       navigator.geolocation.clearWatch(watchId);
       watchId = null;

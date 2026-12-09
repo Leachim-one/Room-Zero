@@ -116,15 +116,15 @@ export function BodyForgeLevelBar({
               key={p.patternId}
               className="p-2.5 rounded-[var(--r-md)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-1"
             >
-              <div className="flex items-center justify-between gap-1 text-xs font-medium text-[var(--text-muted)]">
-                <span className="truncate">{p.name}</span>
+              <div className="flex items-start justify-between gap-1 text-xs font-medium text-[var(--text-muted)]">
+                <span className="break-words leading-snug">{p.name}</span>
                 <span className="text-[var(--accent-text)] font-mono tabular-nums font-semibold shrink-0">
                   L{p.currentLevel}/{p.maxLevel}
                 </span>
               </div>
-              <div className="text-xs font-semibold text-[var(--text-primary)] truncate flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
-                <span className="truncate">{p.exerciseName}</span>
+              <div className="text-xs font-semibold text-[var(--text-primary)] flex items-start gap-1">
+                <Flame className="w-3.5 h-3.5 text-[var(--accent)] shrink-0 mt-0.5" />
+                <span className="break-words leading-snug">{p.exerciseName}</span>
               </div>
             </div>
           ))}
