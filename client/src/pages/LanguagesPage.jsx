@@ -17,6 +17,8 @@ import IgboVocabBankPanel from '../components/languages/IgboVocabBankPanel';
 import IgboShadowingPanel from '../components/languages/IgboShadowingPanel';
 import IgboStoriesDialoguesPanel from '../components/languages/IgboStoriesDialoguesPanel';
 import IgboConversationPanel from '../components/languages/IgboConversationPanel';
+import { Tabs } from '../components/ui';
+import { KeyboardAvoidingContainer } from '../components/mobile';
 
 const IgboStudioPanel = lazy(() => import('../modules/igbo-studio/IgboStudioPanel'));
 import {
@@ -830,77 +832,30 @@ export const LanguagesPage = () => {
           </div>
         </div>
 
-        {/* Scrollable Secondary Mode Strip (Fix O7: smooth horizontal scroll, zero awkward wrapping, zero emojis) */}
+        {/* Scrollable Secondary Mode Strip with "..." Overflow Sheet */}
         {subTrack === 'fr' && (anyFrenchModeEnabled || searchParams.get('mode') === 'write') && (
           <div className="pt-3 border-t border-[var(--border-subtle)]">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-[12px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] w-full sm:w-fit max-w-full">
-              {frenchEnabled && (
-                <>
-                  <button
-                    type="button"
-                    data-testid="fr-mode-spelling"
-                    aria-pressed={frenchMode === 'spelling'}
-                    onClick={() => handleSelectFrenchMode('spelling')}
-                    className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                      frenchMode === 'spelling'
-                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <Zap className="w-4 h-4 shrink-0" />
-                    <span>Spelling &amp; SRS</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="fr-mode-dictation"
-                    aria-pressed={frenchMode === 'dictation'}
-                    onClick={() => handleSelectFrenchMode('dictation')}
-                    className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                      frenchMode === 'dictation'
-                        ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  >
-                    <Headphones className="w-4 h-4 shrink-0" />
-                    <span>
-                      Dictation<span className="sr-only"> Mode</span>
-                    </span>
-                  </button>
-                </>
-              )}
-              {(writeEnabled || (searchParams.get('lang') === 'fr' && searchParams.get('mode') === 'write')) && (
-                <button
-                  type="button"
-                  data-testid="fr-mode-write"
-                  aria-pressed={frenchMode === 'write'}
-                  onClick={() => handleSelectFrenchMode('write')}
-                  className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                    frenchMode === 'write'
-                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <PenLine className="w-4 h-4 shrink-0" />
-                  <span>Write</span>
-                </button>
-              )}
-              {frenchEnabled && (
-                <button
-                  type="button"
-                  data-testid="fr-mode-catalogue"
-                  aria-pressed={frenchMode === 'catalogue'}
-                  onClick={() => handleSelectFrenchMode('catalogue')}
-                  className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                    frenchMode === 'catalogue'
-                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <BookOpen className="w-4 h-4 shrink-0" />
-                  <span>Catalogue</span>
-                </button>
-              )}
-            </div>
+            <Tabs
+              ariaLabel="French practice modes"
+              activeId={frenchMode}
+              onChange={(modeId) => handleSelectFrenchMode(modeId)}
+              overflowSheetTitle="Français Practice Modes"
+              moreTestId="fr-tabs-more-btn"
+              tabs={[
+                ...(frenchEnabled
+                  ? [
+                      { id: 'spelling', label: 'Spelling & SRS', icon: Zap, testId: 'fr-mode-spelling' },
+                      { id: 'dictation', label: 'Dictation', icon: Headphones, testId: 'fr-mode-dictation' },
+                    ]
+                  : []),
+                ...(writeEnabled || (searchParams.get('lang') === 'fr' && searchParams.get('mode') === 'write')
+                  ? [{ id: 'write', label: 'Write', icon: PenLine, testId: 'fr-mode-write' }]
+                  : []),
+                ...(frenchEnabled
+                  ? [{ id: 'catalogue', label: 'Catalogue', icon: BookOpen, testId: 'fr-mode-catalogue' }]
+                  : []),
+              ]}
+            />
           </div>
         )}
 
@@ -941,153 +896,37 @@ export const LanguagesPage = () => {
 
         {subTrack === 'ig' && igboEnabled && (
           <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1 rounded-[12px] bg-[var(--bg-inset)] border border-[var(--border-subtle)] max-w-full">
-              <button
-                type="button"
-                data-testid="ig-mode-drills"
-                aria-pressed={igboMode === 'drills'}
-                onClick={() => {
+            <div className="flex-1 min-w-0">
+              <Tabs
+                ariaLabel="Igbo practice modes"
+                activeId={igboMode}
+                overflowSheetTitle="Asụsụ Ịgbò Practice Modes"
+                moreTestId="ig-tabs-more-btn"
+                onChange={(modeId) => {
                   clearQueryParamsIfPresent();
-                  setIgboMode('drills');
-                  startIgboDrill('listen_pick');
-                }}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                  igboMode === 'drills'
-                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Layers className="w-4 h-4 shrink-0" />
-                <span>Drills</span>
-              </button>
-              <button
-                type="button"
-                data-testid="ig-mode-listening"
-                aria-pressed={igboMode === 'listening'}
-                onClick={() => {
-                  clearQueryParamsIfPresent();
-                  setIgboMode('listening');
-                }}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                  igboMode === 'listening'
-                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Headphones className="w-4 h-4 shrink-0" />
-                <span>Listening</span>
-              </button>
-              <button
-                type="button"
-                data-testid="ig-mode-shadowing"
-                aria-pressed={igboMode === 'shadowing'}
-                onClick={() => {
-                  clearQueryParamsIfPresent();
-                  setIgboMode('shadowing');
-                }}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                  igboMode === 'shadowing'
-                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Mic className="w-4 h-4 shrink-0" />
-                <span>Shadowing</span>
-              </button>
-              <button
-                type="button"
-                data-testid="ig-mode-bank"
-                aria-pressed={igboMode === 'bank'}
-                onClick={() => {
-                  clearQueryParamsIfPresent();
-                  setIgboMode('bank');
-                }}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                  igboMode === 'bank'
-                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <BookOpen className="w-4 h-4 shrink-0" />
-                <span>Vocab Bank ({igboItems.length})</span>
-              </button>
-              <button
-                type="button"
-                data-testid="ig-mode-stories"
-                aria-pressed={igboMode === 'stories'}
-                onClick={() => {
-                  clearQueryParamsIfPresent();
-                  const targetStoryLevel = activeIgboLevel >= 4 ? activeIgboLevel : 4;
-                  const unlocked =
-                    igboLadder?.levels?.find((l) => l.level === targetStoryLevel)?.unlocked !== false;
-                  if (unlocked && activeIgboLevel < 4) {
-                    setActiveIgboLevel(targetStoryLevel);
+                  setIgboMode(modeId);
+                  if (modeId === 'drills') startIgboDrill('listen_pick');
+                  if (modeId === 'stories') {
+                    const targetStoryLevel = activeIgboLevel >= 4 ? activeIgboLevel : 4;
+                    const unlocked =
+                      igboLadder?.levels?.find((l) => l.level === targetStoryLevel)?.unlocked !== false;
+                    if (unlocked && activeIgboLevel < 4) setActiveIgboLevel(targetStoryLevel);
                   }
-                  setIgboMode('stories');
+                  if (modeId === 'srs') fetchIgboSrs();
                 }}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                  igboMode === 'stories'
-                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <BookOpen className="w-4 h-4 shrink-0" />
-                <span>Stories &amp; Dialogues</span>
-              </button>
-              <button
-                type="button"
-                data-testid="ig-mode-conversation"
-                aria-pressed={igboMode === 'conversation'}
-                onClick={() => {
-                  clearQueryParamsIfPresent();
-                  setIgboMode('conversation');
-                }}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                  igboMode === 'conversation'
-                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <MessageSquare className="w-4 h-4 shrink-0" />
-                <span>Conversation</span>
-              </button>
-              <button
-                type="button"
-                data-testid="ig-mode-srs"
-                aria-pressed={igboMode === 'srs'}
-                onClick={() => {
-                  clearQueryParamsIfPresent();
-                  setIgboMode('srs');
-                  fetchIgboSrs();
-                }}
-                className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                  igboMode === 'srs'
-                    ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Brain className="w-4 h-4 shrink-0" />
-                <span>SRS ({igboSrsQueue.dueCount} due)</span>
-              </button>
-              {igboStudioEnabled && showLegacyStudio && (
-                <button
-                  type="button"
-                  data-testid="ig-mode-studio"
-                  aria-pressed={igboMode === 'studio'}
-                  onClick={() => {
-                    clearQueryParamsIfPresent();
-                    setIgboMode('studio');
-                  }}
-                  className={`shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-[10px] text-xs sm:text-sm font-medium transition-colors ${
-                    igboMode === 'studio'
-                      ? 'bg-[var(--accent)] text-[var(--text-on-accent)] font-semibold shadow-[var(--shadow-sm)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <Layers className="w-4 h-4 shrink-0" />
-                  <span>Legacy Studio</span>
-                </button>
-              )}
+                tabs={[
+                  { id: 'drills', label: 'Drills', icon: Layers, testId: 'ig-mode-drills' },
+                  { id: 'listening', label: 'Listening', icon: Headphones, testId: 'ig-mode-listening' },
+                  { id: 'shadowing', label: 'Shadowing', icon: Mic, testId: 'ig-mode-shadowing' },
+                  { id: 'bank', label: `Vocab Bank (${igboItems.length})`, icon: BookOpen, testId: 'ig-mode-bank' },
+                  { id: 'stories', label: 'Stories & Dialogues', icon: BookOpen, testId: 'ig-mode-stories' },
+                  { id: 'conversation', label: 'Conversation', icon: MessageSquare, testId: 'ig-mode-conversation' },
+                  { id: 'srs', label: `SRS (${igboSrsQueue.dueCount} due)`, icon: Brain, testId: 'ig-mode-srs' },
+                  ...(igboStudioEnabled && showLegacyStudio
+                    ? [{ id: 'studio', label: 'Legacy Studio', icon: Layers, testId: 'ig-mode-studio' }]
+                    : []),
+                ]}
+              />
             </div>
 
             <div className="grid grid-cols-5 gap-1.5 text-xs font-mono">
@@ -1829,10 +1668,13 @@ export const LanguagesPage = () => {
               </div>
 
               {!hasFrenchTtsVoice && (
-                <div className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--warning-soft)] text-[var(--warning)] text-xs flex items-start gap-2">
+                <div
+                  data-testid="fr-no-voice-hint"
+                  className="p-3 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--warning-soft)] text-[var(--warning)] text-xs flex items-start gap-2"
+                >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
-                    No native <code>fr-FR</code> SpeechSynthesis voice found; text diff &amp; accent grading remains active.
+                    No speech voice installed for <code>fr-FR</code>; text diff and accent grading remain active. Install Google Speech Services French voices in Android Settings &gt; Accessibility &gt; Text-to-speech output if audio stays silent.
                   </span>
                 </div>
               )}
@@ -1877,11 +1719,14 @@ export const LanguagesPage = () => {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div
+                        data-testid="fr-dictation-audio-row"
+                        className="grid grid-cols-3 gap-2"
+                      >
                         <button
                           type="button"
                           onClick={() => speakFrench(activeTarget.french, 1.0)}
-                          className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors ${
+                          className={`min-h-[48px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors ${
                             frAudioStatus === 'playing_normal'
                               ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
                               : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
@@ -1889,13 +1734,15 @@ export const LanguagesPage = () => {
                         >
                           <Volume2 className="w-4 h-4 shrink-0" />
                           <span>
-                            Play normal<span className="sr-only"> (1.0x)</span>
+                            <span className="hidden sm:inline">Play normal</span>
+                            <span className="sm:hidden">Play</span>
+                            <span className="sr-only"> (1.0x)</span>
                           </span>
                         </button>
                         <button
                           type="button"
                           onClick={() => speakFrench(activeTarget.french, 0.75)}
-                          className={`min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors ${
+                          className={`min-h-[48px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors ${
                             frAudioStatus === 'playing_slow'
                               ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--text-on-accent)]'
                               : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
@@ -1903,13 +1750,15 @@ export const LanguagesPage = () => {
                         >
                           <Clock className="w-4 h-4 shrink-0" />
                           <span>
-                            Play slow<span className="sr-only"> (0.75x)</span>
+                            <span className="hidden sm:inline">Play slow</span>
+                            <span className="sm:hidden">Slow</span>
+                            <span className="sr-only"> (0.75x)</span>
                           </span>
                         </button>
                         <button
                           type="button"
                           onClick={stopFrenchAudio}
-                          className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--danger)] hover:border-[var(--danger-border)] text-xs sm:text-sm font-semibold transition-colors"
+                          className="min-h-[48px] inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--danger)] hover:border-[var(--danger-border)] text-xs sm:text-sm font-semibold transition-colors"
                         >
                           <Square className="w-4 h-4 shrink-0" />
                           <span>Stop</span>
@@ -1945,6 +1794,10 @@ export const LanguagesPage = () => {
 
                     <textarea
                       ref={frenchInputRef}
+                      data-testid="fr-dictation-textarea"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       rows={dictationSubMode === 'story' ? 5 : 3}
                       value={frenchInput}
                       onChange={(e) => setFrenchInput(e.target.value)}
@@ -1956,36 +1809,42 @@ export const LanguagesPage = () => {
                       className="w-full p-3.5 text-base font-medium rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] font-sans focus:border-[var(--accent)] outline-none leading-relaxed resize-y"
                     />
 
-                    {/* Symmetric 6x2 French Accent Keypad (O6 fix: no uneven 10+2 wrap) */}
-                    <div className="space-y-1.5">
-                      <span className="text-xs text-[var(--text-tertiary)] block text-center">
-                        Tap to insert accent
-                      </span>
-                      <div className="grid grid-cols-6 gap-2 max-w-md mx-auto">
-                        {FRENCH_ACCENTS.map((char) => (
-                          <button
-                            key={char}
-                            type="button"
-                            onClick={() => insertFrenchAccent(char)}
-                            className="min-w-[44px] min-h-[44px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] text-[var(--text-primary)] font-semibold text-base transition-colors"
-                          >
-                            {char}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Sticky Primary Action Bar (above mobile nav) */}
-                    <div className="sticky bottom-20 md:bottom-4 z-10 p-2.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-md shadow-[var(--shadow-md)] flex justify-end">
-                      <button
-                        type="button"
-                        disabled={isEvaluatingDictation}
-                        onClick={handleCheckFrenchDictation}
-                        className="w-full sm:w-auto min-h-[44px] py-2.5 px-6 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-sm transition-colors"
+                    {/* Sticky Accent Keypad + Action Bar above keyboard */}
+                    <KeyboardAvoidingContainer>
+                      <div
+                        data-testid="fr-accent-sticky-bar"
+                        className="sticky bottom-16 md:static z-20 p-2.5 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-[var(--shadow-md)] space-y-2.5"
                       >
-                        {isEvaluatingDictation ? 'Evaluating Diff...' : 'Verify dictation'}
-                      </button>
-                    </div>
+                        <div className="space-y-1.5">
+                          <span className="text-xs text-[var(--text-tertiary)] block text-center">
+                            Tap to insert accent
+                          </span>
+                          <div className="flex sm:grid sm:grid-cols-6 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5 max-w-md mx-auto">
+                            {FRENCH_ACCENTS.map((char) => (
+                              <button
+                                key={char}
+                                type="button"
+                                onClick={() => insertFrenchAccent(char)}
+                                className="shrink-0 min-w-[44px] min-h-[44px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] text-[var(--text-primary)] font-semibold text-base transition-colors"
+                              >
+                                {char}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            disabled={isEvaluatingDictation}
+                            onClick={handleCheckFrenchDictation}
+                            className="w-full sm:w-auto min-h-[48px] py-2.5 px-6 rounded-[10px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-[var(--text-on-accent)] font-semibold text-sm transition-colors"
+                          >
+                            {isEvaluatingDictation ? 'Evaluating Diff...' : 'Verify dictation'}
+                          </button>
+                        </div>
+                      </div>
+                    </KeyboardAvoidingContainer>
 
                     {frenchFeedback && (
                       <div

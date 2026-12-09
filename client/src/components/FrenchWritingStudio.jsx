@@ -639,6 +639,9 @@ export default function FrenchWritingStudio() {
             <textarea
               ref={textareaRef}
               data-testid="writing-textarea"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={handleKeyDown}
