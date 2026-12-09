@@ -1,0 +1,327 @@
+{
+  "generatedAt": "2026-12-09T03:39:14.238Z",
+  "bundleSecretCheck": {
+    "clean": true,
+    "checkedDir": "client/dist"
+  },
+  "totalAuditedChecks": 24,
+  "maxOverflowPx": 0,
+  "totalTruncatedHeadings": 0,
+  "routeReports": [
+    {
+      "route": "/",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 18,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/cs",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 0,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/languages",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 18,
+      "under36ButtonCount": 1,
+      "under36Buttons": [
+        {
+          "text": "Show Legacy Igbo Studio tab",
+          "h": 16
+        }
+      ],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/bodyweight",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 13,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/chess",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 0,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/calendar",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 20,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/drills",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 0,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/treasury",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 0,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/ventures",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 0,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/reading",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 3,
+      "under36ButtonCount": 1,
+      "under36Buttons": [
+        {
+          "text": "Allow AI Study",
+          "h": 34
+        }
+      ],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/scent-guide",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 15,
+      "under36ButtonCount": 4,
+      "under36Buttons": [
+        {
+          "text": "Add Perfume",
+          "h": 32
+        },
+        {
+          "text": "All Fitting Sizes",
+          "h": 30
+        },
+        {
+          "text": "Small Bottles Only (≤35ml)",
+          "h": 30
+        },
+        {
+          "text": "Big Bottles Only",
+          "h": 30
+        }
+      ],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/settings",
+      "viewport": "360x800",
+      "innerWidth": 360,
+      "scrollWidth": 354,
+      "overflowPx": 0,
+      "buttonCount": 6,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/",
+      "viewport": "320x640",
+      "innerWidth": 320,
+      "scrollWidth": 314,
+      "overflowPx": 0,
+      "buttonCount": 18,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/bodyweight",
+      "viewport": "320x640",
+      "innerWidth": 320,
+      "scrollWidth": 314,
+      "overflowPx": 0,
+      "buttonCount": 13,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/calendar",
+      "viewport": "320x640",
+      "innerWidth": 320,
+      "scrollWidth": 314,
+      "overflowPx": 0,
+      "buttonCount": 20,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/",
+      "viewport": "390x844-light",
+      "innerWidth": 390,
+      "scrollWidth": 384,
+      "overflowPx": 0,
+      "buttonCount": 18,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/bodyweight",
+      "viewport": "390x844-light",
+      "innerWidth": 390,
+      "scrollWidth": 384,
+      "overflowPx": 0,
+      "buttonCount": 13,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/chess",
+      "viewport": "390x844-light",
+      "innerWidth": 390,
+      "scrollWidth": 384,
+      "overflowPx": 0,
+      "buttonCount": 34,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/",
+      "viewport": "412x915-font130",
+      "innerWidth": 412,
+      "scrollWidth": 406,
+      "overflowPx": 0,
+      "buttonCount": 18,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/",
+      "viewport": "1280x800",
+      "innerWidth": 1280,
+      "scrollWidth": 1274,
+      "overflowPx": 0,
+      "buttonCount": 17,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/bodyweight",
+      "viewport": "1280x800",
+      "innerWidth": 1280,
+      "scrollWidth": 1274,
+      "overflowPx": 0,
+      "buttonCount": 12,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/chess",
+      "viewport": "1280x800",
+      "innerWidth": 1280,
+      "scrollWidth": 1274,
+      "overflowPx": 0,
+      "buttonCount": 33,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/settings",
+      "viewport": "1280x800",
+      "innerWidth": 1280,
+      "scrollWidth": 1274,
+      "overflowPx": 0,
+      "buttonCount": 93,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    },
+    {
+      "route": "/calendar",
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1434,
+      "overflowPx": 0,
+      "buttonCount": 22,
+      "under36ButtonCount": 0,
+      "under36Buttons": [],
+      "truncatedHeadingCount": 0,
+      "truncatedHeadings": []
+    }
+  ]
+}
