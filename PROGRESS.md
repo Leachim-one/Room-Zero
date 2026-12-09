@@ -1,19 +1,20 @@
-# Autonomous Growth Suite Progress (`PROGRESS.md`)
+# Room Zero Mobile Parity Rebuild: Progress (`PROGRESS.md`)
 
-- **Branch**: `auto/growth-suite`
-- **Current Phase**: **ALL PHASES COMPLETE (P0 – P11)** ✅
-- **Final Deliverable**: `MORNING_REPORT.md`
+Branch: `feat/mobile-parity`  
+Architecture: **One App, Two Shells** (Web `client/` + Capacitor Android wrapper)
 
-## Phase Checklist
-- [x] **P0**: Quick Audit & Integration Plan (`AUDIT.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md`, `reports/P0.md`)
-- [x] **P1**: Foundations (nav `first/middle/last` desktop+mobile invariant, P1 security utilities, notification catalog sources, reset registry)
-- [x] **P2**: Motivation Engine upgrade (encrypted Reasons Vault, Groq+fallback composer, tone guard, exhaustion tactical retreat, Wisdom Library, `/motivate`)
-- [x] **P3**: Ventures upgrade (Ventures rename, 14-chapter PDF structure, Rebase Plan, capacity check, pause-switch confirmation, Nigeria/Benin Perfume research)
-- [x] **P4**: Treasury (encrypted integer minor units, NGN/XOF, reason tags, Family Goals, Telegram `/finance` + masked mode + inline buttons, Calendar daily spending report)
-- [x] **P5**: Calendar Search (internal resolver, Gregorian computus movable feasts, Nigeria + Benin public holidays, external fallback)
-- [x] **P6**: Cardio Extension (opt-in Live Tracking, turn-by-turn voice nav, off-route auto-reroute, distance alarm, platform-independent core + GPX simulator tests)
-- [x] **P7**: Languages, Igbo (Gemini voice provider + cache, 300+ tone-marked vocab, scalable deduplicated shadowing bank, pronunciation check/fallback, Unverified badges)
-- [x] **P8**: Reading (EPUB/PDF/TXT private upload + File System Access API, `epub.js`/`pdf.js` reader, chapter quiz/teaching/exercises/moral pipeline + AI privacy toggle)
-- [x] **P9**: Scent Guide (verified 3,500–35,000 NGN tiered catalogue with sources & dates, filters, wishlist/owned/compliments, Treasury Myself budget link)
-- [x] **P10**: Performance & Security pass (code-splitting, SW shell/SWR, compression, offline queue, Helmet CSP/HSTS, IDOR/SSRF/upload/prompt-injection checks, `SECURITY.md`, `PERFORMANCE.md`)
-- [x] **P11**: Final Regression & `MORNING_REPORT.md`
+| Phase | Title | Status | Report | Key Notes |
+| --- | --- | --- | --- | --- |
+| **R0** | Deep Audit & Baselines | `done` | `reports/mobile/R0_REPORT.md` | Inventories, parity matrix, data root causes, 36 Playwright baselines (`165de7e` base) |
+| **R1** | Foundation (Adapters, Tokens, Primitives, Data Fix, Home Location) | `in_progress` | `reports/mobile/R1_REPORT.md` | - |
+| **R2** | Shell & Navigation | `pending` | `reports/mobile/R2_REPORT.md` | - |
+| **R3** | Today (Dashboard) | `pending` | `reports/mobile/R3_REPORT.md` | - |
+| **R4** | CS Track (Mentor, Roadmap, Build, Opportunities) | `pending` | `reports/mobile/R4_REPORT.md` | - |
+| **R5** | Body Forge (Workouts, Hands-Free, Catalogue, Cardio, Profile) | `pending` | `reports/mobile/R5_REPORT.md` | - |
+| **R6** | Chess Lab (Play, Masters, Puzzles, Learn 43, Style, History, Leaks, Review) | `pending` | `reports/mobile/R6_REPORT.md` | - |
+| **R7** | Languages (Igbo Studio, French Dictation/Write, English, SRS) | `pending` | `reports/mobile/R7_REPORT.md` | - |
+| **R8** | Calendar (Month/Week/Year, Observances, Reminders, Spending) | `pending` | `reports/mobile/R8_REPORT.md` | - |
+| **R9** | Drills, Treasury, Ventures, Reading, Scent Guide, Settings | `pending` | `reports/mobile/R9_REPORT.md` | - |
+| **R10** | Native Layer (Capacitor Plugins, Foreground GPS, FCM Push, Biometrics, Guide) | `pending` | `reports/mobile/R10_REPORT.md` | - |
+| **R11** | QA, Visual Regression, Touch/Truncation Audits, Performance | `pending` | `reports/mobile/R11_REPORT.md` | - |
+| **R12** | Retire Legacy UI, Release Config, Final Docs & `MORNING_REPORT.md` | `pending` | `MORNING_REPORT.md` | - |

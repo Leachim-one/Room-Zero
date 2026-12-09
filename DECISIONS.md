@@ -1,12 +1,35 @@
-# Architecture & Product Decisions (`DECISIONS.md`)
+# Architecture & Implementation Decisions (`DECISIONS.md`)
 
-All safe defaults taken autonomously during the `auto/growth-suite` run are recorded here.
+Log of every non-obvious technical decision made across Phases R0 to R12.
 
-1. **D-01 (Branch continuity)**: Created `auto/growth-suite` from the tested Phase 3 commit (`e72b725`) rather than discarding Phases 1–3 work, then reconciled every discrepancy against the updated baseline prompt across P0–P11.
-2. **D-02 (Treasury navbar placement)**: No standalone Calculator page exists in Room Zero (`MacroCalculatorCard` is a card inside `/bodyweight/fuel`). Per Michael's prior clarification and the new baseline rule, Treasury sits in the middle group immediately before Calendar (`position: 'middle', placeBefore: 'calendar'`).
-3. **D-03 (Backward-compatible routes & IDs)**: Upgraded labels and primary routes to `Ventures` (`/ventures`), `Treasury` (`/treasury`), `Reading` (`/reading`), and `Scent Guide` (`/scent-guide`) while keeping redirect aliases (`/conquest` → `/ventures`, `/library` → `/reading`, `/scent-lab` → `/scent-guide`) and preserving stored flag keys (`module.conquest`, `module.library`, `module.scent_lab`, `module.treasury`) so existing saved preferences never break.
-4. **D-04 (Mobile bottom nav invariant)**: Enforced strictly `[Dashboard, ...up to 3 middle items, More (when >3 middle items), Calendar]` in `resolveMobileNavItems()` and `RootLayout.jsx`, guaranteeing Dashboard is index 0 and Calendar is always the final slot on both desktop and mobile.
-5. **D-05 (Missing `docs/AI_META_ADS.pdf` binary)**: No PDF file was present in the repository filesystem. Built the full 14-chapter Meta AI Ads structure and Chapters 1–3 daily playbook + checkpoints from the detailed prompt specification, clearly flagging Chapters 4–14 as `"Not in the source PDF"` with Import and labelled `"Draft with AI"` actions.
-6. **D-06 (Treasury integer minor units)**: Store monetary amounts internally as integer minor units (`amountMinor`, e.g. kobo for NGN / centimes for XOF, encrypted at rest with AES-256-GCM) while returning both `amountMinor` and display `amount` (`amountMinor / 100`) to prevent floating-point drift.
-7. **D-07 (Fallback encryption key in dev/test)**: When `TREASURY_ENCRYPTION_KEY` is unset in local dev/test, `fieldCrypto.js` derives a deterministic 32-byte key from `JWT_SECRET` using `scrypt` with a dedicated domain salt and displays an explicit banner recommending a dedicated `TREASURY_ENCRYPTION_KEY` in production.
-8. **D-08 (Zero real notifications during run)**: All automated tests and verification scripts force `TELEGRAM_DRY_RUN=true` and inject mock `fetchImpl`/transport stubs.
+---
+
+## R0-01: Single Codebase (`client/` + Capacitor Shell) vs Legacy `mobile/` (Expo RN)
+- **Decision:** Keep `client/` as the **single source of truth** for every screen, component, rule, route, and API call. Wrap the built `client/dist/` inside Capacitor Android inside `client/` (creating `client/android/` in R10). Freeze `mobile/` behind `LEGACY_MOBILE_UI=false` until 100% parity is verified, then remove `mobile/` in R12.
+- **Reason:** Maintaining a parallel Expo React Native UI caused immediate drift in navigation, derived data formulas (Chess rating, Body Forge stats, Dashboard day/crucible), missing screens (Chess board + Stockfish, 2D Body Forge animations, Reading upload/reader, Drills pad), and broken UI parity. One shared client eliminates all screen/data divergence.
+- **Alternative Considered:** Rewriting all 50+ React components and WASM Workers natively in React Native. Rejected because Stockfish WASM, `pdfjs-dist`, `epubjs`, MapLibre/Leaflet, and SVG 2D kinematics already work in modern Chromium Android WebViews and are impractical to duplicate reliably.
+
+## R0-02: Tab-Strip Pattern (`SegmentedTabs` + `...` Overflow Sheet)
+- **Decision:** Standardize every module tab strip (Body Forge, Chess Lab, Languages, Drills, Treasury, Ventures, Scent Guide) onto one scrollable `SegmentedTabs` primitive: active tab auto-scrolls into view with zero truncation (`whitespace-nowrap`, `min-h-[48px]`), edge fade indicators, `...` overflow button opening a `BottomSheet` listing all tabs, and `localStorage` persistence of last tab per module.
+- **Reason:** Prevents clipped labels like `"Pr"`, `"PRs &"`, `"Your L"`, `"Learn"` at `360px` phone width.
+
+## R0-03: Sign-Out Placement in Top Bar
+- **Decision:** Keep the Sign-Out icon visible in the desktop/tablet header (`>=768px`) so desktop baseline screenshots remain pixel-identical. On phone widths (`<768px` or `html.is-native`), tapping the Top Bar Sign-Out icon opens a **Confirm Sign Out** bottom sheet/modal instead of immediately logging out, AND add explicit `Sign Out This Device` + `Log Out All Devices` controls inside `Settings > Account`.
+- **Reason:** Eliminates accidental one-tap sign-outs from the compact 56px mobile header while preserving desktop layout unchanged.
+
+## R0-04: Six-Item Bottom Navigation Order
+- **Decision:** Preserve the 6 approved web mobile bottom-bar items (`Today`, top 3 enabled middle modules, `More`, `Calendar`) at `64px + safe-area-bottom`.
+- **Reason:** Per Part 1.5 and Part 2 nav invariants (`Today` always first, `Calendar` always last, `More` before `Calendar`). Documented as a deliberate exception to the 5-item rule in `OPEN_QUESTIONS.md`.
+
+## R0-05: Native Auth Storage & Strategy
+- **Decision:** Keep `httpOnly` cookie auth untouched on web (`withCredentials: true`). When `isNative()` is true inside Capacitor, authenticate via existing `POST /api/v1/auth/mobile/login`, attach `Authorization: Bearer <accessToken>` in `client/src/api/axios.js`, rotate 30-day refresh tokens via `POST /api/v1/auth/mobile/refresh`, and store tokens in native Keystore-backed secure storage (`platform/secureStorage.js`, never plain `localStorage`).
+- **Reason:** Cross-site cookies (`https://localhost` or `capacitor://localhost` -> `https://room-zero-fx3a.onrender.com`) are blocked or flushed unreliably by Android WebView SQLite/SameSite rules, whereas Bearer tokens + single-flight refresh work identically everywhere.
+
+## R0-06: Legacy `mobile/` Freeze Policy (`LEGACY_MOBILE_UI=false`)
+- **Decision:** Document freeze in `mobile/LEGACY_FREEZE.md`, allow no new feature commits inside `mobile/`, and delete `mobile/` only in Phase R12 once `PARITY_MATRIX.md` shows 100% parity.
+
+## R0-07: Verified Capacitor Package Shortlist (Queried from npm 2026-12-09)
+- Core / CLI / Android: `@capacitor/core@9.1.1`, `@capacitor/cli@9.1.1`, `@capacitor/android@9.1.1`
+- Official plugins: `@capacitor/app@9.0.2`, `@capacitor/haptics@9.0.0`, `@capacitor/keyboard@9.0.0`, `@capacitor/status-bar@9.0.2`, `@capacitor/splash-screen@9.0.2`, `@capacitor/geolocation@9.0.0`, `@capacitor/local-notifications@9.0.0`, `@capacitor/push-notifications@9.0.2`, `@capacitor/network@9.0.2`, `@capacitor/preferences@9.0.2`, `@capacitor/share@9.0.2`, `@capacitor/camera@9.0.0`, `@capacitor/filesystem@9.0.0`
+- Community / Native capability plugins: `@capacitor-community/keep-awake@8.0.1`, `@capacitor-community/background-geolocation@2.0.0`, `@capawesome-team/capacitor-android-foreground-service@8.1.0`, `@capacitor-community/privacy-screen@8.0.0`, `@capgo/capacitor-native-biometric@9.0.0`, `@capawesome/capacitor-file-picker@8.1.1` (note: check peer dependency compatibility between Capacitor 8 community plugins and Capacitor 9 core during R10 install; pin Capacitor 8 or 9 consistently if needed).
+- **Reason:** Open-source Capacitor official + active community plugins avoid paid Ionic Enterprise SDKs.
